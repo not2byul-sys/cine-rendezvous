@@ -69,4 +69,8 @@ addEventListener('pointerup',e=>{const d=downAt;downAt=null;if(!d||Math.hypot(e.
   pop.hidden=false;const w=144,h=pop.offsetHeight||96;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+12))+'px';pop.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY-h/2))+'px'})},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)pop.hidden=true});
 U.selfMenu=pop;
+/* ── 전체 덮개(초대장·획득·크게 보기)가 떠 있는 동안 3D 말풍선·안내 말풍선을 숨겨 글자가 겹치지 않게 ── */
+let hidB=[];setInterval(()=>safe(()=>{const pn=$('pn'),on=!!((pn&&!pn.hidden&&pn.querySelector('.iv2-card'))||D.querySelector('dialog.iv-full-view[open]')||$('qa338v')||$('qa336v'));D.documentElement.classList.toggle('ui545-cover',on);
+ if(on){for(const n of NPCS){const b=n&&n.userData&&n.userData.b;if(b&&b.visible){b.visible=false;hidB.push(b)}}}else if(hidB.length){for(const b of hidB)b.visible=true;hidB=[]}}),200);
+
 })();

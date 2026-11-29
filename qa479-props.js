@@ -47,7 +47,7 @@ const N={};
 /* QA480: 소품 크게 보기 = 단색 바탕 위에 평평하게 놓인 물건(부드러운 그림자) */
 const BG=['#c98a66','#ecd3cf','#cfe0c6','#b4d3d2','#ead9a8','#d9c2b4'];
 const bgOf=nm=>{let h=0;for(let i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))>>>0;return BG[h%BG.length]};
-try{const st=document.createElement('style');st.id='qa480-css';st.textContent='#qa336v .qa480bg{flex:none;border-radius:22px;line-height:0;box-shadow:inset 0 0 60px rgba(90,50,30,.18)}#qa336v .qa480bg canvas{filter:drop-shadow(7px 10px 7px rgba(70,40,25,.38))}';document.head.appendChild(st);const _o=Q.open;Q.open=function(x,opt){const r=_o.apply(this,arguments);try{const c=document.querySelector('#qa336v canvas');if(r&&c&&x&&N[x.nm]&&!c.parentNode.classList.contains('qa480bg')){const w=document.createElement('div');w.className='qa480bg';w.style.background=bgOf(x.nm);c.parentNode.insertBefore(w,c);w.appendChild(c)}}catch(e){}return r}}catch(e){}
+try{const st=document.createElement('style');st.id='qa480-css';st.textContent='#qa336v .qa480bg{flex:none;border-radius:22px;line-height:0;box-shadow:inset 0 0 60px rgba(90,50,30,.18)}';document.head.appendChild(st);const _o=Q.open;Q.open=function(x,opt){const r=_o.apply(this,arguments);try{const c=document.querySelector('#qa336v canvas');if(r&&c&&x&&N[x.nm]&&!c.parentNode.classList.contains('qa480bg')){const w=document.createElement('div');w.className='qa480bg';w.style.background=bgOf(x.nm);c.parentNode.insertBefore(w,c);w.appendChild(c)}}catch(e){}return r}}catch(e){}
 window.QA479={kit,N,bgOf};
 const add=(nm,fn)=>{N[nm]=1;B[nm]=()=>fn(kit)};
 

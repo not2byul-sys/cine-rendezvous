@@ -44,11 +44,8 @@ const tag=(w,h,col,t,s,c)=>{const g=card(w,h,col,(x,W,H)=>{hw(x,t,W*.2,H*.62,s||
 const str=(pts,c)=>tube(pts,.012,c||'#c9b48a');
 const kit={grain,bendG,M,MET,GL,P,G,R,bx,cy,cz,cx,sph,tor,la,rr,poly,ext,rbox,tube,cvs,tex,card,wavy,sphTex,rnd,hw,pr,age,ring,fold,tapeM,lines,tag,str,PI};
 const N={};
-/* QA480: 소품 크게 보기 = 단색 바탕 위에 평평하게 놓인 물건(부드러운 그림자) */
-const BG=['#c98a66','#ecd3cf','#cfe0c6','#b4d3d2','#dcd6cf','#d9c2b4'];/* QA481: 노란 바탕은 뺌 */
-const bgOf=nm=>{let h=0;for(let i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))>>>0;return BG[h%BG.length]};
-try{const st=document.createElement('style');st.id='qa480-css';st.textContent='#qa336v .qa480bg{flex:none;border-radius:22px;line-height:0;box-shadow:inset 0 0 60px rgba(90,50,30,.18)}';document.head.appendChild(st);const _o=Q.open;Q.open=function(x,opt){const r=_o.apply(this,arguments);try{const c=document.querySelector('#qa336v canvas');if(r&&c&&x&&N[x.nm]&&!c.parentNode.classList.contains('qa480bg')){const w=document.createElement('div');w.className='qa480bg';w.style.background=bgOf(x.nm);c.parentNode.insertBefore(w,c);w.appendChild(c)}}catch(e){}return r}}catch(e){}
-window.QA479={kit,N,bgOf};
+/* QA482: 단색 바탕 보기는 뺌 — 소품 크게 보기는 기존 어두운 화면 그대로 */
+window.QA479={kit,N};
 const add=(nm,fn)=>{N[nm]=1;B[nm]=()=>fn(kit)};
 
 /* ================= 영화 인물 46 ================= */

@@ -6944,7 +6944,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
  setInterval(()=>{if(typeof me==='undefined'||!me)return;rest();
   const a=acct(),bag=document.getElementById('qa270');
   /* 처음 무언가를 간직했을 때 한 번만 묻는다 */
-  if(!a&&!localStorage.getItem('aic.saveAsked')&&!document.getElementById('qa338v')&&!document.getElementById('qa270')&&!document.getElementById('qa336v')&&(J('aic.cards',[]).length||J('aic.keeps',[]).length||Object.keys(J('aic.wraps',{})).length||(window.QA342&&QA342.count()>0)))keepAsk();
+  if(!a&&!localStorage.getItem('aic.saveAsked')&&!document.getElementById('qa338v')&&!document.getElementById('vc-onboarding')/* V5.45: 온보딩이 등록을 묻는 동안엔 묻지 않음 */&&!document.getElementById('qa270')&&!document.getElementById('qa336v')&&(J('aic.cards',[]).length||J('aic.keeps',[]).length||Object.keys(J('aic.wraps',{})).length||(window.QA342&&QA342.count()>0)))keepAsk();
  },2500);
  setInterval(()=>{push('save')},20000);addEventListener('pagehide',()=>{const a=acct();if(!a||sigOf()===last)return;/* 바뀐 게 없으면 보내지 않음 */try{navigator.sendBeacon('/api/save',new Blob([JSON.stringify({op:'save',id:a.id,pin:a.pin,data:snap()})],{type:'application/json'}))}catch(e){}});
  /* 먹는 중: 남은 분이 바뀌면 액션바도 갱신 */

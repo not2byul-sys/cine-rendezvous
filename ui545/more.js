@@ -54,6 +54,11 @@ safe(()=>{const _q=PANELS.quiz;if(typeof _q!=='function')return;PANELS.quiz=func
 /* ── 사진 결과(운영 #qa68photo): 사진첩이 수집함으로 옮겨져 문구를 맞춤 ── */
 setInterval(()=>safe(()=>{const o=$('qa68photo');if(!o||o.hidden)return;const k=o.querySelector('[data-ph=keep]');if(k&&k.textContent.trim()==='가방에 넣기')k.textContent='수집함에 넣기';const d=o.querySelector('#qa68-desc');if(d&&d.textContent.includes('가방에 넣어'))d.textContent=d.textContent.replace('가방에 넣어','수집함에 넣어')}),400);
 
+/* ── 후원 안내(운영 #qa266): 단계별 제목 줄과 하트 아이콘 — 내용·버튼·흐름은 운영 그대로 ── */
+new MutationObserver(()=>safe(()=>{const e=$('qa266');if(!e||e.dataset.ui545)return;e.dataset.ui545='1';const p=e.querySelector(':scope>p'),t=p?p.textContent:'';const first=/계속 운영|후원할까요/.test(t),title=first?'극장 후원':/어떻게 도와/.test(t)?'후원 방법':t;
+ const head=E('div','ui545-don-head');head.append(E('strong','',title));const x=B('',()=>{const n=e.querySelector('[data-k=no]');if(n)n.click()},'ui545-don-x');x.setAttribute('aria-label','닫기');x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';head.append(x);e.prepend(head);
+ if(first&&p){const ic=E('span','ui545-don-heart');ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.6 7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';p.before(ic)}else if(p&&title===t)p.hidden=true})).observe(D.body,{childList:true});
+
 /* ── 내 캐릭터를 누르면: 이름 수정 · 의상 변경 ─────────── */
 const pop=E('div','vc-self-pop');pop.hidden=true;pop.setAttribute('role','menu');pop.setAttribute('aria-label','내 캐릭터');pop.style.position='fixed';D.body.append(pop);
 for(const [key,label,ico] of [['name','이름 수정','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L20 7.2a2.8 2.8 0 0 0-4-4L4 15.2Z"/></svg>'],['character','의상 변경','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 3 2 5 3-1v10h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg>']]){const b=B('',()=>{pop.hidden=true;safe(()=>qa40Open(key))});b.innerHTML=ico+'<span>'+label+'</span>';b.setAttribute('role','menuitem');pop.append(b)}

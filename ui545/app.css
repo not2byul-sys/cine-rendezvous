@@ -134,3 +134,59 @@ html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .phd .x{display:none!impor
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .pin button.iv-ok{width:auto!important;min-height:44px!important;margin:24px auto 0!important;padding:8px 20px!important;border-radius:999px!important;background:#f5ebdf!important;color:#211317!important;font:600 14px/1.4 'Noto Sans KR',sans-serif!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .pin>p{margin:12px 0 0!important;text-align:center!important;color:#c6b6b8!important;font-size:12px!important}
 html.ui545 body #toast[popover]{margin:0!important;height:auto!important;overflow:visible!important}
+
+/* ── 12. 좌석표: 핸드오프 좌석표 패널(270px · 모바일 236px, 가운데 아래) ── */
+html.ui545 body.inhall #qa127map[id][id]:not(.min){left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:14px!important;border-radius:16px!important;background:#28171d!important;color:#f5ebdf!important;border:1px solid #f5ebdf4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;color:#f5ebdf!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x{width:30px!important;height:30px!important;color:#f5ebdf!important}
+html.ui545 body.inhall #qa127map[id][id] .scr{height:3px!important;background:#c6b6b8!important;border-radius:2px!important;margin:12px 6px 5px!important}
+html.ui545 body.inhall #qa127map[id][id] .vc-zone-screen-label{text-align:center;font:400 10px/1.3 'Noto Sans KR',sans-serif;color:#c6b6b8;margin-bottom:12px}
+html.ui545 body.inhall #qa127map[id][id] .g{display:grid!important;grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)!important;grid-auto-rows:auto!important;gap:5px 4px!important;align-items:center!important;width:auto!important;margin:0!important}
+html.ui545 body.inhall.qa386m #qa127map[id][id] .g{grid-template-columns:repeat(3,1fr) 9px repeat(3,1fr)!important}
+html.ui545 body.inhall #qa127map[id][id] .g button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;aspect-ratio:1.15!important;border-radius:4px!important;background:#493238!important;border:1px solid #f5ebdf50!important;color:#f5ebdf!important;font:500 10px/1.3 'Noto Sans KR',sans-serif!important;cursor:pointer!important}
+html.ui545 body.inhall #qa127map[id][id] .g button.tk{opacity:.55!important;background:#211317!important;color:#c6b6b8!important;cursor:default!important}
+html.ui545 body.inhall #qa127map[id][id] .g button.me,html.ui545 body.inhall #qa127map[id][id] .g button:not(.tk):hover{background:#f5ebdf!important;color:#542932!important}
+html.ui545 body.inhall #qa127map[id][id] .g>i,html.ui545 body.inhall #qa127map[id][id] .g>span{width:9px!important}
+@media(max-width:699px){html.ui545 body.inhall #qa127map[id][id]:not(.min){width:236px!important}}
+@media(max-height:600px){html.ui545 body.inhall #qa127map[id][id]:not(.min){max-height:calc(100dvh - 100px)!important;overflow:auto!important}}
+html.ui545 body.inhall #qa127map[id][id].min{display:none!important}
+
+/* ── 13. 획득 · 크게 보기(운영 #qa338v · #qa336v) → 전체 화면 덮개 규격 ── */
+html.ui545 body #qa338v[id],html.ui545 body #qa336v[id]{background:rgba(16,8,12,.78)!important;gap:16px!important;padding:24px 16px!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v[id] .tt{font:600 20px/1.5 'Noto Sans KR',sans-serif!important;white-space:pre-line!important;text-align:center!important;color:#f6f0ea!important}
+html.ui545 body #qa338v[id]>p,html.ui545 body #qa336v[id]>p{font:400 14px/1.5 'Noto Sans KR',sans-serif!important;color:#c6b6b8!important;text-align:center!important;margin:0!important}
+html.ui545 body #qa336v[id]>b{font:600 16px/1.5 'Noto Sans KR',sans-serif!important;color:#f6f0ea!important}
+html.ui545 body #qa338v[id] .zb,html.ui545 body #qa336v[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important}
+html.ui545 body #qa338v[id] .zb button,html.ui545 body #qa336v[id] .zb button{min-width:88px!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 18px!important;border:0!important;border-radius:12px!important;background:#39252c!important;color:#f5ebdf!important;font:500 15px/1.5 'Noto Sans KR',sans-serif!important;box-shadow:none!important}
+html.ui545 body #qa338v[id] .zb button.pri{background:#f5ebdf!important;color:#211317!important;font-weight:600!important}
+/* 확인 문구(버릴까요? 등)와 아이디 등록·불러오기 양식은 모달 카드 모양으로 */
+html.ui545 body #qa338v[id] .tx,html.ui545 body #qa338v[id] .fm{box-sizing:border-box!important;width:min(440px,calc(100vw - 32px))!important;padding:22px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:#28171d!important;color:#f6f0ea!important;text-align:left!important;font:600 18px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v[id] .fm{display:grid!important;gap:12px!important;font-weight:400!important;font-size:14px!important}
+html.ui545 body #qa338v[id] .fm b{font:600 20px/29px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v[id] .fm p{margin:0!important;color:#c6b6b8!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;text-align:left!important}
+html.ui545 body #qa338v[id] .fm input{width:100%!important;box-sizing:border-box!important;min-height:48px!important;padding:12px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:#39252c!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v[id] .fm input::placeholder{color:#c6b6b8!important}
+
+/* ── 14. 사진을 찍었어요(운영 #qa68photo) → 공통 모달 ─── */
+html.ui545 body #qa68photo[id]{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html.ui545 body #qa68photo[id][hidden]{display:none!important}
+html.ui545 body #qa68photo[id] .ph-content{position:relative!important;width:min(440px,100%)!important;max-height:calc(100dvh - 32px)!important;box-sizing:border-box!important;margin:0!important;padding:22px 24px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:#28171d!important;color:#f6f0ea!important;box-shadow:0 16px 60px #130b0b42!important;display:flex!important;flex-direction:column!important;gap:16px!important;overflow:auto!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa68photo[id] .ph-header{display:block!important;padding:0 44px 0 0!important;margin:0!important;text-align:left!important}
+html.ui545 body #qa68photo[id] .ph-header h2{margin:0!important;font:600 20px/29px 'Noto Sans KR',sans-serif!important;color:#f6f0ea!important;text-align:left!important}
+html.ui545 body #qa68photo[id] .ph-header p{margin:6px 0 0!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;color:#c6b6b8!important;text-align:left!important}
+html.ui545 body #qa68photo[id] .ph-header:has(h2:empty){display:none!important}
+html.ui545 body #qa68photo[id] .ph-close{position:absolute!important;top:16px!important;right:18px!important;width:40px!important;height:40px!important;border:0!important;border-radius:12px!important;background:none!important;color:#f5ebdf!important;display:grid!important;place-items:center!important}
+html.ui545 body #qa68photo[id] .ph-frame{margin:0!important;padding:0!important;background:none!important;border:0!important;display:grid!important;place-items:center!important;min-height:0!important}
+html.ui545 body #qa68photo[id] .ph-frame img{max-width:100%!important;max-height:min(52dvh,440px)!important;width:auto!important;height:auto!important;object-fit:contain!important}
+html.ui545 body #qa68photo[id] .ph-footer{display:grid!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important}
+html.ui545 body #qa68photo[id] .ph-btn{width:100%!important;box-sizing:border-box!important;justify-content:center!important;text-align:center!important;min-height:44px!important;padding:10px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:999px!important;background:none!important;color:#f6f0ea!important;font:500 13px/1.4 'Noto Sans KR',sans-serif!important;box-shadow:none!important}
+html.ui545 body #qa68photo[id] .ph-btn.primary{background:#f6f0ea!important;color:#28171d!important;border-color:#f6f0ea!important}
+
+/* ── 15. 퀴즈 · 엽서 · 안내 본문 ─────────────────────── */
+html.ui545 body #pn#pn#pn#pn:not(.leg)[data-ui=quiz] .pin button:has(.letter){display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:48px!important;margin:0 0 8px!important;padding:10px 14px!important;border:1px solid var(--modal-border)!important;border-radius:12px!important;background:none!important;color:var(--modal-ink)!important;text-align:left!important;font:500 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .letter{font-size:12px;min-width:22px;color:var(--modal-muted)}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote{background:#f5ebdf!important;color:#542932!important;padding:22px!important;border:0!important;border-radius:4px!important;display:grid!important;gap:12px!important;margin:16px 0 0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote b,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote p,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote small{color:#542932!important;margin:0!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote button{justify-self:start;min-height:36px!important;padding:6px 14px!important;border:1px solid rgba(84,41,50,.4)!important;border-radius:999px!important;background:none!important;color:#542932!important;font:500 13px/1.4 'Noto Sans KR',sans-serif!important}
+.ui545-notice{font:400 14px/1.55 'Noto Sans KR',sans-serif;color:var(--modal-muted)}
+#ui545 .vc-zone-hud .vc-zone-caption[hidden]{display:none}

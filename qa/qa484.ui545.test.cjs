@@ -54,3 +54,14 @@ test('QA484: 감상평 서버 — 별점 추가 전에 쌓인 데이터와의 �
  j=await post({id:'old',uid:'user00001',op:'unreview'});assert.ok(j.ok&&j.film.rated===0&&!JSON.parse(kv.d['f:old']).rv.some(r=>r.u==='user00001'));
  j=await post({id:'old',uid:'user00002',op:'dislike'});assert.ok(j.ok&&j.film.no===1&&j.film.likes===2,'no가 없던 저장본에도 아니오가 기록된다');
  /* 예전 화면이 읽는 필드는 모두 그대로 있다 */for(const k of ['likes','liked','no','disliked','reviews'])assert.ok(k in j.film,k)});
+test('QA484: 미리보기 얼굴색 — 로비 조명 상쇄값을 미리보기에 곱하지 않고, 썸네일도 같은 톤으로 그린다',()=>{
+ assert.ok(html.includes('window.qa484PV=(r,sc,cam)=>{const v=UA.value,s0=v.clone();v.set(1,1,1);try{r.render(sc,cam)}finally{v.copy(s0)}}'));
+ assert.strictEqual(html.split('qa484PV(').length-1,3,'꾸미기 미리보기 2곳 + 첫 입장 1곳');assert.ok(html.includes('try{clayObject(a);charTone(a)}catch(e){}'));
+ assert.ok(html.includes('m.userData.keep||m.userData.clay'),'복제한 재질에 색 보정을 두 번 하지 않는다')});
+test('QA484: 추가 화면 — 편집 창·화질·채널·상영관·선물·안내창',()=>{const more=rd('ui545/more.js'),ed=rd('ui545/editor.js');
+ for(const n of ['캐릭터 꾸미기','액세서리','part-picker part-picker-inline accessory-picker','vc-name-field','renderPreview','save(value)'])assert.ok(ed.includes(n),n);
+ assert.ok(html.includes("await import(window.UI545?'./ui545/editor.js':'./editor/editor.js')"));
+ assert.ok(html.includes("const q=window.QA484Q;if(q&&q!=='auto')")&&app.includes("['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']"),'화질 설정은 실제 해상도 배율에 연결');
+ assert.ok(app.includes('CFG.CHANNELS.length')&&app.includes('hud.setOccupancy({[cur]:n})'),'채널 5개 · 실제 접속 인원만 표시');
+ for(const n of ['U.openViewMode','일반 관람','스크린 확대','영상 전체화면','vc-zone-caption','is-idle','SCREEN','U.openClosedHall','showBoard=function','window.qa295Open=function','notice=function','vc-self-pop',"qa40Open(key)"])assert.ok(more.includes(n),n);
+ assert.ok(!more.includes('(테스트)')&&!more.includes('예시 점유석'))});

@@ -32,3 +32,25 @@ test('QA484: 감상평 서버 — 별점 1~5, 평균은 실제 집계, 기존 �
  j=await post({id:'f1',uid:'user00004',op:'review',stars:6,name:'라'});assert.strictEqual(j.ok,false);
  j=await post({id:'f1',uid:'user00002',op:'review',text:'글만 고침',name:'나'});assert.strictEqual(j.film.my.s,2,'별점 없이 글만 고치면 별점 유지');
  j=await post({id:'f1',uid:'user00001',op:'like'});assert.ok(j.ok&&j.film.likes===1,'기존 좋아요 동작 유지')});
+test('QA484: 감상평 서버 — 별점 추가 전에 쌓인 데이터와의 호환',async()=>{
+ const m=await import('file://'+path.join(R,'functions/api/reviews.js'));
+ /* 별점 도입 전 KV 모양 그대로: no 없음 · rv에 s 없음 */
+ const legacy={likes:['user00001','user00009'],rv:[{u:'user00001',n:'가',t:'옛 한줄평 1',ts:1700000000000},{u:'user00002',n:'나',t:'옛 한줄평 2',ts:1690000000000}]};
+ const kv={d:{'f:old':JSON.stringify(legacy)},get:async k=>kv.d[k]?JSON.parse(kv.d[k]):null,put:async(k,v)=>{kv.d[k]=v}},env={REVIEWS:kv};
+ const post=b=>m.onRequestPost({request:{json:async()=>b},env}).then(r=>r.json()),get=uid=>m.onRequestGet({request:{url:'http://x/api/reviews?uid='+uid+'&ids=old,none'},env}).then(r=>r.json());
+ let g=await get('user00001');const f=g.films.old;
+ assert.deepStrictEqual([f.likes,f.liked,f.no,f.disliked],[2,true,0,false],'기존 좋아요 집계 그대로');
+ assert.deepStrictEqual(f.reviews.map(r=>[r.n,r.t,r.ts,r.mine]),[['가','옛 한줄평 1',1700000000000,true],['나','옛 한줄평 2',1690000000000,false]],'기존 한줄평 필드·순서 그대로');
+ assert.deepStrictEqual([f.rated,f.avg],[0,null],'별점이 없던 작품은 평가 없음');assert.deepStrictEqual(g.films.none.reviews,[],'기록 없는 작품');
+ /* 읽기만으로는 저장본이 바뀌지 않는다 */assert.strictEqual(kv.d['f:old'],JSON.stringify(legacy));
+ /* 예전 클라이언트(별점 없이 글만 보냄)의 요청도 그대로 동작 */
+ let j=await post({id:'old',uid:'user00003',op:'review',text:'예전 앱에서 쓴 글',name:'다'});assert.ok(j.ok&&j.film.reviews.length===3&&j.film.reviews[0].t==='예전 앱에서 쓴 글'&&j.film.rated===0);
+ /* 기존 글쓴이가 별점을 더해도 다른 사람 글은 그대로, 본인 것은 하나로 유지 */
+ j=await post({id:'old',uid:'user00001',op:'review',stars:5,text:'옛 한줄평 1',name:'가'});const saved=JSON.parse(kv.d['f:old']);
+ assert.strictEqual(saved.rv.filter(r=>r.u==='user00001').length,1);assert.ok(saved.rv.some(r=>r.u==='user00002'&&r.t==='옛 한줄평 2'&&r.s===undefined),'남의 옛 기록은 손대지 않는다');
+ assert.deepStrictEqual([j.film.rated,j.film.avg],[1,5]);assert.deepStrictEqual(saved.likes,['user00001','user00009'],'좋아요 목록 보존');
+ /* 예전 클라이언트가 그 뒤 글만 고쳐도 별점은 남는다 · 지우기(unreview)도 그대로 */
+ j=await post({id:'old',uid:'user00001',op:'review',text:'고친 글',name:'가'});assert.strictEqual(JSON.parse(kv.d['f:old']).rv.find(r=>r.u==='user00001').s,5);
+ j=await post({id:'old',uid:'user00001',op:'unreview'});assert.ok(j.ok&&j.film.rated===0&&!JSON.parse(kv.d['f:old']).rv.some(r=>r.u==='user00001'));
+ j=await post({id:'old',uid:'user00002',op:'dislike'});assert.ok(j.ok&&j.film.no===1&&j.film.likes===2,'no가 없던 저장본에도 아니오가 기록된다');
+ /* 예전 화면이 읽는 필드는 모두 그대로 있다 */for(const k of ['likes','liked','no','disliked','reviews'])assert.ok(k in j.film,k)});

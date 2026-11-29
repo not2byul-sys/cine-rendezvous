@@ -6308,7 +6308,7 @@ function qa263Met(n){try{return (JSON.parse(localStorage.getItem('aic.greeted'))
  /* ---- 만남 기록: 하루 1회 · 2번째 만남에 작은 소품 선물(횟수는 화면에 보이지 않음) ---- */
  const PROPS={'토토':'잘려 나온 필름 조각','마리아 폰 트랩':'기타 피크','알프레도 할아버지':'낡은 영사기 렌즈 캡','앙드레':'택시 미터기 영수증','쥘리에트':'목탄 스케치 한 장','마르셀':'카페 성냥갑','가스통':'옛 우표 한 장','이베트':'재즈 클럽 초대권','마들렌 할머니':'레이스 손수건','에밀 감독':'촬영 슬레이트 조각','클로에':'빨간 스카프 실 한 타래','시몬':'서점 책갈피','미스 모지':'BUVETTE 쿠폰','미시즈 퍼재컬리':'구멍 뚫린 옛 티켓','꽃 파는 소녀':'말린 장미 꽃잎','올드 톰':'아지트 코스터'};
  const meet=g=>{try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||g===me)return;const n=u.displayName,M=J('aic.meet',{}),r=M[n]||(M[n]={days:[],first:Date.now()}),t=today();if(r.days.includes(t)){W('aic.meet',M);return}r.days.push(t);W('aic.meet',M);}catch(e){}};/* QA338: 소품은 선물을 건넸을 때 답례로 */
- window.qa270Prop=n=>PROPS[n]||(n+'의 작은 기념품');
+ window.qa270Prop=n=>PROPS[n]||(n+'의 작은 기념품');window.QA270PROPS=PROPS;/* QA479 */
  const _sm=window.showActorMenu;if(typeof _sm==='function'){window.showActorMenu=function(t,local){try{if(t&&!t.userData.remote)meet(t)}catch(e){}return _sm.apply(this,arguments)};try{showActorMenu=window.showActorMenu}catch(e){}}
  window.qa270Meet=meet;
  /* ---- 공통 창 ---- */
@@ -7046,7 +7046,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
  };
  const generic=()=>G(bx(1.5,1,.03,'#efe6d0'),bx(.12,1,.036,'#a3262a'),bx(1.5,.12,.036,'#a3262a'));
  const build=nm=>{let o;try{o=(B[nm]||generic)()}catch(e){o=generic()}const bb=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();bb.getSize(sz);bb.getCenter(c);const k=2.3/Math.max(sz.x,sz.y,sz.z,.01);const w=new THREE.Group();o.position.sub(c);w.add(o);w.scale.setScalar(k);return w};
- const stage=()=>{const S3=new THREE.Scene();S3.add(new THREE.HemisphereLight(0xfff4e0,0x6a5040,.6),new THREE.AmbientLight(0xffffff,.12));const d=new THREE.DirectionalLight(0xffffff,.65);d.position.set(2,3,4);S3.add(d);const C3=new THREE.PerspectiveCamera(30,1,.1,50);C3.position.set(0,0,7);return {S3,C3}};
+ const stage=()=>{const S3=new THREE.Scene();S3.add(new THREE.HemisphereLight(0xfffaf0,0x9a8a7a,.74),new THREE.AmbientLight(0xffffff,.18));const d=new THREE.DirectionalLight(0xffffff,.72);/* QA479: 소품이 어둡게 보여 조명을 조금 올림 */d.position.set(2,3,4);S3.add(d);const C3=new THREE.PerspectiveCamera(30,1,.1,50);C3.position.set(0,0,7);return {S3,C3}};
  const mkR=cv=>{const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setClearColor(0,0);return r};
  let TR=null;const cache={};
  const img=nm=>{if(cache[nm]!=null)return cache[nm];let u='';
@@ -7067,9 +7067,10 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
    document.body.appendChild(el);V={el,r,raf:0};
    const tick=()=>{if(!V)return;if(auto)ry+=.012;m.rotation.set(rx,ry,0);r.render(S3,C3);V.raf=requestAnimationFrame(tick)};tick();return true}
   catch(e){close();return false}};
- window.QA336={img,open,has:nm=>!!B[nm]};
+ window.QA336={img,open,has:nm=>!!B[nm],B/* QA479: 새 소품을 밖에서 더할 수 있게 */};
 })();
 </script>
+<script src="qa479-props.js"></script>
 <style id="qa305-css">/* QA305: 영사실 두뇌 퍼즐 · QA307: 일반 모달을 가방·수첩과 같은 버건디로 통일(메뉴판·티켓 구매 제외) */
 #qa305{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;background:#10080cb5}
 #qa305 .dlg{width:min(560px,94vw);max-height:90dvh;overflow:auto;border:1px solid #574049;border-radius:12px;background:#211317;color:#f5ebdf;font:16px/1.5 Pretendard,'Noto Sans KR',sans-serif;box-shadow:0 18px 50px -18px rgba(0,0,0,.8);padding:22px;box-sizing:border-box;position:relative}

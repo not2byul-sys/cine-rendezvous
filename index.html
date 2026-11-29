@@ -6358,10 +6358,10 @@ function qa263Met(n){try{return (JSON.parse(localStorage.getItem('aic.greeted'))
   if(b.dataset.k==='eat'){const k=[...ST.sel][0],i=HELD.findIndex(x=>x.k===k);close();if(i>=0)startEat(i);return}
   if(b.dataset.k==='trash'){const ks=ST.sel;if(ST.tab==='ticket'){const a=(store.get('aic.tickets')||[]).filter(t=>!ks.has(String(t.id)));store.set('aic.tickets',a);try{refTK()}catch(e){}}else if(ST.tab==='photo'){const L=qa68List();[...ks].map(x=>+x.slice(1)).sort((a,b)=>b-a).forEach(i=>L.splice(i,1));qa68Persist()}else{const K=J('aic.keeps',[]);[...ks].filter(x=>/^k\d+$/.test(x)).map(x=>+x.slice(1)).sort((a,b)=>b-a).forEach(i=>K.splice(i,1));W('aic.keeps',K);for(let i=HELD.length-1;i>=0;i--){if(ks.has(HELD[i].k)){if(EAT&&EAT.it===HELD[i])EAT=null;HELD.splice(i,1)}}QA88_N=HELD.length;refreshMe()}ST.sel=new Set();toast('버렸어요');re();return}
   /* 티켓 버튼 등은 기존 동작 */const a=b.dataset.a;if(a&&A[a]){close();A[a](b.dataset)}}
- window.qa270={openBook,openBag,close};
+ window.qa270={openBook,openBag,close,thumb:k=>{try{return QA338.cut(thumb(k))}catch(e){return ''}}/* QA484: 새 가방 화면이 같은 3D 썸네일을 쓰도록 */};
  /* 사진을 찍으면 바로 가방에 */const _ps=window.qa68Show;if(typeof _ps==='function'){window.qa68Show=function(cur){const r=_ps.apply(this,arguments);/* QA353: 자동으로 가방에 넣지 않음 · 머리글 없음 */try{const h=document.querySelector('#qa68photo .ph-header');if(h)h.style.display='none'}catch(e){}return r};try{qa68Show=window.qa68Show}catch(e){}}
- A.book=()=>openBook();A.bag=()=>openBag();
- const _pb=PANELS.bag;PANELS.bag=function(mode){if(mode==='trash')return _pb.apply(this,arguments);openBag(mode||'snack')};
+ A.book=()=>window.qa270.openBook();A.bag=()=>window.qa270.openBag();/* QA484: 새 화면(ui545)이 qa270.openBag·openBook을 바꿔 끼울 수 있게 */
+ const _pb=PANELS.bag;PANELS.bag=function(mode){if(mode==='trash')return _pb.apply(this,arguments);window.qa270.openBag(mode||'snack')};
 })();
 </script>
 <script id="qa274-ui">/* QA274: 관리자 '모달 색' · 벽 포스터·액자를 누르면 클로즈업 컷(영화 홍보물 패널 대신) */
@@ -6602,7 +6602,7 @@ html body #qa276gate .qa134 input:focus{border-color:rgba(246,231,204,.45)}
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#6b1d2b';c.fillRect(0,0,512,128);c.fillStyle='#f3e6c8';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Noto Sans KR",sans-serif';c.fillText('감상평 보드',256,68);
   add(new THREE.PlaneGeometry(.78,.195),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}),0,1.74,.03);
   const fx=Math.sin(ry),fz=Math.cos(ry);
-  hitbox(x,(lvl?FH:0)+1.2,z,1.1,1.6,.45,{ctx:'감상평 보드',info:'이 관에서 본 영화의 감상평을 남기고 볼 수 있어요.',fn:()=>open(h),pt:{x:x+fz*1.1,z:z-fx*1.1,zone:lvl?'L1':'L0'},lvl:lvl||0});
+  hitbox(x,(lvl?FH:0)+1.2,z,1.1,1.6,.45,{ctx:'감상평 보드',info:'이 관에서 본 영화의 감상평을 남기고 볼 수 있어요.',fn:()=>window.qa288Open(h)/* QA484 */,pt:{x:x+fz*1.1,z:z-fx*1.1,zone:lvl?'L1':'L0'},lvl:lvl||0});
   layEnd(m_,'rvboard'+h,(h===1?'1관':'2관')+' 감상평 보드',lvl||0)}catch(e){console.warn('QA288',e)}};
  /* QA290: 따로 세우지 않고 기존 '상영 안내' 안내판에서 열기 — 문·꽃·안내판이 몰린 구석을 더 어지럽히지 않게 */
 })();
@@ -7448,4 +7448,5 @@ html body #pn[id] .pin>button.p:last-child,html body #pn[id] .pin>div:last-child
 html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){background:var(--qa421bg,#211317)!important}
 </style>
 <script id="qa421-sticky-bg">(function(){const pn=document.getElementById('pn');if(!pn)return;const set=()=>{const b=pn.querySelector('.pbox');if(!b)return;const c=getComputedStyle(b).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')pn.style.setProperty('--qa421bg',c);const pin=b.querySelector('.pin');if(pin)pn.style.setProperty('--qa421pb',getComputedStyle(pin).paddingBottom)};new MutationObserver(set).observe(pn,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','data-k']});set()})();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><!-- QA484 · V5.45 UI -->
 </body></html>

@@ -1,0 +1,107 @@
+/* QA484 · V5.45 UI 이식 — 핸드오프 컴포넌트(proto.js)를 운영 기능에 연결한다.
+   원칙: 운영의 데이터·서버·3D·동작 함수는 그대로 부르고, 화면만 바꾼다.
+   ?ui545=0 으로 열면 이 레이어가 통째로 꺼져 이전 화면으로 돌아간다. */
+(()=>{'use strict';
+if(/[?&]ui545=0\b/.test(location.search)||typeof createCinemaHUD!=='function'||typeof createCinemaModal!=='function')return;
+const D=document,$=id=>D.getElementById(id),E=(t,c,s)=>{const n=D.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};
+const safe=(fn,d)=>{try{return fn()}catch(e){return d}};
+const shown=e=>!!e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+D.documentElement.classList.add('ui545');
+const root=E('div');root.id='ui545';root.dataset.hide='true';D.body.appendChild(root);
+const U=window.UI545={root};
+
+/* ── 공통 모달 ─────────────────────────────────────────── */
+let activeKey=null;
+const modal=createCinemaModal({mount:D.body,onChange:open=>{if(!open)activeKey=null;syncSoon()}});U.modal=modal;
+const ok=(label='확인',onClick)=>({label,primary:true,onClick});const cancel={label:'취소',cancel:true};
+const notify=t=>safe(()=>toast(t));
+U.confirm=(title,description,label,fn)=>modal.open({title,description,buttons:[cancel,ok(label,fn)]});
+U.notice=(title,description)=>modal.open({title,description,buttons:[ok()]});
+
+/* ── HUD: 로비 ─────────────────────────────────────────── */
+const chN=()=>safe(()=>Math.min(3,CFG.CHANNELS.length),3),cap=()=>safe(()=>CFG.CHANNELS[0].cap,30);
+const hud=createCinemaHUD(root,{channels:Array.from({length:chN()},(_,i)=>String(i+1).padStart(2,'0')),capacity:cap(),onAction:(key,v)=>{
+ if(key==='channel-select'){const i=parseInt(v,10)-1,cur=parseInt(safe(()=>$('cnt').textContent,'1'),10)-1;if(i!==cur)safe(()=>A.chsel({i:String(i)}));syncSoon();return}
+ if(key==='music'){const b=$('lobbyMusic');if(b)b.click();syncSoon();return}
+ if(key==='mute'){safe(()=>CinemaAudio.setMuted(!CinemaAudio.muted));syncSoon();return}
+ if(key==='help'){openHelp();return}
+ if(key==='settings'){openSettings();return}
+}});U.hud=hud;
+const base=hud.element,baseDock=base.querySelector('.vc-dock'),baseSys=base.querySelector('.vc-system'),baseChan=base.querySelector('.vc-channel');
+base.querySelector('.vc-action').remove();/* 상황 액션은 운영 #ctxbar가 맡는다 */
+base.querySelector('.vc-toast').remove();/* 알림은 운영 toast()가 맡는다 */
+/* ── HUD: 상영관·아지트 ─────────────────────────────────── */
+const layer=E('div','vc-hud vc-zone-hud');layer.dataset.theme='cream';layer.hidden=true;root.appendChild(layer);
+const zLeft=E('div','vc-zone-left'),zSys=E('div','vc-system'),zDock=E('nav','vc-dock');zDock.setAttribute('aria-label','퀵메뉴');layer.append(zLeft,zSys,zDock);
+for(const t of ['pointerdown','pointerup','pointermove','click','dblclick','wheel','touchstart','touchend'])layer.addEventListener(t,e=>{if(e.target.closest('button,.vc-dock,.vc-zone-vol'))e.stopPropagation()});
+
+const ICON={bag:'bag',book:'notebook',tt:'film',avatar:'character',camshot:'camera',qa371map:'seat',qa219play:'play',qa219stop:'pause',qa219eat:'snack',qa230buy:'snack',exithall:'exit',goup:'exit',qa199out:'exit'};
+const LABEL={book:'수집함'};
+const PATHS={external:'<path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/>',sound:'<path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',full:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',exit:'<path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>'};
+const pathIcon=k=>{const s=E('span');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATHS[k]+'</svg>';return s.firstChild};
+const sysIcon=k=>{const im=base.querySelector('.vc-system button[data-action="'+k+'"] img');return im?im.cloneNode(true):pathIcon('sound')};
+const press=src=>{if(!src)return;src.click()};
+
+/* 퀵메뉴: 운영 #act의 버튼을 그대로 비춘다(구성·순서·비활성·열림 표시는 운영이 정한다) */
+let dockSig='';
+function mirrorDock(dock,inHall,club){const act=$('act');const src=(act?[...act.querySelectorAll(':scope>button[data-a]')]:[]).filter(b=>!(club&&b.dataset.a==='tt'))/* 아지트 퀵메뉴: 가방·수집함·캐릭터·카메라 */;
+ const sig=(inHall?'H':club?'C':'L')+src.map(b=>[b.dataset.a,b.querySelector('span')?b.querySelector('span').textContent:b.textContent,b.getAttribute('aria-disabled')==='true'?1:0,b.disabled?1:0,b.hidden?1:0].join(':')).join('|');
+ if(sig!==dockSig||dock.childElementCount!==src.length){dockSig=sig;dock.replaceChildren();
+  src.forEach(b=>{const a=b.dataset.a,sp=b.querySelector('span'),label=LABEL[a]||(sp?sp.textContent:b.textContent).trim(),n=E('button');n.type='button';n.dataset.src=a;n.setAttribute('aria-label',b.getAttribute('aria-label')||label);n.setAttribute('aria-pressed','false');
+   if(ICON[a])n.append(window.cinemaDockIcon(ICON[a]));else{const sv=b.querySelector('svg');if(sv){const c=sv.cloneNode(true);c.setAttribute('class','src');n.append(c)}}
+   n.append(E('span','',label));if(b.getAttribute('aria-disabled')==='true')n.setAttribute('aria-disabled','true');n.disabled=b.disabled;n.hidden=b.hidden;
+   n.onclick=()=>{const live=[...$('act').querySelectorAll(':scope>button[data-a]')].find(x=>x.dataset.a===a);press(live)};
+   if(inHall&&/^qa(371map|219play|219stop)$/.test(a))n.setAttribute('data-context-primary','');dock.append(n)})}
+ /* 열려 있는 창의 버튼 표시 */
+ [...dock.children].forEach((n,i)=>{const s=src[i];const on=(s&&s.classList.contains('qa373on'))||(!!activeKey&&n.dataset.src===activeKey);n.setAttribute('aria-pressed',String(!!on))});
+ if(inHall)dock.dataset.playing=String(src.some(b=>b.dataset.a==='qa219stop'));else delete dock.dataset.playing}
+
+const glassBtn=(label,icon,fn,cls,text)=>{const b=E('button',cls);b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.append(icon);if(text!==false)b.append(E('span','',label));b.onclick=fn;return b};
+let zoneSig='';
+function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('#qa157vol input'),snd=$('qa133snd'),full=$('qa133full'),csnd=$('qa413snd'),mus=$('lobbyMusic');
+ const sndOn=!!snd&&/끄기/.test(snd.getAttribute('aria-label')||snd.title||''),csndOn=!!csnd&&csnd.getAttribute('aria-pressed')==='true',musOn=!!mus&&mus.getAttribute('aria-pressed')==='true';
+ const sig=[kind,shown(yt),shown(ex)&&ex.textContent,shown(vol),shown(snd),sndOn,shown(full),shown(csnd),csndOn,shown(mus),musOn,innerWidth<700].join('|');
+ if(sig!==zoneSig){zoneSig=sig;layer.dataset.zone=kind==='hall'?'hall':'club';zLeft.replaceChildren();zSys.replaceChildren();
+  if(kind==='hall'){if(shown(yt))zLeft.append(glassBtn('유튜브에서 보기',pathIcon('external'),()=>press($('cyt')),'vc-glass'));
+   if(shown(snd)||shown(vol)){const g=E('div','vc-zone-vol vc-glass');if(shown(snd)){const a=glassBtn(sndOn?'영화 소리 끄기':'영화 소리 켜기',sysIcon('mute'),()=>{press($('qa133snd'));syncSoon()},'vc-zone-audio',false);a.setAttribute('aria-pressed',String(sndOn));g.append(a)}
+    if(shown(vol)){const r=E('input');r.type='range';r.min=0;r.max=100;r.value=vol.value;r.setAttribute('aria-label','영화 소리 크기');const out=E('output','',String(vol.value));r.oninput=()=>{const v=D.querySelector('#qa157vol input');if(v){v.value=r.value;v.dispatchEvent(new Event('input',{bubbles:true}));v.dispatchEvent(new Event('change',{bubbles:true}))}out.textContent=r.value};g.append(r,out)}zSys.append(g)}
+   if(shown(full))zSys.append(glassBtn(full.getAttribute('aria-label')||'크게 보기',pathIcon('full'),()=>{press($('qa133full'));syncSoon()},'vc-glass',false))}
+  else{if(shown(ex))zLeft.append(glassBtn(ex.textContent.trim()||'나가기',pathIcon('exit'),()=>press($('qa384x')),'vc-glass'));
+   if(shown(mus)){const b=glassBtn('배경음악'+(musOn?' 끄기':' 켜기'),sysIcon('music'),()=>{press($('lobbyMusic'));syncSoon()},'vc-glass vc-zone-audio',false);b.setAttribute('aria-pressed',String(musOn));zSys.append(b)}
+   if(shown(csnd)){const b=glassBtn('영상 소리'+(csndOn?' 끄기':' 켜기'),sysIcon('mute'),()=>{press($('qa413snd'));syncSoon()},'vc-glass vc-zone-audio',false);b.setAttribute('aria-pressed',String(csndOn));zSys.append(b)}
+   zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
+  zLeft.hidden=!zLeft.childElementCount;zSys.hidden=!zSys.childElementCount}
+ mirrorDock(zDock,kind==='hall',kind==='club')}
+
+function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe(()=>me?String(curZone(me)):'','');
+ const live=!!zone&&shown(bar)&&getComputedStyle(bar).opacity!=='0'&&!!act&&act.querySelector('button[data-a]');
+ root.dataset.hide=String(!live);if(!live)return;
+ const kind=D.body.classList.contains('inhall')||zone[0]==='H'?'hall':(zone==='B'||zone==='P')?'club':'lobby';
+ base.hidden=kind!=='lobby';layer.hidden=kind==='lobby';
+ if(kind==='lobby'){mirrorDock(baseDock,false);
+  const t=safe(()=>($('chtx').textContent+' '+$('cnt').textContent).trim(),'로비 01');if(baseChan.firstChild.textContent!==t)hud.setChannel(t);
+  baseChan.style.visibility=shown($('chip'))?'':'hidden';
+  const mus=$('lobbyMusic');const mb=base.querySelector('[data-action=music]');mb.hidden=!shown(mus);if(mus)hud.setPressed('music',mus.getAttribute('aria-pressed')==='true');
+  hud.setPressed('mute',!safe(()=>CinemaAudio.muted,false))}
+ else renderZone(kind)}
+let soon=0;const syncSoon=()=>{if(soon)return;soon=setTimeout(()=>{soon=0;safe(sync)},40)};U.sync=syncSoon;
+new MutationObserver(syncSoon).observe(D.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-pressed','aria-disabled','aria-label','style']});
+setInterval(()=>safe(sync),600);addEventListener('resize',syncSoon);
+
+/* ── 도움말 · 설정 ─────────────────────────────────────── */
+function openHelp(){activeKey='help';modal.open({title:'조작 방법',description:'바닥 또는 오브젝트를 클릭해 이동합니다.',buttons:[ok()]})}
+const settingsRow=(label,sub,fn)=>{const b=E('button','vc-settings-row');b.type='button';const t=E('div','vc-settings-label');t.append(E('strong','',label));if(sub)t.append(E('small','',sub));b.append(t,E('span','vc-settings-chevron','›'));b.onclick=fn;return b};
+function openSettings(){activeKey='settings';const content=E('div','vc-settings'),menu=E('div','vc-settings-group');
+ const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
+ menu.append(E('h3','','서비스'),settingsRow('공유하기','극장 링크 공유',()=>{modal.close();safe(()=>window.qa267Share())}),settingsRow('아이디·비밀번호 관리',id?'등록된 아이디: '+id:'미등록 · 기록 저장 및 불러오기',openAccount));
+ content.append(menu);modal.open({title:'설정',content,buttons:[ok('닫기')]})}
+function openAccount(){const body=E('div','vc-settings'),info=E('div','vc-settings-account');
+ const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
+ info.append(E('strong','',id||'등록된 아이디가 없어요.'),E('small','',id?'등록된 기록을 관리할 수 있어요.':'아이디 등록 후 가방과 수집함의 기록을 저장할 수 있어요.'));body.append(info);
+ const g=E('div','vc-settings-group'),reg=settingsRow('아이디 등록','닉네임과 숫자 4자리 비밀번호',()=>{modal.close();safe(()=>A.qa341new())});reg.disabled=!!id;
+ g.append(reg,settingsRow('기록 불러오기','등록한 아이디와 비밀번호로 이어하기',()=>{modal.close();safe(()=>A.qa341load())}));body.append(g);
+ modal.open({title:'아이디·비밀번호 관리',content:body,buttons:[{label:'뒤로',onClick:()=>{openSettings();return false}},ok('닫기')]})}
+U.openSettings=openSettings;U.openHelp=openHelp;
+U.setActive=k=>{activeKey=k;syncSoon()};
+syncSoon();
+})();

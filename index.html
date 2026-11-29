@@ -3331,7 +3331,7 @@ function itemMesh(k){const g=new THREE.Group(),Cy=(rt,rb,h,c,y,x=0,z=0,seg=10)=>
  else if(k==='rivoli'){/* QA172: 종이 띠 + 반쯤 벗긴 금박 + 칸이 나뉜 초콜릿 */const chm=new THREE.MeshPhongMaterial({color:0x4a2614,shininess:50,specular:0x3a2010});Bx(.2,.022,.1,0xc9a24a,0,.011,0);for(let a=0;a<3;a++)for(let b=0;b<3;b++){const q=new THREE.Mesh(new THREE.BoxGeometry(.028,.012,.028),chm);q.position.set(.05+a*.03-.03+.01,.027,-.03+b*.03);g.add(q)}const sl=Bx(.11,.026,.104,0x1f2a44,-.045,.013,0);const L=window.qa163Lab&&qa163Lab('rivoli');if(L){const p=new THREE.Mesh(new THREE.PlaneGeometry(.108,.1),new THREE.MeshLambertMaterial({map:L}));p.rotation.x=-Math.PI/2;p.position.set(-.045,.0265,0);g.add(p)}}
  else if(k==='reglisse'){/* QA485: 감초 봉봉 — 종이 봉지 + 검은 감초 사탕(동글·말이) */const T=window.qa163Lab&&qa163Lab('reglisse');const bag=Bx(.1,.12,.05,0xf1e8d6,0,.06,0);if(T){const p=new THREE.Mesh(new THREE.PlaneGeometry(.096,.11),new THREE.MeshLambertMaterial({map:T}));p.position.set(0,.06,.0256);g.add(p)}Bx(.104,.012,.054,0xe4d6bb,0,.126,0);const lq=new THREE.MeshPhongMaterial({color:0x151012,shininess:80,specular:0x6a5a60});[[-.03,.02],[.0,-.025],[.035,.015]].forEach(([x,z],i_)=>{const r_=new THREE.Mesh(new THREE.TorusGeometry(.012,.006,8,16),lq);r_.rotation.x=Math.PI/2;r_.position.set(x+.07,.008,z);g.add(r_);const b_=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.012,12),lq);b_.position.set(x-.07,.006,z*.8+(i_-1)*.01);g.add(b_)})}
  else if(k==='cacahuete'){/* QA485: 구운 땅콩 — 윗단을 접은 크라프트 종이 봉투 + 껍질째 땅콩 */const kr=0xb98a55;Cy(.042,.036,.13,kr,.065,0,0,10);const fold=Cy(.044,.044,.02,0xa67945,.135,0,0,10);fold.rotation.y=.2;const sh=new THREE.MeshLambertMaterial({color:0xcfa268});[[-.015,.01,.3],[.015,-.008,-.6],[.0,.015,1.1],[.012,.012,.2]].forEach(([x,z,r],i_)=>{const n_=new THREE.Group();n_.position.set(x,.148+(i_%2)*.008,z);n_.rotation.set(.4,r,.3);g.add(n_);[-1,1].forEach(sd=>{const b_=new THREE.Mesh(new THREE.SphereGeometry(.009,10,8),sh);b_.scale.set(1.15,1,1);b_.position.x=sd*.007;n_.add(b_)})})}
- else if(k==='openchoc'){/* QA485: 개관 기념 초콜릿 — 금박을 반쯤 벗긴 판초콜릿 + 와인색 띠지(띠지 그림은 미확정이라 무늬 없이) */const chm=new THREE.MeshPhongMaterial({color:0x4a2614,shininess:50,specular:0x3a2010});Bx(.2,.022,.1,0xd6b45a,0,.011,0);for(let a=0;a<3;a++)for(let b=0;b<3;b++){const q=new THREE.Mesh(new THREE.BoxGeometry(.028,.012,.028),chm);q.position.set(.05+a*.03-.03+.01,.027,-.03+b*.03);g.add(q)}Bx(.11,.026,.104,0x6b1f2e,-.045,.013,0);Bx(.112,.027,.012,0xd6b45a,-.045,.0135,0)}
+ else if(k==='openchoc'){/* QA485: 개관 기념 초콜릿 — 그림(opening-chocolate.png)과 같은 분홍 원형 틴 + 금색 테두리, 뚜껑을 비스듬히 열고 트러플이 보이게 */const pk=0xe8b9c0,gd=new THREE.MeshPhongMaterial({color:0xc9a24a,shininess:80,specular:0xfff0c0});Cy(.085,.085,.05,pk,.025,0,0,28);const r1=Cy(.087,.087,.008,0,.05,0,0,28);r1.material=gd;const r2=Cy(.087,.087,.006,0,.003,0,0,28);r2.material=gd;Cy(.08,.08,.004,0x5a1a24,.049,0,0,28);[[0,0],[.045,0],[-.045,0],[.022,.04],[-.022,.04],[.022,-.04],[-.022,-.04]].forEach(([x,z],i_)=>Sp(.018,[0x3b1d0e,0x6a3a1e,0x4a2614][i_%3],x,.06,z));const lid=new THREE.Group();lid.position.set(.07,.06,0);lid.rotation.z=-1.1;g.add(lid);const lt=new THREE.Mesh(new THREE.CylinderGeometry(.088,.088,.014,28),mat(pk));lt.position.x=.088;lid.add(lt);const lr=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.006,28),gd);lr.position.set(.088,-.005,0);lid.add(lr)}
  else if(k==='crokm'){Cy(.12,.12,.008,0xf6f0e4,.004,0,0,24);Bx(.14,.02,.1,0xe0b070,0,.018,0);Bx(.13,.012,.092,0xf2d27a,0,.034,0);Bx(.14,.02,.1,0xd8a060,0,.05,0);Bx(.12,.007,.082,0xe2a846,0,.063,0)}
  else if(k==='jbeurre'){const b_=Cy(.034,.034,.26,0xd9a35a,.04,0,0,14);b_.rotation.z=Math.PI/2;const w_=Cy(.037,.037,.1,0xf3ecdc,.04,.07,0,14);w_.rotation.z=Math.PI/2;Bx(.15,.008,.05,0xe89a9a,-.04,.06,0);[-.1,-.03,.04].forEach(x=>Bx(.012,.004,.05,0xb8742e,x,.073,0))}
  else if(k==='madel'){Cy(.1,.1,.005,0xfaf6ee,.003,0,0,24);[[-.04,-.02,.3],[.035,-.025,-.4],[0,.04,1.6]].forEach(([x,z,r])=>{const m_=Sp(.042,0xe0a850,x,.02,z);m_.scale.set(.85,.42,1.25);m_.rotation.y=r})}
@@ -5252,7 +5252,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
   glacier:{nm:'아이스크림 바 포장지',v:[{t:'GLACIER NORD',s:'Vanille enrobée chocolat'}]},
   bebert:{nm:'캐러멜 상자 뚜껑',v:[{t:'CARAMEL BÉBERT',s:'Caramels tendres au beurre'}]},
   rivoli:{nm:'초콜릿 은박지',v:[{t:'CHOCOLAT RIVOLI',s:'Chocolat au lait'}]},
-  /* QA485: 개관 기념 초콜릿을 먹으면 자동 수집되는 한정판 포장지 — 전용 이미지는 미확정(만들지 않음) */openchoc:{nm:'개관 기념 초콜릿 포장지',limited:1,v:[{t:'',s:'개관 기념 한정판'}]}
+  /* QA485: 개관 기념 초콜릿을 먹으면 자동 수집되는 빈 틴케이스(opening-chocolate-empty.png) */openchoc:{nm:'개관 기념 초콜릿 틴케이스',limited:1,v:[{t:'',s:'개관 기념 한정판'}]}
  };
  const get=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};let ch=0;Object.keys(o).forEach(id=>{if(/^pop/.test(id)){delete o[id];ch=1;return}const [k,vi]=id.split(':');if(vi==='1'){/* 예전 한정판은 기본판 수량에 합침 */o[k+':0']=(o[k+':0']||0)+(o[id]||0);delete o[id];ch=1}});if(ch)try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}return o}catch(e){return {}}},put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
  window.qa121Keep=function(k){if(!D[k])return null;const id=k+':0',o=get();o[id]=(o[id]||0)+1;put(o);return {id,rare:false}};
@@ -6056,7 +6056,7 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
  A.qa219stop=()=>{if(!curSp)return;try{const e_=$('qa171end');if(e_)e_.remove()}catch(e){}A.cstand();hudUpd()};
  A.qa219eat=()=>{if(!HELD.some(x=>!isFlower(x.k))){toast('먹을 간식이 없어요. 매점이나 안내원 자닌에게 사 보세요');return}try{qa370Snack()}catch(e){toast('가방에서 먹을 간식을 골라주세요')}/* QA367 · QA370: B안 07 내 간식 */};
 /* QA232: 게임 안 모든 버튼 — 볼드·세미볼드(600 이상) 글자를 미디움(500)으로 */
-(function(){let q=0;const fix=()=>{q=0;document.querySelectorAll('button,[role=button],[role=checkbox]').forEach(b=>{if(window.UI545&&b.closest('#ui545,.vc-modal,.iv-full-view,.vc-self-pop,#pn,.qa134,#qa266,#qa338v,#qa336v,#qa68photo,#ctxbar,#actorMenu,#qa127map'))return/* QA484: V5.45 화면은 핸드오프의 글자 굵기(600)를 그대로 쓴다 */;[b,...b.querySelectorAll('*')].forEach(e=>{if(e.nodeType!==1)return;if(+getComputedStyle(e).fontWeight>=600)e.style.setProperty('font-weight','500','important')})})};
+(function(){let q=0;const fix=()=>{q=0;document.querySelectorAll('button,[role=button],[role=checkbox]').forEach(b=>{if(window.UI545&&b.closest('#vc-onboarding,#ui545,.vc-modal,.iv-full-view,.vc-self-pop,#pn,.qa134,#qa266,#qa338v,#qa336v,#qa68photo,#ctxbar,#actorMenu,#qa127map'))return/* QA484: V5.45 화면은 핸드오프의 글자 굵기(600)를 그대로 쓴다 */;[b,...b.querySelectorAll('*')].forEach(e=>{if(e.nodeType!==1)return;if(+getComputedStyle(e).fontWeight>=600)e.style.setProperty('font-weight','500','important')})})};
  const kick=()=>{if(!q)q=requestAnimationFrame(fix)};new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});kick()})();
 /* QA234: 영화관람 순서 — ① 불이 서서히 꺼지고 ② 커튼이 서서히 열리고 ③ 영상이 페이드인. 관람중단하면 멈춘 지점 기억 */
 (function(){window.QA234CT=window.QA234CT||{};const _play=A.qa219play,_stop=A.qa219stop,_cs=A.cstand;
@@ -7453,25 +7453,45 @@ html body #pn[id] .pin>button.p:last-child,html body #pn[id] .pin>div:last-child
 html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){background:var(--qa421bg,#211317)!important}
 </style>
 <script id="qa421-sticky-bg">(function(){const pn=document.getElementById('pn');if(!pn)return;const set=()=>{const b=pn.querySelector('.pbox');if(!b)return;const c=getComputedStyle(b).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')pn.style.setProperty('--qa421bg',c);const pin=b.querySelector('.pin');if(pin)pn.style.setProperty('--qa421pb',getComputedStyle(pin).paddingBottom)};new MutationObserver(set).observe(pn,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','data-k']});set()})();</script>
-<script id="qa485-openchoc">/* QA485: 개관 기념 초콜릿 — 캐릭터를 정하고 로비에 처음 들어오면 한 번 선물. 판매 메뉴와 따로 관리(MENU에 없음).
-   지급 기록은 aic.openchoc(계정 저장 키에 포함) — 다시 접속하거나 계정을 불러와도 다시 주지 않는다. 먹으면 한정판 포장지가 수집된다(qa121Keep). */
-(function(){const KEY='aic.openchoc',K='openchoc';
+<script id="qa485-openchoc">/* QA485 · V5.45 온보딩: 개관 기념 초콜릿 + 아이디 등록.
+   - 등록하지 않은 사람은 로비에 들어올 때마다 온보딩(ui545/onboarding.js · design-handoff/v5.45/onboarding.html 그대로)을 본다. 등록한 사람은 바로 로비 — 단 초콜릿을 아직 받지 않았으면 선물 단계만 한 번(등록 단계 생략).
+   - 초콜릿은 사용자당 한 번(aic.openchoc · 계정 저장 키). 이미 받았으면 선물 단계는 건너뛰고 등록 단계부터.
+   - 등록 = 기존 계정 만들기(QA341 push 'create') — 가방·수집함이 저장되고 수첩이 열린다. '나중에 할게요' = 수첩 잠김(UI 레이어의 inv.js).
+   - 먹으면 빈 틴케이스가 수집함 › 패키지에 자동으로 들어간다(qa121Keep). 판매 메뉴와 따로 관리(MENU에 없음). */
+(function(){const KEY='aic.openchoc',K='openchoc',ASSET='qa95_assets/snack/';
+ try{(window.QA287SNACK=window.QA287SNACK||{})[K]=ASSET+'opening-chocolate.png';(window.QA287PKG=window.QA287PKG||{})[K]=ASSET+'opening-chocolate-empty.png'}catch(e){}
  const given=()=>{try{return !!localStorage.getItem(KEY)}catch(e){return true}};
- const busy=()=>{const $=id=>document.getElementById(id),j=$('join'),f=$('cine-first-load'),pn=$('pn');return (j&&!j.hidden)||(f&&f.isConnected&&getComputedStyle(f).display!=='none')||(pn&&!pn.hidden)||!!document.querySelector('dialog[open],.qa134,#qa338v,#qa336v,#qa338cam,#ui545-editor,#qa68photo:not([hidden])')||(window.QA66&&QA66.open)};
+ const acct=()=>{try{return !!JSON.parse(localStorage.getItem('aic.acct')||'null')}catch(e){return false}};
  const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+ /* lite: 가방 되돌리기용 — 온보딩이 떠 있어도 진행(등록할 때 초콜릿이 함께 저장되게) */const busy=lite=>{const $=id=>document.getElementById(id),j=$('join'),f=$('cine-first-load'),pn=$('pn');return (j&&!j.hidden)||(f&&f.isConnected&&getComputedStyle(f).display!=='none')||(!lite&&pn&&!pn.hidden)||!!document.querySelector(lite?'#qa338v':'dialog[open],.qa134,#qa338v,#qa336v,#qa338cam,#ui545-editor,#vc-onboarding,#qa68photo:not([hidden])')||(!lite&&window.QA66&&QA66.open)};
  const give=()=>{if(given())return;wr({t:Date.now(),st:'held'});try{holdAdd([K])}catch(e){HELD.push({k:K})}try{hudUpd()}catch(e){}try{toast('가방에 넣었어요')}catch(e){}};
- const src=()=>{try{return (window.QA287SNACK||{})[K]||window.qa115Thumb(K)||''}catch(e){return ''}};
- function show(){const T='극장에 오신 것을 환영해요!',D='개관을 기념해\n특별한 초콜릿을 선물로 드려요.',C='초콜릿을 먹고 나면\n포장지도 수집할 수 있어요.';
-  if(window.UI545&&UI545.inv&&UI545.inv.overlay){UI545.inv.overlay({kind:'snack',title:IT[K][1],src:src()},{reward:true,welcome:true,title:T,desc:D,caption:C,buttons:[['가방에 넣기',give,true]]});return}
-  /* 이전 화면: 운영 획득 화면 그대로 */window.QA338&&QA338.view({rw:1,img:src(),title:T+'\n'+D,cap:C,modal:1,btns:[['가방에 넣기',give,1]]})}
- let t0=0;const iv=setInterval(()=>{try{if(given()){clearInterval(iv);return}if(typeof me==='undefined'||!me||String(curZone(me))[0]!=='L'){t0=0;return}if(busy()){t0=0;return}if(!t0){t0=Date.now();return}if(Date.now()-t0<1500)return;clearInterval(iv);show()}catch(e){}},500);
+ const ERR={taken:'이미 쓰는 아이디예요',locked:'잠시 뒤에 다시 해 주세요',bad_input:'아이디는 1~16자, 비밀번호는 숫자 4자리예요'};
+ /* 기존 '등록하기'(QA341)와 같은 처리 */
+ const register=async({id,pin})=>{const ID=window.QA422ID?QA422ID(id):String(id).trim();if(window.QA422OK&&!QA422OK(ID)){toast(ERR.bad_input);throw new Error('bad_input')}
+  localStorage.setItem('aic.acct',JSON.stringify({id:ID,pin}));const r=window.QA341?await QA341.push('create'):null;
+  if(!r||!r.ok){const e=r&&r.error;if(e==='taken'||e==='locked'||e==='bad_input'){localStorage.removeItem('aic.acct');toast(ERR[e]);throw new Error(e)}/* 서버에 닿지 않아도 이 브라우저에는 저장 */localStorage.setItem('aic.saveAsked','1');toast('가방과 수첩이 열렸어요 · 지금은 이 브라우저에만 저장돼요');return}
+  localStorage.setItem('aic.saveAsked','1');toast('가방과 수첩이 열렸어요')};
+ const skip=async()=>{localStorage.setItem('aic.saveAsked','1');setTimeout(()=>{try{toast('가방에 넣어둘게요. 등록하지 않으면 기록이 사라질 수 있어요.',3200)}catch(e){}},200)};
+ function show(){
+  if(window.VCOpening){const root=document.createElement('div');root.id='vc-onboarding';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');['pointerdown','pointerup','click','wheel','touchstart','touchend','keydown'].forEach(t=>root.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(root);
+   const reg=acct(),done=()=>{root.remove();try{hudUpd()}catch(e){}};
+   /* 이미 등록한 사람: 선물 단계만 보고(최초 1회) 등록 단계는 건너뛴다 — 디자인 코드는 그대로 두고, 선물 다음에 그려지는 등록 화면을 그리기 전에 닫는다 */
+   if(reg)new MutationObserver((m,o)=>{if(root.querySelector('form')){o.disconnect();done()}}).observe(root,{childList:true,subtree:true});
+   VCOpening.mount(root,{registered:false,assetBase:ASSET,onClaim:async()=>{give()},onRegister:register,onSkip:skip,onFinish:done});
+   /* 이미 선물을 받았으면 선물 단계는 넘기고 등록 단계부터(중복 지급 없음) */if(given()&&root.isConnected){const b=root.querySelector('.claim');if(b)b.click()}return}
+  /* 이전 화면(?ui545=0): 운영 획득 화면 */if(!given())window.QA338&&QA338.view({rw:1,img:ASSET+'opening-chocolate.png',title:'씨네 랑데부에 오신 것을 환영해요!\n개관을 기념해 특별한 초콜릿을 선물로 드려요.',cap:'초콜릿을 먹고 나면 케이스도 수집할 수 있어요.',modal:1,btns:[['가방에 넣기',give,1]]})}
+ /* 등록한 사람은 온보딩 없이 로비(아직 초콜릿을 받지 않았다면 선물 단계만 한 번). 등록하지 않은 사람은 이 페이지에서 한 번 */
+ let t0=0;const iv=setInterval(()=>{try{if(acct()&&given()){clearInterval(iv);return}if(typeof me==='undefined'||!me||String(curZone(me))[0]!=='L'){t0=0;return}if(busy()){t0=0;return}if(!t0){t0=Date.now();return}if(Date.now()-t0<1200)return;clearInterval(iv);show()}catch(e){}},400);
  /* 보상 유실 방지: 지급 기록이 'held'인데 새로 열린 페이지의 가방에 없으면(새로고침 · 계정 불러오기로 가방이 바뀜) 한 번 되돌려 넣는다.
     접속 중에 가방에서 사라지면(먹기 · 선물 · 버리기) 'gone'으로 바꿔 다시 넣지 않는다. 계정 불러오기의 가방 복구(aic.heldRestore)가 끝난 뒤에만 확인한다. */
- let ready=false,tr=0;setInterval(()=>{try{const o=rd();if(!o||typeof me==='undefined'||!me)return;const has=HELD.some(x=>x.k===K);
-  if(!ready){if(localStorage.getItem('aic.heldRestore')){tr=0;return}if(!tr){tr=Date.now();return}if(Date.now()-tr<3000)return;ready=true;if(o.st==='held'&&!has){holdAdd([K]);try{hudUpd()}catch(e){}}return}
+ let ready=false,tr=0;setInterval(()=>{try{if(typeof me==='undefined'||!me)return;
+  /* 손에 든 것이 있는데 캐릭터를 다시 만들어 손이 비어 보이면(첫 입장 캐릭터 화면 · 가방 복구 직후) 다시 쥐여 준다 — 먹기가 바로 멈추던 문제 */if(!busy(true)&&HELD.length&&!QA115_OFF&&!me.userData.carry)refreshMe();
+  const o=rd();if(!o)return;const has=HELD.some(x=>x.k===K);
+  /* 첫 입장 캐릭터 화면('이대로 입장')이 캐릭터를 다시 만들기 때문에, 그 화면이 닫히고 로비가 비었을 때 확인한다 */
+  if(!ready){if(localStorage.getItem('aic.heldRestore')||busy(true)){tr=0;return}if(!tr){tr=Date.now();return}if(Date.now()-tr<1500)return;ready=true;if(o.st==='held'&&!has){holdAdd([K]);try{hudUpd()}catch(e){}}return}
   if(o.st==='held'&&!has){o.st='gone';wr(o)}}catch(e){}},700);
- window.QA485={show,give,given};
+ window.QA485={show,give,given,register,skip};
 })();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&family=Noto+Sans+KR:wght@600&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><!-- QA484 · V5.45 UI -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&family=Noto+Sans+KR:wght@600;700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><link rel="stylesheet" href="ui545/onboarding.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->
 </body></html>

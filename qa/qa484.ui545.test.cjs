@@ -1,0 +1,34 @@
+/* QA484: V5.45 UI 이식 — 연결 구조와 '테스트 데이터를 들여오지 않는다'는 약속을 고정 */
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
+const R=path.join(__dirname,'..'),rd=f=>fs.readFileSync(path.join(R,f),'utf8');
+const html=rd('index.html'),proto=rd('ui545/proto.js'),app=rd('ui545/app.js'),inv=rd('ui545/inv.js'),pan=rd('ui545/panels.js'),css=rd('ui545/app.css'),pcss=rd('ui545/proto.css');
+test('QA484: 새 UI 레이어는 운영 스크립트 뒤에, 정해진 순서로 실린다',()=>{
+ const i=n=>html.indexOf(n);for(const n of ['ui545/proto.css','ui545/app.css','ui545/proto.js','ui545/app.js','ui545/inv.js','ui545/panels.js'])assert.ok(i(n)>0,n);
+ assert.ok(i('ui545/proto.js')<i('ui545/app.js')&&i('ui545/app.js')<i('ui545/inv.js')&&i('ui545/inv.js')<i('ui545/panels.js'));
+ assert.ok(i('ui545/proto.js')>html.lastIndexOf('<script id="'),'운영 스크립트가 모두 끝난 뒤에 실려야 한다')});
+test('QA484: 핸드오프 컴포넌트가 그대로 들어 있다',()=>{for(const n of ['window.createCinemaHUD=','window.createCinemaModal=','window.openCinemaOrder=','window.cinemaTicketPreview=','433.97265625'])assert.ok(proto.includes(n),n);
+ assert.ok(pcss.includes('.vc-modal{')&&pcss.includes('.vc-hud .vc-dock')&&!/(^|\})\s*(html|body)\s*\{/.test(pcss),'데모용 html·body 규칙은 빼야 한다')});
+test('QA484: 끄는 스위치(?ui545=0)가 있다',()=>{assert.ok(app.includes('ui545=0'))});
+test('QA484: 데모의 가짜 데이터·테스트 문구·localStorage 시뮬레이션은 들여오지 않는다',()=>{const mine=app+inv+pan;
+ for(const bad of ['Psyche_26','(테스트)','테스트 티켓','sample-','cinema-demo','예시 이미지','YTK21v_oEgk','체스터필드','onReset','12/30'])assert.ok(!mine.includes(bad),bad);
+ assert.ok(!proto.includes('cinema-demo-reviews')&&!proto.includes('sample-polaroid'))});
+test('QA484: 가방 = 간식·티켓·수첩(소문/감상기록), 수집함 = 소품·카드·패키지·사진첩',()=>{
+ assert.ok(inv.includes("bag:[['snack','간식'],['ticket','티켓'],['notebook','수첩']]"));assert.ok(inv.includes("notebook:[['etc','소품'],['people','카드'],['wrap','패키지'],['photo','사진첩']]"));
+ assert.ok(inv.includes("[['things','소문'],['reviews','감상기록']]"));
+ for(const k of ['aic.keeps','aic.memos','aic.wraps','aic.tickets','qa68List','qa255Cards','HELD'])assert.ok(inv.includes(k),'기존 저장 위치를 그대로 읽어야 한다: '+k)});
+test('QA484: 운영 진입점은 그대로 두고 화면만 바꿔 끼운다',()=>{
+ assert.ok(html.includes('A.book=()=>window.qa270.openBook();A.bag=()=>window.qa270.openBag();'));assert.ok(inv.includes('window.qa270.openBag=')&&inv.includes('PANELS.tt=function'));
+ assert.ok(pan.includes('tc3=function')&&pan.includes('qa13Punch=function')&&pan.includes('opanel=function')&&pan.includes('A.obuy()'),'발권·펀칭·주문은 운영 함수로 이어져야 한다');
+ assert.ok(app.includes("LABEL={book:'수집함'}")&&app.includes("b.dataset.a==='tt'"),'퀵메뉴 이름·아지트 구성')});
+test('QA484: 펀칭 자리는 글자와 겹치지 않는 범위에서 한 번 정해 저장값을 쓴다',()=>{assert.ok(pan.includes('70+Math.random()*13')&&pan.includes('11+Math.random()*6')&&pan.includes('clamp(t.punchX,70,83,76)'))});
+test('QA484: 미션(퀴즈 풀기)만 채움 버튼',()=>{assert.ok(app.includes('퀴즈 풀기')&&css.includes('#ctxbar button[data-mission=true]')&&css.includes('#actorMenu[id][id][id] button[data-mission=true]'))});
+test('QA484: 감상평 서버 — 별점 1~5, 평균은 실제 집계, 기존 한줄평 보존',async()=>{
+ const m=await import('file://'+path.join(R,'functions/api/reviews.js'));const kv={d:{},get:async k=>kv.d[k]?JSON.parse(kv.d[k]):null,put:async(k,v)=>{kv.d[k]=v}},env={REVIEWS:kv};
+ const post=b=>m.onRequestPost({request:{json:async()=>b},env}).then(r=>r.json());
+ let j=await post({id:'f1',uid:'user00001',op:'review',text:'옛 한줄평',name:'가'});assert.ok(j.ok&&j.film.rated===0&&j.film.avg===null&&j.film.reviews.length===1);
+ j=await post({id:'f1',uid:'user00002',op:'review',stars:4,name:'나'});assert.ok(j.ok&&j.film.rated===1&&j.film.avg===4&&j.film.reviews.length===1,'별점만 남기면 한줄평 목록에는 안 나온다');
+ j=await post({id:'f1',uid:'user00002',op:'review',stars:2,text:'고쳐 씀',name:'나'});assert.ok(j.film.rated===1&&j.film.avg===2&&j.film.my.s===2,'같은 사람은 한 작품에 하나 — 수정');
+ j=await post({id:'f1',uid:'user00003',op:'review',stars:5,name:'다'});assert.strictEqual(j.film.avg,3.5);
+ j=await post({id:'f1',uid:'user00004',op:'review',stars:6,name:'라'});assert.strictEqual(j.ok,false);
+ j=await post({id:'f1',uid:'user00002',op:'review',text:'글만 고침',name:'나'});assert.strictEqual(j.film.my.s,2,'별점 없이 글만 고치면 별점 유지');
+ j=await post({id:'f1',uid:'user00001',op:'like'});assert.ok(j.ok&&j.film.likes===1,'기존 좋아요 동작 유지')});

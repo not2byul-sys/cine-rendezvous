@@ -75,6 +75,7 @@ function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('
 
 function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe(()=>me?String(curZone(me)):'','');
  const live=!!zone&&shown(bar)&&getComputedStyle(bar).opacity!=='0'&&!!act&&act.querySelector('button[data-a]');
+ /* 미션 액션(퀴즈 풀기)만 채움 버튼 */D.querySelectorAll('#actorMenu button,#ctxbar button').forEach(b=>{const m=String(/^퀴즈 풀기$/.test(b.textContent.trim()));if(b.dataset.mission!==m)b.dataset.mission=m});
  root.dataset.hide=String(!live);if(!live)return;
  const kind=D.body.classList.contains('inhall')||zone[0]==='H'?'hall':(zone==='B'||zone==='P')?'club':'lobby';
  base.hidden=kind!=='lobby';layer.hidden=kind==='lobby';
@@ -101,6 +102,8 @@ function openAccount(){const body=E('div','vc-settings'),info=E('div','vc-settin
  const g=E('div','vc-settings-group'),reg=settingsRow('아이디 등록','닉네임과 숫자 4자리 비밀번호',()=>{modal.close();safe(()=>A.qa341new())});reg.disabled=!!id;
  g.append(reg,settingsRow('기록 불러오기','등록한 아이디와 비밀번호로 이어하기',()=>{modal.close();safe(()=>A.qa341load())}));body.append(g);
  modal.open({title:'아이디·비밀번호 관리',content:body,buttons:[{label:'뒤로',onClick:()=>{openSettings();return false}},ok('닫기')]})}
+/* 창이 열려 있을 때 뜨는 알림은 창 위(최상위 레이어)에 보이게 */
+safe(()=>{const t=$('toast');if(!t||!t.showPopover)return;new MutationObserver(()=>{safe(()=>{const need=!t.hidden&&!!D.querySelector('dialog[open]');if(need){if(!t.hasAttribute('popover'))t.setAttribute('popover','manual');if(!t.matches(':popover-open'))t.showPopover()}else if(t.hasAttribute('popover')){if(t.matches(':popover-open'))t.hidePopover();t.removeAttribute('popover')}})}).observe(t,{attributes:true,attributeFilter:['hidden']})});
 U.openSettings=openSettings;U.openHelp=openHelp;
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();

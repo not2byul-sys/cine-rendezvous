@@ -98,3 +98,11 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
   /* 이미 가방에 있는 품목 안내 문구는 운영과 같게 */
   return d}}
 })();
+/* 매표소: 발권·펀칭·입장 흐름은 운영 창(#pn) 그대로, 안내 줄만 핸드오프 배치로 */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.booth!=='function')return;const D=document,E=(t,c,s)=>{const n=D.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};
+ const _b=PANELS.booth;PANELS.booth=function(){const r=_b.apply(this,arguments);try{const pin=D.querySelector('#pn .pin');if(pin&&pin.querySelector('.tcw')&&!pin.querySelector('.ui545-booth-meta')){const sub=pin.querySelector(':scope>p.sub'),m=sub&&sub.textContent.match(/보유\s*(\d+)\s*\/\s*(\d+)\s*장/);
+   const meta=E('div','vc-entry ui545-booth-meta'),row=E('div','en-between');row.append(E('span','en-tag','상영 중인 작품'),E('span','en-tag',m?'보유 '+m[1]+'/'+m[2]+'장':''));meta.append(row);if(sub)sub.replaceWith(meta);else pin.querySelector('.phd').after(meta);
+   const note=E('div','vc-entry ui545-booth-note');note.append(E('p','en-sub','상영 시간이 따로 없어요. 티켓을 받고 좌석에 앉으면 바로 시작돼요.'));pin.append(note)}}catch(e){}return r}})();
+/* 영화클럽 초대장: 운영 초대장 그림·수락 처리(A.invaccept, 중복 지급 없음)는 그대로, 문구만 획득 화면에 맞춤 */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.invite!=='function')return;const D=document;
+ const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin');if(pin&&pin.querySelector('.iv2-card')){const h=pin.querySelector('.phd h3'),b=pin.querySelector('button.iv-ok');if(h)h.textContent='영화클럽 초대장을 받았어요.';if(b&&/수락/.test(b.textContent))b.textContent='수락하고 입장하기'}}catch(e){}return r}})();

@@ -78,7 +78,7 @@ function overlay(item,o){o=o||{};const reward=!!o.reward,d=E('dialog','iv-full-v
  for(const [label,fn,primary] of (o.buttons||[]))toolbar.append(button(label,()=>{finish();safe(()=>fn&&fn())},primary));
  d.addEventListener('click',e=>{if(e.target===d&&!reward)finish()});d.tabIndex=-1;d.showModal();safe(()=>d.focus({preventScroll:true}));return {close:finish,element:d}}
 function detail(item){
- if(item.t==='keep'){/* 3D 소품은 운영의 회전 뷰어(어두운 화면) 그대로 */const k=item.raw;if(window.QA336&&safe(()=>QA336.open(k,{trash:cl=>{cl();confirmDiscard(item)}}),false))return}
+ if(item.t==='keep'){/* 3D 소품은 운영의 회전 뷰어(어두운 화면) 그대로 */const k=item.raw;if(window.QA336&&safe(()=>QA336.open(k,{trash:cl=>{cl();confirmDiscard(item)}}),false)){/* 열린 창(최상위 레이어) 위에 보이도록 뷰어를 창 안으로 옮긴다 */const v=D.getElementById('qa336v');if(v&&modal.isOpen())modal.element.append(v);return}}
  const btns=[['닫기']];let back='',backTitle='';
  if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{const i=HELD.findIndex(h=>h.k===item.k);modal.close();if(i>=0)safe(()=>startEat(i))},true]);
  if(item.t==='photo')btns.push(['다운받기',()=>safe(()=>qa68Download(qa68Blob(item.src)))]);

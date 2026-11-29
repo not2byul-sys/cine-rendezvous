@@ -77,7 +77,6 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw b{font:600 14px/20px 'Noto Sans 
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw i{display:block;font:400 12px/17px 'Noto Sans KR',sans-serif!important;font-style:normal!important;color:var(--modal-muted)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw button{flex:none!important;min-height:36px!important;padding:6px 14px!important;border:1px solid var(--modal-border)!important;border-radius:999px!important;background:none!important;color:var(--modal-ink)!important;font:500 13px/1.4 'Noto Sans KR',sans-serif!important;box-shadow:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy{margin:0!important;border-radius:999px!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw+.tcw{margin-top:16px!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figure{margin:0 0 12px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figure img{display:block;width:100%;max-height:240px;object-fit:contain}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figcaption{margin-top:8px;font-size:12px;color:var(--modal-muted)}
@@ -120,8 +119,21 @@ html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;he
 html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
 html.ui545 body #actorMenu[id][id][id] button span{font:inherit!important;color:inherit!important}
 @media(max-width:699px){html.ui545 body #actorMenu[id][id][id] button{padding:8px 10px!important;font-size:12px!important}}
-.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-note p{margin:0!important;font-size:12px!important;color:var(--modal-muted)!important}
+/* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
+.ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
+@media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
+html.ui545 body #pn#pn#pn#pn:not(.leg):has(.tcw) .phd .x{color:#28171d!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-between{color:#542932!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-tag{color:#725d52!important;font:400 12px/18px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-note p{margin:0!important;font:400 12px/19.2px 'Noto Sans KR',sans-serif!important;color:#725d52!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:44px!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:10px 14px!important;border:0!important;border-radius:999px!important;background:#542932!important;color:#f5ebdf!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy:disabled{background:#542932!important;color:#f5ebdf!important;opacity:.45!important}
+/* 운영의 '#pn .pbox *{font-weight:500}'이 티켓 SVG 글자 굵기(700·400)를 덮어쓰지 않게 */
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .en-ticket svg text[font-weight="700"]{font-weight:700!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .en-ticket svg text[font-weight="400"]{font-weight:400!important}
+/* 아래 버튼 줄이 없는 창은 본문 아래 여백만(원본 .vc-modal-body: PC 16 · 모바일 14) */
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin:not(:has(>.ui545-pn-foot)):not(:has(>button:last-child)):not(:has(>a.pink-buy:last-child)){padding-bottom:16px!important}
+@media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .pin:not(:has(>.ui545-pn-foot)):not(:has(>button:last-child)):not(:has(>a.pink-buy:last-child)){padding-bottom:14px!important}}
 
 /* ── 10. 후원 안내(운영 #qa266) → 공통 모달 ─────────────── */
 html.ui545 body #qa266[id][id]{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100% - 32px))!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:22px 24px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:#28171d!important;color:#f6f0ea!important;box-shadow:0 16px 60px #130b0b42,0 0 0 100vmax rgba(20,12,15,.5)!important;text-align:center!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;transition:opacity .16s!important}
@@ -160,14 +172,21 @@ html.ui545 body.inhall #qa127map[id][id] .g>i,html.ui545 body.inhall #qa127map[i
 @media(max-height:600px){html.ui545 body.inhall #qa127map[id][id]:not(.min){max-height:calc(100dvh - 100px)!important;overflow:auto!important}}
 html.ui545 body.inhall #qa127map[id][id].min{display:none!important}
 
-/* ── 13. 획득 · 크게 보기(운영 #qa338v · #qa336v) → 전체 화면 덮개 규격 ── */
-html.ui545 body #qa338v[id],html.ui545 body #qa336v[id]{background:rgba(16,8,12,.78)!important;gap:16px!important;padding:24px 16px!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
-html.ui545 body #qa338v[id] .tt{font:600 20px/1.5 'Noto Sans KR',sans-serif!important;white-space:pre-line!important;text-align:center!important;color:#f6f0ea!important}
-html.ui545 body #qa338v[id]>p,html.ui545 body #qa336v[id]>p{font:400 14px/1.5 'Noto Sans KR',sans-serif!important;color:#c6b6b8!important;text-align:center!important;margin:0!important}
-html.ui545 body #qa336v[id]>b{font:600 16px/1.5 'Noto Sans KR',sans-serif!important;color:#f6f0ea!important}
-html.ui545 body #qa338v[id] .zb,html.ui545 body #qa336v[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important}
-html.ui545 body #qa338v[id] .zb button,html.ui545 body #qa336v[id] .zb button{min-width:88px!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 18px!important;border:0!important;border-radius:12px!important;background:#39252c!important;color:#f5ebdf!important;font:500 15px/1.5 'Noto Sans KR',sans-serif!important;box-shadow:none!important}
-html.ui545 body #qa338v[id] .zb button.pri{background:#f5ebdf!important;color:#211317!important;font-weight:600!important}
+/* ── 13. 획득 · 크게 보기(운영 #qa338v · #qa336v) → 원본 전체 덮개 수치 ──
+   원본: 배경 rgba(16,8,12,.94)+blur(4px), 안쪽 여백 20px, 제목 18/600, 이름 17/500, 설명 14 #c6b6b8,
+   버튼 48px·좌우 20px·알약형(보조=테두리, 주=크림 채움) */
+html.ui545 body #qa338v[id],html.ui545 body #qa336v[id]{background:rgba(16,8,12,.94)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
+html.ui545 body #qa336v[id]{gap:12px!important}
+html.ui545 body #qa338v[id] .tt{font:600 18px/26.1px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:pre-line!important;text-align:center!important;color:#f6f0ea!important;margin:0!important;padding:0!important}
+html.ui545 body #qa338v[id]>p,html.ui545 body #qa336v[id]>p{font:400 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:#c6b6b8!important;text-align:center!important;margin:0!important}
+html.ui545 body #qa336v[id]>b{font:500 17px/23.8px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:#f6f0ea!important;text-align:center!important;margin:0!important}
+html.ui545 body #qa336v[id]>canvas{width:min(400px,calc((100vw - 40px)*.955))!important;height:auto!important;aspect-ratio:1!important;margin:0 0 12px!important}
+html.ui545 body #qa338v[id] .zb,html.ui545 body #qa336v[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important}
+html.ui545 body #qa338v[id] .zb button,html.ui545 body #qa336v[id] .zb button{min-width:0!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 20px!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:999px!important;background:transparent!important;color:#f5ebdf!important;font:500 15px/22.5px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;box-shadow:none!important}
+html.ui545 body #qa338v[id] .zb button.pri{border:0!important;background:#f5ebdf!important;color:#211317!important;font-weight:600!important}
+html.ui545 body #qa338v[id] .zb button,html.ui545 body #qa336v[id] .zb button{text-align:center!important;white-space:normal!important}
+/* 획득 화면은 원본처럼 '수집하기' 하나만 — 버리기는 수집함의 휴지통에서(운영 처리 그대로) */
+html.ui545 body #qa338v[id].rw .zb button:not(.pri){display:none!important}
 /* 확인 문구(버릴까요? 등)와 아이디 등록·불러오기 양식은 모달 카드 모양으로 */
 html.ui545 body #qa338v[id] .tx,html.ui545 body #qa338v[id] .fm{box-sizing:border-box!important;width:min(440px,calc(100vw - 32px))!important;padding:22px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:#28171d!important;color:#f6f0ea!important;text-align:left!important;font:600 18px/1.5 'Noto Sans KR',sans-serif!important}
 html.ui545 body #qa338v[id] .fm{display:grid!important;gap:12px!important;font-weight:400!important;font-size:14px!important}
@@ -208,3 +227,8 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button.p{width:auto!i
 /* 전체 덮개가 떠 있는 동안: 아래 깔린 안내 말풍선·액션 바·힌트는 숨김 */
 html.ui545-cover #qa244tip,html.ui545-cover #ctxbar,html.ui545-cover #actorMenu,html.ui545-cover #hint,html.ui545-cover #qa17cta{display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){z-index:130!important}
+
+/* ── 16. 실제 운영 자산에서 드러난 원본 격자 보완 ─────────────────
+   원본 예시 그림은 모두 정사각형이라 문제가 없지만, 운영의 세로로 긴 그림(리모나드 병 166×522)은
+   높이 68%의 기준(격자 줄)이 그림 크기를 따라 늘어나 병이 잘려 보였다. 줄 크기를 칸에 고정한다(정사각형 그림은 결과 동일). */
+.vc-order-visual,.vc-extra .gift-image,.iv-image:not(.shared-ticket-art){grid-template:minmax(0,1fr)/minmax(0,1fr)}

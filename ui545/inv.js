@@ -17,7 +17,7 @@ const data={
  ticket(){safe(()=>refTK());return safe(()=>TK,[]).map(t=>({t:'ticket',kind:'ticket',id:t.id,title:(t.hn||'')+' · 입장 티켓',ticket:t}))},
  things(){const a=J('aic.memos',[]),seen=new Set(),o=a.filter(m=>{const k=String(m.t||'').replace(/[\s.,!?…“”"']/g,'');if(seen.has(k))return false;seen.add(k);return true});if(o.length!==a.length)W('aic.memos',o);return o.map((m,i)=>({t:'memo',i,kind:m.kind||'소문',text:m.t})).reverse()},
  reviews(){return safe(()=>U.myReviews(),[])||[]},
- etc(){return J('aic.keeps',[]).map((k,i)=>({t:'keep',kind:'keep',i,title:k.nm,sub:k.from,date:ymd(k.ts),src:safe(()=>QA336.img(k.nm),''),raw:k}))},
+ etc(){return J('aic.keeps',[]).map((k,i)=>({t:'keep',kind:'keep',i,title:k.nm,sub:k.from,date:ymd(k.t||k.ts),src:safe(()=>QA336.img(k.nm),''),raw:k}))},
  people(){return safe(()=>qa255Cards.list(),[]).map((c,i)=>({t:'card',kind:'card',i,title:c.n||'카드',src:c.src,n:c.n,item:!!c.item}))},
  wrap(){const A_=window.qa121Api,o=A_?A_.get():{};return Object.keys(o).filter(id=>o[id]>0&&A_.D[id.split(':')[0]]).map(id=>{const [k,vi]=id.split(':'),v=A_.D[k].v[+vi]||{};return {t:'wrap',kind:'wrap',id,title:A_.D[k].nm,sub:'패키지',caption:[v.t,v.s].filter(Boolean).join(' — '),qty:o[id],src:safe(()=>QA338.cut(A_.draw(k,+vi)),'')}})},
  photo(){return safe(()=>qa68List(),[]).map((p,i)=>({t:'photo',kind:'photo',i,title:'사진 '+(i+1),src:p.src}))},

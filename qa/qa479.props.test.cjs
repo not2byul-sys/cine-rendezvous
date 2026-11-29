@@ -8,3 +8,4 @@ test('소품은 59개이고 이름이 겹치지 않는다',()=>{assert.equal(add
 test('영화 인물 43명에게 새 소품이 배정되고, 배정된 소품은 모두 만들어져 있다',()=>{const map=js.match(/Object\.assign\(PR,\{([\s\S]*?)\}\)/)[1];const pairs=[...map.matchAll(/'([^']+)':'([^']+)'/g)];assert.equal(pairs.length,43);pairs.forEach(([,n,p])=>assert.ok(added.includes(p),n+' → '+p))});
 test('기존 16종은 같은 이름으로 갱신된다(주인은 그대로)',()=>{const old=html.match(/const PROPS=\{([^}]*)\}/)[1];const vals=[...old.matchAll(/:'([^']+)'/g)].map(m=>m[1]);assert.equal(vals.length,16);vals.forEach(v=>assert.ok(added.includes(v),v))});
 test('문법 오류가 없다',()=>{new Function(js)});
+test('QA480: 색 보정(채도↓·어두운 색↑·따뜻한 팔레트)과 단색 바탕 보기가 들어 있다',()=>{assert.ok(js.includes('const grade=(r,g,b,snap)=>'));assert.ok(js.includes("m.color=tone(c)"));assert.ok(js.includes('qa480bg'));assert.ok(html.includes('m.rotation.set(-.1,-.22,0)'))});

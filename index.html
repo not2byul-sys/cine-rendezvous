@@ -7046,19 +7046,19 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
  };
  const generic=()=>G(bx(1.5,1,.03,'#efe6d0'),bx(.12,1,.036,'#a3262a'),bx(1.5,.12,.036,'#a3262a'));
  const build=nm=>{let o;try{o=(B[nm]||generic)()}catch(e){o=generic()}const bb=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();bb.getSize(sz);bb.getCenter(c);const k=2.3/Math.max(sz.x,sz.y,sz.z,.01);const w=new THREE.Group();o.position.sub(c);w.add(o);w.scale.setScalar(k);return w};
- const stage=()=>{const S3=new THREE.Scene();S3.add(new THREE.HemisphereLight(0xfffaf0,0x9a8a7a,.74),new THREE.AmbientLight(0xffffff,.18));const d=new THREE.DirectionalLight(0xffffff,.72);/* QA479: 소품이 어둡게 보여 조명을 조금 올림 */d.position.set(2,3,4);S3.add(d);const C3=new THREE.PerspectiveCamera(30,1,.1,50);C3.position.set(0,0,7);return {S3,C3}};
+ const stage=()=>{const S3=new THREE.Scene();S3.add(new THREE.HemisphereLight(0xfffaf0,0x9a8a7a,.74),new THREE.AmbientLight(0xffffff,.18));const d=new THREE.DirectionalLight(0xfff0dc,.66);/* QA479: 소품이 어둡게 보여 조명을 조금 올림 · QA480: 따뜻하고 부드럽게 */d.position.set(2,3,4);S3.add(d);const C3=new THREE.PerspectiveCamera(30,1,.1,50);C3.position.set(0,0,7);return {S3,C3}};
  const mkR=cv=>{const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setClearColor(0,0);return r};
  let TR=null;const cache={};
  const img=nm=>{if(cache[nm]!=null)return cache[nm];let u='';
   try{if(!TR){const cv=document.createElement('canvas');cv.width=cv.height=240;TR={r:mkR(cv),st:stage()};TR.r.setSize(240,240,false)}
-   const {S3,C3}=TR.st,m=build(nm);m.rotation.set(-.25,-.5,0);m.scale.multiplyScalar(1.5)/* QA338: 슬롯에서 다른 아이템과 비슷한 크기로 */;S3.add(m);TR.r.render(S3,C3);u=TR.r.domElement.toDataURL('image/png');S3.remove(m)}catch(e){u=''}
+   const {S3,C3}=TR.st,m=build(nm);m.rotation.set(-.1,-.22,0)/* QA480: 평평하게 놓고 내려다본 느낌 */;m.scale.multiplyScalar(1.5)/* QA338: 슬롯에서 다른 아이템과 비슷한 크기로 */;S3.add(m);TR.r.render(S3,C3);u=TR.r.domElement.toDataURL('image/png');S3.remove(m)}catch(e){u=''}
   return cache[nm]=u};
  let V=null;
  const close=()=>{if(!V)return;cancelAnimationFrame(V.raf);try{V.r.dispose();V.r.forceContextLoss()}catch(e){}V.el.remove();V=null};
  const open=(x,opt)=>{if(!x||typeof THREE==='undefined')return false;close();
   try{const el=document.createElement('div');el.id='qa336v';const d=x.t?new Date(x.t):null,ds=d?d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate():'';
    el.innerHTML='<canvas width="800" height="800"></canvas><b></b><p></p><div class="zb"><button type="button">닫기</button>'+(opt&&opt.trash?'<button type="button" data-k="trash">버리기</button>':'')+'</div>';el.querySelector('b').textContent=x.nm||'';el.querySelector('p').textContent=[x.from||'',ds].filter(Boolean).join(' · ');
-   const cv=el.querySelector('canvas'),r=mkR(cv);r.setSize(800,800,false);const {S3,C3}=stage(),m=build(x.nm);S3.add(m);let ry=-.5,rx=-.25,drag=null,auto=true;
+   const cv=el.querySelector('canvas'),r=mkR(cv);r.setSize(800,800,false);const {S3,C3}=stage(),m=build(x.nm);S3.add(m);let ry=-.22,rx=-.1/* QA480 */,drag=null,auto=true;
    const stop=e=>e.stopPropagation();['pointerdown','pointerup','touchstart','touchend','wheel'].forEach(t=>el.addEventListener(t,stop));
    cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};auto=false;cv.setPointerCapture(e.pointerId)});
    cv.addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-drag.x)*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}});

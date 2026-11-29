@@ -105,6 +105,19 @@ addEventListener('pointerup',e=>{const d=downAt;downAt=null;if(!d||Math.hypot(e.
   pop.hidden=false;const w=144,h=pop.offsetHeight||96;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+12))+'px';pop.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY-h/2))+'px'})},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)pop.hidden=true});
 U.selfMenu=pop;
+/* ── 상영관 화면 비율(V5.45): 3D 공간과 영화 영상을 따로 처리 ──
+   3D 공간: PC는 화면 그대로(16:9 계열). 모바일(폭 700 미만·3:2보다 좁은 화면)은 3:2 공간을 화면 높이에 맞추고 좌우를 자른다
+            → 카메라를 3:2 비율로 계산하고(setViewOffset) 가운데 부분만 그린다.
+   영화 영상: 잘리지 않게, 스크린 중 화면에 보이는 부분 안에 원본 비율 그대로(유튜브는 자체 레터박스) 놓는다. */
+(()=>{const on=()=>{const W=innerWidth,H=innerHeight;return W<700&&W/H<1.5&&D.body.classList.contains('inhall')};let act=false;
+ const tick=()=>{requestAnimationFrame(tick);safe(()=>{if(typeof C==='undefined'||!C)return;const W=innerWidth,H=innerHeight;
+  if(on()){const fw=Math.round(H*1.5),v=C.view;if(!act||C.aspect!==1.5||!v||!v.enabled||v.fullWidth!==fw||v.fullHeight!==H||v.width!==W){C.aspect=1.5;C.setViewOffset(fw,H,(fw-W)/2,0,W,H);act=true}}
+  else if(act){act=false;C.clearViewOffset();C.aspect=W/H;C.updateProjectionMatrix()}})};requestAnimationFrame(tick);
+ if(typeof place==='function'){const _p=place;U._prodPlace=_p;place=function(){const r=_p.apply(this,arguments);safe(()=>{if(!act||(typeof FULL!=='undefined'&&FULL))return;const e=$('cine').style,L=parseFloat(e.left),T=parseFloat(e.top),Wd=parseFloat(e.width),Hd=parseFloat(e.height);if(!(Wd>0&&Hd>0))return;
+   const x0=Math.max(L,0),x1=Math.min(L+Wd,innerWidth),y0=Math.max(T,0),y1=Math.min(T+Hd,innerHeight);if(x1<=x0||y1<=y0)return;e.left=x0+'px';e.width=(x1-x0)+'px';e.top=y0+'px';e.height=(y1-y0)+'px';
+   const w_=$('watch');if(w_){w_.style.left='50%';w_.style.top='50%'}});return r}}
+ U.hallCrop=()=>act})();
+
 /* ── 전체 덮개(초대장·획득·크게 보기)가 떠 있는 동안 3D 말풍선·안내 말풍선을 숨겨 글자가 겹치지 않게 ── */
 let hidB=[];setInterval(()=>safe(()=>{const pn=$('pn'),on=!!((pn&&!pn.hidden&&pn.querySelector('.iv2-card'))||D.querySelector('dialog.iv-full-view[open]')||$('qa338v')||$('qa336v'));D.documentElement.classList.toggle('ui545-cover',on);
  /* visible은 운영이 크기를 맞춘 뒤 다시 켜므로, 카메라가 그리지 않는 층(31)으로 옮겨 숨긴다 */

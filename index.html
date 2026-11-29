@@ -7458,12 +7458,18 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 (function(){const KEY='aic.openchoc',K='openchoc';
  const given=()=>{try{return !!localStorage.getItem(KEY)}catch(e){return true}};
  const busy=()=>{const $=id=>document.getElementById(id),j=$('join'),f=$('cine-first-load'),pn=$('pn');return (j&&!j.hidden)||(f&&f.isConnected&&getComputedStyle(f).display!=='none')||(pn&&!pn.hidden)||!!document.querySelector('dialog[open],.qa134,#qa338v,#qa336v,#qa338cam,#ui545-editor,#qa68photo:not([hidden])')||(window.QA66&&QA66.open)};
- const give=()=>{if(given())return;try{localStorage.setItem(KEY,JSON.stringify({t:Date.now()}))}catch(e){}try{holdAdd([K])}catch(e){HELD.push({k:K})}try{hudUpd()}catch(e){}try{toast('가방에 넣었어요')}catch(e){}};
+ const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+ const give=()=>{if(given())return;wr({t:Date.now(),st:'held'});try{holdAdd([K])}catch(e){HELD.push({k:K})}try{hudUpd()}catch(e){}try{toast('가방에 넣었어요')}catch(e){}};
  const src=()=>{try{return (window.QA287SNACK||{})[K]||window.qa115Thumb(K)||''}catch(e){return ''}};
  function show(){const T='극장에 오신 것을 환영해요!',D='개관을 기념해\n특별한 초콜릿을 선물로 드려요.',C='초콜릿을 먹고 나면\n포장지도 수집할 수 있어요.';
   if(window.UI545&&UI545.inv&&UI545.inv.overlay){UI545.inv.overlay({kind:'snack',title:IT[K][1],src:src()},{reward:true,welcome:true,title:T,desc:D,caption:C,buttons:[['가방에 넣기',give,true]]});return}
   /* 이전 화면: 운영 획득 화면 그대로 */window.QA338&&QA338.view({rw:1,img:src(),title:T+'\n'+D,cap:C,modal:1,btns:[['가방에 넣기',give,1]]})}
  let t0=0;const iv=setInterval(()=>{try{if(given()){clearInterval(iv);return}if(typeof me==='undefined'||!me||String(curZone(me))[0]!=='L'){t0=0;return}if(busy()){t0=0;return}if(!t0){t0=Date.now();return}if(Date.now()-t0<1500)return;clearInterval(iv);show()}catch(e){}},500);
+ /* 보상 유실 방지: 지급 기록이 'held'인데 새로 열린 페이지의 가방에 없으면(새로고침 · 계정 불러오기로 가방이 바뀜) 한 번 되돌려 넣는다.
+    접속 중에 가방에서 사라지면(먹기 · 선물 · 버리기) 'gone'으로 바꿔 다시 넣지 않는다. 계정 불러오기의 가방 복구(aic.heldRestore)가 끝난 뒤에만 확인한다. */
+ let ready=false,tr=0;setInterval(()=>{try{const o=rd();if(!o||typeof me==='undefined'||!me)return;const has=HELD.some(x=>x.k===K);
+  if(!ready){if(localStorage.getItem('aic.heldRestore')){tr=0;return}if(!tr){tr=Date.now();return}if(Date.now()-tr<3000)return;ready=true;if(o.st==='held'&&!has){holdAdd([K]);try{hudUpd()}catch(e){}}return}
+  if(o.st==='held'&&!has){o.st='gone';wr(o)}}catch(e){}},700);
  window.QA485={show,give,given};
 })();
 </script>

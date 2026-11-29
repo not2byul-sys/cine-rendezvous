@@ -18,4 +18,6 @@ test('QA485: 개관 기념 초콜릿 — 판매와 분리, 1회 지급 기록은
  assert.ok(html.includes("'aic.openchoc'/* QA485"),'계정 저장 키');
  assert.ok(/openchoc:\{nm:'개관 기념 초콜릿 포장지',limited:1/.test(html),'포장지 수집');
  for(const t of ['극장에 오신 것을 환영해요!','개관을 기념해\\n특별한 초콜릿을 선물로 드려요.','초콜릿을 먹고 나면\\n포장지도 수집할 수 있어요.',"'가방에 넣기'"])assert.ok(html.includes(t),t);
- assert.ok(html.includes("if(given())return;try{localStorage.setItem(KEY"),'두 번 주지 않음')});
+ assert.ok(html.includes("if(given())return;wr({t:Date.now(),st:'held'})"),'두 번 주지 않음')});
+test('QA485: 초콜릿 보상 유실 방지 — held면 새 페이지에서 되돌리고, 접속 중 사라지면 gone',()=>{assert.ok(html.includes("if(o.st==='held'&&!has){holdAdd([K])")&&html.includes("o.st='gone'")&&html.includes("localStorage.getItem('aic.heldRestore')"))});
+test('QA485: 모바일 상영관 — 3D 공간만 3:2로 자르고 영상은 화면 안에 원본 비율로',()=>{const more=fs.readFileSync(path.join(__dirname,'..','ui545','more.js'),'utf8');assert.ok(more.includes('C.setViewOffset(fw,H,(fw-W)/2,0,W,H)')&&more.includes('Math.round(H*1.5)')&&more.includes('Math.min(L+Wd,innerWidth)'))});

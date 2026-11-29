@@ -268,3 +268,15 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz>button.p{width:100%!important
 @media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz{gap:12px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{font-size:16px!important;line-height:24.8px!important}}
 /* 사진 결과: 운영 창은 숨기고 원본 모달로 비춘다(more.js) */
 html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}
+
+/* ── 18. 개관 기념 초콜릿(QA485): 아이템 획득 덮개를 그대로 쓰되 설명 · 하단 안내가 더해져 세로로 가운데 정렬 ── */
+.iv-full-view[data-welcome=true] .iv-full-content{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;width:min(100%,440px);height:auto;margin:auto;text-align:center}
+.iv-full-view[data-welcome=true] .iv-full-title,.iv-full-view[data-welcome=true] .iv-full-art,.iv-full-view[data-welcome=true] .iv-full-buttons{position:static;inset:auto;transform:none;margin:0}
+.iv-full-view[data-welcome=true] .iv-full-title{white-space:pre-line;text-align:center}
+.iv-full-view[data-welcome=true] .iv-full-desc{margin:-4px 0 0;font:400 14px/21px 'Noto Sans KR',sans-serif;color:#c6b6b8;white-space:pre-line;text-align:center}
+.iv-full-view[data-welcome=true] .iv-full-art{width:auto;height:224px;min-height:0;aspect-ratio:auto;margin:10px 0}
+.iv-full-view[data-welcome=true] .iv-full-art>.iv-image{height:100%;width:auto;max-height:none;background:none}
+.iv-full-view[data-welcome=true] .iv-full-art img{height:100%;width:auto;max-height:224px;max-width:100%;padding:0}
+.iv-full-view[data-welcome=true] .iv-full-cap{margin:0 0 10px;font:400 14px/21px 'Noto Sans KR',sans-serif;color:#c6b6b8;white-space:pre-line;text-align:center}
+.iv-full-view[data-welcome=true] .iv-full-buttons{width:auto;justify-content:center}
+@media(max-height:600px){.iv-full-view[data-welcome=true] .iv-full-art{height:min(224px,30dvh)}}

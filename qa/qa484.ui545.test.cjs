@@ -65,3 +65,20 @@ test('QA484: 추가 화면 — 편집 창·화질·채널·상영관·선물·�
  assert.ok(app.includes('CFG.CHANNELS.length')&&app.includes('hud.setOccupancy({[cur]:n})'),'채널 5개 · 실제 접속 인원만 표시');
  for(const n of ['U.openViewMode','일반 관람','스크린 확대','영상 전체화면','vc-zone-caption','is-idle','SCREEN','U.openClosedHall','showBoard=function','window.qa295Open=function','notice=function','vc-self-pop',"qa40Open(key)"])assert.ok(more.includes(n),n);
  assert.ok(!more.includes('(테스트)')&&!more.includes('예시 점유석'))});
+test('QA484 디자인 동기화: 원본에 없는 버튼은 숨기고, 운영 창은 원본 모달로 비춘다',()=>{const more=rd('ui545/more.js');
+ assert.ok(css.includes('#qa338v[id].rw .zb button:not(.pri){display:none!important}'),'획득 화면은 수집하기 하나');
+ assert.ok(inv.includes('QA336.open(k,{})'),'소품 상세보기에 버리기를 넘기지 않는다');
+ assert.ok(css.includes('#qa219play[id][id][id]')&&css.includes('.vc-zone-hud:not([hidden]) .vc-dock button'),'화면 위 영화관람 버튼은 퀵메뉴가 있을 때만 숨김');
+ for(const n of ['ui545-proxied','en-support-head','en-support-options',"window.qa266Theater()","qa68Show=function","'outline selected'","window.qa370Snack=function",'vc-modal-row'])assert.ok(more.includes(n),n);
+ assert.ok(more.includes("b.click()")&&more.includes("press('keep')")&&more.includes("press('drop')"),'저장·버리기·후원 동작은 운영 버튼을 그대로 누른다')});
+test('QA484 디자인 동기화: 초대장은 전체 획득 덮개, 덮개 중에는 말풍선·버튼 줄이 겹치지 않는다',()=>{const more=rd('ui545/more.js');
+ assert.ok(pan.includes('invite:true')&&pan.includes('A.invaccept({})')&&pan.includes("'수락하고 입장하기'"));
+ assert.ok(more.includes('layers.set(31)')&&more.includes('layers.set(0)'),'말풍선은 그리지 않는 층으로 옮겼다가 되돌린다');
+ assert.ok(css.includes('html.ui545-cover body #ctxbar[id][id][id][id]'))});
+test('QA484 디자인 동기화: 퀴즈는 원본 구조, 채점은 운영 버튼 그대로',()=>{const more=rd('ui545/more.js');
+ for(const n of ['quiz-head','quiz-question','quiz-answer',"'영화 퀴즈'",'qa194Portrait'])assert.ok(more.includes(n),n);
+ assert.ok(!more.includes('sample-alfredo'));assert.ok(html.includes('data-a="quizans"'))});
+test('QA484 디자인 동기화: 좌석표는 4+4 규격, 매표소는 크림 테마 실측값',()=>{
+ assert.ok(css.includes('grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)')&&css.includes('width:270px!important'));
+ assert.ok(css.includes('background:#542932!important')&&css.includes(':has(.tcw) .phd .x{color:#28171d!important}'));
+ assert.ok(css.includes('.vc-order-visual,.vc-extra .gift-image,.iv-image:not(.shared-ticket-art){grid-template:minmax(0,1fr)/minmax(0,1fr)}'))});

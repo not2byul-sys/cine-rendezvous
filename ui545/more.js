@@ -26,7 +26,7 @@ const arm=()=>{clearTimeout(idleT);layer.classList.remove('is-idle');const dock=
 for(const t of ['pointermove','pointerdown','keydown','touchstart'])addEventListener(t,arm,{passive:true,capture:true});
 setInterval(()=>{safe(()=>{const inHall=!layer.hidden&&layer.dataset.zone==='hall',sp=me&&me.userData.seat,seated=inHall&&sp&&sp.kind==='cine';
   if(!seated){cap.hidden=true;return}const dock=layer.querySelector('.vc-dock'),playing=dock&&dock.dataset.playing==='true',paused=!playing&&!!(window.QA421P&&curSp),done=!!CINE_DONE;
-  const label=String(sp.label||'').trim(),state=done?'상영 종료':playing?'관람 중':paused?'일시정지':'착석',t=(label?label+' · ':'')+state;if(cap.textContent!==t)cap.textContent=t;cap.hidden=false});
+  const label=String(sp.label||'').trim().replace(/^([A-Za-z]+)0+(?=\d)/,'$1')/* 좌석표와 같은 표기(A1) */,state=done?'상영 종료':playing?'관람 중':paused?'일시정지':'착석',t=(label?label+' · ':'')+state;if(cap.textContent!==t)cap.textContent=t;cap.hidden=false});
  const dock=layer.querySelector('.vc-dock');if(!dock||dock.dataset.playing!=='true')layer.classList.remove('is-idle');else if(!idleT)arm()},700);
 
 /* ── 상영관: 좌석표(운영 #qa127map)에 화면 이름표 · 좌석 번호 ── */
@@ -34,6 +34,11 @@ setInterval(()=>safe(()=>{const m=$('qa127map');if(!m||m.hidden||m.classList.con
  if(!m.querySelector('.vc-zone-screen-label')){const l=E('div','vc-zone-screen-label','SCREEN');scr.after(l)}
  const bs=[...g.querySelectorAll('button')];if(!bs.length||bs[0].dataset.ui545)return;const per=bs.filter(b=>b.offsetTop===bs[0].offsetTop).length||8;
  bs.forEach((b,i)=>{b.dataset.ui545='1';const lab=String.fromCharCode(65+Math.floor(i/per))+(i%per+1);if(!b.textContent.trim())b.textContent=lab;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',lab+' 좌석')})}),500);
+
+/* ── 상영관 '간식': 원본 '내 간식' 모달(목록 줄 + 간식 주문하기). 먹기 · 주문은 운영 처리 그대로 ── */
+if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSnack=_sn;window.qa370Snack=function(){const L=safe(()=>qa117Ord().filter(([it])=>!isFlower(it.k)),null);if(!L)return _sn.apply(this,arguments);if(!L.length){safe(()=>A.qa230buy());return}
+ const body=E('div','vc-modal-list');for(const [it,i] of L){const row=E('button','vc-modal-row',safe(()=>IT[it.k][1],it.k));row.type='button';row.disabled=!!(safe(()=>EAT,null)||it.slow);row.onclick=()=>{modal.close();safe(()=>startEat(i))};body.append(row)}
+ modal.open({title:'내 간식',content:body,buttons:[{label:'간식 주문하기',primary:true,onClick:()=>{setTimeout(()=>safe(()=>A.qa230buy()),0)}}]})}}
 
 /* ── 선물 고르기: 고르는 화면만 바꾸고, 건네기는 운영(#qa295)의 처리 그대로 ── */
 if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295Open=function(target){_g.apply(this,arguments);const w=$('qa295');if(!w)return;const L=safe(()=>qa295Items(),[]);const r=E('div','vc-extra');
@@ -49,15 +54,46 @@ if(typeof notice==='function'){const _n=notice;U._prodNotice=_n;notice=function(
   const tt=E('div');tt.innerHTML=String(t||'안내');modal.open({title:tt.textContent,content:body.textContent.trim()?body:null,buttons:bs})}catch(e){return _n.apply(this,arguments)}}}
 
 /* ── 퀴즈(운영 #pn): 보기 앞 A·B·C·D ───────────────────── */
-safe(()=>{const _q=PANELS.quiz;if(typeof _q!=='function')return;PANELS.quiz=function(){const r=_q.apply(this,arguments);safe(()=>{const pn=$('pn');pn.dataset.ui='quiz';[...pn.querySelectorAll('.pin button[data-a="quizans"],.pin button[data-a="ctans"]')].forEach((b,i)=>{if(!b.querySelector('.letter')){const l=E('span','letter',String.fromCharCode(65+i));b.prepend(l)}})});return r}});
+safe(()=>{const _q=PANELS.quiz;if(typeof _q!=='function')return;PANELS.quiz=function(){const vm=window.QSRC==='vend';const r=_q.apply(this,arguments);safe(()=>{const pn=$('pn'),pin=pn.querySelector('.pin'),aq=pin.querySelector('.aq'),qz=pin.querySelector('.qz');pn.dataset.ui='quiz';if(!aq||!qz)return;
+  /* 운영 문구에서 난이도 · 문제 · 안내를 읽어 원본 구조(인물 줄 · 문제 · 안내 · 보기)로 다시 놓는다. 보기 버튼(data-a=quizans)은 그대로라 채점은 운영 처리 */
+  const hints=[...aq.querySelectorAll('.aq-hint')].map(x=>x.textContent.trim()),qb=aq.querySelector('.aq-say b'),h=pin.querySelector('.phd h3'),who=h?h.textContent.trim():'';if(h)h.textContent='영화 퀴즈';
+  const wrap=E('div','vc-extra ui545-quiz'),head=E('div','quiz-head'),info=E('div','group');
+  if(!vm){const src=safe(()=>{const t=(typeof BUFF!=='undefined'&&BUFF)||NPCS.find(x=>x.userData.displayName===who);return t?window.qa194Portrait(t):''},'');if(src&&src.length>2000){const im=E('img');im.alt=who;im.src=src;head.append(im)}}
+  info.append(E('strong','',who),E('p','muted',hints[0]||''));head.append(info);wrap.append(head,E('div','quiz-question',qb?qb.textContent:''));if(hints[1])wrap.append(E('p','muted',hints[1]));
+  aq.replaceWith(wrap);qz.classList.add('group');wrap.append(qz);
+  [...qz.querySelectorAll('button[data-a="quizans"],button[data-a="ctans"]')].forEach((b,i)=>{b.classList.add('quiz-answer');if(!b.querySelector('.letter')){const tx=E('span','',b.textContent);b.textContent='';b.append(E('span','letter',String.fromCharCode(65+i)),tx)}})});return r}});
 
+/* ── 카메라 구도 잡기 버튼 문구(원본: '사진 찍기') ── */
+setInterval(()=>safe(()=>{const b=D.querySelector('#qa338cam .cb [data-k=s]');if(b&&b.textContent==='사진찍기')b.textContent='사진 찍기'}),300);
+/* ── 사진 결과: 운영 창(#qa68photo)은 숨기고 원본 '사진을 찍었어요' 모달(사진 · 설명 · 수집함에 넣기 · 다운받기 / 버리기)로 비춘다. 저장 · 내려받기 · 버리기는 운영 버튼 그대로 ── */
+if(typeof qa68Show==='function'){const _s=qa68Show;U._prodPhoto=_s;qa68Show=function(cur){const r=_s.apply(this,arguments);safe(()=>{const o=$('qa68photo');if(!o||o.hidden||!cur)return;o.classList.add('ui545-proxied');const inBag=cur.idx!=null,press=k=>{const b=o.querySelector('[data-ph='+k+']');if(b)b.click()},mine=()=>modal.isOpen()&&!!modal.element.querySelector('.ui545-photo');
+  const root=E('div','vc-extra ui545-photo'),im=E('img','photo');im.alt='찍은 사진';im.src=cur.src;root.append(im,E('p','muted',String(o.querySelector('#qa68-desc').textContent||'').replace('가방에 넣어','수집함에 넣어')));
+  if(!inBag)root.append(B('수집함에 넣기',()=>{press('keep');/* 가득 차면 운영이 안내만 하고 창은 그대로 둔다 */if(o.hidden&&mine())modal.close()},'outline selected'));
+  root.append(B('다운받기',()=>press('down'),'outline'),E('p','form-error',''));
+  modal.open({title:inBag?'수집함 속 사진':'사진을 찍었어요',content:root,buttons:[{label:'버리기',onClick:()=>{press('drop')}}],onClose:()=>{if(!o.hidden)press('close')}})});return r}}
 /* ── 사진 결과(운영 #qa68photo): 사진첩이 수집함으로 옮겨져 문구를 맞춤 ── */
 setInterval(()=>safe(()=>{const o=$('qa68photo');if(!o||o.hidden)return;const k=o.querySelector('[data-ph=keep]');if(k&&k.textContent.trim()==='가방에 넣기')k.textContent='수집함에 넣기';const d=o.querySelector('#qa68-desc');if(d&&d.textContent.includes('가방에 넣어'))d.textContent=d.textContent.replace('가방에 넣어','수집함에 넣어')}),400);
 
-/* ── 후원 안내(운영 #qa266): 단계별 제목 줄과 하트 아이콘 — 내용·버튼·흐름은 운영 그대로 ── */
-new MutationObserver(()=>safe(()=>{const e=$('qa266');if(!e||e.dataset.ui545)return;e.dataset.ui545='1';const p=e.querySelector(':scope>p'),t=p?p.textContent:'';const first=/계속 운영|후원할까요/.test(t),title=first?'극장 후원':/어떻게 도와/.test(t)?'후원 방법':t;
- const head=E('div','ui545-don-head');head.append(E('strong','',title));const x=B('',()=>{const n=e.querySelector('[data-k=no]');if(n)n.click()},'ui545-don-x');x.setAttribute('aria-label','닫기');x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';head.append(x);e.prepend(head);
- if(first&&p){const ic=E('span','ui545-don-heart');ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.6 7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';p.before(ic)}else if(p&&title===t)p.hidden=true})).observe(D.body,{childList:true});
+/* ── 후원(운영 #qa266 단계별 팝업): 팝업은 숨기고 같은 내용을 원본 모달(극장 후원 · 후원 방법 · 송금하기)로 비춘다.
+   버튼은 운영 팝업의 버튼을 그대로 눌러 계좌 복사 · 송금 링크 · 광고 재생 · 기부 기록이 운영 처리 그대로 흐른다. ── */
+{const IC={heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.6 7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',pay:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h3"/>',ad:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',ext:'<path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/>',cp:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'},
+ ico=k=>{const n=E('span');n.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||IC.ext)+'</svg>';return n.firstChild},
+ DESC={pay:'계좌번호 확인 및 복사',ad:'광고 한 편으로 후원하기',yt:'채널 구독으로 응원하기',cp:'눌러서 복사',go:'새 창에서 열기'},ICK={pay:'pay',ad:'ad',yt:'ext',cp:'cp',go:'ext'};
+ let donEl=null,donT=0;const mine=()=>modal.isOpen()&&!!modal.element.querySelector('.ui545-don');
+ const sync=()=>safe(()=>{const e=$('qa266');
+  if(!e){if(donEl){donEl=null;clearTimeout(donT);donT=setTimeout(()=>{if(!$('qa266')&&mine())modal.close()},700)}return}
+  if(e===donEl)return;donEl=e;clearTimeout(donT);e.classList.add('ui545-proxied');
+  const p=e.querySelector(':scope>p'),sp=e.querySelector(':scope>span'),ls=[...e.querySelectorAll('.ls button')],rb=[...e.querySelectorAll('.r button')],t=p?p.textContent.trim():'';
+  const root=E('div','vc-entry ui545-don'),first=/계속 운영/.test(t),methods=/어떻게 도와/.test(t);let title=t;const press=b=>()=>{b.click();return false};
+  const back=fn=>()=>{const n=e.querySelector('[data-k=no]');if(n)n.click();setTimeout(()=>safe(fn),520);return false};
+  let buttons;
+  if(first){title='극장 후원';const head=E('div','en-support-head');head.append(ico('heart'),E('h3','',t));if(sp)head.append(E('p','en-sub',sp.textContent));root.append(head);
+   buttons=rb.map(b=>b.dataset.k==='no'?{label:b.textContent.trim(),cancel:true}:{label:b.textContent.trim(),primary:b.classList.contains('pri'),onClick:press(b)})}
+  else{if(methods){title='후원 방법';root.append(E('p','en-sub',t))}else if(sp){const acc=E('div','en-account');acc.append(E('small','en-sub','후원 계좌'),E('strong','',sp.textContent.trim()));root.append(acc)}
+   if(ls.length){const opts=E('div','en-support-options');for(const b of ls){const k=b.dataset.k,o=E('button','en-option'),tx=E('div');o.type='button';tx.append(E('b','',b.textContent.trim()));if(DESC[k])tx.append(E('small','',DESC[k]));o.append(ico(ICK[k]||'ext'),tx,E('span','','›'));o.onclick=()=>b.click();opts.append(o)}root.append(opts)}
+   buttons=[{label:'뒤로',onClick:back(methods?()=>window.qa266Theater():()=>window.qa266Choose(window.qa266Cfg()))}]}
+  modal.open({reuse:mine(),title,content:root,buttons,onClose:()=>{const x=donEl;if(x&&x.isConnected){const n=x.querySelector('[data-k=no]');if(n)n.click()}}})});
+ new MutationObserver(sync).observe(D.body,{childList:true})}
 
 /* ── 내 캐릭터를 누르면: 이름 수정 · 의상 변경 ─────────── */
 const pop=E('div','vc-self-pop');pop.hidden=true;pop.setAttribute('role','menu');pop.setAttribute('aria-label','내 캐릭터');pop.style.position='fixed';D.body.append(pop);
@@ -71,6 +107,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)pop.hidden=true}
 U.selfMenu=pop;
 /* ── 전체 덮개(초대장·획득·크게 보기)가 떠 있는 동안 3D 말풍선·안내 말풍선을 숨겨 글자가 겹치지 않게 ── */
 let hidB=[];setInterval(()=>safe(()=>{const pn=$('pn'),on=!!((pn&&!pn.hidden&&pn.querySelector('.iv2-card'))||D.querySelector('dialog.iv-full-view[open]')||$('qa338v')||$('qa336v'));D.documentElement.classList.toggle('ui545-cover',on);
- if(on){for(const n of NPCS){const b=n&&n.userData&&n.userData.b;if(b&&b.visible){b.visible=false;hidB.push(b)}}}else if(hidB.length){for(const b of hidB)b.visible=true;hidB=[]}}),200);
+ /* visible은 운영이 크기를 맞춘 뒤 다시 켜므로, 카메라가 그리지 않는 층(31)으로 옮겨 숨긴다 */
+ if(on){for(const n of NPCS){const b=n&&n.userData&&n.userData.b;if(b&&b.isObject3D&&!b.userData.ui545h){b.userData.ui545h=1;b.traverse(o=>o.layers.set(31));hidB.push(b)}}}else if(hidB.length){for(const b of hidB){delete b.userData.ui545h;b.traverse(o=>o.layers.set(0))}hidB=[]}}),200);
 
 })();

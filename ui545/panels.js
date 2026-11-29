@@ -24,7 +24,8 @@ if(typeof qa13Punch==='function'){const _p=qa13Punch;
 const hallFilm=h=>safe(()=>{const hl=hallCfg(h),s=listS(hl,nowS(),1)[0],f=(s&&s.film)||nowFilm(hl),i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,src:i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),info:i,raw:f}},null);
 U.hallFilm=hallFilm;
 function openFilmInfo(f,back){if(!f)return;const root=E('div','vc-entry'),i=f.info||{};
- if(f.src){const im=E('img','en-hero');im.alt=f.title;const hero=E('div','en-hero-wrap');hero.append(im);im.onerror=()=>hero.remove();im.src=f.src;root.append(hero)}
+ {/* 원본처럼 16:9 그림 틀은 항상 둔다. 그림이 없거나 못 불러오면 운영 상영작 색만 채운다(원본의 예시 그림과 그 표시는 넣지 않음) */const hero=E('div','en-hero-wrap'),blank=()=>{const ph=E('div','en-hero');ph.setAttribute('role','img');ph.setAttribute('aria-label',f.title||'');const c=f.raw&&f.raw.color;if(c)ph.style.background=c;hero.replaceChildren(ph)};
+  if(f.src){const im=E('img','en-hero');im.alt=f.title;im.onerror=blank;im.src=f.src;hero.append(im)}else blank();root.append(hero)}
  const meta=E('div','en-film-meta');meta.append(E('span','en-tag',f.hall+' · 상영 중'),E('h3','',f.title),E('p','en-sub',[f.credit,f.duration].filter(Boolean).join(' · ')));root.append(meta);if(f.syn)root.append(E('p','',f.syn));root.append(E('hr','en-divider'));
  const dl=E('dl','en-details');for(const [label,value] of [['출처',i.source],['권리 근거',i.license]])if(value){const row=E('div');row.append(E('dt','',label),E('dd','',value));dl.append(row)}if(dl.childElementCount)root.append(dl);
  if(i.notice)root.append(E('p','en-notice',i.notice));
@@ -71,15 +72,15 @@ safe(()=>{QA21.openReview=id=>{let f=null;safe(()=>CFG.HALLS.forEach(hl=>hl.film
 let endShown=null;const okUrl=u=>/^https?:\/\//i.test(String(u||''));
 function showFilmEnd(f){const i=f.info||{},d=safe(()=>QA21.data(f.id),{})||{};let sat=d.liked?true:d.disliked?false:null;
  const content=E('div','vc-film-end'),icon=E('span');icon.innerHTML='<svg class="end-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 9l-1-4 17-4 1 4zM6 4l3 3m3-5 3 3"/></svg>';
- const credits=E('div','end-credit');credits.append(E('strong','',f.title),E('small','',f.credit||''));content.append(icon.firstChild,E('h2','','영화가 끝났습니다.'),credits);
+ const credits=E('div','end-credit');credits.append(E('strong','',f.title),E('small','',f.credit||''));content.append(icon,E('h2','','영화가 끝났습니다.'),credits);
  const rating=E('div','vc-end-rating');rating.append(E('p','vc-end-question','영화 재미있게 보셨나요?'));const choices=E('div','vc-end-choices');choices.setAttribute('role','group');choices.setAttribute('aria-label','관람 만족도');
  const status=E('p','vc-end-status',sat===null?'':'의견을 남겨주셔서 감사합니다.');status.setAttribute('aria-live','polite');
  for(const [label,value] of [['예',true],['아니오',false]]){const b=E('button','vc-end-choice',label);b.type='button';b.setAttribute('aria-pressed',String(sat===value));b.onclick=()=>{sat=value;safe(()=>QA21.rate(f.id,value));for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b));status.textContent='의견을 남겨주셔서 감사합니다.'};choices.append(b)}
  rating.append(choices,status);content.append(rating);const yt=okUrl(i.yt)?i.yt:'';if(yt)content.append(E('p','','감독의 다른 작품도 만나보세요.'));
- const more=E('div','en-between');const wrap=E('div','vc-extra');wrap.append(B('감상평 남기기',()=>openReviews(f,()=>showFilmEnd(f)),'outline'));more.append(wrap);content.append(more);
+ const more=E('div','en-between');more.append(B('감상평 남기기',()=>openReviews(f,()=>showFilmEnd(f)),'outline'));content.append(more);
  const buttons=[];if(yt)buttons.push({label:'감독 유튜브 바로가기',primary:true,close:false,onClick:()=>{window.open(yt,'_blank','noopener,noreferrer');return false}});
- buttons.push({label:'로비로 돌아가기',primary:!yt,onClick:()=>{safe(()=>{const z=String(curZone(me));A.exithall({k:z[1]||String(f.hallId||1)})})}});
- modal.open({reuse:true,title:'영화가 끝났습니다.',content,dismissible:true,buttons})}
+ buttons.push({label:'로비로 돌아가기',onClick:()=>{safe(()=>{const z=String(curZone(me));A.exithall({k:z[1]||String(f.hallId||1)})})}});
+ const dlg=modal.open({reuse:true,title:'영화가 끝났습니다.',content,dismissible:true/* 원본은 닫을 수 없지만, 운영에서는 닫고 상영관에 남을 수 있어야 한다 */,buttons});const pb=yt&&dlg&&dlg.querySelector('.vc-modal-footer .primary');if(pb&&!pb.querySelector('svg')){const sp=E('span');sp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/></svg>';pb.append(sp.firstChild)}}
 U.showFilmEnd=showFilmEnd;
 setInterval(()=>{const done=safe(()=>!!CINE_DONE&&!!curSp&&curSp.kind==='cine',false);if(!done){endShown=null;return}
  const hall=safe(()=>curSp.hall,0),raw=safe(()=>curSp._last||(curSc&&curSc.film),null);if(!raw||!raw.id)return;const key=hall+':'+raw.id;if(endShown===key||D.querySelector('dialog[open]'))return;endShown=key;
@@ -110,7 +111,11 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
    const note=E('div','vc-entry ui545-booth-note');note.append(E('p','en-sub','상영 시간이 따로 없어요. 티켓을 받고 좌석에 앉으면 바로 시작돼요.'));pin.append(note)}}catch(e){}return r}})();
 /* 영화클럽 초대장: 운영 초대장 그림·수락 처리(A.invaccept, 중복 지급 없음)는 그대로, 문구만 획득 화면에 맞춤 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.invite!=='function')return;const D=document;
- const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin');if(pin&&pin.querySelector('.iv2-card')){const h=pin.querySelector('.phd h3'),b=pin.querySelector('button.iv-ok');if(h)h.textContent='영화클럽 초대장을 받았어요.';if(b&&/수락/.test(b.textContent))b.textContent='수락하고 입장하기'}}catch(e){}return r}})();
+ const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin'),art=pin&&pin.querySelector('.iv2');
+   /* 원본: 전체 획득 오버레이(제목 · 운영 초대장 그림 · '수락하고 입장하기'). 그림은 운영이 만든 것을 그대로 옮기고, 수락은 운영 처리(A.invaccept) */
+   if(art&&U.inv&&U.inv.overlay&&typeof A.invaccept==='function'){art.style.animation='none';art.style.width='100%';closePanel();
+    U.inv.overlay({kind:'keep',title:'영화클럽 초대장'},{reward:true,invite:true,title:'영화클럽 초대장을 받았어요.',art,buttons:[['수락하고 입장하기',()=>A.invaccept({}),true]]})}
+   else if(pin&&pin.querySelector('.iv2-card')){const h=pin.querySelector('.phd h3'),b=pin.querySelector('button.iv-ok');if(h)h.textContent='영화클럽 초대장을 받았어요.';if(b&&/수락/.test(b.textContent))b.textContent='수락하고 입장하기'}}catch(e){}return r}})();
 /* 운영 공용 창의 주 버튼을 핸드오프 바닥줄([취소][주 버튼])로 — 주 버튼의 동작은 운영 그대로 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document;
  const foot=()=>{try{const pin=D.querySelector('#pn .pin');if(!pin||pin.querySelector('.ui545-pn-foot'))return;const b=pin.querySelector(':scope>button.p');if(!b)return;const f=D.createElement('div');f.className='ui545-pn-foot';const c=D.createElement('button');c.type='button';c.className='sec';c.textContent='취소';c.onclick=e=>{e.stopPropagation();try{closePanel()}catch(x){}};b.before(f);f.append(c,b)}catch(e){}};

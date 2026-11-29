@@ -36,6 +36,13 @@ html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid #f5eb
 html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
 @media(hover:hover){html.ui545 body #ctxbar[id][id][id] button:not([data-mission=true]):hover{background:rgba(78,53,39,.86)!important}}
 
+/* 카메라 구도 잡기(운영 #qa338cam): 원본 카메라 창의 [취소][사진 찍기]와 같은 위계 — 버튼은 상황 액션 규격, 사진 찍기만 크림 채움 */
+html.ui545 body #qa338cam[id] .cb{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px)!important;gap:6px!important}
+html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border-radius:22px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
+html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important}
+html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
+html.ui545 body.qa338cam #hint{opacity:0!important}
+
 html.ui545 body #hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important}
 html.ui545 body:has(#ctxbar:not([hidden])) #hint{opacity:0!important}
 
@@ -156,20 +163,23 @@ html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .pin button.iv-ok{width:au
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .pin>p{margin:12px 0 0!important;text-align:center!important;color:#c6b6b8!important;font-size:12px!important}
 html.ui545 body #toast[popover]{margin:0!important;height:auto!important;overflow:visible!important}
 
-/* ── 12. 좌석표: 핸드오프 좌석표 패널(270px · 모바일 236px, 가운데 아래) ── */
-html.ui545 body.inhall #qa127map[id][id]:not(.min){height:auto!important;min-height:0!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:14px!important;border-radius:16px!important;background:#28171d!important;color:#f5ebdf!important;border:1px solid #f5ebdf4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;color:#f5ebdf!important}
-html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x{width:30px!important;height:30px!important;color:#f5ebdf!important}
-html.ui545 body.inhall #qa127map[id][id] .scr{height:3px!important;background:#c6b6b8!important;border-radius:2px!important;margin:12px 6px 5px!important}
-html.ui545 body.inhall #qa127map[id][id] .vc-zone-screen-label{text-align:center;font:400 10px/1.3 'Noto Sans KR',sans-serif;color:#c6b6b8;margin-bottom:12px}
-html.ui545 body.inhall #qa127map[id][id] .g{display:grid!important;grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)!important;grid-auto-rows:auto!important;gap:5px 4px!important;align-items:center!important;width:auto!important;margin:0!important}
+/* ── 12. 좌석표: 원본 좌석표 패널 실측값 ─────────────────────────
+   운영 상영관은 기기와 관계없이 4+4석 × 8줄(QA386 꺼짐)이라, 원본에서 4+4 배치를 그린 PC 규격(270px · 좌석 24.9×21.6)을 모바일에도 쓴다.
+   원본 모바일(3+3 × 10줄 · 236px)은 좌석 수가 달라 그대로 쓸 수 없다. */
+html.ui545 body.inhall #qa127map[id][id]:not(.min){height:auto!important;min-height:0!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:14px!important;border-radius:16px!important;background:#28171d!important;color:#f5ebdf!important;border:1px solid #f5ebdf4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:600 13px/16.9px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;height:30px!important;min-height:0!important;margin:0!important;padding:0!important;font:600 14px/18.2px 'Noto Sans KR',sans-serif!important;color:#f5ebdf!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .qa371t{position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:0!important;font:600 14px/18.2px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:#f5ebdf!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x{position:static!important;inset:auto!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:#f5ebdf!important;opacity:1!important;font-size:0!important;line-height:0!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x::before{width:18px!important;height:18px!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat!important}
+html.ui545 body.inhall #qa127map[id][id] .scr{width:auto!important;height:3px!important;background:#c6b6b8!important;border-radius:2px!important;margin:12px 6px 5px!important;box-shadow:none!important}
+html.ui545 body.inhall #qa127map[id][id] .vc-zone-screen-label{text-align:center;font:600 10px/13px 'Noto Sans KR',sans-serif;letter-spacing:0;color:#c6b6b8;margin:0 0 12px}
+html.ui545 body.inhall #qa127map[id][id] .g{display:grid!important;grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)!important;grid-auto-rows:auto!important;gap:5px 4px!important;align-items:center!important;width:auto!important;margin:0!important;padding:0!important}
 html.ui545 body.inhall.qa386m #qa127map[id][id] .g{grid-template-columns:repeat(3,1fr) 9px repeat(3,1fr)!important}
-html.ui545 body.inhall #qa127map[id][id] .g button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;aspect-ratio:1.15!important;border-radius:4px!important;background:#493238!important;border:1px solid #f5ebdf50!important;color:#f5ebdf!important;font:500 10px/1.3 'Noto Sans KR',sans-serif!important;cursor:pointer!important}
+html.ui545 body.inhall #qa127map[id][id] .g button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;aspect-ratio:1.15!important;border-radius:4px!important;background:#493238!important;border:1px solid #f5ebdf50!important;color:#f5ebdf!important;font:500 10px/13px 'Noto Sans KR',sans-serif!important;text-align:center!important;cursor:pointer!important}
 html.ui545 body.inhall #qa127map[id][id] .g button.tk{opacity:.55!important;background:#211317!important;color:#c6b6b8!important;cursor:default!important}
 html.ui545 body.inhall #qa127map[id][id] .g button.me,html.ui545 body.inhall #qa127map[id][id] .g button:not(.tk):hover{background:#f5ebdf!important;color:#542932!important}
 html.ui545 body.inhall #qa127map[id][id] .g>i,html.ui545 body.inhall #qa127map[id][id] .g>span{width:9px!important}
-@media(max-width:699px){html.ui545 body.inhall #qa127map[id][id]:not(.min){width:236px!important}}
-@media(max-height:600px){html.ui545 body.inhall #qa127map[id][id]:not(.min){max-height:calc(100dvh - 100px)!important;overflow:auto!important}}
+@media(max-width:699px){html.ui545 body.inhall #qa127map[id][id]:not(.min){max-height:calc(100dvh - 100px)!important;overflow:auto!important;overscroll-behavior:contain}html.ui545 body.inhall.qa386m #qa127map[id][id]:not(.min){width:236px!important}}
 html.ui545 body.inhall #qa127map[id][id].min{display:none!important}
 
 /* ── 13. 획득 · 크게 보기(운영 #qa338v · #qa336v) → 원본 전체 덮개 수치 ──
@@ -232,3 +242,29 @@ html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){z-index:130!important}
    원본 예시 그림은 모두 정사각형이라 문제가 없지만, 운영의 세로로 긴 그림(리모나드 병 166×522)은
    높이 68%의 기준(격자 줄)이 그림 크기를 따라 늘어나 병이 잘려 보였다. 줄 크기를 칸에 고정한다(정사각형 그림은 결과 동일). */
 .vc-order-visual,.vc-extra .gift-image,.iv-image:not(.shared-ticket-art){grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* 상영관 화면 위의 '영화관람' 버튼(#qa219play · #watch): 원본에는 없고 같은 동작이 퀵메뉴 '영화 보기'에 있어 숨김 */
+html.ui545 body.inhall:has(#ui545 .vc-zone-hud:not([hidden]) .vc-dock button) #qa219play[id][id][id],html.ui545 body.inhall:has(#ui545 .vc-zone-hud:not([hidden]) .vc-dock button) #watch[id]{display:none!important}
+
+/* ── 17. 6단계(NPC · 미션) ─────────────────────────────────────── */
+/* 후원: 운영 팝업은 숨기고 원본 모달로 비춘다(more.js) */
+html.ui545 body #qa266[id][id][id].ui545-proxied{display:none!important}
+/* 전체 덮개가 떠 있는 동안 아래 버튼 줄 · 안내가 비치지 않게(앞선 규칙보다 우선) */
+html.ui545-cover body #ctxbar[id][id][id][id],html.ui545-cover body #actorMenu[id][id][id],html.ui545-cover body #hint[id],html.ui545-cover body #qa244tip[id],html.ui545-cover body #qa17cta[id]{display:none!important}
+/* 퀴즈(운영 #pn): 원본 실측값 — 인물 줄(68×78 그림 · 이름 14/700 · 난이도 12), 문제 18/600(모바일 16), 안내 12, 보기 48px */
+html.ui545 body #pn#pn#pn#pn:not(.leg):has(.ui545-quiz):has(.ui545-quiz):has(.ui545-quiz):has(.ui545-quiz):has(.ui545-quiz):has(.ui545-quiz) .pin{padding-bottom:20px!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz{display:grid!important;gap:16px!important;margin:0!important;padding:0!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important;color:#f6f0ea!important;text-align:left!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head{display:flex!important;align-items:center!important;gap:14px!important;margin:0!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head img{width:68px!important;height:78px!important;object-fit:cover!important;border-radius:10px!important;display:block!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head .group{display:grid!important;gap:8px!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head strong{font:700 14px/21px 'Noto Sans KR',sans-serif!important;color:#f6f0ea!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .muted{margin:0!important;padding:0!important;font:400 12px/19.2px 'Noto Sans KR',sans-serif!important;color:#c6b6b8!important;text-align:left!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{margin:0!important;font:600 18px/27.9px 'Noto Sans KR',sans-serif!important;color:#f6f0ea!important;word-break:keep-all}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz{display:grid!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer{position:static!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;height:auto!important;min-height:48px!important;margin:0!important;padding:10px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:transparent!important;color:#f6f0ea!important;font:500 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;opacity:1!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer .letter{flex:none;min-width:22px;font:500 12px/18px 'Noto Sans KR',sans-serif!important;color:inherit!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer.ok{background:#f5ebdf!important;color:#542932!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer.no{border-color:#c98e8e!important;color:#f1b6b6!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz>button.p{width:100%!important;min-height:44px!important;height:auto!important;padding:10px 14px!important;border-radius:999px!important;background:#f5ebdf!important;color:#542932!important;border:1px solid transparent!important;font:500 13px/1.4 'Noto Sans KR',sans-serif!important}
+@media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz{gap:12px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{font-size:16px!important;line-height:24.8px!important}}
+/* 사진 결과: 운영 창은 숨기고 원본 모달로 비춘다(more.js) */
+html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}

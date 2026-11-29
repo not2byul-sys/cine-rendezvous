@@ -45,6 +45,6 @@ export async function openAvatarEditor({initial={}, baseline={}, characters=[], 
   d.onclose=e=>{if(e.target!==d)return;try{disposePreview?.(previewHost)}finally{host.remove();previous?.focus()}};
   q('.save').onclick=async()=>{if(busy||q('.save').disabled)return;busy=true;q('main').inert=true;q('.close').disabled=true;q('output').textContent='';const value=structuredClone(draft);value.nickname=value.nickname.trim();
     try{await save(value);d.close()}catch{q('output').textContent='저장하지 못했어요. 다시 시도해 주세요.'}finally{busy=false;q('main').inert=false;q('.close').disabled=false;q('.save').disabled=!draft.nickname.trim()}};
-  d.showModal();draw();if(entry==='name')openName();
+  d.showModal();draw();try{d.focus({preventScroll:true})}catch(e){}/* 원본과 같게 창 자체에 초점 */if(entry==='name')openName();
   return {close:()=>{if(!busy)d.close()}};
 }

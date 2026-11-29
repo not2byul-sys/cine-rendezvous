@@ -107,7 +107,7 @@ function openAccount(){const body=E('div','vc-settings'),info=E('div','vc-settin
 /* 창이 열려 있을 때 뜨는 알림은 창 위(최상위 레이어)에 보이게 */
 safe(()=>{const t=$('toast');if(!t||!t.showPopover)return;new MutationObserver(()=>{safe(()=>{const need=!t.hidden&&!!D.querySelector('dialog[open]');if(need){if(!t.hasAttribute('popover'))t.setAttribute('popover','manual');if(!t.matches(':popover-open'))t.showPopover()}else if(t.hasAttribute('popover')){if(t.matches(':popover-open'))t.hidePopover();t.removeAttribute('popover')}})}).observe(t,{attributes:true,attributeFilter:['hidden']})});
 /* 이름이 바뀐 메뉴(수첩 → 수집함)에 맞춰 획득 알림 문구만 고친다. 소문은 그대로 가방의 수첩에 적힌다 */
-safe(()=>{if(typeof toast!=='function')return;const _t=toast;toast=function(m){if(typeof m==='string')arguments[0]=m.replace('수첩에 넣었어요','수집함에 넣었어요');return _t.apply(this,arguments)}});
+safe(()=>{if(typeof toast!=='function')return;const _t=toast;toast=function(m){if(typeof m==='string')arguments[0]=m.replace('수첩에 넣었어요','수집함에 넣었어요').replace('사진을 가방에 넣었어요','사진을 수집함에 넣었어요').replace(/^가방에 사진은 (\d+)장까지 넣을 수 있어요\. 가방에서/,'수집함에 사진은 $1장까지 넣을 수 있어요. 수집함에서');return _t.apply(this,arguments)}});
 window.QA484Q=safe(()=>localStorage.getItem('aic.quality'),'')||'auto';
 U.openSettings=openSettings;U.openHelp=openHelp;
 U.setActive=k=>{activeKey=k;syncSoon()};

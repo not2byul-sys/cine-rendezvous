@@ -3102,6 +3102,7 @@ function qa20Ctx(zc,inH,sp,cine){const X=[],add=(a,t,x)=>X.push(`<button type="b
   if(window.QA_TREE_ON||window.QA304ON){add('qa13stop','중단하기',window.QA_TREE_STOPPING?' disabled':'')}
   else if(selSeat&&!$('sitbox').hidden){add('sit',selSeat.label+'번 앉기',' class="ivory"');add('ctxother','다른 자리 앉기');add('sitx','취소')}
   else if(QA20.obj){add('ctxobj',QA20.obj.act.ctx);add('ctxlook','살펴보기')}
+  else if(EAT&&!EAT.cancel&&!inH){add('qa341stop','그만 먹기')}
   else if(cine){/* QA26: 좋아요 = 컨텍스트 액션 바의 토글 칩(관람 중·종료 후) · 수 표시 */const fid=typeof QA21!=='undefined'&&(CINE_DONE?QA21.endFilm():QA21.curFilm());/* QA131: '이 영화 좋아요' 칩 삭제(데이터·QA21 기능은 유지 — 마이페이지에서 쓸 수 있음) *//* QA95: 상영관에선 먹기 없음(들고 있기만) *//* QA260: 액션 바에서 상영작 칩 삭제(퀵바에 있음) */}
   else if(!cine){
    if(ORD&&ORD.st==='ready'&&!inH)add('oget','간식받기')/* QA94: 상영관에선 숨김 */;

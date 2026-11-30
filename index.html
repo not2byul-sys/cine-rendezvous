@@ -1157,12 +1157,12 @@ LP_paint();
 function LP_apply(p){Object.assign(LP_CUR,LP_clean(Object.assign({},LP_CUR,p||{})));LP_sync();[[LOBBYT,LP_DRAW.floor],[PANELT,LP_DRAW.wall],[FRAMET,LP_DRAW.frame]].forEach(([t,fn])=>{const cv=t.image;fn(cv.getContext('2d'),cv.width,cv.height);t.needsUpdate=true});LP_FLOORT.forEach(t=>t.needsUpdate=true);LP_paint();LP_atmos()}
 const glass=(w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glassM);m.position.set(x,y,z);m.rotation.y=ry;S.add(m)};
 /* 정문: 마호가니 통유리 쇼윈도 + 가운데 열린 유리 양문(황동 손잡이) + 격자 채광창 + EXIT 등 */
-const QA15_FRONT_SCALE=Math.sqrt(1.3);/* QA15: 통유리창 면적 ×1.30 (가로·세로 각 ×1.140) */
+const ENTRY_DOORS=[],ENTRY_RIBBONS=[];const QA15_FRONT_SCALE=Math.sqrt(1.3);/* QA15: 통유리창 면적 ×1.30 (가로·세로 각 ×1.140) */
 {const qa15FrontStart=S.children.length;const gp=(w,h,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.02),LP_GLASS);m.position.set(x,y,z);(p||S).add(m)};
  /* QA81: 입구 창을 벽 전체 폭으로 확장(격자 유지). FW = 바깥 기둥 중심(확대 전 좌표) *//* QA82: 가장자리 프레임 굵기 절반(.3→.15), 격자 한 칸 20% 크게 */const FW=LW/QA15_FRONT_SCALE-.075;B(2*FW+.15,.15,.5,WD,0,5.525,LD);B(.15,5.6,.5,WD,-FW,2.8,LD);B(.15,5.6,.5,WD,FW,2.8,LD);B(2*FW,.18,.5,WD,0,3.85,LD);B(.22,3.85,.46,WD,-1.55,1.92,LD);B(.22,3.85,.46,WD,1.55,1.92,LD);B(3.1,.08,.6,CREAM,0,.03,LD);
  /* 채광창 */gp(2*FW-.15,1.51,0,4.695,LD);{const n=Math.round((2*FW-.15)/.72),w=(2*FW-.15)/n;for(let q=1;q<n;q++)B(.05,1.51,.12,FRAME,-FW+.075+q*w,4.695,LD)}B(2*FW-.15,.05,.12,FRAME,0,4.695,LD);
  /* 좌우 고정창 */[-1,1].forEach(sd=>{const ws=FW-.075-1.66,cx=sd*(1.66+ws/2),nv=Math.round(ws/.78);B(ws,.6,.3,FRAME,cx,.3,LD);B(ws,.08,.32,FRAME,cx,.62,LD);gp(ws,3.15,cx,2.25,LD);for(let q=1;q<nv;q++)B(.05,3.15,.12,FRAME,cx-ws/2+q*ws/nv,2.25,LD);[1.725,2.775].forEach(y=>B(ws,.05,.12,FRAME,cx,y,LD))});
- /* 열린 유리 양문 */[-1,1].forEach(sd=>{const g=new THREE.Group();g.position.set(sd*1.45,0,LD);g.rotation.y=sd*1.05;S.add(g);const o=-sd*.72;
+ /* 열린 유리 양문 */[-1,1].forEach(sd=>{const g=new THREE.Group();g.position.set(sd*1.45,0,LD);g.rotation.y=0;ENTRY_DOORS.push({g,sd});S.add(g);const o=-sd*.72;
   /* QA451: 문짝만 20% 낮춤(3.75→DLH) — 전면 유리 영역은 그대로, 문 위는 채광 유리로 */const DLH=3.0;B(1.44,.14,.08,FRAME,o,.07,0,g);B(1.44,.3,.08,FRAME,o,.32,0,g);B(1.44,.12,.08,FRAME,o,DLH-.05,0,g);B(.12,DLH,.08,FRAME,o-.66,DLH/2,0,g);B(.12,DLH,.08,FRAME,o+.66,DLH/2,0,g);gp(1.2,DLH-.56,o,.45+(DLH-.56)/2,0,g);[1.1,1.8,2.45].forEach(y=>B(1.2,.04,.06,FRAME,o,y,0,g));
   const hb=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.9,10),BRM);hb.position.set(o-sd*.52,1.2,.12);g.add(hb);B(.12,.04,.06,BRM_C,o-sd*.52,.82,.08,g);B(.12,.04,.06,BRM_C,o-sd*.52,1.58,.08,g);
   const pb=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.0,10),BRM);pb.rotation.z=Math.PI/2;pb.position.set(o,.95,-.1);g.add(pb)});
@@ -1180,7 +1180,7 @@ const QA15_FRONT_SCALE=Math.sqrt(1.3);/* QA15: 통유리창 면적 ×1.30 (가�
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2+.09,rad=.48+(r()-.5)*.13;o.position.set(Math.cos(a)*rad,Math.sin(a)*rad,-.10-r()*.035);o.rotation.set(0,0,0);o.scale.setScalar(1);o.updateMatrix();bulbs.setMatrixAt(i,o.matrix)}bulbs.instanceMatrix.needsUpdate=true;g.add(bulbs);
  const velvet=new THREE.MeshPhongMaterial({color:0x741c2d,shininess:19,specular:0x5a202b,side:THREE.DoubleSide});
  const ribbon=(shape,z)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(shape,12),velvet);m.position.z=z;g.add(m);return m};
- for(const sd of [-1,1]){const s=new THREE.Shape();s.moveTo(0,.48);s.bezierCurveTo(sd*.13,.60,sd*.32,.66,sd*.38,.65);s.quadraticCurveTo(sd*.42,.55,sd*.37,.43);s.bezierCurveTo(sd*.22,.41,sd*.12,.46,0,.48);ribbon(s,-.16);const tail=new THREE.Shape();tail.moveTo(sd*.02,.49);tail.bezierCurveTo(sd*.06,.16,sd*.12,-.18,sd*.15,-.65);tail.lineTo(sd*.09,-.57);tail.lineTo(sd*.035,-.68);tail.bezierCurveTo(sd*.015,-.25,-sd*.03,.14,-sd*.025,.45);tail.closePath();ribbon(tail,-.17)}
+ for(const sd of [-1,1]){const s=new THREE.Shape();s.moveTo(0,.48);s.bezierCurveTo(sd*.13,.60,sd*.32,.66,sd*.38,.65);s.quadraticCurveTo(sd*.42,.55,sd*.37,.43);s.bezierCurveTo(sd*.22,.41,sd*.12,.46,0,.48);ribbon(s,-.16);const tail=new THREE.Shape();tail.moveTo(sd*.02,.49);tail.bezierCurveTo(sd*.06,.16,sd*.12,-.18,sd*.15,-.65);tail.lineTo(sd*.09,-.57);tail.lineTo(sd*.035,-.68);tail.bezierCurveTo(sd*.015,-.25,-sd*.03,.14,-sd*.025,.45);tail.closePath();{const m=ribbon(tail,-.17);m.geometry.translate(0,-.48,0);m.position.y=.48;ENTRY_RIBBONS.push(m)}}
  const knot=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),velvet);knot.scale.set(1,.8,.5);knot.position.set(0,.49,-.21);g.add(knot);
 }
 /* 붉은 벽돌 기둥 */
@@ -1769,7 +1769,7 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
  /* QA400: 상의 디테일(이너 V·라펠·조끼·단추·주머니·벨트·앞치마·넥타이·나비넥타이)은 몸통에 프린트 — qa400Top */
  /* 칼라 */{const c_=add(new THREE.TorusGeometry(.17,.04,8,16),M(o.vest||o.dress?o.shirt||0xf0e6d2:coat),0,1.13,0);c_.rotation.x=Math.PI/2;c_.scale.y=.85}
  if(o.tneck){/* QA40: 터틀넥 */const tn=add(new THREE.TorusGeometry(.125,.062,10,20),M(o.tneck),0,1.155,0);tn.rotation.x=Math.PI/2}
- if(o.scarf){/* QA400: 목도리 — 둥근 부분과 내려온 꼬리를 붙이고(꼬리가 가슴 면을 따라 내려옴), 상의 무늬가 없거나 은은하면 목도리에 무늬 */const SM=qa400ScarfMat(o,M);const sc=add(new THREE.TorusGeometry(.18,.05,8,16),SM,0,1.14,0);sc.rotation.x=Math.PI/2;const TL=o.scarfLong?.5:.3,TX=o.tee!=null?.16:.075/* QA404: 긴 니트 머플러 · 타이포 티는 글자를 가리지 않게 옆으로 */,tg=new THREE.BoxGeometry(.085,TL,.03,1,10,1),tp=tg.attributes.position;for(let j=0;j<tp.count;j++){const y=1.15-TL/2+tp.getY(j),x=TX+(1.12-y)*.12+tp.getX(j),r=Math.max(rAt(Math.min(y,1.12)),.17);tp.setXYZ(j,x,y,Math.sqrt(Math.max(0,r*r-x*x))*.82+.024+(tp.getZ(j)+.015))}tg.computeVertexNormals();add(tg,SM,0,0,0)}
+ if(o.scarf){/* QA400: 목도리 — 둥근 부분과 내려온 꼬리를 붙이고(꼬리가 가슴 면을 따라 내려옴), 상의 무늬가 없거나 은은하면 목도리에 무늬 */const SM=qa400ScarfMat(o,M);const sc=add(new THREE.TorusGeometry(.18,.05,8,16),SM,0,1.14,0);sc.rotation.x=Math.PI/2;const TL=o.scarfLong?.5:.3,TX=o.tee!=null?.16:.075/* QA404: 긴 니트 머플러 · 타이포 티는 글자를 가리지 않게 옆으로 */,tg=new THREE.BoxGeometry(.085,TL,.03,1,10,1),tp=tg.attributes.position;for(let j=0;j<tp.count;j++){const y=1.15-TL/2+tp.getY(j),x=TX+(1.12-y)*.12+tp.getX(j),r=Math.max(rAt(Math.min(y,1.12)),.17);tp.setXYZ(j,x,y,Math.sqrt(Math.max(0,r*r-x*x))*.82+.024+(tp.getZ(j)+.015))}tg.computeVertexNormals();const scarfTail=add(tg,SM,0,0,0);scarfTail.userData.entryScarf=true}
  /* 팔(재킷 소매) */const AL=.05/* QA40: 팔 길이 +3px */,arms=[-1,1].map(sx=>{const A=new THREE.Group();A.position.set(sx*.31,1.06,0);const slv=CM||M(o.vest?o.shirt:(o.dress||coat));add(new THREE.CylinderGeometry(.071,.08,.39+AL,14),slv,0,-.225-AL/2,0,A);/* QA40: 어깨를 둥글게 — 잘린 원통 윗면 대신 반구 캡 */add(new THREE.SphereGeometry(.0712,16,12),slv,0,-.03,0,A);add(new THREE.SphereGeometry(.072,10,8),sm,0,-.45-AL,0,A);A.rotation.z=sx*.1;n.add(A);return A});
  /* 공통 의복 디테일: 소맷단, 손가락 대신 엄지, 가죽 밑창 */
  const trim=M(new THREE.Color(coat).multiplyScalar(.78).getHex()),sole=M(0x382b25),leather=M(o.shoe?new THREE.Color(o.shoe).multiplyScalar(1.15).getHex():0x936346);
@@ -3222,6 +3222,7 @@ R.domElement.addEventListener('pointerup',e=>{if(!me||!pd||Math.hypot(e.clientX-
  const ah=hs.find(q=>q.object.userData.giftAvatar&&q.distance<=h.distance+.65);if(ah){selectAvatar(ah.object.userData.giftAvatar);return}
  if(me.userData.seat&&!(ud.spot&&ud.spot===me.userData.seat)){standUp(me,true);me.userData.path=[];NEARSP=null}/* QA353 */
  if(ud.qa255){if(window.qa397Own&&qa397Own(ud.qa255.k)){toast('이미 획득한 아이템입니다');return}/* QA397 */qa255Pick(ud.qa255,o);return}/* QA255: 아이템 정보 */
+ if(ud.entryDoor&&az==='L0'){window.entryDoorPlay?.();return}
  if(ud.act){if(ud.act.avatar){selectAvatar(ud.act.avatar);return}if(ud.act.ctx){qa20Obj(ud.act,o,az);return}if(az==='L0'||az==='L1'){approachObject(ud.act,o);return}if(ud.act.now){ud.act.fn();return}walkTo(me,ud.act.pt.x,ud.act.pt.z,ud.act.pt.zone,{after:ud.act.fn});return}
  if(o.isInstancedMesh){let id=h.instanceId;{const HN=HALLN[ud.hall];if(HN&&o===HN.IB){const c2=hs.find(q=>q.object===HN.IC&&q.instanceId!==id&&q.distance-h.distance<1.2);if(c2)id=c2.instanceId}}/* QA94: 앞줄 등받이 윗단을 스쳐 뒷좌석 방석에 닿으면 방석 쪽 좌석 */pickSeat(ud.hall,HALLN[ud.hall].seats[id]);return}
  if(ud.spot){const sp=ud.spot;if(sp.kind!=='cine'&&me.userData.seat!==sp&&typeof qa255Spot==='function')qa255Spot(sp,o);/* QA338: 의자를 누르면 가서 바로 앉음 · 살펴보기는 액션바 */goSpot(sp);return}
@@ -7557,6 +7558,22 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
   if(!ready){if(localStorage.getItem('aic.heldRestore')||busy(true)){tr=0;return}if(!tr){tr=Date.now();return}if(Date.now()-tr<1500)return;ready=true;if(o.st==='held'&&!has){const blank=!HELD.length||QA115_OFF;HELD.push({k:K});QA88_N=HELD.length;QA115_OFF=blank;try{refreshMe();hudUpd()}catch(e){}}return}
   if(o.st==='held'&&!has){o.st='gone';wr(o)}}catch(e){}},700);
  window.QA485={show,give,given,register,skip,markRead};
+})();
+</script>
+<script id="entry-door-local">
+/* Art Pass 08: private door event. No network, state persistence or remote avatar messages. */
+(function(){
+ const h=hitbox(0,1.72,LD-.13,3.45,3.45,.38,{pt:{x:0,z:LD-1.5,zone:'L0'},fn:()=>window.entryDoorPlay?.()});h.userData.entryDoor=true;
+ let active=null,raf=0;const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+ function restore(){cancelAnimationFrame(raf);ENTRY_DOORS.forEach(({g})=>g.rotation.y=0);ENTRY_RIBBONS.forEach(m=>m.rotation.set(0,0,0));if(active)for(const {mesh,original} of active.scarves){mesh.geometry.attributes.position.array.set(original);mesh.geometry.attributes.position.needsUpdate=true;mesh.geometry.computeVertexNormals()}active=null;CinemaAudio.stop('entry-door')}
+ function tick(now){if(!active)return;if(document.hidden||!me||curZone(me)!=='L0'){restore();return}const t=(now-active.start)/1000;if(t>=5){restore();return}const open=smooth(t/.95)*(1-smooth((t-3.65)/1.35));ENTRY_DOORS.forEach(({g,sd})=>g.rotation.y=sd*1.05*open);
+ const gust=open*(.55+.45*Math.sin(t*4.2));ENTRY_RIBBONS.forEach((m,i)=>{m.rotation.x=.16*gust*Math.sin(t*5+i*.7);m.rotation.z=.065*gust*Math.sin(t*6+i)});
+ for(const {mesh,original} of active.scarves){const a=mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){const j=i*3,y=original[j+1],weight=Math.max(0,Math.min(1,(1.15-y)/.5));a.setXYZ(i,original[j]+Math.sin(t*7+weight*4)*.035*weight*gust,y,original[j+2]+.065*weight*gust)}a.needsUpdate=true;mesh.geometry.computeVertexNormals()}
+ raf=requestAnimationFrame(tick)}
+ window.entryDoorPlay=()=>{if(active||!me||curZone(me)!=='L0')return;const scarves=[];[me,...NPCS.filter(n=>n!==me&&!n.userData.remote)].forEach(n=>{if(!n.visible||Math.hypot(n.position.x,n.position.z-LD)>5)return;n.traverse(o=>{if(o.userData.entryScarf&&o.geometry?.attributes.position)scarves.push({mesh:o,original:o.geometry.attributes.position.array.slice()})})});active={start:performance.now(),scarves};
+ if(!CinemaAudio.muted){CinemaAudio.unlock();CinemaAudio.tone(1530,1500,.55,.075,.28,'entry-door');CinemaAudio.tone(2180,2110,.38,.035,.31,'entry-door');CinemaAudio.noise(3.7,620,.13,.38,'entry-door');CinemaAudio.noise(3.1,190,.085,.55,'entry-door');CinemaAudio.tone(98,72,2.6,.025,.8,'entry-door');CinemaAudio.noise(.15,420,.08,4.85,'entry-door')}
+ raf=requestAnimationFrame(tick)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)restore()});
 })();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&family=Noto+Sans+KR:wght@600;700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><link rel="stylesheet" href="ui545/onboarding.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->

@@ -120,3 +120,26 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document;
  const foot=()=>{try{const pin=D.querySelector('#pn .pin');if(!pin||pin.querySelector('.ui545-pn-foot'))return;const b=pin.querySelector(':scope>button.p');if(!b)return;const f=D.createElement('div');f.className='ui545-pn-foot';const c=D.createElement('button');c.type='button';c.className='sec';c.textContent='취소';c.onclick=e=>{e.stopPropagation();try{closePanel()}catch(x){}};b.before(f);f.append(c,b)}catch(e){}};
  for(const k of ['recruit','quotes']){const _f=PANELS[k];if(typeof _f==='function')PANELS[k]=function(){const r=_f.apply(this,arguments);foot();return r}}})();
+
+/* Film club board: shared native dialog; preserve existing storage and board actions. */
+(()=>{'use strict';
+ const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof A==='undefined'||typeof PANELS.club!=='function')return;
+ const D=document,M=U.modal,E=(t,c,s)=>{const e=D.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+ const field=(t,id,label,max,placeholder)=>{const e=E(t);e.id=id;e.setAttribute('aria-label',label);e.maxLength=max;e.placeholder=placeholder;e.style.display='block';if(t==='textarea'){e.rows=4;e.style.minHeight='96px'}else e.type='text';return e};
+ const wrap=(label,input)=>{const r=E('div','group'),l=E('label','',label);l.htmlFor=input.id;r.append(l,input);return r};
+ const open=opts=>{const p=D.getElementById('pn');if(p&&!p.hidden)closePanel();return M.open({reuse:true,...opts})};
+ PANELS.club=function(){
+  const r=E('div','vc-extra vc-club-board'),title=field('input','clbf','영화 제목',40,'영화 제목을 입력하세요'),note=field('textarea','clbt','영화 단상',300,'영화에 대한 생각을 남겨 주세요');
+  const count=E('p','muted','0/300');count.style.textAlign='right';note.addEventListener('input',()=>count.textContent=note.value.length+'/300');
+  r.append(wrap('영화 제목',title),wrap('영화 단상',note),count);
+  const notes=clubNotes();if(notes.length){r.append(E('hr','rule'),E('h3','','보드에 붙인 엽서'));for(const [i,n] of notes.entries()){const row=E('div','group');row.style.cssText='padding:12px;border:1px solid var(--modal-border);border-radius:12px';row.append(E('strong','','「'+n.f+'」'),E('small','muted',n.n),E('p','',n.t));const b=E('button','outline','엽서 크게 보기');b.type='button';b.onclick=()=>A.clubview({i:String(i)});row.append(b);r.append(row)}}
+  const spec={label:'보드에 붙이기',primary:true,disabled:true,close:false,onClick:()=>{A.clubpost();return false}};
+  const d=open({title:'영화 단상·엽서',description:'기억하고 싶은 영화 이야기를 남겨요. 이 브라우저에 보관하고 링크로 나눌 수 있어요.',content:r,buttons:[spec]});
+  const save=d.querySelector('.vc-modal-footer .primary'),sync=()=>{spec.disabled=save.disabled=!title.value.trim()||!note.value.trim()};title.addEventListener('input',sync);note.addEventListener('input',sync);sync();return d
+ };
+ showClubPostcard=function(note,shared=false){
+  const n=cleanClubNote(note);if(!n)return;OPEN_POSTCARD=n;
+  const r=E('div','vc-extra vc-club-postcard'),card=E('article','group');card.style.cssText='padding:16px;border:1px solid var(--modal-border);border-radius:12px';card.append(E('h3','','「'+n.f+'」'),E('p','',n.t),E('small','muted',n.n));r.append(card);
+  return open({title:'영화 엽서',content:r,buttons:[{label:'보드 보기',close:false,onClick:()=>{PANELS.club();return false}},{label:shared?'내 보드에 보관하기':'엽서 링크 복사하기',primary:true,close:false,onClick:async()=>{if(shared){A.clubsavecard();return false}const url=clubPostcardUrl(n);if(!url)return false;try{await navigator.clipboard.writeText(url);toast('엽서 링크를 복사했어요')}catch(e){const field=E('input');field.type='text';field.readOnly=true;field.value=url;field.setAttribute('aria-label','엽서 공유 링크');const box=E('div','vc-extra');box.append(field);open({title:'엽서 링크',description:'링크를 복사해서 전해주세요.',content:box,buttons:[{label:'뒤로',onClick:()=>{showClubPostcard(n,shared);return false}}]});field.focus();field.select()}return false}}]})
+ };
+})();

@@ -25,7 +25,7 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 /* Stabilization: prevent the lobby controls from competing for the same mobile width.
    Keep the original dock and action dimensions; only shrink the channel on narrow devices. */
 @media(max-width:699px){
- #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:clamp(88px,calc(100% - 185px),144px);max-width:calc(100% - 185px);min-width:0;padding:0 10px;left:max(12px,env(safe-area-inset-left));white-space:nowrap;overflow:hidden}
+ #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:112px;max-width:calc(100% - 185px);min-width:0;padding:0 12px;left:max(12px,env(safe-area-inset-left));white-space:nowrap;overflow:hidden}
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
  #ui545 .vc-hud .vc-system{right:max(12px,env(safe-area-inset-right));gap:5px}
  #ui545 .vc-hud .vc-system>button{flex:0 0 34px;width:34px;min-width:0}
@@ -34,10 +34,10 @@ html.ui545 body #toast[id]{margin:0!important;pointer-events:none;letter-spacing
 @media(max-width:699px){html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px + var(--vc-vv-top,0px))!important}}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
-html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(416px,calc(100% - 32px))!important;max-width:416px!important;min-height:45px!important;box-sizing:border-box!important;padding:12px 16px!important;display:flex;align-items:center;gap:10px;background:rgba(51,38,31,.9)!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:16px!important;box-shadow:0 3px 12px #24150f22!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fce8c7!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere;z-index:120!important}
+html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:0!important;box-sizing:border-box!important;padding:8px 16px!important;display:block; background:#fff!important;border:1px solid rgba(84,41,50,.20)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#33261f!important;font:500 13px/19px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
 html.ui545 body #toast[hidden]{display:none!important}
-@media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:calc(100% - 24px)!important}}
-@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:12px!important;transform:none!important;width:min(416px,calc(100% - 32px))!important;max-width:calc(100% - 24px)!important}}
+@media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
+@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}}
 
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
 html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
@@ -407,7 +407,7 @@ html body #qa338v[id].qa406.q422>.zb button.go{
 }
 
 
-/* Filled hover feedback: inventory slots and their discard action. */
+/* Inventory slots use filled hover; discard keeps its original fill and icon, only its outline changes. */
 @media(hover:hover) and (pointer:fine){
   .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover{
     background:#493238!important;border-color:rgba(245,235,223,1)!important;
@@ -417,7 +417,7 @@ html body #qa338v[id].qa406.q422>.zb button.go{
   }
   .vc-modal .iv-list .iv-item .iv-delete:hover,
   .vc-modal .iv-list .iv-item .iv-delete:focus-visible{
-    background:#f5ebdf!important;color:#542932!important;border-color:#f5ebdf!important;
+    background:rgba(40,23,29,.70)!important;color:#f5ebdf!important;border-color:#f5ebdf!important;
   }
   .vc-modal .iv-list .iv-item .iv-delete:hover svg{color:inherit!important;stroke:currentColor!important}
   .vc-modal .iv-list .iv-item:is([data-item-kind=card],[data-item-kind=photo],[data-item-kind=ticket]):hover .iv-card{
@@ -426,7 +426,7 @@ html body #qa338v[id].qa406.q422>.zb button.go{
 }
 @media(hover:none),(pointer:coarse){
   .vc-modal .iv-list .iv-item .iv-delete:active,.vc-modal .iv-list .iv-item .iv-delete:focus-visible{
-    background:#f5ebdf!important;color:#542932!important;border-color:#f5ebdf!important;
+    background:rgba(40,23,29,.70)!important;color:#f5ebdf!important;border-color:#f5ebdf!important;
   }
 }
 .vc-modal .iv-list .iv-item,.vc-modal .iv-list .iv-item .iv-delete{transition:background-color .15s,border-color .15s,color .15s,opacity .15s}
@@ -478,10 +478,6 @@ html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.2
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 #ui545 .vc-hud .vc-glass,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]),#ui545 .vc-hud .vc-channel-menu{border-color:var(--vc-hud-line)}
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover,#ui545 .vc-hud .vc-channel-menu button:not(:disabled):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud .vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]):not(:disabled):hover{background:var(--vc-hud-hover-surface)}}
-html.ui545 body #toast{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:0!important;box-sizing:border-box!important;padding:8px 16px!important;display:block; background:#fff!important;border:1px solid rgba(84,41,50,.20)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#33261f!important;font:500 13px/19px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
-@media(max-width:900px){html.ui545 body #toast{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
-@media(max-width:699px){html.ui545 body #toast{top:calc(max(12px,env(safe-area-inset-top)) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}
-html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast{top:calc(max(12px,env(safe-area-inset-top)) + 260px)!important}}
 html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 13px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]::before{background:#f5ebdf;border-color:#f5ebdf}
@@ -508,3 +504,12 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data
 html.ui545 body:is(.layed,.qa338cam) :is(#ctxbar[id][id][id],#actorMenu[id][id][id]){display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{position:relative!important;flex:0 0 auto!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0 -24px!important;padding:22px 24px 16px!important;border:0!important;background:none!important;text-align:left!important;min-height:0!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset:auto!important;z-index:1!important;order:1!important;flex:none!important;width:40px!important;height:40px!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:#f5ebdf!important}
+
+/* 2026-12-01: reconcile approved HUD geometry and state colors with integration overrides. */
+#ui545 .vc-hud .vc-dock button{font-size:10px;line-height:13px;font-weight:600;border-radius:23px}
+#ui545 .vc-hud .vc-dock button>span{font-size:10px;line-height:13px;font-weight:600}
+#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{stroke-width:1px}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true]{background:rgba(245,235,223,.73);color:#542932}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button{color:#542932}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button>img{filter:none}
+@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:rgba(84,41,50,.08)}}

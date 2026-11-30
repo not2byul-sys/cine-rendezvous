@@ -89,18 +89,18 @@ setInterval(()=>{const done=safe(()=>!!CINE_DONE&&!!curSp&&curSp.kind==='cine',f
 /* ── 매점 · 카페 · 꽃 · 아지트 바: 같은 주문 화면. 품목 · 광고 · 받기 흐름은 운영(opanel → A.obuy) 그대로 ── */
 const ORDER_TITLE={shop:'매점 주문',cafe:'카페 주문',vendor:'꽃 주문',ouv:'간식 주문',cbcafe:'아지트 카페 주문',cbwine:'와인 바 주문',cbsnack:'스낵 바 주문'};
 if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=opanel;U._prodOpanel=_op;
- opanel=function(v){if(!safe(()=>MENU[v],null))return _op.apply(this,arguments);
+ opanel=function(v){if(!safe(()=>MENU[v],null))return _op.apply(this,arguments);if(v==='ouv'&&safe(()=>snackPurchaseBlocked(),true)){notify('상영 중에는 간식을 구매할 수 없어요');return}
   if(ORD&&ORD.st!=='compose')return _op.apply(this,arguments);/* 진행 중 주문 안내 · 바로 받기는 운영 처리 */
-  safe(()=>closePanel());if(!ORD||ORD.v!==v)ORD={v,q:{},ad:false,st:'compose'};const room=safe(()=>MAXH-HELD.length,9);
+  safe(()=>closePanel());if(!ORD||ORD.v!==v)ORD={v,q:{},ad:false,st:'compose'};const room=v==='vendor'?Infinity:safe(()=>snackRoom(),0);if(room<=0){notify('간식은 5개까지만 구매할 수 있어요');return}
   const items=MENU[v].map(k=>{const held=HELD.some(x=>x.k===k);return {id:k,name:IT[k][1],desc:safe(()=>(window.QA177&&QA177.desc(k))||window.QA115_DESC[k],'')||'',disabled:held,src:safe(()=>window.qa115Thumb(k),'')}});
   U.setActive(null);
-  const submit=ids=>{if(ids.length>room)throw new Error(room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'가방에 '+room+'개까지만 더 담을 수 있어요.');ORD={v,q:{},ad:false,st:'compose'};ids.forEach(k=>{ORD.q[k]=1});setTimeout(()=>safe(()=>A.obuy()),0);return true};
+  const submit=ids=>{if(!safe(()=>snackPurchaseGuard(v,ids),false))return false;ORD={v,q:{},ad:false,st:'compose'};ids.forEach(k=>{ORD.q[k]=1});setTimeout(()=>safe(()=>A.obuy()),0);return true};
   if(['vendor','cbcafe','cbwine','cbsnack'].includes(v)){/* 핸드오프: 꽃 · 아지트 카페/와인/스낵 바는 카드 격자 + 'n개 선택' */
    const r=E('div','vc-extra'),grid=E('div','cards'),sel=new Set(),status=E('div','capacity','0개 선택');r.append(E('p','muted',room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.'),grid,status);let sb=null;
-   for(const it of items){const b=B('',()=>{if(it.disabled)return;sel.has(it.id)?sel.delete(it.id):sel.add(it.id);b.setAttribute('aria-pressed',String(sel.has(it.id)));status.textContent=sel.size+'개 선택';if(sb)sb.disabled=!sel.size},'gift-slot'),frame=E('div','gift-image');frame.dataset.kind='snack';
+   for(const it of items){const b=B('',()=>{if(it.disabled)return;if(sel.has(it.id))sel.delete(it.id);else{if(sel.size>=room){notify('간식은 5개까지만 구매할 수 있어요');return}sel.add(it.id)}b.setAttribute('aria-pressed',String(sel.has(it.id)));status.textContent=sel.size+'개 선택';if(sb)sb.disabled=!sel.size},'gift-slot'),frame=E('div','gift-image');frame.dataset.kind='snack';
     if(it.src){const im=E('img');im.alt='';im.onerror=()=>{im.remove();frame.append(E('span','noimg','이미지 준비 중'))};im.src=it.src;frame.append(im)}else frame.append(E('span','noimg','이미지 준비 중'));b.append(frame,E('span','',it.name+(it.disabled?' · 가방에 있어요':'')));b.setAttribute('aria-pressed','false');b.disabled=!!it.disabled;if(it.desc)b.title=it.desc;grid.append(b)}
    const dlg=modal.open({theme:'cream',title:ORDER_TITLE[v]||'주문',content:r,buttons:[cancel,{label:v==='vendor'?'꽃 주문하기':'주문하기',primary:true,disabled:true,onClick:()=>{if(!sel.size)return false;return submit([...sel])}}]});sb=dlg.querySelector('.vc-modal-footer .primary');return dlg}
-  const d=openCinemaOrder({modal,title:ORDER_TITLE[v]||safe(()=>VEN[v].name+' 주문','주문'),items,intro:room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.',onSubmit:submit});
+  const d=openCinemaOrder({modal,title:ORDER_TITLE[v]||safe(()=>VEN[v].name+' 주문','주문'),items,intro:room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.',onSubmit:submit,maxSelection:room,onLimit:()=>notify('간식은 5개까지만 구매할 수 있어요')});
   /* 이미 가방에 있는 품목 안내 문구는 운영과 같게 */
   return d}}
 })();

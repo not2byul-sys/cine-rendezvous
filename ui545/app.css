@@ -259,7 +259,9 @@ html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){z-index:130!important}
    높이 68%의 기준(격자 줄)이 그림 크기를 따라 늘어나 병이 잘려 보였다. 줄 크기를 칸에 고정한다(정사각형 그림은 결과 동일). */
 .vc-order-visual,.vc-extra .gift-image,.iv-image:not(.shared-ticket-art){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 /* 상영관 화면 위의 '영화관람' 버튼(#qa219play · #watch): 원본에는 없고 같은 동작이 퀵메뉴 '영화 보기'에 있어 숨김 */
-html.ui545 body.inhall:has(#ui545 .vc-zone-hud:not([hidden]) .vc-dock button) #qa219play[id][id][id],html.ui545 body.inhall:has(#ui545 .vc-zone-hud:not([hidden]) .vc-dock button) #watch[id]{display:none!important}
+html.ui545 body #qa219play[hidden],html.ui545-cover body #qa219play{display:none!important}
+html.ui545 body #qa219play:not([hidden]){display:flex!important}
+/* 복구: 재생 차단 시 #watch도 운영 동작대로 노출 */
 
 /* ── 17. 6단계(NPC · 미션) ─────────────────────────────────────── */
 /* 후원: 운영 팝업은 숨기고 원본 모달로 비춘다(more.js) */
@@ -513,3 +515,10 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button{color:#542932}
 #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button>img{filter:none}
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:rgba(84,41,50,.08)}}
+
+/* 2026-12-01: mobile QA action geometry; same sizing on PC. */
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{font-size:14px!important;padding:1px 13px!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{inset:3px 0}
+html.ui545 body #qa338cam[id] .cb button{font-size:14px!important;padding:1px 13px!important;min-height:46px!important}
+#qa110pre,#qa110pre video,#qa110pre iframe,#qa110pre canvas{border-radius:0!important;clip-path:none!important}
+.vc-hall-snacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vc-hall-snack{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;border:1px solid rgba(245,235,223,.22);border-radius:12px;padding:12px;background:transparent;color:inherit;text-align:center;font:500 13px/1.4 'Noto Sans KR',sans-serif}.vc-hall-snack .iv-image{width:100%;height:84px;display:grid;place-items:center}.vc-hall-snack .iv-image img{max-height:84px;max-width:100%;object-fit:contain}.vc-hall-snack button{width:100%;min-height:36px;border-radius:10px;border:1px solid rgba(245,235,223,.5);background:transparent;color:inherit;font:500 13px 'Noto Sans KR',sans-serif}.vc-hall-snack button:disabled{opacity:.45}.vc-hall-snack small{color:#b8a5a9}

@@ -36,10 +36,16 @@ setInterval(()=>safe(()=>{const m=$('qa127map');if(!m||m.hidden||m.classList.con
  bs.forEach((b,i)=>{b.dataset.ui545='1';const lab=String.fromCharCode(65+Math.floor(i/per))+(i%per+1);if(!b.textContent.trim())b.textContent=lab;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',lab+' 좌석')})}),500);
 
 /* ── 상영관 '간식': 원본 '내 간식' 모달(목록 줄 + 간식 주문하기). 먹기 · 주문은 운영 처리 그대로 ── */
-if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSnack=_sn;window.qa370Snack=function(){const L=safe(()=>qa117Ord().filter(([it])=>!isFlower(it.k)),null);if(!L)return _sn.apply(this,arguments);if(!L.length){safe(()=>A.qa230buy());return}
- const body=E('div','vc-modal-list');for(const [it,i] of L){const row=E('button','vc-modal-row',safe(()=>IT[it.k][1],it.k));row.type='button';row.disabled=!!(safe(()=>EAT,null)||it.slow);row.onclick=()=>{modal.close();safe(()=>startEat(i))};body.append(row)}
- modal.open({title:'내 간식',content:body,buttons:[{label:'간식 주문하기',primary:true,onClick:()=>{setTimeout(()=>safe(()=>A.qa230buy()),0)}}]})}}
-
+if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSnack=_sn;window.qa370Snack=function(){const L=safe(()=>qa117Ord().filter(([it])=>!isFlower(it.k)),[]),blocked=safe(()=>snackPurchaseBlocked(),true);
+ if(!L.length&&!blocked){safe(()=>A.qa230buy());return}
+ const body=E('div','vc-extra'),grid=E('div','vc-hall-snacks');body.append(E('p','muted',L.length?'먹을 간식을 골라 주세요':'가지고 있는 간식이 없어요'));
+ for(const item of (U.inv?.data.snack()||[]).filter(x=>!x.flower)){const box=E('article','vc-hall-snack'),it=L.find(([x])=>x.k===item.k);box.append(U.inv.picture(item),E('strong','',item.title+(item.qty>1?' ×'+item.qty:'')));
+  const eating=safe(()=>EAT,null),own=eating&&it&&eating.it===it[0];const b=B(own?'그만 먹기':'먹기',()=>{modal.close('snack-action');if(own)safe(()=>A.qa341stop());else if(it)safe(()=>startEat(it[1]))});b.disabled=!!(!it||it[0].slow||(eating&&!own));box.append(b);grid.append(box)}
+ if(L.length)body.append(grid);
+ const buttons=blocked?[]:[{label:'간식 구매',primary:true,onClick:()=>{if(safe(()=>snackRoom(),0)===0){notify('간식은 5개까지만 구매할 수 있어요');return false}setTimeout(()=>safe(()=>A.qa230buy()),0)}}];
+ if(blocked)body.append(E('p','muted','상영 중에는 간식을 구매할 수 없어요'));
+ modal.open({title:'내 간식',content:body,buttons})}}
+ 
 /* ── 선물 고르기: 고르는 화면만 바꾸고, 건네기는 운영(#qa295)의 처리 그대로 ── */
 if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295Open=function(target){_g.apply(this,arguments);const w=$('qa295');if(!w)return;const L=safe(()=>qa295Items(),[]);const r=E('div','vc-extra');
   const pick=i=>{modal.close();const b=w.querySelector('.it[data-i="'+i+'"]');if(b)b.click();else w.remove()};

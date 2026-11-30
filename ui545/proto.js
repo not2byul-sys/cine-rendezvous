@@ -63,12 +63,12 @@ window.CINEMA_HUD_ASSETS={"chevron": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0i
  };
 })();
 (()=>{const E=(t,c,s)=>{const n=document.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};const B=(s,f,c)=>{const b=E('button',c,s);b.type='button';b.onclick=f;return b};
-window.openCinemaOrder=({modal,title,items,onSubmit,onReset,theme='cream',intro='원하는 메뉴를 선택해 주세요.'})=>{
+window.openCinemaOrder=({modal,title,items,onSubmit,onReset,theme='cream',intro='원하는 메뉴를 선택해 주세요.',maxSelection=Infinity,onLimit})=>{
  const selected=new Set(),root=E('div','vc-order'),grid=E('div','vc-order-grid'),meta=E('div','vc-order-meta'),count=E('span','','0개 선택');
  root.append(E('p','vc-order-intro',intro),grid,meta);meta.append(count);let submit;const submitSpec={label:'주문하기',primary:true,disabled:true,onClick:()=>{if(!selected.size)return false;return onSubmit([...selected])}};
  const sync=()=>{count.textContent=selected.size+'개 선택';submitSpec.disabled=!selected.size;if(submit)submit.disabled=submitSpec.disabled};
  const draw=()=>{grid.replaceChildren();for(const item of items){
-  const tile=E('div','vc-order-tile'),card=B('',()=>{if(item.disabled)return;selected.has(item.id)?selected.delete(item.id):selected.add(item.id);card.setAttribute('aria-pressed',String(selected.has(item.id)));sync()},'vc-order-card');
+  const tile=E('div','vc-order-tile'),card=B('',()=>{if(item.disabled)return;if(selected.has(item.id))selected.delete(item.id);else{if(selected.size>=maxSelection){onLimit?.();return}selected.add(item.id)}card.setAttribute('aria-pressed',String(selected.has(item.id)));sync()},'vc-order-card');
   card.setAttribute('aria-label',item.name);card.setAttribute('aria-pressed',String(selected.has(item.id)));card.disabled=!!item.disabled;
   const visual=E('div','vc-order-visual'),name=E('span','vc-order-name',item.name);
   const placeholder=()=>visual.prepend(E('span','vc-order-placeholder','이미지 준비 중'));

@@ -69,9 +69,9 @@ function mirrorDock(dock,inHall,club){const act=$('act');const src=(act?[...act.
    if(ICON[a])n.append(window.cinemaDockIcon(ICON[a]));else{const sv=b.querySelector('svg');if(sv){const c=sv.cloneNode(true);c.setAttribute('class','src');n.append(c)}}
    n.append(E('span','',label));if(b.getAttribute('aria-disabled')==='true')n.setAttribute('aria-disabled','true');n.disabled=b.disabled;n.hidden=b.hidden;
    n.onclick=()=>{const live=[...$('act').querySelectorAll(':scope>button[data-a]')].find(x=>x.dataset.a===a);press(live)};
-   if(inHall&&/^qa(371map|219play|219stop)$/.test(a))n.setAttribute('data-context-primary','');dock.append(n)})}
+   /* 12/01: 입장/착석만으로 좌석표·영화관람을 활성 표시하지 않는다. */dock.append(n)})}
  /* 열려 있는 창의 버튼 표시 */
- [...dock.children].forEach((n,i)=>{const s=src[i];const on=(s&&s.classList.contains('qa373on'))||(!!activeKey&&n.dataset.src===activeKey);n.setAttribute('aria-pressed',String(!!on))});
+ [...dock.children].forEach((n,i)=>{const s=src[i];const seatMap=n.dataset.src==='qa371map'&&shown($('qa127map'))&&!$('qa127map').classList.contains('min');const on=seatMap||(!/^qa(219play|219stop|371map)$/.test(n.dataset.src)&&((s&&s.classList.contains('qa373on'))||(!!activeKey&&n.dataset.src===activeKey)));n.setAttribute('aria-pressed',String(!!on))});
  if(inHall)dock.dataset.playing=String(src.some(b=>b.dataset.a==='qa219stop'));else delete dock.dataset.playing}
 
 const glassBtn=(label,icon,fn,cls,text)=>{const b=E('button',cls);b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.append(icon);if(text!==false)b.append(E('span','',label));b.onclick=fn;return b};

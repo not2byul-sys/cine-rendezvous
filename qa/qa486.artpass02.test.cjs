@@ -27,7 +27,7 @@ test('Art Pass 02 integration: fixed collision boxes follow the moved café, pal
   /* 이전: 매점 11.8~16.6 · 카페 7.0~11.4 · 야자 6.5~7.1 → 매점 -0.25, 카페·야자는 (중심 8.69 기준 .94배 + 0.65) */
   assert(source.includes('OBS.push([5.55,LW,13.24,18.04,0])'));
   assert(source.includes('OBS.push([5.55,LW,8.42,12.71,0])'));
-  assert(source.includes('OBS.push([7.75,LW,7.78,8.35,0])'));
+  assert(source.includes('OBS.push([8.0,LW,7.81,8.31,0])'));
   assert(!source.includes('OBS.push([5.55,LW,7.0,11.4,0])'));
 });
 

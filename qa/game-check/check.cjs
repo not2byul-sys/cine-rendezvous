@@ -49,7 +49,7 @@ async function runDevice(browser, base, dev) {
   const ev = (f, a) => p.evaluate(f, a), wait = ms => p.waitForTimeout(ms);
   const until = async (fn, ms, a) => { for (let t = 0; t < ms; t += 500) { if (await ev(fn, a)) return true; await wait(500); } return false; };
   const press = (x, y) => dev.mobile ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
-  const pressText = async (re, scope) => { const r = await ev(([src, sc]) => { const rx = new RegExp(src); const b = [...document.querySelectorAll(sc)].filter(b => { const q = b.getBoundingClientRect(); return q.width > 2 && q.height > 2 && rx.test((b.getAttribute('aria-label') || '') + ' ' + b.textContent.trim()); })[0]; if (!b) return null; const q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, h = document.elementFromPoint(x, y); return { x, y, hitSelf: h === b || b.contains(h) }; }, [re, scope || 'button']); if (!r) return null; await press(r.x, r.y); return r; };
+  const pressText = async (re, scope) => { const r = await ev(([src, sc]) => { const rx = new RegExp(src); const b = [...document.querySelectorAll(sc)].filter(b => { const q = b.getBoundingClientRect(); return q.width > 2 && q.height > 2 && rx.test((b.getAttribute('aria-label') || '') + ' ' + b.textContent.trim()); })[0]; if (!b) return null; const q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, h = document.elementFromPoint(x, y); return { x, y, hitSelf: h === b || b.contains(h), hit: h ? h.tagName.toLowerCase() + (h.id ? '#' + h.id : '') + (typeof h.className === 'string' && h.className ? '.' + h.className.split(' ')[0] : '') : null }; }, [re, scope || 'button']); if (!r) return null; await press(r.x, r.y); return r; };
   const shot = n => p.screenshot({ path: path.join(dir, n + '.png') });
   const results = []; const rec = (step, ok, detail) => { results.push({ step, ok: !!ok, detail }); log(`${ok ? 'OK  ' : 'FAIL'} ${step} ${detail ? JSON.stringify(detail) : ''}`); };
   const closeUI = () => ev(() => { try { UI545.modal.close(); } catch (e) {} try { closePanel(); } catch (e) {} document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} }); });
@@ -83,7 +83,9 @@ async function runDevice(browser, base, dev) {
   const look = await pressText('살펴', '#ctxbar button,#actorMenu button');
   await wait(1500);
   const card = await ev(() => { const d = document.querySelector('dialog[open],.qa134,#qa338v'); return d ? d.textContent.replace(/\s+/g, ' ').slice(0, 60) : null; });
-  rec('Thonet 209 「의자 살펴보기」 → 카드', look && look.hitSelf && /토넷 209/.test(card || ''), { card }); await shot('3-thonet-card'); await closeUI(); await wait(800);
+  rec('Thonet 209 「의자 살펴보기」 → 카드', look && look.hitSelf && /토넷 209/.test(card || ''), { card }); await shot('3-thonet-card');
+  const col = await pressText('수집하기', 'button'); await wait(1200);
+  rec('카드 「수집하기」 → 창 닫힘', col && col.hitSelf && await ev(() => !document.querySelector('#qa338v,.qa134')), { hitSelf: col && col.hitSelf }); await closeUI(); await wait(800);
   await ev(() => sit(me, __qaSp)); const seated = await until(() => !!me.userData.seat, 30000);
   rec('Thonet 209 착석', seated, { seatHeight: await ev(() => +(+__qaSp.seatHeight).toFixed(3)) }); await wait(1200); await shot('4-thonet-seated');
   await ev(() => { try { standUp(me); } catch (e) {} }); await wait(1000);
@@ -94,19 +96,22 @@ async function runDevice(browser, base, dev) {
   const closed = opened && await until(() => Math.abs(ENTRY_DOORS[0].g.rotation.y) < .001, 20000);
   rec('출입문 열림 → 닫힘', opened && closed, { sec: +((Date.now() - t2) / 1000).toFixed(1) });
 
-  /* 5) 계단 */
+  /* 단계마다 로비 중앙에서 다시 출발(앞 단계 실패가 뒤로 번지지 않게) */
+  const reset = () => ev(() => { try { standUp(me, true); } catch (e) {} me.userData.path = []; me.position.set(0, 0, 12); });
+  /* 5) 계단: 출입문 앞에서 출발(실제 첫 동선) */
+  await reset(); await ev(() => me.position.set(0, 0, 17.5));
   await ev(() => walkTo(me, STX, ST.z0 - .5, 'L1'));
   const up = await until(() => curZone(me) === 'L1' && !me.userData.path?.length, 120000);
   const upAt = await ev(() => +me.position.y.toFixed(2)); await shot('5-upstairs');
   await ev(() => walkTo(me, STX, ST.z1 + .9, 'L0'));
   const down = await until(() => curZone(me) === 'L0' && !me.userData.path?.length && me.position.y < .05, 120000);
-  rec('계단 2층 왕복', up && down, { y2F: upAt });
+  rec('계단 2층 왕복 (출입문 앞 출발)', up && down, { y2F: upAt, stuckAt: up ? null : await ev(() => [+me.position.x.toFixed(2), +me.position.z.toFixed(2)]) });
 
   /* 6) 매표소 → 상영관 */
-  await closeUI(); await ev(() => openPanel('booth')); await wait(1500);
+  await reset(); await closeUI(); await ev(() => openPanel('booth')); await wait(1500);
   const bt = await pressText('입장하기', '#pn button');
   const inHall = await until(() => typeof space !== 'undefined' && space === 1, 90000);
-  rec('매표소 「입장하기」 → 1관', bt && bt.hitSelf && inHall, { hitSelf: bt && bt.hitSelf }); await wait(2500); await shot('6-hall');
+  rec('매표소 「입장하기」 → 1관', bt && bt.hitSelf && inHall, { hitSelf: bt && bt.hitSelf, coveredBy: bt && !bt.hitSelf ? bt.hit : null }); await wait(2500); await shot('6-hall');
 
   await ctx.close();
   return { device: dev.id, viewport: dev.viewport, results, pageErrors: [...new Set(errors)].slice(0, 20) };

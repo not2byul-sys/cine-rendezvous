@@ -65,8 +65,8 @@ window.CINEMA_HUD_ASSETS={"chevron": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0i
 (()=>{const E=(t,c,s)=>{const n=document.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};const B=(s,f,c)=>{const b=E('button',c,s);b.type='button';b.onclick=f;return b};
 window.openCinemaOrder=({modal,title,items,onSubmit,onReset,theme='cream',intro='원하는 메뉴를 선택해 주세요.'})=>{
  const selected=new Set(),root=E('div','vc-order'),grid=E('div','vc-order-grid'),meta=E('div','vc-order-meta'),count=E('span','','0개 선택');
- root.append(E('p','vc-order-intro',intro),grid,meta);meta.append(count);let submit;
- const sync=()=>{count.textContent=selected.size+'개 선택';if(submit)submit.disabled=!selected.size};
+ root.append(E('p','vc-order-intro',intro),grid,meta);meta.append(count);let submit;const submitSpec={label:'주문하기',primary:true,disabled:true,onClick:()=>{if(!selected.size)return false;return onSubmit([...selected])}};
+ const sync=()=>{count.textContent=selected.size+'개 선택';submitSpec.disabled=!selected.size;if(submit)submit.disabled=submitSpec.disabled};
  const draw=()=>{grid.replaceChildren();for(const item of items){
   const tile=E('div','vc-order-tile'),card=B('',()=>{if(item.disabled)return;selected.has(item.id)?selected.delete(item.id):selected.add(item.id);card.setAttribute('aria-pressed',String(selected.has(item.id)));sync()},'vc-order-card');
   card.setAttribute('aria-label',item.name);card.setAttribute('aria-pressed',String(selected.has(item.id)));card.disabled=!!item.disabled;
@@ -74,13 +74,12 @@ window.openCinemaOrder=({modal,title,items,onSubmit,onReset,theme='cream',intro=
   const placeholder=()=>visual.prepend(E('span','vc-order-placeholder','이미지 준비 중'));
   if(item.src){const im=E('img','vc-order-img');im.alt='';im.onerror=()=>{if(item.fallback&&im.src!==item.fallback){im.src=item.fallback}else{im.remove();placeholder()}};im.src=item.src;visual.append(im)}else placeholder();
   const description=item.disabled?'이미 가방에 있어요.':item.desc;
-  const layer=E('div','vc-order-description',description||item.name);layer.id='order-desc-'+item.id;visual.append(layer);card.setAttribute('aria-describedby',layer.id);
-  card.append(visual,name);tile.append(card);
-  const info=B('',()=>{const next=tile.dataset.info!=='true';grid.querySelectorAll('.vc-order-tile').forEach(t=>{t.dataset.info='false';t.querySelector('.vc-order-info')?.setAttribute('aria-expanded','false')});tile.dataset.info=String(next);info.setAttribute('aria-expanded',String(next))},'vc-order-info');
-  info.setAttribute('aria-label',item.name+' 설명');info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls',layer.id);info.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>';tile.append(info);grid.append(tile)
+  const detail=E('span','vc-order-description',description||'');
+  detail.id='order-desc-'+item.id;if(description)card.setAttribute('aria-describedby',detail.id);else detail.hidden=true;
+  card.append(visual,name,detail);tile.append(card);grid.append(tile)
  }};
  if(onReset){const reset=B('테스트 보유 상태 초기화',()=>{onReset();selected.clear();draw();sync()},'vc-order-reset');meta.append(reset)}
- draw();const d=modal.open({theme,title,content:root,buttons:[{label:'취소',cancel:true},{label:'주문하기',primary:true,disabled:true,onClick:()=>{if(!selected.size)return false;return onSubmit([...selected])}}]});submit=d.querySelector('.vc-modal-footer .primary');sync();return d
+ draw();const d=modal.open({theme,title,content:root,buttons:[{label:'취소',cancel:true},submitSpec]});submit=d.querySelector('.vc-modal-footer .primary');sync();return d
 };
 })();
 (()=>{const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls||'';if(text)n.textContent=text;return n;};

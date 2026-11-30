@@ -5,7 +5,7 @@
 /* ── 0. 운영 전역 규칙과의 충돌 정리 ───────────────────────
    운영의 button{padding:10px 14px;border-radius:99px} 가 새 화면 안으로 새지 않게 브라우저 기본값으로 되돌린다.
    :where 로 우선순위를 태그 하나 수준에 두어, 핸드오프(proto.css)의 모든 규칙이 이 위에 그대로 적용된다. */
-button:where(.vc-modal *,.vc-hud *,.iv-full-view *,.vc-self-pop *){padding:1px 6px;border-radius:0}
+:where(html.ui545) button:where(.vc-modal *,.vc-hud *,.iv-full-view *,.vc-self-pop *){padding:1px 6px;border-radius:0}
 #ui545 .vc-hud{font-size:13px}
 /* ── 1. HUD 자리 ─────────────────────────────────────────── */
 #ui545{position:fixed;inset:0;z-index:9;pointer-events:none;min-width:0;max-width:100%}
@@ -37,7 +37,7 @@ html.ui545 body #toast[id]{margin:0!important;pointer-events:none;letter-spacing
 html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(416px,calc(100% - 32px))!important;max-width:416px!important;min-height:45px!important;box-sizing:border-box!important;padding:12px 16px!important;display:flex;align-items:center;gap:10px;background:rgba(51,38,31,.9)!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:16px!important;box-shadow:0 3px 12px #24150f22!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fce8c7!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere;z-index:120!important}
 html.ui545 body #toast[hidden]{display:none!important}
 @media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:calc(100% - 24px)!important}}
-@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:12px!important;transform:none!important;width:min(416px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important}}
+@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:12px!important;transform:none!important;width:min(416px,calc(100% - 32px))!important;max-width:calc(100% - 24px)!important}}
 
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
 html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
@@ -140,7 +140,8 @@ html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
 html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#f5ebdf!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
 html.ui545 body #actorMenu[id][id][id] button span{font:inherit!important;color:inherit!important}
-/* NPC actions keep the original V5.45 44px / 13px Medium / 14px horizontal padding on mobile. */
+/* V5.45 NPC action sizing: desktop 13px / 14px padding; narrow mobile 12px / 10px. */
+@media(max-width:480px){html.ui545 body #actorMenu[id][id][id] button{padding:8px 10px!important;font-size:12px!important}}
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
 .ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
 @media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
@@ -295,3 +296,12 @@ html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}
 .iv-full-view[data-welcome=true] .iv-full-cap{margin:0 0 10px;font:400 14px/21px 'Noto Sans KR',sans-serif;color:#c6b6b8;white-space:pre-line;text-align:center}
 .iv-full-view[data-welcome=true] .iv-full-buttons{width:auto;justify-content:center}
 @media(max-height:600px){.iv-full-view[data-welcome=true] .iv-full-art{height:min(224px,30dvh)}}
+
+/* iOS: prevent focus-triggered page magnification, without blocking user zoom.
+   Only editable text fields in the front-end, never the administrator (.leg). */
+@media(max-width:699px) and (pointer:coarse){
+ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin :is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=number],textarea,select),
+ html.ui545 body #qa338v[id] .fm input,
+ html.ui545 body .vc-modal :is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=number],textarea,select),
+ html.ui545 body dialog:has(>main>.preview>.avatar) .nm-modal input{font-size:16px!important}
+}

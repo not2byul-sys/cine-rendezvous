@@ -43,14 +43,22 @@ const ticketArt=t=>window.cinemaTicketPreview({hall:t.hn||'',title:t.title||''},
 function picture(item,fit='contain'){const wrap=E('div','iv-image');wrap.dataset.fit=fit;
  if(item.kind==='ticket'){wrap.classList.add('vc-entry','shared-ticket-art');wrap.append(ticketArt(item.ticket));return wrap}
  const im=E('img');im.alt=item.title||'';im.loading='eager';im.draggable=false;im.onerror=()=>{im.remove();wrap.append(E('span','','이미지 없음'))};if(item.src)im.src=item.src;else{wrap.append(E('span','','이미지 없음'));return wrap}wrap.append(im);return wrap}
-/* V5.45 온보딩: 아이디를 등록하지 않으면 수첩(소문 · 감상기록)은 잠김. 기록은 그대로 쌓여 등록하면 보인다 */
-const noteOn=()=>!!J('aic.acct',null);U.noteOn=noteOn;
-function show(k,chosen){safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if((tab==='notebook'||isNote(tab))&&!noteOn())tab='snack';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
+/* 2026-12-01: 가방·수첩은 등록 여부와 무관하게 이용 가능. 선물 확인 후 가방을 직접 닫을 때만 등록 권유. */
+const noteOn=()=>true;U.noteOn=noteOn;
+const giftAskKey='aic.giftRegistrationPrompt';
+const registered=()=>!!J('aic.acct',null);
+const armGiftRegistration=()=>{if(!registered()&&!J(giftAskKey,null))W(giftAskKey,'pending')};
+function onBagClose(reason){
+ if(!['close','escape','backdrop'].includes(reason)||registered()||J(giftAskKey,null)!=='pending')return;
+ W(giftAskKey,'shown');safe(()=>localStorage.setItem('aic.saveAsked','1'));
+ modal.open({title:'가방의 아이템이 사라질 수 있어요',description:'아이디를 등록하고 수집한 아이템과 영화 감상기록을 안전하게 보관하세요.',buttons:[{label:'나중에 할게요',cancel:true},{label:'아이디 등록하기',primary:true,onClick:()=>{modal.close('register');safe(()=>A.qa341new());return false}}]});
+}
+function show(k,chosen){safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
 function render(focusTab){
  if(kind==='film'){const content=E('div','vc-inventory iv-film-list');renderFilms(content);modal.open({reuse:true,title:titleMap.film,description:'티켓을 받고 상영관 좌석에 앉으면 처음부터 바로 시작돼요',content,buttons:[]});return}
  const root=E('div','vc-inventory iv-list');root.dataset.kind=kind;root.dataset.tab=tab||'';
  const tabs=E('div','iv-tabs');tabs.setAttribute('role','tablist');
- for(const [id,name] of tabSpec[kind]){const b=B(name,e=>{tab=id==='notebook'?noteTab:id;remembered[kind]=tab;render(e.detail===0)});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id||(id==='notebook'&&isNote(tab))));if(id==='notebook'&&!noteOn()){b.disabled=true;b.setAttribute('aria-disabled','true');b.title='아이디를 등록하면 수첩을 사용할 수 있어요'}tabs.append(b)}root.append(tabs);
+ for(const [id,name] of tabSpec[kind]){const b=B(name,e=>{tab=id==='notebook'?noteTab:id;remembered[kind]=tab;render(e.detail===0)});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id||(id==='notebook'&&isNote(tab))));tabs.append(b)}root.append(tabs);
  if(kind==='bag'&&isNote(tab)){const sub=E('div','iv-note-tabs');sub.setAttribute('role','tablist');sub.setAttribute('aria-label','수첩 메뉴');for(const [id,label] of [['things','소문'],['reviews','감상기록']]){const b=B(label,()=>{tab=noteTab=id;remembered.bag=id;render()});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===tab));sub.append(b)}root.append(sub)}
  const content=E('div','iv-content');root.append(content);const arr=data[tab]?data[tab]():[];
  if(tab==='reviews'){if(!arr.length)content.append(emptyState(tab));else{const list=E('div','iv-memos vc-my-reviews');for(const item of arr){const m=E('article','vc-my-review'),head=E('div','vc-my-head');head.append(E('b','',item.title),E('small','',item.date));m.append(head,E('div','vc-rating-display','★'.repeat(item.rating)+'☆'.repeat(5-item.rating)+'  '+item.rating+'.0'));if(item.text)m.append(E('p','',item.text));m.append(B('기록 수정',()=>safe(()=>U.editReview(item)),'vc-review-edit'));list.append(m)}content.append(list)}}
@@ -59,7 +67,7 @@ function render(focusTab){
  else{const meta=E('div','iv-meta');meta.append(E('span','',tab==='people'?'획득한 카드':'보관 중'),E('span','',arr.length+'종'));content.append(meta);const grid=E('div',tab==='ticket'?'iv-ticket':'iv-grid');for(const item of arr)grid.append(card(item));
   if(tab==='people'){for(let i=0;i<Math.max(0,data.cardSlots()-arr.length);i++){const s=E('div','iv-item iv-locked');s.setAttribute('aria-label','아직 획득하지 않은 카드');const pic=E('div','iv-image');pic.append(E('span','','?'));s.append(pic);grid.append(s)}}
   content.append(grid);if(!arr.length&&tab==='people')content.append(E('p','iv-note',emptyMap.people))}
- modal.open({reuse:true,title:titleMap[kind],content:root,buttons:[]});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
+ modal.open({reuse:true,title:titleMap[kind],content:root,buttons:[],onClose:kind==='bag'?onBagClose:undefined});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
 function emptyState(key){const box=E('div','iv-empty');box.append(E('p','',emptyMap[key]));return box}
 function card(item){const article=E('article','iv-item');article.dataset.itemKind=item.kind;const fit=item.kind==='card'?'card':item.kind==='photo'?'photo':item.kind==='ticket'?'ticket':'contain';
  const b=B('',()=>detail(item),'iv-card');b.setAttribute('aria-label',item.title+' 크게 보기');const pic=picture(item,fit);if(item.qty>1)pic.append(E('span','iv-qty','×'+item.qty));
@@ -82,7 +90,7 @@ function overlay(item,o){o=o||{};const reward=!!o.reward,d=E('dialog','iv-full-v
 function detail(item){
  if(item.t==='keep'){/* 3D 소품은 운영의 회전 뷰어(어두운 화면) 그대로 */const k=item.raw;if(window.QA336&&safe(()=>QA336.open(k,{}),false)/* 상세보기에는 닫기만 — 버리기는 목록의 휴지통에서 */){/* 열린 창(최상위 레이어) 위에 보이도록 뷰어를 창 안으로 옮긴다 */const v=D.getElementById('qa336v');if(v&&modal.isOpen())modal.element.append(v);return}}
  const btns=[['닫기']];let back='',backTitle='';
- if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{const i=HELD.findIndex(h=>h.k===item.k);modal.close();if(i>=0)safe(()=>startEat(i))},true]);
+ if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{const i=HELD.findIndex(h=>h.k===item.k);modal.close('eat');if(i>=0)safe(()=>startEat(i))},true]);
  if(item.t==='photo')btns.push(['다운받기',()=>safe(()=>qa68Download(qa68Blob(item.src)))]);
  if(item.t==='card'){back=item.item?safe(()=>(window.QA396STORY||{})[item.n],'')||'':safe(()=>qa277Intro(item.n),'')||'';backTitle=item.n?(item.item?item.n+' 이야기':item.n+'의 이야기'):'이야기'}
  overlay(item,{buttons:btns,back,backTitle})}
@@ -92,11 +100,11 @@ function renderFilms(root){let last=null,group;for(const f of films()){if(f.hall
  if(f.closed){const closed=E('div','iv-closed');closed.append(E('strong','','준비 중입니다'),E('p','','상영작을 모집하고 있어요'),B('상영작 모집',()=>{modal.close();safe(()=>A.recruit({}))}));group.append(closed);continue}
  const c=E('article','iv-film-card'),pic=picture(f,'film'),body=E('div','iv-film-content');body.append(E('h3','',f.title),E('small','',[f.credit,f.duration].filter(Boolean).join(' · ')));if(f.syn)body.append(E('p','',f.syn));if(f.sat!=null)body.append(E('small','','관객의 '+f.sat+'%가 만족했어요'));
  body.append(B('작품 정보',()=>safe(()=>U.openFilmInfo(f,()=>show('film'))),'iv-film-more'));c.append(pic,body);group.append(c)}}
-U.inv={open:show,render,overlay,detail,picture,data,films,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
+U.inv={open:show,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */
 safe(()=>{U._prodBag=window.qa270.openBag;U._prodBook=window.qa270.openBook;
  window.qa270.openBag=t=>{if(t==='photo')show('notebook','photo');else show('bag',t&&t!=='etc'?t:null)};
  window.qa270.openBook=t=>{if(t==='things')show('bag','things');else show('notebook',t==='people'?'people':t==='etc'?'etc':null)};
- const _c=window.qa270.close;window.qa270.close=function(){if(U.inv.isOpen())modal.close();return _c.apply(this,arguments)};
+ const _c=window.qa270.close;window.qa270.close=function(){if(U.inv.isOpen())modal.close('programmatic');return _c.apply(this,arguments)};
  const _tt=PANELS.tt;U._prodTT=_tt;PANELS.tt=function(){show('film')};A.tt=()=>PANELS.tt()});
 })();

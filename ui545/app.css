@@ -8,6 +8,7 @@
 button:where(.vc-modal *,.vc-hud *,.iv-full-view *,.vc-self-pop *){padding:1px 6px;border-radius:0}
 #ui545 .vc-hud{font-size:13px}
 /* ── 1. HUD 자리 ─────────────────────────────────────────── */
+html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.20);--vc-hud-ink:#f5ebdf;--vc-hud-hover:rgba(78,53,39,.86);--vc-hud-active:rgba(245,235,223,.12)}
 html.ui545,html.ui545 body{width:100%;max-width:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ui545{position:fixed;inset:0;max-width:100%;z-index:9;pointer-events:none}
 @supports(height:100dvh){#ui545{bottom:auto;height:100dvh}}
@@ -24,35 +25,47 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 /* 운영의 '비활성처럼 보이지만 누르면 안내가 뜨는' 버튼 */
 #ui545 .vc-dock button[aria-disabled=true]{opacity:.38}
 #ui545 .vc-dock button[hidden]{display:none}
-#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+/* Immersive HUD: shared action/dock palette, retain dock geometry and labels. */
+#ui545 .vc-hud{--vc-glass:var(--vc-hud-surface)}
+#ui545 .vc-hud .vc-dock{background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);color:var(--vc-hud-ink);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#ui545 .vc-hud .vc-dock button{color:var(--vc-hud-ink);background:transparent}
+#ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){background:var(--vc-hud-active)}
+#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1px}
+#ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
+#ui545 .vc-hud .vc-glass,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]),#ui545 .vc-hud .vc-channel-menu{border-color:var(--vc-hud-line)}
+@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover{background:var(--vc-hud-active)}#ui545 .vc-hud .vc-glass:hover{background:var(--vc-hud-hover)}}
 #ui545 .vc-zone-hud .vc-zone-left[hidden],#ui545 .vc-zone-hud .vc-system[hidden]{display:none}
 #ui545 .vc-zone-vol input{pointer-events:auto}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
-html.ui545 body #toast{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(416px,calc(100% - 32px))!important;max-width:416px!important;min-height:45px!important;box-sizing:border-box!important;padding:12px 16px!important;display:flex;align-items:center;gap:10px;background:rgba(51,38,31,.9)!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:16px!important;box-shadow:0 3px 12px #24150f22!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fce8c7!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
+html.ui545 body #toast{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:0!important;box-sizing:border-box!important;padding:8px 16px!important;display:block; background:var(--vc-hud-surface)!important;border:1px solid var(--vc-hud-line)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--vc-hud-ink)!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
 html.ui545 body #toast[hidden]{display:none!important}
-@media(max-width:900px){html.ui545 body #toast{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:calc(100% - 24px)!important}}
-@media(max-width:699px){html.ui545 body #toast{top:calc(max(12px,env(safe-area-inset-top)) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:min(416px,calc(100% - 32px))!important;max-width:calc(100% - 32px)!important}
+@media(max-width:900px){html.ui545 body #toast{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
+@media(max-width:699px){html.ui545 body #toast{top:calc(max(12px,env(safe-area-inset-top)) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}
 html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast{top:calc(max(12px,env(safe-area-inset-top)) + 260px)!important}}
 
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
 html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
 html.ui545 body #ctxbar[id][id][id][hidden]{display:none!important}
 /* V5.45 shared action chip: the same box model for context and NPC actions. */
-html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;height:auto!important;min-height:44px!important;max-width:100%;margin:0!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#f5ebdf!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 12px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+/* 44px hit target, 36px visible chip. The decorative layer never captures taps. */
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]::before{background:#f5ebdf;border-color:#f5ebdf}
+@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):hover::before{background:var(--vc-hud-hover)}}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button span{font:inherit!important;color:inherit!important}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg.lucide{width:18px!important;height:18px!important;stroke-width:1px!important;flex:none}
-@media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{padding:8px 10px!important;font-size:12px!important}}
+@media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{padding:0 12px!important;font-size:13px!important}}
 html.ui545 body:is(.layed,.qa338cam) :is(#ctxbar[id][id][id],#actorMenu[id][id][id]){display:none!important}
 
 html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid #f5ebdf;outline-offset:3px}
 /* 미션(퀴즈 풀기)만 크림색으로 채움 — 나머지는 테두리형 */
-html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
-@media(hover:hover){html.ui545 body #ctxbar[id][id][id] button:not([data-mission=true]):hover{background:rgba(78,53,39,.86)!important}}
+html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:#542932!important;font-weight:600!important}
+
 
 /* 카메라 구도 잡기(운영 #qa338cam): 원본 카메라 창의 [취소][사진 찍기]와 같은 위계 — 버튼은 상황 액션 규격, 사진 찍기만 크림 채움 */
 html.ui545 body #qa338cam[id] .cb{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px)!important;gap:6px!important}
-html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border-radius:22px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
+html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 12px!important;border-radius:22px!important;border:1px solid var(--vc-hud-line)!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important}
 html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
 html.ui545 body.qa338cam #hint{opacity:0!important}
@@ -140,7 +153,7 @@ html.ui545 body #actorMenu[id][id][id]{position:fixed!important;left:50%!importa
 html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
 /* NPC buttons share the action chip rule above. */
 @supports(height:100dvh){@media(max-width:699px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]){top:calc(100dvh - max(12px,env(safe-area-inset-bottom)) - 72px)!important;bottom:auto!important;transform:translate(-50%,-100%)!important}}}
-html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
+html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:#542932!important;font-weight:600!important}
 
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
 .ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}

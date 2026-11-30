@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+/* 3D Art Pass 02(ChatGPT lobby-art-pass-02.diff, 11/30) — 디자인 값은 diff 그대로 */
+test('Art Pass 02·03: wall panels, lobby light and lamp glow use the diff values', () => {
+  assert(source.includes('panelWidthMeters:.16,roughness:.85,metalness:0}'));/* FrontendFix(11/30): .30 → .16 */
+  assert(source.includes('LP_mix(LPW.base,LPW.grainDark,(.5-tone)*.9)'));/* FrontendFix: .32 → .9 */
+  assert(source.includes("c.fillStyle=LP_a(LPW.seam,.85);c.fillRect(i*bw,0,1.8,H);c.fillStyle=LP_a(LPW.grainLight,.35)"));/* FrontendFix */
+  assert(source.includes('const LOBBY_HEMI=.82,LOBBY_DL=.205,'));/* Art Pass 04: .735·.185 → .82·.205 */
+  assert(source.includes('const LP_LAMP=.50,LP_GLOW=.86;'));/* Art Pass 04: .483·.9 → .50·.86 */
+});
+
+test('Art Pass 02: café and shop moved together with their order points', () => {
+  assert(source.includes('shTo(_mShop,0,1.65);'));
+  assert(source.includes('shScale(_mCafe,LOBBY_K*.94,bb.max.x,0,c.z);shTo(_mCafe,0,.65)'));
+  assert(source.includes("shop:{name:'🍿 매점',pt:{x:5.0,z:14.0,zone:'L0'}}"));
+  assert(source.includes("cafe:{name:'☕ 카페',pt:{x:5.0,z:9.85,zone:'L0'}}"));
+  assert(source.includes('[[4.7,8.35],[4.7,11.05]].forEach'));
+  /* 쿠션 위에 앉도록 앉는 높이를 쿠션 윗면까지 */
+  assert(source.includes('spot.seatHeight=Math.max(spot.seatHeight,.495+.215*.19)'));
+});
+
+test('Art Pass 02 integration: fixed collision boxes follow the moved café, palm and shop', () => {
+  /* 이전: 매점 11.8~16.6 · 카페 7.0~11.4 · 야자 6.5~7.1 → 매점 -0.25, 카페·야자는 (중심 8.69 기준 .94배 + 0.65) */
+  assert(source.includes('OBS.push([5.55,LW,11.55,16.35,0])'));
+  assert(source.includes('OBS.push([5.55,LW,7.75,11.89,0])'));
+  assert(source.includes('OBS.push([7.75,LW,7.28,7.85,0])'));
+  assert(!source.includes('OBS.push([5.55,LW,7.0,11.4,0])'));
+});
+
+/* 3D Art Pass 03(ChatGPT ArtPass03 diff, 11/30) */
+test('Art Pass 03: softer floor contrast, dimmer ceiling, open lounge table without the lower shelf', () => {
+  assert(source.includes('A=LP_mix(LP_grade(LPFL.cream,"#F1ECE5",.24),LP_grade(LPFL.dark,"#C8BAAA",.30),.05),Bc=LP_mix(LP_grade(LPFL.dark,"#C8BAAA",.30),LP_grade(LPFL.cream,"#F1ECE5",.24),.22)'));/* Art Pass 04: 기준색 보정 추가 */
+  assert(source.includes("cm.material=new THREE.MeshLambertMaterial({map:PLAS,color:0x666666,emissive:0xbac1cd,emissiveMap:PLAS})"));/* FrontendFix(11/30): 천장 원래대로 */
+  assert(source.includes('el(.62,1.12,.032,TW,.56);el(.54,1.02,.028,TE,.53);'));
+  assert(!source.includes('el(.48,.96,.04,TE,.2)'));
+});
+
+test('Art Pass 03: saved Madeleine table is moved off the café round table only near (4.61, 11.40), and she sits at her own table', () => {
+  assert(source.includes('function art03FixCafeOverlap(){'));
+  assert(source.includes('if(Math.abs(oldX-4.61)>.25||Math.abs(oldZ-11.40)>.25)return false;'));
+  assert(source.includes('const nx=2.35,nz=11.40;'));
+  assert(/layDup\(src,d\.id,d\);[^}]*\}\}\);art03FixCafeOverlap\(\)\}/.test(source));
+  assert(source.includes("mt=LAYI.find(it=>it.id==='lobby-table-2'&&!it.del&&it.lvl===0)"));
+  assert(source.includes("seat('마들렌 할머니',ms||near(T.x,T.z-.85,'chair')"));
+});
+
+/* 3D Art Pass 04(ChatGPT ArtPass04 diff, 11/30) — 디자인 값은 diff 그대로, 벽 범위·바닥 높이·걷는 좌표는 그대로 */
+test('FrontendFix: lobby walls, ceiling and entrance blocks are back to the production code (Art Pass 04 wall bands removed)', () => {
+  assert(source.includes('wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);'));
+  assert(source.includes('wsegX(LB,LD,0,4.3,LW,MU2);wsegX(LB,LD,4.3,8.8,LW,MU2);'));
+  assert(source.includes('B(7.0,3.88,BF,MU2,-5.3,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);'));
+  assert(!source.includes('AP04_IVORY') && !source.includes('AP04_TRIM') && !source.includes('AP04_PLASTER'));
+});
+
+test('FrontendFix: admin palette drives wall and frame colours directly again; floor keeps the Art Pass 04 grading', () => {
+  assert(source.includes('P.wall.base=c.wallWood;P.wall.grainLight=LP_shade(c.wallWood,.17);P.wall.grainDark=LP_shade(c.wallWood,-.165);P.wall.seam=LP_shade(c.wallWood,-.22);P.woodFrame.base=c.wallDark;'));
+  assert(source.includes('P.floor.dark=c.floorPink;P.floor.cream=LP_shade(c.floorCream,.04)'));
+  assert(source.includes('A=LP_mix(LP_grade(LPFL.cream,"#F1ECE5",.24),LP_grade(LPFL.dark,"#C8BAAA",.30),.05)'));
+});
+
+test('Art Pass 04: lobby light colours, lamp tint, café cushion and lounge leather use the diff values', () => {
+  assert.equal(source.split('HEMI.groundColor.setHex(0xb0a9a2)').length - 1, 1);
+  assert(source.includes("k>0?0x9a7a5e:0xb0a9a2)"));
+  assert(!source.includes('0xa8998a'));
+  assert(source.includes('return new THREE.Color(...v.map(x=>1+(x/mx-1)*.46))'));
+  assert(source.includes('o.color.lerp(new THREE.Color(0xfff8f2),.78)'));
+  assert(source.includes('CUS=qaCM(0x9c4256)'));
+  assert(source.includes('LT=new THREE.MeshPhongMaterial({color:0x59734e,'));
+});

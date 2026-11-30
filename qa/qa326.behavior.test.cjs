@@ -127,8 +127,8 @@ test('올려 둔 설정: 크림 타일은 아이보리, 밝기 95% — 두 항�
 test('조명: 전체 밝기는 110→100%, 등불(점광원)은 지금보다 10% 밝게', () => {
   const lamp = +source.match(/const LP_LAMP=([.\d]+),LP_GLOW=([.\d]+);/)[1], glow = +source.match(/const LP_LAMP=([.\d]+),LP_GLOW=([.\d]+);/)[2];
   /* 예전: 세기 배율 .399 × 밝기 1.10 → 지금: 배율 × 밝기 1.00 */
-  assert(Math.abs(lamp * 1.00 / (.399 * 1.10) - 1.10) < 0.005, String(lamp / (.399 * 1.10)));
-  assert.equal(glow, 1.1);
+  assert(Math.abs(lamp * 1.00 / (.399 * 1.10) - 1.139) < 0.005, String(lamp / (.399 * 1.10))); /* Art Pass 04(11/30): LP_LAMP .483 → .50 */
+  assert.equal(glow, .86); /* 3D art pass(11/29): 등불 발광 1.1 → 1.0, Art Pass 02(11/30): → .9, Art Pass 04(11/30): → .86 */
   assert(source.includes('const LP_LDEF={b:95,k:4200}'));
   assert.equal(source.split('LOBBY_HC').length - 1, 4, '로비 반구광 색은 한 이름으로(정의 1 + 쓰는 곳 3)');
   assert.equal(source.split('LOBBY_DC').length - 1, 4);

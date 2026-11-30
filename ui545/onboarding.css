@@ -1,0 +1,23 @@
+/* V5.45 온보딩 — design-handoff/v5.45/onboarding.html 의 스타일을 그대로 옮김(값 변경 없음).
+   데모 전용 규칙(.preview 상태 전환 메뉴)은 뺐고, 문서 전체에 걸려 있던 규칙(*, body, button/input)과 .stage는 온보딩 덮개 #vc-onboarding 안으로만 한정했다. */
+:where(#vc-onboarding),:where(#vc-onboarding) *{box-sizing:border-box}
+#vc-onboarding{position:fixed;inset:0;z-index:200;overflow:auto;margin:0;background:#211317;color:#f5ebdf;font-family:"Noto Sans KR",sans-serif;display:grid;place-items:center;padding:24px 16px}
+:where(#vc-onboarding) button,:where(#vc-onboarding) input{font:inherit}:where(#vc-onboarding) button{cursor:pointer}
+button{cursor:pointer}
+.vc-onboard{text-align:center;width:min(100%,380px);color:#f5ebdf}
+.vc-onboard h2{font-size:20px;line-height:1.5;margin:0 0 12px;font-weight:700}
+.vc-onboard p{font-size:14px;line-height:1.65;color:#c6b6b8;margin:0;white-space:pre-line}
+.vc-onboard img{width:min(100%,300px);height:190px;object-fit:contain;display:block;margin:20px auto 12px}
+.vc-onboard h3{font-size:16px;margin:0 0 8px}
+.vc-onboard button{height:48px;border-radius:12px;padding:0 10px;font-size:14px;font-weight:600;border:1px solid #f5ebdf;background:#f5ebdf;color:#28171d}
+.vc-onboard .claim{min-width:170px;margin-top:24px;border-radius:24px}
+.vc-onboard form{background:#28171d;border:1px solid #665057;border-radius:20px;padding:24px}
+.vc-onboard .fields{display:grid;gap:8px;margin:20px 0 16px}
+.vc-onboard input{height:48px;min-width:0;width:100%;border:1px solid #665057;border-radius:10px;background:transparent;color:#f5ebdf;padding:0 12px;font-size:14px}
+.vc-onboard input::placeholder{color:#c6b6b8}
+.vc-onboard input:focus-visible,.vc-onboard button:focus-visible{outline:2px solid #f5ebdf;outline-offset:2px}
+.vc-onboard .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vc-onboard .secondary{background:transparent;color:#f5ebdf}
+.vc-onboard .error{color:#f0aaa5;font-size:12px;margin-bottom:12px}
+.vc-onboard [hidden]{display:none!important}
+@media(max-width:360px){.vc-onboard form{padding:16px}.vc-onboard button{font-size:12px;padding:0 6px}}

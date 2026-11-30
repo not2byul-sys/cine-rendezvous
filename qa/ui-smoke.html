@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko" class="ui545"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>V5.45 UI 독립 검수</title>
+<!-- QA fixture only. No game scripts, network mutations, account or persistence. -->
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#78665a;color:#f5ebdf}#qa-control{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 36px));padding:12px;background:#28171d;border:1px solid #f5ebdf50;border-radius:16px;box-sizing:border-box;font:13px/1.5 'Noto Sans KR',sans-serif;text-align:center}#qa-control button{font:inherit;color:#f5ebdf;background:transparent;border:1px solid #f5ebdf80;border-radius:8px;padding:8px;margin:3px}#qa-report{white-space:pre-wrap;font-size:11px;text-align:left;max-height:24vh;overflow:auto}#qa-control [hidden]{display:none!important}</style>
+</head><body><div id="ui545"></div><div id="toast" role="status" hidden></div>
+<div id="ctxbar" hidden><button type="button">먹기</button><button type="button">가방에 넣기</button></div>
+<div id="actorMenu" hidden><button type="button">반가워요</button><button type="button">더 들려주세요</button><button type="button" data-mission="true">퀴즈 풀기</button></div>
+<div id="pn" hidden></div>
+<section id="qa-control"><strong>V5.45 · UI 독립 검수</strong><p>실제 CSS / HUD · 3D 미실행</p>
+<button id="qa-context">상황 액션</button><button id="qa-npc">NPC 액션</button><button id="qa-toast">토스트</button><button id="qa-panel">닫기 테스트</button><button id="qa-run">실측 검사</button><button id="qa-hide">결과 숨김</button><pre id="qa-report" aria-live="polite">스타일 로딩 중</pre></section>
+<script src="../ui545/proto.js"></script>
+<script>
+(async()=>{
+const q=s=>document.querySelector(s),root=q('#ui545'),report=q('#qa-report'),ctx=q('#ctxbar'),actor=q('#actorMenu'),toast=q('#toast'),pn=q('#pn');
+// Reuse static legacy styles from the real game, without executing any game JS.
+const res=await fetch('../index.html',{cache:'no-store'});if(!res.ok)throw new Error('index.html: '+res.status);
+const legacy=new DOMParser().parseFromString(await res.text(),'text/html');
+for(const el of legacy.querySelectorAll('style')){const node=document.createElement('style');node.textContent=el.textContent;document.head.append(node)}
+for(const file of ['proto.css','app.css']){await new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='../ui545/'+file;link.onload=resolve;link.onerror=reject;document.head.append(link)})}
+document.body.style.background='#78665a';
+const hud=createCinemaHUD(root,{channel:'로비 01',onAction:()=>notify('메뉴를 눌렀어요.')});
+hud.showMinimap(false);hud.element.querySelector('.vc-action').remove();hud.element.querySelector('.vc-toast').remove();
+const vv=window.visualViewport;let frame=0;function viewport(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const normal=vv&&innerWidth<=699&&Math.abs(vv.scale-1)<.01,x=normal?Math.max(0,vv.offsetLeft):0,y=normal?Math.max(0,vv.offsetTop):0;
+for(const [k,v] of Object.entries({top:y,left:x,right:normal?Math.max(0,innerWidth-vv.width-x):0,bottom:normal?Math.max(0,innerHeight-vv.height-y):0}))document.documentElement.style.setProperty('--vc-vv-'+k,Math.round(v)+'px')})}
+vv?.addEventListener('resize',viewport);vv?.addEventListener('scroll',viewport);addEventListener('resize',viewport);viewport();
+function notify(t){toast.hidden=false;toast.style.opacity=1;toast.textContent=t}
+function show(kind){ctx.hidden=kind!=='context';actor.hidden=kind!=='npc'}
+function panel(){pn.innerHTML='<div class="pbox"><div class="pin"><div class="phd"><h3>영화 단상·엽서</h3><button class="x" type="button" aria-label="닫기">×</button></div><p class="sub">기억하고 싶은 영화 이야기를 남겨요. 이 브라우저에 보관하고 링크로 나눌 수 있어요.</p><input aria-label="영화 제목" placeholder="영화 제목"><textarea aria-label="영화 단상" placeholder="영화 단상"></textarea><button type="button">보드에 붙이기</button></div></div>';pn.hidden=false;pn.querySelector('.x').onclick=()=>{pn.hidden=true;pn.replaceChildren()}}
+q('#qa-context').onclick=()=>show('context');q('#qa-npc').onclick=()=>show('npc');q('#qa-toast').onclick=()=>notify('수집함에 넣었어요.');q('#qa-panel').onclick=panel;q('#qa-hide').onclick=()=>report.hidden=!report.hidden;
+ctx.onclick=actor.onclick=e=>{if(e.target.closest('button'))notify(e.target.textContent+' · 클릭 성공')};
+window.runUiSmoke=async()=>{const checks=[],ok=(label,value)=>checks.push({label,pass:!!value});const rect=s=>q(s).getBoundingClientRect();const style=s=>getComputedStyle(q(s));const hit=e=>{const r=e.getBoundingClientRect();const t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!t&&(e===t||e.contains(t))};const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const inside=r=>r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1;
+await wait();const ch=rect('.vc-channel'),sys=rect('.vc-system'),dock=rect('.vc-dock');ok('상단 HUD 화면 안',inside(ch)&&inside(sys));ok('채널·설정 그룹 비겹침',ch.right<=sys.left);ok('퀵바 60px',Math.abs(dock.height-60)<1);ok('퀵바 화면 안',inside(dock));
+show('context');await wait();ok('상황 버튼 44px',rect('#ctxbar button').height>=44);ok('상황 버튼 14px/600',style('#ctxbar button').fontSize==='14px'&&style('#ctxbar button').fontWeight==='600');ok('상황 액션 클릭 영역',hit(q('#ctxbar button')));
+show('npc');await wait();ok('NPC 버튼 44px',rect('#actorMenu button').height>=44);ok('NPC 버튼 13px/500',style('#actorMenu button').fontSize==='13px'&&style('#actorMenu button').fontWeight==='500');ok('퀴즈만 채움',style('#actorMenu button[data-mission]').backgroundColor==='rgb(245, 235, 223)');ok('NPC 액션 화면 안',inside(rect('#actorMenu')));
+notify('수집함에 넣었어요.');await wait();ok('토스트 화면 안',inside(rect('#toast')));ok('토스트 13px/400',style('#toast').fontSize==='13px'&&style('#toast').fontWeight==='400');
+panel();await new Promise(r=>setTimeout(r,240));ok('닫기 40px',Math.abs(rect('#pn .x').width-40)<1&&Math.abs(rect('#pn .x').height-40)<1);ok('닫기 클릭 영역',hit(q('#pn .x')));ok('설명 영역 비겹침',rect('#pn .x').bottom<=rect('#pn .sub').top+1);pn.hidden=true;pn.replaceChildren();show('context');report.textContent=checks.map(x=>(x.pass?'PASS ':'FAIL ')+x.label).join('\n');return checks};
+q('#qa-run').onclick=window.runUiSmoke;report.textContent='준비 완료 · 실측 검사를 누르세요.';show('context');notify('수집함에 넣었어요.');
+})().catch(e=>document.querySelector('#qa-report').textContent='로딩 실패: '+e.message);
+</script></body></html>

@@ -28,7 +28,10 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 /* Immersive HUD: shared action/dock palette, retain dock geometry and labels. */
 #ui545 .vc-hud{--vc-glass:var(--vc-hud-surface)}
 #ui545 .vc-hud .vc-dock{background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);color:var(--vc-hud-ink);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#ui545 .vc-hud .vc-dock button{color:var(--vc-hud-ink);background:transparent}
+/* Keep the quickbar compact: item widths follow the menu count, not the screen width. */
+#ui545 .vc-hud .vc-dock{width:max-content;max-width:calc(100% - 24px);justify-content:center;gap:4px}
+#ui545 .vc-hud .vc-dock button{flex:0 1 64px;width:64px;min-width:0;color:var(--vc-hud-ink);background:transparent}
+@media(max-width:699px){#ui545 .vc-hud .vc-dock{gap:3px}#ui545 .vc-hud .vc-dock button{flex-basis:56px;width:56px}}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){background:var(--vc-hud-active)}
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1px}
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
@@ -38,7 +41,7 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 #ui545 .vc-zone-vol input{pointer-events:auto}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
-html.ui545 body #toast{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:0!important;box-sizing:border-box!important;padding:8px 16px!important;display:block; background:var(--vc-hud-surface)!important;border:1px solid var(--vc-hud-line)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--vc-hud-ink)!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
+html.ui545 body #toast{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:0!important;box-sizing:border-box!important;padding:8px 16px!important;display:block; background:#fff!important;border:1px solid rgba(84,41,50,.20)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#542932!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
 html.ui545 body #toast[hidden]{display:none!important}
 @media(max-width:900px){html.ui545 body #toast{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
 @media(max-width:699px){html.ui545 body #toast{top:calc(max(12px,env(safe-area-inset-top)) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}

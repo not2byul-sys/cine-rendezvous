@@ -9,6 +9,7 @@ button:where(.vc-modal *,.vc-hud *,.iv-full-view *,.vc-self-pop *){padding:1px 6
 #ui545 .vc-hud{font-size:13px}
 /* ── 1. HUD 자리 ─────────────────────────────────────────── */
 #ui545{position:fixed;inset:0;z-index:9;pointer-events:none;min-width:0;max-width:100%}
+@media(max-width:699px){#ui545{top:var(--vc-vv-top,0px);right:var(--vc-vv-right,0px);bottom:var(--vc-vv-bottom,0px);left:var(--vc-vv-left,0px)}}
 #ui545 .vc-hud{z-index:auto}
 #ui545[data-hide=true]{display:none}
 /* 운영 HUD는 기능을 그대로 쓰되 화면에서는 감춘다(자리·상태는 유지) */
@@ -30,16 +31,16 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
  #ui545 .vc-hud .vc-system>button{flex:0 0 34px;width:34px;min-width:0}
 }
 html.ui545 body #toast[id]{margin:0!important;pointer-events:none;letter-spacing:0!important}
-html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px)!important}
+@media(max-width:699px){html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px + var(--vc-vv-top,0px))!important}}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
 html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(416px,calc(100% - 32px))!important;max-width:416px!important;min-height:45px!important;box-sizing:border-box!important;padding:12px 16px!important;display:flex;align-items:center;gap:10px;background:rgba(51,38,31,.9)!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:16px!important;box-shadow:0 3px 12px #24150f22!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fce8c7!important;font:400 13px/19px 'Noto Sans KR',sans-serif!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere;z-index:120!important}
 html.ui545 body #toast[hidden]{display:none!important}
 @media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:calc(100% - 24px)!important}}
-@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px)!important;left:12px!important;transform:none!important;width:min(416px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important}}
+@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:12px!important;transform:none!important;width:min(416px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important}}
 
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
-html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
+html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
 html.ui545 body #ctxbar[id][id][id][hidden]{display:none!important}
 html.ui545 body #ctxbar[id][id][id] button{box-sizing:border-box!important;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border-radius:22px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid #f5ebdf;outline-offset:3px}
@@ -54,7 +55,7 @@ html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:#f5ebdf!im
 html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
 html.ui545 body.qa338cam #hint{opacity:0!important}
 
-html.ui545 body #hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important}
+html.ui545 body #hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px + var(--vc-vv-bottom,0px))!important}
 html.ui545 body:has(#ctxbar:not([hidden])) #hint{opacity:0!important}
 
 /* ── 4. 티켓(공용 그림) ──────────────────────────────────── */
@@ -78,7 +79,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin{margin:0!important;padding:0 24px 24
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0 -24px!important;padding:22px 24px 16px!important;border:0!important;background:none!important;text-align:left!important;min-height:0!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd>svg,html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .prule{display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd h3{flex:0 1 auto!important;width:auto!important;min-width:0!important;display:block!important;order:0!important;margin:0!important;padding:0!important;font:600 20px/29px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;text-align:left!important;color:var(--modal-ink)!important;overflow-wrap:anywhere}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;order:1!important;flex:none!important;width:40px!important;height:40px!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:#f5ebdf!important} 
+html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset:auto!important;order:1!important;flex:none!important;width:40px!important;height:40px!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:#f5ebdf!important} 
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{z-index:1!important;flex-shrink:0!important;isolation:isolate}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x:hover{background:#8e7c6a22!important}
 /* The legacy absolute ::after must not capture clicks across the entire panel. */
@@ -134,7 +135,7 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 .vc-modal button,dialog.iv-full-view button{letter-spacing:0;box-shadow:none}
 
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
-html.ui545 body #actorMenu[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ui545 body #actorMenu[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
 html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#f5ebdf!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
@@ -180,7 +181,7 @@ html.ui545 body #toast[popover]{margin:0!important;height:auto!important;overflo
 /* ── 12. 좌석표: 원본 좌석표 패널 실측값 ─────────────────────────
    운영 상영관은 기기와 관계없이 4+4석 × 8줄(QA386 꺼짐)이라, 원본에서 4+4 배치를 그린 PC 규격(270px · 좌석 24.9×21.6)을 모바일에도 쓴다.
    원본 모바일(3+3 × 10줄 · 236px)은 좌석 수가 달라 그대로 쓸 수 없다. */
-html.ui545 body.inhall #qa127map[id][id]:not(.min){height:auto!important;min-height:0!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:14px!important;border-radius:16px!important;background:#28171d!important;color:#f5ebdf!important;border:1px solid #f5ebdf4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:600 13px/16.9px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min){height:auto!important;min-height:0!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:14px!important;border-radius:16px!important;background:#28171d!important;color:#f5ebdf!important;border:1px solid #f5ebdf4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:600 13px/16.9px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;height:30px!important;min-height:0!important;margin:0!important;padding:0!important;font:600 14px/18.2px 'Noto Sans KR',sans-serif!important;color:#f5ebdf!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .qa371t{position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:0!important;font:600 14px/18.2px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:#f5ebdf!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x{position:static!important;inset:auto!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:#f5ebdf!important;opacity:1!important;font-size:0!important;line-height:0!important}

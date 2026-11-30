@@ -9,6 +9,24 @@ const shown=e=>!!e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).
 D.documentElement.classList.add('ui545');
 const root=E('div');root.id='ui545';root.dataset.hide='true';D.body.appendChild(root);
 const U=window.UI545={root};
+// Mobile Safari toolbars can resize the visible viewport independently of the layout viewport.
+// Keep HUD positioning within the visible rectangle; never disable user pinch zoom.
+{
+ const vv=window.visualViewport,st=D.documentElement.style;
+ let frame=0;
+ const syncViewport=()=>{
+  cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+   const normal=vv&&innerWidth<=699&&Math.abs(vv.scale-1)<.01;
+   const x=normal?Math.max(0,vv.offsetLeft):0,y=normal?Math.max(0,vv.offsetTop):0;
+   const right=normal?Math.max(0,innerWidth-vv.width-x):0;
+   const bottom=normal?Math.max(0,innerHeight-vv.height-y):0;
+   for(const [k,v] of Object.entries({top:y,right,bottom,left:x}))st.setProperty('--vc-vv-'+k,Math.round(v)+'px');
+  });
+ };
+ vv?.addEventListener('resize',syncViewport);vv?.addEventListener('scroll',syncViewport);
+ addEventListener('resize',syncViewport);addEventListener('pageshow',syncViewport);syncViewport();
+}
+
 
 /* ── 공통 모달 ─────────────────────────────────────────── */
 let activeKey=null;

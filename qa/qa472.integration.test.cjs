@@ -6,4 +6,4 @@ test('QA472 soft clay helpers exist and lobby items are made matte',()=>{
 test('QA472 café follows the reference: arch sign on the cornice, hanging globes, framed chalkboard, cushions, palm',()=>{
   assert(source.includes("put(2.36,.86,.08,.045,WINE,LW-.4,CT+.075)"));assert(source.includes("/* 처마 아래 매달린 구슬등 2 */"));
   assert(source.includes("['Café express · Café crème','Vin chaud','Éclair au chocolat','Croissant','Gâteau du jour']"));assert(!/2,50 F|3,00 F/.test(source),'no prices: ordering is free');
-  assert(source.includes("function thonet209Chair("),'Thonet 209 café chairs (Art Pass 07)');assert(source.includes("OBS.push([7.75,LW,7.86,8.43,0])"),'palm pot blocks walking');});
+  assert(source.includes("function thonet209Chair("),'Thonet 209 café chairs (Art Pass 07)');assert(source.includes("OBS.push([7.75,LW,7.78,8.35,0])"),'palm pot blocks walking');});

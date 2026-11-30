@@ -8,7 +8,7 @@
 button:where(.vc-modal *,.vc-hud *,.iv-full-view *,.vc-self-pop *){padding:1px 6px;border-radius:0}
 #ui545 .vc-hud{font-size:13px}
 /* ── 1. HUD 자리 ─────────────────────────────────────────── */
-html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.20);--vc-hud-ink:#f5ebdf;--vc-hud-hover:rgba(78,53,39,.86);--vc-hud-active:rgba(245,235,223,.12)}
+html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.20);--vc-hud-ink:#f5ebdf;--vc-hud-hover:rgba(245,235,223,.12);--vc-hud-active:var(--vc-hud-hover);--vc-hud-hover-surface:linear-gradient(var(--vc-hud-hover),var(--vc-hud-hover)),var(--vc-hud-surface)}
 html.ui545,html.ui545 body{width:100%;max-width:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ui545{position:fixed;inset:0;max-width:100%;z-index:9;pointer-events:none}
 @supports(height:100dvh){#ui545{bottom:auto;height:100dvh}}
@@ -34,7 +34,7 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1px}
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 #ui545 .vc-hud .vc-glass,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]),#ui545 .vc-hud .vc-channel-menu{border-color:var(--vc-hud-line)}
-@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover{background:var(--vc-hud-active)}#ui545 .vc-hud .vc-glass:hover{background:var(--vc-hud-hover)}}
+@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover,#ui545 .vc-hud .vc-channel-menu button:not(:disabled):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud .vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]):not(:disabled):hover{background:var(--vc-hud-hover-surface)}}
 #ui545 .vc-zone-hud .vc-zone-left[hidden],#ui545 .vc-zone-hud .vc-system[hidden]{display:none}
 #ui545 .vc-zone-vol input{pointer-events:auto}
 
@@ -53,7 +53,7 @@ html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id
 /* 44px hit target, 36px visible chip. The decorative layer never captures taps. */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]::before{background:#f5ebdf;border-color:#f5ebdf}
-@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):hover::before{background:var(--vc-hud-hover)}}
+@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:var(--vc-hud-hover-surface)}html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button span{font:inherit!important;color:inherit!important}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg.lucide{width:18px!important;height:18px!important;stroke-width:1px!important;flex:none}
 @media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{padding:0 13px!important;font-size:13px!important}}

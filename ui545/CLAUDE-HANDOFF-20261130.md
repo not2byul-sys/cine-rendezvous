@@ -3,7 +3,7 @@
 ## 작업 원칙
 - `CLAUDE.md` 준수. 이 브랜치에서만 작업. main 병합/운영 배포는 사용자 승인 전 금지.
 - ChatGPT가 확정한 디자인과 코드 유지. 디자인을 재해석하거나 예전 핸드오프 HTML로 덮어쓰지 말 것.
-- UI 독립 검수와 실제 3D 통합 검수 분리. 이번 범위는 UI 및 트리 중단 동작; 별도 3D 아트 수정은 제외.
+- UI 독립 검수와 실제 3D 통합 검수 분리. 이번 범위는 확정 UI 전체 + 기존 3D Art Pass 01~04 통합 검수 및 미해결 가림 문제 확인. 신규 3D 디자인 임의 변경 금지.
 
 ## 반영 완료 (코드 커밋)
 | 항목 | 변경 |
@@ -17,7 +17,7 @@
 | 아지트 영화 단상·엽서 | design-chatgpt 9224745의 공통 dialog 이식, 운영 저장/공유 동작 유지. |
 
 Figma: https://www.figma.com/design/jzgUUNCrSDmACH3dWpoxgT?node-id=496-905 / https://www.figma.com/design/jzgUUNCrSDmACH3dWpoxgT?node-id=496-931
-이전 참고: `ui545/CHECKLIST.md`, `ui545/README.md`, `ui-handoff-v5.45-20261129`. `design-chatgpt`에서 승인된 UI 부분만 골라 통합함; 해당 브랜치의 별도 3D 팔레트/아바타 변경은 병합하지 않음.
+이전 참고: `ui545/CHECKLIST.md`, `ui545/README.md`, `ui-handoff-v5.45-20261129`. `design-chatgpt`에서 승인된 UI 부분만 골라 통합함; 해당 브랜치의 이전 3D 팔레트/아바타 변경은 최신 Art Pass 04의 색/조명과 충돌하여 덮어쓰지 않음.
 
 ## 다음 실행 순서 (Claude)
 1. 현재 브랜치 checkout/pull. 전체 `node --test qa/*.cjs` 실행. 최신 변경에 맞춰 QA485 정적 체크를 갱신했으나 전체 테스트는 아직 실행하지 못함. 테스트 실패는 기능/디자인 오류와 옛 기대값을 구분할 것.
@@ -33,3 +33,9 @@ Figma: https://www.figma.com/design/jzgUUNCrSDmACH3dWpoxgT?node-id=496-905 / htt
 - 3D 광량과 캐릭터 외형의 실제 렌더 및 이벤트 타이밍은 통합 QA 필요.
 - 첫 방문 gift의 8초 노출과 1.4초 중단 페이드 시간은 구현 기본값이며 사용자가 별도 수치를 지정하지 않음.
 - 제품/패키지 전체 노션 원본 이미지 확보 및 최적화는 미완료.
+
+## 3D 및 잔여 UI 추가 인수인계
+- 최신 테스트 브랜치에 Art Pass 02 브랜치가 조상으로 포함되며 CHECKLIST의 Art Pass 03/04 및 검수 내역도 포함되어 있음. 추가로 이전 design-chatgpt의 모달 헤더/닫기, 좁은 화면 시스템 버튼 및 HUD 숨김 규칙을 적용(7a89dac). 이전 브랜치의 viewport 방식은 최신 visualViewport 안정화 유지.
+- 3D 범위: 로비 조명/바닥/벽/천장 몰딩, 카페/매점/가구/재질/배치, 원탁 충돌 해소, NPC 착석·동선, 카메라와 모바일 프레이밍, 렌더 부하. Art Pass 04의 미해결 가림 4곳(COMING SOON, NOW SHOWING, 위층 포스터, THEATER 2 커튼)은 재현 및 수정안 보고; ChatGPT 승인 디자인 코드 없이 임의 디자인 변경 금지.
+- 이전 design-chatgpt의 3D 운영 팔레트 복원 및 AVS .874 변경은 최신 Art Pass 04와 충돌하거나 별도 비교가 필요하여 아직 미통합. 디자인 판단 요청 후 선택적으로 반영할 것.
+- UI 전체는 코드 변경을 반영했으나 모든 화면 실측·동작이 일치한다고 확정할 수 없음. 80개 유즈케이스, 모바일/PC, 이미지 원본과 성능까지 검수 필수.

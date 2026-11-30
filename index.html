@@ -2234,7 +2234,7 @@ const stM=mk('미스 모지',0xd9691f,{staff:true,ch:'S02'});stM.userData.counte
 qaClay(_mShop[0]);
 const _mCafe=shMark();
 {const cx=7.0,z0=7.1,z1=11.3,L=z1-z0,zc=(z0+z1)/2,HB=.92,TOP=HB+.095,BX=LW-.5,BW=.5,RY=Math.PI/2;
- const WINE=qaCM(0x793540),WINE2=qaCM(0x592b33),WINE3=qaCM(0x93505a),GOLD=qaCM(0xc8aa70,26),CREAM=qaCM(0xf4ede3,14),GRN=qaCM(0x74935e),GRN2=qaCM(0x4f704c),PINK=qaCM(0xf3a9c2),PINK2=qaCM(0xf9cbd9),TERRA=qaCM(0xd98b5c),SLV=qaCM(0xdfe4ea,45),DK=qaCM(0x3a302e),BRN=qaCM(0x6a4332),GLS=new THREE.MeshPhongMaterial({color:0xf2f7f5,transparent:true,opacity:.22,shininess:45,depthWrite:false}),GLOW=new THREE.MeshBasicMaterial({color:0xfff1d6});
+ const WINE=qaCM(0x8e2d3a),WINE2=qaCM(0x76222f),WINE3=qaCM(0xa33d49),GOLD=qaCM(0xe2b35c,26),CREAM=qaCM(0xf7ecd9,14),GRN=qaCM(0x6fae58),GRN2=qaCM(0x4f9150),PINK=qaCM(0xf3a9c2),PINK2=qaCM(0xf9cbd9),TERRA=qaCM(0xd98b5c),SLV=qaCM(0xdfe4ea,45),DK=qaCM(0x3a302e),BRN=qaCM(0x6a4332),GLS=new THREE.MeshPhongMaterial({color:0xf2f7f5,transparent:true,opacity:.22,shininess:45,depthWrite:false}),GLOW=new THREE.MeshBasicMaterial({color:0xfff1d6});
  const rb=qaRB,rx=(w,h,d,r,m,x,y,z)=>{const o=rb(w,h,d,r,m,x,y,z);o.rotation.y=RY;return o}/* 넓은 면이 손님 쪽(-x)을 보는 판 */,cy=(rt,rb_,h,m,x,y,z,seg=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb_,h,seg),m);o.position.set(x,y,z);S.add(o);return o},sp=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);S.add(o);return o};
  /* 카운터: 금 받침 · 와인색 둥근 몸체 · 금 띠 · 도톰한 크림 상판 · 앞판 4칸 */
  rb(.98,.12,L+.06,.05,GOLD,cx,.06,zc);rb(.9,HB-.1,L,.09,WINE,cx,.1+(HB-.1)/2,zc);rb(.95,.05,L+.05,.024,GOLD,cx,HB-.005,zc);rb(1.06,.09,L+.16,.044,CREAM,cx,HB+.05,zc);
@@ -2519,7 +2519,7 @@ CFG.HALLS.forEach(h=>{if(h.id>2)return;const mark=layBeg(),cv=document.createEle
 /* QA17: 매점 앞 간식 테이블·의자 삭제 */
 const _mS=shMark();[[7.15,0],[8.45,0]].forEach(([z,a])=>{vArm(-1.45,z,Math.PI/2+a);vArm(1.45,z,-Math.PI/2-a)});/* 머리 쪽 대기 의자 삭제 */
 {const tz=7.8;/* 라운드(타원) 마호가니 테이블 + 가운데 테이블 램프·꽃 + 간이 책꽂이 */
- const TW=new THREE.MeshPhongMaterial({color:0x624132,shininess:22,specular:0x3a2010}),TE=new THREE.MeshPhongMaterial({color:0x3e170d,shininess:40}),BRS=new THREE.MeshPhongMaterial({color:0xc9a24a,shininess:90,specular:0x886622});
+ const TW=new THREE.MeshPhongMaterial({color:0x5a2416,shininess:70,specular:0x3a2010}),TE=new THREE.MeshPhongMaterial({color:0x3e170d,shininess:40}),BRS=new THREE.MeshPhongMaterial({color:0xc9a24a,shininess:90,specular:0x886622});
  const el=(rx,rz,h,m,y,seg=40)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(1,1,h,seg),m);o.scale.set(rx,1,rz);o.position.set(0,y,tz);S.add(o);return o};
  el(.62,1.12,.032,TW,.56);el(.54,1.02,.028,TE,.53);/* Art Pass 03: 얇은 상판과 안으로 물린 에이프런. 하부 선반을 제거해 다리 사이가 열린 미드센추리 테이블 */
  [[-.38,-.72],[.38,-.72],[-.38,.72],[.38,.72]].forEach(([a,b2])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.028,.018,.536,10),TE);l.position.set(a,.268,tz+b2);l.rotation.z=a>0?-.08:.08;S.add(l);const f=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),BRS);f.position.set(a*1.05,.015,tz+b2);S.add(f)});

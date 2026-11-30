@@ -94,11 +94,11 @@ setInterval(()=>safe(()=>{const o=$('qa68photo');if(!o||o.hidden)return;const k=
   const back=fn=>()=>{const n=e.querySelector('[data-k=no]');if(n)n.click();setTimeout(()=>safe(fn),520);return false};
   let buttons;
   if(first){title='극장 후원';const head=E('div','en-support-head');head.append(ico('heart'),E('h3','',t));if(sp)head.append(E('p','en-sub',sp.textContent));root.append(head);
-   buttons=rb.map(b=>b.dataset.k==='no'?{label:b.textContent.trim(),cancel:true}:{label:b.textContent.trim(),primary:b.classList.contains('pri'),onClick:press(b)})}
+   buttons=rb.map(b=>b.dataset.k==='no'?{label:'괜찮아요',cancel:true}:{label:b.textContent.trim(),primary:b.classList.contains('pri'),onClick:press(b)})}
   else{if(methods){title='후원 방법';root.append(E('p','en-sub',t))}else if(sp){const acc=E('div','en-account');acc.append(E('small','en-sub','후원 계좌'),E('strong','',sp.textContent.trim()));root.append(acc)}
    if(ls.length){const opts=E('div','en-support-options');for(const b of ls){const k=b.dataset.k,o=E('button','en-option'),tx=E('div');o.type='button';tx.append(E('b','',b.textContent.trim()));if(DESC[k])tx.append(E('small','',DESC[k]));o.append(ico(ICK[k]||'ext'),tx,E('span','','›'));o.onclick=()=>b.click();opts.append(o)}root.append(opts)}
    buttons=[{label:'뒤로',onClick:back(methods?()=>window.qa266Theater():()=>window.qa266Choose(window.qa266Cfg()))}]}
-  modal.open({reuse:mine(),title,content:root,buttons,onClose:()=>{const x=donEl;if(x&&x.isConnected){const n=x.querySelector('[data-k=no]');if(n)n.click()}}})});
+  modal.open({reuse:mine(),title,content:root,buttons,focusHeading:first,onClose:()=>{const x=donEl;if(x&&x.isConnected){const n=x.querySelector('[data-k=no]');if(n)n.click()}}})});
  new MutationObserver(sync).observe(D.body,{childList:true})}
 
 /* ── 내 캐릭터를 누르면: 이름 수정 · 의상 변경 ─────────── */

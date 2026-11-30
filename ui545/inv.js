@@ -92,7 +92,7 @@ function renderFilms(root){let last=null,group;for(const f of films()){if(f.hall
  if(f.closed){const closed=E('div','iv-closed');closed.append(E('strong','','준비 중입니다'),E('p','','상영작을 모집하고 있어요'),B('상영작 모집',()=>{modal.close();safe(()=>A.recruit({}))}));group.append(closed);continue}
  const c=E('article','iv-film-card'),pic=picture(f,'film'),body=E('div','iv-film-content');body.append(E('h3','',f.title),E('small','',[f.credit,f.duration].filter(Boolean).join(' · ')));if(f.syn)body.append(E('p','',f.syn));if(f.sat!=null)body.append(E('small','','관객의 '+f.sat+'%가 만족했어요'));
  body.append(B('작품 정보',()=>safe(()=>U.openFilmInfo(f,()=>show('film'))),'iv-film-more'));c.append(pic,body);group.append(c)}}
-U.inv={open:show,render,overlay,picture,data,films,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
+U.inv={open:show,render,overlay,detail,picture,data,films,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */
 safe(()=>{U._prodBag=window.qa270.openBag;U._prodBook=window.qa270.openBook;
  window.qa270.openBag=t=>{if(t==='photo')show('notebook','photo');else show('bag',t&&t!=='etc'?t:null)};

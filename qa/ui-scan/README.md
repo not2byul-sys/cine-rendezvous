@@ -10,6 +10,7 @@ node qa/ui-scan/scan.cjs                          # PC(1440×900) + 모바일(39
 node qa/ui-scan/scan.cjs --only=mobile            # 한 기기만
 node qa/ui-scan/scan.cjs --surface='club|booth'   # 이름이 맞는 화면만
 node qa/ui-scan/scan.cjs --no-hall                # 상영관 입장 확인 생략
+node qa/ui-scan/scan.cjs --pc=1280x720            # PC 화면 크기 지정
 ```
 
 전체 실행에는 약 5분이 걸립니다(2코어, 소프트웨어 그래픽 기준). 결과는 `qa/ui-scan/out/<시각>/`에 생기며 git에는 올라가지 않습니다.

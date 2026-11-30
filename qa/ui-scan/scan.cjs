@@ -20,7 +20,7 @@ const STAMP = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').
 const OUT = path.resolve(ARG.out || path.join(__dirname, 'out', STAMP));
 const ONLY = ARG.surface ? new RegExp(ARG.surface) : null;
 const DEVICES = [
-  { id: 'pc', viewport: { width: 1440, height: 900 }, mobile: false },
+  { id: 'pc', viewport: (s => s ? { width: +s[1], height: +s[2] } : { width: 1440, height: 900 })(String(ARG.pc || '').match(/^(\d+)x(\d+)$/)), mobile: false },
   { id: 'mobile', viewport: { width: 390, height: 844 }, mobile: true },
 ].filter(d => !ARG.only || ARG.only === d.id);
 /* 누르면 상태가 크게 바뀌는 HUD 버튼은 열지 않는다 */

@@ -2640,6 +2640,14 @@ function walkTo(c,x,z,zone,opt={}){if(c===me){releaseSeatCamera();c.userData.pen
  /* QA87: 티켓을 이미 펀칭한 경우에도 같은 층의 상영관 입구까지는 가구를 피해 가는 길찾기로 먼저 이동 */if(c===me&&HZ[tz]&&curZone(c)!==tz&&hasPass(HZ[tz])&&!opt.viaGate){const g_=GATE[HZ[tz]];if(curZone(c)===g_.zone&&Math.hypot(c.position.x-g_.x,c.position.z-g_.z)>1.5){const o2=Object.assign({},opt,{viaGate:1});return walkTo(c,g_.x,g_.z,g_.zone,{after:()=>walkTo(c,x,z,zone,o2)})}}
  if(c===me&&HZ[tz]&&curZone(c)!==tz&&!hasPass(HZ[tz])){const hid=HZ[tz],cont={x,z,zone,opt};opt={after:()=>requestEntry(hid,cont)};const g_=GATE[hid];x=g_.x;z=g_.z;tz=g_.zone}
  const onSt=inStair(c.position.x,c.position.z)&&c.position.y>.05;
+ /* 2026-12-01: use the existing obstacle-aware ground-floor route before crossing the stair portal. */
+ if(c===me&&!onSt&&curZone(c)==='L0'&&tz==='L1'&&!opt.viaStair){
+  const landing={x:STX,z:ST.z1+.9};
+  if(Math.hypot(c.position.x-landing.x,c.position.z-landing.z)>.25){
+   const next=Object.assign({},opt,{viaStair:true});
+   return walkTo(c,landing.x,landing.z,'L0',{exactTarget:true,avoidFurniture:true,after:()=>walkTo(c,x,z,tz,next)})
+  }
+ }
  if(onSt){const sx=STX,up=tz==='L1',lead=up?{x:sx,z:ST.z0-.5}:{x:sx,z:ST.z1+.9};u.path=[lead,...route(up?'L1':'L0',tz,lead.x,lead.z,x,z)]}
  else u.path=route(curZone(c),tz,c.position.x,c.position.z,x,z);
  if(c===me&&curZone(c)===tz&&['L0','L1','B'].includes(tz)&&typeof qa11Destination==='function'){

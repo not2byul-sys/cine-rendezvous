@@ -2241,10 +2241,10 @@ const _mCafe=shMark();
  for(let k=0;k<4;k++){const z=z0+L/8+k*L/4;rx(L/4-.16,.56,.03,.07,GOLD,cx-.452,.5,z);rx(L/4-.25,.47,.03,.055,WINE3,cx-.464,.5,z)}
  /* 직원 단(0.3) */{const x0=cx+.47,x1=BX-BW/2-.03,PH=.3;rb(x1-x0,PH,L-.3,.04,WINE2,(x0+x1)/2,PH/2,zc)}
  /* 뒤 장: 뒤판 · 아래 장 · 양 끝 기둥 · 처마 */
- rb(.08,2.62,L+.1,.03,WINE2,LW-.27,1.31,zc);rb(BW,1.0,L-.1,.07,WINE,BX,.5,zc);rb(BW+.05,.05,L-.06,.024,GOLD,BX,1.02,zc);
+ rb(.08,3.07,L+.1,.03,WINE2,LW-.27,1.535,zc);rb(BW,1.0,L-.1,.07,WINE,BX,.5,zc);/* 12/01: 뒤 장 높이를 매점 진열장 위끝(3.2)에 맞춤 — 뒤판·기둥·처마 +.45 */rb(BW+.05,.05,L-.06,.024,GOLD,BX,1.02,zc);
  for(let k=0;k<3;k++){const w=(L-.1)/3,z=z0+.05+w/2+k*w;rx(w-.16,.6,.03,.07,GOLD,BX-BW/2-.004,.5,z);rx(w-.25,.51,.03,.055,WINE3,BX-BW/2-.016,.5,z)}
- [z0-.02,z1+.02].forEach(z=>rb(.26,2.62,.24,.09,WINE,LW-.37,1.31,z));
- rb(.66,.045,L+.42,.022,GOLD,LW-.45,2.6,zc);rb(.62,.13,L+.38,.06,WINE,LW-.45,2.685,zc);const CT=2.75;
+ [z0-.02,z1+.02].forEach(z=>rb(.26,3.07,.24,.09,WINE,LW-.37,1.535,z));
+ rb(.66,.045,L+.42,.022,GOLD,LW-.45,3.05,zc);rb(.62,.13,L+.38,.06,WINE,LW-.45,3.135,zc);const CT=3.2;
  /* 선반 2단(초상화와 칠판 사이) + 단지·병 */
  {const a=z0+.98,b=z0+2.12,m=(a+b)/2;[1.56,2.08].forEach(y=>{rb(.3,.05,b-a,.022,WINE3,LW-.45,y,m);rb(.03,.058,b-a,.014,GOLD,LW-.6,y,m)});
   const jar=(z,y,lid,band)=>{cy(.07,.07,.15,CREAM,LW-.45,y+.1,z);cy(.073,.073,.06,band,LW-.45,y+.1,z);sp(.07,lid,LW-.45,y+.175,z,1,.45,1)},bottle=(z,y,m_)=>{cy(.04,.04,.19,m_,LW-.45,y+.12,z,14);sp(.04,m_,LW-.45,y+.215,z,1,.8,1);cy(.016,.016,.09,m_,LW-.45,y+.27,z,10);cy(.02,.02,.025,GOLD,LW-.45,y+.325,z,10)};
@@ -2274,12 +2274,12 @@ const _mCafe=shMark();
  /* 직원 */const stC=mk('미스 콜레트',0x23232b,Object.assign({},CHAR.S02,{staff:true,hs:'bob',hair:0x3a2a22,shirt:0xf7f1e6,vest:0x23232b,pants:0x23232b,hatc:0xf7f1e6,apron:0xfbf7f0}));stC.userData.counterStaff=true;stC.userData.floorOffset=.3;stC.position.set(7.85,.3,zc+.3);stC.rotation.y=-Math.PI/2;VSTAFF.cafe=stC;
  hitbox(cx,.65,zc,1.15,1.3,L+.2,{now:1,fn:()=>openPanel('cafe'),pt:{x:6.0,z:zc,zone:'L0'}});hitbox(7.85,1.05,zc+.3,1.0,2.1,1.0,{now:1,fn:()=>openPanel('cafe'),pt:{x:6.0,z:zc,zone:'L0'}});
 }
-{const bb=new THREE.Box3();for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs))bb.expandByObject(o)}const c=bb.getCenter(new THREE.Vector3());shScale(_mCafe,LOBBY_K*.94,bb.max.x,0,c.z);shTo(_mCafe,0,1.55)}/* Art Pass 05: same +.90m as shop */
+{const bb=new THREE.Box3();for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs))bb.expandByObject(o)}const c=bb.getCenter(new THREE.Vector3());shScale(_mCafe,LOBBY_K/* 12/01: 매점과 같은 배율(진열장·카운터 높이·앞선 맞춤) */,bb.max.x,0,c.z);shTo(_mCafe,0,1.55-(bb.max.z-c.z)*LOBBY_K*.06/* 커진 만큼 계단 쪽으로 — 매점 쪽 끝은 그대로 */)}/* Art Pass 05: same +.90m as shop */
 /* 카페와 매점 사이 벽등 */{const z=12.75;sconce(LW-.24,3.0,z,-Math.PI/2,2);halo(LW-.54,3.25,z,0xffe3c2,1.3,.4);const lamp=new THREE.PointLight(0xffe3c2,.16,5,2);lamp.position.set(LW-.55,3.22,z);S.add(lamp);}
 /* Art Pass 07: café cream tables and four Thonet 209 cane-seat armchairs. */
-[[4.7,9.25],[4.7,11.95]].forEach(([x,z],i)=>{const m_=layBeg(),GD=qaCM(0xe2b35c,26),CR=qaCM(0xf7ecd9,14),put=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);S.add(o);return o};
- put(new THREE.CylinderGeometry(.42,.42,.036,40),CR,x,.75,z);put(new THREE.TorusGeometry(.42,.014,10,40),CR,x,.75,z).rotation.x=Math.PI/2;put(new THREE.CylinderGeometry(.16,.07,.07,20),GD,x,.69,z);
- put(new THREE.CylinderGeometry(.045,.055,.62,16),GD,x,.36,z);put(new THREE.SphereGeometry(.075,14,10),GD,x,.4,z).scale.y=1.5;put(new THREE.SphereGeometry(.27,24,12),GD,x,.03,z).scale.y=.26;
+[[4.74,9.25],[4.74,11.95]].forEach(([x,z],i)=>{const m_=layBeg(),GD=qaCM(0xe2b35c,26),CR=qaCM(0xf7ecd9,14),TW_=mat(0x5b3422),BS_=mat(0xc9a24a),WB_=mat(0x8a5a34)/* 12/01: 매점 앞 원탁(ticket-side-table)과 같은 색 · 같은 줄 x */,put=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);S.add(o);return o};
+ put(new THREE.CylinderGeometry(.42,.42,.036,40),TW_,x,.75,z);put(new THREE.TorusGeometry(.42,.014,10,40),TW_,x,.75,z).rotation.x=Math.PI/2;put(new THREE.CylinderGeometry(.16,.07,.07,20),BS_,x,.69,z);
+ put(new THREE.CylinderGeometry(.045,.055,.62,16),BS_,x,.36,z);put(new THREE.SphereGeometry(.075,14,10),BS_,x,.4,z).scale.y=1.5;put(new THREE.SphereGeometry(.27,24,12),WB_,x,.03,z).scale.y=.26;
  {const lx=x+.1,lz=z-.08;put(new THREE.SphereGeometry(.06,14,10),GD,lx,.79,lz).scale.y=.45;put(new THREE.CylinderGeometry(.01,.01,.18,8),GD,lx,.89,lz);put(new THREE.SphereGeometry(.03,10,8),GD,lx,.86,lz);put(new THREE.CylinderGeometry(.05,.1,.13,20),new THREE.MeshBasicMaterial({color:0xfff0cc}),lx,1.03,lz);halo(lx,1.04,lz,0xffe2b0,.7,.55)}
  {const vx=x-.13,vz=z+.1;put(new THREE.SphereGeometry(.045,12,10),CR,vx,.82,vz);for(let k=0;k<7;k++){const a=k*2.4,r=Math.sqrt(k/7)*.05;put(new THREE.SphereGeometry(.034,10,8),qaCM([0xf3a9c2,0xec8fb0,0xf9cbd9][k%3]),vx+Math.cos(a)*r,.895+(k?0:.02),vz+Math.sin(a)*r)}}
  [-.84,.84].forEach(dx=>thonet209Chair(x+dx,z,dx<0?Math.PI/2:-Math.PI/2));
@@ -2658,7 +2658,7 @@ function portalCheck(c,nx,nz){if(c!==me)return false;const u=c.userData,zo=zoneO
 /* 아이템 충돌: 배치 아이템(가구·화분·카트·자판기·매표소 등)과 매점 카운터 영역을 통과하지 못함(내 아바타만) */
 var OBS=null;const OBS_R=.26;function obsBuild(){OBS=[];const bx=new THREE.Box3(),add=(b,l)=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<.08||d<.08||w>6||d>6||b.max.y-b.min.y<.02||b.max.y<.3)return;OBS.push([b.min.x-OBS_R,b.max.x+OBS_R,b.min.z-OBS_R,b.max.z+OBS_R,l,[b.min.x,b.max.x,b.min.z,b.max.z]])};
  (typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>{if(it.del||it.wall||it.ceil||it.id==='spawn')return;it.objs.forEach(e=>{const o=e.o;if(o.isSprite||o.isLight||(o.userData&&o.userData.act)||(o.material&&o.material.visible===false)||!o.visible&&!o.children.length)return;bx.setFromObject(o);if(bx.isEmpty())return;add(bx.clone(),bx.min.y>3?1:0)})});
- OBS.push([5.55,LW,12.45,17.25,0]);/* Art Pass 05: shop +.90 */OBS.push([5.55,LW,8.65,12.79,0]);/* Art Pass 05: cafe +.90 */OBS.push([7.75,LW,8.18,8.75,0]);/* Art Pass 05: cafe palm +.90 *//* Art Pass 02 통합: 매점 -0.25, 카페(.94배 · +0.65)·야자 화분이 옮겨간 만큼 충돌 범위도 같이 옮김(모양·위치는 그대로) */
+ OBS.push([5.55,LW,12.45,17.25,0]);/* Art Pass 05: shop +.90 */OBS.push([5.55,LW,8.5,12.79,0]);/* Art Pass 05: cafe +.90 · 12/01 매점 배율로 계단 쪽 끝 8.53 */OBS.push([7.75,LW,7.86,8.43,0]);/* Art Pass 05: cafe palm +.90 · 12/01 화분 중심 z 8.14 *//* Art Pass 02 통합: 매점 -0.25, 카페(.94배 · +0.65)·야자 화분이 옮겨간 만큼 충돌 범위도 같이 옮김(모양·위치는 그대로) */
  if(typeof CLUBG!=='undefined')CLUBG.forEach(o=>{if(!o.visible||o.isLight||o.isSprite||o.userData?.displayName||o.material?.visible===false)return;bx.setFromObject(o);if(!bx.isEmpty()&&bx.min.y<2.1)add(bx.clone(),0)})}
 
 function blocked(x,z,l){if(!OBS){obsBuild();/* QA171: 객석 줄은 통과 못 함(가운데 복도·줄 사이 통로로만) */CFG.HALLS.forEach(h=>{const cx=HCX[h.id],far=hallSeatX(SEATS_PER_SIDE-1)+.75;for(let r=0;r<ROWS.length;r++){const z=SEAT_Z(r);[-1,1].forEach(sd=>{const a=cx+sd*.95,b=cx+sd*far;OBS.push([Math.min(a,b),Math.max(a,b),z-.4,z+.42,HL[h.id]])})}})}for(const b of OBS)if(b[4]===l&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}

@@ -15,10 +15,10 @@ test('Art Pass 02·03: wall panels, lobby light and lamp glow use the diff value
 
 test('Art Pass 02: café and shop moved together with their order points', () => {
   assert(source.includes('shTo(_mShop,0,2.55)'));
-  assert(source.includes('shScale(_mCafe,LOBBY_K*.94,bb.max.x,0,c.z);shTo(_mCafe,0,1.55)'));
+  assert(source.includes('shScale(_mCafe,LOBBY_K/* 12/01: 매점과 같은 배율(진열장·카운터 높이·앞선 맞춤) */,bb.max.x,0,c.z);shTo(_mCafe,0,1.55-(bb.max.z-c.z)*LOBBY_K*.06'));
   assert(source.includes("shop:{name:'🍿 매점',pt:{x:5.0,z:14.0,zone:'L0'}}"));
   assert(source.includes("cafe:{name:'☕ 카페',pt:{x:5.0,z:9.85,zone:'L0'}}"));
-  assert(source.includes('[[4.7,9.25],[4.7,11.95]].forEach'));
+  assert(source.includes('[[4.74,9.25],[4.74,11.95]].forEach'));
   /* 쿠션 위에 앉도록 앉는 높이를 쿠션 윗면까지 */
   assert(source.includes('[-.84,.84].forEach(dx=>thonet209Chair(x+dx,z,dx<0?Math.PI/2:-Math.PI/2))'));/* Art Pass 05~08(12/01): 승인 위치·의자로 갱신 */
 });
@@ -26,8 +26,8 @@ test('Art Pass 02: café and shop moved together with their order points', () =>
 test('Art Pass 02 integration: fixed collision boxes follow the moved café, palm and shop', () => {
   /* 이전: 매점 11.8~16.6 · 카페 7.0~11.4 · 야자 6.5~7.1 → 매점 -0.25, 카페·야자는 (중심 8.69 기준 .94배 + 0.65) */
   assert(source.includes('OBS.push([5.55,LW,12.45,17.25,0])'));
-  assert(source.includes('OBS.push([5.55,LW,8.65,12.79,0])'));
-  assert(source.includes('OBS.push([7.75,LW,8.18,8.75,0])'));
+  assert(source.includes('OBS.push([5.55,LW,8.5,12.79,0])'));
+  assert(source.includes('OBS.push([7.75,LW,7.86,8.43,0])'));
   assert(!source.includes('OBS.push([5.55,LW,7.0,11.4,0])'));
 });
 

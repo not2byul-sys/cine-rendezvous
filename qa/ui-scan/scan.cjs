@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+/*
+ * UI 단독 검수 도구 (화면 점검)
+ *
+ * 게임 페이지를 열고 3D 그리기는 멈춘 상태에서 모든 창을 하나씩 띄워
+ *  1) 버튼·입력 가운데를 실제로 누르면 그 요소가 눌리는지(다른 요소·투명 막이 덮고 있는지)
+ *  2) 창이 화면 밖으로 넘치는지, 페이지가 가로로 넘치는지
+ * 를 검사하고 PC·모바일 캡처와 보고서를 남긴다. 디자인 코드는 건드리지 않는다.
+ *
+ * 사용:  node qa/ui-scan/scan.cjs [--only=pc|mobile] [--surface=정규식] [--no-hall] [--out=폴더]
+ * 결과:  qa/ui-scan/out/<시각>/report.md · report.json · <기기>/*.png
+ */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '../..');
+const ARG = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)(?:=(.*))?$/); return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true]; }));
+const STAMP = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-');
+const OUT = path.resolve(ARG.out || path.join(__dirname, 'out', STAMP));
+const ONLY = ARG.surface ? new RegExp(ARG.surface) : null;
+const DEVICES = [
+  { id: 'pc', viewport: { width: 1440, height: 900 }, mobile: false },
+  { id: 'mobile', viewport: { width: 390, height: 844 }, mobile: true },
+].filter(d => !ARG.only || ARG.only === d.id);
+/* 누르면 상태가 크게 바뀌는 HUD 버튼은 열지 않는다 */
+const SKIP_HUD = /나가기|로비로|로그아웃|초기화|삭제|탈퇴|종료/;
+
+/* ---------- 정적 서버(저장소 폴더 그대로) ---------- */
+const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+function serve() {
+  return new Promise(res => {
+    const s = http.createServer((q, r) => {
+      let f = decodeURIComponent(q.url.split('?')[0]);
+      if (f.endsWith('/')) f += 'index.html';
+      const fp = path.join(ROOT, f);
+      if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'content-type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream' });
+      fs.createReadStream(fp).pipe(r);
+    }).listen(0, '127.0.0.1', () => res(s));
+  });
+}
+
+/* ---------- 페이지 안에서 돌리는 검사 ---------- */
+function pageScan(label) {
+  const desc = e => {
+    if (!e) return null;
+    let s = e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+    if (e.dataset && e.dataset.a) s += '[a=' + e.dataset.a + ']';
+    const t = (e.getAttribute && e.getAttribute('aria-label')) || e.textContent || '';
+    return s + ' "' + t.trim().replace(/\s+/g, ' ').slice(0, 20) + '"';
+  };
+  const visible = e => {
+    const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+    for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; }
+    return getComputedStyle(e).pointerEvents !== 'none';
+  };
+  const SURF = 'dialog[open],#pn:not([hidden]),.vc-modal,[role=dialog],.qa134,#qa338v,#qa336v,#ui545-editor,#vc-onboarding';
+  const rootOf = e => e.closest(SURF) || null;
+  const top = [...document.querySelectorAll(SURF)].filter(visible);
+  /* 1) 누르면 다른 것이 눌리는 버튼 */
+  const blocked = [];
+  const els = [...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,[data-a],[role=button],label[for]')]
+    .filter(e => !e.disabled && visible(e));
+  let inView = 0;
+  for (const e of els) {
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+    inView++;
+    const at = document.elementFromPoint(x, y);
+    if (!at || at === e || e.contains(at)) continue;
+    const rB = rootOf(at), rE = rootOf(e);
+    /* 열린 창 뒤에 깔린 버튼이 창에 가려지는 것은 정상 */
+    if (rB && rB !== rE && !rB.contains(e)) continue;
+    const ar = at.getBoundingClientRect();
+    const pseudo = !(x >= ar.left && x <= ar.right && y >= ar.top && y <= ar.bottom);
+    blocked.push({ el: desc(e), coveredBy: desc(at), byPseudo: pseudo, at: [Math.round(x), Math.round(y)] });
+  }
+  /* 2) 넘침: 열린 창이 화면 밖으로, 페이지 가로 넘침 */
+  const overflow = [];
+  for (const s of top) {
+    const r = s.getBoundingClientRect();
+    const o = { left: Math.round(-r.left), top: Math.round(-r.top), right: Math.round(r.right - innerWidth), bottom: Math.round(r.bottom - innerHeight) };
+    const bad = Object.entries(o).filter(([, v]) => v > 1);
+    if (bad.length) overflow.push({ surface: desc(s), outBy: Object.fromEntries(bad) });
+    /* 창 안에서 가로로 잘리는 내용(가로 스크롤이 없는데 내용이 더 넓음) */
+    for (const c of [s, ...s.querySelectorAll('*')]) {
+      const cs = getComputedStyle(c);
+      if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 0 && /hidden|clip/.test(cs.overflowX) && c.getBoundingClientRect().width > 40) {
+        overflow.push({ surface: desc(s), clipped: desc(c), contentWidth: c.scrollWidth, boxWidth: c.clientWidth });
+        break;
+      }
+    }
+  }
+  /* 3) 글자·버튼끼리 겹침(같은 창 안, 부모·자식 관계 제외) */
+  const overlap = [];
+  for (const s of top) {
+    const items = [...s.querySelectorAll('h1,h2,h3,h4,p,span,label,button,a,input,textarea,select,img,svg')].filter(e => {
+      if (!visible(e)) return false;
+      if (/^(SPAN|LABEL|A)$/.test(e.tagName) && !e.textContent.trim()) return false;
+      return !e.closest('svg') || e.tagName.toLowerCase() === 'svg';
+    }).slice(0, 300);
+    const rects = items.map(e => e.getBoundingClientRect());
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j];
+      if (a.contains(b) || b.contains(a)) continue;
+      const ra = rects[i], rb = rects[j];
+      const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (w <= 2 || h <= 2) continue;
+      const share = (w * h) / Math.min(ra.width * ra.height, rb.width * rb.height);
+      if (share < 0.15) continue;
+      /* 배경 그림(큰 svg·img) 위에 올린 글자·그림은 의도된 디자인으로 본다 */
+      const pic = e => /^(svg|img)$/i.test(e.tagName), area = r => r.width * r.height;
+      if (pic(a) && pic(b)) continue;
+      if (pic(a) && area(ra) > 4 * area(rb) && share > 0.99) continue;
+      if (pic(b) && area(rb) > 4 * area(ra) && share > 0.99) continue;
+      overlap.push({ a: desc(a), b: desc(b), share: Math.round(share * 100) + '%' });
+      if (overlap.length >= 12) break;
+    }
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) overflow.push({ page: 'horizontal', scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth });
+  return { label, surfaces: top.map(desc), checked: els.length, inView, blocked, overflow, overlap };
+}
+
+/* ---------- 기기 한 대 검사 ---------- */
+async function runDevice(browser, base, dev) {
+  const dir = path.join(OUT, dev.id); fs.mkdirSync(dir, { recursive: true });
+  const ctx = await browser.newContext({ viewport: dev.viewport, deviceScaleFactor: 1, isMobile: dev.mobile, hasTouch: dev.mobile });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('pageerror', e => errors.push(String(e.message).slice(0, 300)));
+  /* 외부 서버로 나가는 요청은 막는다(글꼴·멀티플레이 등). 외부 스크립트는 빈 스크립트로 대체 */
+  await p.route('**/*', r => {
+    const u = r.request().url();
+    if (u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+    if (r.request().resourceType() === 'script') return r.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+    return r.fulfill({ status: 404, body: '' });
+  });
+  /* 처음 방문자 온보딩·선물 창은 건너뛴 상태로 시작(온보딩은 --surface=onboarding 대상 아님) */
+  await p.addInitScript(() => {
+    try {
+      localStorage.setItem('aic.saveAsked', '1');
+      localStorage.setItem('aic.openchoc', JSON.stringify({ t: 1, st: 'gone' }));
+      localStorage.setItem('aic.acct', JSON.stringify({ id: 'qa-ui-scan', pin: '0000' }));
+    } catch (e) {}
+  });
+  const t0 = Date.now(), log = m => console.log(`[${dev.id} ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
+  const wait = ms => p.waitForTimeout(ms);
+  const press = async (x, y) => dev.mobile ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
+  /* 글자로 버튼을 찾아 그 가운데를 실제로 누른다 */
+  const pressText = async (re, scope) => {
+    const r = await p.evaluate(([src, sc]) => {
+      const rx = new RegExp(src);
+      const b = [...document.querySelectorAll(sc)].filter(b => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && rx.test((b.getAttribute('aria-label') || '') + ' ' + b.textContent.trim()); }).pop();
+      if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, [re, scope || 'button,[role=button]']);
+    if (!r) return false; await press(r.x, r.y); return true;
+  };
+
+  await p.goto(base + '/index.html', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await p.waitForFunction(() => document.documentElement.dataset.cinemaReady, null, { timeout: 180000 });
+  log('page ready');
+  await p.evaluate(() => { const l = document.getElementById('cine-first-load'); l && l.remove(); });
+  await wait(1500);
+  if (!(await pressText('이대로 입장'))) await p.evaluate(() => { try { enterNow('하나'); } catch (e) {} });
+  for (let i = 0; i < 30 && !(await p.evaluate(() => typeof me !== 'undefined' && !!me)); i++) await wait(1000);
+  await wait(2500);
+  /* 3D 그리기 중지(검사 대상은 화면 위 UI) */
+  await p.evaluate(() => { try { R.render = function () {}; } catch (e) {} });
+  log('entered lobby, 3D drawing stopped');
+
+  const results = [];
+  const closeAll = async () => {
+    await p.evaluate(() => {
+      try { UI545.modal.close(); } catch (e) {}
+      try { closePanel(); } catch (e) {}
+      document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} });
+    });
+    await p.keyboard.press('Escape'); await wait(400);
+  };
+  const scan = async (label, note) => {
+    if (ONLY && !ONLY.test(label)) return;
+    await wait(800);
+    const r = await p.evaluate(pageScan, label);
+    if (note) r.note = note;
+    const file = label.replace(/[^\w가-힣.-]+/g, '_') + '.png';
+    await p.screenshot({ path: path.join(dir, file) }); r.shot = dev.id + '/' + file;
+    results.push(r);
+    log(`${label}: buttons ${r.inView}, blocked ${r.blocked.length}, overflow ${r.overflow.length}, overlap ${r.overlap.length}`);
+  };
+
+  await scan('lobby-hud');
+  /* HUD 버튼 */
+  const hudNames = await p.evaluate(() => [...document.querySelectorAll('button')]
+    .filter(b => b.offsetParent && !b.closest('dialog,#pn'))
+    .map(b => (b.getAttribute('aria-label') || b.textContent.trim()).slice(0, 20)).filter((v, i, a) => v && a.indexOf(v) === i));
+  for (const name of hudNames) {
+    if (SKIP_HUD.test(name)) continue;
+    if (ONLY && !ONLY.test('hud:' + name)) continue;
+    await closeAll();
+    const ok = await p.evaluate(n => { const b = [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('dialog,#pn')).find(b => (b.getAttribute('aria-label') || b.textContent.trim()).slice(0, 20) === n); if (!b) return false; b.click(); return true; }, name);
+    if (ok) await scan('hud:' + name);
+  }
+  /* 게임 창(PANELS 전체) */
+  const panels = await p.evaluate(() => Object.keys(PANELS));
+  for (const k of panels) {
+    if (ONLY && !ONLY.test('panel:' + k)) continue;
+    await closeAll();
+    const err = await p.evaluate(async k => { try { await openPanel(k); return null; } catch (e) { return String(e).slice(0, 120); } }, k);
+    await scan('panel:' + k, err ? 'open error (이 창은 열 때 데이터가 필요할 수 있음): ' + err : undefined);
+  }
+  /* 매표소 → 「입장하기」를 실제로 눌러 상영관 입장 */
+  if (!ARG['no-hall'] && (!ONLY || ONLY.test('hall'))) {
+    await closeAll();
+    await p.evaluate(() => openPanel('booth')); await wait(1200);
+    const pressed = await pressText('입장하기', '#pn button');
+    let entered = false;
+    for (let i = 0; i < 60 && !entered; i++) { await wait(1000); entered = await p.evaluate(() => typeof space !== 'undefined' && space !== 0); }
+    await wait(2000);
+    await scan('hall-hud', `booth "입장하기" ${dev.mobile ? 'tap' : 'click'}: ${pressed ? 'pressed' : 'button not found'}, entered hall: ${entered}`);
+  }
+  await ctx.close();
+  return { device: dev.id, viewport: dev.viewport, results, pageErrors: [...new Set(errors)].slice(0, 20) };
+}
+
+/* ---------- 보고서 ---------- */
+function report(all) {
+  const L = [`# UI 화면 점검 보고서`, ``, `- 시각: ${new Date().toISOString()}`, `- 커밋: ${(() => { try { return require('child_process').execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { return '?'; } })()}`, `- 검사: 버튼 가운데를 누르면 그 버튼이 눌리는지 / 창이 화면 밖으로 넘치는지 / 창 안 글자·버튼끼리 겹치는지`, `- 외부 글꼴은 불러오지 않으므로 글꼴 모양은 실제와 다를 수 있음`, ``];
+  for (const d of all) {
+    const bad = d.results.filter(r => r.blocked.length || r.overflow.length || r.overlap.length || r.note && /error|false|not found/.test(r.note));
+    L.push(`## ${d.device} (${d.viewport.width}×${d.viewport.height})`, ``, `검사한 화면 ${d.results.length}개 · 문제 있는 화면 ${bad.length}개`, ``);
+    L.push(`| 화면 | 버튼 | 가려진 버튼 | 넘침 | 겹침 | 메모 | 캡처 |`, `|---|---|---|---|---|---|---|`);
+    for (const r of d.results) L.push(`| ${r.label} | ${r.inView} | ${r.blocked.length || ''} | ${r.overflow.length || ''} | ${r.overlap.length || ''} | ${r.note || ''} | ${r.shot} |`);
+    L.push('');
+    for (const r of bad) {
+      L.push(`### ${d.device} · ${r.label}`);
+      for (const b of r.blocked) L.push(`- 가려짐: ${b.el} ← ${b.coveredBy}${b.byPseudo ? ' (::before/::after 같은 보이지 않는 막)' : ''} @${b.at}`);
+      for (const o of r.overflow) L.push(`- 넘침: ${JSON.stringify(o)}`);
+      for (const o of r.overlap) L.push(`- 겹침: ${o.a} ↔ ${o.b} (${o.share})`);
+      if (r.note) L.push(`- 메모: ${r.note}`);
+      L.push('');
+    }
+    if (d.pageErrors.length) { L.push(`### ${d.device} · 페이지 오류`); d.pageErrors.forEach(e => L.push('- ' + e)); L.push(''); }
+  }
+  return L.join('\n');
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const srv = await serve();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const all = [];
+  try {
+    for (const dev of DEVICES) all.push(await runDevice(browser, base, dev));
+  } finally {
+    await browser.close(); srv.close();
+  }
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(all, null, 1));
+  fs.writeFileSync(path.join(OUT, 'report.md'), report(all));
+  const n = all.reduce((s, d) => s + d.results.filter(r => r.blocked.length || r.overflow.length || r.overlap.length).length, 0);
+  console.log(`\n보고서: ${path.join(OUT, 'report.md')}  (문제 화면 ${n}개)`);
+})().catch(e => { console.error(e); process.exit(1); });

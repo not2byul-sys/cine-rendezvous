@@ -27,6 +27,11 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 #ui545 .vc-dock button[hidden]{display:none}
 /* Immersive HUD: shared action/dock palette, retain dock geometry and labels. */
 #ui545 .vc-hud{--vc-glass:var(--vc-hud-surface)}
+/* Compact channel trigger; dropdown retains space for occupancy counts. */
+#ui545 .vc-hud .vc-channel{width:112px;padding-inline:12px}
+#ui545 .vc-hud button:focus-visible{outline-color:rgba(245,235,223,.5)}
+#ui545 .vc-hud .vc-dock button:focus-visible{outline-color:rgba(245,235,223,.5)}
+#ui545 .vc-hud .vc-channel:focus-visible,#ui545 .vc-hud .vc-channel-menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px rgba(245,235,223,.5)}
 #ui545 .vc-hud .vc-dock{background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);color:var(--vc-hud-ink);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 /* Preserve the original handoff quickbar geometry; change colors only. */
 #ui545 .vc-hud .vc-dock button{color:var(--vc-hud-ink);background:transparent;border-radius:23px}
@@ -59,7 +64,7 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg.lucid
 @media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{padding:0 13px!important;font-size:13px!important}}
 html.ui545 body:is(.layed,.qa338cam) :is(#ctxbar[id][id][id],#actorMenu[id][id][id]){display:none!important}
 
-html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid #f5ebdf;outline-offset:3px}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:focus-visible{outline:2px solid rgba(245,235,223,.5);outline-offset:3px}
 /* 미션(퀴즈 풀기)만 크림색으로 채움 — 나머지는 테두리형 */
 html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:#542932!important;font-weight:600!important}
 

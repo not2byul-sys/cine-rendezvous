@@ -499,3 +499,12 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data
 #ui545 .vc-hud[data-theme=brown] :is(.vc-glass,.vc-channel-menu button):hover{box-shadow:none}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){background:#f5ebdf!important;color:#542932!important}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary])>img{filter:none}
+
+/* Remaining approved modal header and narrow-screen HUD refinements. Preserve visualViewport positioning. */
+#ui545 .vc-hud{min-width:0;max-width:100%}
+#ui545 .vc-system{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
+#ui545 .vc-system button{flex:0 0 auto}
+@media(max-width:360px){#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:112px}#ui545 .vc-system{gap:4px}#ui545 .vc-system button{width:32px;height:32px}}
+html.ui545 body:is(.layed,.qa338cam) :is(#ctxbar[id][id][id],#actorMenu[id][id][id]){display:none!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{position:relative!important;flex:0 0 auto!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0 -24px!important;padding:22px 24px 16px!important;border:0!important;background:none!important;text-align:left!important;min-height:0!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset:auto!important;z-index:1!important;order:1!important;flex:none!important;width:40px!important;height:40px!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:#f5ebdf!important}

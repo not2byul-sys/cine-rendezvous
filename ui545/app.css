@@ -405,3 +405,29 @@ html body #qa338v[id].qa406.q422>.zb button.go{
   html body #qa338v[id].qa406.q422{overflow:auto!important;--entry-stage-h:100px;--entry-center-offset:0px;--entry-cta-bottom:12px;}
   html body #qa338v[id].qa406.q422 .blk{position:relative!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;grid-template-rows:20px 4px 32px 8px 31px 2px var(--entry-stage-h) 8px 22px 8px 40px;margin:12px 0 84px!important;}
 }
+
+
+/* Filled hover feedback: inventory slots and their discard action. */
+@media(hover:hover) and (pointer:fine){
+  .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover{
+    background:#493238!important;border-color:rgba(245,235,223,1)!important;
+  }
+  .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover :is(.iv-card,.iv-image,.iv-label){
+    background:#493238!important;
+  }
+  .vc-modal .iv-list .iv-item .iv-delete:hover,
+  .vc-modal .iv-list .iv-item .iv-delete:focus-visible{
+    background:#f5ebdf!important;color:#542932!important;border-color:#f5ebdf!important;
+  }
+  .vc-modal .iv-list .iv-item .iv-delete:hover svg{color:inherit!important;stroke:currentColor!important}
+  .vc-modal .iv-list .iv-item:is([data-item-kind=card],[data-item-kind=photo],[data-item-kind=ticket]):hover .iv-card{
+    background:rgba(245,235,223,.12)!important;
+  }
+}
+@media(hover:none),(pointer:coarse){
+  .vc-modal .iv-list .iv-item .iv-delete:active,.vc-modal .iv-list .iv-item .iv-delete:focus-visible{
+    background:#f5ebdf!important;color:#542932!important;border-color:#f5ebdf!important;
+  }
+}
+.vc-modal .iv-list .iv-item,.vc-modal .iv-list .iv-item .iv-delete{transition:background-color .15s,border-color .15s,color .15s,opacity .15s}
+html.ui545 body #ctxbar[id][id][id] button[data-a=qa13stop]:disabled{opacity:.55!important;cursor:default!important;pointer-events:none}

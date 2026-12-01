@@ -11,7 +11,7 @@ export async function openAvatarEditor({initial={}, baseline={}, characters=[], 
   let selChar=pickChar(draft);const previous=document.activeElement;
   const host=document.createElement('div');host.id='ui545-editor';const root=host.attachShadow({mode:'open'});
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./proto.css',import.meta.url);
-  const extra=document.createElement('style');extra.textContent=`:host{all:initial}dialog{font-family:'Noto Sans KR',sans-serif}.grid.chars button img{width:100%;height:auto;aspect-ratio:1/1.25;object-fit:contain;display:block}output{display:block;padding:0 24px 12px;color:#f0aaa5;font-size:13px}output:empty{display:none}.color-chip.pat{background:var(--chip)}`;
+  const extra=document.createElement('style');extra.textContent=`:host{all:initial}dialog{font-family:'Noto Sans KR',sans-serif}.vc-avatar-demo:focus{outline:none}.vc-avatar-demo .preview .avatar canvas{display:block;object-fit:contain}.grid.chars button img{width:100%;height:auto;aspect-ratio:1/1.25;object-fit:contain;display:block}output{display:block;padding:0 24px 12px;color:#f0aaa5;font-size:13px}output:empty{display:none}.color-chip.pat{background:var(--chip)}`;
   const ready=new Promise((res,rej)=>{css.onload=res;css.onerror=()=>rej(new Error('proto.css 로드 실패'))});root.append(css,extra);
   const E=(tag,cls,t)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(t!=null)x.textContent=t;return x},B=(t,fn,cls)=>{const x=E('button',cls,t);x.type='button';x.onclick=fn;return x};
   const d=E('dialog','vc-avatar-demo');d.setAttribute('aria-labelledby','editor-title');

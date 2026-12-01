@@ -34,7 +34,7 @@ html.ui545 body #toast[id]{margin:0!important;pointer-events:none;letter-spacing
 @media(max-width:699px){html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px + var(--vc-vv-top,0px))!important}}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
-html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:0!important;box-sizing:border-box!important;padding:8px 16px!important;display:block; background:#fff!important;border:1px solid rgba(84,41,50,.20)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#33261f!important;font:500 13px/19px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
+html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:44px!important;box-sizing:border-box!important;padding:11px 20px!important;display:block; background:#fff!important;border:1px solid rgba(84,41,50,.20)!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#33261f!important;font:500 15px/22px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
 html.ui545 body #toast[hidden]{display:none!important}
 @media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
 @media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}}
@@ -531,9 +531,11 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 @media (hover:none),(pointer:coarse){html.ui545 body button:focus,html.ui545 body button:focus-visible{outline:none!important;box-shadow:none!important}}
 
 /* 12/01 mobile QA: gift tooltip, detail overlay and immersive phone POV */
-#vc-first-gift{min-height:44px!important;width:min(310px,calc(100vw - 24px));padding:6px 10px!important;gap:8px!important;border-radius:12px!important}
-#vc-first-gift .vc-gift-open,#vc-first-gift .vc-gift-close{height:30px!important}
-#vc-first-gift::after{width:12px;height:12px;bottom:-6px}
+/* Toss reference proportions; retain Ciné Rendez-vous notification palette and bag anchor. */
+#vc-first-gift{min-height:60px!important;width:min(360px,calc(100vw - 24px));padding:10px 14px!important;gap:8px!important;border-radius:24px!important}
+#vc-first-gift .vc-gift-copy b{font-size:15px;line-height:22px}
+#vc-first-gift .vc-gift-open,#vc-first-gift .vc-gift-close{height:36px!important}
+#vc-first-gift::after{width:14px;height:14px;bottom:-7px}
 .iv-full-view::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 @media(max-width:699px){.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image img{max-width:100%;max-height:42dvh;width:auto;height:auto;object-fit:contain}.iv-full-view[data-welcome=true] .iv-full-art{width:min(72vw,300px);max-height:45dvh}.iv-full-view[data-welcome=true] .iv-full-art img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
 #cine-phone-pov{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}

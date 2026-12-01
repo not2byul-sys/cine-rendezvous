@@ -2035,7 +2035,7 @@ const pAct=(pl,pt)=>{pl.userData.act={fn:()=>openPanel('posters',0),pt};INTER.pu
  bd(6.5,ttTex,()=>openPanel('tt'),{x:6.2,z:LD-1.8,zone:'L0'});
  bd(-6.2,art(220,320,(c,W,H)=>{c.fillStyle='#efe6d2';c.fillRect(0,0,W,H);c.strokeStyle='#5b2417';c.lineWidth=4;c.strokeRect(8,8,W-16,H-16);c.fillStyle='#2a1a14';c.textAlign='center';c.font='bold 26px serif';c.fillText('BIENTÔT',W/2,58);c.fillText('À L\'ÉCRAN',W/2,90);c.font='15px serif';['새 상영작 준비 중','새로운 영화와 함께','다시 만나요'].forEach((t,i)=>c.fillText(t,W/2,150+i*32));c.fillStyle='#7a1f2b';c.fillRect(60,108,100,2)}),()=>openPanel('posters',0),{x:-5.4,z:LD-1.8,zone:'L0'})}
 /* QA102 이스터에그: 계단 옆 'ARCHIVES' 철문 — 늘 잠겨 있음(설명 없음) */{const m_=layBeg(),X=5.35,Z=BF+.05;B(1.0,2.1,.08,0x3d3a34,X,1.05,Z);B(.86,1.94,.04,0x4b4740,X,1.0,Z+.05);B(.06,.18,.06,0xb08d3c,X+.32,1.0,Z+.1);plane(.5,.14,art(200,56,(c,W,H)=>{c.fillStyle='#b08d3c';c.fillRect(0,0,W,H);c.fillStyle='#2a2116';c.font='bold 26px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ARCHIVES',W/2,H/2+1)}),X,1.72,Z+.08,0);hitbox(X,1.05,Z+.25,1.1,2.1,.4,{ctx:'철문 살펴보기',info:'낡은 철문이에요.',fn:()=>toast('잠겨 있어요. 문틈으로 차가운 바람과 오래된 필름 냄새가 새어 나와요'),pt:{x:X,z:Z+1.3,zone:'L0'}});layEnd(m_,'qa102arch','ARCHIVES 철문',0,{wall:'z',lo:-LW+.7,hi:LW-.7})}
-[-5.25,5.25].forEach(x=>{const m_=layBeg(),sx=Math.sign(x)*7.4;sconce(sx,3.55,LD-.16,Math.PI,1);halo(sx,3.8,LD-.45,0xffd9a0,1.2,.5);layEnd(m_,'scF'+x,'벽등 (정문 벽)',0,{wall:'z',lo:-LW+.6,hi:LW-.6})});
+/* 12/01: 정문 창가 벽등 제거 */
 /* 옆벽 위쪽 포스터 (계단 위) */
 [[-1,3.6,1],[-1,5.0,2],[1,3.6,3],[1,5.0,1]].forEach(([sd,z,k],i)=>{const m_=layBeg();pAct(regP(frame(wallTex(['01','02','03','04'][i],1.1/1.6),1.1,1.6,sd*(LW-.22),6.3,z,-sd*Math.PI/2),'pos'+i,'옆벽 포스터 '+(i+1),1.1,1.6),{x:sd*5.4,z:z+2.4,zone:'L0'});layEnd(m_,'pos'+i,'포스터 (옆벽)',0,{wall:'x',lo:LB+.7,hi:LD-.7})});
 /* 발코니 층 뒷벽: 포스터(좌) · 시간표(우) */
@@ -2231,7 +2231,9 @@ function popAnim(dt,t){POPS.forEach(p=>{const ph=((t+p.o)%p.per)/p.per,m=p.m;m.p
 }
 const stM=mk('미스 모지',0xd9691f,{staff:true,ch:'S02'});stM.userData.counterStaff=true;stM.userData.floorOffset=.3;stM.position.set(7.85,.3,12.2)/* QA195: 직원 단 위(0.3) */;stM.rotation.y=-Math.PI/2;VSTAFF.shop=stM;/* 매대와 점원 어느 쪽을 눌러도 주문창 열기 */hitbox(7.0,.65,12.35,1.15,1.3,4.4,{now:1,fn:()=>openPanel('shop'),pt:{x:6.0,z:12.2,zone:'L0'}});hitbox(7.85,1.05,12.2,1.0,2.1,1.0,{now:1,fn:()=>openPanel('shop'),pt:{x:6.0,z:12.2,zone:'L0'}});shTo(_mShop,0,2.55+.79/* 12/01: 두 가게를 벽 중앙(z 13.2)으로 · 사이 벽등 간격 */);/* Art Pass 05: +.90m toward the window, preserving staff and interaction points */{const bb=new THREE.Box3();for(let i=_mShop[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs))bb.expandByObject(o)}const c=bb.getCenter(new THREE.Vector3());shScale(_mShop,LOBBY_K/* QA446: 매점 원복(크기·단상 모두 원래대로) */,bb.max.x,0,c.z)}/* QA245: 매점도 15% 작게(벽 쪽 기준) */
 /* QA470→QA472: 1층 카페 — 매점 왼쪽(계단 쪽). 참고 그림에 맞춰 소프트 클레이로 다시 빚음: 둥근 와인색 카운터·크림 상판, 처마 위 아치 「Café」 간판, 매달린 구슬등, 금테 초상화·칠판, 에스프레소 머신, 둥근 유리 진열장, 수국, 컵 더미·늘어진 화분·야자 화분 */
-qaClay(_mShop[0]);
+/* Depth reduction on world X, keeping wall, staff scale and front access points. */
+function qaCounterDepth(m,k=.8){const ax=LW,tx=new THREE.Matrix4().makeScale(k,1,1);tx.setPosition(ax*(1-k),0,0);for(let i=m[0];i<S.children.length;i++){const o=S.children[i];if(o.userData?.legs||o.isLight||o.isSprite)o.position.x=ax+(o.position.x-ax)*k;else{o.updateMatrix();o.applyMatrix4(tx)}}}
+qaCounterDepth(_mShop);qaClay(_mShop[0]);
 const _mCafe=shMark();
 {const cx=7.0,z0=7.1,z1=11.3,L=z1-z0,zc=(z0+z1)/2,HB=.92,TOP=HB+.095,BX=LW-.5,BW=.5,RY=Math.PI/2;
  const WINE=qaCM(0x8e2d3a),WINE2=qaCM(0x76222f),WINE3=qaCM(0xa33d49),GOLD=qaCM(0xe2b35c,26),CREAM=qaCM(0xf7ecd9,14),GRN=qaCM(0x6fae58),GRN2=qaCM(0x4f9150),PINK=qaCM(0xf3a9c2),PINK2=qaCM(0xf9cbd9),TERRA=qaCM(0xd98b5c),SLV=qaCM(0xdfe4ea,45),DK=qaCM(0x3a302e),BRN=qaCM(0x6a4332),GLS=new THREE.MeshPhongMaterial({color:0xf2f7f5,transparent:true,opacity:.22,shininess:45,depthWrite:false}),GLOW=new THREE.MeshBasicMaterial({color:0xfff1d6});
@@ -2274,7 +2276,7 @@ const _mCafe=shMark();
  /* 직원 */const stC=mk('미스 콜레트',0x23232b,Object.assign({},CHAR.S02,{staff:true,hs:'bob',hair:0x3a2a22,shirt:0xf7f1e6,vest:0x23232b,pants:0x23232b,hatc:0xf7f1e6,apron:0xfbf7f0}));stC.userData.counterStaff=true;stC.userData.floorOffset=.3;stC.position.set(7.85,.3,zc+.3);stC.rotation.y=-Math.PI/2;VSTAFF.cafe=stC;
  hitbox(cx,.65,zc,1.15,1.3,L+.2,{now:1,fn:()=>openPanel('cafe'),pt:{x:6.0,z:zc,zone:'L0'}});hitbox(7.85,1.05,zc+.3,1.0,2.1,1.0,{now:1,fn:()=>openPanel('cafe'),pt:{x:6.0,z:zc,zone:'L0'}});
 }
-{const bb=new THREE.Box3();for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs))bb.expandByObject(o)}const c=bb.getCenter(new THREE.Vector3());shScale(_mCafe,LOBBY_K/* 12/01: 매점과 같은 배율(진열장·카운터 높이·앞선 맞춤) */,bb.max.x,0,c.z);shTo(_mCafe,0,1.55-(bb.max.z-c.z)*LOBBY_K*.06/* 커진 만큼 계단 쪽으로 — 매점 쪽 끝은 그대로 */-.08/* 12/01: 벽 중앙 정렬 */)}/* Art Pass 05: same +.90m as shop */
+{const bb=new THREE.Box3();for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs))bb.expandByObject(o)}const c=bb.getCenter(new THREE.Vector3());shScale(_mCafe,LOBBY_K/* 12/01: 매점과 같은 배율(진열장·카운터 높이·앞선 맞춤) */,bb.max.x,0,c.z);shTo(_mCafe,0,1.55-(bb.max.z-c.z)*LOBBY_K*.06/* 커진 만큼 계단 쪽으로 — 매점 쪽 끝은 그대로 */-.08/* 12/01: 벽 중앙 정렬 */)}/* Art Pass 05: same +.90m as shop */qaCounterDepth(_mCafe);
 /* 카페와 매점 사이 벽등 */{const z=12.97/* 12/01: 두 가게 사이 간격 가운데 */;sconce(LW-.24,3.0,z,-Math.PI/2,2);halo(LW-.54,3.25,z,0xffe3c2,1.3,.4);const lamp=new THREE.PointLight(0xffe3c2,.16,5,2);lamp.position.set(LW-.55,3.22,z);S.add(lamp);}
 /* Art Pass 07: café cream tables and four Thonet 209 cane-seat armchairs. */
 [[4.74,9.17],[4.74,11.87]].forEach(([x,z],i)=>{const m_=layBeg(),GD=qaCM(0xe2b35c,26),CR=qaCM(0xf7ecd9,14),TW_=mat(0x5b3422),BS_=mat(0xc9a24a),WB_=mat(0x8a5a34)/* 12/01: 매점 앞 원탁(ticket-side-table)과 같은 색 · 같은 줄 x */,put=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);S.add(o);return o};
@@ -2282,7 +2284,7 @@ const _mCafe=shMark();
  put(new THREE.CylinderGeometry(.045,.055,.62,16),BS_,x,.36,z);put(new THREE.SphereGeometry(.075,14,10),BS_,x,.4,z).scale.y=1.5;put(new THREE.SphereGeometry(.27,24,12),WB_,x,.03,z).scale.y=.26;
  {const lx=x+.1,lz=z-.08;put(new THREE.SphereGeometry(.06,14,10),GD,lx,.79,lz).scale.y=.45;put(new THREE.CylinderGeometry(.01,.01,.18,8),GD,lx,.89,lz);put(new THREE.SphereGeometry(.03,10,8),GD,lx,.86,lz);put(new THREE.CylinderGeometry(.05,.1,.13,20),new THREE.MeshBasicMaterial({color:0xfff0cc}),lx,1.03,lz);halo(lx,1.04,lz,0xffe2b0,.7,.55)}
  {const vx=x-.13,vz=z+.1;put(new THREE.SphereGeometry(.045,12,10),CR,vx,.82,vz);for(let k=0;k<7;k++){const a=k*2.4,r=Math.sqrt(k/7)*.05;put(new THREE.SphereGeometry(.034,10,8),qaCM([0xf3a9c2,0xec8fb0,0xf9cbd9][k%3]),vx+Math.cos(a)*r,.895+(k?0:.02),vz+Math.sin(a)*r)}}
- [-.84,.84].forEach(dx=>thonet209Chair(x+dx,z,dx<0?Math.PI/2:-Math.PI/2));
+ [-.84,.84].forEach(dz=>thonet209Chair(x,z+dz,dz<0?0:Math.PI));
  layEnd(m_,'cafe-table-'+i,'카페 원탁 · 의자 2 ('+(i+1)+')',0)});
 function retroBox(x,z,w,h,col,label,lc,rot=-Math.PI/2){/* 50~60년대 자판기(레퍼런스): 둥근 모서리 본체 · 상단 라이트박스 · 크롬 띠 · 레터 타일 · 투입구 · 세로 크롬 바 */
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;S.add(g);const W=w*.95,H=2.05,D=.66,BODY=new THREE.MeshPhongMaterial({color:0xd8cdb0,shininess:35,specular:0x333333}),CHR=new THREE.MeshPhongMaterial({color:0xd5d8dc,shininess:110,specular:0xffffff}),DK_=mat(0x2a2a2a);
@@ -2666,7 +2668,7 @@ function portalCheck(c,nx,nz){if(c!==me)return false;const u=c.userData,zo=zoneO
 /* 아이템 충돌: 배치 아이템(가구·화분·카트·자판기·매표소 등)과 매점 카운터 영역을 통과하지 못함(내 아바타만) */
 var OBS=null;const OBS_R=.26;function obsBuild(){OBS=[];const bx=new THREE.Box3(),add=(b,l)=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<.08||d<.08||w>6||d>6||b.max.y-b.min.y<.02||b.max.y<.3)return;OBS.push([b.min.x-OBS_R,b.max.x+OBS_R,b.min.z-OBS_R,b.max.z+OBS_R,l,[b.min.x,b.max.x,b.min.z,b.max.z]])};
  (typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>{if(it.del||it.wall||it.ceil||it.id==='spawn')return;it.objs.forEach(e=>{const o=e.o;if(o.isSprite||o.isLight||(o.userData&&o.userData.act)||(o.material&&o.material.visible===false)||!o.visible&&!o.children.length)return;bx.setFromObject(o);if(bx.isEmpty())return;add(bx.clone(),bx.min.y>3?1:0)})});
- OBS.push([5.55,LW,13.24,18.04,0]);/* Art Pass 05: shop +.90 · 12/01 +.79 */OBS.push([5.55,LW,8.42,12.71,0]);OBS.push([5.55,LW,12.71,13.24,0]);/* 12/01: 두 가게 사이 벽등 간격은 걸어 들어가지 않게(틈에 갇힘 방지) *//* Art Pass 05: cafe +.90 · 12/01 매점 배율로 계단 쪽 끝 8.53 */OBS.push([8.0,LW,7.81,8.31,0]);/* 12/01: 화분(반지름 .25) 크기만 — 잎까지 막으면 계단 입구(7.73, 7.3)가 막힘 *//* Art Pass 05: cafe palm +.90 · 12/01 화분 중심 z 8.14 *//* Art Pass 02 통합: 매점 -0.25, 카페(.94배 · +0.65)·야자 화분이 옮겨간 만큼 충돌 범위도 같이 옮김(모양·위치는 그대로) */
+ OBS.push([6.24,LW,13.24,18.04,0]);/* Art Pass 05: shop +.90 · 12/01 +.79 */OBS.push([6.24,LW,8.42,12.71,0]);OBS.push([6.24,LW,12.71,13.24,0]);/* 12/01: 두 가게 사이 벽등 간격은 걸어 들어가지 않게(틈에 갇힘 방지) *//* Art Pass 05: cafe +.90 · 12/01 매점 배율로 계단 쪽 끝 8.53 */OBS.push([8.0,LW,7.81,8.31,0]);/* 12/01: 화분(반지름 .25) 크기만 — 잎까지 막으면 계단 입구(7.73, 7.3)가 막힘 *//* Art Pass 05: cafe palm +.90 · 12/01 화분 중심 z 8.14 *//* Art Pass 02 통합: 매점 -0.25, 카페(.94배 · +0.65)·야자 화분이 옮겨간 만큼 충돌 범위도 같이 옮김(모양·위치는 그대로) */
  if(typeof CLUBG!=='undefined')CLUBG.forEach(o=>{if(!o.visible||o.isLight||o.isSprite||o.userData?.displayName||o.material?.visible===false)return;bx.setFromObject(o);if(!bx.isEmpty()&&bx.min.y<2.1)add(bx.clone(),0)})}
 
 function blocked(x,z,l){if(!OBS){obsBuild();/* QA171: 객석 줄은 통과 못 함(가운데 복도·줄 사이 통로로만) */CFG.HALLS.forEach(h=>{const cx=HCX[h.id],far=hallSeatX(SEATS_PER_SIDE-1)+.75;for(let r=0;r<ROWS.length;r++){const z=SEAT_Z(r);[-1,1].forEach(sd=>{const a=cx+sd*.95,b=cx+sd*far;OBS.push([Math.min(a,b),Math.max(a,b),z-.4,z+.42,HL[h.id]])})}})}for(const b of OBS)if(b[4]===l&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
@@ -3697,7 +3699,7 @@ function qa100Tick(){if(!me)return;const sp=me.userData.seat,inSeat=sp&&sp.kind=
  const t=nowS();if(t>=SNACKW.next){const k0=SNACKW.items.shift();try{window.qa121Keep&&qa121Keep(k0)}catch(e){}SNACKW.next+=SNACKW.gap;qa100Tag();if(!SNACKW.items.length)toast('간식을 다 먹었어요')}}
 function eatingI(){return EAT&&EAT.it?HELD.indexOf(EAT.it):-1}
 function startEat(i){/* QA100: 먹기를 눌러야 먹음. 간식이 여러 개면 가방에서 고름. 하나당 약 5초 먹고 사라짐 · 상영관에선 먹지 않음 */if(!me||EAT)return;/* QA133: 관람 좌석에서도 먹기 *//* QA114: 상영관에서도 먹기 · 관람 좌석에선 앉을 때 묻는 방식만 */const ed=HELD.map((x,j)=>isFlower(x.k)?-1:j).filter(j=>j>=0);if(i==null){if(!ed.length)return;if(ed.length>1){PANELS.eatpick();return}i=ed[0]}const it=HELD[i];if(!it||isFlower(it.k)||it.slow)return;closePanel();if(i>0||QA115_OFF){if(i>0){HELD.splice(i,1);HELD.unshift(it)}QA115_OFF=false;QA88_N=HELD.length;refreshMe()}if(me.userData.carry&&me.userData.carry.ms)me.userData.carry.ms.forEach(m=>{if(m.userData.bp){m.position.copy(m.userData.bp);m.rotation.x=m.rotation.z=0}});const n=performance.now()/1000,D=QA341_EAT*eatLeft(it);EAT={t:0,t0:n,until:n+D,it,l0:eatLeft(it),d:D}/* QA341: 하나에 3분 · 남긴 건 이어서 */;try{qa100Tag()}catch(e){}hudUpd()}
-const QA341_EAT=180;
+const QA341_EAT=5;
 function stopEat(){if(EAT)EAT.until=0;hudUpd()}
 function eatTick(dt,t){if(!me)return;qa100Tick();/* QA114: 관람 좌석에 앉을 때만 멈춤 *//* QA95·100: 상영관에 들어가면 먹기 멈춤(소모 안 함) */;const u=me.userData,cr=u.carry;if(!cr||!HELD.length){EAT=null;return}const walking=u.path&&u.path.length,sp=u.seat,cine=sp&&sp.kind==='cine';
  const two=true/* QA96: 손엔 늘 1개 */;if(two&&!walking&&u.arms){u.arms[1].rotation.x=-1.15;if(HELD.length>1)u.arms[0].rotation.x=-1.15}
@@ -3716,7 +3718,7 @@ function carryPose(t){if(!me)return;const u=me.userData,cr=u.carry;if(!cr)return
   if(!m.userData.bb){const sv=[m.position.clone(),m.rotation.clone(),m.scale.clone()],pr=m.parent;pr.remove(m);m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.set(1,1,1);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);m.position.copy(sv[0]);m.rotation.copy(sv[1]);m.scale.copy(sv[2]);pr.add(m);m.userData.bb={lo:b.min.y,hi:b.max.y}}
   const bb=m.userData.bb,dr=/lemon|cola|soda|coffee|americano|latte|tea|creme|allonge|vinchaud|diabolo|chocchaud|wine|wwine|kir/.test(it.k),gy=bb.lo+(bb.hi-bb.lo)*(it.k==='choco'||it.k==='caramel'?.5:.3);
   const side=i===0||HELD.length>2?1:-1,arm=u.arms[side===1?1:0],q=i===idx?ph:0,eating=i===idx;
-  /* 베어 문 만큼 작아짐(3입) */let sc=m.userData.b;if(eating){const bites=Math.min(3,Math.floor((el+CY-.45)/CY));sc*=1-.14*bites;if(bites!==m.userData.bite){m.userData.bite=bites;if(bites>0&&!dr)qa115Crumbs(m)}}else if(m.userData.bite){m.userData.bite=0}m.scale.setScalar(sc);
+  /* 베어 문 만큼 작아짐(3입) */let sc=m.userData.b;if(eating){const bites=Math.min(3,Math.floor((el+CY-.45)/CY));sc*=1-.14*bites;if(bites!==m.userData.bite){m.userData.bite=bites}}else if(m.userData.bite){m.userData.bite=0}m.scale.setScalar(sc);
   /* 입 위치(몸 기준) */let mouth=V3.set(0,1.32,.24);if(u.head){u.head.getWorldPosition(mouth);n.worldToLocal(mouth);mouth.y-=.13;mouth.z+=.22}
   const tilt=(dr?.95:.45)*q,top=(bb.hi-gy)*sc,rest=new THREE.Vector3(side*.35,.87,.41),tgt=new THREE.Vector3(side*.07,mouth.y-top*Math.cos(tilt)+(it.k==='ice'?.08:.02),mouth.z+top*Math.sin(tilt)+.03),target=rest.lerp(tgt,q),dir=target.sub(arm.position).normalize();arm.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);
   me.updateMatrixWorld(true);const hand=arm.localToWorld(new THREE.Vector3(0,-.5,.03));n.worldToLocal(hand);m.rotation.set(-tilt,0,0);const grip=new THREE.Vector3(0,gy*sc,0).applyEuler(m.rotation);m.position.copy(hand).sub(grip);
@@ -5162,13 +5164,13 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
  /* 초점(사람 가슴 높이)에서 카메라 쪽으로 광선을 쏴 가장 가까운 장애물까지의 거리(카메라 거리 단위)를 구함 */
  function clipDist(target,want){const now=performance.now();if(!Q.obs||now-Q.obsAt>2500){Q.obs=obstacles();Q.obsAt=now}let best=want;[me,target].forEach(a=>{F.set(a.position.x,a.position.y+1.25,a.position.z);D.copy(C.position).sub(F);const len=D.length();if(len<.5||camDist<.5)return;const ratio=len/camDist;D.multiplyScalar(1/len);RC.set(F,D);RC.near=.35;RC.far=want*ratio+.2;const h=RC.intersectObjects(Q.obs,false)[0];if(h)best=Math.min(best,Math.max(1.9,(h.distance-.35)/ratio))});return best}
  function stop(restore){clearInterval(Q.iv);Q.iv=0;const s=Q.saved;Q.saved=null;Q.target=null;Q.obs=null;if(restore&&s&&!camDrag){const L={t:performance.now()};Q.iv=setInterval(()=>{if(camDrag||Q.target){clearInterval(Q.iv);if(!Q.target)Q.iv=0;return}const k=ease(L,5);camPitchT+=(s.pitch-camPitchT)*k;camDistT+=(s.dist-camDistT)*k;if(Math.abs(s.pitch-camPitchT)<.005&&Math.abs(s.dist-camDistT)<.02){camPitchT=s.pitch;camDistT=s.dist;clearInterval(Q.iv);Q.iv=0}},33)}}
- function start(target,ms){if(!me||!target||target===me||me.userData.seat)return;Q.until=ms?performance.now()+ms:0;if(Q.target===target)return;const keep=Q.saved;clearInterval(Q.iv);Q.saved=keep||{pitch:camPitchT,dist:camDistT};Q.target=target;Q.obs=null;Q.clip=99;const L={t:performance.now()};let n=0;
+ function start(target,ms){if(!me||!target||target===me||me.userData.seat)return;Q.until=ms?performance.now()+ms:0;if(Q.target===target)return;const keep=Q.saved;clearInterval(Q.iv);Q.saved=keep||{pitch:camPitchT,dist:camDistT};Q.target=target;Q.obs=null;Q.clip=99;Q.frameYaw=null;const L={t:performance.now()};let n=0;
   Q.iv=setInterval(()=>{if(!me||!Q.target||camDrag||me.userData.seat||!target.visible){const dragged=camDrag;clearInterval(Q.iv);Q.iv=0;Q.target=null;if(dragged)Q.saved=null;return}
    if(Q.until&&performance.now()>Q.until){stop(true);return}
    const dx=target.position.x-me.position.x,dz=target.position.z-me.position.z,d=Math.hypot(dx,dz);if(d>6){L.t=performance.now();return}
    const k=ease(L,3.2),want=clampN(3.3+d*.55,3.7,5.2);if(n++%6===0)try{Q.clip=clipDist(target,want)}catch(e){Q.clip=99}
    /* 서 있을 때는 내 캐릭터가 상대를 바라봄(카메라는 돌지 않음) */if(!(me.userData.path||[]).length&&d<3.2)me.rotation.y+=wrap(Math.atan2(dx,dz)-me.rotation.y)*k;
-   camPitchT+=(.2-camPitchT)*k;camDistT+=(Math.min(want,Q.clip)-camDistT)*k},33)}
+   /* Portrait dialogue: keep world-space bubble attached, rotate camera only when clipped. */if(innerWidth<700&&innerHeight>innerWidth&&d<3.2&&target.userData.b){const bub=target.userData.b,nd=bub.getWorldPosition(new THREE.Vector3()).project(C),half=Math.min(innerWidth/2-16,(bub.userData.px?.[0]||220)/2),x=(nd.x+1)*innerWidth/2;if(Q.frameYaw===null&&(x-half<16||x+half>innerWidth-16))Q.frameYaw=Math.atan2(dx,dz);if(Q.frameYaw!==null){camYaw+=wrap(Q.frameYaw-camYaw)*k;yawV=0}}camPitchT+=(.2-camPitchT)*k;camDistT+=(Math.min(want,Q.clip)-camDistT)*k},33)}
  window.qa49TalkCam={start,stop};
  const sm=showActorMenu,da=dismissActor;showActorMenu=function(target){const r=sm.apply(this,arguments);try{start(target)}catch(e){}return r};dismissActor=function(){const r=da.apply(this,arguments);try{if(!Q.until)stop(true)}catch(e){}return r};
  /* 선물 건네기도 같은 방식(회전 없음), 7초 뒤 원래 거리·높이로 복귀 */
@@ -5719,7 +5721,7 @@ html body .admback:hover{opacity:1}
   {p:[3.3,18.45],face:[2.4,18.9]/* QA448 */,o:{skin:SK.md,hair:0x2b2526,hs:'bob',coat:0xE9DCC3,pat:['breton',0xE9DCC3,[0x2A3A5E],[4,1.1]],open:0,nobtn:1/* QA404: 마리니에르 */,skirt:0x1c1c1e,legs:0x1c1c1e,shoe:0x1c1c1e,hat:'beret',hatc:0xb3202e,sung:1},smoke:1,lines:['안나 카리나가 카페에서 춤추는 장면, 몇 번을 봐도 좋아요.','좋은 영화는 극장을 나선 다음에 시작된다고 생각해요.','오늘은 혼자 왔어요. 좋아하는 영화는 혼자 보는 게 더 좋거든요.']},
   {p:[5.9,18.7],face:[4.9,18.5],o:{skin:SK.lt,hair:0x8a8478,hs:'short',coat:0x4a4038,pat:['herring',0x4a4038,0x6e6458],shirt:0xf0e6d2,tie:0x7a1f30,pants:0x3a3632,shoe:0x1c1c1e,hat:'fedora',hatc:0x3a332c,glasses:0x1a1a1a},broad:1,collar:0x4a4038,lines:['잠깐만요, 이 기사만 마저 읽고요. 오늘 밤 시사회 평이 실렸거든요.','신문 영화란은 꼭 극장 로비에 서서 읽어요. 그래야 실감이 나죠.','이번 주 개봉작이 열두 편이래요. 다 보려면 매일 밤 와야겠어요.']}/* QA198: 서서 신문을 펼쳐 읽는 파리지앵 */,
   {p:[-5.0,5.2],face:[0,16]/* QA452: 원형 소파를 치운 자리(책장 옆)에서 정문 쪽을 보며 기다림 */,o:{skin:SK.lt,hair:0x4a3024,hs:'wavy',coat:0xb59c74,dbl:1,belt:0x8a7352/* QA395: 트렌치코트 */,shirt:0xf0e6d2,scarf:0x7a2a34,pants:0x2e2a2c,pantsPat:QA381P.p3.slice(),shoe:0x3a2620},rose:1,collar:0xb59c74,lines:['여자친구를 기다리고 있어요. 상영 시작 전엔 오겠죠?','장미는 그녀가 제일 좋아하는 꽃이에요. 우리 첫 데이트도 이 극장이었거든요.','조금 늦는 것도 그녀답죠. 기다리는 시간마저 영화 같아요.']}/* QA383 · QA393: 꽃다발 들고 정문 창밖을 보며 여자친구를 기다리는 로맨티스트 */];
- PAR.forEach(P=>{const NM_=['파리지앵 장','파리지앵 미셸','파리지앵 클레르','파리지앵 나디아','파리지앵 앙리','파리지앵 로맹'][PAR.indexOf(P)]||'파리지앵';/* QA448: 이름표가 있고, 누르면 다른 NPC처럼 자기소개·더 들려주세요·선물·같이 사진찍기 */const g=mk(NM_,0,Object.assign({},qa393Soft('par'+PAR.indexOf(P),P.o,PAR.indexOf(P)%2===0))/* QA393: 절반만 은은한 패턴 */);g.userData.displayName=NM_;g.userData.qa448=1;try{NPCLN[NM_]=P.lines.slice();LOOK[NM_]=LOOK[NM_]||P.o}catch(e){}g.position.set(P.p[0],P.y||0,P.p[1]);g.rotation.y=Math.atan2(P.face[0]-P.p[0],P.face[1]-P.p[1]);g.userData.static=1;g.userData.lvl=P.lvl||0;const a=g.userData.arms;
+ PAR.forEach(P=>{const NM_=['파리지앵 장','파리지앵 미셸','파리지앵 클레르','파리지앵 나디아','파리지앵 앙리','파리지앵 로맹'][PAR.indexOf(P)]||'파리지앵';/* QA448: 이름표가 있고, 누르면 다른 NPC처럼 자기소개·더 들려주세요·선물·같이 사진찍기 */const g=mk(NM_,0,Object.assign({},qa393Soft('par'+PAR.indexOf(P),P.o,PAR.indexOf(P)%2===0))/* QA393: 절반만 은은한 패턴 */);g.userData.displayName=NM_;g.userData.qa448=1;if(P.rose)window.CineQuestRomain=g;try{NPCLN[NM_]=P.lines.slice();LOOK[NM_]=LOOK[NM_]||P.o}catch(e){}g.position.set(P.p[0],P.y||0,P.p[1]);g.rotation.y=Math.atan2(P.face[0]-P.p[0],P.face[1]-P.p[1]);g.userData.static=1;g.userData.lvl=P.lvl||0;const a=g.userData.arms;
   if(P.collar)collar(g,P.collar);
   if(P.smoke){a[0].rotation.x=-1.35;a[0].rotation.z=.45;smokeAt(g,cig(a[0]))}
   if(P.cup){a[0].rotation.x=-1.25;a[0].rotation.z=.3;cup(a[0])}
@@ -6240,9 +6242,9 @@ function qa263Met(n){try{return (JSON.parse(localStorage.getItem('aic.greeted'))
   /* 자기 캐릭터다운 이야기(자기소개 문장은 빼고) */let info='';try{info=CHARINFO[n]||''}catch(e){}const own=(typeof npcLines==='function'?npcLines(n):[]).filter(l=>l&&!(info&&(info.includes(l)||l.includes(info.slice(0,14)))));if(own.length&&r<.88)return {t:pk(own)};return {t:pk(THEATER_INFO),kind:'안내'}};
  Object.assign(A,{
   actorHello:()=>{const g=T();if(!g)return;sayB(me,'안녕하세요!',3);met(g.userData.displayName);setTimeout(()=>{if(g.visible)npcCard(g,g.userData.displayName)},900);reMenu(g)},
-  actorChat:()=>{const g=T();if(!g)return;tell(g,'더 들려주세요');reMenu(g)}});
+  actorChat:()=>{const g=T();if(!g||g.userData.qaMorePending)return;g.userData.qaMorePending=true;document.querySelector('#actorMenu [data-a="actorChat"]')?.remove();tell(g,'더 들려주세요')}});
  /* QA421: 말하는 중인 NPC에게는 '더 들려주세요'로 대답 — 내 말풍선 뒤 0.9초에 NPC 이야기(소문·힌트는 수첩에) */
- function tell(g,mine){const n=g.userData.displayName;sayB(me,mine,3);setTimeout(()=>{if(!g.visible)return;const L=chatLine(g),t=L.t;sayB(g,t,Math.max(6,Math.min(14,t.length/8)));if(L.kind==='소문'||L.kind==='힌트'){try{const M=JSON.parse(localStorage.getItem('aic.memos')||'[]');const nk=v=>String(v||'').replace(/[\s.,!?…“”"']/g,'');if(!M.some(x=>nk(x.t)===nk(t))){M.push({t,kind:L.kind,from:n,at:Date.now()});localStorage.setItem('aic.memos',JSON.stringify(M.slice(-300)));setTimeout(()=>toast(n+'에게 들은 '+L.kind+(L.kind==='소문'?'을':'를')+' 수첩에 적었어요'),1200)/* QA396: 어디서 얻었는지 */}}catch(e){}}},900)}
+ function tell(g,mine){const n=g.userData.displayName,more=!!g.userData.qaMorePending;sayB(me,mine,3);const own=me.userData.b;setTimeout(()=>{if(!g.visible||(more&&T()!==g)){g.userData.qaMorePending=false;return}if(more&&me.userData.b===own){me.remove(own);me.userData.b=null}const L=chatLine(g),t=L.t,dur=Math.max(6,Math.min(14,t.length/8));sayB(g,t,dur);if(more)setTimeout(()=>{g.userData.qaMorePending=false;if(T()===g)reMenu(g)},dur*1000+400);if(L.kind==='소문'||L.kind==='힌트'){try{const M=JSON.parse(localStorage.getItem('aic.memos')||'[]');const nk=v=>String(v||'').replace(/[\s.,!?…“”"']/g,'');if(!M.some(x=>nk(x.t)===nk(t))){M.push({t,kind:L.kind,from:n,at:Date.now()});localStorage.setItem('aic.memos',JSON.stringify(M.slice(-300)));setTimeout(()=>toast(n+'에게 들은 '+L.kind+(L.kind==='소문'?'을':'를')+' 수첩에 적었어요'),1200)/* QA396: 어디서 얻었는지 */}}catch(e){}}},900)}
  window.qa421Tell=tell;
  Object.assign(A,{
   actorPhoto:()=>{const g=T();if(!g||!me)return;window.QA263_PAIR=g;const ry=[me.rotation.y,g.rotation.y];const face=a=>{a.rotation.y=Math.atan2(C.position.x-a.position.x,C.position.z-a.position.z)};face(me);face(g);setTimeout(()=>{Promise.resolve(qa20Photo()).finally(()=>{window.QA263_PAIR=null;me.rotation.y=ry[0];g.rotation.y=ry[1]})},120)}
@@ -7595,7 +7597,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 <script id="cine-rooftop-quest">
 (function(){
   'use strict';
-  const KEY='aic.rooftopQuest',NAME='로앵',TOKEN='전화 토큰',REWARD='rooftop-contact-token-v1';
+  const KEY='aic.rooftopQuest',NAME='로맹',TOKEN='전화 토큰',REWARD='rooftop-contact-token-v1';
   const phases=['new','searching','contact','door','manager'];
   const members=[
     {id:'lucien',name:'뤼시앵',film:'400번의 구타',clue:'시나리오를 쓰는 회원',contact:'교환 12-36'},
@@ -7619,10 +7621,10 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
   function speak(t){if(npc&&npc.visible){sayB(npc,t,Math.max(8,Math.min(20,t.length/7)));npc.userData.storyUntil=performance.now()/1000+15}}
   function activeNpc(){return !!(me&&npc&&npc.visible&&curZone(me)===curZone(npc)&&Math.hypot(npc.position.x-me.position.x,npc.position.z-me.position.z)<3.2)}
   function showDialog(opts){const modal=window.UI545?.modal;if(!modal){toast(opts.description||opts.title);return null}return modal.open(opts)}
-  function start(){if(!activeNpc()||phase()!=='new')return;setPhase('searching');mem('로앵의 잃어버린 연락처: 비밀영화클럽 회원명부에서 빨간 목도리와 「남과 여」를 좋아하는 회원의 연락처를 찾아보세요.');speak(line.start);refreshMenu();toast('새 미션 · 로앵의 잃어버린 연락처')}
+  function start(){if(!activeNpc()||phase()!=='new')return;setPhase('searching');mem('로맹의 잃어버린 연락처: 비밀영화클럽 회원명부에서 빨간 목도리와 「남과 여」를 좋아하는 회원의 연락처를 찾아보세요.');speak(line.start);refreshMenu();toast('새 미션 · 로맹의 잃어버린 연락처')}
   function giveContact(){if(!activeNpc()||phase()!=='contact'||read().member!=='marie')return;
     if(!hasToken()){const a=keeps();a.push({nm:TOKEN,from:NAME,t:Date.now(),quest:REWARD});store.set('aic.keeps',a)}
-    setPhase('door',{rewarded:true});mem('로앵의 잃어버린 연락처 · 완료');mem('비밀의 루프탑: 극장 안에서 루프탑으로 통하는 문을 찾아보세요.');
+    setPhase('door',{rewarded:true});mem('로맹의 잃어버린 연락처 · 완료');mem('비밀의 루프탑: 극장 안에서 루프탑으로 통하는 문을 찾아보세요.');
     speak(line.done);refreshMenu();toast('전화 토큰 1개 획득 · 새 미션: 비밀의 루프탑',3500)
   }
   function refreshMenu(){const m=document.getElementById('actorMenu');if(!m||ACTOR_SESSION?.target!==npc)return;m.querySelectorAll('[data-rooftop-action]').forEach(b=>b.remove());const p=phase();
@@ -7632,10 +7634,10 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
   function directory(){
     if(!inZone('B')||!hasInv())return;
     const root=el('div',null,'rooftop-directory');root.append(el('p','CINÉ-CLUB · REGISTRE DES MEMBRES · 1979','rooftop-directory-caption'));
-    if(phase()==='searching')root.append(el('p','로앵의 힌트: 빨간 목도리 · 「남과 여」'));
+    if(phase()==='searching')root.append(el('p','로맹의 힌트: 빨간 목도리 · 「남과 여」'));
     let selected=null;const choices=el('div',null,'rooftop-members');root.append(choices);
     for(const m of members){const b=el('button',null,'rooftop-member');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('strong',m.name),el('span',m.clue+' · '+m.film),el('span','연락처 '+m.contact));b.onclick=()=>{selected=m;for(const x of choices.children)x.setAttribute('aria-pressed',String(x===b))};choices.append(b)}
-    showDialog({title:'비밀영화클럽 회원명부',theme:'cream',content:root,buttons:phase()==='searching'?[{label:'닫기',cancel:true},{label:'연락처 기억하기',primary:true,onClick:()=>{if(!inZone('B')||!hasInv()||phase()!=='searching')return false;if(!selected){toast('회원 한 명을 선택해 주세요');return false}if(selected.id!=='marie'){toast('로앵의 힌트와 일치하지 않아요');return false}setPhase('contact',{member:selected.id});mem('회원명부에서 마리의 연락처를 찾았어요. 로앵에게 알려주세요.');toast('연락처를 기억했어요');return true}}]:[{label:'닫기',cancel:true}]})
+    showDialog({title:'비밀영화클럽 회원명부',theme:'cream',content:root,buttons:phase()==='searching'?[{label:'닫기',cancel:true},{label:'연락처 기억하기',primary:true,onClick:()=>{if(!inZone('B')||!hasInv()||phase()!=='searching')return false;if(!selected){toast('회원 한 명을 선택해 주세요');return false}if(selected.id!=='marie'){toast('로맹의 힌트와 일치하지 않아요');return false}setPhase('contact',{member:selected.id});mem('회원명부에서 마리의 연락처를 찾았어요. 로맹에게 알려주세요.');toast('연락처를 기억했어요');return true}}]:[{label:'닫기',cancel:true}]})
   }
   function lockedDoor(){
     if(!inZone('L1'))return;const p=phase();
@@ -7656,14 +7658,9 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
     root.append(el('p',!unlocked?'아직 전화할 일이 없어요.':available?'전화 토큰 1개를 가지고 있어요.':'전화 토큰이 필요해요.'));
     showDialog({title:'공중전화',content:root,buttons:[{label:'닫기',cancel:true},{label:'토큰 넣기',primary:true,disabled:!available,onClick:()=>{toast('아직 걸 전화가 없어요');return false}}]})
   }
-  // Fixed quest resident. A persistent NPC is needed because the normal cast rotates.
-  const look={hair:0x34241b,hs:'short',coat:0x5e5143,open:1,shirt:0xe5d9c2,pants:0x3b3738,shoe:0x2c2522,scarf:0x5a3840};
-  CHARINFO[NAME]='로앵이에요. 오늘 이 극장에서 여자친구를 만나기로 했어요.';
-  npc=mk(NAME,0,look);Object.assign(npc.userData,{npc:1,resident:1,static:1,lvl:0});
-  const spots=[[-4.4,13.8],[-3.8,12.4],[3.9,14.2],[-3.6,15.3],[2.8,12.9],[0,13.1]];
-  const pos=spots.find(([x,z])=>zoneOf(x,z,0)==='L0'&&!blocked(x,z,0)&&!npcAtBoard(x,z,0)&&[[-.8,0],[.8,0],[0,.8],[0,-.8]].some(([dx,dz])=>zoneOf(x+dx,z+dz,0)==='L0'&&!blocked(x+dx,z+dz,0)))||spots[0];
-  npc.position.set(pos[0],0,pos[1]);npc.rotation.y=.4;npc.userData.roamHome=npc.position.clone();NPCS.push(npc);
-  const oldMenu=showActorMenu;showActorMenu=function(target,local){const v=oldMenu.apply(this,arguments);if(target===npc)refreshMenu();return v};
+  // Reuse the original rose-bearing romantic NPC, preserving appearance and placement.
+  npc=window.CineQuestRomain||null;
+  const oldMenu=showActorMenu;showActorMenu=function(target,local){const v=oldMenu.apply(this,arguments);if(target.userData.qaMorePending)document.querySelector('#actorMenu [data-a="actorChat"]')?.remove();if(target===npc)refreshMenu();return v};
   // Register on the existing club coffee table; it is only visible in the club.
   const book=new THREE.Group();book.name='club-members-register';book.position.set(BCX+.68,.735,BCZ+.04);book.rotation.y=.16;S.add(book);
   const mesh=(g,c,x,y,z,parent)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);parent.add(m);return m};

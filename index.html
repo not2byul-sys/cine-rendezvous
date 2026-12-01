@@ -1503,6 +1503,24 @@ Object.assign(PAT41,{
   c.globalAlpha=.15;c.fillStyle='#fff';for(let i=0;i<W;i+=4)for(let j=(i/4)%2*2;j<H;j+=4)c.fillRect(i,j,1,1);c.globalAlpha=1},
  zig(c,W,H,B,A){c.fillStyle=B;c.fillRect(0,0,W,H);c.fillStyle=A[0];const s=8;for(let i=0;i<16;i++)for(let j=0;j<16;j++){if((j+Math.abs((i%8)-4))%4<2)c.fillRect(i*s,j*s,s,s)}
   c.globalAlpha=.12;c.fillStyle='#000';for(let i=0;i<W;i+=3)c.fillRect(i,0,1,H);c.globalAlpha=1}});
+/* Winter wardrobe fabric tiles: procedural woven interpretation of the two reference swatches. */
+Object.assign(PAT41,{
+ winterHerring(c,W,H,B,A){
+  c.fillStyle=B;c.fillRect(0,0,W,H);
+  c.strokeStyle=A[0];c.lineWidth=5;c.lineCap='butt';
+  for(let x=0;x<W;x+=16)for(let y=-16;y<H+16;y+=8){c.beginPath();c.moveTo(x,y+((x/16)%2?0:8));c.lineTo(x+16,y+((x/16)%2?8:0));c.stroke()}
+  c.globalAlpha=.20;c.strokeStyle=B;c.lineWidth=1;
+  for(let x=1;x<W;x+=3){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}c.globalAlpha=1
+ },
+ winterTweed(c,W,H,B,A){
+  c.fillStyle=B;c.fillRect(0,0,W,H);const dark=A[0],olive=A[1],red=A[2],gold=A[3];
+  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const i=x/4,j=y/4;const k=(i+j)%8;c.fillStyle=k<3?dark:k<5?olive:B;if(j%16===3||j%16===4)c.fillStyle=red;if(i%16===10||i%16===11)c.fillStyle=gold;c.fillRect(x,y,4,4)}
+  c.globalAlpha=.28;c.strokeStyle=B;c.lineWidth=1.2;for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=8){c.beginPath();c.moveTo(x,y+3);c.lineTo(x+4,y);c.stroke()}c.globalAlpha=1
+ }
+});
+const WINTER_WARDROBE=[0xe5dbc5,0xbe9a6b,0xb39745,0xac5738,0x813b43,0xc18d89,0x777a48,0x8a9b84,0x78929e,0x79566c,0x573521,0x393638];
+function winterWardrobeColor(v){if(typeof v!=='number'||WINTER_WARDROBE.includes(v))return v;const rgb=n=>[(n>>16)&255,(n>>8)&255,n&255],a=rgb(v);return WINTER_WARDROBE.reduce((best,k)=>{const d=n=>rgb(n).reduce((sum,x,i)=>sum+(x-a[i])**2,0);return d(k)<d(best)?k:best})}
+function winterWardrobe(o){const out={...o},F=v=>Array.isArray(v)?v.map(F):winterWardrobeColor(v);for(const k of ['coat','dress','skirt','pants','shirt','scarf','hatc','tie','tneck','vest','belt','bagc','shoe','pinaforeInner'])if(typeof out[k]==='number')out[k]=F(out[k]);if(typeof out.legs==='number'&&!Object.values(SK).includes(out.legs))out.legs=F(out.legs);for(const k of ['pat','dressPat','skirtPat','pantsPat','hatPat','scarfPat'])if(Array.isArray(out[k])){const p=out[k].slice();p[1]=F(p[1]);p[2]=F(p[2]);out[k]=p}return out}
 function patTex(type,base,acc){const key=type+base+'_'+acc;if(PATC.has(key))return PATC.get(key);const hx=c=>'#'+new THREE.Color(c).getHexString();
  if(PAT41[type]){const t=art(128,128,(c,W,H)=>PAT41[type](c,W,H,hx(base),(Array.isArray(acc)?acc:[acc]).map(hx)));t.wrapS=t.wrapT=THREE.RepeatWrapping;PATC.set(key,t);return t}
  const t=art(64,64,(c,W,H)=>{c.fillStyle=hx(base);c.fillRect(0,0,W,H);const A=hx(acc);
@@ -1580,7 +1598,9 @@ Object.assign(LOOK,{'뤼시앵':{skin:SK.lt,hair:0x2e201c,hs:'mop',coat:0x6a5e50
 const QA381P={p1:['hound2',0xebb7b0,[0xd9736a]],p2:['plaid',0xe3aab6,[0x8f7360,0xece4d0,0x7a5a48]],p3:['plaid',0x6e4a70,[0x3e2a24,0x8a7360,0xcfb185]],p4:['ogee',0xe9a4c0,[0xf0e6cf,0x6c8f3c]],p5:['trellis',0xc7883a,[0xece6d8,0x5b6b2c,0x3d7896]],
  p6:['arrow',0xb7868c,[0x6e2a3a]],p7:['grid2',0xede5d5,[0xb07a3a,0xdcae9e]],p8:['cable',0xefe49c,[0xd6c46a]],p9:['stepdia',0xe8dccb,[0xc0583e]],p10:['zig',0xd9cdc0,[0xb06a32]],
  e1:['tartan',0xc79a2a,0x4a3020],e2:['hound',0xd9cdb8,0x3a1a1c],e3:['argyle',0x3a2420,[0xf0a8a0,0xcfc070,0xb34a3a]],e4:['scallop',0xb5552e,[0x6fb6c2,0xeadfc8]],e5:['dots4',0x3f5a34,[0xd9b878]],e6:['herring',0xa8492c,0xe6d6b8],e7:['vstripe',0x5a1f2a,[0xc9983a,0x8a7a3a,0xd9b060]],e8:['cord',0x6e1f2a,0x3a0c14],e9:['block',0xa8242c,[0x5a3420,0xc9a43a,0x8a8a4a]],e10:['tweed',0xe9a8b8,0x6a3a4a],e11:['stripe',0x3a3a40,0x8a8a90],/* QA456 */r1:['orbchev',0xefdf9c,[0xb9ab3a,0x8f8a2a,0xe9912a]],r2:['starlat',0xead9a8,[0xb9b93e,0x4f8f93,0x2f4f66]],r3:['cirsq',0xa9cfd0,[0x7f9a2c]],r4:['tvchain',0x1f9a84,[0x2a1c1a,0xe0621c,0xf2e6cf]],r5:['daisyrow',0x231c1a,[0xf2ead6,0xb3202e,0xd29a2e,0x7f9aa0]],r6:['puff',0xc9a03a,[0xf6f0e2]],r7:['ikat',0xe6dcc6,[0x7a1f38]],r8:['awning',0xf2e8d6,[0x7a2a2e,0xc8721e,0xe79aa8]]};
-const QA381NEW=['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10'];
+QA381P.winter1=['winterHerring',0x393638,[0xe5dbc5],[4,2]];
+QA381P.winter2=['winterTweed',0xe5dbc5,[0x573521,0x777a48,0x813b43,0xb39745],[3,1.6]];
+const QA381NEW=['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','winter1','winter2'];
 /* 그 부위 원래 색과 가장 가까운 새 패턴 2개 중 하나(이름으로 고정) */
 function qa381Pick(col,h){const rgb=v=>[(v>>16)&255,(v>>8)&255,v&255];if(typeof col!=='number')return QA381P[QA381NEW[h%QA381NEW.length]].slice();const a=rgb(col),d=k=>{const b=rgb(QA381P[k][1]);return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2};const L=QA381NEW.slice().sort((x,y)=>d(x)-d(y));return QA381P[L[h%2]].slice()}
 /* 패턴이 하나도 없는 의상은 모자·상의·하의 중 한 곳에 패턴(직원 유니폼은 제외) */
@@ -1728,6 +1748,14 @@ function qa400Top(o,coat,CM,PROF,rAt,n){const W=512,H=256,Y0=.45,Y1=1.16,cv=docu
  rect=(cx,cy,w,h,f,line)=>poly([[cx-w/2,cy+h/2],[cx+w/2,cy+h/2],[cx+w/2,cy-h/2],[cx-w/2,cy-h/2]],f,line),dot=(cx,cy,r,f)=>{x.beginPath();x.arc(U(cx,cy),V(cy),r,0,Math.PI*2);x.fillStyle=f;x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1;x.stroke()};
  const base=o.dress||(o.vest&&!o.critic?o.shirt:coat),shirt=o.shirt==='stripe'?0xf3ecdc:(o.shirt||0xf0e6d2),GD='#c9a24a';
  if(CM&&CM.map&&CM.map.image){const pt=x.createPattern(CM.map.image,'repeat'),rp=CM.map.repeat,im=CM.map.image;try{pt.setTransform(new DOMMatrix().scale(W/rp.x/im.width,H/rp.y/im.height))}catch(e){}x.fillStyle=pt}else x.fillStyle=hx(base);x.fillRect(0,0,W,H);
+ if(o.pinafore){
+  // Printed scoop neckline follows the curved torso; the sleeves use a separate solid knit material.
+  const inner=hx(o.pinaforeInner||o.tneck||0x393638);
+  x.beginPath();x.moveTo(U(-.115,1.16),V(1.16));x.lineTo(U(-.145,1.065),V(1.065));x.bezierCurveTo(U(-.16,.91),V(.91),U(.16,.91),V(.91),U(.145,1.065),V(1.065));x.lineTo(U(.115,1.16),V(1.16));x.closePath();x.fillStyle=inner;x.fill();x.strokeStyle='rgba(30,20,16,.20)';x.lineWidth=1.5;x.stroke();
+  // Two shoulder straps, scoop seam, centre buttons and small patch pockets.
+  if(o.pinaforeButtons){for(let i=0;i<3;i++)dot(0,.86-i*.10,4.2,dk(base,.64))}
+  if(o.pinaforePocket){[-1,1].forEach(sd=>rect(sd*.17,.66,.105,.10,dk(base,.90)))}
+ }
  if(o.tee!=null){/* QA402: 불어 타이포 프린트 티 — 둘레·높이 비율 보정(가로 .73) */const ink=new THREE.Color(base).getHSL({}).l>.55?'#2a1c1e':'#f1e6cf',T=QA402T[(o.teeTxt!=null?o.teeTxt:hash('qa402:'+(o.coat||0))>>>0)%QA402T.length],SER='italic 500 %pxpx "Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif',CAP='600 %pxpx "Futura","Avenir Next","Helvetica Neue",Arial,sans-serif';x.save();x.translate(W/2,V(.87));x.scale(.73,1);x.fillStyle=ink;x.strokeStyle=ink;x.textAlign='center';x.textBaseline='middle';
   const sp=(t,y,px,f,gap)=>{x.font=f.replace('%px',px);const cs=[...t],w=cs.reduce((a,c)=>a+x.measureText(c).width,0)+gap*(cs.length-1);let cx=-w/2;x.textAlign='left';cs.forEach(c=>{x.fillText(c,cx,y);cx+=x.measureText(c).width+gap});x.textAlign='center'};
   T.forEach(([k,t,y,px])=>{if(k==='s'){x.font=SER.replace('%px',px);x.fillText(t,0,y)}else if(k==='c')sp(t,y,px,CAP,px*.32);else if(k==='l'){x.fillRect(-px/2,y,px,1.4)}});x.restore()}
@@ -1764,13 +1792,13 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
  const rAt=y=>{for(let i=1;i<PROF.length;i++){const[r0,y0]=PROF[i-1],[r1,y1]=PROF[i];if(y<=y1){const t=(y-y0)/(y1-y0||1);return r0+(r1-r0)*Math.max(0,Math.min(1,t))}}return 0},zf=y=>rAt(y)*.82+.004;
  const lathe=(pr,m,sc=1)=>{const L=new THREE.Mesh(new THREE.LatheGeometry(pr.map(([r,y])=>new THREE.Vector2(r*sc,y)),28),m);L.scale.z=.82;n.add(L);return L};
  const PT=o.dress?o.dressPat:o.pat/* QA41: 원피스에도 패턴 */,CM=PT&&(!o.vest||o.critic)?(()=>{const tx=patTex(PT[0],PT[1],PT[2]).clone();tx.needsUpdate=true;tx.repeat.set(...(PT[3]||[5,2.2]));return new THREE.MeshPhongMaterial({map:tx,shininess:10,emissive:0x2a2a2a})})():null;qa400Top(o,coat,CM,PROF,rAt,n);
- if(o.dress){const sm=CM?CM.clone():M(o.dress);sm.side=THREE.DoubleSide;lathe((BOT==='mini'?[[.3,.62],[.33,.54],[.365,.46],[.36,.44],[0,.44]]:[[.3,.62],[.33,.52],[.37,.4],[.395,.3],[.39,.28],[0,.28]]).reverse(),sm)/* QA400: 원피스는 무릎 길이 A라인 · QA404: 모드 미니 원피스 */}
+ if(o.dress){const sm=CM?CM.clone():M(o.dress);sm.side=THREE.DoubleSide;lathe((o.pinafore?[[.29,.62],[.32,.52],[.36,.40],[.39,.32],[.39,.30],[0,.30]]:BOT==='mini'?[[.3,.62],[.33,.54],[.365,.46],[.36,.44],[0,.44]]:[[.3,.62],[.33,.52],[.37,.4],[.395,.3],[.39,.28],[0,.28]]).reverse(),sm)/* QA400: 원피스는 무릎 길이 A라인 · QA404: 모드 미니 원피스 */}
  else if(o.skirt){const sm=o.skirtPat?(()=>{const tx=patTex(o.skirtPat[0],o.skirtPat[1],o.skirtPat[2]).clone();tx.needsUpdate=true;tx.repeat.set(...(o.skirtPat[3]||[6,1.2]));return new THREE.MeshPhongMaterial({map:tx,shininess:10,emissive:0x2a2a2a})})():M(o.skirt);sm.side=THREE.DoubleSide;if(BOT==='long'){/* QA401: 긴치마는 주름(+무늬) 프린트 — 드럼통처럼 보이지 않게 */const sk=lathe([[.31,.6],[.34,.5],[.38,.34],[.42,.16],[.425,.1],[.415,.085],[0,.085]].reverse(),qa401Skirt(name,o,sm)),uv=sk.geometry.attributes.uv,ps=sk.geometry.attributes.position;for(let j=0;j<uv.count;j++)uv.setY(j,(ps.getY(j)-.085)/(.6-.085))}else lathe([[.31,.6],[.33,.52],[.35,.46],[.345,.44],[0,.44]].reverse(),sm)/* QA400: 미니스커트 */}
  /* QA400: 상의 디테일(이너 V·라펠·조끼·단추·주머니·벨트·앞치마·넥타이·나비넥타이)은 몸통에 프린트 — qa400Top */
- /* 칼라 */{const c_=add(new THREE.TorusGeometry(.17,.04,8,16),M(o.vest||o.dress?o.shirt||0xf0e6d2:coat),0,1.13,0);c_.rotation.x=Math.PI/2;c_.scale.y=.85}
+ /* 칼라 */{const c_=add(new THREE.TorusGeometry(.17,.04,8,16),M(o.pinafore?o.pinaforeInner||o.tneck||0x393638:o.vest||o.dress?o.shirt||0xf0e6d2:coat),0,1.13,0);c_.rotation.x=Math.PI/2;c_.scale.y=.85}
  if(o.tneck){/* QA40: 터틀넥 */const tn=add(new THREE.TorusGeometry(.125,.062,10,20),M(o.tneck),0,1.155,0);tn.rotation.x=Math.PI/2}
  if(o.scarf){/* QA400: 목도리 — 둥근 부분과 내려온 꼬리를 붙이고(꼬리가 가슴 면을 따라 내려옴), 상의 무늬가 없거나 은은하면 목도리에 무늬 */const SM=qa400ScarfMat(o,M);const sc=add(new THREE.TorusGeometry(.18,.05,8,16),SM,0,1.14,0);sc.rotation.x=Math.PI/2;const TL=o.scarfLong?.5:.3,TX=o.tee!=null?.16:.075/* QA404: 긴 니트 머플러 · 타이포 티는 글자를 가리지 않게 옆으로 */,tg=new THREE.BoxGeometry(.085,TL,.03,1,10,1),tp=tg.attributes.position;for(let j=0;j<tp.count;j++){const y=1.15-TL/2+tp.getY(j),x=TX+(1.12-y)*.12+tp.getX(j),r=Math.max(rAt(Math.min(y,1.12)),.17);tp.setXYZ(j,x,y,Math.sqrt(Math.max(0,r*r-x*x))*.82+.024+(tp.getZ(j)+.015))}tg.computeVertexNormals();const scarfTail=add(tg,SM,0,0,0);scarfTail.userData.entryScarf=true}
- /* 팔(재킷 소매) */const AL=.05/* QA40: 팔 길이 +3px */,arms=[-1,1].map(sx=>{const A=new THREE.Group();A.position.set(sx*.31,1.06,0);const slv=CM||M(o.vest?o.shirt:(o.dress||coat));add(new THREE.CylinderGeometry(.071,.08,.39+AL,14),slv,0,-.225-AL/2,0,A);/* QA40: 어깨를 둥글게 — 잘린 원통 윗면 대신 반구 캡 */add(new THREE.SphereGeometry(.0712,16,12),slv,0,-.03,0,A);add(new THREE.SphereGeometry(.072,10,8),sm,0,-.45-AL,0,A);A.rotation.z=sx*.1;n.add(A);return A});
+ /* 팔(재킷 소매) */const AL=.05/* QA40: 팔 길이 +3px */,arms=[-1,1].map(sx=>{const A=new THREE.Group();A.position.set(sx*.31,1.06,0);const slv=o.pinafore?M(o.pinaforeInner||o.tneck||0x393638):(CM||M(o.vest?o.shirt:(o.dress||coat)));add(new THREE.CylinderGeometry(.071,.08,.39+AL,14),slv,0,-.225-AL/2,0,A);/* QA40: 어깨를 둥글게 — 잘린 원통 윗면 대신 반구 캡 */add(new THREE.SphereGeometry(.0712,16,12),slv,0,-.03,0,A);add(new THREE.SphereGeometry(.072,10,8),sm,0,-.45-AL,0,A);A.rotation.z=sx*.1;n.add(A);return A});
  /* 공통 의복 디테일: 소맷단, 손가락 대신 엄지, 가죽 밑창 */
  const trim=M(new THREE.Color(coat).multiplyScalar(.78).getHex()),sole=M(0x382b25),leather=M(o.shoe?new THREE.Color(o.shoe).multiplyScalar(1.15).getHex():0x936346);
  arms.forEach((a,i)=>{add(new THREE.CylinderGeometry(.073,.075,.035,12),trim,0,-.395-AL,0,a);add(new THREE.SphereGeometry(.023,8,6),sm,i?-.052:.052,-.448-AL,.035,a);add(new THREE.SphereGeometry(.009,6,4),trim,0,-.365-AL,.074,a)});
@@ -2910,10 +2938,10 @@ function enterAs(nm){nm=(nm||'').replace(/\s+/g,' ').trim().slice(0,14);window.M
 /* QA05: 50 independent 1970s avatar styles (10 coat palettes × 5 hair/hat sets).
    Keep the look stable within one browser tab and never affect guest NPC looks. */
 /* QA358: 유저 캐릭터(자동 50종 + 꾸미기 프리셋)의 의상 색을 밝은 톤으로 — 색상은 그대로, 명도만 흰색 쪽으로 22% */
-function qa358Lift(o){if(typeof THREE==='undefined')return o;const c=new THREE.Color(),h={},L=v=>{if(typeof v!=='number')return v;c.setHex(v);c.getHSL(h);return c.setHSL(h.h,Math.min(1,h.s*1.08),h.l+(1-h.l)*.03).getHex()/* QA381: 톤업 절반(채도 ×1.08 · 밝기 +3%) */};['coat','dress','skirt','pants','shirt','scarf','hatc','tie','tneck'].forEach(k=>{if(o[k]!=null)o[k]=L(o[k])});['pat','dressPat','skirtPat'].forEach(k=>{const p=o[k];if(Array.isArray(p)){p[1]=L(p[1]);p[2]=Array.isArray(p[2])?p[2].map(L):L(p[2])}});return o}
+function qa358Lift(o){return Object.assign(o,winterWardrobe(o))}
 const USER_LOOK50=Array.from({length:50},(_,i)=>{
- const cols=[0xb08a5c,0x6e7354,0x884451,0x37545b,0xa86943,0x736246,0x7c7773,0x917952,0x6c4a6f,0x47644f];
- const patterns=['check','hound','tartan','window','cord','herring','tweed','stripe','check','tweed'];
+ const cols=[0xbe9a6b,0x777a48,0x813b43,0x78929e,0xac5738,0x573521,0x393638,0xb39745,0x79566c,0x8a9b84];
+ const patterns=['check','hound','tartan','window','cord','winterHerring','tweed','stripe','check','tweed'];
  const hairs=['bob','short','wavy','curly','short','pomp','flip','slick','beehive','afro','bun','mop','pony']/* QA160 */,hats=[null,'flat','cloche','beret','fedora'];
  const p=i%10,f=(i/10)|0,c=cols[p];
  return (typeof qa358Lift==='function'?qa358Lift:o=>o)({skin:[SK.lt,SK.md,SK.tn,SK.dk,SK.lt][f],hair:[0x5a3a26,0x2e201c,0x6b4632,0x2b2526,0x81533c][f],
@@ -5089,6 +5117,12 @@ const LOOK10=[/* QA41: 여 6 · 남 4, 레퍼런스 원단 패턴 적용, 안경
  {id:'r03',n:'70s 나팔바지',o:{skin:SK.dk,hair:0x1e1610,hs:'afro',coat:0xd6a12a,pat:['cord',0xd6a12a,0x8a5a1a],shirt:0xb3202e,pants:0x6a3a1e,flare:1,belt:0x3a2416,shoe:0x4a2a1a,sung:1}},
  {id:'r04',n:'트위드 투피스',o:{bag:'shoulder',skin:SK.lt,hair:0x2e201c,hs:'bun',coat:0xe9a8b8,pat:['tweed',0xe9a8b8,0x6a3a4a],open:0,skirt:0xe9a8b8,skirtPat:['tweed',0xe9a8b8,0x6a3a4a],legs:SK.lt,shoe:0x1c1c1e,ear:1}},
  {id:'r05',n:'스리피스 정장',o:{skin:SK.lt,hair:0x2b2526,hs:'slick',coat:0x3a3a40,pat:['stripe',0x3a3a40,0x8a8a90],dbl:1,vest:0x3a3a40,shirt:0xf3ecdc,bow:0x7a1f30,pants:0x3a3a40,shoe:0x1c1c1e,stache:0x2b2526}}];
+LOOK10.push(
+ {id:'winter-dress-01',n:'헤링본 멜빵 원피스',o:{skin:SK.lt,hair:0x5a3a26,hs:'pony',dress:0x393638,dressPat:QA381P.winter1.slice(),pinafore:1,pinaforeInner:0x393638,tneck:0x393638,shirt:0x393638,bot:'mini',open:0,nobtn:1,pinaforePocket:1,legs:0x393638,shoe:0x393638}},
+ {id:'winter-dress-02',n:'머스터드 코듀로이 원피스',o:{skin:SK.lt,hair:0x2e201c,hs:'bob',dress:0xb39745,dressPat:['cord',0xb39745,0xbe9a6b],pinafore:1,pinaforeInner:0xac5738,tneck:0xac5738,shirt:0xac5738,bot:'mini',open:0,nobtn:1,pinaforeButtons:1,pinaforePocket:1,legs:0x813b43,shoe:0x393638}},
+ {id:'winter-dress-03',n:'빈티지 체크 원피스',o:{skin:SK.lt,hair:0x3a2620,hs:'wavy',dress:0x78929e,dressPat:['plaid',0x78929e,[0xe5dbc5,0x393638,0x813b43]],pinafore:1,pinaforeInner:0x393638,tneck:0x393638,shirt:0x393638,bot:'mini',open:0,nobtn:1,pinaforeButtons:1,legs:0x393638,shoe:0x393638}},
+ {id:'winter-dress-04',n:'멀티 트위드 원피스',o:{skin:SK.lt,hair:0x6b4632,hs:'flip',dress:0xe5dbc5,dressPat:QA381P.winter2.slice(),pinafore:1,pinaforeInner:0x777a48,tneck:0x777a48,shirt:0x777a48,bot:'mini',open:0,nobtn:1,pinaforePocket:1,pinaforeButtons:1,legs:0x573521,shoe:0x393638}}
+);
 const QA40={thumbs:null,sel:null,announceT:0};
 /* QA66: 외형 저장 형식 aic.look = 'id,top,bot,gl,hat,bag,shoes,hatc,glc,bagc,shoec' — '-'는 그 캐릭터의 원래 모습. id 'auto'는 닉네임으로 정해지는 기본 캐릭터. 예전 6칸 형식도 읽음 */
 const hex6=n=>n.toString(16).padStart(6,'0');
@@ -5115,7 +5149,7 @@ function qa44Build(id,c,name){const o=qa66Base(id,name);c=c||{};
  if(c.bagc!=null)o.bagc=c.bagc;
  if(c.shoes&&c.shoes!=='-')o.shoeStyle=c.shoes;
  if(c.shoec!=null)o.shoe=c.shoec;
- qa408Apply(o,c,name);o.lookId=qa44Spec(id,c);return o}
+ if(c.ts&&QA408S.top[c.ts]||c.bs&&QA408S.bottom[c.bs]){delete o.pinafore;delete o.pinaforeInner}qa408Apply(o,c,name);o.lookId=qa44Spec(id,c);return winterWardrobe(o)}
 function qa40Saved(){try{const v=localStorage.getItem('aic.look');return v?qa44Parse(v):null}catch(e){return null}}
 function qa40MyLook(name){const s=qa40Saved();return s?qa44Build(s.id,s.c,name):qaUserLook(name)}
 /* 같은 아바타 객체를 유지한 채 몸(모델)·이름표만 새로 갈아 끼움 — 위치·좌석·들고 있는 물건은 그대로 */

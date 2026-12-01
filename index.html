@@ -1793,7 +1793,7 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
 
  /* QA18: 볼터치 제거(첨부 캐릭터 스타일) */
  if(o.stache){const st=add(new THREE.CylinderGeometry(.024,.024,.15,8),M(o.stache),0,1.43,.465);st.rotation.z=Math.PI/2}
- /* 헤어 */const hs=o.hs||'bob',HR=.515;
+ /* 헤어 */const hs=o.hs||'bob',HR=.515,hairStart=n.children.length;
  if(hs==='curly'){add(new THREE.SphereGeometry(HR,24,14,0,Math.PI*2,0,Math.PI*.37),hm,0,1.62,0);add(new THREE.SphereGeometry(HR-.005,24,14,Math.PI*.5+1.0,Math.PI*2-2.0,Math.PI*.3,Math.PI*.28),hm,0,1.62,0)}
  else{/* 한 장의 머리 껍질: 얼굴 쪽 헤어라인을 곡선(앞머리 아치 → 관자놀이 → 옆머리)으로 깎아 네모난 틈이 생기지 않게 */
   const bob=['bob','wavy','flip','beehive','mop'].includes(hs),SH=['short','pomp','slick','afro'].includes(hs),TM=Math.PI*(bob?.76:.6),TF=Math.PI*(SH?.36:.4),TE=Math.PI*(SH?.33:.36),W=1.02,g_=new THREE.SphereGeometry(HR+.006,48,22,0,Math.PI*2,0,TM),pa=g_.attributes.position,uv=g_.attributes.uv;
@@ -1813,6 +1813,7 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
   if(hs==='bun'){E(.2,0,1.72,-.52,1,1,.85);E(.28,.08,1.98,.24,1.2,.34,.62,-.2)}/* 40s 쉬뇽 */
   if(hs==='pony'){E(.2,0,1.92,-.44,1,1,1);E(.18,0,1.52,-.6,.9,2,.8);add(new THREE.TorusGeometry(.1,.025,6,14),M(0xb3202e),0,1.86,-.5).rotation.x=Math.PI/2.4}/* 60s 하이 포니테일 */}
  if(o.long&&hs!=='wavy'){const lh=add(new THREE.SphereGeometry(.5,18,12),hm,0,1.42,-.22);lh.scale.set(1.05,1.05,.62)}
+ /* Keep the hair crown inside low caps without removing the visible side hair. */if(['flat','cap','beret','cloche','fedora','bowler'].includes(o.hat)){const limit={flat:1.98,cap:2.00,beret:2.04,cloche:1.99,fedora:1.98,bowler:1.98}[o.hat];n.children.slice(hairStart).forEach(q=>{if(q.material!==hm||!q.geometry?.attributes?.position)return;const p=q.geometry.attributes.position;q.updateMatrix();const inv=q.matrix.clone().invert(),v=new THREE.Vector3();q.geometry=q.geometry.clone();const a=q.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(q.matrix);if(v.y>1.76){const t=Math.min(1,(v.y-1.76)/.24);v.y=1.76+(v.y-1.76)*.42;v.y=Math.min(v.y,limit);v.x*=1-.28*t;v.z*=1-.28*t}v.applyMatrix4(inv);a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingBox();q.geometry.computeBoundingSphere()})}
  if(o.glasses!=null&&o.glasses!==false){const gm=M(o.glc||(typeof o.glasses==='number'&&o.glasses>1?o.glasses:0x1a1a1a));[-.16,.16].forEach(x=>add(new THREE.TorusGeometry(.085,.014,6,18),gm,x,1.56,.455));add(new THREE.BoxGeometry(.08,.014,.014),gm,0,1.57,.465)}
  if(o.gsq){/* QA66: 사각 안경 */const gm=M(o.glc||0x1a1a1a);[-.16,.16].forEach(x=>{[[0,.062,.17,.016],[0,-.062,.17,.016],[-.077,0,.016,.14],[.077,0,.016,.14]].forEach(([dx,dy,w,h])=>add(new THREE.BoxGeometry(w,h,.014),gm,x+dx,1.56+dy,.458))});add(new THREE.BoxGeometry(.15,.014,.014),gm,0,1.585,.465)}
  if(o.sung){/* QA41: 선글라스 *//* QA454·455: 70년대 조종사 안경 풍 — 큼직한 물방울 렌즈(눈이 비치는 호박빛 브라운), 가는 금테, 위쪽 가로 바 + 아래 브리지(상표·로고 없음) */const fm=new THREE.MeshPhongMaterial({color:o.glc||0xc9a545,shininess:70,specular:0x665522,emissive:0x2e2208}),lm=new THREE.MeshBasicMaterial({color:0x8f4f1e,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide});const R_=.128;[-1,1].forEach(sd=>{const P=[];for(let k=0;k<40;k++){const t=k/40*Math.PI*2,r=R_*(1+.17*Math.cos(t+Math.PI/4))/* 바깥 아래로 처지는 물방울 */;let x=Math.cos(t)*r*1.12,y=Math.sin(t)*r;y=Math.min(y,R_*.7)/* 윗변은 평평하게 */;P.push(new THREE.Vector2(sd*x,y))}const sh=new THREE.Shape(P),l=add(new THREE.ShapeGeometry(sh),lm,sd*.168,1.535,.462);l.renderOrder=3;const cv=new THREE.CatmullRomCurve3(P.map(v=>new THREE.Vector3(v.x,v.y,0)),true);add(new THREE.TubeGeometry(cv,60,.009,6,true),fm,sd*.168,1.535,.462)});add(new THREE.BoxGeometry(.25,.011,.011),fm,0,1.535+R_*.7,.468)/* 위쪽 가로 바 */;add(new THREE.BoxGeometry(.085,.011,.011),fm,0,1.57,.468)/* 아래 브리지 */}
@@ -1857,7 +1858,7 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
   /* 멀리 있으면 NPC 앞 1.3m까지 다가가서 말하기 */if(d>2.4||curZone(me)!==zn){const ux=d>.01?dx/d:0,uz=d>.01?dz/d:1;walkTo(me,g.position.x+ux*1.3,g.position.z+uz*1.3,zn,{after:talk})}else talk()},pt:{x:0,z:0,zone:'L0'}};INTER.push(hb)}
  if(!o.originalViewing)softenAvatarOverhead(n);setTimeout(()=>{softenObject(g);try{charTone(g);qa258Pop(g,1)}catch(e){}},0);
  if(name){g.userData.displayName=name;g.userData.isPlayer=!!o.me;const gh=new THREE.Mesh(new THREE.BoxGeometry(.95,2.1,.85),new THREE.MeshBasicMaterial({visible:false}));gh.position.y=1.05;gh.userData.giftAvatar=g;g.add(gh);AVATAR_HITS.push(gh)}
- /* QA409: 이름표는 머리·모자 꼭대기 바로 위(아랫변 기준) — 카메라가 높아도 모자를 가리지 않게 */try{const hb=new THREE.Box3();g.updateMatrixWorld(true);hb.setFromObject(n)/* 몸 전체 중 가장 높은 곳 = 머리·모자 꼭대기 */;const top=isFinite(hb.max.y)?hb.max.y/(g.scale.y||1):2.1;g.userData.headTop=top;const t=g.getObjectByName('avatar-tag');if(t){t.position.y=top+.02;const ph=t.userData.px?t.userData.px[1]:27;t.center.set(.5,-4/ph)}}catch(e){}
+ /* QA409: 이름표는 머리·모자 꼭대기 바로 위(아랫변 기준) — 카메라가 높아도 모자를 가리지 않게 */try{const hb=new THREE.Box3();g.updateMatrixWorld(true);hb.setFromObject(n)/* 몸 전체 중 가장 높은 곳 = 머리·모자 꼭대기 */;const top=isFinite(hb.max.y)?hb.max.y/(g.scale.y||1):2.1;g.userData.headTop=top;const t=g.getObjectByName('avatar-tag');if(t){t.position.y=top+.01;const ph=t.userData.px?t.userData.px[1]:27;t.center.set(.5,-2/ph)}}catch(e){}
  return g}
 /* 관람 화면의 앞줄 관객: 로비의 mk() 모델·재질을 그대로 쓰는 투명 3D 레이어. */
 var AUD3D=null;
@@ -5192,7 +5193,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
 (function(){function tick(){try{if(typeof QA435C==='undefined'||typeof zoneOf!=='function')return;S.children.forEach(c=>{const u=c.userData;if(!u||!u.legs||u.base==null||u.qa262pv)return;const zz=zoneOf(c.position.x,c.position.z,u.lvl||0),inH=!!(zz&&zz[0]==='H');if(inH&&!u.q435)return;const k=(inH?HSC:.82*QA435C)*AVS*u.base;u.q435=!inH;if(Math.abs(c.scale.x-k)>.001)c.scale.setScalar(k)})}catch(e){}}setInterval(tick,250);setTimeout(tick,300)})();
 </script>
 <script id="qa109-seated-tag">/* QA109: 앉으면 이름표를 머리 바로 위로(서 있을 때 머리와 이름표 간격을 그대로 유지) */
-(function(){const V=new THREE.Vector3();function tick(){try{S.traverse(o=>{if(o.name!=='avatar-tag')return;const av=o.parent,u=av&&av.userData;if(!u||!u.head)return;if(u.tagY0==null)u.tagY0=o.position.y;if(u.seat){u.head.getWorldPosition(V);av.worldToLocal(V);const y=u.headTop!=null?V.y+(u.headTop-1.6)+.02:Math.min(u.tagY0,V.y+.48)/* QA123: 앉으면 머리 바로 위 · QA409: 모자 높이까지 */;if(Math.abs(o.position.y-y)>.01)o.position.y=y}else if(o.position.y!==u.tagY0)o.position.y=u.tagY0})}catch(e){}}setInterval(tick,400);setTimeout(tick,1500)})();
+(function(){const V=new THREE.Vector3();function tick(){try{S.traverse(o=>{if(o.name!=='avatar-tag')return;const av=o.parent,u=av&&av.userData;if(!u||!u.head)return;if(u.tagY0==null)u.tagY0=o.position.y;if(u.seat){u.head.getWorldPosition(V);av.worldToLocal(V);const y=u.headTop!=null?V.y+(u.headTop-1.6)+.01:Math.min(u.tagY0,V.y+.48)/* QA123: 앉으면 머리 바로 위 · QA409: 모자 높이까지 */;if(Math.abs(o.position.y-y)>.01)o.position.y=y}else if(o.position.y!==u.tagY0)o.position.y=u.tagY0})}catch(e){}}setInterval(tick,400);setTimeout(tick,1500)})();
 </script>
 <script id="qa110-preshow">/* QA110 → QA171: 상영 전 인트로 — 관리자에 등록한 인트로 영화(기본: 1979 뉴스)를 차례로 튼 뒤, 인트로가 소리와 함께 페이드아웃되고 본편이 소리와 함께 페이드인. 인트로 동안 본편은 멈춰 있어 소리가 겹치지 않음. 영화가 끝나면 엔딩 자막이 올라가고 FIN → 앉은 자리 그대로 불이 서서히 켜짐 */
 (function(){const KEY='aic.preshow',NEWS0='media/news-1979.mp4';
@@ -6006,9 +6007,8 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
    s.getWorldPosition(V1);const d=cam.distanceTo(V1);V2.copy(V1).project(C);if(V2.z>1||d<.05){s.visible=false;return}s.visible=true;
    const ps=o.getWorldScale(WS).y||1;let hpx;if(!u.px){const h0=u.s0[1]*ps,cap=(s.material.map&&s.material.map.image?s.material.map.image.height:120)*.62,raw=h0/(d*tf)*H,k=raw>cap?cap/raw:1;s.scale.set(u.s0[0]*k,u.s0[1]*k,1);hpx=Math.min(raw,cap);{const ht=o.userData&&o.userData.headTop;s.position.y=(ht!=null?ht+6*d*tf/H/ps:2.6)+s.scale.y/2}/* QA214: 줄어든 만큼 아래를 머리 위에 붙임 · QA409: 이름표 없는 인물은 머리·모자 꼭대기 6px 위 */}else hpx=s.scale.y*ps/(d*tf)*H;
    const wpx=hpx*(s.scale.x/(s.scale.y||1)),sx=(V2.x+1)/2*W,sy=(1-V2.y)/2*H;let base=0;try{const tg=o.getObjectByName('avatar-tag');if(tg&&tg.visible){tg.getWorldPosition(V3);const td=cam.distanceTo(V3);V3.project(C);const tsy=(1-V3.y)/2*H,th=tg.userData.px?tg.userData.px[1]:tg.scale.y*ps/(td*tf)*H,tTop=tsy-(1-tg.center.y)*th;base=(sy+u.cy0*hpx)-(tTop-4)}}catch(e){}/* QA214: 말풍선 아래를 이름표 바로 위에 붙임(앉은 사람·작아진 말풍선이 공중에 뜨지 않게) */L.push({s,u,d,hpx,base,x0:sx-wpx/2,x1:sx+wpx/2,top:sy-(1-u.cy0)*hpx,bot:sy+u.cy0*hpx})});
-  /* QA352: 내가 말을 건 상대(대화가 끝난 뒤 12초까지)는 화면 밖이어도 말풍선을 화면 끝에 붙여 보여 줌 */try{if(typeof ACTOR_SESSION!=='undefined'&&ACTOR_SESSION&&ACTOR_SESSION.target){tick.pt=ACTOR_SESSION.target;tick.at=performance.now()}}catch(e){}const PT=performance.now()-(tick.at||-1e9)<12000?tick.pt:null;
-  {/* QA448: 대화 중 내 말풍선이 다른 말풍선과 겹치면 그 위로 올림(내 것만 움직임) */const mine=L.find(b=>b.s.parent===me);if(mine)L.forEach(o=>{if(o===mine)return;const mb=mine.bot-(mine.base||0),mt=mine.top-(mine.base||0),ot=o.top-(o.base||0),ob=o.bot-(o.base||0);if(mine.x0<o.x1&&mine.x1>o.x0&&mt<ob&&mb>ot)mine.base=(mine.base||0)+(mb-ot)+6})}
-  L.sort((a,b)=>a.d-b.d);const P=[];L.forEach(b=>{{/* QA343: 말풍선이 화면 좌우로 잘리지 않게 안쪽으로 밀기 */const w=b.x1-b.x0,M=8,cx=(b.x0+b.x1)/2;if((cx<0||cx>W)&&b.s.parent!==PT){b.s.visible=false;b.s.center.x=.5;return}/* QA350: 말하는 사람이 화면 밖이면 말풍선도 숨김(혼자 따라 들어오지 않게) *//* QA436: 말하는 사람이 화면 안에 있으면 좌우로 밀지 않음 — 항상 머리 바로 위 가운데(밀면 모바일에서 사람과 따로 움직여 보임). 화면 밖 대화 상대(QA352)만 끝에 붙임 */let dx=0;if(cx<0||cx>W){if(w>=W-2*M)dx=W/2-cx;else if(b.x0<M)dx=M-b.x0;else if(b.x1>W-M)dx=W-M-b.x1}b.s.center.x=.5-dx/Math.max(1,w);b.x0+=dx;b.x1+=dx}const off=b.base||0;b.s.center.y=b.u.cy0-off/Math.max(1,b.hpx);b.s.renderOrder=2000-Math.round(b.d*10);b.s.updateMatrix();if(b.s.parent)b.s.matrixWorld.multiplyMatrices(b.s.parent.matrixWorld,b.s.matrix)})/* QA413: 모바일 게임처럼 말풍선은 말하는 사람 머리(이름표) 위에 딱 붙어 함께 움직임 — 서로 비켜 쌓거나 늦게 따라오지 않고, 겹치면 가까운 사람 말풍선이 위 */
+  // Never slide bubbles independently of the speaking avatar. Hide fully offscreen speakers.
+  L.sort((a,b)=>a.d-b.d);L.forEach(b=>{const cx=(b.x0+b.x1)/2;b.s.center.x=.5;if(cx<0||cx>W){b.s.visible=false;return}const off=b.base||0;b.s.center.y=b.u.cy0-off/Math.max(1,b.hpx);b.s.renderOrder=2000-Math.round(b.d*10);b.s.updateMatrix();if(b.s.parent)b.s.matrixWorld.multiplyMatrices(b.s.parent.matrixWorld,b.s.matrix)});
  }catch(e){}}/* QA436: 따로 도는 프레임 루프 대신 화면을 그리기 직전에 맞춤 — 카메라·사람이 움직인 같은 프레임에 붙어 한 박자 늦게 따라오지 않음 */(function hook(){if(typeof S==='undefined'||!S){setTimeout(hook,200);return}const o=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o&&o.apply(this,arguments)}catch(e){}if(typeof C!=='undefined'&&cam===C)tick()}})();
 
  /* 2) 입구 분홍 발판 — 불어 「Ciné Rendez-vous」 + 바깥 테두리 무늬 */
@@ -7540,7 +7540,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
  /* lite: 가방 되돌리기용 — 온보딩이 떠 있어도 진행(등록할 때 초콜릿이 함께 저장되게) */const busy=lite=>{const $=id=>document.getElementById(id),j=$('join'),f=$('cine-first-load'),pn=$('pn');return (j&&!j.hidden)||(f&&f.isConnected&&getComputedStyle(f).display!=='none')||(!lite&&pn&&!pn.hidden)||!!document.querySelector(lite?'#qa338v':'dialog[open],.qa134,#qa338v,#qa336v,#qa338cam,#ui545-editor,#vc-onboarding,#qa68photo:not([hidden])')||(!lite&&window.QA66&&QA66.open)};
  const give=()=>{if(given())return;const blank=!HELD.length||QA115_OFF;wr({t:Date.now(),st:'held',unread:true});localStorage.setItem('aic.saveAsked','1');HELD.push({k:K});QA88_N=HELD.length;QA115_OFF=blank;try{refreshMe()}catch(e){}try{hudUpd()}catch(e){}};
  const markRead=()=>{const o=rd();if(o&&o.unread){o.unread=false;wr(o)}document.body.classList.remove('vc-first-gift-unread');document.getElementById('vc-first-gift')?.remove()};
- function giftNotice(){const U=window.UI545;if(!U||!U.inv)return;const old=rd();if(old?.unread)document.body.classList.add('vc-first-gift-unread');document.getElementById('vc-first-gift')?.remove();const w=document.createElement('div');w.id='vc-first-gift';w.setAttribute('role','status');w.innerHTML='<div class="vc-gift-copy"><b>선물이 도착했어요</b></div><button type="button" class="vc-gift-open">확인</button><button type="button" class="vc-gift-close" aria-label="알림 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';document.body.append(w);
+ function giftNotice(){const U=window.UI545;if(!U||!U.inv)return;const old=rd();if(old?.unread)document.body.classList.add('vc-first-gift-unread');document.getElementById('vc-first-gift')?.remove();const w=document.createElement('div');w.id='vc-first-gift';w.setAttribute('role','status');w.innerHTML='<div class="vc-gift-copy"><b>🎁 선물이 도착했어요</b></div><button type="button" class="vc-gift-open">확인</button><button type="button" class="vc-gift-close" aria-label="알림 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';document.body.append(w);
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));const position=()=>{if(!w.isConnected)return;const b=[...document.querySelectorAll('#ui545 .vc-dock button[data-src="bag"]')].find(e=>e.getClientRects().length);if(b){const r=b.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';w.style.top=Math.max(12,r.top-w.offsetHeight-12)+'px';w.style.setProperty('--gift-arrow',Math.max(16,Math.min(w.offsetWidth-16,x-left))+'px')}else{w.style.left='12px';w.style.top='auto';w.style.bottom='90px'}};
  const obs=new ResizeObserver(position);obs.observe(w);addEventListener('resize',position);const timer=setTimeout(()=>close(),8000);const close=()=>{clearTimeout(timer);obs.disconnect();removeEventListener('resize',position);w.remove()};w.querySelector('.vc-gift-close').onclick=close;w.querySelector('.vc-gift-open').onclick=()=>{close();markRead();U.inv.armGiftRegistration?.();U.inv.open('bag','snack');const item=U.inv.data.snack().find(x=>x.k===K);if(item)U.inv.detail(item)};position();requestAnimationFrame(position);
  }
@@ -7605,8 +7605,11 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
     {id:'elodie',name:'엘로디',film:'5시부터 7시까지의 클레오',clue:'사진을 찍는 회원',contact:'교환 08-24'}
   ];
   const line={
-    start:'여자친구에게 연락해야 하는데 번호를 두고 왔어요. 그녀는 비밀영화클럽 회원이에요. 빨간 목도리를 즐겨 하고, 가장 좋아하는 영화는 「남과 여」예요. 회원명부에 연락처가 있을 거예요.',
-    done:'아, 맞다! 오늘 루프탑에서 만나기로 했었는데 엉뚱한 곳에서 기다리고 있었네요. 고마워요! 이 전화 토큰은 가지세요.',
+    start:'여자친구를 기다리고 있는데, 연락할 방법이 없어요.',
+    club:'번호를 두고 왔어요. 그녀는 비밀영화클럽 회원인데, 회원명부에 연락처가 있을 거예요.',
+    clue:'빨간 목도리를 즐겨 해요. 가장 좋아하는 영화는 「남과 여」예요.',
+    done:'아, 맞다! 오늘 루프탑에서 만나기로 했었는데 엉뚱한 곳에서 기다리고 있었네요.',
+    gift:'고마워요! 이 전화 토큰은 이제 필요 없으니 가지세요.',
     door:'잠겨 있어요. 극장 관리인이 열쇠를 가지고 있지 않을까요?'
   };
   const read=()=>{const v=store.get(KEY);return v&&phases.includes(v.phase)?v:{phase:'new'}};
@@ -7621,15 +7624,25 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
   function speak(t){if(npc&&npc.visible){sayB(npc,t,Math.max(8,Math.min(20,t.length/7)));npc.userData.storyUntil=performance.now()/1000+15}}
   function activeNpc(){return !!(me&&npc&&npc.visible&&curZone(me)===curZone(npc)&&Math.hypot(npc.position.x-me.position.x,npc.position.z-me.position.z)<3.2)}
   function showDialog(opts){const modal=window.UI545?.modal;if(!modal){toast(opts.description||opts.title);return null}return modal.open(opts)}
-  function start(){if(!activeNpc()||phase()!=='new')return;setPhase('searching');mem('로맹의 잃어버린 연락처: 비밀영화클럽 회원명부에서 빨간 목도리와 「남과 여」를 좋아하는 회원의 연락처를 찾아보세요.');speak(line.start);refreshMenu();toast('새 미션 · 로맹의 잃어버린 연락처')}
-  function giveContact(){if(!activeNpc()||phase()!=='contact'||read().member!=='marie')return;
-    if(!hasToken()){const a=keeps();a.push({nm:TOKEN,from:NAME,t:Date.now(),quest:REWARD});store.set('aic.keeps',a)}
-    setPhase('door',{rewarded:true});mem('로맹의 잃어버린 연락처 · 완료');mem('비밀의 루프탑: 극장 안에서 루프탑으로 통하는 문을 찾아보세요.');
-    speak(line.done);refreshMenu();toast('전화 토큰 1개 획득 · 새 미션: 비밀의 루프탑',3500)
-  }
-  function refreshMenu(){const m=document.getElementById('actorMenu');if(!m||ACTOR_SESSION?.target!==npc)return;m.querySelectorAll('[data-rooftop-action]').forEach(b=>b.remove());const p=phase();
-    const label=p==='new'?'도와주기':p==='searching'?'힌트 다시 듣기':p==='contact'?'연락처 알려주기':null;if(!label)return;
-    const b=el('button');b.type='button';b.dataset.rooftopAction=p;b.setAttribute('role','menuitem');b.append(el('span',label));b.addEventListener('click',e=>{e.stopPropagation();if(p==='new')start();else if(p==='contact')giveContact();else if(activeNpc()&&phase()==='searching')speak(line.start)});m.append(b)
+  // Dialogue steps are session-local. Quest progress remains in the existing save key.
+  let conversation=null,replyTimer=0;
+  function turn(step,question,answer,next){if(!activeNpc()||ACTOR_SESSION?.target!==npc||replyTimer)return;conversation={session:ACTOR_SESSION,step:'waiting'};refreshMenu();if(npc.userData.b){npc.remove(npc.userData.b);npc.userData.b=null}sayB(me,question,2);const own=me.userData.b;const session=ACTOR_SESSION;replyTimer=setTimeout(()=>{replyTimer=0;if(me.userData.b===own){me.remove(own);me.userData.b=null}if(ACTOR_SESSION!==session||!activeNpc()){conversation=null;return}conversation={session,step:next};speak(answer);refreshMenu()},850)}
+  function start(){if(!activeNpc()||phase()!=='new')return;turn('new','무슨 일이에요?',line.start,'askClub')}
+  function accept(){if(!activeNpc())return;const p=phase();if(p==='new'){setPhase('searching');mem('로맹의 잃어버린 연락처: 비밀영화클럽 회원명부에서 빨간 목도리와 「남과 여」를 좋아하는 회원의 연락처를 찾아보세요.');toast('새 미션 · 로맹의 잃어버린 연락처')}conversation=null;refreshMenu()}
+  function giveContact(){if(!activeNpc()||phase()!=='contact'||read().member!=='marie')return;turn('contact','연락처를 찾았어요.',line.done,'askRoof')}
+  function reward(){if(!activeNpc()||phase()!=='contact'||read().member!=='marie')return;if(!hasToken()){const a=keeps();a.push({nm:TOKEN,from:NAME,t:Date.now(),quest:REWARD});store.set('aic.keeps',a)}setPhase('door',{rewarded:true});mem('로맹의 잃어버린 연락처 · 완료');mem('비밀의 루프탑: 극장 안에서 루프탑으로 통하는 문을 찾아보세요.');toast('전화 토큰 1개 획득 · 새 미션: 비밀의 루프탑',3500);conversation=null;refreshMenu()}
+  function refreshMenu(){const m=document.getElementById('actorMenu');if(!m||ACTOR_SESSION?.target!==npc)return;m.querySelectorAll('[data-rooftop-action]').forEach(b=>b.remove());const p=phase();const step=conversation?.session===ACTOR_SESSION?conversation.step:null;
+    if(step==='waiting'){m.querySelectorAll('button').forEach(b=>b.hidden=true);return}m.querySelectorAll('button').forEach(b=>b.hidden=false);
+    let label=null,fn=null;
+    if(step==='askClub'){label='연락처는 어디에 있어요?';fn=()=>turn(step,label,line.club,'askClue')}
+    else if(step==='askClue'){label='어떤 분이에요?';fn=()=>turn(step,label,line.clue,'accept')}
+    else if(step==='accept'){label='찾아볼게요';fn=accept}
+    else if(step==='askRoof'){label='루프탑이요?';fn=()=>turn(step,label,line.gift,'reward')}
+    else if(step==='reward'){label='토큰 받기';fn=reward}
+    else if(p==='new'){label='도와주기';fn=start}
+    else if(p==='searching'){label='힌트 다시 듣기';fn=()=>turn(p,label,line.club,'askClue')}
+    else if(p==='contact'){label='연락처 알려주기';fn=giveContact}
+    if(!label)return;if(step)m.querySelectorAll('button').forEach(b=>b.hidden=true);const b=el('button');b.type='button';b.dataset.rooftopAction=step||p;b.setAttribute('role','menuitem');b.append(el('span',label));b.addEventListener('click',e=>{e.stopPropagation();fn()});m.append(b)
   }
   function directory(){
     if(!inZone('B'))return;if(!hasInv()){toast('비밀영화클럽 회원만 열어볼 수 있어요');return}
@@ -7646,17 +7659,9 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
     else toast('잠겨 있는 문이에요')
   }
   function phone(){
-    if(!inZone('L0'))return;dismissActor();const ref=window.CineQuestPhone;
-    const root=el('div',null,'rooftop-phone');
-    if(ref?.phone){try{
-      ref.group.updateMatrixWorld(true);const target=ref.phone.getWorldPosition(new THREE.Vector3()),eye=ref.phone.localToWorld(new THREE.Vector3(0,.02,.69));
-      const c=new THREE.PerspectiveCamera(innerWidth<700?68:48,R.domElement.width/R.domElement.height,.025,30);c.position.copy(eye);c.lookAt(target);c.updateMatrixWorld();
-      let snap='';try{R.render(S,c);snap=R.domElement.toDataURL('image/png')}finally{if(window.qa124Render)window.qa124Render();else R.render(S,C)}
-      if(snap&&snap.startsWith('data:image/')){const img=el('img');img.src=snap;img.alt='공중전화 부스 안에서 바라본 전화기';root.append(img)}
-    }catch(e){console.warn('[rooftop] phone POV',e)}}
-    const unlocked=['door','manager'].includes(phase()),available=unlocked&&hasToken();
-    root.append(el('p',!unlocked?'아직 전화할 일이 없어요.':available?'전화 토큰 1개를 가지고 있어요.':'전화 토큰이 필요해요.'));
-    showDialog({title:'공중전화',content:root,buttons:[{label:'닫기',cancel:true},{label:'토큰 넣기',primary:true,disabled:!available,onClick:()=>{toast('아직 걸 전화가 없어요');return false}}]})
+    if(!inZone('L0'))return;dismissActor();const ref=window.CineQuestPhone;if(!ref?.phone){toast('전화기를 불러오지 못했어요');return}
+    let snap='';try{ref.group.updateMatrixWorld(true);const target=ref.phone.getWorldPosition(new THREE.Vector3()),eye=ref.phone.localToWorld(new THREE.Vector3(0,.02,.69));const W=660,H=880,c=new THREE.PerspectiveCamera(62,W/H,.025,30);c.position.copy(eye);c.lookAt(target);c.updateMatrixWorld();const rt=new THREE.WebGLRenderTarget(W,H,{depthBuffer:true}),prev=R.getRenderTarget();const hidden=[];S.traverse(x=>{if(x.visible&&(x.isSprite||x.userData?.legs)){x.visible=false;hidden.push(x)}});try{rt.texture.encoding=R.outputEncoding;R.setRenderTarget(rt);R.clear();R.render(S,c);const px=new Uint8Array(W*H*4);R.readRenderTargetPixels(rt,0,0,W,H,px);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d'),id=ctx.createImageData(W,H);for(let y=0;y<H;y++)id.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);ctx.putImageData(id,0,0);snap=cv.toDataURL('image/jpeg',.94)}finally{R.setRenderTarget(prev);hidden.forEach(x=>x.visible=true);rt.dispose()}}catch(e){console.warn('[phone POV]',e)}
+    if(!snap){toast('전화기 장면을 불러오지 못했어요');return}document.getElementById('cine-phone-pov')?.remove();const o=el('div',null,'cine-phone-pov');o.id='cine-phone-pov';o.setAttribute('role','dialog');o.setAttribute('aria-label','공중전화 POV');const close=()=>{o.remove();document.removeEventListener('keydown',escKey)},escKey=e=>{if(e.key==='Escape')close()};const x=el('button','×','cine-pov-close');x.type='button';x.setAttribute('aria-label','닫기');x.onclick=close;const image=el('img');image.src=snap;image.alt='공중전화 부스 안에서 바라본 전화기';const b=el('button','토큰 넣기','cine-pov-token');b.type='button';b.disabled=!['door','manager'].includes(phase())||!hasToken();b.onclick=()=>toast('아직 걸 전화가 없어요');o.append(image,b,x);['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>o.addEventListener(t,e=>e.stopPropagation()));document.body.append(o);document.addEventListener('keydown',escKey);
   }
   // Reuse the original rose-bearing romantic NPC, preserving appearance and placement.
   npc=window.CineQuestRomain||null;

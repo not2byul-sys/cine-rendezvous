@@ -1813,7 +1813,36 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
   if(hs==='bun'){E(.2,0,1.72,-.52,1,1,.85);E(.28,.08,1.98,.24,1.2,.34,.62,-.2)}/* 40s 쉬뇽 */
   if(hs==='pony'){E(.2,0,1.92,-.44,1,1,1);E(.18,0,1.52,-.6,.9,2,.8);add(new THREE.TorusGeometry(.1,.025,6,14),M(0xb3202e),0,1.86,-.5).rotation.x=Math.PI/2.4}/* 60s 하이 포니테일 */}
  if(o.long&&hs!=='wavy'){const lh=add(new THREE.SphereGeometry(.5,18,12),hm,0,1.42,-.22);lh.scale.set(1.05,1.05,.62)}
- /* Keep the hair crown inside low caps without removing the visible side hair. */if(['flat','cap','beret','cloche','fedora','bowler'].includes(o.hat)){const limit={flat:1.98,cap:2.00,beret:2.04,cloche:1.99,fedora:1.98,bowler:1.98}[o.hat];n.children.slice(hairStart).forEach(q=>{if(q.material!==hm||!q.geometry?.attributes?.position)return;const p=q.geometry.attributes.position;q.updateMatrix();const inv=q.matrix.clone().invert(),v=new THREE.Vector3();q.geometry=q.geometry.clone();const a=q.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(q.matrix);if(v.y>1.76){const t=Math.min(1,(v.y-1.76)/.24);v.y=1.76+(v.y-1.76)*.42;v.y=Math.min(v.y,limit);v.x*=1-.28*t;v.z*=1-.28*t}v.applyMatrix4(inv);a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingBox();q.geometry.computeBoundingSphere()})}
+ /* Hair/hat fit: keep the full visible hairline and side/back volume. Only trim vertices that would cross the actual crown of the selected hat. */
+ if(['flat','cap','beret','cloche','fedora','bowler'].includes(o.hat)){
+  const cap=o.hat,eps=.012;
+  const dome=(x,z,cx,cz,rx,rz,base,height)=>{const r2=((x-cx)/rx)**2+((z-cz)/rz)**2;return r2<1?base+height*Math.sqrt(1-r2)-eps:base-eps};
+  function fitHatHair(v){
+   if(cap==='beret'){
+    // Fit in the tilted beret's local space; do not compress the visible hair below it.
+    const angle=-.16,c=Math.cos(angle),s=Math.sin(angle),x=v.x-.06,y=v.y-2.04;
+    const lx=c*x+s*y,ly=-s*x+c*y,r2=(lx/.54)**2+(v.z/.54)**2;
+    const top=r2<1?.15*Math.sqrt(1-r2)-eps:-eps;
+    if(ly>top){v.x=.06+c*lx-s*top;v.y=2.04+s*lx+c*top}
+    return v
+   }
+   let top;
+   if(cap==='flat')top=dome(v.x,v.z,0,-.02,.5508,.567,1.9,.2268);
+   else if(cap==='cap')top=dome(v.x,v.z,0,0,.54,.567,1.85,.324);
+   else if(cap==='cloche')top=dome(v.x,v.z,0,-.045,.5824,.6552,1.8,.5152);
+   else if(cap==='bowler'){const r=Math.hypot(v.x,v.z/1.04);top=r<.44?2+.396*Math.sqrt(1-(r/.44)**2)-eps:1.982}
+   else{const r=Math.hypot(v.x,v.z);top=r<.32?2.278:r<.357?2.01+(.357-r)/.037*.268:1.982}
+   if(v.y>top)v.y=top;
+   return v
+  }
+  n.children.slice(hairStart).forEach(q=>{
+   if(q.material!==hm||!q.geometry?.attributes?.position)return;
+   q.updateMatrix();const p=q.geometry.attributes.position,inv=q.matrix.clone().invert(),v=new THREE.Vector3();
+   q.geometry=q.geometry.clone();const a=q.geometry.attributes.position;
+   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(q.matrix);fitHatHair(v);v.applyMatrix4(inv);a.setXYZ(i,v.x,v.y,v.z)}
+   a.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingBox();q.geometry.computeBoundingSphere()
+  })
+ }
  if(o.glasses!=null&&o.glasses!==false){const gm=M(o.glc||(typeof o.glasses==='number'&&o.glasses>1?o.glasses:0x1a1a1a));[-.16,.16].forEach(x=>add(new THREE.TorusGeometry(.085,.014,6,18),gm,x,1.56,.455));add(new THREE.BoxGeometry(.08,.014,.014),gm,0,1.57,.465)}
  if(o.gsq){/* QA66: 사각 안경 */const gm=M(o.glc||0x1a1a1a);[-.16,.16].forEach(x=>{[[0,.062,.17,.016],[0,-.062,.17,.016],[-.077,0,.016,.14],[.077,0,.016,.14]].forEach(([dx,dy,w,h])=>add(new THREE.BoxGeometry(w,h,.014),gm,x+dx,1.56+dy,.458))});add(new THREE.BoxGeometry(.15,.014,.014),gm,0,1.585,.465)}
  if(o.sung){/* QA41: 선글라스 *//* QA454·455: 70년대 조종사 안경 풍 — 큼직한 물방울 렌즈(눈이 비치는 호박빛 브라운), 가는 금테, 위쪽 가로 바 + 아래 브리지(상표·로고 없음) */const fm=new THREE.MeshPhongMaterial({color:o.glc||0xc9a545,shininess:70,specular:0x665522,emissive:0x2e2208}),lm=new THREE.MeshBasicMaterial({color:0x8f4f1e,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide});const R_=.128;[-1,1].forEach(sd=>{const P=[];for(let k=0;k<40;k++){const t=k/40*Math.PI*2,r=R_*(1+.17*Math.cos(t+Math.PI/4))/* 바깥 아래로 처지는 물방울 */;let x=Math.cos(t)*r*1.12,y=Math.sin(t)*r;y=Math.min(y,R_*.7)/* 윗변은 평평하게 */;P.push(new THREE.Vector2(sd*x,y))}const sh=new THREE.Shape(P),l=add(new THREE.ShapeGeometry(sh),lm,sd*.168,1.535,.462);l.renderOrder=3;const cv=new THREE.CatmullRomCurve3(P.map(v=>new THREE.Vector3(v.x,v.y,0)),true);add(new THREE.TubeGeometry(cv,60,.009,6,true),fm,sd*.168,1.535,.462)});add(new THREE.BoxGeometry(.25,.011,.011),fm,0,1.535+R_*.7,.468)/* 위쪽 가로 바 */;add(new THREE.BoxGeometry(.085,.011,.011),fm,0,1.57,.468)/* 아래 브리지 */}

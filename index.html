@@ -2033,7 +2033,7 @@ const pAct=(pl,pt)=>{pl.userData.act={fn:()=>openPanel('posters',0),pt};INTER.pu
 /* 06 정면 벽: NOW SHOWING(왼쪽 벽면 = +x) · COMING SOON(-x) · 튤립 벽등 */
 {const bd=(x,tex,fn,pt)=>{const m_=layBeg();if(x<0){/* COMING SOON: 전화부스 오른쪽 옆벽(갤러리와 부스 사이) */const zc=17.0,X=-LW+.18;B(.08,1.5,1.08,WD,X,2.5,zc);plane(.94,1.36,tex,X+.05,2.5,zc,Math.PI/2);hitbox(X+.2,2.5,zc,.3,1.6,1.1,{fn,pt:{x:X+1.4,z:zc,zone:'L0'}});layEnd(m_,'bdL2','COMING SOON 게시판',0,{wall:'x',lo:LB+2,hi:LD-1.2});return}/* QA102: 정면은 전면 유리창(QA81)이라 유리 앞에 떠 보이던 NOW SHOWING을 COMING SOON과 마주 보는 오른쪽 옆벽으로 *//* Art Pass 05: relocate the existing À L’AFFICHE frame between stairs and café; project in front of wall trim. */const zc=7.48,X=LW-.30;B(.08,1.5,1.08,WD,X,2.5,zc);plane(.94,1.36,tex,X-.05,2.5,zc,-Math.PI/2);hitbox(X-.2,2.5,zc,.3,1.6,1.1,{fn,pt:{x:X-1.4,z:zc,zone:'L0'}});layEnd(m_,'bdR2','NOW SHOWING 게시판',0,{wall:'x',lo:LB+2,hi:LD-1.2})};
  bd(6.5,ttTex,()=>openPanel('tt'),{x:6.2,z:LD-1.8,zone:'L0'});
- bd(-6.2,art(220,320,(c,W,H)=>{c.fillStyle='#efe6d2';c.fillRect(0,0,W,H);c.strokeStyle='#5b2417';c.lineWidth=4;c.strokeRect(8,8,W-16,H-16);c.fillStyle='#2a1a14';c.textAlign='center';c.font='bold 26px serif';c.fillText('BIENTÔT',W/2,58);c.fillText('À L\'ÉCRAN',W/2,90);c.font='15px serif';['새 상영작 준비 중','배급 문의는','매표소 옆 전화기로'].forEach((t,i)=>c.fillText(t,W/2,150+i*32));c.fillStyle='#7a1f2b';c.fillRect(60,108,100,2)}),()=>openPanel('posters',0),{x:-5.4,z:LD-1.8,zone:'L0'})}
+ bd(-6.2,art(220,320,(c,W,H)=>{c.fillStyle='#efe6d2';c.fillRect(0,0,W,H);c.strokeStyle='#5b2417';c.lineWidth=4;c.strokeRect(8,8,W-16,H-16);c.fillStyle='#2a1a14';c.textAlign='center';c.font='bold 26px serif';c.fillText('BIENTÔT',W/2,58);c.fillText('À L\'ÉCRAN',W/2,90);c.font='15px serif';['새 상영작 준비 중','새로운 영화와 함께','다시 만나요'].forEach((t,i)=>c.fillText(t,W/2,150+i*32));c.fillStyle='#7a1f2b';c.fillRect(60,108,100,2)}),()=>openPanel('posters',0),{x:-5.4,z:LD-1.8,zone:'L0'})}
 /* QA102 이스터에그: 계단 옆 'ARCHIVES' 철문 — 늘 잠겨 있음(설명 없음) */{const m_=layBeg(),X=5.35,Z=BF+.05;B(1.0,2.1,.08,0x3d3a34,X,1.05,Z);B(.86,1.94,.04,0x4b4740,X,1.0,Z+.05);B(.06,.18,.06,0xb08d3c,X+.32,1.0,Z+.1);plane(.5,.14,art(200,56,(c,W,H)=>{c.fillStyle='#b08d3c';c.fillRect(0,0,W,H);c.fillStyle='#2a2116';c.font='bold 26px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ARCHIVES',W/2,H/2+1)}),X,1.72,Z+.08,0);hitbox(X,1.05,Z+.25,1.1,2.1,.4,{ctx:'철문 살펴보기',info:'낡은 철문이에요.',fn:()=>toast('잠겨 있어요. 문틈으로 차가운 바람과 오래된 필름 냄새가 새어 나와요'),pt:{x:X,z:Z+1.3,zone:'L0'}});layEnd(m_,'qa102arch','ARCHIVES 철문',0,{wall:'z',lo:-LW+.7,hi:LW-.7})}
 [-5.25,5.25].forEach(x=>{const m_=layBeg(),sx=Math.sign(x)*7.4;sconce(sx,3.55,LD-.16,Math.PI,1);halo(sx,3.8,LD-.45,0xffd9a0,1.2,.5);layEnd(m_,'scF'+x,'벽등 (정문 벽)',0,{wall:'z',lo:-LW+.6,hi:LW-.6})});
 /* 옆벽 위쪽 포스터 (계단 위) */
@@ -2106,14 +2106,14 @@ const stT=mk('미시즈 퍼재컬리',SGD,{staff:true,ch:'S01'});stT.userData.co
  pane(0,-W/2,0);pane(-W/2,0,Math.PI/2);pane(W/2,0,Math.PI/2);
  /* 문(정면 +z): 살짝 열린 상태, 중앙에 「배급문의」 패널 */{const dr=new THREE.Group();dr.position.set(-W/2+.04,0,W/2);dr.rotation.y=-.18;g.add(dr);const DWd=W-.1;
   bb(DWd,.5,.04,RD,DWd/2,.38,0,dr);bb(DWd,1.55,.012,GLS,DWd/2,1.4,0,dr);for(let r=0;r<=3;r++)bb(DWd,.035,.045,RD,DWd/2,.64+r*.51,0,dr);[-1,1].forEach(k=>bb(.035,1.55,.045,RD,DWd/2+k*DWd/3,1.4,0,dr));bb(.04,1.6,.05,RD,DWd-.02,1.0,0,dr);bb(.04,1.6,.05,RD,.02,1.0,0,dr);
-  const sg=art(256,96,(c,w,h)=>{c.fillStyle='#f6ead0';c.fillRect(0,0,w,h);c.strokeStyle='#a3182a';c.lineWidth=6;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#7e1020';c.font='bold 44px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('배급문의',w/2,h/2+3)});
+  const sg=art(256,96,(c,w,h)=>{c.fillStyle='#f6ead0';c.fillRect(0,0,w,h);c.strokeStyle='#a3182a';c.lineWidth=6;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#7e1020';c.font='bold 44px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('TÉLÉPHONE',w/2,h/2+3)});
   [.03,-.03].forEach((dz,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,.19),new THREE.MeshBasicMaterial({map:sg}));m.position.set(DWd/2,1.38,dz);if(i)m.rotation.y=Math.PI;dr.add(m)});
   const hd=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.2,8),BRS);hd.position.set(DWd-.08,1.0,.05);dr.add(hd)}
- /* 내부: 벽걸이 공중전화기 + 선반 */{const ph=new THREE.Group();ph.position.set(0,1.25,-W/2+.08);g.add(ph);const PM=new THREE.MeshPhongMaterial({color:0x2a2a2e,shininess:80,specular:0x666666});
+ /* 내부: 벽걸이 공중전화기 + 선반 */{const ph=new THREE.Group();ph.position.set(0,1.25,-W/2+.08);g.add(ph);window.CineQuestPhone={group:g,phone:ph};const PM=new THREE.MeshPhongMaterial({color:0x2a2a2e,shininess:80,specular:0x666666});
   bb(.3,.46,.12,PM,0,0,0,ph);bb(.22,.12,.01,mat(0x9fb4b8),0,.12,.065,ph);for(let k=0;k<12;k++){const kb=new THREE.Mesh(new THREE.BoxGeometry(.04,.03,.015),mat(0xd9dcde));kb.position.set(-.05+(k%3)*.05,-.04-(k/3|0)*.045,.065);ph.add(kb)}
   const hs=bb(.06,.24,.06,PM,-.19,.02,.04,ph);bb(.05,.02,.04,BRS,0,.2,.06,ph);const cd=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,6,12,Math.PI*3),PM);cd.position.set(-.19,-.18,.04);ph.add(cd);
   bb(.6,.03,.22,mat(0x5b3422),0,.95,-W/2+.14);const bk=bb(.2,.04,.15,mat(0x2f4b6a),.12,.985,-W/2+.14)}
- hitbox(x,1.2,z,1.0,2.4,1.0,{now:1,fn:()=>openPanel('dist'),pt:{x:x+1.1,z:z-.3,zone:'L0'}});layEnd(_lP,'phonetbl','배급문의 공중전화 박스',0)}
+ hitbox(x,1.2,z,1.0,2.4,1.0,{fn:()=>window.CineQuest?.phone(),pt:{x:x+1.1,z:z-.3,zone:'L0'}});layEnd(_lP,'phonetbl','공중전화 박스',0)}
 /* 03 매점: 마호가니 유리 진열 카운터 + 뒷벽 선반(사탕병·병음료) + 아이스크림 쿨러 + 자판기·팝콘 기계 */
 const FOODS=[['hotdog','🌭','핫도그'],['nacho','🧀','나초'],['pretzel','🥨','프레첼'],['churro','🍩','츄러스'],['ice','🍦','아이스크림'],['candy','🍭','막대사탕']];
 const FL=[['캐러멜',0xe6a43c],['치즈',0xf2c230],['딸기',0xe07a9a],['말차',0x7fae5a],['초코',0x6b3a20],['오리지널',0xf3e6c4]];
@@ -6978,7 +6978,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
 </script>
 <script id="qa341-save">/* QA341: 아이디 + 비밀번호 4자리로 진행 저장. 같은 브라우저 저장은 그대로 두고, 등록한 사람만 서버에도 올린다 */
 (function(){
- const KEYS=['aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */];
+ const KEYS=['aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */];
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
  const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left})))}catch(e){}return o};
  const post=async b=>{const vis=b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};
@@ -7589,4 +7589,100 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 })();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&family=Noto+Sans+KR:wght@600;700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><link rel="stylesheet" href="ui545/onboarding.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->
+<style id="cine-rooftop-quest-css">
+.rooftop-directory{display:grid;gap:12px}.rooftop-directory-caption{font-family:Georgia,serif;font-size:12px;letter-spacing:.06em;text-align:center}.rooftop-members{display:grid;gap:8px}.rooftop-member{display:grid;gap:6px;text-align:left;padding:12px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;cursor:pointer}.rooftop-member span{font-size:12px}.rooftop-member[aria-pressed=true]{background:#542932;color:#f5ebdf}.rooftop-phone img{width:100%;max-height:55dvh;object-fit:contain;display:block;border-radius:0}.rooftop-phone p{text-align:center;margin:12px 0 0}
+</style>
+<script id="cine-rooftop-quest">
+(function(){
+  'use strict';
+  const KEY='aic.rooftopQuest',NAME='로앵',TOKEN='전화 토큰',REWARD='rooftop-contact-token-v1';
+  const phases=['new','searching','contact','door','manager'];
+  const members=[
+    {id:'lucien',name:'뤼시앵',film:'400번의 구타',clue:'시나리오를 쓰는 회원',contact:'교환 12-36'},
+    {id:'marie',name:'마리',film:'남과 여',clue:'빨간 목도리',contact:'교환 17-42'},
+    {id:'elodie',name:'엘로디',film:'5시부터 7시까지의 클레오',clue:'사진을 찍는 회원',contact:'교환 08-24'}
+  ];
+  const line={
+    start:'여자친구에게 연락해야 하는데 번호를 두고 왔어요. 그녀는 비밀영화클럽 회원이에요. 빨간 목도리를 즐겨 하고, 가장 좋아하는 영화는 「남과 여」예요. 회원명부에 연락처가 있을 거예요.',
+    done:'아, 맞다! 오늘 루프탑에서 만나기로 했었는데 엉뚱한 곳에서 기다리고 있었네요. 고마워요! 이 전화 토큰은 가지세요.',
+    door:'잠겨 있어요. 극장 관리인이 열쇠를 가지고 있지 않을까요?'
+  };
+  const read=()=>{const v=store.get(KEY);return v&&phases.includes(v.phase)?v:{phase:'new'}};
+  const phase=()=>read().phase;
+  const setPhase=(p,extra={})=>store.set(KEY,{...read(),...extra,phase:p});
+  const inZone=z=>!!me&&curZone(me)===z;
+  const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
+  const mem=(t,kind='미션')=>{const raw=store.get('aic.memos'),a=Array.isArray(raw)?raw:[];if(!a.some(m=>m&&m.t===t)){a.push({t,kind,from:NAME,at:Date.now()});store.set('aic.memos',a.slice(-300))}};
+  const keeps=()=>{const a=store.get('aic.keeps');return Array.isArray(a)?a:[]};
+  const hasToken=()=>keeps().some(k=>k&&k.nm===TOKEN&&k.quest===REWARD);
+  let npc=null;
+  function speak(t){if(npc&&npc.visible){sayB(npc,t,Math.max(8,Math.min(20,t.length/7)));npc.userData.storyUntil=performance.now()/1000+15}}
+  function activeNpc(){return !!(me&&npc&&npc.visible&&curZone(me)===curZone(npc)&&Math.hypot(npc.position.x-me.position.x,npc.position.z-me.position.z)<3.2)}
+  function showDialog(opts){const modal=window.UI545?.modal;if(!modal){toast(opts.description||opts.title);return null}return modal.open(opts)}
+  function start(){if(!activeNpc()||phase()!=='new')return;setPhase('searching');mem('로앵의 잃어버린 연락처: 비밀영화클럽 회원명부에서 빨간 목도리와 「남과 여」를 좋아하는 회원의 연락처를 찾아보세요.');speak(line.start);refreshMenu();toast('새 미션 · 로앵의 잃어버린 연락처')}
+  function giveContact(){if(!activeNpc()||phase()!=='contact'||read().member!=='marie')return;
+    if(!hasToken()){const a=keeps();a.push({nm:TOKEN,from:NAME,t:Date.now(),quest:REWARD});store.set('aic.keeps',a)}
+    setPhase('door',{rewarded:true});mem('로앵의 잃어버린 연락처 · 완료');mem('비밀의 루프탑: 극장 안에서 루프탑으로 통하는 문을 찾아보세요.');
+    speak(line.done);refreshMenu();toast('전화 토큰 1개 획득 · 새 미션: 비밀의 루프탑',3500)
+  }
+  function refreshMenu(){const m=document.getElementById('actorMenu');if(!m||ACTOR_SESSION?.target!==npc)return;m.querySelectorAll('[data-rooftop-action]').forEach(b=>b.remove());const p=phase();
+    const label=p==='new'?'도와주기':p==='searching'?'힌트 다시 듣기':p==='contact'?'연락처 알려주기':null;if(!label)return;
+    const b=el('button');b.type='button';b.dataset.rooftopAction=p;b.setAttribute('role','menuitem');b.append(el('span',label));b.addEventListener('click',e=>{e.stopPropagation();if(p==='new')start();else if(p==='contact')giveContact();else if(activeNpc()&&phase()==='searching')speak(line.start)});m.append(b)
+  }
+  function directory(){
+    if(!inZone('B')||!hasInv())return;
+    const root=el('div',null,'rooftop-directory');root.append(el('p','CINÉ-CLUB · REGISTRE DES MEMBRES · 1979','rooftop-directory-caption'));
+    if(phase()==='searching')root.append(el('p','로앵의 힌트: 빨간 목도리 · 「남과 여」'));
+    let selected=null;const choices=el('div',null,'rooftop-members');root.append(choices);
+    for(const m of members){const b=el('button',null,'rooftop-member');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('strong',m.name),el('span',m.clue+' · '+m.film),el('span','연락처 '+m.contact));b.onclick=()=>{selected=m;for(const x of choices.children)x.setAttribute('aria-pressed',String(x===b))};choices.append(b)}
+    showDialog({title:'비밀영화클럽 회원명부',theme:'cream',content:root,buttons:phase()==='searching'?[{label:'닫기',cancel:true},{label:'연락처 기억하기',primary:true,onClick:()=>{if(!inZone('B')||!hasInv()||phase()!=='searching')return false;if(!selected){toast('회원 한 명을 선택해 주세요');return false}if(selected.id!=='marie'){toast('로앵의 힌트와 일치하지 않아요');return false}setPhase('contact',{member:selected.id});mem('회원명부에서 마리의 연락처를 찾았어요. 로앵에게 알려주세요.');toast('연락처를 기억했어요');return true}}]:[{label:'닫기',cancel:true}]})
+  }
+  function lockedDoor(){
+    if(!inZone('L1'))return;const p=phase();
+    if(p==='door'){setPhase('manager');mem('비밀의 루프탑 · 완료');mem('극장 관리인 찾기: 루프탑 출입문이 잠겨 있어요. 극장 관리인에게 열쇠를 문의하세요.');showDialog({title:'루프탑 출입문',description:line.door,buttons:[{label:'확인',primary:true}]});toast('새 미션 · 극장 관리인 찾기')}
+    else if(p==='manager')showDialog({title:'루프탑 출입문',description:line.door,buttons:[{label:'확인',primary:true}]});
+    else toast('잠겨 있는 문이에요')
+  }
+  function phone(){
+    if(!inZone('L0'))return;dismissActor();const ref=window.CineQuestPhone;
+    const root=el('div',null,'rooftop-phone');
+    if(ref?.phone){try{
+      ref.group.updateMatrixWorld(true);const target=ref.phone.getWorldPosition(new THREE.Vector3()),eye=ref.phone.localToWorld(new THREE.Vector3(0,.02,.69));
+      const c=new THREE.PerspectiveCamera(innerWidth<700?68:48,R.domElement.width/R.domElement.height,.025,30);c.position.copy(eye);c.lookAt(target);c.updateMatrixWorld();
+      let snap='';try{R.render(S,c);snap=R.domElement.toDataURL('image/png')}finally{if(window.qa124Render)window.qa124Render();else R.render(S,C)}
+      if(snap&&snap.startsWith('data:image/')){const img=el('img');img.src=snap;img.alt='공중전화 부스 안에서 바라본 전화기';root.append(img)}
+    }catch(e){console.warn('[rooftop] phone POV',e)}}
+    const unlocked=['door','manager'].includes(phase()),available=unlocked&&hasToken();
+    root.append(el('p',!unlocked?'아직 전화할 일이 없어요.':available?'전화 토큰 1개를 가지고 있어요.':'전화 토큰이 필요해요.'));
+    showDialog({title:'공중전화',content:root,buttons:[{label:'닫기',cancel:true},{label:'토큰 넣기',primary:true,disabled:!available,onClick:()=>{toast('아직 걸 전화가 없어요');return false}}]})
+  }
+  // Fixed quest resident. A persistent NPC is needed because the normal cast rotates.
+  const look={hair:0x34241b,hs:'short',coat:0x5e5143,open:1,shirt:0xe5d9c2,pants:0x3b3738,shoe:0x2c2522,scarf:0x5a3840};
+  CHARINFO[NAME]='로앵이에요. 오늘 이 극장에서 여자친구를 만나기로 했어요.';
+  npc=mk(NAME,0,look);Object.assign(npc.userData,{npc:1,resident:1,static:1,lvl:0});
+  const spots=[[-4.4,13.8],[-3.8,12.4],[3.9,14.2],[-3.6,15.3],[2.8,12.9],[0,13.1]];
+  const pos=spots.find(([x,z])=>zoneOf(x,z,0)==='L0'&&!blocked(x,z,0)&&!npcAtBoard(x,z,0)&&[[-.8,0],[.8,0],[0,.8],[0,-.8]].some(([dx,dz])=>zoneOf(x+dx,z+dz,0)==='L0'&&!blocked(x+dx,z+dz,0)))||spots[0];
+  npc.position.set(pos[0],0,pos[1]);npc.rotation.y=.4;npc.userData.roamHome=npc.position.clone();NPCS.push(npc);
+  const oldMenu=showActorMenu;showActorMenu=function(target,local){const v=oldMenu.apply(this,arguments);if(target===npc)refreshMenu();return v};
+  // Register on the existing club coffee table; it is only visible in the club.
+  const book=new THREE.Group();book.name='club-members-register';book.position.set(BCX+.68,.735,BCZ+.04);book.rotation.y=.16;S.add(book);
+  const mesh=(g,c,x,y,z,parent)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);parent.add(m);return m};
+  mesh(new THREE.BoxGeometry(.40,.055,.52),0x5f282e,0,0,0,book);
+  mesh(new THREE.BoxGeometry(.374,.039,.49),0xe6d8b7,0,.004,0,book);
+  const tex=art(256,320,(c,w,h)=>{c.fillStyle='#5f282e';c.fillRect(0,0,w,h);c.strokeStyle='#c4a566';c.lineWidth=4;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#e9d8aa';c.textAlign='center';c.font='bold 23px Georgia';c.fillText('CINÉ-CLUB',w/2,94);c.font='bold 19px Georgia';c.fillText('REGISTRE',w/2,150);c.font='18px Georgia';c.fillText('DES MEMBRES',w/2,179);c.fillText('1979',w/2,262)});
+  const cover=new THREE.Mesh(new THREE.PlaneGeometry(.40,.52),new THREE.MeshLambertMaterial({map:tex}));cover.rotation.x=-Math.PI/2;cover.position.y=.033;book.add(cover);
+  cover.userData.act={fn:directory,pt:{x:BCX,z:BCZ+.95,zone:'B'}};INTER.push(cover);CLUBG.push(book);HSET.add(book);book.visible=false;
+  // A discreet, locked service door on the upstairs side wall; no map marker or arrow.
+  const door=new THREE.Group();door.name='roof-service-door';door.position.set(-LW+.20,4.2, -.65);door.rotation.y=Math.PI/2;S.add(door);
+  mesh(new THREE.BoxGeometry(1.08,2.30,.11),0x49382d,0,1.15,0,door);
+  mesh(new THREE.BoxGeometry(.88,2.13,.04),0x5c4b3c,0,1.10,.077,door);
+  mesh(new THREE.BoxGeometry(.70,.76,.027),0x524133,0,.66,.104,door);
+  mesh(new THREE.BoxGeometry(.70,.83,.027),0x524133,0,1.60,.104,door);
+  mesh(new THREE.BoxGeometry(.08,.17,.075),0xa98b4c,.32,1.04,.145,door);
+  const dh=hitbox(-LW+.37,5.35,-.65,.35,2.30,1.08,{fn:lockedDoor,pt:{x:-LW+1.35,z:-.65,zone:'L1'}});dh.name='roof-service-door-hit';
+  // The token is a collectible, not a snack; it does not consume the five-snack limit.
+  if(window.QA336?.B)window.QA336.B[TOKEN]=()=>{const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:0xb39758,metalness:.68,roughness:.37});const disk=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.115,48),metal);disk.rotation.x=Math.PI/2;g.add(disk);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,8,48),metal);ring.position.z=.07;g.add(ring);const t=art(128,128,(c,w,h)=>{c.fillStyle='#b39758';c.fillRect(0,0,w,h);c.fillStyle='#57472d';c.textAlign='center';c.font='bold 20px Georgia';c.fillText('PTT',w/2,48);c.font='15px Georgia';c.fillText('JETON',w/2,80)});const p=new THREE.Mesh(new THREE.CircleGeometry(.57,40),new THREE.MeshStandardMaterial({map:t,roughness:.5,metalness:.25}));p.position.z=.063;g.add(p);return g};
+  window.CineQuest={phone,read,phase,hasToken};
+})();
+</script>
 </body></html>

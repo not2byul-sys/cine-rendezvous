@@ -522,3 +522,10 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{i
 html.ui545 body #qa338cam[id] .cb button{font-size:14px!important;padding:1px 13px!important;min-height:46px!important}
 #qa110pre,#qa110pre video,#qa110pre iframe,#qa110pre canvas{border-radius:0!important;clip-path:none!important}
 .vc-hall-snacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vc-hall-snack{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;border:1px solid rgba(245,235,223,.22);border-radius:12px;padding:12px;background:transparent;color:inherit;text-align:center;font:500 13px/1.4 'Noto Sans KR',sans-serif}.vc-hall-snack .iv-image{width:100%;height:84px;display:grid;place-items:center}.vc-hall-snack .iv-image img{max-height:84px;max-width:100%;object-fit:contain}.vc-hall-snack button{width:100%;min-height:36px;border-radius:10px;border:1px solid rgba(245,235,223,.5);background:transparent;color:inherit;font:500 13px 'Noto Sans KR',sans-serif}.vc-hall-snack button:disabled{opacity:.45}.vc-hall-snack small{color:#b8a5a9}
+
+/* 12/01: action button alignment and outline-free touch controls */
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{height:46px!important;min-height:46px!important;align-items:center!important;justify-content:center!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{border:0!important}
+html.ui545 body #qa338cam[id] .cb button{border:0!important}
+html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+@media (hover:none),(pointer:coarse){html.ui545 body button:focus,html.ui545 body button:focus-visible{outline:none!important;box-shadow:none!important}}

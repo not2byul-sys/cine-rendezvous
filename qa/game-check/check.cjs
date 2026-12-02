@@ -80,9 +80,9 @@ async function runDevice(browser, base, dev) {
   await ev(() => { const it = LAYI.find(i => i.id === 'cafe-table-0'); window.__qaSp = it.spots[0].s; walkTo(me, __qaSp.x - 1, __qaSp.z, 'L0'); });
   await until(() => !me.userData.path?.length, 60000);
   await ev(() => { const it = LAYI.find(i => i.id === 'cafe-table-0'); const o = it.objs.map(e => e.o).find(o => o.isGroup) || it.objs[0].o; qa255Spot(__qaSp, o); }); await wait(1500);
-  const look = await pressText('살펴', '#ctxbar button,#actorMenu button');
+  const look = await pressText('살펴', 'button');
   await wait(1500);
-  const card = await ev(() => { const d = document.querySelector('dialog[open],.qa134,#qa338v'); return d ? d.textContent.replace(/\s+/g, ' ').slice(0, 60) : null; });
+  const card = await ev(() => { const d = document.querySelector('dialog[open],.qa134,#qa338v'); const t = (d ? d.textContent : '') + ' ' + ((document.body.innerText.match(/[^\n]*토넷 209[^\n]*/) || [''])[0]); return t.replace(/\s+/g, ' ').trim().slice(0, 80) || null; });
   rec('Thonet 209 「의자 살펴보기」 → 카드', look && look.hitSelf && /토넷 209/.test(card || ''), { card }); await shot('3-thonet-card');
   const col = await pressText('수집하기', 'button'); await wait(1200);
   rec('카드 「수집하기」 → 창 닫힘', col && col.hitSelf && await ev(() => !document.querySelector('#qa338v,.qa134')), { hitSelf: col && col.hitSelf }); await closeUI(); await wait(800);

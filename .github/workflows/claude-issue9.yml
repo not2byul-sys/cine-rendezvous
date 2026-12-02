@@ -41,10 +41,18 @@ jobs:
           ref: claude-dev
           fetch-depth: 0
 
+      - name: 토큰 정리(줄바꿈·공백 제거)
+        env:
+          RAW: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          T=$(printf '%s' "$RAW" | tr -d '[:space:]')
+          echo "::add-mask::$T"
+          echo "CLEAN_TOKEN=$T" >> "$GITHUB_ENV"
+
       - uses: anthropics/claude-code-action@v1
         id: claude
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ env.CLEAN_TOKEN }}
           github_token: ${{ github.token }}
           claude_args: >-
             --max-turns 40

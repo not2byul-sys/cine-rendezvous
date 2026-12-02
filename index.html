@@ -3566,7 +3566,7 @@ function qaNpcReachablePoint(target){
  target.position.copy(origin);u.roamHome=origHome||origin;return null;
 }
 function showActorMenu(target,localMenu){if(!target.userData.remote&&!localMenu){npcCard(target,target.userData.displayName);return}const u_=target.userData,useLabel=u_.trayVendor?'구경하기':u_.buff?'퀴즈 풀기':u_.counterStaff?(VSTAFF.shop===target||VSTAFF.cafe===target?'주문하기':'티켓 받기'):'';let el=$('actorMenu');if(!el){el=document.createElement('div');el.id='actorMenu';el.setAttribute('role','menu');document.body.appendChild(el)}
- el.dataset.dialogue=u_.remote?'remote':'npc';delete el.dataset.awaiting;el.setAttribute('aria-label',target.userData.displayName+'에게 대답하기');const bt=(a,ic,t)=>'<button role="menuitem" data-a="'+a+'"><span>'+t+'</span></button>'/* QA20: 액션 칩은 아이콘 없이 글자만 */;const hint_=!u_.remote&&typeof QA18_GIFT!=='undefined'&&QA18_GIFT[u_.displayName];
+ el.dataset.dialogue=u_.remote?'remote':'npc';delete el.dataset.awaiting;el.setAttribute('aria-label',target.userData.displayName+'에게 대답하기');const bt=(a,ic,t)=>'<button role="menuitem" data-a="'+a+'">'+(u_.remote?'<span>'+t+'</span>':'<span class="cine-choice-label"><span class="cine-choice-text">'+t+'</span></span>')+'</button>'/* QA20: 액션 칩은 아이콘 없이 글자만 */;const hint_=!u_.remote&&typeof QA18_GIFT!=='undefined'&&QA18_GIFT[u_.displayName];
  if(u_.buff&&!u_.remote){/* QA39: 알프레도 할아버지 — '대화하기'를 누르면 퀴즈. 일반 말걸기 없음 */el.innerHTML=(typeof hasInv==='function'&&hasInv()?bt('actorClub','','아지트 가기'):bt('actorUse','','퀴즈 풀기'))+((typeof qa295Has==='function'?qa295Has():HELD.length)?bt('actorGift','giftmenu','선물이 있어요'):'')+bt('actorBye','','다음에 봐요')/* QA94: 초대장이 있으면 아지트 안내 · 들고 있으면 선물 *//* QA75: 알프레도는 퀴즈 풀기 하나만 */;if(!(typeof hasInv==='function'&&hasInv()))try{sayB(target,'허허, 영화 퀴즈 하나 풀어 보겠나? 맞히면 특별한 곳에 초대하지.',8)}catch(e){}/* QA366: 퀴즈를 할지 먼저 묻고, '퀴즈 풀기'를 눌러야 시작 */{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick();return}
  const _giv=typeof qa295Has==='function'?qa295Has():HELD.length;el.innerHTML=u_.remote?((_giv?bt('actorGift','giftmenu','선물하기'):'')+bt('actorWave','','손 흔들기')+bt('actorClap','','박수')+bt('actorFollow','','따라가기')):((useLabel?bt('actorUse','',u_.trayVendor?'꽃을 사고 싶어요':u_.counterStaff?(useLabel==='주문하기'?'주문할게요':'티켓을 받고 싶어요'):useLabel):'')+bt('actorChat','','더 들려주세요')+(_giv?bt('actorGift','giftmenu','선물이 있어요'):'')+bt('actorBye','','다음에 봐요'))/* QA263·271: NPC = 말걸기 · 선물하기 · 같이 사진찍기 (누르면 자기소개는 자동) */;{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick()}
 function selectAvatar(target,opt={}){if(!me||!target||target===me||!target.visible)return;if(curZone(target)!==curZone(me)){toast('같은 공간의 아바타를 선택해 주세요');return}
@@ -7711,7 +7711,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
     else if(p==='new'){label='도와주기';fn=start}
     else if(p==='searching'){label='힌트 다시 듣기';fn=()=>turn(p,label,line.club,'askClue')}
     else if(p==='contact'){label='연락처 알려주기';fn=giveContact}
-    if(!label)return;if(step)m.querySelectorAll('button').forEach(b=>b.hidden=b.dataset.a!=='actorBye');const b=el('button');b.type='button';b.dataset.rooftopAction=step||p;b.setAttribute('role','menuitem');b.append(el('span',label));b.addEventListener('click',e=>{e.stopPropagation();fn()});m.prepend(b)
+    if(!label)return;if(step)m.querySelectorAll('button').forEach(b=>b.hidden=b.dataset.a!=='actorBye');const b=el('button');b.type='button';b.dataset.rooftopAction=step||p;b.setAttribute('role','menuitem');const labelWrap=el('span');labelWrap.className='cine-choice-label';const labelText=el('span',label);labelText.className='cine-choice-text';labelWrap.append(labelText);b.append(labelWrap);b.addEventListener('click',e=>{e.stopPropagation();fn()});m.prepend(b)
   }
   function directory(){
     if(!inZone('B'))return;if(!hasInv()){toast('비밀영화클럽 회원만 열어볼 수 있어요');return}
@@ -7762,16 +7762,34 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 <style id="cine-npc-dialogue-style">
 /* NPC answers are one compact vertical list, separate from the permanent HUD.
    Existing multiplayer action chips and object controls remain unchanged. */
-html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:auto!important;right:max(16px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--q3b) + 90px + var(--qa-keyboard-offset,0px))!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(248px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:5px 8px!important;box-sizing:border-box!important;background:#f3e9da!important;border:1px solid rgba(80,55,45,.18)!important;border-radius:16px!important;box-shadow:0 6px 22px #24171030!important;animation:none!important}
-html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button{width:100%;flex:none;justify-content:flex-start!important;text-align:left!important;color:#39262d!important;background:transparent!important;border-radius:0!important;border:0!important;min-height:42px!important;height:auto!important;white-space:normal!important;padding:10px 10px!important;box-shadow:none!important;font:500 14px/1.45 'Noto Sans KR',sans-serif!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:auto!important;right:max(16px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--q3b) + 90px + var(--qa-keyboard-offset,0px))!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(192px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:8px!important;box-sizing:border-box!important;background:#f3e9da!important;border:1px solid rgba(80,55,45,.18)!important;border-radius:16px!important;box-shadow:0 6px 22px #24171030!important;animation:none!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button{width:100%;flex:none;justify-content:flex-start!important;text-align:left!important;color:#39262d!important;background:transparent!important;border-radius:0!important;border:0!important;min-height:42px!important;height:auto!important;white-space:nowrap!important;min-width:0!important;padding:10px!important;box-shadow:none!important;font:500 14px/22px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button::before{content:none!important}
-html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button+button{border-top:1px solid rgba(80,55,45,.12)!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button+button{border-top:0!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button>.cine-choice-label{display:block;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button>.cine-choice-label>.cine-choice-text{white-space:nowrap}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-cine-scroll]>.cine-choice-label{text-overflow:clip}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-cine-scroll]>.cine-choice-label>.cine-choice-text{display:inline-block;animation:cineChoiceMarquee var(--cine-scroll-duration,4s) ease-in-out infinite;will-change:transform}
+@keyframes cineChoiceMarquee{0%,15%{transform:translateX(0)}70%,85%{transform:translateX(calc(-1 * var(--cine-scroll-distance,0px)))}100%{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-cine-scroll]>.cine-choice-label{text-overflow:ellipsis}html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-cine-scroll]>.cine-choice-label>.cine-choice-text{display:inline;animation:none;will-change:auto}}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actorBye"]{color:#817068!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-rooftop-action],html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-mission="true"]{font-weight:600!important;color:#542932!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]:not(:has(button:not([hidden]))),html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[hidden],html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"][data-awaiting="true"],html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"][hidden]{display:none!important}
 html.ui545 body.layed #actorMenu[id][id][id][data-dialogue="npc"],html.ui545 body.qa338cam #actorMenu[id][id][id][data-dialogue="npc"],html.ui545-cover body #actorMenu[id][id][id][data-dialogue="npc"]{display:none!important}
 @media(hover:hover){html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button:hover{background:#e5d7c6!important;border-radius:8px!important}}
 </style>
+<script id="cine-npc-dialogue-scroll">
+(function(){
+ const selector='#actorMenu[data-dialogue="npc"] button';
+ const find=e=>e.target instanceof Element?e.target.closest(selector):null;
+ function start(b){if(!b||b.dataset.cineScroll)return;const label=b.querySelector('.cine-choice-label');if(!label)return;const distance=Math.ceil(label.scrollWidth-label.clientWidth);if(distance<2)return;b.style.setProperty('--cine-scroll-distance',distance+'px');b.style.setProperty('--cine-scroll-duration',Math.max(3.2,distance/32+2)+'s');b.dataset.cineScroll='1'}
+ function stop(b){if(!b)return;delete b.dataset.cineScroll;b.style.removeProperty('--cine-scroll-distance');b.style.removeProperty('--cine-scroll-duration')}
+ document.addEventListener('pointerover',e=>{const b=find(e);if(b&&e.pointerType!=='touch'&&!b.contains(e.relatedTarget))start(b)});
+ document.addEventListener('pointerout',e=>{const b=find(e);if(b&&!b.contains(e.relatedTarget)&&!b.matches(':focus-visible'))stop(b)});
+ document.addEventListener('focusin',e=>{const b=find(e);if(b&&b.matches(':focus-visible'))start(b)});
+ document.addEventListener('focusout',e=>{const b=find(e);if(b&&!b.matches(':hover'))stop(b)});
+})();
+</script>
 <script id="cine-npc-dialogue-camera">
 (function(){
  if(!window.UI545)return;

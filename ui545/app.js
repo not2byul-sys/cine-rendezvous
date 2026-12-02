@@ -46,6 +46,8 @@ const hud=createCinemaHUD(root,{channels:Array.from({length:chN()},(_,i)=>String
  if(key==='settings'){openSettings();return}
 }});U.hud=hud;
 const base=hud.element,baseDock=base.querySelector('.vc-dock'),baseSys=base.querySelector('.vc-system'),baseChan=base.querySelector('.vc-channel');
+baseSys.querySelector('[data-action=help]')?.remove();
+for(const k of ['music','mute']){const b=baseSys.querySelector('[data-action='+k+']');if(b){b.hidden=true;b.style.setProperty('display','none','important')}}
 base.querySelector('.vc-action').remove();/* 상황 액션은 운영 #ctxbar가 맡는다 */
 base.querySelector('.vc-toast').remove();/* 알림은 운영 toast()가 맡는다 */
 /* ── HUD: 상영관·아지트 ─────────────────────────────────── */
@@ -81,12 +83,8 @@ function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('
  const sig=[kind,shown(yt),shown(ex)&&ex.textContent,shown(vol),shown(snd),sndOn,shown(full),shown(csnd),csndOn,shown(mus),musOn,innerWidth<700].join('|');
  if(sig!==zoneSig){zoneSig=sig;layer.dataset.zone=kind==='hall'?'hall':'club';zLeft.replaceChildren();zSys.replaceChildren();
   if(kind==='hall'){if(shown(yt))zLeft.append(glassBtn('유튜브에서 보기',pathIcon('external'),()=>press($('cyt')),'vc-glass'));
-   if(shown(snd)||shown(vol)){const g=E('div','vc-zone-vol vc-glass');if(shown(snd)){const a=glassBtn(sndOn?'영화 소리 끄기':'영화 소리 켜기',sysIcon('mute'),()=>{press($('qa133snd'));syncSoon()},'vc-zone-audio',false);a.setAttribute('aria-pressed',String(sndOn));g.append(a)}
-    if(shown(vol)){const r=E('input');r.type='range';r.min=0;r.max=100;r.value=vol.value;r.setAttribute('aria-label','영화 소리 크기');const out=E('output','',String(vol.value));r.oninput=()=>{const v=D.querySelector('#qa157vol input');if(v){v.value=r.value;v.dispatchEvent(new Event('input',{bubbles:true}));v.dispatchEvent(new Event('change',{bubbles:true}))}out.textContent=r.value};g.append(r,out)}zSys.append(g)}
-   if(shown(full))zSys.append(glassBtn('관람 모드',pathIcon('full'),()=>{if(U.openViewMode)U.openViewMode();else press($('qa133full'));syncSoon()},'vc-glass',false))}
+   if(shown(full))zSys.append(glassBtn('관람 모드',pathIcon('full'),()=>{if(U.openViewMode)U.openViewMode();else press($('qa133full'));syncSoon()},'vc-glass',false));zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   else{if(shown(ex))zLeft.append(glassBtn(ex.textContent.trim()||'나가기',pathIcon('exit'),()=>press($('qa384x')),'vc-glass'));
-   if(shown(mus)){const b=glassBtn('배경음악'+(musOn?' 끄기':' 켜기'),sysIcon('music'),()=>{press($('lobbyMusic'));syncSoon()},'vc-glass vc-zone-audio',false);b.setAttribute('aria-pressed',String(musOn));zSys.append(b)}
-   if(shown(csnd)){const b=glassBtn('영상 소리'+(csndOn?' 끄기':' 켜기'),sysIcon('mute'),()=>{press($('qa413snd'));syncSoon()},'vc-glass vc-zone-audio',false);b.setAttribute('aria-pressed',String(csndOn));zSys.append(b)}
    zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   zLeft.hidden=!zLeft.childElementCount;zSys.hidden=!zSys.childElementCount}
  mirrorDock(zDock,kind==='hall',kind==='club')}
@@ -101,7 +99,7 @@ function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe((
   const t=safe(()=>($('chtx').textContent+' '+$('cnt').textContent).trim(),'로비 01');if(baseChan.firstChild.textContent!==t)hud.setChannel(t);
   baseChan.style.visibility=shown($('chip'))?'':'hidden';
   /* 접속 인원: 지금 채널은 실제 접속자(나 + 접속 중인 다른 관객) 수. 다른 채널은 서버가 알려 주지 않아 '—' */{const cur=String(parseInt(safe(()=>$('cnt').textContent,'1'),10)||1).padStart(2,'0'),n=1+safe(()=>NPCS.filter(x=>x!==me&&x.userData&&x.userData.remote&&x.visible!==false).length,0),k=cur+':'+n;if(U._occ!==k){U._occ=k;hud.setOccupancy({[cur]:n})}}
-  const mus=$('lobbyMusic');const mb=base.querySelector('[data-action=music]');mb.hidden=!shown(mus);if(mus)hud.setPressed('music',mus.getAttribute('aria-pressed')==='true');
+  const mus=$('lobbyMusic');const mb=base.querySelector('[data-action=music]');if(mb)mb.hidden=true;if(mus)hud.setPressed('music',mus.getAttribute('aria-pressed')==='true');
   hud.setPressed('mute',!safe(()=>CinemaAudio.muted,false))}
  else renderZone(kind)}
 let soon=0;const syncSoon=()=>{if(soon)return;soon=setTimeout(()=>{soon=0;safe(sync)},40)};U.sync=syncSoon;
@@ -115,7 +113,14 @@ function openSettings(){activeKey='settings';const content=E('div','vc-settings'
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
  menu.append(E('h3','','서비스'),settingsRow('공유하기','극장 링크 공유',()=>{modal.close();safe(()=>window.qa267Share())}),settingsRow('아이디·비밀번호 관리',id?'등록된 아이디: '+id:'미등록 · 기록 저장 및 불러오기',openAccount));
  const qbox=E('div','vc-settings-group');qbox.append(E('h3','','화면'),E('label','','화질'));const sel=E('select','vc-modal-select');sel.setAttribute('aria-label','화질 설정');for(const [v,t] of [['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']]){const o=E('option','',t);o.value=v;sel.append(o)}sel.value=window.QA484Q||'auto';sel.onchange=()=>{window.QA484Q=sel.value;safe(()=>localStorage.setItem('aic.quality',sel.value));notify('화질 설정을 변경했어요.')};qbox.append(sel);
- content.append(qbox,menu);modal.open({title:'설정',content,buttons:[ok('닫기')]})}
+ const audio=E('div','vc-settings-group');audio.append(E('h3','','소리'));
+ const toggle=(label,get,change)=>{const b=settingsRow(label,'',()=>{change();refresh();syncSoon()});const state=b.querySelector('.vc-settings-chevron');state.style.fontSize='14px';state.style.fontWeight='600';const refresh=()=>{const on=!!get();b.setAttribute('aria-pressed',String(on));state.textContent=on?'켜짐':'꺼짐';state.style.color=on?'var(--modal-ink)':'var(--modal-muted)'};refresh();return b};
+ audio.append(toggle('배경음악',()=>safe(()=>BGM.on,false),()=>{safe(()=>A.bgm());safe(()=>CinemaAudio.updateButton())}),toggle('전체 소리',()=>!safe(()=>CinemaAudio.muted,false),()=>safe(()=>CinemaAudio.setMuted(!CinemaAudio.muted))));
+ const zone=safe(()=>me?String(curZone(me)):'',''),hall=D.body.classList.contains('inhall')||zone[0]==='H';
+ if(hall){const snd=$('qa133snd'),vol=D.querySelector('#qa157vol input');if(snd)audio.append(toggle('영화 소리',()=>!safe(()=>ytMuted,true),()=>press(snd)));
+  if(vol){const line=E('label','','영화 소리 크기'),out=E('output','',vol.value+'%'),r=E('input');r.type='range';r.min=0;r.max=100;r.value=vol.value;r.style.width='100%';r.style.accentColor='var(--modal-ink)';r.setAttribute('aria-label','영화 소리 크기');line.style.display='flex';line.style.justifyContent='space-between';line.append(out);r.oninput=()=>{vol.value=r.value;vol.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=r.value+'%'};audio.append(line,r)}}
+ else if(zone==='B'||zone==='P'){const cs=$('qa413snd');if(cs&&!cs.hidden)audio.append(toggle('영상 소리',()=>cs.getAttribute('aria-pressed')==='true',()=>press(cs)))}
+ content.append(audio,qbox,menu);modal.open({title:'설정',content,buttons:[ok('닫기')]})}
 function openAccount(){const body=E('div','vc-settings'),info=E('div','vc-settings-account');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
  info.append(E('strong','',id||'등록된 아이디가 없어요.'),E('small','',id?'등록된 기록을 관리할 수 있어요.':'아이디 등록 후 가방과 수집함의 기록을 저장할 수 있어요.'));body.append(info);

@@ -7013,7 +7013,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
   }catch(e){}toast('버렸어요');try{hudUpd()}catch(e){}refresh()};
  const trash=x=>ask('버릴까요?','버리기',()=>discard(x));
  const big=c=>{const x=info(c);if(!x)return;const T=['버리기',()=>trash(x)],X=['닫기'],im=c.querySelector('img');
-  if(x.t==='keep'){const k=J('aic.keeps',[])[x.i];if(k&&window.QA336&&QA336.open(k,{trash:cl=>{cl();trash(x)}}))return;view({img:im&&im.src,cap:k?k.nm:'',btns:[X,T]});return}
+  if(x.t==='keep'){const k=J('aic.keeps',[])[x.i];if(k&&window.QA336&&QA336.open(k,{}))return;view({img:im&&im.src,cap:k?k.nm:'',btns:[X,T]});return}
   if(x.t==='ticket'){const cl=c.cloneNode(true);cl.querySelectorAll('.qa338t').forEach(o=>o.remove());view({html:'<div class="tk">'+cl.innerHTML+'</div>',btns:[X,T]});return}
   if(x.t==='held'){const b=[X,T];if(!x.flower)b.push(['먹기',()=>{const i=HELD.findIndex(h=>h.k===x.k);closeBag();if(i>=0)try{startEat(i)}catch(e){}},1]);view({img:cut((window.QA287SNACK||{})[x.k]||'')||(im&&im.src),cap:(IT[x.k]||[])[1]||'',btns:b});return}
   if(x.t==='photo'){const p=qa68List()[x.i];if(!p)return;view({img:p.src,photo:1,btns:[X,['다운받기',()=>{try{qa68Download(qa68Blob(p.src))}catch(e){}}],T]});return}
@@ -7156,7 +7156,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
 </script>
 <style id="qa336-css">#qa270 .cell img.p3{width:68px;height:68px;object-fit:contain;flex:none;pointer-events:none}
 #qa336v{position:fixed;inset:0;z-index:97;background:rgba(16,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;color:#f5ebdf;font-family:'Noto Sans KR',sans-serif}
-#qa336v{background:rgba(16,8,12,.86)}#qa336v canvas{position:static!important;display:block;flex:none;width:min(86vw,400px)!important;height:min(86vw,400px)!important;touch-action:none;cursor:grab}#qa336v .zb{display:flex;gap:8px}
+#qa336v{background:rgba(16,8,12,.86)}#qa336v:where(dialog){box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;outline:none}#qa336v::backdrop{background:transparent}#qa336v:not([open]){display:none}#qa336v canvas{position:static!important;display:block;flex:none;width:min(86vw,400px)!important;height:min(86vw,400px)!important;touch-action:none;cursor:grab}#qa336v .zb{display:flex;gap:8px}
 #qa336v b{font:500 17px/1.4 'Noto Sans KR',sans-serif}#qa336v p{margin:0;color:#b8a5a9;font:400 14px 'Noto Sans KR',sans-serif}
 #qa336v button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 14px/40px 'Noto Sans KR',sans-serif}</style>
 <script id="qa336-props">/* QA336: 받은 소품을 실제 모양 그대로 3D로 — 가방 썸네일 · 자세히 보기 · 선물 고르기 */
@@ -7201,18 +7201,21 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2;
    const {S3,C3}=TR.st,m=build(nm);m.rotation.set(-.1,-.22,0)/* QA480: 평평하게 놓고 내려다본 느낌 */;m.scale.multiplyScalar(1.5)/* QA338: 슬롯에서 다른 아이템과 비슷한 크기로 */;S3.add(m);TR.r.render(S3,C3);u=TR.r.domElement.toDataURL('image/png');S3.remove(m)}catch(e){u=''}
   return cache[nm]=u};
  let V=null;
- const close=()=>{if(!V)return;cancelAnimationFrame(V.raf);try{V.r.dispose();V.r.forceContextLoss()}catch(e){}V.el.remove();V=null};
+ const close=()=>{const v=V;if(!v)return;V=null;cancelAnimationFrame(v.raf);try{v.r.dispose();v.r.forceContextLoss()}catch(e){}try{if(v.el.open)v.el.close()}catch(e){}v.el.remove()};
  const open=(x,opt)=>{if(!x||typeof THREE==='undefined')return false;close();
-  try{const el=document.createElement('div');el.id='qa336v';const d=x.t?new Date(x.t):null,ds=d?d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate():'';
+  try{const el=document.createElement('dialog');el.id='qa336v';el.setAttribute('aria-label',(x.nm||'소품')+' 상세보기');const d=x.t||x.ts?new Date(x.t||x.ts):null,ds=d?d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate():'';
    el.innerHTML='<canvas width="800" height="800"></canvas><b></b><p></p><div class="zb"><button type="button">닫기</button>'+(opt&&opt.trash?'<button type="button" data-k="trash">버리기</button>':'')+'</div>';el.querySelector('b').textContent=x.nm||'';el.querySelector('p').textContent=[x.from||'',ds].filter(Boolean).join(' · ');
-   const cv=el.querySelector('canvas'),r=mkR(cv);r.setSize(800,800,false);const {S3,C3}=stage(),m=build(x.nm);S3.add(m);let ry=-.22,rx=-.1/* QA480 */,drag=null,auto=true;
-   const stop=e=>e.stopPropagation();['pointerdown','pointerup','touchstart','touchend','wheel'].forEach(t=>el.addEventListener(t,stop));
-   cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};auto=false;cv.setPointerCapture(e.pointerId)});
-   cv.addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-drag.x)*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}});
-   cv.addEventListener('pointerup',()=>{drag=null;auto=true});
+   const cv=el.querySelector('canvas'),r=mkR(cv);V={el,r,raf:0};r.setSize(800,800,false);const {S3,C3}=stage(),m=build(x.nm);S3.add(m);let ry=-.22,rx=-.1,drag=null,last=null;
+   const stop=e=>e.stopPropagation();['pointerdown','pointerup','pointermove','pointercancel','touchstart','touchmove','touchend','wheel','keydown'].forEach(t=>el.addEventListener(t,stop));
+   cv.addEventListener('pointerdown',e=>{if(drag)return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+   cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;ry+=(e.clientX-drag.x)*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag.y)*.01));drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+   const release=e=>{if(drag&&drag.id===e.pointerId)drag=null};['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,release));
+   el.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();close()});
    el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.k==='trash'){opt.trash(close);return}if(e.target===el||b)close()});
-   document.body.appendChild(el);V={el,r,raf:0};
-   const tick=()=>{if(!V)return;if(auto)ry+=.012;m.rotation.set(rx,ry,0);r.render(S3,C3);V.raf=requestAnimationFrame(tick)};tick();return true}
+   document.body.appendChild(el);if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','');
+   const viewer=V;
+   const tick=now=>{if(V!==viewer)return;if(!el.isConnected||!el.open){close();return}const dt=last===null?0:Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!drag)ry+=dt*.72;m.rotation.set(rx,ry,0);r.render(S3,C3);viewer.raf=requestAnimationFrame(tick)};
+   tick(performance.now());return true}
   catch(e){close();return false}};
  window.QA336={img,open,has:nm=>!!B[nm],B/* QA479: 새 소품을 밖에서 더할 수 있게 */};
 })();

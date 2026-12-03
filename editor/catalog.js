@@ -1,4 +1,4 @@
-export const palette = ["#E5DBC5","#BE9A6B","#B39745","#AC5738","#813B43","#C18D89","#777A48","#8A9B84","#78929E","#79566C","#573521","#393638","#F05537","#C3DBC7","#C2A059","#F6C2AD","#E3E0D3","#444E22","#152349","#9B732A"];
+export const palette = ['#A92A36','#CD8237','#D6A12A','#3F5A34','#2F6A6A','#2A3A5E','#6C4A6F','#6A3A1E','#E9DCC3','#AB9DD1','#7C7773','#E9A8B8'];
 export const parts = {top:'상의',bottom:'하의',hat:'모자',glasses:'안경',bag:'가방',shoes:'신발'};
 export const items = {
   glasses:[['none','없음'],['round','라운드 안경'],['sun','선글라스'],['square','사각 안경']],

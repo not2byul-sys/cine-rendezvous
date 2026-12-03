@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const menu=()=>{const m=html.match(/const MENU=(\{vendor:[^;]*?\});/);return Function('return '+m[1].replace(/\/\*[\s\S]*?\*\//g,''))()};
 test('QA485: 판매 장소별 메뉴 = 노션 파는 곳',()=>{const M=menu();
- assert.deepStrictEqual(M.shop,['glacier','rivoli','fruitc','bebert','lemon','reglisse']);
+ assert.deepStrictEqual(M.shop,['glacier','rivoli','fruitc','bebert','lemon','reglisse','sucette']);
  assert.deepStrictEqual(M.ouv,['glacier','cone','bebert','rivoli','cacahuete']);
  assert.deepStrictEqual(M.cafe,['espresso','creme','vinchaud','eclair','cake','croi']);
  assert.deepStrictEqual(M.cbcafe,['allonge','chocchaud','liegeois','cake','croi']);

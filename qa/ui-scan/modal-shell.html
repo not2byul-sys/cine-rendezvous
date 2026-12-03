@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko" class="ui545"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- UI 단독 측정 하네스(3D 없음): 공통 모달 셸·버튼·필드의 computed-style. 사용: chromium --headless --dump-dom --window-size=W,H file://…/modal-shell.html?theme=cream -->
+<link rel="stylesheet" href="../../ui545/tokens/tokens.css"><link rel="stylesheet" href="../../ui545/proto.css"><link rel="stylesheet" href="../../ui545/app.css"></head>
+<body style="margin:0;background:#222"><div id="ui545">
+<dialog class="vc-modal" id="m" open><header class="vc-modal-header"><div class="vc-modal-heading"><h2 class="vc-modal-title">모달 제목</h2><p class="vc-modal-description">안내 문구</p></div><button class="vc-modal-close" type="button"><svg width="22" height="22" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+<div class="vc-modal-body"><div class="vc-extra"><input type="text" placeholder="입력"><textarea></textarea></div><select class="vc-modal-select"><option>자동</option></select></div>
+<footer class="vc-modal-footer"><button type="button" class="secondary">취소</button><button type="button" class="primary">확인</button><button type="button" class="primary" id="dis" disabled>비활성</button></footer></dialog></div>
+<pre id="out"></pre>
+<script>
+const q=new URLSearchParams(location.search);const m=document.getElementById('m');m.dataset.theme=q.get('theme')==='cream'?'cream':'burgundy';
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,500))]).then(()=>{const g=(s,p)=>{const e=m.querySelector(s);return e?getComputedStyle(e)[p]:null};
+const R=(s)=>{const e=s==='#m'?m:m.querySelector(s);const r=e.getBoundingClientRect();return [r.width,r.height].map(x=>+x.toFixed(2)).join('x')};
+const props={'.vc-modal-header':['paddingTop','paddingRight','paddingBottom','paddingLeft','columnGap'],'.vc-modal-heading':['paddingTop'],'.vc-modal-title':['fontSize','fontWeight','lineHeight','letterSpacing','color'],'.vc-modal-description':['fontSize','lineHeight','letterSpacing','color','marginTop'],'.vc-modal-body':['paddingTop','paddingRight','paddingBottom','paddingLeft','fontSize'],'.vc-modal-footer':['paddingTop','paddingRight','paddingBottom','paddingLeft','columnGap'],
+'.vc-modal-footer .primary':['height','minHeight','borderRadius','paddingTop','paddingRight','fontSize','fontWeight','lineHeight','letterSpacing','backgroundColor','color','fontFamily'],'.vc-modal-footer .secondary':['height','borderRadius','fontSize','fontWeight','lineHeight','letterSpacing','backgroundColor','color','borderTopWidth','borderTopColor'],'#dis':['opacity','backgroundColor','color'],
+'.vc-extra input':['height','paddingLeft','paddingTop','borderRadius','borderTopWidth','borderTopColor','fontSize','lineHeight','letterSpacing','color','backgroundColor'],'.vc-extra textarea':['paddingLeft','borderRadius','fontSize'],'.vc-modal-select':['height','paddingLeft','paddingRight','borderRadius','fontSize','letterSpacing','backgroundColor','color'],'.vc-modal-close':['width','height','borderRadius']};
+const o={vw:innerWidth,theme:m.dataset.theme,modal:{w:R('#m'),radius:getComputedStyle(m).borderRadius,bg:getComputedStyle(m).backgroundColor,border:getComputedStyle(m).borderTopColor},font:document.fonts.check("14px 'Noto Sans KR'")};
+for(const s in props){o[s]={};for(const p of props[s])o[s][p]=g(s,p);o[s].size=R(s)}
+document.getElementById('out').textContent=JSON.stringify(o)})
+</script></body></html>

@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><!-- 폭 W의 iframe에서 modal-shell.html 측정(헤드리스 최소 창 폭 500 제한 우회). chromium --allow-file-access-from-files … ?w=390&theme=cream -->
+<body><iframe id="f" style="border:0;height:844px"></iframe><pre id="out"></pre><script>
+const q=new URLSearchParams(location.search),f=document.getElementById('f');f.style.width=q.get('w')+'px';f.src='modal-shell.html?theme='+(q.get('theme')||'burgundy');
+f.onload=()=>setTimeout(()=>{document.getElementById('out').textContent=f.contentDocument.getElementById('out').textContent},1200)
+</script>

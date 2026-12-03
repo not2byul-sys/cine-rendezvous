@@ -539,7 +539,7 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 #vc-first-gift .vc-gift-open,#vc-first-gift .vc-gift-close{height:36px!important}
 #vc-first-gift::after{width:14px;height:14px;bottom:-7px}
 .iv-full-view::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-@media(max-width:699px){.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image img{max-width:100%;max-height:42dvh;width:auto;height:auto;object-fit:contain}.iv-full-view[data-welcome=true] .iv-full-art{width:min(72vw,300px);max-height:45dvh}.iv-full-view[data-welcome=true] .iv-full-art img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
+@media(max-width:699px){.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image img{max-width:100%;max-height:36dvh;width:auto;height:auto;object-fit:contain}.iv-full-view[data-welcome=true] .iv-full-art{width:min(72vw,300px);max-height:45dvh}.iv-full-view[data-welcome=true] .iv-full-art img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
 #cine-phone-pov{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
 #cine-phone-pov img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}
 #cine-phone-pov button{font:500 14px/20px 'Noto Sans KR',sans-serif;cursor:pointer}
@@ -559,3 +559,6 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
  #ui545 .vc-hud .vc-dock{width:min(440px,90%);max-width:calc(100% - 24px)}
  #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock,#ui545 .vc-hud.vc-zone-hud[data-zone=club] .vc-dock{width:min(352px,72%);max-width:calc(100% - 24px)}
 }
+
+/* Use the screen viewport for both the newsreel and its film-grain transition. */
+#cine #qa110pre > :is(video,iframe,canvas){box-sizing:border-box;border-radius:0!important;object-fit:cover}

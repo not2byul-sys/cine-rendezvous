@@ -5578,7 +5578,7 @@ html body #qa127map .g button.tk{background:rgba(246,231,204,.07)!important}
 html body #qa127map .g button.me{background:#f6e7cc!important}
 html body #qa127map .x{color:var(--sc-fg)!important}
 html body div#qa127map[hidden]{display:none!important}/* QA269: 로비에서 좌석표가 보이던 오류 */
-html body.cineseat:not(.qa141need):not(.qa141done) #watch{display:none!important}/* QA141: 영화 보기 버튼 숨김(자동 상영) */
+html body.cineseat.qa135play:not(.qa141done) #watch,html body #cine:has(#qa110pre) #watch{display:none!important}/* 재생 준비 중 중앙 버튼, 상영 중 숨김 */
 html body.cineseat #watch{background:var(--sc-bg)!important;color:#f6e7cc!important;border:0!important;backdrop-filter:blur(20px) saturate(1.6)!important}
 </style>
 <style id="qa143-hud">

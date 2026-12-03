@@ -7,8 +7,11 @@ test('548개 변수 + 모바일 모드 55개 중복 정의(responsive) 구조', 
   const mobile = css.slice(css.indexOf('@media (max-width:480px)'), css.indexOf('/* CINÉ DS v1 · 3D Primitives'));
   const mobileNames = [...mobile.matchAll(/^ {2}(--[\w-]+):/gm)].map(m => m[1]);
   assert.strictEqual(mobileNames.length, 55);
-  assert.strictEqual(new Set(names).size - 0, 548);
-  assert.strictEqual(names.length, 548 + 55);
+  // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반 — 변수가 늘어도 하드코딩 수정 불필요
+  const total = [...css.matchAll(/^\/\* CINÉ DS v1 · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
+  assert.ok(total >= 548);
+  assert.strictEqual(new Set(names).size, total);
+  assert.strictEqual(names.length, total + 55);
 });
 test('모든 var() 참조가 정의되어 있음', () => {
   const defined = new Set(rootDecls.map(m => m[1]));
@@ -17,4 +20,19 @@ test('모든 var() 참조가 정의되어 있음', () => {
 test('3D 변수는 --cine-3d-* / --ds-3dp-* 네임스페이스로 분리', () => {
   const d3 = rootDecls.filter(m => /^--(cine-3d-|ds-3dp-)/.test(m[1]));
   assert.strictEqual(d3.length, 143);
+});
+test('길이 변수는 단위 포함(px) — 단위 없는 숫자 금지(FONT_WEIGHT·원시 primitives 제외)', () => {
+  const bad = rootDecls.filter(m => /^--(cine-size-|ticket-|size-|modal-)/.test(m[1]) && /^-?[\d.]+$/.test(m[2].trim()));
+  assert.deepStrictEqual(bad.map(m => m[1]), []);
+  for (const n of ['--cine-size-review-star-height', '--cine-size-review-textarea-height', '--cine-size-cinema-pill-height', '--ticket-inventory-artwork-width', '--ticket-box-office-artwork-width'])
+    assert.ok(rootDecls.some(m => m[1] === n && /^\d+px$/.test(m[2])), n);
+});
+test('2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 var()로 소비', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const block = app.slice(app.indexOf('DS 2단계'));
+  assert.ok(block.length > 500);
+  const defined = new Set(rootDecls.map(m => m[1]));
+  const used = [...block.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]).filter(n => !/^--modal-(bg|ink|muted|secondary|primary|primary-ink)$/.test(n));
+  assert.ok(used.length > 30);
+  for (const n of used) assert.ok(defined.has(n), n + ' 미정의');
 });

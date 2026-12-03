@@ -27,9 +27,11 @@ function fmt(v, val) {
   if (v[2] === 'COLOR') { const a = Math.round(val.a * 255); return '#' + hex2(val.r) + hex2(val.g) + hex2(val.b) + (a === 255 ? '' : hex2(val.a)); }
   if (v[2] === 'STRING') return `'${val}', sans-serif`;
   const n = +(+val).toFixed(4);
+  // 소비 컬렉션(semantic/responsive)의 리터럴 길이 변수는 px 단위 부여. FONT_WEIGHT 등 단위 없는 값은 그대로
+  if (v[2] === 'FLOAT' && byId.get(v[0]).ci >= 1 && /^(ALL_SCOPES|WIDTH_HEIGHT|CORNER_RADIUS|GAP|STROKE_FLOAT)/.test(v[4][0] || '') && !v[4].includes('FONT_WEIGHT')) return n + 'px';
   return String(n);
 }
-const out = ['/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 tokens/*.json (548 변수) */'];
+const out = ['/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 tokens/*.json (' + cols.reduce((a, c) => a + c.variables.length, 0) + ' 변수) */'];
 const seen = new Set(); let count = 0;
 FILES.forEach((f, ci) => {
   const c = cols[ci], modes = c.collection.modes;
@@ -45,7 +47,8 @@ FILES.forEach((f, ci) => {
       `/* 모드 ${modes[1].name} */`, '@media (max-width:480px){:root{', ...emit(modes[1]), '}}');
   }
 });
-if (count !== 548) throw new Error('변수 수 ' + count);
+const total = cols.reduce((a, c) => a + c.variables.length, 0);
+if (count !== total) throw new Error('변수 수 ' + count + ' ≠ 원본 ' + total);
 const css = out.join('\n') + '\n';
 const target = new URL('../ui545/tokens/tokens.css', import.meta.url);
 if (check) { if (fs.readFileSync(target, 'utf8') !== css) { console.error('tokens.css 불일치'); process.exit(1); } console.log('OK', count); }

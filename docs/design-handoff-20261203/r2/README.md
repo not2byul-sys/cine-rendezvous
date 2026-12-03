@@ -1,0 +1,13 @@
+# CINÉ RENDEZ-VOUS 디자인 기준 · r2
+이 폴더의 데이터는 현재 Figma 디자인 시스템(2026-12-03 갱신)의 읽기 전용 스냅샷이다. 이전 r1(548 변수)을 대체한다. 최신 버전은 상위 폴더 LATEST.json으로 확인한다.
+- 원본: https://www.figma.com/design/jzgUUNCrSDmACH3dWpoxgT/?node-id=505-948
+- tokens/ : 5개 컬렉션, 583 변수. r1 대비 추가 35개(캐릭터 관련 수치 16, 색상/라인 19), 기존 548개 변수 값/별칭 변경·삭제 없음. webSyntax 미지정 시 기존 생성기 네임스페이스 규칙 유지. 모든 길이 소비 변수 px 단위 검증.
+- text-styles.json : 43개, 기존과 동일.
+- components.json, patterns.json, cases.json : 활성 공통 마스터 155개, 패턴 마스터 63개, 상위 케이스/검수 인스턴스 327개. 각 파일 delta는 r1 대비 루트 기하 및 신규 ID 비교이며 내부 레이어 차이를 모두 나타내지 않는다.
+- layers/masters-01~19.json : 218개 활성 마스터, 2019 레이어/오버라이드 레코드. layers/cases-01~11.json : Cases 보드 계층 및 실제 케이스 1458 레이어/오버라이드 레코드. Reference 보존용 마스터는 기준에서 제외한다.
+- 페이지별 start/next/total은 레코드 범위(0-based, next exclusive). 첫 4개 masters 파일은 rows 객체 배열, 이후는 keys/dict/table 압축 형식. 복원: table.map(row => Object.fromEntries(Array.from({length:row.length/2},(_,i)=>[keys[row[2*i]],dict[row[2*i+1]]]))).
+- 레코드: i=node ID, r=root ID, p=parent ID, n=name, t=type, g=[x,y,w,h], a=auto-layout [direction,H/V sizing,padding T/R/B/L,gap,cross-gap,primary/counter alignment,wrap] 또는 [H/V sizing], rad=radius, f/s=fill/stroke, sw=stroke weight, sa=stroke align, b=bound variable, mode=explicit variable modes, tx=[text,font,size,lineHeight,tracking,horizontal/vertical alignment,textAutoResize,style ID], m=main component ID, cp=component props, def=component property definitions, ref=property refs, ov=overriddenFields, e=effects, v=hidden flag, o=opacity, rot=rotation, abs=absolute, cn=constraints, limits=[minW,maxW,minH,maxH], clip=clipping, scale=instance scale. Paint S=[S,color,opacity,visible,bound color id], I=[I,imageHash,scaleMode,opacity,visible,imageTransform]. 기타 paint에는 gradientStops/transform 포함. 중첩 인스턴스는 원본 참조와 명시적 오버라이드로 기록한다. 실제 벡터 경로, 이미지 바이트, 혼합 텍스트 런 및 런타임 3D 렌더 등 완전한 렌더 복제 자료는 아니다. 해당 항목은 Figma 원본 및 게임 원본 자산을 대조하고 누락은 보고한다.
+## 구현 규칙
+기존 README의 적용 및 QA 기준 유지. 단 r2의 현재 Figma 값과 사용자 직접 수정이 r1보다 우선한다. 사용자가 수정한 내용을 구버전 코드로 되돌리지 않는다. 토큰→최소 공통 컴포넌트→패턴→케이스 순서. 마스터/토큰을 재사용하고 동일 구조는 한 마스터, 실제 케이스에서만 PC/Mobile 비교. 기존 코드 구조(CSS custom properties, flex/grid, media query, 공통 JS) 유지. Tailwind/신규 의존성/런타임 CSS 생성 금지. 레이아웃 스펙의 CSS 길이 차이 0px를 목표로 하되 렌더러 차이와 동적 이미지/3D는 별도 기록. 코드와 Figma의 모순은 사용자 승인 기준에 따라 해결하고 임의 디자인을 금지한다. 새 캐릭터 편집기 케이스도 포함되지만 3D 프리뷰와 텍스처 및 미확인 자산은 원본 실시간 구현을 유지한다. 시안에 남은 오버플로우/클리핑 등 기능 결함을 기계적으로 재현하지 않고 보고한다.
+## 버전 운영
+모든 작업 시작 전에 GitHub #9 최신 댓글과 상위 LATEST.json을 확인한다. 최신 snapshot revision을 작업/QA 보고에 기록한다. 새 UI에도 현재 공통 컴포넌트와 토큰을 먼저 사용한다. 사용자 Figma 수정이 있으면 ChatGPT가 스냅샷을 갱신하고 최신 revision을 배정한다. 현재 적용 버전과 최신 버전의 차이를 검토하여 해당 변경부터 반영한다. 사용자 승인 없는 디자인 재해석, 이전 snapshot 회귀, 중복 CSS, 신규 임의 규격 금지. 적용이 끝난 범위 및 미반영 항목을 보고한다. 기존 CLAUDE.md의 역할·브랜치·배포·크레딧 원칙은 유지한다.

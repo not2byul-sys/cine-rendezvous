@@ -1915,7 +1915,7 @@ function mk(name,col,o={}){if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);
   /* 멀리 있으면 NPC 앞 1.3m까지 다가가서 말하기 */if(d>2.4||curZone(me)!==zn){const ux=d>.01?dx/d:0,uz=d>.01?dz/d:1;walkTo(me,g.position.x+ux*1.3,g.position.z+uz*1.3,zn,{after:talk})}else talk()},pt:{x:0,z:0,zone:'L0'}};INTER.push(hb)}
  if(!o.originalViewing)softenAvatarOverhead(n);setTimeout(()=>{softenObject(g);try{charTone(g);qa258Pop(g,1)}catch(e){}},0);
  if(name){g.userData.displayName=name;g.userData.isPlayer=!!o.me;const gh=new THREE.Mesh(new THREE.BoxGeometry(.95,2.1,.85),new THREE.MeshBasicMaterial({visible:false}));gh.position.y=1.05;gh.userData.giftAvatar=g;g.add(gh);AVATAR_HITS.push(gh)}
- /* QA409: 이름표는 머리·모자 꼭대기 바로 위(아랫변 기준) — 카메라가 높아도 모자를 가리지 않게 */try{const hb=new THREE.Box3();g.updateMatrixWorld(true);hb.setFromObject(n)/* 몸 전체 중 가장 높은 곳 = 머리·모자 꼭대기 */;const top=isFinite(hb.max.y)?hb.max.y/(g.scale.y||1):2.1;g.userData.headTop=top;const t=g.getObjectByName('avatar-tag');if(t){t.position.y=top+.01;const ph=t.userData.px?t.userData.px[1]:27;t.center.set(.5,-2/ph)}}catch(e){}
+ /* QA409: 이름표는 머리·모자 꼭대기 바로 위(아랫변 기준) — 카메라가 높아도 모자를 가리지 않게 */try{const hb=new THREE.Box3();g.updateMatrixWorld(true);hb.setFromObject(n)/* 몸 전체 중 가장 높은 곳 = 머리·모자 꼭대기 */;const top=isFinite(hb.max.y)?hb.max.y/(g.scale.y||1):2.1;g.userData.headTop=top;const t=g.getObjectByName('avatar-tag');if(t){t.position.y=top+.005;const ph=t.userData.px?t.userData.px[1]:27;t.center.set(.5,-1/ph)}}catch(e){}
  return g}
 /* 관람 화면의 앞줄 관객: 로비의 mk() 모델·재질을 그대로 쓰는 투명 3D 레이어. */
 var AUD3D=null;
@@ -3938,11 +3938,11 @@ const Multiplayer=(()=>{
   const text=String(message||'').trim().slice(0,50);if(!text)return;
   // Same canvas, font, dimensions and white background as NPC bubbles.
   const sprite=bubble(text);
-  sprite.position.y=2.6+sprite.scale.y/2;
+  qa78Bubble(avatar,sprite);
   sprite.renderOrder=12;
   const u=avatar.userData;
   if(u.mpBubble){avatar.remove(u.mpBubble);u.mpBubble.material.map.dispose();u.mpBubble.material.dispose()}
-  avatar.add(sprite);u.mpBubble=sprite;
+  u.mpBubble=sprite;
   const token=u.mpBubbleToken=(u.mpBubbleToken||0)+1;
   setTimeout(()=>{
     if(u.mpBubbleToken!==token)return;
@@ -5257,7 +5257,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
 (function(){function tick(){try{if(typeof QA435C==='undefined'||typeof zoneOf!=='function')return;S.children.forEach(c=>{const u=c.userData;if(!u||!u.legs||u.base==null||u.qa262pv)return;const zz=zoneOf(c.position.x,c.position.z,u.lvl||0),inH=!!(zz&&zz[0]==='H');if(inH&&!u.q435)return;const k=(inH?HSC:.82*QA435C)*AVS*u.base;u.q435=!inH;if(Math.abs(c.scale.x-k)>.001)c.scale.setScalar(k)})}catch(e){}}setInterval(tick,250);setTimeout(tick,300)})();
 </script>
 <script id="qa109-seated-tag">/* QA109: 앉으면 이름표를 머리 바로 위로(서 있을 때 머리와 이름표 간격을 그대로 유지) */
-(function(){const V=new THREE.Vector3();function tick(){try{S.traverse(o=>{if(o.name!=='avatar-tag')return;const av=o.parent,u=av&&av.userData;if(!u||!u.head)return;if(u.tagY0==null)u.tagY0=o.position.y;if(u.seat){u.head.getWorldPosition(V);av.worldToLocal(V);const y=u.headTop!=null?V.y+(u.headTop-1.6)+.01:Math.min(u.tagY0,V.y+.48)/* QA123: 앉으면 머리 바로 위 · QA409: 모자 높이까지 */;if(Math.abs(o.position.y-y)>.01)o.position.y=y}else if(o.position.y!==u.tagY0)o.position.y=u.tagY0})}catch(e){}}setInterval(tick,400);setTimeout(tick,1500)})();
+(function(){const V=new THREE.Vector3();function tick(){try{S.traverse(o=>{if(o.name!=='avatar-tag')return;const av=o.parent,u=av&&av.userData;if(!u||!u.head)return;if(u.tagY0==null)u.tagY0=o.position.y;if(u.seat){u.head.getWorldPosition(V);av.worldToLocal(V);const y=u.headTop!=null?V.y+(u.headTop-1.6)+.005:Math.min(u.tagY0,V.y+.48)/* QA123: 앉으면 머리 바로 위 · QA409: 모자 높이까지 */;if(Math.abs(o.position.y-y)>.01)o.position.y=y}else if(o.position.y!==u.tagY0)o.position.y=u.tagY0})}catch(e){}}setInterval(tick,400);setTimeout(tick,1500)})();
 </script>
 <script id="qa110-preshow">/* QA110 → QA171: 상영 전 인트로 — 관리자에 등록한 인트로 영화(기본: 1979 뉴스)를 차례로 튼 뒤, 인트로가 소리와 함께 페이드아웃되고 본편이 소리와 함께 페이드인. 인트로 동안 본편은 멈춰 있어 소리가 겹치지 않음. 영화가 끝나면 엔딩 자막이 올라가고 FIN → 앉은 자리 그대로 불이 서서히 켜짐 */
 (function(){const KEY='aic.preshow',NEWS0='media/news-1979.mp4';
@@ -5390,6 +5390,9 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
   glacier:{nm:'아이스크림 바 포장지',v:[{t:'GLACIER NORD',s:'Vanille enrobée chocolat'}]},
   bebert:{nm:'캐러멜 상자 뚜껑',v:[{t:'CARAMEL BÉBERT',s:'Caramels tendres au beurre'}]},
   rivoli:{nm:'초콜릿 은박지',v:[{t:'CHOCOLAT RIVOLI',s:'Chocolat au lait'}]},
+  cone:{nm:'콘 아이스크림 포장지',v:[{t:'Cornet glacé',s:''}]},
+  croi:{nm:'크루아상 종이 봉지',v:[{t:'Croissant',s:''}]},
+  reglisse:{nm:'감초 봉봉 포장지',v:[{t:'Réglisse',s:''}]},
   /* QA485: 첫 방문 기념 초콜릿을 먹으면 자동 수집되는 빈 틴케이스(opening-chocolate-empty.png) */openchoc:{nm:'첫 방문 기념 초콜릿 틴케이스',limited:1,v:[{t:'',s:'첫 방문 기념 한정판'}]}
  };
  const get=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};let ch=0;Object.keys(o).forEach(id=>{if(/^pop/.test(id)){delete o[id];ch=1;return}const [k,vi]=id.split(':');if(vi==='1'){/* 예전 한정판은 기본판 수량에 합침 */o[k+':0']=(o[k+':0']||0)+(o[id]||0);delete o[id];ch=1}});if(ch)try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}return o}catch(e){return {}}},put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
@@ -6692,7 +6695,9 @@ html body #qa276gate .qa134 input:focus{border-color:rgba(246,231,204,.45)}
 (function(){const B='qa95_assets/snack/',K=['glacier','rivoli','bebert','fruitc','lemon']/* QA458: 팝콘 삭제 */;
  const P={},G={};K.forEach(k=>{P[k]=B+k+'_c.webp';G[k]=B+k+'_pkg_c.webp'})/* QA467: 배경 없는 그림으로 통일 */;
  /* Dec 2: recovered existing illustrated menu assets, optimized to 512px WebP. */
- Object.assign(P,{"allonge":"qa95_assets/snack/notion/allonge.webp","cake":"qa95_assets/snack/notion/cake.webp","cheese":"qa95_assets/snack/notion/cheese.webp","chocchaud":"qa95_assets/snack/notion/chocchaud.webp","cone":"qa95_assets/snack/notion/cone.webp","creme":"qa95_assets/snack/notion/creme.webp","croi":"qa95_assets/snack/notion/croi.webp","crokm":"qa95_assets/snack/notion/crokm.webp","eclair":"qa95_assets/snack/notion/eclair.webp","espresso":"qa95_assets/snack/notion/espresso.webp","liegeois":"qa95_assets/snack/notion/liegeois.webp","reglisse":"qa95_assets/snack/notion/reglisse.webp","vinchaud":"qa95_assets/snack/notion/vinchaud.webp"});G.cone='qa95_assets/snack/notion/cone_pkg.webp';
+ Object.assign(P,{"allonge":"qa95_assets/snack/notion/allonge.webp","cake":"qa95_assets/snack/notion/cake.webp","cheese":"qa95_assets/snack/notion/cheese.webp","chocchaud":"qa95_assets/snack/notion/chocchaud.webp","cone":"qa95_assets/snack/notion/cone.webp","creme":"qa95_assets/snack/notion/creme.webp","croi":"qa95_assets/snack/notion/croi.webp","crokm":"qa95_assets/snack/notion/crokm.webp","eclair":"qa95_assets/snack/notion/eclair.webp","espresso":"qa95_assets/snack/notion/espresso.webp","liegeois":"qa95_assets/snack/notion/liegeois.webp","reglisse":"qa95_assets/snack/notion/reglisse.webp","vinchaud":"qa95_assets/snack/notion/vinchaud.webp"});const illustrations=B+'notion/';
+ for(const k of ['cacahuete','wine','wwine'])P[k]=illustrations+k+'.webp';
+ for(const k of ['cone','croi','reglisse'])G[k]=illustrations+k+'_pkg.webp';
  window.QA287SNACK=P;window.QA287PKG=G;
  /* 미리 받아 두면 매점을 열 때 바로 보임 */setTimeout(()=>[...new Set([...Object.values(P),...Object.values(G)])].forEach(u=>{const i=new Image();i.src=u}),4000);
 })();
@@ -7762,9 +7767,10 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 <style id="cine-npc-dialogue-style">
 /* NPC answers are one compact vertical list, separate from the permanent HUD.
    Existing multiplayer action chips and object controls remain unchanged. */
-html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:auto!important;right:max(16px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--q3b) + 90px + var(--qa-keyboard-offset,0px))!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(192px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:8px!important;box-sizing:border-box!important;background:#f3e9da!important;border:1px solid rgba(80,55,45,.18)!important;border-radius:16px!important;box-shadow:0 6px 22px #24171030!important;animation:none!important}
-html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button{width:100%;flex:none;justify-content:flex-start!important;text-align:left!important;color:#39262d!important;background:transparent!important;border-radius:0!important;border:0!important;min-height:42px!important;height:auto!important;white-space:nowrap!important;min-width:0!important;padding:6px!important;box-shadow:none!important;font:500 14px/22px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:auto!important;right:max(16px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--q3b) + 90px + var(--qa-keyboard-offset,0px))!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(192px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:6px!important;box-sizing:border-box!important;background:#f3e9da!important;border:1px solid rgba(80,55,45,.18)!important;border-radius:16px!important;box-shadow:0 6px 22px #24171030!important;animation:none!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button{width:100%;flex:none;justify-content:flex-start!important;text-align:left!important;color:#39262d!important;background:transparent!important;border-radius:0!important;border:0!important;min-height:38px!important;height:auto!important;white-space:nowrap!important;min-width:0!important;padding:4px!important;box-shadow:none!important;font:500 14px/22px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button::before{content:none!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actorGift"]::before{content:"🎁"!important;background:none!important;flex:none;width:auto;height:auto}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button+button{border-top:0!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button>.cine-choice-label{display:block;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button>.cine-choice-label>.cine-choice-text{white-space:nowrap}

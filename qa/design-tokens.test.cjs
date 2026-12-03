@@ -1,4 +1,4 @@
-// 디자인 토큰 CSS 정합 검사 (정적): 548 변수 중복 없음·var() 참조 해소·모드 정의
+// 디자인 토큰 CSS 정합 검사 (정적): 583 변수(r2) 중복 없음·var() 참조 해소·모드 정의
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const css = fs.readFileSync(path.join(__dirname, '../ui545/tokens/tokens.css'), 'utf8');
 const rootDecls = [...css.matchAll(/^ {2}(--[\w-]+):(.*);$/gm)];
@@ -6,12 +6,12 @@ test('548개 변수 + 모바일 모드 55개 중복 정의(responsive) 구조', 
   const names = rootDecls.map(m => m[1]);
   const mobile = css.slice(css.indexOf('@media (max-width:480px)'), css.indexOf('/* CINÉ DS v1 · 3D Primitives'));
   const mobileNames = [...mobile.matchAll(/^ {2}(--[\w-]+):/gm)].map(m => m[1]);
-  assert.strictEqual(mobileNames.length, 55);
+  assert.strictEqual(mobileNames.length, 71); // r2: 기존 55 + 편집기 수치 16
   // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반 — 변수가 늘어도 하드코딩 수정 불필요
   const total = [...css.matchAll(/^\/\* CINÉ DS v1 · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
-  assert.ok(total >= 548);
+  assert.strictEqual(total, 583); // r2 (r1 548 + 35)
   assert.strictEqual(new Set(names).size, total);
-  assert.strictEqual(names.length, total + 55);
+  assert.strictEqual(names.length, total + 71);
 });
 test('모든 var() 참조가 정의되어 있음', () => {
   const defined = new Set(rootDecls.map(m => m[1]));
@@ -19,13 +19,21 @@ test('모든 var() 참조가 정의되어 있음', () => {
 });
 test('3D 변수는 --cine-3d-* / --ds-3dp-* 네임스페이스로 분리', () => {
   const d3 = rootDecls.filter(m => /^--(cine-3d-|ds-3dp-)/.test(m[1]));
-  assert.strictEqual(d3.length, 143);
+  assert.strictEqual(d3.length, 159);
 });
 test('길이 변수는 단위 포함(px) — 단위 없는 숫자 금지(FONT_WEIGHT·원시 primitives 제외)', () => {
   const bad = rootDecls.filter(m => /^--(cine-size-|ticket-|size-|modal-)/.test(m[1]) && /^-?[\d.]+$/.test(m[2].trim()));
   assert.deepStrictEqual(bad.map(m => m[1]), []);
   for (const n of ['--cine-size-review-star-height', '--cine-size-review-textarea-height', '--cine-size-cinema-pill-height', '--ticket-inventory-artwork-width', '--ticket-box-office-artwork-width'])
     assert.ok(rootDecls.some(m => m[1] === n && /^\d+px$/.test(m[2])), n);
+});
+test('r2: r1 548 변수 이름이 보존되고 신규 35개가 추가됨', () => {
+  const names = new Set(rootDecls.map(m => m[1]));
+  for (const n of ['--cine-modal-padding', '--cine-modal-radius', '--cine-3d-clothing-10', '--cine-size-review-star-height', '--size-modal-body']) assert.ok(names.has(n), n);
+  for (const n of ['--editor-width', '--editor-color-chip-height', '--cine-editor-line', '--cine-3d-clothing-20']) assert.ok(names.has(n), n);
+  const lens = rootDecls.filter(m => /^--editor-/.test(m[1]));
+  assert.strictEqual(lens.length, 32); // 16개 × (PC + Mobile 모드)
+  for (const m of lens) assert.match(m[2], /^\d+px$/, m[1]);
 });
 test('2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 var()로 소비', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');

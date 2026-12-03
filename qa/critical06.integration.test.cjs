@@ -42,7 +42,7 @@ test('a far touch pauses immediately and approaches the facing side before openi
   assert(Math.abs(me.userData.path[0].z) < 1e-9);
   assert.equal(nodes.has('actorMenu'), false);
   arrive();
-  assert(nodes.get('actorMenu').innerHTML.includes('손 흔들기'));
+  assert(nodes.get('actorMenu').innerHTML.includes('박수'));
   assert(!nodes.get('actorMenu').innerHTML.includes('선물주기'));
   ctx.dismissActor();
   assert.equal(nodes.has('actorMenu'), false);

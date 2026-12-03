@@ -188,7 +188,7 @@
 .iv-full-art[data-fit=card]>.iv-image img{width:100%;height:100%;max-height:none}
 .iv-full-art[data-fit=wrap] img{width:auto;max-height:66dvh}
 .iv-full-buttons{width:auto;gap:8px}
-.iv-full-buttons button{min-width:0;min-height:48px;height:48px;padding:0 20px;font:500 15px/1.5 'Noto Sans KR',sans-serif}
+.iv-full-buttons button{min-width:0;min-height:42px;height:42px;padding:0 20px;font:500 15px/1.5 'Noto Sans KR',sans-serif}
 .iv-full-buttons button.secondary{background:#39252c;border:1px solid rgba(245,235,223,.5)}
 .iv-full-title{font:600 20px/1.4 'Noto Sans KR',sans-serif;color:#f6f0ea;word-break:keep-all}
 .iv-full-name{font:500 17px/1.4 'Noto Sans KR',sans-serif;color:#f6f0ea;text-align:center}
@@ -512,3 +512,21 @@ dialog:has(>main>.preview>.avatar) .nm-modal:not([open]){display:none!important}
 .vc-modal[data-theme=cream] .vc-modal-footer .secondary:not(:disabled){border:1px solid #54293280;background:transparent;color:#542932}
 @media(hover:hover) and (pointer:fine){.vc-modal[data-theme=cream] .vc-modal-footer .secondary:not(:disabled):hover{border-color:#542932;filter:none}}
 @media(max-width:480px){.vc-order{gap:12px}.vc-order-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vc-modal .vc-order-card{padding:8px;gap:5px}.vc-order-visual{height:84px}.vc-order-description{font-size:11px;line-height:1.5}}
+
+/* Ticket detail: artwork to caption 38px; caption to actions 12px. */
+.iv-full-view[data-mode=detail] .iv-full-content:has(>.iv-full-art[data-fit=ticket]){gap:12px}
+.iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin:26px 0 0;color:#f6f0ea}
+.iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]{width:min(390px,100%)}
+@media(max-width:699px){
+ .iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]{width:min(280px,100%)}
+}
+
+/* Character editor reusable controls. */
+dialog.vc-avatar-demo .preview .vc-name-field{max-width:206px}
+dialog.vc-avatar-demo .vc-name-field .nm-edit{order:1}
+dialog.vc-avatar-demo .vc-name-field input{padding:0 0 0 10px}
+dialog:has(>main>.preview>.avatar).vc-avatar-demo .grid button{padding:6px;background:#f3e4c4;color:#28171d}
+dialog:has(>main>.preview>.avatar).vc-avatar-demo .grid button:is(:hover,[aria-pressed=true]){border-color:#f5ebdf;background:#f3e4c4}
+dialog:has(>main>.preview>.avatar).vc-avatar-demo .grid.chars button img{aspect-ratio:100/112}
+.vc-avatar-demo .editor-part-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+.vc-avatar-demo .editor-part-heading .editor-part-reset{display:grid;place-items:center;flex:none;width:36px;height:36px;margin:0;padding:0}

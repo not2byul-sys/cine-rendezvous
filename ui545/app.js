@@ -108,13 +108,25 @@ setInterval(()=>safe(sync),600);addEventListener('resize',syncSoon);
 
 /* ── 도움말 · 설정 ─────────────────────────────────────── */
 function openHelp(){activeKey='help';modal.open({title:'조작 방법',description:'바닥 또는 오브젝트를 클릭해 이동합니다.',buttons:[ok()]})}
-const settingsRow=(label,sub,fn)=>{const b=E('button','vc-settings-row');b.type='button';const t=E('div','vc-settings-label');t.append(E('strong','',label));if(sub)t.append(E('small','',sub));b.append(t,E('span','vc-settings-chevron','›'));b.onclick=fn;return b};
+LUC['chevron-right']='<path d="m9 18 6-6-6-6"/>';
+U.chevronRight=()=>{
+  const icon=E('span','vc-settings-chevron');
+  icon.innerHTML=lucide('chevron-right');
+  icon.setAttribute('aria-hidden','true');
+  return icon;
+};
+const settingsRow=(label,sub,fn,indicator=U.chevronRight())=>{
+  const b=E('button','vc-settings-row');b.type='button';
+  const t=E('div','vc-settings-label');t.append(E('strong','',label));
+  if(sub)t.append(E('small','',sub));
+  b.append(t,indicator);b.onclick=fn;return b;
+};
 function openSettings(){activeKey='settings';const content=E('div','vc-settings'),menu=E('div','vc-settings-group');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
  menu.append(E('h3','','서비스'),settingsRow('공유하기','극장 링크 공유',()=>{modal.close();safe(()=>window.qa267Share())}),settingsRow('아이디·비밀번호 관리',id?'등록된 아이디: '+id:'미등록 · 기록 저장 및 불러오기',openAccount));
  const qbox=E('div','vc-settings-group');qbox.append(E('h3','','화면'),E('label','','화질'));const sel=E('select','vc-modal-select');sel.setAttribute('aria-label','화질 설정');for(const [v,t] of [['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']]){const o=E('option','',t);o.value=v;sel.append(o)}sel.value=window.QA484Q||'auto';sel.onchange=()=>{window.QA484Q=sel.value;safe(()=>localStorage.setItem('aic.quality',sel.value));notify('화질 설정을 변경했어요.')};qbox.append(sel);
  const audio=E('div','vc-settings-group');audio.append(E('h3','','소리'));
- const toggle=(label,get,change)=>{const b=settingsRow(label,'',()=>{change();refresh();syncSoon()});const state=b.querySelector('.vc-settings-chevron');state.style.fontSize='14px';state.style.fontWeight='600';const refresh=()=>{const on=!!get();b.setAttribute('aria-pressed',String(on));state.textContent=on?'켜짐':'꺼짐';state.style.color=on?'var(--modal-ink)':'var(--modal-muted)'};refresh();return b};
+ const toggle=(label,get,change)=>{const state=E('span');const b=settingsRow(label,'',()=>{change();refresh();syncSoon()},state);state.style.fontSize='14px';state.style.fontWeight='600';const refresh=()=>{const on=!!get();b.setAttribute('aria-pressed',String(on));state.textContent=on?'켜짐':'꺼짐';state.style.color=on?'var(--modal-ink)':'var(--modal-muted)'};refresh();return b};
  audio.append(toggle('배경음악',()=>safe(()=>BGM.on,false),()=>{safe(()=>A.bgm());safe(()=>CinemaAudio.updateButton())}),toggle('전체 소리',()=>!safe(()=>CinemaAudio.muted,false),()=>safe(()=>CinemaAudio.setMuted(!CinemaAudio.muted))));
  const zone=safe(()=>me?String(curZone(me)):'',''),hall=D.body.classList.contains('inhall')||zone[0]==='H';
  if(hall){const snd=$('qa133snd'),vol=D.querySelector('#qa157vol input');if(snd)audio.append(toggle('영화 소리',()=>!safe(()=>ytMuted,true),()=>press(snd)));

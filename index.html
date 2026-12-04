@@ -5269,7 +5269,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
    const dx=target.position.x-me.position.x,dz=target.position.z-me.position.z,d=Math.hypot(dx,dz);if(d>6){L.t=performance.now();return}
    const k=ease(L,3.2),want=clampN(3.3+d*.55,3.7,5.2);if(n++%6===0)try{Q.clip=clipDist(target,want)}catch(e){Q.clip=99}
    /* 서 있을 때는 내 캐릭터가 상대를 바라봄(카메라는 돌지 않음) */if(!(me.userData.path||[]).length&&d<3.2)me.rotation.y+=wrap(Math.atan2(dx,dz)-me.rotation.y)*k;
-   /* Portrait dialogue: keep world-space bubble attached, rotate camera only when clipped. */if(innerWidth<700&&innerHeight>innerWidth&&d<3.2&&target.userData.b){const bub=target.userData.b,nd=bub.getWorldPosition(new THREE.Vector3()).project(C),half=Math.min(innerWidth/2-16,(bub.userData.px?.[0]||220)/2),x=(nd.x+1)*innerWidth/2;if(Q.frameYaw===null&&(x-half<16||x+half>innerWidth-16))Q.frameYaw=Math.atan2(dx,dz);if(Q.frameYaw!==null){camYaw+=wrap(Q.frameYaw-camYaw)*k;yawV=0}}camPitchT+=(.2-camPitchT)*k;camDistT+=(Math.min(want,Q.clip)-camDistT)*k},33)}
+   camPitchT+=(.2-camPitchT)*k;camDistT+=(Math.min(want,Q.clip)-camDistT)*k},33)}
  window.qa49TalkCam={start,stop};
  const sm=showActorMenu,da=dismissActor;showActorMenu=function(target){const r=sm.apply(this,arguments);try{start(target)}catch(e){}return r};dismissActor=function(){const r=da.apply(this,arguments);try{if(!Q.until)stop(true)}catch(e){}return r};
  /* 선물 건네기도 같은 방식(회전 없음), 7초 뒤 원래 거리·높이로 복귀 */

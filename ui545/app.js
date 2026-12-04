@@ -38,6 +38,14 @@ U.notice=(title,description)=>modal.open({title,description,buttons:[ok()]});
 
 /* ── HUD: 로비 ─────────────────────────────────────────── */
 const chN=()=>safe(()=>CFG.CHANNELS.length,5)/* 핸드오프: 채널 01~05 */,cap=()=>safe(()=>CFG.CHANNELS[0].cap,30);
+// The handoff's embedded SVG images use matching 14/18px viewBoxes. Normalize
+// their strokes before mounting; CSS cannot reach paths inside an <img>.
+for(const key of ['chevron','music','mute','help','settings']){
+ const asset=window.CINEMA_HUD_ASSETS?.[key];
+ if(!asset?.startsWith('data:image/svg+xml;base64,'))continue;
+ const svg=atob(asset.split(',')[1]).replace(/stroke-width="[^"]+"/g,'stroke-width="1.33"');
+ window.CINEMA_HUD_ASSETS[key]='data:image/svg+xml;base64,'+btoa(svg);
+}
 const hud=createCinemaHUD(root,{channels:Array.from({length:chN()},(_,i)=>String(i+1).padStart(2,'0')),capacity:cap(),onAction:(key,v)=>{
  if(key==='channel-select'){const i=parseInt(v,10)-1,cur=parseInt(safe(()=>$('cnt').textContent,'1'),10)-1;if(i!==cur)safe(()=>A.chsel({i:String(i)}));syncSoon();return}
  if(key==='music'){const b=$('lobbyMusic');if(b)b.click();syncSoon();return}

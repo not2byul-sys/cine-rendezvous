@@ -69,5 +69,5 @@ test('Art Pass 04: lobby light colours, lamp tint, café cushion and lounge leat
   assert(source.includes('return new THREE.Color(...v.map(x=>1+(x/mx-1)*.7))'));
   assert(source.includes('o.color.lerp(new THREE.Color(0xfff4e8),.5)'));
   assert(!source.includes('CUS=qaCM('));/* Art Pass 05~08(12/01): 승인 위치·의자로 갱신 */
-  assert(source.includes('LT=new THREE.MeshPhongMaterial({color:0x536044,'));/* chatgpt-dev ae28041(12/04): 그레테 얄크 올리브 가죽으로 갱신 */
+  assert(source.includes('LT:new THREE.MeshPhongMaterial({color:0x536044,'));/* 15e9d36(12/04): 얄크 118 공통 재질 객체(JALK118_MATERIALS)로 옮겨짐 — 색 값은 그대로 */
 });

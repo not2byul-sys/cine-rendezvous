@@ -2565,7 +2565,7 @@ function thonet209Chair(x,z,rot,y=0,zone='L0'){
 /* 04 대기 좌석: 회녹색 벨벳 암체어 4 + 낮은 마호가니 테이블 + 영화 잡지·홍보물 */
 function vArm(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
  /* 미드센추리 라운지 체어: 티크 원목 프레임(기울어진 다리·곡선 팔걸이) + 올리브 가죽 쿠션(버튼·파이핑) */
- const TK=new THREE.MeshPhongMaterial({color:0x563b2c,shininess:45,specular:0x3a2416}),LT=new THREE.MeshPhongMaterial({color:0x536044,shininess:38,specular:0x555b43}),LD=new THREE.MeshPhongMaterial({color:0x353b27,shininess:40});
+ const TK=new THREE.MeshPhongMaterial({color:0x8a4f2a,shininess:45,specular:0x3a2416}),LT=new THREE.MeshPhongMaterial({color:0x536044,shininess:38,specular:0x555b43}),LD=new THREE.MeshPhongMaterial({color:0x353b27,shininess:40});
  const bx=(w,h,d,m,px,py,pz,p=g)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);p.add(o);return o};
  const rod=(a,b,r,m)=>{const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),L=A.distanceTo(Bv),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,L,10),m);o.position.copy(A).add(Bv).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(o);return o};
  [-1,1].forEach(sd=>{const X=sd*.42;

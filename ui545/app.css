@@ -642,3 +642,7 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{height:42
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{inset:0;border-radius:999px;background:rgba(46,26,32,.82)}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]::before{background:#f5ebdf}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]{font-weight:500!important}
+
+/* Context action surface matches production and Figma 507:961; dock glass remains independent. */
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true])::before{background:rgba(46,26,32,.82)!important}
+@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:rgba(46,26,32,.92)!important}}

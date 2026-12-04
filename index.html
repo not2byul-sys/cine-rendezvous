@@ -2563,9 +2563,17 @@ function thonet209Chair(x,z,rot,y=0,zone='L0'){
 /* QA239: 로비 테이블 · 의자 2개 하나 더 — 마들렌 할머니가 에스프레소를 마시는 자리 */{const m_=layBeg(),x=2.6,z=11.4,wood=cafeWalnut();const top=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.045,48),wood);top.position.set(x,.74,z);S.add(top);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.70,20),wood);stem.position.set(x,.37,z);S.add(stem);const base=new THREE.Mesh(new THREE.CylinderGeometry(.20,.24,.05,28),wood);base.position.set(x,.025,z);S.add(base);
  const W_=new THREE.MeshPhongMaterial({color:0xf6f1e6,shininess:60});const sau=new THREE.Mesh(new THREE.CylinderGeometry(.075,.06,.012,24),W_);sau.position.set(x+.12,.768,z-.18);S.add(sau);bentwoodChair(x,z-.85,0);bentwoodChair(x,z+.85,Math.PI);window.QA239TBL={x,z};layEnd(m_,'lobby-table-2','로비 테이블 · 의자 2개 (2)',0)}
 /* 04 대기 좌석: 회녹색 벨벳 암체어 4 + 낮은 마호가니 테이블 + 영화 잡지·홍보물 */
-function vArm(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
- /* 미드센추리 라운지 체어: 티크 원목 프레임(기울어진 다리·곡선 팔걸이) + 올리브 가죽 쿠션(버튼·파이핑) */
- const TK=new THREE.MeshPhongMaterial({color:0x8a4f2a,shininess:45,specular:0x3a2416}),LT=new THREE.MeshPhongMaterial({color:0x536044,shininess:38,specular:0x555b43}),LD=new THREE.MeshPhongMaterial({color:0x353b27,shininess:40});
+/* Jalk 118: all four seats and the cloned item portrait share one material set.
+   Restrained neutral self-fill reduces the difference between opposing orientations
+   without changing the approved olive/teak base colors or the lobby lighting. */
+const JALK118_MATERIALS={
+ TK:new THREE.MeshPhongMaterial({color:0x8a4f2a,shininess:45,specular:0x3a2416,emissive:0x8a4f2a,emissiveIntensity:.12}),
+ LT:new THREE.MeshPhongMaterial({color:0x536044,shininess:38,specular:0x555b43,emissive:0x536044,emissiveIntensity:.16}),
+ LD:new THREE.MeshPhongMaterial({color:0x353b27,shininess:40,emissive:0x353b27,emissiveIntensity:.12})
+};
+function vArm(x,z,rot){const g=new THREE.Group();g.name='Grete Jalk 118';g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
+ /* 동일 모델: 티크 원목·올리브 가죽, 앞면 단추·절개선. */
+ const {TK,LT,LD}=JALK118_MATERIALS;
  const bx=(w,h,d,m,px,py,pz,p=g)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);p.add(o);return o};
  const rod=(a,b,r,m)=>{const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),L=A.distanceTo(Bv),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,L,10),m);o.position.copy(A).add(Bv).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(o);return o};
  [-1,1].forEach(sd=>{const X=sd*.42;

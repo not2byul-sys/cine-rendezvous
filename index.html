@@ -1356,7 +1356,7 @@ const shMark=()=>[S.children.length,SPOTS.length,INTER.length];
 /* QA472: 소프트 클레이 — 무광 재질 + 둥근 모서리 상자. qaClay 는 로비 아이템 재질의 번들거림만 낮춘다(색·질감·관리자 색 설정은 그대로). window.QA472_OFF=1 이면 끔 */
 const qaCM=(c,s=8)=>new THREE.MeshPhongMaterial({color:c,shininess:s,specular:0x1a1512});
 function qaRB(w,h,d,r,m,x,y,z,p){r=Math.max(.004,Math.min(r,w/2-.002,h/2-.002,d/2-.002));const b=r*.6,X=w/2-b,Y=h/2-b,c=Math.max(.002,Math.min(r*.7,X-.001,Y-.001)),s=new THREE.Shape();s.moveTo(-X+c,-Y);s.lineTo(X-c,-Y);s.quadraticCurveTo(X,-Y,X,-Y+c);s.lineTo(X,Y-c);s.quadraticCurveTo(X,Y,X-c,Y);s.lineTo(-X+c,Y);s.quadraticCurveTo(-X,Y,-X,Y-c);s.lineTo(-X,-Y+c);s.quadraticCurveTo(-X,-Y,-X+c,-Y);const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});g.translate(0,0,-(d-2*b)/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(p||S).add(o);return o}
-function qaClay(a,b){if(window.QA472_OFF)return;const fix=m=>{if(!m||!m.isMeshPhongMaterial||m.userData.clay)return;m.userData.clay=1;if(m.transparent){m.shininess=Math.min(m.shininess,45)}else{m.shininess=Math.min(m.shininess,9);m.specular.setHex(0x17120f)}m.needsUpdate=true};for(let i=a,n=b==null?S.children.length:b;i<n;i++){const o=S.children[i];if(!o||(o.userData&&o.userData.legs))continue;o.traverse(q=>{if(q.isMesh&&q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(fix)})}}
+function qaClay(a,b){if(window.QA472_OFF)return;const fix=m=>{if(!m||!m.isMeshPhongMaterial||m.userData.clay||m.userData.jalk118Approved)return;m.userData.clay=1;if(m.transparent){m.shininess=Math.min(m.shininess,45)}else{m.shininess=Math.min(m.shininess,9);m.specular.setHex(0x17120f)}m.needsUpdate=true};for(let i=a,n=b==null?S.children.length:b;i<n;i++){const o=S.children[i];if(!o||(o.userData&&o.userData.legs))continue;o.traverse(q=>{if(q.isMesh&&q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(fix)})}}
 /* 마크 이후 생성된 물체를 (cx,cz) 기준으로 a만큼 회전 (위치·방향·앉는 자리·걷기 지점 포함) */function shRot(m,cx,cz,a){const c=Math.cos(a),sn=Math.sin(a),rp=(x,z)=>[cx+(x-cx)*c+(z-cz)*sn,cz-(x-cx)*sn+(z-cz)*c];for(let i=m[0];i<S.children.length;i++){const o=S.children[i];const [x,z]=rp(o.position.x,o.position.z);o.position.x=x;o.position.z=z;o.rotation.y+=a}for(let i=m[1];i<SPOTS.length;i++){const sp=SPOTS[i];const [x,z]=rp(sp.x,sp.z);sp.x=x;sp.z=z;if(sp.rot!=null)sp.rot+=a}for(let i=m[2];i<INTER.length;i++){const ac=INTER[i].userData.act;if(ac&&ac.pt){const [x,z]=rp(ac.pt.x,ac.pt.z);ac.pt.x=x;ac.pt.z=z}}}
 function shTo(m,dx,dz){for(let i=m[0];i<S.children.length;i++){const o=S.children[i];o.position.x+=dx;o.position.z+=dz}for(let i=m[1];i<SPOTS.length;i++){SPOTS[i].x+=dx;SPOTS[i].z+=dz}for(let i=m[2];i<INTER.length;i++){const a=INTER[i].userData.act;if(a&&a.pt){a.pt.x+=dx;a.pt.z+=dz}}}
 /* QA245: 마크 이후 생성된 물체를 (ax,ay,az) 기준으로 k배 — 위치·크기·앉는 자리(높이 포함)·걷기 지점. 사람(아바타)은 크기는 그대로 자리만 옮김 */function shScale(m,k,ax,ay,az){const P=(x,a)=>a+(x-a)*k;for(let i=m[0];i<S.children.length;i++){const o=S.children[i];o.position.x=P(o.position.x,ax);o.position.z=P(o.position.z,az);o.position.y=P(o.position.y,ay);const u=o.userData||{};if(u.legs){if(u.floorOffset!=null)u.floorOffset*=k;const h=u.home;if(h&&!SPOTS.includes(h)){h.x=P(h.x,ax);h.z=P(h.z,az);h.y=P(h.y||0,ay);if(h.seatHeight!=null)h.seatHeight*=k;if(h.seatFront!=null)h.seatFront*=k}}else o.scale.multiplyScalar(k)}
@@ -2575,6 +2575,7 @@ const JALK118_MATERIALS={
  LT:new THREE.MeshPhongMaterial({color:0x536044,shininess:26,specular:0x303627,emissive:0x536044,emissiveIntensity:.025}),
  LD:new THREE.MeshPhongMaterial({color:0x353b27,shininess:40,emissive:0x353b27,emissiveIntensity:.12})
 };
+Object.values(JALK118_MATERIALS).forEach(m=>{m.userData.keep=1;m.userData.jalk118Approved=1});
 function vArm(x,z,rot){const g=new THREE.Group();g.name='Grete Jalk 118';g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
  /* 동일 모델: 티크 원목·올리브 가죽, 앞면 단추·절개선. */
  const {TK,LT,LD}=JALK118_MATERIALS;
@@ -4885,7 +4886,7 @@ S.children.forEach(root=>{if(HSET.has(root)||root===me)return;root.traverse(o=>{
 CLUBG.forEach(o=>{if(o.isLight){o.color.setHex(0xffd9b3);o.intensity*=.85;if(o.userData.i!=null)o.userData.i*=.85}});
 /* Soft lighting: gentler local peaks and broader, restrained highlights. */
 const SOFT_MATERIALS=new Set();/* WeakSet은 객체가 아닌 값에서 오류가 나므로 Set 사용 */
-function softenSurface(m){if(!m||typeof m!=='object'||SOFT_MATERIALS.has(m))return;SOFT_MATERIALS.add(m);if(m.isMeshPhongMaterial){m.shininess=Math.max(6,Math.min(38,m.shininess*.6));if(m.specular)m.specular.multiplyScalar(.58);m.needsUpdate=true}}
+function softenSurface(m){if(!m||typeof m!=='object'||SOFT_MATERIALS.has(m)||m.userData?.jalk118Approved)return;SOFT_MATERIALS.add(m);if(m.isMeshPhongMaterial){m.shininess=Math.max(6,Math.min(38,m.shininess*.6));if(m.specular)m.specular.multiplyScalar(.58);m.needsUpdate=true}}
 /* QA59: 소프트 클레이 질감 — 번들거림을 없애고 자체 발광을 줄여 과한 노출을 낮춤. 면의 방향에 따른 부드러운 음영이 남아 점토처럼 보임. 금속 장식과 팔레트 재질(벽·바닥·문틀)은 제외 */
 const CLAY_DONE=new WeakSet();function clayify(m){if(!m||typeof m!=='object'||CLAY_DONE.has(m)||m.userData&&(m.userData.keep||m.userData.clay))return;CLAY_DONE.add(m);/* QA484: 이미 보정한 재질을 복제(clone)한 것에는 다시 적용하지 않음 — 복제본마다 한 번씩 더 적용돼 미리보기 얼굴이 회백색으로 바래던 문제 */try{(m.userData||(m.userData={})).clay=1}catch(e){}if(!(m.isMeshPhongMaterial||m.isMeshLambertMaterial)||m.transparent)return;const metal=m.isMeshPhongMaterial&&m.userData.metal;if(m.isMeshPhongMaterial&&!metal){m.shininess=Math.min(m.shininess,7);if(m.specular)m.specular.multiplyScalar(.3)}if(m.color){/* QA483: 맑지만 튀지 않게 — 채도를 조금 낮추고 어두운 색을 들어 올리며 누런 기를 덜어 냄(전에는 색을 0.9배로 눌러 어두웠음) */const c=m.color,l=.3*c.r+.59*c.g+.11*c.b,S=.86;let r=l+(c.r-l)*S,g=l+(c.g-l)*S,b=l+(c.b-l)*S;r=.05+r*.93;g=.05+g*.93;b=.055+b*.94;const mm=(r+g)/2;if(b<mm)b+=(mm-b)*.22;c.setRGB(r,g,b)}if(m.emissive)m.emissive.multiplyScalar(metal?.8:.5);m.needsUpdate=true}
 function clayObject(root){root.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(clayify)})}
@@ -5996,7 +5997,7 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
 </script>
 <script id="qa253-itemtone">/* QA253: 로비 아이템(가구·소품)도 NPC처럼 살짝 톤업 — 흰색 7% */
 (function(){if(typeof LAYI==='undefined')return;const W=new THREE.Color(0xffffff),K=.07,done=new Set();
- const tone=m=>{if(!m||done.has(m)||m.isMeshBasicMaterial||!m.color)return;done.add(m);m.color.lerp(W,K);const u=m.userData&&m.userData.lp;if(u&&u.c)u.c.lerp(W,K)};
+ const tone=m=>{if(!m||done.has(m)||m.isMeshBasicMaterial||!m.color||m.userData?.jalk118Approved)return;done.add(m);m.color.lerp(W,K);const u=m.userData&&m.userData.lp;if(u&&u.c)u.c.lerp(W,K)};
  window.qa253Tone=()=>LAYI.forEach(it=>it.objs.forEach(e=>e.o.traverse(o=>{if(o.isSprite||o.isLight)return;for(let x=o;x;x=x.parent)if(x.userData&&(x.userData.legs||x.userData.displayName))return;(Array.isArray(o.material)?o.material:[o.material]).forEach(tone)})));
  qa253Tone();
 })();

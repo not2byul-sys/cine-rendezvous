@@ -21,15 +21,12 @@ if(typeof qa13Punch==='function'){const _p=qa13Punch;
   const old=w.querySelector('.en-ticket');if(old)old.replaceWith(ticketEl(d));safe(()=>w.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:220}));safe(()=>beep());return p}}
 
 /* ── 영화 정보 ─────────────────────────────────────────── */
-const hallFilm=h=>safe(()=>{const hl=hallCfg(h),s=listS(hl,nowS(),1)[0],f=(s&&s.film)||nowFilm(hl),i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,src:i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),info:i,raw:f}},null);
+const hallFilm=h=>safe(()=>{const hl=hallCfg(h),s=listS(hl,nowS(),1)[0],f=(s&&s.film)||nowFilm(hl),i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),info:i,raw:f}},null);
 U.hallFilm=hallFilm;
-function openFilmInfo(f,back){if(!f)return;const root=E('div','vc-entry'),i=f.info||{};
- {/* 원본처럼 16:9 그림 틀은 항상 둔다. 그림이 없거나 못 불러오면 운영 상영작 색만 채운다(원본의 예시 그림과 그 표시는 넣지 않음) */const hero=E('div','en-hero-wrap'),blank=()=>{const ph=E('div','en-hero');ph.setAttribute('role','img');ph.setAttribute('aria-label',f.title||'');const c=f.raw&&f.raw.color;if(c)ph.style.background=c;hero.replaceChildren(ph)};
-  if(f.src){const im=E('img','en-hero');im.alt=f.title;im.onerror=blank;im.src=f.src;hero.append(im)}else blank();root.append(hero)}
- const meta=E('div','en-film-meta');meta.append(E('span','en-tag',f.hall+' · 상영 중'),E('h3','',f.title),E('p','en-sub',[f.credit,f.duration].filter(Boolean).join(' · ')));root.append(meta);if(f.syn)root.append(E('p','',f.syn));root.append(E('hr','en-divider'));
- const dl=E('dl','en-details');for(const [label,value] of [['출처',i.source],['권리 근거',i.license]])if(value){const row=E('div');row.append(E('dt','',label),E('dd','',value));dl.append(row)}if(dl.childElementCount)root.append(dl);
- if(i.notice)root.append(E('p','en-notice',i.notice));
- const actions=E('div','en-entry-cta'),en=B('입장하기',()=>{modal.close();safe(()=>PANELS.booth())},'en-btn primary'),rv=B('감상평 보드',()=>openReviews(f,()=>openFilmInfo(f,back)),'en-btn');actions.append(en,rv);root.append(actions);
+function openFilmInfo(f,back){if(!f)return;const root=E('div','vc-entry vc-film-info'),i=f.info||{};
+ {/* 원본처럼 16:9 그림 틀은 항상 둔다. 그림이 없거나 못 불러오면 운영 상영작 색만 채운다(원본의 예시 그림과 그 표시는 넣지 않음) */const hero=E('div','en-hero-wrap');hero.dataset.poster=String(!!(f.poster||i.poster));const blank=()=>{const ph=E('div','en-hero');ph.setAttribute('role','img');ph.setAttribute('aria-label',f.title||'');const c=f.raw&&f.raw.color;if(c)ph.style.background=c;hero.replaceChildren(ph)};
+  if(i.poster||f.src){const im=E('img','en-hero');im.alt=f.title;im.onerror=blank;im.src=i.poster||f.src;hero.append(im)}else blank();root.append(hero)}
+ const meta=E('div','en-film-meta');meta.append(E('span','en-tag',f.hall+' · 상영 중'),E('h3','',f.title),E('p','en-sub',[f.credit,f.duration].filter(Boolean).join(' · ')));root.append(meta);if(f.syn)root.append(E('p','',f.syn));const actions=E('div','en-entry-cta'),en=B('입장하기',()=>{modal.close();safe(()=>PANELS.booth())},'en-btn primary');actions.append(en);root.append(actions);
  modal.open({reuse:true,title:'영화 정보',content:root,buttons:back?[{label:'목록',onClick:()=>{back();return false}}]:[]})}
 U.openFilmInfo=openFilmInfo;
 
@@ -41,7 +38,7 @@ async function rvApi(method,body,q){const r=await fetch('/api/reviews'+(q||''),{
 async function rvLoad(id){if(location.protocol==='file:')return null;try{const j=await rvApi('GET',null,'?uid='+encodeURIComponent(uid())+'&ids='+encodeURIComponent(id));return j&&j.ok&&j.films?j.films[id]:null}catch(e){return null}}
 U.myReviews=()=>{const S=J(SK,{});return Object.keys(S).filter(id=>S[id]&&S[id].s>=1).map(id=>({id,title:S[id].title||titleOf(id)||'영화',rating:S[id].s,text:S[id].t||'',date:new Date(S[id].ts||Date.now()).toLocaleDateString('ko-KR'),updated:S[id].ts||0})).sort((a,b)=>b.updated-a.updated)};
 U.editReview=item=>openReviews({id:item.id,title:item.title,hall:''},()=>U.inv.open('bag','reviews'),true);
-async function openReviews(f,back,personal){if(!f||!f.id){notify('상영 정보를 불러오지 못했어요');return}
+async function openReviews(f,back,personal){if(!window.CINE_REVIEWS_VISIBLE)return false;if(!f||!f.id){notify('상영 정보를 불러오지 못했어요');return}
  const S=J(SK,{}),local=S[f.id]||null;let srv=null;const can=safe(()=>QA21.watched(f.id),false);
  const draw=()=>{const r=E('div','vc-extra vc-review541');r.append(E('p','muted',[f.hall,f.title].filter(Boolean).join(' · ')));
   const mine=srv&&srv.my&&srv.my.s?{rating:srv.my.s,text:srv.my.t}:local?{rating:local.s,text:local.t}:null;
@@ -70,14 +67,10 @@ safe(()=>{QA21.openReview=id=>{let f=null;safe(()=>CFG.HALLS.forEach(hl=>hl.film
 
 /* ── 상영 종료 ─────────────────────────────────────────── */
 let endShown=null;const okUrl=u=>/^https?:\/\//i.test(String(u||''));
-function showFilmEnd(f){const i=f.info||{},d=safe(()=>QA21.data(f.id),{})||{};let sat=d.liked?true:d.disliked?false:null;
+function showFilmEnd(f){const i=f.info||{};
  const content=E('div','vc-film-end'),icon=E('span');icon.innerHTML='<svg class="end-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 9l-1-4 17-4 1 4zM6 4l3 3m3-5 3 3"/></svg>';
  const credits=E('div','end-credit');credits.append(E('strong','',f.title),E('small','',f.credit||''));content.append(icon,E('h2','','영화가 끝났습니다.'),credits);
- const rating=E('div','vc-end-rating');rating.append(E('p','vc-end-question','영화 재미있게 보셨나요?'));const choices=E('div','vc-end-choices');choices.setAttribute('role','group');choices.setAttribute('aria-label','관람 만족도');
- const status=E('p','vc-end-status',sat===null?'':'의견을 남겨주셔서 감사합니다.');status.setAttribute('aria-live','polite');
- for(const [label,value] of [['예',true],['아니오',false]]){const b=E('button','vc-end-choice',label);b.type='button';b.setAttribute('aria-pressed',String(sat===value));b.onclick=()=>{sat=value;safe(()=>QA21.rate(f.id,value));for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b));status.textContent='의견을 남겨주셔서 감사합니다.'};choices.append(b)}
- rating.append(choices,status);content.append(rating);const yt=okUrl(i.yt)?i.yt:'';if(yt)content.append(E('p','','감독의 다른 작품도 만나보세요.'));
- const more=E('div','en-between');more.append(B('감상평 남기기',()=>openReviews(f,()=>showFilmEnd(f)),'outline'));content.append(more);
+ const yt=okUrl(i.yt)?i.yt:'';if(yt)content.append(E('p','','감독의 다른 작품도 만나보세요.'));
  const buttons=[];if(yt)buttons.push({label:'감독 유튜브 바로가기',primary:true,close:false,onClick:()=>{window.open(yt,'_blank','noopener,noreferrer');return false}});
  buttons.push({label:'로비로 돌아가기',onClick:()=>{safe(()=>{const z=String(curZone(me));A.exithall({k:z[1]||String(f.hallId||1)})})}});
  const dlg=modal.open({reuse:true,title:'영화가 끝났습니다.',content,dismissible:true/* 원본은 닫을 수 없지만, 운영에서는 닫고 상영관에 남을 수 있어야 한다 */,buttons});const pb=yt&&dlg&&dlg.querySelector('.vc-modal-footer .primary');if(pb&&!pb.querySelector('svg')){const sp=E('span');sp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/></svg>';pb.append(sp.firstChild)}}
@@ -104,11 +97,13 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
   /* 이미 가방에 있는 품목 안내 문구는 운영과 같게 */
   return d}}
 })();
-/* 매표소: 발권·펀칭·입장 흐름은 운영 창(#pn) 그대로, 안내 줄만 핸드오프 배치로 */
-(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.booth!=='function')return;const D=document,E=(t,c,s)=>{const n=D.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};
- const _b=PANELS.booth;PANELS.booth=function(){const r=_b.apply(this,arguments);try{const pin=D.querySelector('#pn .pin');if(pin&&pin.querySelector('.tcw')&&!pin.querySelector('.ui545-booth-meta')){const sub=pin.querySelector(':scope>p.sub'),m=sub&&sub.textContent.match(/보유\s*(\d+)\s*\/\s*(\d+)\s*장/);
-   const meta=E('div','vc-entry ui545-booth-meta'),row=E('div','en-between');row.append(E('span','en-tag','상영 중인 작품'),E('span','en-tag',m?'보유 '+m[1]+'/'+m[2]+'장':''));meta.append(row);if(sub)sub.replaceWith(meta);else pin.querySelector('.phd').after(meta);
-   const note=E('div','vc-entry ui545-booth-note');note.append(E('p','en-sub','상영 시간이 따로 없어요. 티켓을 받고 좌석에 앉으면 바로 시작돼요.'));pin.append(note)}}catch(e){}return r}})();
+/* 매표소: 공통 모달의 헤더·본문·버튼 사용. 티켓 그림·발권·펀칭 로직 유지. */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document,E=(t,c,s)=>{const n=D.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};
+ const _b=PANELS.booth;U._prodBooth=_b;PANELS.booth=function(){closePanel();const root=E('div','vc-entry vc-booth'),row=E('div','en-between');row.append(E('span','en-tag','상영 중인 작품'),E('span','en-tag','보유 '+TK.length+'/'+CFG.MAX_TICKETS+'장'));root.append(row);
+ for(const hl of CFG.HALLS){if(CLOSEDH.has(hl.id))continue;const sc=hallSC(hl);SC[sc.id]=sc;root.insertAdjacentHTML('beforeend',bkHTML(hl,sc))}
+ root.append(E('p','en-sub','상영 시간이 따로 없어요. 티켓을 받고 좌석에 앉으면 바로 시작돼요.'));
+ for(const b of root.querySelectorAll('button[data-a]')){b.classList.add('en-btn','primary');b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;try{const fn=A[b.dataset.a];if(typeof fn==='function')await fn(b.dataset)}finally{if(b.isConnected)b.disabled=false}}}
+ return U.modal.open({title:'매표소',content:root,buttons:[]})}})();
 /* 영화클럽 초대장: 운영 초대장 그림·수락 처리(A.invaccept, 중복 지급 없음)는 그대로, 문구만 획득 화면에 맞춤 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.invite!=='function')return;const D=document;
  const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin'),art=pin&&pin.querySelector('.iv2');
@@ -128,7 +123,7 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
  const field=(t,id,label,max,placeholder)=>{const e=E(t);e.id=id;e.setAttribute('aria-label',label);e.maxLength=max;e.placeholder=placeholder;e.style.display='block';if(t==='textarea'){e.rows=4;e.style.minHeight='96px'}else e.type='text';return e};
  const wrap=(label,input)=>{const r=E('div','group'),l=E('label','',label);l.htmlFor=input.id;r.append(l,input);return r};
  const open=opts=>{const p=D.getElementById('pn');if(p&&!p.hidden)closePanel();return M.open({reuse:true,...opts})};
- PANELS.club=function(){
+ PANELS.club=function(){if(!window.CINE_REVIEWS_VISIBLE)return false;
   const r=E('div','vc-extra vc-club-board'),title=field('input','clbf','영화 제목',40,'영화 제목을 입력하세요'),note=field('textarea','clbt','영화 단상',300,'영화에 대한 생각을 남겨 주세요');
   const count=E('p','muted','0/300');count.style.textAlign='right';note.addEventListener('input',()=>count.textContent=note.value.length+'/300');
   r.append(wrap('영화 제목',title),wrap('영화 단상',note),count);
@@ -137,7 +132,7 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
   const d=open({title:'영화 단상·엽서',description:'기억하고 싶은 영화 이야기를 남겨요. 이 브라우저에 보관하고 링크로 나눌 수 있어요.',content:r,buttons:[spec]});
   const save=d.querySelector('.vc-modal-footer .primary'),sync=()=>{spec.disabled=save.disabled=!title.value.trim()||!note.value.trim()};title.addEventListener('input',sync);note.addEventListener('input',sync);sync();return d
  };
- showClubPostcard=function(note,shared=false){
+ showClubPostcard=function(note,shared=false){if(!window.CINE_REVIEWS_VISIBLE)return false;
   const n=cleanClubNote(note);if(!n)return;OPEN_POSTCARD=n;
   const r=E('div','vc-extra vc-club-postcard'),card=E('article','group');card.style.cssText='padding:16px;border:1px solid var(--modal-border);border-radius:12px';card.append(E('h3','','「'+n.f+'」'),E('p','',n.t),E('small','muted',n.n));r.append(card);
   return open({title:'영화 엽서',content:r,buttons:[{label:'보드 보기',close:false,onClick:()=>{PANELS.club();return false}},{label:shared?'내 보드에 보관하기':'엽서 링크 복사하기',primary:true,close:false,onClick:async()=>{if(shared){A.clubsavecard();return false}const url=clubPostcardUrl(n);if(!url)return false;try{await navigator.clipboard.writeText(url);toast('엽서 링크를 복사했어요')}catch(e){const field=E('input');field.type='text';field.readOnly=true;field.value=url;field.setAttribute('aria-label','엽서 공유 링크');const box=E('div','vc-extra');box.append(field);open({title:'엽서 링크',description:'링크를 복사해서 전해주세요.',content:box,buttons:[{label:'뒤로',onClick:()=>{showClubPostcard(n,shared);return false}}]});field.focus();field.select()}return false}}]})

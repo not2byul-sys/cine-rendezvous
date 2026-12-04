@@ -12,18 +12,16 @@ export async function openAvatarEditor({initial={}, baseline={}, characters=[], 
   const host=document.createElement('div');host.id='ui545-editor';const root=host.attachShadow({mode:'open'});
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./proto.css',import.meta.url);
   const extra=document.createElement('style');extra.textContent=`:host{all:initial}dialog{font-family:'Noto Sans KR',sans-serif}.vc-avatar-demo:focus{outline:none}.vc-avatar-demo .preview .avatar canvas{display:block;object-fit:contain}.grid.chars button img{width:100%;height:auto;aspect-ratio:1/1.25;object-fit:contain;display:block}output{display:block;padding:0 24px 12px;color:#f0aaa5;font-size:13px}output:empty{display:none}.color-chip.pat{background:var(--chip)}`;
-  // Figma 654:8103 / 654:8187 / 654:7222, comments 2034419265/2034418137.
+  // Figma 2035060055 supersedes earlier cream fills; keep name inset and mobile layout.
   extra.textContent+=`
     dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field input{padding-left:12px}
-    dialog:has(>main>.preview>.avatar).vc-avatar-demo .grid button,
-    dialog:has(>main>.preview>.avatar).vc-avatar-demo .grid button:is(:hover,[aria-pressed=true]){background:#F5EBDF;color:#28171d}
     @media(min-width:761px){
-      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{background:#F5EBDF;gap:12px;padding:16px}
+      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{background:var(--panel);gap:12px;padding:16px}
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field{background:#39252c}
     }
     @media(max-width:760px){
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{grid-template-columns:minmax(0,154fr) minmax(0,162fr);grid-template-rows:clamp(130px,22dvh,186px);gap:8px;padding:8px 12px;background:#39252c}
-      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .avatar{grid-column:1;grid-row:1;min-width:0;border-radius:8px;background:#F5EBDF}
+      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .avatar{grid-column:1;grid-row:1;min-width:0;border-radius:8px;background:transparent}
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field{grid-column:2;grid-row:1;height:44px;max-width:100%}
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field .nm-edit{height:42px}
     }

@@ -13,9 +13,16 @@ test('pre-show YouTube embed uses documented parameters and starts hidden and no
 });
 
 test('pre-show YouTube player is shown only while playing and hidden otherwise',()=>{
-  assert(source.includes("if(s===1){seen=1;good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}"));
+  assert(source.includes("if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents='none'}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}"));
   assert(source.includes("else if(s===0)end(1);"));
   assert(source.includes("else{show(0);if(s===2&&!held&&seen)recover()}"));
+});
+
+/* 12/05: 예외 — 아이폰·아이패드에서 자동 재생이 막혀 한 번도 시작하지 못하면(저전력 모드 등) 플레이어를 드러내 직접 누르게 한다. 그 밖의 기기·재생이 시작된 뒤에는 위 규칙 그대로 */
+test('on iOS a blocked pre-show autoplay reveals the player for a manual tap, and only before it has ever played',()=>{
+  assert(source.includes("if(NOAUTO&&!seen&&!tap&&!held&&now-T0>3000){tap=1;good=now;shown=1;el.style.transition='';el.style.opacity='1';el.style.pointerEvents='auto'}"));
+  assert(source.includes("if(!on&&tap&&!seen)return"));
+  assert(!source.includes("if(!seen&&!tap&&!held&&now-T0>3000)"),'iOS가 아닌 기기에서는 재생 전 플레이어를 드러내지 않는다');
 });
 
 test('pre-show YouTube player fades out before the end screen can appear',()=>{

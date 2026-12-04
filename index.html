@@ -5283,6 +5283,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
  const css=document.createElement('style');css.textContent=`#qa110pre,#qa171end{position:absolute;inset:0;z-index:6;overflow:hidden;background:#000;transition:opacity 1.6s ease}
 #qa110pre video,#qa110pre iframe,#qa110pre canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0!important;object-fit:contain;background:#000;transition:opacity 1.2s ease}
 #qa175snd{all:unset;position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:7;height:40px;padding:0 18px;border-radius:999px;background:rgba(28,20,22,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f6e7cc;font:600 14px/40px 'Noto Sans KR',sans-serif;cursor:pointer;pointer-events:auto!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);animation:qa175p 1.6s ease-in-out infinite}@keyframes qa175p{50%{box-shadow:0 0 0 6px rgba(246,231,204,.12)}}
+/* 12/05: 본편 로딩 표시(#qa340cine)가 떠 있는 동안에는 「소리 켜기」 칩이 진행 막대와 겹치지 않게 숨긴다(로딩이 끝나면 다시 보임) */#cine:has(#qa340cine) #qa175snd{display:none}
 #qa171end{pointer-events:none;color:#efe6d2;font-family:Georgia,'Noto Serif KR',serif;text-align:center}
 #qa171end .roll{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;gap:2.2vh;animation:qa171roll 9s linear forwards}#qa171end .roll b{font-size:clamp(14px,2.4vh,26px);font-weight:700;letter-spacing:.04em}#qa171end .roll i{font-size:clamp(11px,1.6vh,18px);font-style:normal;opacity:.75;letter-spacing:.12em}
 #qa171end .fin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 700 clamp(40px,11vh,120px)/1 Georgia,serif;letter-spacing:.08em;opacity:0;transition:opacity 1.4s ease}
@@ -5312,16 +5313,16 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
  const ytEl=id=>{const el=document.createElement('iframe');el.allow='autoplay; encrypted-media';el.referrerPolicy='strict-origin-when-cross-origin';el.tabIndex=-1;el.title='상영 전 영상';el.style.cssText='opacity:0;pointer-events:none';
   el.src='https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);return el};
  const rm=el=>{try{el.__ytKill&&el.__ytKill()}catch(e){}el.remove()};
- function ytClip(el,done,more){const T0=performance.now();let pl=null,ready=0,seen=0,over=0,held=0,shown=0,good=T0,t1=0,iv=0,last=-9,snd=null,noSnd=0,unT=0,rs=0;
+ function ytClip(el,done,more){const T0=performance.now();let pl=null,ready=0,seen=0,over=0,held=0,shown=0,good=T0,t1=0,iv=0,last=-9,snd=null,noSnd=0,unT=0,rs=0,tap=0;
   const vol=()=>Math.round(VOL()*100);
-  const show=on=>{on=on?1:0;if(shown===on)return;shown=on;el.style.transition=on?'':'none';el.style.opacity=on?'1':'0'};
+  const show=on=>{on=on?1:0;if(!on&&tap&&!seen)return/* 12/05: 직접 눌러 재생하도록 드러낸 동안에는 숨기지 않는다 */;if(shown===on)return;shown=on;el.style.transition=on?'':'none';el.style.opacity=on?'1':'0'};
   const kill=()=>{clearInterval(iv);iv=0;try{pl&&pl.destroy&&pl.destroy()}catch(e){}};
   const end=hard=>{if(over)return;over=1;clearInterval(iv);iv=0;if(hard)show(0);done()};
   /* 소리: 처음엔 음소거로 시작(자동재생 허용) → 사용자가 소리를 켠 상태면 재생 시작 후 켠다. 브라우저가 막아 멈추면 음소거로 이어 재생 */
   const sync=()=>{try{const want=!(MUTED()||NOAUTO||noSnd);if(want!==snd){snd=want;if(want){unT=performance.now();pl.unMute();pl.setVolume(vol())}else pl.mute()}else if(want&&Math.abs(pl.getVolume()-vol())>2)pl.setVolume(vol())}catch(e){}};
   const recover=()=>{if(rs>=3)return;rs++;try{if(performance.now()-unT<2500){noSnd=1;snd=null;pl.mute()}pl.playVideo()}catch(e){}};
   const state=s=>{if(over||s===last)return;last=s;
-   if(s===1){seen=1;good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}
+   if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents='none'}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}
    else if(s===0)end(1);
    else{show(0);if(s===2&&!held&&seen)recover()}};
   const boot=()=>{try{pl=new window.YT.Player(el,{events:{onReady:()=>{ready=1;try{pl.mute();pl.playVideo()}catch(e){}},onStateChange:e=>state(e.data),onError:()=>end(1)}})}catch(e){end(1)}};
@@ -5329,6 +5330,8 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
    if(!pl){if(window.YT&&window.YT.Player)boot();else if(now-T0>YTC.apiMs)end(1);return}
    if(!ready){if(now-T0>YTC.startMs)end(1);return}
    let s=-9;try{s=pl.getPlayerState()}catch(e){}state(s);if(over)return;
+   /* 12/05: 아이폰·아이패드는 저전력 모드 등에서 유튜브 자동 재생을 막아 뉴스가 한 번도 시작되지 않고 건너뛰어졌다 → 3초 안에 시작하지 못하면 유튜브 플레이어를 그대로 드러내 사용자가 재생 버튼을 직접 누를 수 있게 한다(영상 위를 가리지 않음, 정책 준수). 15초 안에 누르지 않으면 기존처럼 본편으로 넘어간다 */
+   if(NOAUTO&&!seen&&!tap&&!held&&now-T0>3000){tap=1;good=now;shown=1;el.style.transition='';el.style.opacity='1';el.style.pointerEvents='auto'}
    if(s===1){good=now;if(!held){sync();if(!more){let d=0,c=0;try{d=pl.getDuration();c=pl.getCurrentTime()}catch(e){}if(d>5&&d-c<=YTC.lead){end(0);return}}}}
    if(!held&&now-good>(seen?YTC.stallMs:YTC.startMs)){end(1);return}
    if(t1&&now-t1>YTC.maxMs)end(1)};

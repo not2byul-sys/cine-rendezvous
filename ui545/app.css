@@ -658,7 +658,7 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-miss
 /* HUD icon stroke — Figma 507:876, 2026-12-04 */
 #ui545 .vc-hud{--vc-hud-stroke:1.33px}
 #ui545 .vc-hud svg{stroke-width:var(--vc-hud-stroke)!important}
-#ui545 .vc-hud svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:var(--vc-hud-stroke)!important;vector-effect:non-scaling-stroke}
+#ui545 .vc-hud svg:not([data-figma-playing-icon]) :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:var(--vc-hud-stroke)!important;vector-effect:non-scaling-stroke}
 #ui545 .vc-hud .vc-system img{width:18px;height:18px}
 #ui545 .vc-hud .vc-channel>img{width:14px;height:14px}
 #ui545 .vc-hud .vc-system button .vc-music-slash{height:var(--vc-hud-stroke)}
@@ -786,3 +786,14 @@ html.ui545 .vc-modal .iv-list[data-tab=photo] :is(.iv-item,.iv-card,.iv-image,.i
 /* 684:9678 Order / Square card. The regular 100/84px artwork layout remains the default. */
 html.ui545 .vc-modal .vc-order-visual[data-shape=square]{height:auto;aspect-ratio:1;min-height:0}
 html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%;height:68%}
+
+/* Figma 526:641 exact Playing layout; narrow devices shrink equally, never overflow.
+   The palette stays on the same shared dock tokens as every other HUD. */
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true]{width:min(352px,calc(100% - 24px));max-width:calc(100% - 24px);justify-content:flex-start}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button{flex:1 1 0;min-width:0;max-width:none;font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button>span{font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
+#ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon]{stroke:none;stroke-width:0!important;fill:none}
+#ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon] mask path{stroke:none;fill:white}
+/* Figma specifies background blur alone; all zone docks use that same blur. Top tools retain their previous glass treatment. */
+html.ui545{--hud-c-dock-blur:blur(18px)}
+#ui545 .vc-hud .vc-dock{-webkit-backdrop-filter:var(--hud-c-dock-blur);backdrop-filter:var(--hud-c-dock-blur)}

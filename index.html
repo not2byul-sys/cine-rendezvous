@@ -5377,7 +5377,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
   if(my!==RUN)return;
   /* QA284: 본편 제목이 떴다가 사라진 뒤 영화 시작 */if(window.qa284Title)await qa284Title(box,()=>my===RUN);
   if(my!==RUN)return;
-  /* 본편 페이드인(영상·소리) */const V=VOL();await startFilm(my);if(my!==RUN)return;
+  /* 본편 페이드인(영상·소리) */const V=VOL();await startFilm(my);if(my!==RUN)return;/* 12/04: 인트로가 도는 동안에도 상영 시간이 흘러, 본편이 인트로 길이만큼 일찍 닫히고 엔딩 크레딧이 안 나왔음 → 본편이 실제로 시작한 지점에 상영 시간을 다시 맞춤 */try{const o=curSp&&ODS[curSp.hall];if(o){let vt=0;try{vt=LOCAL()?vf.currentTime:(YT()&&yt.getCurrentTime?yt.getCurrentTime():0)}catch(e){}const d=o.end-o.start,st=nowS()-(isFinite(vt)&&vt>0?vt:0);if(st>o.start){o.start=st;o.end=st+d;if(curSc&&curSc!==o&&curSc.id===o.id){curSc.start=o.start;curSc.end=o.end}}}}catch(e){}
   box.style.opacity=0;box.style.pointerEvents='none';await ramp(1600,k=>{try{if(LOCAL())vf.volume=V*k;else if(YT())yt.setVolume(Math.round(V*100*k))}catch(e){}});
   window.__qa171fade=false;if(my===RUN)box.remove();ensure(my)}
  /* QA175: 소리 있는 자동 재생이 막히면 → 멈추지 않고 소리 없이 이어 재생 + '소리 켜기' 칩(한 번 누르면 소리). 재생 자체가 안 되면 '영화 보기' 버튼 */

@@ -218,6 +218,9 @@ html.ui545 body #qa338v[id] .fm b{font:600 20px/29px 'Noto Sans KR',sans-serif!i
 html.ui545 body #qa338v[id] .fm p{margin:0!important;color:#c6b6b8!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;text-align:left!important}
 html.ui545 body #qa338v[id] .fm input{width:100%!important;box-sizing:border-box!important;min-height:48px!important;padding:12px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:#39252c!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
 html.ui545 body #qa338v[id] .fm input::placeholder{color:#c6b6b8!important}
+/* 12/04 모바일 오류: 공통 카드(.qa372c) 안의 폼은 카드가 이미 테두리·배경·좌우 패딩을 가지므로 폼 자체의 상자(고정 너비·패딩·테두리)를 없애 카드 밖으로 넘치지 않게 한다. */
+html.ui545 body #qa338v[id] .qa372c .fm{width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html.ui545 body #qa338v[id] .qa372c .fm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 
 /* ── 14. 사진을 찍었어요(운영 #qa68photo) → 공통 모달 ─── */
 html.ui545 body #qa68photo[id]{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}

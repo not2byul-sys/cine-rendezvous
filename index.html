@@ -5219,7 +5219,7 @@ async function qa40Open(entry){if(!me||QA66.open)return;QA66.open=true;try{close
     const autoId=String(sv.id).startsWith('auto')?sv.id:'auto';if(QA40.autoKey!==autoId+'|'+name){QA40.autoKey=autoId+'|'+name;QA40.autoImg=qa40Render([qa66Base(autoId,name)])[0]||''}
   /* QA422: 스타일 탭 대신 — 1970년대 파리 스타일을 입은 캐릭터를 캐릭터 목록에 섞어 둠 */const SC=qa422StyleChars(name),plain=LOOK10.map(L=>({id:L.id,label:L.n,image:th[L.id]})),mix=[];plain.forEach((c,i)=>{mix.push(c);if(SC[i])mix.push(SC[i])});mix.push(...SC.slice(plain.length));
   const characters=[{id:autoId,label:'기본 캐릭터',image:QA40.autoImg},...mix];
-  await openAvatarEditor({patterns:qa381Chips(),styles:null,characters,initial:qa66Draft(sv.id,sv.c,name),baseline:qa66Draft(sv.id,{},name),renderPreview:qa66Preview,disposePreview:qa66Dispose,save:qa66Save,entry:entry==='name'?'name':'character'});qa66Shield()}
+  await openAvatarEditor({patterns:qa381Chips(),styles:null,characters,initial:qa66Draft(sv.id,sv.c,name),baseline:qa66Draft(sv.id,{},name),renderPreview:qa66Preview,disposePreview:qa66Dispose,save:qa66Save,entry:entry==='name'?'name':'character',/* 12/04: 캐릭터 전환 시 이전 캐릭터의 기본 모자가 남던 문제 — 캐릭터별 기본 소품을 편집기에 알려 준다 */naturalItems:id=>{const n=qa66Nat(qa66Base(id,name));return {glasses:n.gl,hat:n.hat,bag:n.bag,shoes:n.shoes}}});qa66Shield()}
  catch(e){QA66.open=false;console.warn('avatar editor',e);try{toast('캐릭터 꾸미기 창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')}catch(_){}}}
 if(typeof A!=='undefined')A.avatar=()=>qa40Open();
 /* 12/04 후속: 재접속 자동 입장(QA368)은 이 블록보다 먼저 실행돼 qa40MyLook이 없어 기본 모습으로 만들어진다 → 여기서 저장된 외형을 다시 입힌다 */

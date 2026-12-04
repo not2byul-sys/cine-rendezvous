@@ -666,3 +666,37 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data
 .vc-modal:has(.vc-order) .vc-modal-footer .secondary{background:var(--modal-secondary);color:var(--modal-ink)}
 /* Figma ticket detail 534:5015 / 534:5034: 38px artwork-to-label gap on both devices. */
 .iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin-top:26px}
+
+/* 12/04 runtime token consumers. The generated Figma export is immutable; newer
+   user-approved runtime aliases live here until the next Figma token export.
+   The 699px order breakpoint and 480px inventory breakpoint remain unchanged. */
+html.ui545{
+ --cine-live-footer-height:42px;--cine-live-footer-gap:12px;
+ --cine-live-overlay-action-height:42px;--cine-live-ticket-detail-gap:38px;
+ --cine-live-order-pad:10px;--cine-live-order-gap:6px;--cine-live-order-grid-gap:10px;
+ --cine-live-order-image-height:100px;--cine-live-order-description:12px;
+ --cine-live-inventory-label-height:54px;--cine-live-inventory-name:13px;--cine-live-inventory-subtitle:11px;
+ --cine-live-inventory-label-pad:10px 12px 12px;--cine-live-inventory-grid-gap:12px;
+ --cine-live-toast-height:44px;--cine-live-toast-pad:11px 20px;--cine-live-toast-radius:999px;
+}
+@media(max-width:699px){html.ui545{
+ --cine-live-order-pad:8px;--cine-live-order-gap:5px;--cine-live-order-grid-gap:8px;
+ --cine-live-order-image-height:84px;--cine-live-order-description:11px;
+}}
+@media(max-width:480px){html.ui545{
+ --cine-live-inventory-label-height:48px;--cine-live-inventory-name:11px;--cine-live-inventory-subtitle:10px;
+ --cine-live-inventory-label-pad:8px;--cine-live-inventory-grid-gap:8px;
+}}
+html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer{column-gap:var(--cine-live-footer-gap)}
+html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button{height:var(--cine-live-footer-height);min-height:var(--cine-live-footer-height)}
+html.ui545 .vc-modal .vc-order-grid{gap:var(--cine-live-order-grid-gap)}
+html.ui545 .vc-modal .vc-order-card{padding:var(--cine-live-order-pad);gap:var(--cine-live-order-gap)}
+html.ui545 .vc-modal .vc-order-visual{height:var(--cine-live-order-image-height)}
+html.ui545 .vc-modal .vc-order-description{font-size:var(--cine-live-order-description)}
+html.ui545 .vc-modal .iv-list .iv-grid{gap:var(--cine-live-inventory-grid-gap)}
+html.ui545 .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=ticket]) .iv-label{min-height:var(--cine-live-inventory-label-height);padding:var(--cine-live-inventory-label-pad)}
+html.ui545 .vc-modal .iv-list .iv-label strong{font-size:var(--cine-live-inventory-name)}
+html.ui545 .vc-modal .iv-list .iv-label small{font-size:var(--cine-live-inventory-subtitle)}
+html.ui545 .iv-full-view:not(.iv-full-confirm) .iv-full-buttons button{height:var(--cine-live-overlay-action-height);min-height:var(--cine-live-overlay-action-height)}
+html.ui545 .iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin-top:calc(var(--cine-live-ticket-detail-gap) - 12px)}
+html.ui545 body #toast[id]{min-height:var(--cine-live-toast-height)!important;padding:var(--cine-live-toast-pad)!important;border-radius:var(--cine-live-toast-radius)!important}

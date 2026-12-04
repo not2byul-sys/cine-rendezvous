@@ -745,7 +745,7 @@ html.ui545 .vc-modal .vc-booth .tcw .qa88-buy{margin:0!important;max-width:100%;
 /* 12/05 final reusable control sync — Figma 531:1824, 568:6251/6273,
    560:5795, 568:6346. Shared runtime and showcase; responsive overrides retained. */
 html.ui545{--cine-live-list-row-height:58px;--cine-live-inventory-tabbar-height:44px;--cine-live-notebook-tab-height:39px}
-html.ui545 .vc-modal .vc-modal-row{
+html.ui545 .vc-modal :is(.vc-modal-row,.vc-settings-row){
  min-height:var(--cine-live-list-row-height);
  gap:var(--cine-size-list-row-gap);
  padding:var(--cine-size-list-row-padding-y) var(--cine-size-list-row-padding-x);
@@ -782,3 +782,7 @@ html.ui545 .vc-modal .iv-list .iv-note-tabs button{
 }
 html.ui545 .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=ticket]) .iv-label{gap:var(--size-inventory-label-gap)}
 html.ui545 .vc-modal .iv-list[data-tab=photo] :is(.iv-item,.iv-card,.iv-image,.iv-image img){border-radius:var(--size-inventory-photo-radius)}
+
+/* 684:9678 Order / Square card. The regular 100/84px artwork layout remains the default. */
+html.ui545 .vc-modal .vc-order-visual[data-shape=square]{height:auto;aspect-ratio:1;min-height:0}
+html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%;height:68%}

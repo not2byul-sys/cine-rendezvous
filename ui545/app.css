@@ -644,7 +644,7 @@ html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actor
 #ui545 .vc-hud .vc-dock button>span{font:500 10px/13px 'Noto Sans KR',sans-serif}
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-hud .vc-dock button>img,#ui545 .vc-hud .vc-dock svg.src{width:20px;height:20px;flex:none}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:#f5ebdf!important;color:#542932!important}
-#ui545 .vc-hud .vc-dock[data-playing=true] button:not([aria-pressed=true]):not([data-context-primary]){color:#f5ebdf}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button:not([aria-pressed=true]):not([data-context-primary]){color:#542932}
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:rgba(245,235,223,.1216)}}
 /* Context action (ctxbar / actorMenu): 42h · pad 13/1 · r999 · 14 Medium · default #2E1A20 82% · mission cream */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{height:42px!important;min-height:42px!important;padding:1px 13px!important;border-radius:999px!important;font:500 14px/1.3 'Noto Sans KR',sans-serif!important}
@@ -653,8 +653,13 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-miss
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]{font-weight:500!important}
 
 /* HUD icon stroke — Figma 507:876, 2026-12-04 */
-#ui545 .vc-hud svg, #ui545 .vc-dock svg.src { stroke-width: 1.33px !important; }
-#ui545 .vc-hud svg [stroke-width], #ui545 .vc-dock svg.src [stroke-width] { stroke-width: 1.33px !important; }
+#ui545 .vc-hud{--vc-hud-stroke:1.33px}
+#ui545 .vc-hud svg{stroke-width:var(--vc-hud-stroke)!important}
+#ui545 .vc-hud svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:var(--vc-hud-stroke)!important;vector-effect:non-scaling-stroke}
+#ui545 .vc-hud .vc-system img{width:18px;height:18px}
+#ui545 .vc-hud .vc-channel>img{width:14px;height:14px}
+#ui545 .vc-hud .vc-system button .vc-music-slash{height:var(--vc-hud-stroke)}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:1.33px!important;vector-effect:non-scaling-stroke}
 
 /* Context action surface matches production and Figma 507:961; dock glass remains independent. */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true])::before{background:rgba(46,26,32,.82)!important}

@@ -21,7 +21,7 @@ if(typeof qa13Punch==='function'){const _p=qa13Punch;
   const old=w.querySelector('.en-ticket');if(old)old.replaceWith(ticketEl(d));safe(()=>w.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:220}));safe(()=>beep());return p}}
 
 /* ── 영화 정보 ─────────────────────────────────────────── */
-const hallFilm=h=>safe(()=>{const hl=hallCfg(h),s=listS(hl,nowS(),1)[0],f=(s&&s.film)||nowFilm(hl),i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),info:i,raw:f}},null);
+const hallFilm=(h,filmId)=>safe(()=>{const hl=hallCfg(h);if(!hl||CLOSEDH.has(hl.id))return null;const s=filmId?null:listS(hl,nowS(),1)[0],f=filmId?hl.films.find(x=>x.id===filmId):(s&&s.film)||nowFilm(hl);if(!f)return null;const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),info:i,raw:f}},null);
 U.hallFilm=hallFilm;
 function openFilmInfo(f,back){if(!f)return;const root=E('div','vc-entry vc-film-info'),i=f.info||{};
  {/* 원본처럼 16:9 그림 틀은 항상 둔다. 그림이 없거나 못 불러오면 운영 상영작 색만 채운다(원본의 예시 그림과 그 표시는 넣지 않음) */const hero=E('div','en-hero-wrap');hero.dataset.poster=String(!!(f.poster||i.poster));const blank=()=>{const ph=E('div','en-hero');ph.setAttribute('role','img');ph.setAttribute('aria-label',f.title||'');const c=f.raw&&f.raw.color;if(c)ph.style.background=c;hero.replaceChildren(ph)};
@@ -34,9 +34,9 @@ U.openFilmInfo=openFilmInfo;
 const SK='aic.rv.stars';const uid=()=>J('aic.uid','');
 const myName=()=>String(window.MYNAME||safe(()=>localStorage.getItem('aic.nick'),'')||'관객').replace(/^"|"$/g,'').slice(0,12)||'관객';
 const titleOf=id=>{let t='';safe(()=>CFG.HALLS.forEach(hl=>hl.films.forEach(f=>{if(f.id===id)t=filmBoardInfo(hl,f).title})));return t};
-async function rvApi(method,body,q){const r=await fetch('/api/reviews'+(q||''),{method,headers:body?{'content-type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok)throw new Error(String(r.status));return r.json()}
+async function rvApi(method,body,q){if(!window.CINE_REVIEWS_VISIBLE)return null;const r=await fetch('/api/reviews'+(q||''),{method,headers:body?{'content-type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok)throw new Error(String(r.status));return r.json()}
 async function rvLoad(id){if(location.protocol==='file:')return null;try{const j=await rvApi('GET',null,'?uid='+encodeURIComponent(uid())+'&ids='+encodeURIComponent(id));return j&&j.ok&&j.films?j.films[id]:null}catch(e){return null}}
-U.myReviews=()=>{const S=J(SK,{});return Object.keys(S).filter(id=>S[id]&&S[id].s>=1).map(id=>({id,title:S[id].title||titleOf(id)||'영화',rating:S[id].s,text:S[id].t||'',date:new Date(S[id].ts||Date.now()).toLocaleDateString('ko-KR'),updated:S[id].ts||0})).sort((a,b)=>b.updated-a.updated)};
+U.myReviews=()=>{if(!window.CINE_REVIEWS_VISIBLE)return [];const S=J(SK,{});return Object.keys(S).filter(id=>S[id]&&S[id].s>=1).map(id=>({id,title:S[id].title||titleOf(id)||'영화',rating:S[id].s,text:S[id].t||'',date:new Date(S[id].ts||Date.now()).toLocaleDateString('ko-KR'),updated:S[id].ts||0})).sort((a,b)=>b.updated-a.updated)};
 U.editReview=item=>openReviews({id:item.id,title:item.title,hall:''},()=>U.inv.open('bag','reviews'),true);
 async function openReviews(f,back,personal){if(!window.CINE_REVIEWS_VISIBLE)return false;if(!f||!f.id){notify('상영 정보를 불러오지 못했어요');return}
  const S=J(SK,{}),local=S[f.id]||null;let srv=null;const can=safe(()=>QA21.watched(f.id),false);

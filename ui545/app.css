@@ -72,7 +72,6 @@ html.ui545 body .tc3.ui545-tc3.ex{opacity:.62!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg){--modal-bg:#28171d;--modal-ink:#f6f0ea;--modal-muted:#c6b6b8;--modal-secondary:#39252c;--modal-primary:#f5ebdf;--modal-primary-ink:#211317;--modal-border:rgba(245,235,223,.3);position:fixed!important;inset:0!important;z-index:20;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px 12px!important;box-sizing:border-box!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg)[hidden]{display:none!important}
 /* 매표소 · 주문은 크림 테마 */
-html.ui545 body #pn#pn#pn#pn:not(.leg):has(.tcw){--modal-bg:#f5ebdf;--modal-ink:#28171d;--modal-muted:#725d52;--modal-secondary:#e8d7b6;--modal-primary:#39252c;--modal-primary-ink:#fff5e6;--modal-border:rgba(158,114,68,.5)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pbox{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;width:min(480px,100%)!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:calc(100dvh - 32px)!important;box-sizing:border-box!important;padding:0!important;border:1px solid var(--modal-border)!important;border-radius:24px!important;outline:0!important;background:var(--modal-bg)!important;color:var(--modal-ink)!important;box-shadow:0 16px 60px #130b0b42!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;animation:vc-enter .16s ease-out}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pbox::before,html.ui545 body #pn#pn#pn#pn:not(.leg) .pbox::after,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin::before,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin::after{content:none!important;display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin{margin:0!important;padding:0 24px 24px!important;border:0!important;outline:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;text-align:left!important;letter-spacing:0!important}
@@ -145,10 +144,9 @@ html.ui545 body #actorMenu[id][id][id] button span{font:inherit!important;color:
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
 .ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
 @media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
-html.ui545 body #pn#pn#pn#pn:not(.leg):has(.tcw) .phd .x{color:#28171d!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-between{color:#542932!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-tag{color:#725d52!important;font:400 12px/18px 'Noto Sans KR',sans-serif!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-note p{margin:0!important;font:400 12px/19.2px 'Noto Sans KR',sans-serif!important;color:#725d52!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-tag{color:var(--modal-muted)!important;font:400 12px/18px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-note p{margin:0!important;font:400 12px/19.2px 'Noto Sans KR',sans-serif!important;color:var(--modal-muted)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:44px!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:10px 14px!important;border:0!important;border-radius:999px!important;background:#542932!important;color:#f5ebdf!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy:disabled{background:#542932!important;color:#f5ebdf!important;opacity:.45!important}
 /* 운영의 '#pn .pbox *{font-weight:500}'이 티켓 SVG 글자 굵기(700·400)를 덮어쓰지 않게 */
@@ -700,3 +698,14 @@ html.ui545 .vc-modal .iv-list .iv-label small{font-size:var(--cine-live-inventor
 html.ui545 .iv-full-view:not(.iv-full-confirm) .iv-full-buttons button{height:var(--cine-live-overlay-action-height);min-height:var(--cine-live-overlay-action-height)}
 html.ui545 .iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin-top:calc(var(--cine-live-ticket-detail-gap) - 12px)}
 html.ui545 body #toast[id]{min-height:var(--cine-live-toast-height)!important;padding:var(--cine-live-toast-pad)!important;border-radius:var(--cine-live-toast-radius)!important}
+
+/* 12/04: Shared burgundy booth; portrait poster keeps the full original composition. */
+.vc-booth .tcw{display:grid;gap:12px;margin:0;padding:0;background:transparent;border:0;min-width:0}
+.vc-booth .tcw .qa88-buy{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;background:var(--modal-primary);color:var(--modal-primary-ink);border:0;border-radius:999px}
+.vc-booth .tcw .qa88-buy:disabled{opacity:.45}
+.vc-film-info .en-hero-wrap[data-poster=true]{display:grid;place-items:center}
+.vc-film-info .en-hero-wrap[data-poster=true] .en-hero{width:auto;max-width:100%;height:auto;max-height:min(52dvh,480px);aspect-ratio:2/3;object-fit:contain;border-radius:0}
+.iv-film-card .iv-image[data-fit=poster]{aspect-ratio:2/3;max-height:350px;background:transparent}
+.iv-film-card .iv-image[data-fit=poster] img{object-fit:contain;padding:0}
+html.ui545 body #pn .pin .tcw .qa88-buy{background:var(--modal-primary)!important;color:var(--modal-primary-ink)!important}
+html.ui545 body :is([data-a="rvlike"],[data-a="rvno"],[data-a="rvsent"],[data-a="ctxreview"],#qa288,#qa290rv,.vc-review541,.vc-end-rating){display:none!important}

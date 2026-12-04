@@ -14,7 +14,7 @@ test('QA484: 데모의 가짜 데이터·테스트 문구·localStorage 시뮬�
  assert.ok(!proto.includes('cinema-demo-reviews')&&!proto.includes('sample-polaroid'))});
 test('QA484: 가방 = 간식·티켓·수첩(소문/감상기록), 수집함 = 소품·카드·패키지·사진첩',()=>{
  assert.ok(inv.includes("bag:[['snack','간식'],['ticket','티켓'],['notebook','수첩']]"));assert.ok(inv.includes("notebook:[['etc','소품'],['people','카드'],['wrap','패키지'],['photo','사진첩']]"));
- assert.ok(inv.includes("[['things','소문'],['reviews','감상기록']]"));
+ /* 12/04: 리뷰 비노출 — 수첩 메뉴는 소문만, 감상기록 탭 없음 */assert.ok(inv.includes("of [['things','소문']]"));assert.ok(!inv.includes("['reviews','감상기록']"),'수첩에 감상기록 탭이 남아 있으면 안 됨');
  for(const k of ['aic.keeps','aic.memos','aic.wraps','aic.tickets','qa68List','qa255Cards','HELD'])assert.ok(inv.includes(k),'기존 저장 위치를 그대로 읽어야 한다: '+k)});
 test('QA484: 운영 진입점은 그대로 두고 화면만 바꿔 끼운다',()=>{
  assert.ok(html.includes('A.book=()=>window.qa270.openBook();A.bag=()=>window.qa270.openBag();'));assert.ok(inv.includes('window.qa270.openBag=')&&inv.includes('PANELS.tt=function'));
@@ -78,7 +78,7 @@ test('QA484 디자인 동기화: 초대장은 전체 획득 덮개, 덮개 중�
 test('QA484 디자인 동기화: 퀴즈는 원본 구조, 채점은 운영 버튼 그대로',()=>{const more=rd('ui545/more.js');
  for(const n of ['quiz-head','quiz-question','quiz-answer',"'영화 퀴즈'",'qa194Portrait'])assert.ok(more.includes(n),n);
  assert.ok(!more.includes('sample-alfredo'));assert.ok(html.includes('data-a="quizans"'))});
-test('QA484 디자인 동기화: 좌석표는 4+4 규격, 매표소는 크림 테마 실측값',()=>{
+test('QA484 디자인 동기화: 좌석표는 4+4 규격, 매표소는 공통 버건디 모달',()=>{
  assert.ok(css.includes('grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)')&&css.includes('width:270px!important'));
- assert.ok(css.includes('background:#542932!important')&&css.includes(':has(.tcw) .phd .x{color:#28171d!important}'));
+ /* 12/04: 매표소는 크림 테마가 아니라 공통 버건디 모달(.vc-booth) — 크림 전용 규칙은 없어야 함 */assert.ok(css.includes('background:#542932!important')&&css.includes('.vc-booth .tcw{display:grid;gap:12px;'));assert.ok(!css.includes(':has(.tcw){--modal-bg:#f5ebdf')&&!css.includes(':has(.tcw) .phd .x{color:#28171d!important}'),'매표소 크림 테마 규칙이 남아 있으면 안 됨');
  assert.ok(css.includes('.vc-order-visual,.vc-extra .gift-image,.iv-image:not(.shared-ticket-art){grid-template:minmax(0,1fr)/minmax(0,1fr)}'))});

@@ -213,7 +213,7 @@ async function runDevice(browser, base, dev) {
   if (!ARG['no-hall'] && (!ONLY || ONLY.test('hall'))) {
     await closeAll();
     await p.evaluate(() => openPanel('booth')); await wait(1200);
-    const pressed = await pressText('입장하기', '#pn button');
+    const pressed = await pressText('입장하기', '#pn button, dialog[open] button'/* 12/04: 매표소가 공통 버건디 모달로 바뀜 */);
     let entered = false;
     for (let i = 0; i < 60 && !entered; i++) { await wait(1000); entered = await p.evaluate(() => typeof space !== 'undefined' && space !== 0); }
     await wait(2000);

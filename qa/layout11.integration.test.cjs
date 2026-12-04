@@ -94,7 +94,7 @@ function sceneContext() {
   vm.createContext(ctx); vm.runInContext(part('function relocateClubPieces(', '/* 지하 영화클럽 아지트 */'), ctx); return ctx;
 }
 test('all 13 film hitboxes and approach targets move to the left of the screen together', () => {
-  const ctx = sceneContext(); vm.runInContext(part('const filmCornerMark=', '/* 한줄평 보드(11/9 리디자인):'), ctx);
+  const ctx = sceneContext(); vm.runInContext(part('const filmCornerMark=', '/* 12/04: 리뷰 게시판 비노출'/* 한줄평 보드 철거 뒤의 구간 끝 표식 */), ctx);
   assert.equal(ctx.INTER.length, 13);
   ctx.INTER.forEach((hit, i) => { assert(hit.position.x > 492 && hit.position.x < 496); assert(hit.position.z < -6.9); assert(Math.abs(hit.userData.act.pt.z + 5.92) < .001); hit.userData.act.fn(); assert.equal(ctx.chosen[i], i); });
 });

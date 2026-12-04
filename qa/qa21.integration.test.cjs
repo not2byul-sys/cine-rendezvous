@@ -21,7 +21,7 @@ test('QA22 popups are centered, scroll inside the inner frame, and the booth lis
   assert(source.includes('if(CLOSEDH.has(hl.id))return/* QA22: 매표소엔 상영 중인 관만 */'));});
 test('QA26 like is a context action bar toggle chip while watching; film end adds the review chip',()=>{
   assert(!source.includes("add('ctxreview','한줄평 남기기')"));assert(!source.includes('data-a="rvopen"'));assert(!source.includes('class="fx qlike'));
-  assert(source.includes("qlike:()=>{const id=QA21.curFilm();if(!id)return;QA21.toggle(id);hudUpd()}"));assert(source.includes('function endFilm(){'));});
+  /* 12/04: 리뷰 비노출 — 평가 동작은 CINE_REVIEWS_VISIBLE가 켜졌을 때만 실행, 가드 없는 옛 형태는 없어야 함 */assert(source.includes("qlike:()=>{if(!window.CINE_REVIEWS_VISIBLE)return;const id=QA21.curFilm();if(!id)return;QA21.toggle(id);hudUpd()}"));assert(!source.includes("qlike:()=>{const id=QA21.curFilm();"));assert(source.includes('function endFilm(){'));});
 test('QA24 popups follow the Figma panel structure and quick bar icons are 16px',()=>{
   assert(source.includes('/* QA24: Figma 3. 패널 팝업(1:38) 구조'));assert(source.includes('#pn:not(.leg) .porn{width:189px;height:20px}'));
   assert(source.includes("#pn:not(.leg) .pbox .hall{font:400 16px/1.5 'Noto Sans KR',sans-serif!important;color:var(--ik)!important"));
@@ -97,7 +97,7 @@ test('QA86 ticket issue walks into the hall with a notice, club board says not r
  assert(source.includes('<button type="button" class="qa88-buy" data-a="buy" data-s="${sc.id}">입장하기</button>'));
  const buy=source.slice(source.indexOf('buy:async d=>{const s=SC[d.s]'),source.indexOf(' fl:d=>PANELS._sel(d.i),'));assert(buy.includes('await punchHere(r.ok);API.punch(r.ok.id);'));assert(buy.includes("toast(`${s.hall.name}으로 입장합니다`)"));assert(buy.includes("walkTo(me,HCX[hid],-1.7,'H'+hid,{after:qa142View})"));assert(!buy.includes('me.position.set('));
  assert(source.includes("const fresh=QA86_JUST===tk.id;"));
- assert(source.includes("hitbox(X+x-.05,1.95,Z-1.6,.3,1.75,2.95,{fn:()=>toast('준비 중입니다'),pt:{x:X+x-1.2,z:Z-1.6,zone:'B'}})"));
+ /* 12/04: 아지트 한줄평 보드 철거(리뷰 비노출) — 보드 hitbox가 남아 있으면 안 됨 */assert(!source.includes("hitbox(X+x-.05,1.95,Z-1.6,.3,1.75,2.95,"),'아지트 한줄평 보드 hitbox는 철거됨');assert(source.includes('/* 12/04: 리뷰 게시판 비노출'));
  assert(source.includes("function qa78Bubble(c,s){")&&source.includes("if(!s.userData.px){let base=")/* QA409: 월드 크기 말풍선 유지 · 높이는 이름표/머리 기준 */);});
 test('QA87 a punched ticket still routes around lobby furniture to the hall gate first',()=>{assert(source.includes("if(c===me&&HZ[tz]&&curZone(c)!==tz&&hasPass(HZ[tz])&&!opt.viaGate){const g_=GATE[HZ[tz]];if(curZone(c)===g_.zone&&Math.hypot(c.position.x-g_.x,c.position.z-g_.z)>1.5){const o2=Object.assign({},opt,{viaGate:1});return walkTo(c,g_.x,g_.z,g_.zone,{after:()=>walkTo(c,x,z,zone,o2)})}}"));});
 test('QA88 hands hold two, the rest go to the bag; context discard opens the bag and drops in place; trash can still walks there',()=>{

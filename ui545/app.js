@@ -47,7 +47,11 @@ const hud=createCinemaHUD(root,{channels:Array.from({length:chN()},(_,i)=>String
 }});U.hud=hud;
 const base=hud.element,baseDock=base.querySelector('.vc-dock'),baseSys=base.querySelector('.vc-system'),baseChan=base.querySelector('.vc-channel');
 baseSys.querySelector('[data-action=help]')?.remove();
-for(const k of ['music','mute']){const b=baseSys.querySelector('[data-action='+k+']');if(b){b.hidden=true;b.style.setProperty('display','none','important')}}
+const musicButton=baseSys.querySelector('[data-action=music]');
+const lobbyTools=E('div','vc-lobby-tools');
+baseChan.before(lobbyTools);
+lobbyTools.append(baseChan,musicButton);
+baseSys.querySelector('[data-action=mute]').hidden=true;
 base.querySelector('.vc-action').remove();/* 상황 액션은 운영 #ctxbar가 맡는다 */
 base.querySelector('.vc-toast').remove();/* 알림은 운영 toast()가 맡는다 */
 /* ── HUD: 상영관·아지트 ─────────────────────────────────── */
@@ -99,7 +103,9 @@ function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe((
   const t=safe(()=>($('chtx').textContent+' '+$('cnt').textContent).trim(),'로비 01');if(baseChan.firstChild.textContent!==t)hud.setChannel(t);
   baseChan.style.visibility=shown($('chip'))?'':'hidden';
   /* 접속 인원: 지금 채널은 실제 접속자(나 + 접속 중인 다른 관객) 수. 다른 채널은 서버가 알려 주지 않아 '—' */{const cur=String(parseInt(safe(()=>$('cnt').textContent,'1'),10)||1).padStart(2,'0'),n=1+safe(()=>NPCS.filter(x=>x!==me&&x.userData&&x.userData.remote&&x.visible!==false).length,0),k=cur+':'+n;if(U._occ!==k){U._occ=k;hud.setOccupancy({[cur]:n})}}
-  const mus=$('lobbyMusic');const mb=base.querySelector('[data-action=music]');if(mb)mb.hidden=true;if(mus)hud.setPressed('music',mus.getAttribute('aria-pressed')==='true');
+  const mus=$('lobbyMusic');
+  musicButton.hidden=!mus||mus.hidden;
+  if(mus&&musicButton.getAttribute('aria-pressed')!==mus.getAttribute('aria-pressed'))hud.setPressed('music',mus.getAttribute('aria-pressed')==='true');
   hud.setPressed('mute',!safe(()=>CinemaAudio.muted,false))}
  else renderZone(kind)}
 let soon=0;const syncSoon=()=>{if(soon)return;soon=setTimeout(()=>{soon=0;safe(sync)},40)};U.sync=syncSoon;

@@ -608,3 +608,20 @@ html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actor
   scroll-padding-bottom:14px;
 }
 .vc-modal:has(.vc-order) .vc-modal-footer{flex-shrink:0}
+
+/* Lobby HUD uses the same glass material as the production lobby. */
+#ui545 .vc-hud:not(.vc-zone-hud) :is(.vc-dock,.vc-channel,.vc-lobby-tools > [data-action=music],.vc-system > [data-action=settings]){
+  background:var(--hud-c-bg);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);
+  -webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur);
+}
+#ui545 .vc-lobby-tools{
+  position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:8px;
+}
+#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel{position:static;max-width:none}
+#ui545 .vc-lobby-tools > [data-action=music]{position:relative;width:36px;height:36px}
+@media(max-width:699px){
+  #ui545 .vc-lobby-tools{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));gap:5px}
+  #ui545 .vc-lobby-tools > [data-action=music]{width:34px;height:34px}
+}
+@media(max-width:360px){#ui545 .vc-lobby-tools > [data-action=music]{width:32px;height:32px}}

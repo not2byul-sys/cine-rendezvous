@@ -626,14 +626,7 @@ html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actor
 }
 @media(max-width:360px){#ui545 .vc-system > [data-action=music]{width:32px;height:32px}}
 
-/* Lobby only: settings/music left, channel and dropdown right. */
-#ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(20px,env(safe-area-inset-left));right:auto;justify-content:flex-start}
-#ui545 .vc-lobby-tools{left:auto;right:max(22px,env(safe-area-inset-right))}
-#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(22px,env(safe-area-inset-right))}
-@media(max-width:699px){
- #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(12px,env(safe-area-inset-left));right:auto}
- #ui545 .vc-lobby-tools,#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(12px,env(safe-area-inset-right))}
-}
+/* 12/04 사용자 지시: 로비 상단 좌우 원복 — 채널(로비 01)·드롭다운 왼쪽, 설정·음악 오른쪽(9e3d6fa의 좌우 반전 규칙 제거). */
 
 /* 12/04 HUD dock sync — Figma 507:874 (lobby dock master); zone docks 521:1133·521:1154·521:1196·526:641·521:1217 use the same shell.
    Shell: 64h · r32 · pad4 · gap4 · #2E1A20 42% · white 18% stroke · blur18 · inset white22% y1 · drop black28% y8 blur24.

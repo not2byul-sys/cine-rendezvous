@@ -52,15 +52,15 @@ function onBagClose(reason){
  if(U.previewOnly)return;
  if(!['close','escape','backdrop'].includes(reason)||registered()||J(giftAskKey,null)!=='pending')return;
  W(giftAskKey,'shown');safe(()=>localStorage.setItem('aic.saveAsked','1'));
- modal.open({title:'가방의 아이템이 사라질 수 있어요',description:'아이디를 등록하고 수집한 아이템과 영화 감상기록을 안전하게 보관하세요.',buttons:[{label:'괜찮아요',cancel:true},{label:'아이디 등록하기',primary:true,onClick:()=>{modal.close('register');safe(()=>A.qa341new());return false}}]});
+ modal.open({title:'가방의 아이템이 사라질 수 있어요',description:'아이디를 등록하고 수집한 아이템을 안전하게 보관하세요.',buttons:[{label:'괜찮아요',cancel:true},{label:'아이디 등록하기',primary:true,onClick:()=>{modal.close('register');safe(()=>A.qa341new());return false}}]});
 }
-function show(k,chosen){safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
+function show(k,chosen){safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
 function render(focusTab){
  if(kind==='film'){const content=E('div','vc-inventory iv-film-list');renderFilms(content);modal.open({reuse:true,title:titleMap.film,description:'티켓을 받고 상영관 좌석에 앉으면 처음부터 바로 시작돼요',content,buttons:[]});return}
  const root=E('div','vc-inventory iv-list');root.dataset.kind=kind;root.dataset.tab=tab||'';
  const tabs=E('div','iv-tabs');tabs.setAttribute('role','tablist');
  for(const [id,name] of tabSpec[kind]){const b=B(name,e=>{tab=id==='notebook'?noteTab:id;remembered[kind]=tab;render(e.detail===0)});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id||(id==='notebook'&&isNote(tab))));tabs.append(b)}root.append(tabs);
- if(kind==='bag'&&isNote(tab)){const sub=E('div','iv-note-tabs');sub.setAttribute('role','tablist');sub.setAttribute('aria-label','수첩 메뉴');for(const [id,label] of [['things','소문'],['reviews','감상기록']]){const b=B(label,()=>{tab=noteTab=id;remembered.bag=id;render()});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===tab));sub.append(b)}root.append(sub)}
+ if(kind==='bag'&&isNote(tab)){const sub=E('div','iv-note-tabs');sub.setAttribute('role','tablist');sub.setAttribute('aria-label','수첩 메뉴');for(const [id,label] of [['things','소문']]){const b=B(label,()=>{tab=noteTab=id;remembered.bag=id;render()});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===tab));sub.append(b)}root.append(sub)}
  const content=E('div','iv-content');root.append(content);const arr=data[tab]?data[tab]():[];
  if(tab==='reviews'){if(!arr.length)content.append(emptyState(tab));else{const list=E('div','iv-memos vc-my-reviews');for(const item of arr){const m=E('article','vc-my-review'),head=E('div','vc-my-head');head.append(E('b','',item.title),E('small','',item.date));m.append(head,E('div','vc-rating-display','★'.repeat(item.rating)+'☆'.repeat(5-item.rating)+'  '+item.rating+'.0'));if(item.text)m.append(E('p','',item.text));m.append(B('기록 수정',()=>safe(()=>U.editReview(item)),'vc-review-edit'));list.append(m)}content.append(list)}}
  else if(tab==='things'){if(!arr.length)content.append(emptyState(tab));else{const list=E('div','iv-memos');for(const item of arr){const m=E('article','iv-memo');m.append(E('b','',item.kind),E('p','',item.text));const del=B('',()=>confirmDiscard(item,'메모'),'iv-delete');del.setAttribute('aria-label','메모 삭제');del.append(iconTrash());m.append(del);list.append(m)}content.append(list)}}
@@ -97,10 +97,10 @@ function detail(item){
  if(item.t==='card'){back=item.item?safe(()=>(window.QA396STORY||{})[item.n],'')||'':safe(()=>qa277Intro(item.n),'')||'';backTitle=item.n?(item.item?item.n+' 이야기':item.n+'의 이야기'):'이야기'}
  overlay(item,{buttons:btns,back,backTitle})}
 /* 상영작 안내 — 운영 편성(CFG.HALLS · filmBoardInfo)에서 읽는다 */
-function films(){return safe(()=>CFG.HALLS.map(hl=>CLOSEDH.has(hl.id)?[{hall:hl.name,closed:true}]:hl.films.map(f=>{const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,kind:'film',src:i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),sat:safe(()=>f.id?QA21.sat(f.id):null,null),info:i,raw:f}})).flat(),[])}
+function films(){return safe(()=>CFG.HALLS.map(hl=>CLOSEDH.has(hl.id)?[{hall:hl.name,closed:true}]:hl.films.map(f=>{const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,kind:'film',poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),sat:safe(()=>f.id?QA21.sat(f.id):null,null),info:i,raw:f}})).flat(),[])}
 function renderFilms(root){let last=null,group;for(const f of films()){if(f.hall!==last){last=f.hall;group=E('section','iv-film-group');root.append(group);group.append(E('h3','iv-section',f.hall))}
  if(f.closed){const closed=E('div','iv-closed');closed.append(E('strong','','준비 중입니다'),E('p','','상영작을 모집하고 있어요'),B('상영작 모집',()=>{modal.close();safe(()=>A.recruit({}))}));group.append(closed);continue}
- const c=E('article','iv-film-card'),pic=picture(f,'film'),body=E('div','iv-film-content');body.append(E('h3','',f.title),E('small','',[f.credit,f.duration].filter(Boolean).join(' · ')));if(f.syn)body.append(E('p','',f.syn));if(f.sat!=null)body.append(E('small','','관객의 '+f.sat+'%가 만족했어요'));
+ const c=E('article','iv-film-card'),pic=picture(f,f.poster?'poster':'film'),body=E('div','iv-film-content');body.append(E('h3','',f.title),E('small','',[f.credit,f.duration].filter(Boolean).join(' · ')));if(f.syn)body.append(E('p','',f.syn));
  body.append(B('작품 정보',()=>safe(()=>U.openFilmInfo(f,()=>show('film'))),'iv-film-more'));c.append(pic,body);group.append(c)}}
 U.inv={open:show,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */

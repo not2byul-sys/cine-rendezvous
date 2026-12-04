@@ -121,8 +121,13 @@ U.selfMenu=pop;
  U.hallCrop=()=>false})();
 
 /* ── 전체 덮개(초대장·획득·크게 보기)가 떠 있는 동안 3D 말풍선·안내 말풍선을 숨겨 글자가 겹치지 않게 ── */
-let hidB=[];setInterval(()=>safe(()=>{const pn=$('pn'),on=!!((pn&&!pn.hidden&&pn.querySelector('.iv2-card'))||D.querySelector('dialog.iv-full-view[open]')||$('qa338v')||$('qa336v')||$('vc-onboarding'));D.documentElement.classList.toggle('ui545-cover',on);
- /* visible은 운영이 크기를 맞춘 뒤 다시 켜므로, 카메라가 그리지 않는 층(31)으로 옮겨 숨긴다 */
- if(on){for(const n of NPCS){const b=n&&n.userData&&n.userData.b;if(b&&b.isObject3D&&!b.userData.ui545h){b.userData.ui545h=1;b.traverse(o=>o.layers.set(31));hidB.push(b)}}}else if(hidB.length){for(const b of hidB){delete b.userData.ui545h;b.traverse(o=>o.layers.set(0))}hidB=[]}}),200);
+const coverBubbleMasks=new Map();
+function syncCover(){const pn=$('pn'),on=!!((pn&&!pn.hidden&&pn.querySelector('.iv2-card'))||D.querySelector('dialog.iv-full-view[open]')||$('qa338v')||$('qa336v')||$('vc-onboarding'));D.documentElement.classList.toggle('ui545-cover',on);
+ /* Include the local avatar and preserve the original render-layer masks. */
+ if(on){const avatars=new Set(NPCS);if(typeof me!=='undefined'&&me)avatars.add(me);
+  const active=new Set();for(const n of avatars){const b=n&&n.userData&&n.userData.b;if(!b||!b.isObject3D)continue;b.traverse(o=>{active.add(o);if(!coverBubbleMasks.has(o))coverBubbleMasks.set(o,o.layers.mask);o.layers.set(31)})}
+  for(const [o,mask] of coverBubbleMasks){if(!active.has(o)){o.layers.mask=mask;coverBubbleMasks.delete(o)}}
+ }else{for(const [o,mask] of coverBubbleMasks)o.layers.mask=mask;coverBubbleMasks.clear()}}
+setInterval(()=>safe(syncCover),100);
 
 })();

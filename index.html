@@ -5177,7 +5177,11 @@ function qa44Build(id,c,name){const o=qa66Base(id,name);c=c||{};
  if(c.bagc!=null)o.bagc=c.bagc;
  if(c.shoes&&c.shoes!=='-')o.shoeStyle=c.shoes;
  if(c.shoec!=null)o.shoe=c.shoec;
- if(c.ts&&QA408S.top[c.ts]||c.bs&&QA408S.bottom[c.bs]){delete o.pinafore;delete o.pinaforeInner}qa408Apply(o,c,name);o.lookId=qa44Spec(id,c);return winterWardrobe(o)}
+ if(c.ts&&QA408S.top[c.ts]||c.bs&&QA408S.bottom[c.bs]){delete o.pinafore;delete o.pinaforeInner}const sT=c.ts&&QA408S.top[c.ts],sB=c.bs&&QA408S.bottom[c.bs];qa408Apply(o,c,name);
+ /* 사용자가 직접 고른 단색/패턴은 스타일 프리셋 무늬보다 우선(옷 모양은 유지, 그 부위 프리셋 무늬만 해제/대체) */
+ if(sT){if(c.top!=null){o.coat=c.top;delete o.pat;delete o.softPat}else if(PP(c.tp)){o.pat=PP(c.tp);delete o.softPat}}
+ if(sB){const tgt=o.dress?'dress':(o.skirt!=null?'skirt':'pants');if(c.bot!=null){o[tgt]=c.bot;delete o[tgt+'Pat']}else if(PP(c.bp))o[tgt+'Pat']=PP(c.bp)}
+ o.lookId=qa44Spec(id,c);return winterWardrobe(o)}
 function qa40Saved(){try{const v=localStorage.getItem('aic.look');return v?qa44Parse(v):null}catch(e){return null}}
 function qa40MyLook(name){const s=qa40Saved();return s?qa44Build(s.id,s.c,name):qaUserLook(name)}
 /* 같은 아바타 객체를 유지한 채 몸(모델)·이름표만 새로 갈아 끼움 — 위치·좌석·들고 있는 물건은 그대로 */

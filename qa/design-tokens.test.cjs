@@ -88,3 +88,26 @@ test('playback HUD uses the shared dock colors in every zone and state', () => {
     assert.ok(!rules.some(m => m[1].includes('vc-dock') && m[1].includes('data-playing') && /(?:background|color|filter)\s*:/.test(m[2])), 'no playback-only dock palette override');
   }
 });
+
+test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const runtime = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
+  const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.js'), 'utf8');
+  assert.match(app, /width:min\(352px,calc\(100% - 24px\)\);max-width:calc\(100% - 24px\);justify-content:flex-start/);
+  assert.match(app, /flex:1 1 0;min-width:0;max-width:none;font:500 10px\/14px/);
+  assert.match(app, /letter-spacing:-\.1px/);
+  assert.match(app, /--hud-c-dock-blur:blur\(18px\)/);
+  assert.match(app, /svg:not\(\[data-figma-playing-icon\]\)/);
+  assert.match(runtime, /qa219stop:'일시 정지'/);
+  assert.match(runtime, /playing&&window\.cinemaPlayingDockIcon\?window\.cinemaPlayingDockIcon\(ICON\[a\]\)/);
+  const match=proto.match(/const playingDockPaths=(\{[^\n]+\});/);
+  assert.ok(match, 'exported Figma SVG map exists');
+  const icons=JSON.parse(match[1]);
+  assert.deepStrictEqual(Object.keys(icons).sort(), ['bag','exit','pause','snack']);
+  assert.match(icons.pause, /mask id="stroke0_/);
+  assert.match(icons.pause, /stroke-width="4"/);
+  assert.match(icons.bag, /stroke-width="1.33"/);
+  assert.match(icons.snack, /stroke-width="1.33"/);
+  assert.match(icons.exit, /stroke-width="1.33"/);
+  for (const icon of Object.values(icons)) assert.match(icon, /stroke="currentColor"/);
+});

@@ -57,3 +57,20 @@ test('game and showcase consume the same approved HUD glass aliases', () => {
   assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
   assert.ok(!/--hud-c-bg:\s*var\(--cine-npc-bg\)/.test(showcase), 'NPC cream token must not override the HUD glass');
 });
+
+test('current reusable component masters share runtime styles', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.js'), 'utf8');
+  const showcase = fs.readFileSync(path.join(__dirname, '../design-system/index.html'), 'utf8');
+  assert.match(app, /--cine-live-list-row-height:58px/);
+  assert.match(app, /:is\(\.vc-modal-row,\.vc-settings-row\)/);
+  assert.match(app, /--cine-live-inventory-tabbar-height:44px/);
+  assert.match(app, /--cine-live-notebook-tab-height:39px/);
+  assert.match(app, /--cine-live-inventory-label-height:58px/);
+  assert.match(app, /--cine-live-inventory-label-height:48px/);
+  assert.match(proto, /item\.artworkShape==='square'/);
+  assert.match(app, /\.vc-order-visual\[data-shape=square\]\{height:auto;aspect-ratio:1/);
+  assert.match(showcase, /artworkShape:'square'/);
+  assert.match(showcase, /className='vc-modal-row'/);
+  assert.ok(!/\.vc-modal \.vc-modal-header\{padding-bottom:var\(--cine-modal-section-gap\)/.test(showcase));
+});

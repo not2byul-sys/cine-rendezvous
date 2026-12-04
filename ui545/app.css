@@ -572,6 +572,10 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 .vc-modal .vc-modal-title{font-size:var(--header-title-font);line-height:var(--header-title-line);letter-spacing:var(--header-title-tracking);font-weight:var(--type-weight-semibold)}
 .vc-modal .vc-modal-description{margin-top:var(--size-dialog-description-gap);font-size:var(--size-modal-body);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15)}
 .vc-modal .vc-modal-close{border-radius:var(--cine-modal-button-radius)}
+/* Visual close control: 32px. Extend only its hit area to 40px, leaving layout unchanged. */
+.vc-modal .vc-modal-close{position:relative}
+.vc-modal .vc-modal-close::before,html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x::before{content:"";position:absolute;inset:-4px;pointer-events:auto}
+
 .vc-modal .vc-modal-body{padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x)}
 .vc-modal .vc-modal-footer{padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x);column-gap:var(--cine-modal-button-gap)}
 .vc-modal .vc-modal-footer button{height:var(--cine-modal-button-height);min-height:var(--cine-modal-button-height);border-radius:var(--cine-modal-button-radius);font-size:var(--cine-modal-button-font);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);font-weight:var(--type-weight-semibold)}

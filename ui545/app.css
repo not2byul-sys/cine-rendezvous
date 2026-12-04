@@ -657,3 +657,12 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg :is(p
 /* Context action surface matches production and Figma 507:961; dock glass remains independent. */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true])::before{background:rgba(46,26,32,.82)!important}
 @media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:rgba(46,26,32,.92)!important}}
+
+/* Figma 12/04: Shared footer 566:5795/5798; Order 603:6772/6775. Keep special film-end and ticket actions independent. */
+.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer{column-gap:12px}
+.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button{height:42px;min-height:42px}
+.vc-modal:has(.vc-order){--modal-bg:#28171d;--modal-ink:#f6f0ea;--modal-muted:#c6b6b8;--modal-primary:#f5ebdf;--modal-primary-ink:#211317;--modal-secondary:#39252c;--modal-border:rgba(245,235,223,.3)}
+.vc-modal:has(.vc-order) .vc-modal-footer .primary:not(:disabled){background:var(--modal-primary);color:var(--modal-primary-ink)}
+.vc-modal:has(.vc-order) .vc-modal-footer .secondary{background:var(--modal-secondary);color:var(--modal-ink)}
+/* Figma ticket detail 534:5015 / 534:5034: 38px artwork-to-label gap on both devices. */
+.iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin-top:26px}

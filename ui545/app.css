@@ -685,7 +685,7 @@ html.ui545{
  --cine-live-overlay-action-height:42px;--cine-live-ticket-detail-gap:38px;
  --cine-live-order-pad:10px;--cine-live-order-gap:6px;--cine-live-order-grid-gap:10px;
  --cine-live-order-image-height:100px;--cine-live-order-description:12px;
- --cine-live-inventory-label-height:54px;--cine-live-inventory-name:13px;--cine-live-inventory-subtitle:11px;
+ --cine-live-inventory-label-height:58px;--cine-live-inventory-name:13px;--cine-live-inventory-subtitle:11px;
  --cine-live-inventory-label-pad:10px 12px 12px;--cine-live-inventory-grid-gap:12px;
  --cine-live-toast-height:44px;--cine-live-toast-pad:11px 20px;--cine-live-toast-radius:999px;
 }
@@ -741,3 +741,44 @@ html.ui545 body .qa134:not(:has(>.d)):has(>.r)>p{margin-bottom:var(--size-alert-
 html.ui545 body .qa134 .r{gap:var(--cine-live-footer-gap,12px)!important}
 html.ui545 body .qa134 .r button{height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important;letter-spacing:var(--type-tracking-15)!important}
 html.ui545 .vc-modal .vc-booth .tcw .qa88-buy{margin:0!important;max-width:100%;min-width:0;color:var(--modal-primary-ink);background:var(--modal-primary)}
+
+/* 12/05 final reusable control sync — Figma 531:1824, 568:6251/6273,
+   560:5795, 568:6346. Shared runtime and showcase; responsive overrides retained. */
+html.ui545{--cine-live-list-row-height:58px;--cine-live-inventory-tabbar-height:44px;--cine-live-notebook-tab-height:39px}
+html.ui545 .vc-modal .vc-modal-row{
+ min-height:var(--cine-live-list-row-height);
+ gap:var(--cine-size-list-row-gap);
+ padding:var(--cine-size-list-row-padding-y) var(--cine-size-list-row-padding-x);
+ border-radius:var(--cine-size-modal-control-radius);
+}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw{
+ box-sizing:border-box;min-height:var(--cine-live-list-row-height)!important;
+ gap:var(--cine-size-list-row-gap)!important;
+ padding:var(--cine-size-list-row-padding-y) var(--cine-size-list-row-padding-x)!important;
+ border-radius:var(--cine-size-modal-control-radius)!important;
+}
+html.ui545 .vc-modal .iv-list .iv-tabs{
+ height:var(--cine-live-inventory-tabbar-height);min-height:var(--cine-live-inventory-tabbar-height);
+ gap:var(--size-inventory-tab-gap);padding:var(--size-inventory-tab-padding);
+ border-radius:var(--size-inventory-tabbar-radius);background:var(--cine-modal-secondary);
+ margin-bottom:var(--size-inventory-tabbar-bottom-gap);
+}
+html.ui545 .vc-modal .iv-list .iv-tabs button{
+ height:var(--size-inventory-tab-height);min-height:var(--size-inventory-tab-height);
+ padding-inline:var(--size-inventory-tab-padding-x);border-radius:var(--size-inventory-tab-radius);
+}
+html.ui545 .vc-modal .iv-list[data-kind=bag] .iv-tabs button:not([aria-selected=true]){color:var(--cine-modal-ink)}
+html.ui545 .vc-modal .iv-list[data-kind=notebook] .iv-tabs button{
+ padding-inline:var(--size-collection-tab-padding-x);font-size:var(--collection-tab-font);
+}
+html.ui545 .vc-modal .iv-list .iv-note-tabs{
+ gap:var(--size-note-tab-gap);margin-bottom:var(--size-note-tab-after-gap);
+ border-bottom-width:var(--size-note-tab-divider);
+}
+html.ui545 .vc-modal .iv-list .iv-note-tabs button{
+ box-sizing:border-box;min-height:var(--cine-live-notebook-tab-height);
+ padding:var(--size-note-tab-padding-top) var(--size-note-tab-padding-x) var(--size-note-tab-padding-bottom);
+ border-bottom-width:var(--size-note-tab-underline);
+}
+html.ui545 .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=ticket]) .iv-label{gap:var(--size-inventory-label-gap)}
+html.ui545 .vc-modal .iv-list[data-tab=photo] :is(.iv-item,.iv-card,.iv-image,.iv-image img){border-radius:var(--size-inventory-photo-radius)}

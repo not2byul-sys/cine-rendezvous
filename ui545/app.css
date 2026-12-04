@@ -713,7 +713,7 @@ html.ui545 body #toast[id]{min-height:var(--cine-live-toast-height)!important;pa
 .vc-booth .tcw .qa88-buy{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;background:var(--modal-primary);color:var(--modal-primary-ink);border:0;border-radius:999px}
 .vc-booth .tcw .qa88-buy:disabled{opacity:.45}
 .vc-film-info .en-hero-wrap[data-poster=true]{display:grid;place-items:center}
-.vc-film-info .en-hero-wrap[data-poster=true] .en-hero{width:auto;max-width:100%;height:auto;max-height:min(52dvh,480px);aspect-ratio:2/3;object-fit:contain;border-radius:0}
+.vc-film-info .en-hero-wrap[data-poster=true] .en-hero{display:block;width:min(100%,320px,34.6667dvh);height:auto;aspect-ratio:2/3;object-fit:contain;border-radius:0}
 .iv-film-card .iv-image[data-fit=poster]{aspect-ratio:2/3;width:min(100%,233.333px);max-height:350px;margin-inline:auto;background:transparent}
 .iv-film-card .iv-image[data-fit=poster] img{object-fit:contain;padding:0}
 html.ui545 body #pn .pin .tcw .qa88-buy{background:var(--modal-primary)!important;color:var(--modal-primary-ink)!important}
@@ -726,3 +726,15 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd h3{letter-spacing:var(--header-title
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]){height:var(--cine-size-field-height)!important;min-height:var(--cine-size-field-height)!important;padding-inline:var(--cine-size-field-padding-x)!important;border-radius:var(--cine-size-modal-control-radius)!important;letter-spacing:var(--type-tracking-14)!important;min-width:0!important;max-width:100%!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot{gap:var(--cine-live-footer-gap,12px)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important;letter-spacing:var(--type-tracking-15)!important}
+
+/* 12/05: finish shared confirmation adapter with the live Figma tokens.
+   Pure text alerts keep 28px before their action row; content-rich dialogs keep their own body layout. */
+html.ui545 .vc-modal:has(.vc-modal-body:empty):has(.vc-modal-footer:not(:empty)) .vc-modal-header{padding-bottom:var(--size-alert-body-button-gap)}
+html.ui545 body .qa134{padding:var(--modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom)!important;border-radius:var(--cine-modal-radius)!important}
+html.ui545 body .qa134>p{font-size:var(--header-title-font)!important;line-height:var(--header-title-line)!important;letter-spacing:var(--header-title-tracking)!important}
+html.ui545 body .qa134>p small,html.ui545 body .qa134>.d{font-size:var(--size-modal-body)!important;line-height:var(--type-line-height-22)!important;letter-spacing:var(--type-tracking-15)!important}
+html.ui545 body .qa134:has(>.d)>.d{margin-bottom:var(--size-alert-body-button-gap)!important}
+html.ui545 body .qa134:not(:has(>.d)):has(>.r)>p{margin-bottom:var(--size-alert-body-button-gap)!important}
+html.ui545 body .qa134 .r{gap:var(--cine-live-footer-gap,12px)!important}
+html.ui545 body .qa134 .r button{height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important;letter-spacing:var(--type-tracking-15)!important}
+html.ui545 .vc-modal .vc-booth .tcw .qa88-buy{margin:0!important;max-width:100%;min-width:0;color:var(--modal-primary-ink);background:var(--modal-primary)}

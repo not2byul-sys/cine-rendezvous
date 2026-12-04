@@ -50,7 +50,8 @@ baseSys.querySelector('[data-action=help]')?.remove();
 const musicButton=baseSys.querySelector('[data-action=music]');
 const lobbyTools=E('div','vc-lobby-tools');
 baseChan.before(lobbyTools);
-lobbyTools.append(baseChan,musicButton);
+lobbyTools.append(baseChan);
+baseSys.querySelector('[data-action=settings]').after(musicButton);
 baseSys.querySelector('[data-action=mute]').hidden=true;
 base.querySelector('.vc-action').remove();/* 상황 액션은 운영 #ctxbar가 맡는다 */
 base.querySelector('.vc-toast').remove();/* 알림은 운영 toast()가 맡는다 */

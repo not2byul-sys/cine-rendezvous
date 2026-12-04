@@ -19,7 +19,7 @@ test('QA484: 가방 = 간식·티켓·수첩(소문/감상기록), 수집함 = �
 test('QA484: 운영 진입점은 그대로 두고 화면만 바꿔 끼운다',()=>{
  assert.ok(html.includes('A.book=()=>window.qa270.openBook();A.bag=()=>window.qa270.openBag();'));assert.ok(inv.includes('window.qa270.openBag=')&&inv.includes('PANELS.tt=function'));
  assert.ok(pan.includes('tc3=function')&&pan.includes('qa13Punch=function')&&pan.includes('opanel=function')&&pan.includes('A.obuy()'),'발권·펀칭·주문은 운영 함수로 이어져야 한다');
- assert.ok(app.includes("LABEL={book:'수집함'}")&&app.includes("b.dataset.a==='tt'"),'퀵메뉴 이름·아지트 구성')});
+ /* 12/05(4197334): 상영 중 멈춤 버튼 표기는 Figma 526:641대로 「일시 정지」 — 이름표만 바꾸고 동작은 운영 버튼(qa219stop)을 그대로 누른다 */assert.ok(app.includes("LABEL={book:'수집함',qa219stop:'일시 정지'}")&&app.includes("b.dataset.a==='tt'"),'퀵메뉴 이름·아지트 구성');assert.ok(app.includes("find(x=>x.dataset.a===a);press(live)"),'퀵메뉴는 운영 버튼을 그대로 누른다')});
 test('QA484: 펀칭 자리는 글자와 겹치지 않는 범위에서 한 번 정해 저장값을 쓴다',()=>{assert.ok(pan.includes('70+Math.random()*13')&&pan.includes('11+Math.random()*6')&&pan.includes('clamp(t.punchX,70,83,76)'))});
 test('QA484: 미션(퀴즈 풀기)만 채움 버튼',()=>{assert.ok(app.includes('퀴즈 풀기')&&css.includes('#ctxbar[id][id][id] button[data-mission=true]')&&css.includes('#actorMenu[id][id][id] button[data-mission=true]'))});
 test('QA484: 감상평 서버 — 별점 1~5, 평균은 실제 집계, 기존 한줄평 보존',async()=>{

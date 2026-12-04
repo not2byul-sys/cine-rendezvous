@@ -9,9 +9,11 @@ function part(start, end) {
   assert(a >= 0 && b > a, `Missing section ${start}`); return source.slice(a, b);
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
-function writingContext() {
+/* 12/05(3da2fb1): 영화 단상·엽서는 아지트 한줄평 보드의 글이라 리뷰 비노출 범위에 들어간다. 기능·데이터는 남아 있고 window.CINE_REVIEWS_VISIBLE가 켜졌을 때만 동작한다.
+   기존 동작 검증은 켠 상태로 유지하고, 꺼진 상태(현재 기본값)에서 열리지도 저장되지도 않는지 따로 검증한다. */
+function writingContext(reviewsVisible = true) {
   const data = new Map(), nodes = new Map(), panels = [], notices = [];
-  const ctx = { URL, location: { href: 'https://qa.example/?old=value#old' }, window: { MYNAME: '테스트 관객' },
+  const ctx = { URL, location: { href: 'https://qa.example/?old=value#old' }, window: { MYNAME: '테스트 관객', CINE_REVIEWS_VISIBLE: reviewsVisible },
     store: { get: k => data.get(k), set: (k, v) => data.set(k, v) }, $: k => nodes.get(k),
     A: {}, PANELS: { club() {} }, CLUBSEED: [{ n: '토토', f: '영화', t: '영화 이야기' }],
     panel: html => panels.push(html), toast: s => notices.push(s), esc, navigator: { clipboard: { writeText: async v => { ctx.copied = v; } } } };
@@ -44,6 +46,13 @@ test('shared postcards save only on explicit action, deduplicate, and survive a 
   assert.equal(data.get('aic.clubnotes').length, 1); await ctx.A.clubshare();
   const next = writingContext(); next.ctx.location.href = ctx.copied;
   assert.equal(next.ctx.readSharedClubNote().t, '단상'); assert.equal(next.data.size, 0);
+});
+test('with reviews hidden (default) postcard links do not open, nothing is shown or saved, and stored notes stay intact', () => {
+  const on = writingContext(), note = { n: '관객', f: '영화 제목', t: '단상' }, link = on.ctx.clubPostcardUrl(note);
+  const { ctx, data, panels } = writingContext(false); data.set('aic.clubnotes', [note]); ctx.location.href = link;
+  assert.equal(ctx.readSharedClubNote(), null); ctx.showClubPostcard(note, true); assert.equal(panels.length, 0);
+  ctx.A.clubsavecard(); assert.deepEqual(JSON.parse(JSON.stringify(data.get('aic.clubnotes'))), [note]); assert.equal(data.size, 1);
+  assert(!source.includes("readSharedClubNote(){try{"), '가드 없는 딥링크 읽기가 남아 있으면 안 됨');
 });
 test('damaged stored notes cannot break the board or inject unsafe markup', () => {
   const { ctx, data } = writingContext(); data.set('aic.clubnotes', { f: 'bad' }); assert.equal(ctx.clubNotes(false).length, 0);

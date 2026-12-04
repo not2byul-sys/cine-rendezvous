@@ -73,7 +73,7 @@ test('QA484 디자인 동기화: 원본에 없는 버튼은 숨기고, 운영 �
  assert.ok(more.includes("b.click()")&&more.includes("press('keep')")&&more.includes("press('drop')"),'저장·버리기·후원 동작은 운영 버튼을 그대로 누른다')});
 test('QA484 디자인 동기화: 초대장은 전체 획득 덮개, 덮개 중에는 말풍선·버튼 줄이 겹치지 않는다',()=>{const more=rd('ui545/more.js');
  assert.ok(pan.includes('invite:true')&&pan.includes('A.invaccept({})')&&pan.includes("'수락하고 입장하기'"));
- assert.ok(more.includes('layers.set(31)')&&more.includes('layers.set(0)'),'말풍선은 그리지 않는 층으로 옮겼다가 되돌린다');
+ /* 12/05(0eee1b5): 말풍선은 그리지 않는 층(31)으로 옮기고, 0번 층으로 덮어쓰지 않고 원래 레이어 마스크를 기억했다가 그대로 되돌린다(동작 검증은 qa/full-cover-ui.cjs) */assert.ok(more.includes('coverBubbleMasks.set(o,o.layers.mask);o.layers.set(31)')&&more.includes('o.layers.mask=mask'),'말풍선은 그리지 않는 층으로 옮겼다가 원래 마스크로 되돌린다');assert.ok(!more.includes('layers.set(0)'),'되돌릴 때 0번 층으로 덮어쓰면 다른 층에 있던 물체가 바뀐다');
  assert.ok(css.includes('html.ui545-cover body #ctxbar[id][id][id][id]'))});
 test('QA484 디자인 동기화: 퀴즈는 원본 구조, 채점은 운영 버튼 그대로',()=>{const more=rd('ui545/more.js');
  for(const n of ['quiz-head','quiz-question','quiz-answer',"'영화 퀴즈'",'qa194Portrait'])assert.ok(more.includes(n),n);

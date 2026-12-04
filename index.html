@@ -2048,7 +2048,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
 }
 /* 공간 전환: 로비 ↔ 상영관 (한 번에 한 공간만 렌더) */
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
-const LOBBY_HEMI=.756,LOBBY_DL=.1575,LOBBY_HC=0xf2e1cf,LOBBY_DC=0xffe3c2/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
+const LOBBY_HEMI=.756,LOBBY_DL=.1575,LOBBY_HC=0xf3eae0,LOBBY_DC=0xffead5/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
 /* QA74: 로비 조명 관리자 — 밝기(50~150%)는 로비 조명 세기와 로비 재질의 자체 발색분에, 색온도(2700~6500K, 켰을 때만)는 조명색과 자체 발색분에 곱함. 100%·색온도 끔 = 지금 로비 그대로 */
 const LP_PLS=[];let LP_PREV=1;
 function LP_kRGB(K){const t=K/100,r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592),g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492),b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;return [r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)}

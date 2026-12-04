@@ -3298,7 +3298,7 @@ Object.assign(A,{
  ctxside:()=>{const r=qa20Side(curZone(me));if(!r){toast('옆자리가 비어 있지 않아요');return}pickSeat(r.hid,r.seat)},
  ctxphoto:()=>qa20Photo(),
  ctxunfollow:()=>{QA20.follow=null;hudUpd()},
- qlike:()=>{const id=QA21.curFilm();if(!id)return;QA21.toggle(id);hudUpd()},
+ qlike:()=>{if(!window.CINE_REVIEWS_VISIBLE)return;const id=QA21.curFilm();if(!id)return;QA21.toggle(id);hudUpd()},
  ctxreview:()=>{if(!window.CINE_REVIEWS_VISIBLE)return;const id=QA21.endFilm();if(id)QA21.openReview(id);else PANELS.club()},
  actorHint:()=>{const s_=ACTOR_SESSION;if(!s_)return;const n=s_.target.userData.displayName,q=QA18_GIFT[n];if(q)sayB(s_.target,q[1],8)},
  actorWave:()=>{const s_=ACTOR_SESSION;qa20Emote('wave',s_&&s_.target)},
@@ -5044,7 +5044,7 @@ function refresh(){try{hudUpd()}catch(e){}if(!$('pn').hidden&&$('pn').dataset.k=
 setInterval(()=>{try{const sp=me&&me.userData.seat;if(!sp||sp.kind!=='cine'||!curSc||!curSc.film||!curSc.film.id)return;const id=curSc.film.id,b=watched(id);W[id]=(W[id]||0)+5;if(!b&&watched(id)){ss(WK,W)}else if(W[id]%30===0)ss(WK,W)}catch(e){}},5000);
 /* 상영작 패널: 영화별 좋아요·한줄평 한 줄 */
 const tt0=PANELS.tt;
-PANELS.tt=function(keep){$('pn').dataset.k='tt';pull();let h='<h3>상영작 안내</h3><p class="sub">티켓을 받고 상영관 좌석에 앉으면 처음부터 바로 시작돼요 · 좋아요는 관람 중 하단 바에서 누를 수 있어요</p>';
+PANELS.tt=function(keep){$('pn').dataset.k='tt';pull();let h='<h3>상영작 안내</h3><p class="sub">티켓을 받고 상영관 좌석에 앉으면 처음부터 바로 시작돼요</p>';
  CFG.HALLS.forEach(hl=>{if(CLOSEDH.has(hl.id)){h+=`<div class="hall">${hl.name}</div><div class="rw"><div class="m"><b>준비 중입니다</b><i>상영작을 모집하고 있어요</i></div><button data-a="recruit">상영작 모집</button></div>`;return}
   h+=`<div class="hall">${hl.name}${hl.genre?' · '+hl.genre:''}</div>`;hl.films.forEach(f=>{const id=f.id,d=id?data(id):null,top=d&&d.reviews[0];
    const pc=id?sat(id):null;h+=`<div class="rw rvrw"><div class="m"><b>${esc(f.title)}</b><i>러닝타임 ${Math.round(f.dur/60)}분${pc!=null?' · 관객의 '+pc+'%가 만족했어요':''}</i></div>`;
@@ -5053,9 +5053,9 @@ PANELS.tt=function(keep){$('pn').dataset.k='tt';pull();let h='<h3>상영작 안�
     h+=watched(id)?`<div class="rvin"><input id="rvtxt" maxlength="40" placeholder="${mine?'한줄평 고치기':'이 영화 한 줄로 (40자)'}" value="${mine?esc(mine.t):''}"><button class="p" data-a="rvsend" data-id="${id}">남기기</button></div>`:'<div class="rvi rvmuted">이 영화를 1분 이상 보면 한줄평을 남길 수 있어요</div>';h+='</div>'}})});
  panel(h);if(keep&&openId){const i=$('rvtxt');if(i&&document.activeElement!==i){}}};
 Object.assign(A,{
- rvlike:d=>{const id=d.id;if(!watched(id)){toast('영화를 1분 이상 보면 좋아요를 누를 수 있어요');return}push(data(id).liked?'unlike':'like',id)},
+ rvlike:d=>{if(!window.CINE_REVIEWS_VISIBLE)return;const id=d.id;if(!watched(id)){toast('영화를 1분 이상 보면 좋아요를 누를 수 있어요');return}push(data(id).liked?'unlike':'like',id)},
  rvopen:d=>{openId=openId===d.id?null:d.id;PANELS.tt(true)},
- rvsend:d=>{const i=$('rvtxt'),t=(i&&i.value||'').replace(/\s+/g,' ').trim().slice(0,40);if(!t){toast('한 줄만 적어 주세요');return}if(!watched(d.id))return;push('review',d.id,{text:t,name:(window.MYNAME||'관객').slice(0,12)});toast('한줄평을 남겼어요')}});
+ rvsend:d=>{if(!window.CINE_REVIEWS_VISIBLE)return;const i=$('rvtxt'),t=(i&&i.value||'').replace(/\s+/g,' ').trim().slice(0,40);if(!t){toast('한 줄만 적어 주세요');return}if(!watched(d.id))return;push('review',d.id,{text:t,name:(window.MYNAME||'관객').slice(0,12)});toast('한줄평을 남겼어요')}});
 /* 상영관 입구 옆 황동 명판 */
 const PQ={};
 function plaqueTex(hl){const s=listS(hl,nowS(),1)[0],f=s&&s.film,d=f&&f.id?data(f.id):{likes:0,reviews:[]},top=d.reviews[0];
@@ -7754,7 +7754,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
     if(phase()==='searching')root.append(el('p','로맹의 힌트: 빨간 목도리 · 「남과 여」'));
     let selected=null;const choices=el('div',null,'rooftop-members');root.append(choices);
     for(const m of members){const b=el('button',null,'rooftop-member');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('strong',m.name),el('span',m.clue+' · '+m.film),el('span','연락처 '+m.contact));b.onclick=()=>{selected=m;for(const x of choices.children)x.setAttribute('aria-pressed',String(x===b))};choices.append(b)}
-    showDialog({title:'비밀영화클럽 회원명부',theme:'cream',content:root,buttons:phase()==='searching'?[{label:'닫기',cancel:true},{label:'연락처 기억하기',primary:true,onClick:()=>{if(!inZone('B')||!hasInv()||phase()!=='searching')return false;if(!selected){toast('회원 한 명을 선택해 주세요');return false}if(selected.id!=='marie'){toast('로맹의 힌트와 일치하지 않아요');return false}setPhase('contact',{member:selected.id});mem('회원명부에서 마리의 연락처를 찾았어요. 로맹에게 알려주세요.');toast('연락처를 기억했어요');return true}}]:[{label:'닫기',cancel:true}]})
+    showDialog({title:'비밀영화클럽 회원명부',theme:'burgundy',content:root,buttons:phase()==='searching'?[{label:'닫기',cancel:true},{label:'연락처 기억하기',primary:true,onClick:()=>{if(!inZone('B')||!hasInv()||phase()!=='searching')return false;if(!selected){toast('회원 한 명을 선택해 주세요');return false}if(selected.id!=='marie'){toast('로맹의 힌트와 일치하지 않아요');return false}setPhase('contact',{member:selected.id});mem('회원명부에서 마리의 연락처를 찾았어요. 로맹에게 알려주세요.');toast('연락처를 기억했어요');return true}}]:[{label:'닫기',cancel:true}]})
   }
   function lockedDoor(){
     if(!inZone('L1'))return;const p=phase();

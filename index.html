@@ -3371,7 +3371,7 @@ async function idbUrl(k){const b=await idbGet(k);if(!b)return null;return URL.cr
 function playFilm(sc){CINE_DONE=false;const f=sc.film;live(0);
  if(f.src&&f.src.startsWith('idb:')&&!UC[f.src]){cmsg('업로드 영상 불러오는 중…');idbUrl(f.src.slice(4)).then(u=>{if(u){UC[f.src]=u;playFilm(sc)}else cmsg('업로드 파일을 찾을 수 없어요 · 올린 브라우저에서만 재생돼요')});return}
  const SRC=f.src?(UC[f.src]||f.src):'';
- if(f.src){ytWant=null;try{if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}const y=$('yt');if(y)y.style.display='none';vf.hidden=false;vf.muted=ytMuted;vf.onended=onEnded;
+ if(f.src){ytWant=null;try{if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}const y=$('yt');if(y)y.style.display='none';vf.hidden=false;vf.muted=ytMuted;vf.onended=onEnded;vf.onplaying=()=>{live(1);cmsg('');$('watch').hidden=true};/* 12/04: 파일 상영작 — 인트로가 첫 재생을 멈추면 play() 약속이 취소돼 live가 안 붙고 화면이 계속 가려졌음. 실제로 돌기 시작할 때마다 표시(유튜브 onStateChange 1과 같은 처리) */
   const go=()=>{const off=Math.max(0,nowS()-sc.start);try{vf.currentTime=Math.min(off,Math.max(0,(vf.duration||1e9)-1))}catch(e){}vf.play().then(()=>{live(1);cmsg('');$('watch').hidden=true}).catch(()=>{$('watch').hidden=false})};
   if(vf.dataset.src!==SRC){vf.dataset.src=SRC;vf.src=SRC;vf.onloadedmetadata=()=>{learnDur(f.id,vf.duration);go()};vf.onerror=()=>cmsg('영상을 불러올 수 없어요 · 링크를 확인해 주세요 (업로드 파일은 올린 브라우저에서만 재생돼요)')}else go()}
  else{vf.pause();vf.hidden=true;const y=$('yt');if(y)y.style.display='';ytPlay({id:f.id,start:sc.start})}}

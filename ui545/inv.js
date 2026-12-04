@@ -49,6 +49,7 @@ const giftAskKey='aic.giftRegistrationPrompt';
 const registered=()=>!!J('aic.acct',null);
 const armGiftRegistration=()=>{if(!registered()&&!J(giftAskKey,null))W(giftAskKey,'pending')};
 function onBagClose(reason){
+ if(U.previewOnly)return;
  if(!['close','escape','backdrop'].includes(reason)||registered()||J(giftAskKey,null)!=='pending')return;
  W(giftAskKey,'shown');safe(()=>localStorage.setItem('aic.saveAsked','1'));
  modal.open({title:'가방의 아이템이 사라질 수 있어요',description:'아이디를 등록하고 수집한 아이템과 영화 감상기록을 안전하게 보관하세요.',buttons:[{label:'괜찮아요',cancel:true},{label:'아이디 등록하기',primary:true,onClick:()=>{modal.close('register');safe(()=>A.qa341new());return false}}]});
@@ -72,6 +73,7 @@ function emptyState(key){const box=E('div','iv-empty');box.append(E('p','',empty
 function card(item){const article=E('article','iv-item');article.dataset.itemKind=item.kind;const fit=item.kind==='card'?'card':item.kind==='photo'?'photo':item.kind==='ticket'?'ticket':'contain';
  const b=B('',()=>detail(item),'iv-card');b.setAttribute('aria-label',item.title+' 크게 보기');const pic=picture(item,fit);if(item.qty>1)pic.append(E('span','iv-qty','×'+item.qty));
  const label=E('div','iv-label');label.append(E('strong','',item.title));if(item.sub)label.append(E('small','',item.sub));b.append(pic);if(!['card','photo'].includes(item.kind))b.append(label);article.append(b);
+ if(U.previewOnly)return article; // Isolated design-system fixture: no save/delete actions.
  const trash=B('',()=>confirmDiscard(item),'iv-delete');trash.setAttribute('aria-label',item.title+' 버리기');trash.title='버리기';trash.append(iconTrash());article.append(trash);return article}
 function confirmDiscard(item,name){modal.open({title:'버릴까요?',description:(name||item.title)+'을(를) 버리면 되돌릴 수 없어요.',buttons:[{label:'취소',onClick:()=>{render();return false}},{label:'버리기',primary:true,onClick:()=>{discard(item);render();return false}}]})}
 /* 크게 보기 — 전체 화면 오버레이 */
@@ -89,7 +91,7 @@ function overlay(item,o){o=o||{};const reward=!!o.reward,d=E('dialog','iv-full-v
  d.addEventListener('click',e=>{if(e.target===d&&!reward)finish()});d.tabIndex=-1;d.showModal();safe(()=>d.focus({preventScroll:true}));return {close:finish,element:d}}
 function detail(item){
  if(item.t==='keep'){/* Shared production 3D viewer opens its own top-layer dialog; never reparent it into the inventory. */const k=item.raw;if(window.QA336&&safe(()=>QA336.open(k,{}),false))return}
- const btns=[['닫기',null,item.kind==='ticket']];let back='',backTitle='';
+ const btns=[['닫기',null,item.kind==='ticket']];if(U.previewOnly){overlay(item,{buttons:btns});return;}let back='',backTitle='';
  if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{const i=HELD.findIndex(h=>h.k===item.k);modal.close('eat');if(i>=0)safe(()=>startEat(i))},true]);
  if(item.t==='photo')btns.push(['다운받기',()=>safe(()=>qa68Download(qa68Blob(item.src)))]);
  if(item.t==='card'){back=item.item?safe(()=>(window.QA396STORY||{})[item.n],'')||'':safe(()=>qa277Intro(item.n),'')||'';backTitle=item.n?(item.item?item.n+' 이야기':item.n+'의 이야기'):'이야기'}

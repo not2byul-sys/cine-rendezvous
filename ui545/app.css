@@ -12,6 +12,8 @@
 @media(max-width:699px){#ui545{top:var(--vc-vv-top,0px);right:var(--vc-vv-right,0px);bottom:var(--vc-vv-bottom,0px);left:var(--vc-vv-left,0px)}}
 #ui545 .vc-hud{z-index:auto}
 #ui545[data-hide=true]{display:none}
+/* Full-screen covers hide both mirrored HUD and world speech, not only context actions. */
+html.ui545-cover #ui545,html.ui545-cover #npcb,html.ui545 body:has(dialog.iv-full-view[open]) #ui545,html.ui545 body:has(dialog.iv-full-view[open]) #npcb{display:none!important}
 /* 운영 HUD는 기능을 그대로 쓰되 화면에서는 감춘다(자리·상태는 유지) */
 html.ui545 #act,html.ui545 #chip,html.ui545 #mpbar,html.ui545 #hb,html.ui545 #ctitle,html.ui545 #qa384x,html.ui545 #qa373ch{opacity:0!important;pointer-events:none!important}
 html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}

@@ -5178,7 +5178,7 @@ function qa44Spec(id,c){const h=v=>v==null?'-':hex6(v);return [id,h(c.top),h(c.b
 function qa44Build(id,c,name){const o=qa66Base(id,name);c=c||{};
  /* QA381: 색 칩 = 민무늬 색, 패턴 칩 = 패턴 고유 색(둘 중 하나) */const PP=k=>QA381P[k]?QA381P[k].slice():null;
  if(c.top!=null){if(o.dress){o.dress=c.top;o.dressPat=null}else{o.coat=c.top;o.pat=null}}else if(PP(c.tp)){if(o.dress)o.dressPat=PP(c.tp);else{o.pat=PP(c.tp);if(o.vest&&!o.critic)delete o.vest}}
- if(c.bot!=null){if(o.skirt){o.skirt=c.bot;o.skirtPat=null}else if(o.dress)o.legs=c.bot;else{o.pants=c.bot;o.pantsPat=null}}else if(PP(c.bp)){if(o.skirt)o.skirtPat=PP(c.bp);else if(!o.dress)o.pantsPat=PP(c.bp)}
+ if(c.bot!=null){if(o.skirt){o.skirt=c.bot;o.skirtPat=null}else if(o.dress)o.legs=c.bot;else{o.pants=c.bot;o.pantsPat=null}}else if(PP(c.bp)){if(o.skirt)o.skirtPat=PP(c.bp);else if(o.dress)o.dressPat=PP(c.bp);else o.pantsPat=PP(c.bp)}
  if(c.gl&&c.gl!=='-'){delete o.glasses;delete o.sung;delete o.gsq;if(c.gl==='round')o.glasses=0x1a1a1a;else if(c.gl==='sun')o.sung=1;else if(c.gl==='square')o.gsq=1}
  if(c.glc!=null)o.glc=c.glc;
  if(c.hat==='none')delete o.hat;else if(c.hat&&c.hat!=='-'){o.hat=c.hat==='flatcap'?'flat':c.hat;if(!o.hatc)o.hatc=0x3a2a22}

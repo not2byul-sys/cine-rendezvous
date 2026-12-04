@@ -2,7 +2,7 @@ const test=require('node:test');const assert=require('node:assert');const fs=req
 const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pre-show news defaults to the requested YouTube video',()=>{
-  assert(source.includes("NEWS0='https://youtu.be/Ho4BYQ6DR18'"));
+  assert(source.includes("NEWS0='https://youtu.be/f0he6rxMKOg'"));
 });
 
 test('pre-show YouTube embed uses documented parameters and starts hidden and non-interactive',()=>{

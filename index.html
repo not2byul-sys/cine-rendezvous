@@ -2565,17 +2565,19 @@ function thonet209Chair(x,z,rot,y=0,zone='L0'){
 /* 04 대기 좌석: 회녹색 벨벳 암체어 4 + 낮은 마호가니 테이블 + 영화 잡지·홍보물 */
 function vArm(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
  /* 미드센추리 라운지 체어: 티크 원목 프레임(기울어진 다리·곡선 팔걸이) + 올리브 가죽 쿠션(버튼·파이핑) */
- const TK=new THREE.MeshPhongMaterial({color:0x8a4f2a,shininess:45,specular:0x3a2416}),LT=new THREE.MeshPhongMaterial({color:0x4a5236,shininess:55,specular:0x2c3022}),LD=new THREE.MeshPhongMaterial({color:0x353b27,shininess:40});
+ const TK=new THREE.MeshPhongMaterial({color:0x563b2c,shininess:45,specular:0x3a2416}),LT=new THREE.MeshPhongMaterial({color:0x536044,shininess:38,specular:0x555b43}),LD=new THREE.MeshPhongMaterial({color:0x353b27,shininess:40});
  const bx=(w,h,d,m,px,py,pz,p=g)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);p.add(o);return o};
  const rod=(a,b,r,m)=>{const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),L=A.distanceTo(Bv),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,L,10),m);o.position.copy(A).add(Bv).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(o);return o};
  [-1,1].forEach(sd=>{const X=sd*.42;
   rod([X,0,.36],[X,.46,.2],.032,TK);/* 앞다리(앞으로 벌어짐) */rod([X,0,-.42],[X,.42,-.22],.03,TK);/* 뒷다리 */
-  rod([X,.62,.3],[X,.6,-.34],.035,TK);/* 팔걸이 */rod([X,.6,.3],[X,.4,.24],.032,TK);/* 팔걸이 앞 곡선 지지 */rod([X,.4,.24],[X,.38,-.3],.028,TK);/* 하부 레일 */
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(.036,10,8),TK);cap.position.set(X,.615,.3);g.add(cap)});
+  const arm=bx(.047,.035,.65,TK,X,.61,-.02);arm.rotation.x=.03;/* 팔걸이 */rod([X,.6,.3],[X,.4,.24],.032,TK);/* 팔걸이 앞 곡선 지지 */rod([X,.4,.24],[X,.38,-.3],.028,TK);/* 하부 레일 */
+  });
  bx(.78,.05,.06,TK,0,.36,.28);bx(.78,.05,.06,TK,0,.33,-.3);/* 앞뒤 가로대 */
- const c=qaRB(.72,.14,.66,.045,LT,0,.46,0);g.add(c);/* 좌방석 */bx(.73,.012,.012,LD,0,.535,.33);
- const bk=new THREE.Group();bk.position.set(0,.5,-.32);bk.rotation.x=-.28;g.add(bk);bk.add(qaRB(.72,.6,.14,.055,LT,0,.32,0));bx(.73,.012,.012,LD,0,.62,.07,bk);
- [[-.14,.42],[.14,.42],[0,.22]].forEach(([a,b])=>{const bt=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),LD);bt.position.set(a,b,.075);bk.add(bt)});
+ const c=qaRB(.72,.14,.66,.045,LT,0,.46,0);g.add(c);/* 좌방석 */
+ const bk=new THREE.Group();bk.position.set(0,.5,-.32);bk.rotation.x=-.28;g.add(bk);bk.add(qaRB(.72,.6,.14,.055,LT,0,.32,0));
+ [[-.13,.34],[.13,.34]].forEach(([a,b])=>{const bt=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),LD);bt.scale.set(1,1,.35);bt.position.set(a,b,.071);bk.add(bt)});
+ /* Recessed seam lines follow the front face, not the cushion silhouette. */
+ for(const xx of [-.13,.13]){bx(.004,.49,.002,LD,xx,.32,.0705,bk)}bx(.60,.004,.002,LD,0,.34,.0705,bk);
  rod([-.36,.38,-.36],[-.36,.95,-.52],.022,TK);rod([.36,.38,-.36],[.36,.95,-.52],.022,TK);/* 등받이 프레임 */
  addSpot({x,y:0,z,rot,zone:'L0',kind:'sofa',taken:null},c)}
 /* Per-hall boards and per-film information editable in administrator mode. */
@@ -6032,7 +6034,7 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
   thonet209:{story:'1900년 토넷 형제가 선보인 곡목 팔걸이 의자예요. 증기로 휘어진 너도밤나무의 부드러운 곡선과 라탄 좌판이 특징이에요. 르 코르뷔지에도 즐겨 사용한 디자인으로, 카페와 건축 공간의 고전이 되었어요.',kind:'의자',no:9,name:'토넷 209',rows:[['제품','Thonet No.209 · 곡목 암체어'],['디자인','Gebrüder Thonet · 1900'],['재질','월넛색 너도밤나무 · 라탄']]},
   ficus:{story:'서아프리카 열대우림에서 온 나무예요. 바이올린을 닮은 커다란 물결 잎 덕분에 〈바이올린 잎 무화과〉라고도 불려요. 이탈리아 임프루네타 마을의 흙으로 빚은 테라코타 화분에 심어, 극장 로비를 지키고 있어요.',kind:'화분',no:3,name:'떡갈잎고무나무',rows:[['식물','피쿠스 리라타 (Ficus lyrata)'],['화분','임프루네타 테라코타 롤림 화분'],['구매','화원 · 현재 판매']]},
   strel:{story:'남아프리카에서 온 극락조예요. 꽃이 날개를 편 새의 머리처럼 생겨서 이런 이름이 붙었어요. 크게 자라면 바나나 잎처럼 넓은 잎이 부채처럼 펼쳐져요.',kind:'화분',no:4,name:'극락조',rows:[['식물','스트렐리치아 니콜라이'],['화분','테라코타 화분'],['구매','화원 · 현재 판매']]},
-  jalk:{story:'덴마크의 가구 디자이너 그레테 얄크는 여성 디자이너가 드물던 시절 덴마크 모던 가구로 이름을 알렸어요. 이 라운지 체어는 티크 원목 프레임 위에 쿠션을 얹은 간결한 모양으로, 덴마크 공방 프랑스 & 쇤에서 만들었어요.',kind:'의자',no:5,name:'그레테 얄크 118',rows:[['제품','라운지 체어 모델 118 · 티크 · 그린 벨루어'],['디자인','그레테 얄크 · 1963'],['구매','프랑스 & 쇤(덴마크) · 빈티지 경매']]},
+  jalk:{story:'덴마크의 가구 디자이너 그레테 얄크는 여성 디자이너가 드물던 시절 덴마크 모던 가구로 이름을 알렸어요. 이 라운지 체어는 티크 원목 프레임 위에 쿠션을 얹은 간결한 모양으로, 덴마크 공방 프랑스 & 쇤에서 만들었어요.',kind:'의자',no:5,name:'그레테 얄크 118',rows:[['제품','라운지 체어 모델 118 · 티크 · 올리브 가죽'],['디자인','그레테 얄크 · 1963'],['구매','프랑스 & 쇤(덴마크) · 빈티지 경매']]},
   /* QA396: 아지트 탁자 위 영화 서적 */
   bk1:{kind:'책',no:6,name:'히치콕과의 대화',rows:[['저자','프랑수아 트뤼포'],['출간','1966 · 프랑스'],['구매','서점 · 현재 판매']],story:'1962년 여름, 서른 살의 프랑수아 트뤼포가 할리우드로 가서 알프레드 히치콕과 일주일 동안 마주 앉았어요. 통역을 사이에 두고 히치콕의 영화를 한 편씩 짚어 가며 50시간 넘게 나눈 대화가 이 책이 됐어요. 〈서스펜스의 장인〉을 위대한 작가 감독으로 다시 보게 만든, 감독들의 교과서 같은 책이에요.'},
   bk2:{kind:'책',no:7,name:'영화란 무엇인가?',rows:[['저자','앙드레 바쟁'],['출간','1958–1962 · 프랑스'],['구매','서점 · 현재 판매']],story:'잡지 〈카이에 뒤 시네마〉를 함께 만든 평론가 앙드레 바쟁의 글을 모은 책이에요. 카메라가 현실을 있는 그대로 붙잡는 힘을 이야기해서, 누벨바그 감독들에게 큰 영향을 주었어요. 바쟁은 1958년에 세상을 떠나 책이 다 나오는 것을 보지 못했어요. 그가 아끼던 젊은 평론가가 바로 트뤼포였어요.'},

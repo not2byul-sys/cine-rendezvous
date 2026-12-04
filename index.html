@@ -885,7 +885,7 @@ const CONFIG={
  AD:{provider:'gpt',test:true,fallback:true,seconds:5,client:'',units:{ticket:'',order:'',vend:''}},/* provider: gpt(Google Ad Manager 웹 보상형) · h5(AdSense H5 보상형) · mock(예시). test=true면 구글 공식 테스트 광고 */
  CHANNELS:[{id:'CH01',cap:30},{id:'CH02',cap:30},{id:'CH03',cap:30},{id:'CH04',cap:30},{id:'CH05',cap:30}],/* QA285: 한 채널 적정 인원 30명 */
  HALLS:[
-  {id:1,name:'1관',genre:''/* QA102: 장르명 표시 안 함 */,hue:28,films:[/* 12/04: 앨리스의 저녁 최종편집본(효과음) 임시 파일 상영 — 유튜브 공개 후 id 링크로 되돌릴 예정. 이전: id:'YTK21v_oEgk' */{id:'alice-dinner-20261204',src:'media/alice-dinner-20261204.mp4',thumb:'media/alice-dinner-20261204.jpg',title:'앨리스의 저녁',credit:'SEOIN LEE',dur:205,color:'#9fd8c9',syn:'이상한 나라의 앨리스를 익숙하면서 낯설게 재해석한 단편',source:'씨네 랑데부 직접 상영',license:'제작자 제공 파일'}]},
+  {id:1,name:'1관',genre:''/* QA102: 장르명 표시 안 함 */,hue:28,films:[/* 12/04: 앨리스의 저녁 최종편집본(효과음) 임시 파일 상영 — 유튜브 공개 후 id 링크로 되돌릴 예정. 이전: id:'YTK21v_oEgk' */{id:'alice-dinner-20261204',src:'media/alice-dinner-20261204.mp4',thumb:'media/alice-dinner-20261204.jpg',title:'앨리스의 저녁',credit:'SEOIN LEE',dur:206/* 실제 205.17초 — 편성 길이가 영상보다 짧으면 영상이 끝나기 전에 상영이 닫혀 엔딩 크레딧이 안 나옴 */,auto:true,color:'#9fd8c9',syn:'이상한 나라의 앨리스를 익숙하면서 낯설게 재해석한 단편',source:'씨네 랑데부 직접 상영',license:'제작자 제공 파일'}]},
   {id:2,name:'2관',genre:'',hue:300,films:[{id:'r4_aMhM6w74',title:'앨리스의 저녁 (테스트)',credit:'제작 Psyche_26 · AI 창작',dur:300,auto:true,color:'#e8a0c4',syn:'준비 중',source:'YouTube · Psyche_26',license:'제작자 공개 영상(임베드)'}]},
  ]
 };

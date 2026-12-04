@@ -638,3 +638,7 @@ html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actor
 /* HUD icon stroke — Figma 507:876, 2026-12-04 */
 #ui545 .vc-hud svg, #ui545 .vc-dock svg.src { stroke-width: 1.33px !important; }
 #ui545 .vc-hud svg [stroke-width], #ui545 .vc-dock svg.src [stroke-width] { stroke-width: 1.33px !important; }
+
+/* Context action surface matches production and Figma 507:961; dock glass remains independent. */
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true])::before{background:rgba(46,26,32,.82)!important}
+@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:rgba(46,26,32,.92)!important}}

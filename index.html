@@ -2104,7 +2104,7 @@ const pAct=(pl,pt)=>{pl.userData.act={fn:()=>openPanel('posters',0),pt};INTER.pu
 const ALICE_POSTER_SRC='media/alice-dinner-poster.webp';
 const ALICE_POSTER_TEX=new THREE.TextureLoader().load(ALICE_POSTER_SRC);
 if(THREE.SRGBColorSpace)ALICE_POSTER_TEX.colorSpace=THREE.SRGBColorSpace;
-function openAlicePosterInfo(){const u=window.UI545;if(u&&u.hallFilm&&u.openFilmInfo){const f=u.hallFilm(1);if(f){u.openFilmInfo(f);return}}openPanel('tt')}
+function openAlicePosterInfo(){const u=window.UI545;if(u&&u.hallFilm&&u.openFilmInfo){const f=u.hallFilm(1,'alice-dinner-20261204');if(f){u.openFilmInfo(f);return}}openPanel('tt')}
 {const bd=(x,tex,fn,pt)=>{const m_=layBeg();if(x<0){/* COMING SOON: 전화부스 오른쪽 옆벽(갤러리와 부스 사이) */const zc=17.0,X=-LW+.18;B(.08,1.5,1.08,WD,X,2.5,zc);plane(1.36*2/3,1.36,tex,X+.05,2.5,zc,Math.PI/2);hitbox(X+.2,2.5,zc,.3,1.6,1.1,{fn,pt:{x:X+1.4,z:zc,zone:'L0'}});layEnd(m_,'bdL2','COMING SOON 게시판',0,{wall:'x',lo:LB+2,hi:LD-1.2});return}/* QA102: 정면은 전면 유리창(QA81)이라 유리 앞에 떠 보이던 NOW SHOWING을 COMING SOON과 마주 보는 오른쪽 옆벽으로 *//* Art Pass 05: relocate the existing À L’AFFICHE frame between stairs and café; project in front of wall trim. */const zc=7.48,X=LW-.30;B(.08,1.5,1.08,WD,X,2.5,zc);plane(.94,1.36,tex,X-.05,2.5,zc,-Math.PI/2);hitbox(X-.2,2.5,zc,.3,1.6,1.1,{fn,pt:{x:X-1.4,z:zc,zone:'L0'}});layEnd(m_,'bdR2','NOW SHOWING 게시판',0,{wall:'x',lo:LB+2,hi:LD-1.2})};
  bd(6.5,ttTex,()=>openPanel('tt'),{x:6.2,z:LD-1.8,zone:'L0'});
  bd(-6.2,ALICE_POSTER_TEX,openAlicePosterInfo,{x:-5.4,z:LD-1.8,zone:'L0'})}
@@ -5034,7 +5034,7 @@ const watched=id=>(W[id]||0)>=60;
 const loc=id=>L[id]||(L[id]={liked:false,rv:null});
 function data(id){const l=loc(id),s=online&&SRV[id];if(s)return {likes:s.likes,liked:s.liked,no:s.no||0,disliked:!!s.disliked,reviews:s.reviews};
  return {likes:l.liked?1:0,liked:l.liked,no:l.no?1:0,disliked:!!l.no,reviews:l.rv?[{n:l.rv.n,t:l.rv.t,ts:l.rv.ts,mine:true}]:[]}}
-async function api(method,body,q){const r=await fetch('/api/reviews'+(q||''),{method,headers:body?{'content-type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function api(method,body,q){if(!window.CINE_REVIEWS_VISIBLE)return null;const r=await fetch('/api/reviews'+(q||''),{method,headers:body?{'content-type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function pull(force){if(!window.CINE_REVIEWS_VISIBLE)return;if(location.protocol==='file:'){online=false;return}const now=Date.now();if(!force&&now-lastFetch<45000)return;lastFetch=now;
  try{const j=await api('GET',null,'?uid='+encodeURIComponent(uid)+'&ids='+films().join(','));if(j&&j.ok){online=true;Object.assign(SRV,j.films||{});refresh()}}catch(e){online=false}}
 async function push(op,id,extra){if(!window.CINE_REVIEWS_VISIBLE)return;const l=loc(id);if(op==='like'){l.liked=true;l.no=false}if(op==='unlike')l.liked=false;if(op==='dislike'){l.no=true;l.liked=false}if(op==='review')l.rv={n:extra.name,t:extra.text,ts:Date.now()};ss(LK,L);

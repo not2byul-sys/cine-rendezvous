@@ -74,3 +74,17 @@ test('current reusable component masters share runtime styles', () => {
   assert.match(showcase, /className='vc-modal-row'/);
   assert.ok(!/\.vc-modal \.vc-modal-header\{padding-bottom:var\(--cine-modal-section-gap\)/.test(showcase));
 });
+
+test('playback HUD uses the shared dock colors in every zone and state', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.css'), 'utf8');
+  assert.match(app, /--hud-c-bg:rgba\(46,26,32,\.42\)/);
+  assert.match(app, /--hud-c-ink:#f5ebdf/);
+  assert.match(app, /--hud-c-hover:rgba\(245,235,223,\.1215686275\)/);
+  assert.match(app, /background:var\(--hud-c-bg\);color:var\(--hud-c-ink\)/);
+  assert.match(app, /color:var\(--hud-c-ink\);background:transparent/);
+  for (const css of [app, proto]) {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
+    assert.ok(!rules.some(m => m[1].includes('vc-dock') && m[1].includes('data-playing') && /(?:background|color|filter)\s*:/.test(m[2])), 'no playback-only dock palette override');
+  }
+});

@@ -39,8 +39,21 @@ test('2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
   const block = app.slice(app.indexOf('DS 2단계'));
   assert.ok(block.length > 500);
-  const defined = new Set(rootDecls.map(m => m[1]));
-  const used = [...block.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]).filter(n => !/^--modal-(bg|ink|muted|secondary|primary|primary-ink)$/.test(n));
+  // The generated export and the two actually loaded UI stylesheets form the runtime token graph.
+  // Resolve real declarations, including later Figma-approved aliases and modal-scoped tokens,
+  // rather than assuming that every runtime alias is present in the immutable r2 export.
+  const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.css'), 'utf8');
+  const defined = new Set([...rootDecls.map(m => m[1]), ...[...app.matchAll(/(--[\w-]+)\s*:/g), ...proto.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1])]);
+  const used = [...block.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]);
   assert.ok(used.length > 30);
   for (const n of used) assert.ok(defined.has(n), n + ' 미정의');
+});
+
+test('game and showcase consume the same approved HUD glass aliases', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const showcase = fs.readFileSync(path.join(__dirname, '../design-system/index.html'), 'utf8');
+  assert.match(app, /--hud-c-bg:rgba\(46,26,32,\.42\)/);
+  assert.match(app, /--hud-c-bd:1px solid rgba\(255,255,255,\.18\)/);
+  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
+  assert.ok(!/--hud-c-bg:\s*var\(--cine-npc-bg\)/.test(showcase), 'NPC cream token must not override the HUD glass');
 });

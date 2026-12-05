@@ -43,3 +43,8 @@ test('HUD 동기화는 같은 값을 다시 쓰지 않는다', () => {
   assert.doesNotMatch(app, /base\.hidden=kind!=='lobby'/);
   assert.match(app, /if\(n\.getAttribute\('aria-pressed'\)!==v\)n\.setAttribute\('aria-pressed',v\)/);
 });
+
+test('티켓도 계정 저장 대상이라 계정을 바꾸면 함께 교체된다', () => {
+  const m = html.match(/const KEYS=\[([^\]]+)\]/);
+  assert.ok(m && /'aic\.tickets'/.test(m[1]));
+});

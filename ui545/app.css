@@ -218,7 +218,7 @@ html.ui545 body #qa338v[id] .tx,html.ui545 body #qa338v[id] .fm{box-sizing:borde
 html.ui545 body #qa338v[id] .fm{display:grid!important;gap:12px!important;font-weight:400!important;font-size:14px!important}
 html.ui545 body #qa338v[id] .fm b{font:600 20px/29px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #qa338v[id] .fm p{margin:0!important;color:#c6b6b8!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;text-align:left!important}
-html.ui545 body #qa338v[id] .fm input{width:100%!important;box-sizing:border-box!important;min-height:48px!important;padding:12px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:#39252c!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v[id] .fm input{width:100%!important;box-sizing:border-box!important;min-height:var(--cine-size-field-height)!important;padding:12px var(--cine-size-field-padding-x)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:#39252c!important;color:#f6f0ea!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
 html.ui545 body #qa338v[id] .fm input::placeholder{color:#c6b6b8!important}
 /* 12/04 모바일 오류: 공통 카드(.qa372c) 안의 폼은 카드가 이미 테두리·배경·좌우 패딩을 가지므로 폼 자체의 상자(고정 너비·패딩·테두리)를 없애 카드 밖으로 넘치지 않게 한다. */
 html.ui545 body #qa338v[id] .qa372c .fm{width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
@@ -583,6 +583,7 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 .vc-modal .vc-modal-footer button{height:var(--cine-modal-button-height);min-height:var(--cine-modal-button-height);border-radius:var(--cine-modal-button-radius);font-size:var(--cine-modal-button-font);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);font-weight:var(--type-weight-semibold)}
 .vc-modal .vc-modal-footer button:disabled{opacity:.45}
 .vc-modal :is(input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]),select){height:var(--cine-size-field-height);padding-left:var(--cine-size-field-padding-x);border-radius:var(--cine-size-modal-control-radius);letter-spacing:var(--type-tracking-14)}
+.vc-modal :is(input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]),textarea){padding-inline:var(--cine-size-field-padding-x)}
 .vc-modal textarea{padding-left:var(--cine-size-field-padding-x);border-radius:var(--cine-size-modal-control-radius);letter-spacing:var(--type-tracking-14)}
 .vc-modal :is(input,textarea)::placeholder{color:var(--modal-muted)}
 /* Review / Summary (574:6369) and Review / Stars (574:6373). */
@@ -753,6 +754,12 @@ html.ui545 .vc-modal :is(.vc-modal-row,.vc-settings-row){
  padding:var(--cine-size-list-row-padding-y) var(--cine-size-list-row-padding-x);
  border-radius:var(--cine-size-modal-control-radius);
 }
+/* Two-line settings rows: 20 + 4 + 16 + 8*2 + 2 border = 58px.
+   Keep min-height, allowing long translations or larger text to wrap rather than clip. */
+html.ui545 .vc-modal .vc-settings-row:has(.vc-settings-label small){padding-block:calc(var(--ds-p-number-8) * 1px)}
+html.ui545 .vc-modal .vc-settings-row .vc-settings-label{min-width:0;gap:calc(var(--ds-p-number-4) * 1px);overflow-wrap:anywhere}
+html.ui545 .vc-modal .vc-settings-row .vc-settings-label strong{line-height:var(--type-line-height-20)}
+html.ui545 .vc-modal .vc-settings-row .vc-settings-label small{line-height:16px}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw{
  box-sizing:border-box;min-height:var(--cine-live-list-row-height)!important;
  gap:var(--cine-size-list-row-gap)!important;

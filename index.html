@@ -3634,7 +3634,25 @@ function actorMenuTick(){const session=ACTOR_SESSION;if(!session)return;const ta
  if(session.phase==='panel'&&$('pn').hidden&&!target.userData.flowerPurchase){dismissActor();return}
  if(session.phase==='chat'&&!$('mpchat')?.classList.contains('open')){dismissActor();return}
  const el=$('actorMenu');if(!el)return;const p=target.position.clone();p.y+=2.5*target.scale.y;p.project(C);el.hidden=p.z< -1||p.z>1;
- el.hidden=false/* QA19: 고정 위치(하단 네비 위) */}
+ // NPC dialogue is anchored to the projected actor; remote player chips remain fixed.
+ if(el.dataset.dialogue!=='npc'){el.hidden=false;return}
+ if(p.z< -1||p.z>1||Math.abs(p.x)>1.1||Math.abs(p.y)>1.1){el.hidden=true;return}
+ el.hidden=false;
+ if(el.dataset.awaiting==='true'||!el.offsetWidth||!el.offsetHeight)return;
+ const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0;
+ const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
+ const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
+ const q=cineNpcPopoverPlacement({x,y,w:el.offsetWidth,h:el.offsetHeight,left:vx,top:vy,right:vx+vw,bottom:dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76,mobile:vw<=699});
+ el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');el.dataset.placement=q.side;
+}
+function cineNpcPopoverPlacement({x,y,w,h,left,top,right,bottom,mobile}){
+ const pad=12,gap=12,minX=left+pad,maxX=Math.max(minX,right-pad-w),minY=top+pad,maxY=Math.max(minY,bottom-pad-h);
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ let px=x+gap,py=clamp(y,minY,maxY),side='right';
+ if(px>maxX){px=x-gap-w;side='left'}
+ if(px<minX||px>maxX){if(mobile){px=(left+right-w)/2;py=maxY;side='bottom'}else{px=clamp(px,minX,maxX);side='clamped'}}
+ return {x:clamp(px,minX,maxX),y:py,side};
+}
 function npcReplyText(target,message){const name=target.userData.displayName,text=String(message||'').trim().toLowerCase(),intro=CHARINFO[name],prefix=name==='비토 콜레오네'?'친구여, ':name==='마커스 교수'?'흥미롭군요. ':name==='알프레도 할아버지'?'허허, ':'';let answer;
  if(/고마|감사|잘\s*가|안녕히|다음에/.test(text))answer='좋은 영화와 함께 즐거운 시간 보내세요. 또 이야기해요.';
  else if(/비밀|클럽|초대/.test(text))answer='알프레도 할아버지의 영화 퀴즈를 풀면 비밀 클럽 초대장을 받을 수 있어요.';
@@ -7801,7 +7819,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 <style id="cine-npc-dialogue-style">
 /* NPC answers are one compact vertical list, separate from the permanent HUD.
    Existing multiplayer action chips and object controls remain unchanged. */
-html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:auto!important;right:max(16px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--q3b) + 90px + var(--qa-keyboard-offset,0px))!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(150px,calc(100vw - 32px))!important/* 사용자 12/04: 액션명 8자(14px×8=112) + 행 좌우 12 + 창 6 + 테두리 1 */;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:6px!important;box-sizing:border-box!important;background:var(--hud-c-bg)!important;border:var(--hud-c-bd)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important/* 사용자 12/04: 팝오버만 위쪽 빛 반사선(두께감) 삭제, 바깥 그림자는 유지 */;backdrop-filter:var(--hud-c-blur)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;animation:none!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:var(--cine-npc-left,12px)!important;right:auto!important;top:var(--cine-npc-top,60px)!important;bottom:auto!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(150px,calc(100vw - 32px))!important/* 사용자 12/04: 액션명 8자(14px×8=112) + 행 좌우 12 + 창 6 + 테두리 1 */;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:6px!important;box-sizing:border-box!important;background:var(--hud-c-bg)!important;border:var(--hud-c-bd)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important/* 사용자 12/04: 팝오버만 위쪽 빛 반사선(두께감) 삭제, 바깥 그림자는 유지 */;backdrop-filter:var(--hud-c-blur)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;animation:none!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button{width:100%;flex:none;justify-content:flex-start!important;text-align:left!important;color:#F5EBDF!important;background:transparent!important;border-radius:8px!important;border:0!important;min-height:38px!important;height:auto!important;white-space:nowrap!important;min-width:0!important;padding:4px 12px!important;box-shadow:none!important;font:500 14px/22px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button::before{content:none!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actorGift"]::before{content:none!important;display:none!important}

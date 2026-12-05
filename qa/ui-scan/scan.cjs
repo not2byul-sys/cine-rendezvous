@@ -7,7 +7,8 @@
  *  2) 창이 화면 밖으로 넘치는지, 페이지가 가로로 넘치는지
  * 를 검사하고 PC·모바일 캡처와 보고서를 남긴다. 디자인 코드는 건드리지 않는다.
  *
- * 사용:  node qa/ui-scan/scan.cjs [--only=pc|mobile] [--surface=정규식] [--no-hall] [--out=폴더]
+ * 사용:  node qa/ui-scan/scan.cjs [--only=pc|mobile] [--surface=정규식] [--no-hall] [--out=폴더] [--pc=1280x720] [--styles]
+ *        --styles: 화면마다 computed style(<화면>.styles.json)도 저장 — qa/ds-sync/compare.cjs 로 전후 비교
  * 결과:  qa/ui-scan/out/<시각>/report.md · report.json · <기기>/*.png
  */
 'use strict';
@@ -122,6 +123,33 @@ function pageScan(label) {
   return { label, surfaces: top.map(desc), checked: els.length, inView, blocked, overflow, overlap };
 }
 
+/* ---------- computed style 수집 (--styles) : 디자인 시스템·CSS 싱크 기준선/회귀 비교용 ---------- */
+function pageStyles() {
+  const SURF = 'dialog[open],#pn:not([hidden]),.vc-modal,[role=dialog],.qa134,#qa338v,#qa336v,#ui545-editor,#vc-onboarding';
+  const PROPS = ['display','position','boxSizing','width','height','minWidth','minHeight','maxWidth','maxHeight','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopColor','borderTopStyle','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','backgroundColor','backgroundImage','color','fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','textAlign','whiteSpace','gap','rowGap','columnGap','flexDirection','alignItems','justifyContent','gridTemplateColumns','opacity','boxShadow','backdropFilter','filter','zIndex','overflowX','overflowY','transform','pointerEvents','visibility','strokeWidth','objectFit','aspectRatio','inset'];
+  const PSEUDO = ['content','display','position','top','right','bottom','left','width','height','backgroundColor','backgroundImage','borderTopWidth','borderTopColor','borderTopLeftRadius','opacity','boxShadow','backdropFilter','transform'];
+  const shown = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; for (let q = e; q && q !== document.documentElement; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden') return false; } return true; };
+  const seg = e => { let s = e.tagName.toLowerCase(); if (e.id && !/\d{4,}/.test(e.id)) return s + '#' + e.id; const cls = typeof e.className === 'string' ? e.className.trim().split(/\s+/).filter(Boolean).slice(0, 3) : []; if (cls.length) s += '.' + cls.join('.'); const p = e.parentElement; if (p) { const same = [...p.children].filter(c => c.tagName === e.tagName); if (same.length > 1) s += ':nth-of-type(' + (same.indexOf(e) + 1) + ')'; } return s; };
+  const pathOf = (e, root) => { const out = []; for (let q = e; q && q !== root.parentElement && q !== document.body; q = q.parentElement) { out.unshift(seg(q)); if (q === root || (q.id && !/\d{4,}/.test(q.id))) break; } return out.join(' > '); };
+  let roots = [...document.querySelectorAll(SURF)].filter(shown);
+  roots = roots.filter(r => !roots.some(o => o !== r && o.contains(r)));
+  /* 창이 없으면 HUD·알림 층을 대상으로 */
+  if (!roots.length) roots = [...document.querySelectorAll('#ui545 .vc-hud, #ctxbar, #toast, #vc-first-gift, #qa244tip, #hint')].filter(shown);
+  const pick = (cs, list) => { const o = {}; for (const k of list) { const v = cs[k]; if (v !== undefined && v !== '') o[k] = v; } return o; };
+  const els = [];
+  for (const root of roots) for (const e of [root, ...root.querySelectorAll('*')]) {
+    if (els.length >= 500) break;
+    if (!shown(e)) continue;
+    if (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') continue;
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    const item = { path: pathOf(e, root), rect: [Math.round(r.left * 10) / 10, Math.round(r.top * 10) / 10, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10], style: pick(cs, PROPS) };
+    const own = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim(); if (own) item.text = own.slice(0, 40);
+    for (const ps of ['::before', '::after']) { const pc = getComputedStyle(e, ps); if (pc.content && pc.content !== 'none' && pc.content !== 'normal') item[ps] = pick(pc, PSEUDO); }
+    els.push(item);
+  }
+  return { viewport: [innerWidth, innerHeight], roots: roots.map(r => seg(r)), count: els.length, elements: els };
+}
+
 /* ---------- 기기 한 대 검사 ---------- */
 async function runDevice(browser, base, dev) {
   const dir = path.join(OUT, dev.id); fs.mkdirSync(dir, { recursive: true });
@@ -144,6 +172,8 @@ async function runDevice(browser, base, dev) {
       localStorage.setItem('aic.acct', JSON.stringify({ id: 'qa-ui-scan', pin: '0000' }));
     } catch (e) {}
   });
+  /* --styles: 퀴즈·월드컵·초대장처럼 무작위로 고르는 내용이 실행마다 같도록 난수를 고정한다(전후 비교용) */
+  if (ARG.styles) await p.addInitScript(() => { let x = 20261205; Math.random = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; });
   const t0 = Date.now(), log = m => console.log(`[${dev.id} ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
   const wait = ms => p.waitForTimeout(ms);
   const press = async (x, y) => dev.mobile ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
@@ -185,6 +215,7 @@ async function runDevice(browser, base, dev) {
     if (note) r.note = note;
     const file = label.replace(/[^\w가-힣.-]+/g, '_') + '.png';
     await p.screenshot({ path: path.join(dir, file) }); r.shot = dev.id + '/' + file;
+    if (ARG.styles) { const st = await p.evaluate(pageStyles); st.label = label; fs.writeFileSync(path.join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(st)); r.styles = dev.id + '/' + file.replace(/\.png$/, '.styles.json'); r.styleElements = st.count; }
     results.push(r);
     log(`${label}: buttons ${r.inView}, blocked ${r.blocked.length}, overflow ${r.overflow.length}, overlap ${r.overlap.length}`);
   };

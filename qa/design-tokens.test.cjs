@@ -111,3 +111,16 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   assert.match(icons.exit, /stroke-width="1.33"/);
   for (const icon of Object.values(icons)) assert.match(icon, /stroke="currentColor"/);
 });
+
+test('registration field and two-line settings rows follow common modal sizing', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const registration = app.match(/#qa338v\[id\] \.fm input\{([^}]+)\}/);
+  assert.ok(registration);
+  assert.match(registration[1], /min-height:var\(--cine-size-field-height\)!important/);
+  assert.match(registration[1], /padding:12px var\(--cine-size-field-padding-x\)!important/);
+  assert.match(app, /\.vc-settings-row:has\(\.vc-settings-label small\)\{padding-block:calc\(var\(--ds-p-number-8\) \* 1px\)\}/);
+  assert.match(app, /\.vc-settings-label\{min-width:0;gap:calc\(var\(--ds-p-number-4\) \* 1px\);overflow-wrap:anywhere\}/);
+  assert.match(app, /\.vc-settings-label strong\{line-height:var\(--type-line-height-20\)\}/);
+  assert.match(app, /\.vc-settings-label small\{line-height:16px\}/);
+  assert.strictEqual(20+4+16+2*8+2, 58);
+});

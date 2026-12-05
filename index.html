@@ -7092,11 +7092,20 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  const KEYS=['aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */];
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
  const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left})))}catch(e){}return o};
- const post=async b=>{const vis=b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};
+ const post=async(b,quiet)=>{const vis=!quiet&&b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};
  const ERR={taken:'이미 쓰는 아이디예요',wrong:'아이디나 비밀번호가 달라요',none:'저장된 기록이 없어요',locked:'잠시 뒤에 다시 해 주세요',bad_input:'아이디는 1~16자, 비밀번호는 숫자 4자리예요'};
  let last='',busy=false;
- const sigOf=()=>{let g='';KEYS.forEach(k=>{g+=(localStorage.getItem(k)||'').length+','});try{g+=HELD.map(x=>x.k+(x.left==null?'':Math.round(x.left*20))).join('')}catch(e){}return g};/* QA354: 값 길이만 비교(전체를 문자열로 만들지 않음) */
- const push=async op=>{const a=acct();if(!a||busy)return null;const sig=sigOf();if(op==='save'&&sig===last)return null;const d=snap();busy=true;const r=await post({op,id:a.id,pin:a.pin,data:d});busy=false;if(r.ok)last=sig;return r};
+ const hv=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h};
+ const sigOf=()=>{let g='';KEYS.forEach(k=>{const v=localStorage.getItem(k)||'';g+=v.length+':'+hv(v)+','});try{g+=HELD.map(x=>x.k+(x.left==null?'':Math.round(x.left*20))).join('')}catch(e){}return g};/* 12/05: 길이만 비교하면 같은 글자 수의 수정(닉네임 '서인'→'이본')이 저장에서 빠져, 길이 + 내용 해시로 비교(전체를 이어 붙이지는 않음) */
+ /* 12/05 계정 저장 보강
+    - switching: 다른 계정을 불러오는 동안에는 자동 저장·나가기 전 저장을 멈춘다(이전 사람의 가방이 새 계정으로 올라가지 않게).
+    - aic.acctPending: 서버 등록이 아직 안 된 '이 기기에만 저장 중' 상태. 이후 자동 저장 때 등록(create)을 조용히 다시 시도한다. */
+ const PEND='aic.acctPending',pending=()=>{try{return !!localStorage.getItem(PEND)}catch(e){return false}},setPending=v=>{try{v?localStorage.setItem(PEND,'1'):localStorage.removeItem(PEND)}catch(e){}};let switching=false;
+ const push=async op=>{const a=acct();if(!a||busy||switching)return null;const retry=op==='save'&&pending();if(retry)op='create';const sig=sigOf();if(op==='save'&&sig===last)return null;const d=snap();busy=true;const r=await post({op,id:a.id,pin:a.pin,data:d},retry);busy=false;
+  if(r.ok){last=sig;if(op==='create')setPending(false)}
+  else if(op==='save'&&r.error==='none')setPending(true)/* 서버에 계정이 없음 → 다음 저장 때 등록부터 */
+  else if(retry&&r.error==='taken'){/* 그사이 다른 사람이 같은 아이디를 등록함 → 다시 등록할 수 있게 푼다 */try{localStorage.removeItem('aic.acct')}catch(e){}setPending(false);try{toast('이미 쓰는 아이디예요 · 설정에서 다시 등록해 주세요',4200)}catch(e){}try{hudUpd()}catch(e){}}
+  return r};
  /* o.mode: 'new' 저장하기 · 'load' 이어하기 */
  /* QA422: 아이디 = 닉네임. 서버(functions/api/save.js)와 같은 규칙 */
  window.QA422ID=v=>String(v||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();window.QA422OK=id=>/^[\p{L}\p{N} _:.,'!?·&\-\/()…]{1,16}$/u.test(id);
@@ -7105,8 +7114,8 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   /* 입력값이 틀리면 창을 닫지 않도록 버튼을 직접 받는다 */
   w.addEventListener('click',async e=>{const b=e.target.closest('.zb button.pri');if(!b)return;e.stopImmediatePropagation();const id=QA422ID(w.querySelector('#qa341id').value),pin=w.querySelector('#qa341pin').value.trim();
    if(!QA422OK(id)||!/^\d{4}$/.test(pin)){toast(ERR.bad_input);return}b.disabled=true;
-   if(mode==='new'){localStorage.setItem('aic.acct',JSON.stringify({id,pin}));last='';const r=await push('create');if(!r||!r.ok){const e=r&&r.error;if(e==='taken'||e==='locked'||e==='bad_input'){localStorage.removeItem('aic.acct');b.disabled=false;toast(ERR[e]);return}/* 서버에 닿지 않아도 가방은 열어 줌 */localStorage.setItem('aic.saveAsked','1');QA338.close();toast('가방과 수첩이 열렸어요 · 지금은 이 브라우저에만 저장돼요');try{hudUpd()}catch(x){}return}localStorage.setItem('aic.saveAsked','1');QA338.close();toast('가방과 수첩이 열렸어요');try{hudUpd()}catch(x){}}
-   else{const r=await post({op:'load',id,pin});if(!r.ok){b.disabled=false;toast(ERR[r.error]||'불러오지 못했어요');return}Object.entries(r.data||{}).forEach(([k,v])=>{if(KEYS.includes(k))try{localStorage.setItem(k,v)}catch(e){}});if(r.data&&r.data.held)try{localStorage.setItem('aic.heldRestore',r.data.held)}catch(e){}localStorage.setItem('aic.acct',JSON.stringify({id,pin}));localStorage.setItem('aic.saveAsked','1');location.reload()}},true);
+   if(mode==='new'){localStorage.setItem('aic.acct',JSON.stringify({id,pin}));last='';const r=await push('create');if(!r||!r.ok){const e=r&&r.error;if(e==='taken'||e==='locked'||e==='bad_input'){localStorage.removeItem('aic.acct');b.disabled=false;toast(ERR[e]);return}/* 서버에 닿지 않아도 가방은 열어 줌 */setPending(true);localStorage.setItem('aic.saveAsked','1');QA338.close();toast('가방과 수첩이 열렸어요 · 지금은 이 브라우저에만 저장돼요');try{hudUpd()}catch(x){}return}localStorage.setItem('aic.saveAsked','1');QA338.close();toast('가방과 수첩이 열렸어요');try{hudUpd()}catch(x){}}
+   else{const r=await post({op:'load',id,pin});if(!r.ok){b.disabled=false;toast(ERR[r.error]||'불러오지 못했어요');return}switching=true;/* 12/05: 불러온 계정의 기록으로 전부 교체 — 이 기기에 남아 있던 이전 기록을 먼저 지운다 */KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});Object.entries(r.data||{}).forEach(([k,v])=>{if(KEYS.includes(k))try{localStorage.setItem(k,v)}catch(e){}});try{if(r.data&&r.data.held)localStorage.setItem('aic.heldRestore',r.data.held);else localStorage.removeItem('aic.heldRestore')}catch(e){}setPending(false);localStorage.setItem('aic.acct',JSON.stringify({id,pin}));localStorage.setItem('aic.saveAsked','1');location.reload()}},true);
   setTimeout(()=>{const i=w.querySelector('#qa341id');if(i&&matchMedia('(pointer:fine)').matches)i.focus()/* QA372: 모바일은 키보드가 바로 뜨지 않게 */},50)}
  /* QA425: 처음 무언가를 보관할 때 — 가입 창 대신 먼저 묻기(사라져도 괜찮아요 · 등록하고 보관하기) */
  function keepAsk(){/* QA428: 획득한 아이템(간식)을 어떻게 보관할까요? — 가방(수집이면 수첩) 3D가 제목과 버튼 사이에서 회전 */const G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};const it=G('aic.keeps',[]).length||Object.keys(G('aic.wraps',{})).length,cd=G('aic.cards',[]).length,book=!!cd&&!it&&!(window.QA342&&QA342.count()>0),what=(it||cd)?'아이템':(()=>{/* QA473: 손에 간식 없이 티켓만 있으면 '티켓' */try{return !HELD.length&&API.tickets().length?'티켓':'간식'}catch(e){return '간식'}})();
@@ -7120,7 +7129,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
     /* QA433: 오른쪽 포스트잇 3개 삭제, 위쪽 포스트잇만 유지 */const tp=B(.14,.08,.08,M(0xf3a6b8));tp.position.set(-.16,.68,0);g.add(tp)}
    else{const lt=M(0xd49a5e),dk=M(0xb47a42),gd=M(0xe8c27a)/* QA429: 밝은 카라멜 */;const body=B(1.3,.92,.52,lt);g.add(body);const flap=B(1.32,.42,.54,dk);flap.position.set(0,.27,.01);g.add(flap);const bk=B(.22,.16,.04,gd);bk.position.set(0,.08,.28);g.add(bk);const h=new THREE.Mesh(new THREE.TorusGeometry(.36,.05,10,28,Math.PI),dk);h.position.set(0,.46,0);g.add(h)}
    g.position.y=-.05;sc.add(g);let raf=0,t0=-1;const loop=t=>{if(t0<0)t0=t;if(!w.isConnected){cancelAnimationFrame(raf);sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});try{r.dispose();r.forceContextLoss()}catch(e){}return}raf=requestAnimationFrame(loop);g.rotation.y=-.5+Math.sin((t-t0)/1000*.8)*.75/* 앞표지가 보이게 좌우로 천천히 */;r.render(sc,cam)};raf=requestAnimationFrame(loop)}catch(e){}}
- window.QA341={form,acct,push,keepAsk};A.qa341new=()=>form('new');A.qa341load=()=>form('load');
+ window.QA341={form,acct,push,keepAsk,pending};A.qa341new=()=>form('new');A.qa341load=()=>form('load');
  /* 이어받은 손·가방 간식 */
  const rest=()=>{const h=localStorage.getItem('aic.heldRestore');if(!h||typeof holdAdd!=='function'||!me)return;localStorage.removeItem('aic.heldRestore');try{const L=JSON.parse(h).filter(x=>x&&!/^pop/.test(x.k))/* QA457 */;if(!HELD.length&&L.length){holdAdd(L.map(x=>x.k));L.forEach((x,i)=>{if(HELD[i]&&x.left!=null)HELD[i].left=x.left});QA115_OFF=true;refreshMe()}}catch(e){}};
  /* QA347: 첫 입장 티켓의 '이어하기' 버튼은 뺌(불러오기 창 A.qa341load 는 남겨 둠) */
@@ -7129,7 +7138,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   /* 처음 무언가를 간직했을 때 한 번만 묻는다 */
   if(!window.UI545&&!a&&!localStorage.getItem('aic.saveAsked')&&!document.getElementById('qa338v')&&!document.getElementById('vc-onboarding')/* V5.45: 온보딩이 등록을 묻는 동안엔 묻지 않음 */&&!document.getElementById('qa270')&&!document.getElementById('qa336v')&&(J('aic.cards',[]).length||J('aic.keeps',[]).length||Object.keys(J('aic.wraps',{})).length||(window.QA342&&QA342.count()>0)))keepAsk();
  },2500);
- setInterval(()=>{push('save')},20000);addEventListener('pagehide',()=>{const a=acct();if(!a||sigOf()===last)return;/* 바뀐 게 없으면 보내지 않음 */try{navigator.sendBeacon('/api/save',new Blob([JSON.stringify({op:'save',id:a.id,pin:a.pin,data:snap()})],{type:'application/json'}))}catch(e){}});
+ setInterval(()=>{push('save')},20000);addEventListener('pagehide',()=>{const a=acct();if(!a||switching||(sigOf()===last&&!pending()))return;/* 바뀐 게 없으면 보내지 않음 · 계정 전환 중에는 보내지 않음 */try{navigator.sendBeacon('/api/save',new Blob([JSON.stringify({op:pending()?'create':'save',id:a.id,pin:a.pin,data:snap()})],{type:'application/json'}))}catch(e){}});
  /* 먹는 중: 남은 분이 바뀌면 액션바도 갱신 */
  let m0=-1;setInterval(()=>{try{if(!EAT){m0=-1;return}const m=Math.ceil((EAT.until-performance.now()/1000)/60);if(m!==m0){m0=m;hudUpd()}}catch(e){}},2000);
 })();
@@ -7670,12 +7679,12 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));const position=()=>{if(!w.isConnected)return;const b=[...document.querySelectorAll('#ui545 .vc-dock button[data-src="bag"]')].find(e=>e.getClientRects().length);if(b){const r=b.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';w.style.top=Math.max(12,r.top-w.offsetHeight-12)+'px';w.style.setProperty('--gift-arrow',Math.max(16,Math.min(w.offsetWidth-16,x-left))+'px')}else{w.style.left='12px';w.style.top='auto';w.style.bottom='90px'}};
  const obs=new ResizeObserver(position);obs.observe(w);addEventListener('resize',position);const timer=setTimeout(()=>close(),8000);const close=()=>{clearTimeout(timer);obs.disconnect();removeEventListener('resize',position);w.remove()};w.querySelector('.vc-gift-close').onclick=close;w.querySelector('.vc-gift-open').onclick=()=>{close();markRead();U.inv.armGiftRegistration?.();U.inv.open('bag','snack');const item=U.inv.data.snack().find(x=>x.k===K);if(item)U.inv.detail(item)};position();requestAnimationFrame(position);
  }
- document.addEventListener('click',e=>{if(e.target.closest('#ui545 .vc-dock button[data-src="bag"]'))markRead()},true);
+ document.addEventListener('click',e=>{if(e.target.closest('#ui545 .vc-dock button[data-src="bag"]')){/* 12/05: 알림(8초)을 놓치고 직접 가방을 열어도 '확인'과 같게 등록 안내를 예약 */if(rd()?.unread)try{window.UI545&&UI545.inv&&UI545.inv.armGiftRegistration&&UI545.inv.armGiftRegistration()}catch(x){}markRead()}},true);
  const ERR={taken:'이미 쓰는 아이디예요',locked:'잠시 뒤에 다시 해 주세요',bad_input:'아이디는 1~16자, 비밀번호는 숫자 4자리예요'};
  /* 기존 '등록하기'(QA341)와 같은 처리 */
  const register=async({id,pin})=>{const ID=window.QA422ID?QA422ID(id):String(id).trim();if(window.QA422OK&&!QA422OK(ID)){toast(ERR.bad_input);throw new Error('bad_input')}
   localStorage.setItem('aic.acct',JSON.stringify({id:ID,pin}));const r=window.QA341?await QA341.push('create'):null;
-  if(!r||!r.ok){const e=r&&r.error;if(e==='taken'||e==='locked'||e==='bad_input'){localStorage.removeItem('aic.acct');toast(ERR[e]);throw new Error(e)}/* 서버에 닿지 않아도 이 브라우저에는 저장 */localStorage.setItem('aic.saveAsked','1');toast('가방과 수첩이 열렸어요 · 지금은 이 브라우저에만 저장돼요');return}
+  if(!r||!r.ok){const e=r&&r.error;if(e==='taken'||e==='locked'||e==='bad_input'){localStorage.removeItem('aic.acct');toast(ERR[e]);throw new Error(e)}/* 서버에 닿지 않아도 이 브라우저에는 저장 */try{localStorage.setItem('aic.acctPending','1')}catch(x){}localStorage.setItem('aic.saveAsked','1');toast('가방과 수첩이 열렸어요 · 지금은 이 브라우저에만 저장돼요');return}
   localStorage.setItem('aic.saveAsked','1');toast('가방과 수첩이 열렸어요')};
  const skip=async()=>{localStorage.setItem('aic.saveAsked','1');setTimeout(()=>{try{toast('가방에 넣어둘게요. 등록하지 않으면 기록이 사라질 수 있어요.',3200)}catch(e){}},200)};
  function show(){

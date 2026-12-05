@@ -74,6 +74,8 @@ const PATHS={external:'<path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/>',sound:'<path d
 const pathIcon=k=>{const s=E('span');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATHS[k]+'</svg>';return s.firstChild};
 const sysIcon=k=>{const im=base.querySelector('.vc-system button[data-action="'+k+'"] img');return im?im.cloneNode(true):pathIcon('sound')};
 const press=src=>{if(!src)return;src.click()};
+/* 12/05: 숨김 값이 실제로 바뀔 때만 쓴다(같은 값 재기록 → 변경 감시기 → 40ms 뒤 재동기화 반복 방지) */
+const setH=(el,v)=>{v=!!v;if(el&&el.hidden!==v)el.hidden=v};
 
 /* 퀵메뉴: 운영 #act의 버튼을 그대로 비춘다(구성·순서·비활성·열림 표시는 운영이 정한다) */
 let dockSig='';
@@ -87,7 +89,7 @@ function mirrorDock(dock,inHall,club){const act=$('act');const src=(act?[...act.
    n.onclick=()=>{const live=[...$('act').querySelectorAll(':scope>button[data-a]')].find(x=>x.dataset.a===a);press(live)};
    /* 12/01: 입장/착석만으로 좌석표·영화관람을 활성 표시하지 않는다. */dock.append(n)})}
  /* 열려 있는 창의 버튼 표시 */
- [...dock.children].forEach((n,i)=>{const s=src[i];const seatMap=n.dataset.src==='qa371map'&&shown($('qa127map'))&&!$('qa127map').classList.contains('min');const on=seatMap||(!/^qa(219play|219stop|371map)$/.test(n.dataset.src)&&((s&&s.classList.contains('qa373on'))||(!!activeKey&&n.dataset.src===activeKey)));n.setAttribute('aria-pressed',String(!!on))});
+ [...dock.children].forEach((n,i)=>{const s=src[i];const seatMap=n.dataset.src==='qa371map'&&shown($('qa127map'))&&!$('qa127map').classList.contains('min');const on=seatMap||(!/^qa(219play|219stop|371map)$/.test(n.dataset.src)&&((s&&s.classList.contains('qa373on'))||(!!activeKey&&n.dataset.src===activeKey)));{const v=String(!!on);if(n.getAttribute('aria-pressed')!==v)n.setAttribute('aria-pressed',v)}});
  if(inHall)dock.dataset.playing=String(playing);else delete dock.dataset.playing}
 
 const glassBtn=(label,icon,fn,cls,text)=>{const b=E('button',cls);b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.append(icon);if(text!==false)b.append(E('span','',label));b.onclick=fn;return b};
@@ -100,21 +102,21 @@ function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('
    if(shown(full))zSys.append(glassBtn('관람 모드',pathIcon('full'),()=>{if(U.openViewMode)U.openViewMode();else press($('qa133full'));syncSoon()},'vc-glass',false));zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   else{if(shown(ex))zLeft.append(glassBtn(ex.textContent.trim()||'나가기',pathIcon('exit'),()=>press($('qa384x')),'vc-glass'));
    zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
-  zLeft.hidden=!zLeft.childElementCount;zSys.hidden=!zSys.childElementCount}
+  setH(zLeft,!zLeft.childElementCount);setH(zSys,!zSys.childElementCount)}
  mirrorDock(zDock,kind==='hall',kind==='club')}
 
 function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe(()=>me?String(curZone(me)):'','');
  const live=!!zone&&shown(bar)&&getComputedStyle(bar).opacity!=='0'&&!!act&&act.querySelector('button[data-a]');
  /* 미션 액션(퀴즈 풀기)만 채움 버튼 */D.querySelectorAll('#actorMenu button,#ctxbar button').forEach(b=>{const m=String(/^퀴즈 풀기$/.test(b.textContent.trim()));if(b.dataset.mission!==m)b.dataset.mission=m});
- root.dataset.hide=String(!live);if(!live)return;
+ {const hv=String(!live);if(root.dataset.hide!==hv)root.dataset.hide=hv}if(!live)return;
  const kind=D.body.classList.contains('inhall')||zone[0]==='H'?'hall':(zone==='B'||zone==='P')?'club':'lobby';
- base.hidden=kind!=='lobby';layer.hidden=kind==='lobby';
+ setH(base,kind!=='lobby');setH(layer,kind==='lobby');
  if(kind==='lobby'){mirrorDock(baseDock,false);
   const t=safe(()=>($('chtx').textContent+' '+$('cnt').textContent).trim(),'로비 01');if(baseChan.firstChild.textContent!==t)hud.setChannel(t);
   baseChan.style.visibility=shown($('chip'))?'':'hidden';
   /* 접속 인원: 지금 채널은 실제 접속자(나 + 접속 중인 다른 관객) 수. 다른 채널은 서버가 알려 주지 않아 '—' */{const cur=String(parseInt(safe(()=>$('cnt').textContent,'1'),10)||1).padStart(2,'0'),n=1+safe(()=>NPCS.filter(x=>x!==me&&x.userData&&x.userData.remote&&x.visible!==false).length,0),k=cur+':'+n;if(U._occ!==k){U._occ=k;hud.setOccupancy({[cur]:n})}}
   const mus=$('lobbyMusic');
-  musicButton.hidden=!mus||mus.hidden;
+  setH(musicButton,!mus||mus.hidden);
   if(mus&&musicButton.getAttribute('aria-pressed')!==mus.getAttribute('aria-pressed'))hud.setPressed('music',mus.getAttribute('aria-pressed')==='true');
   hud.setPressed('mute',!safe(()=>CinemaAudio.muted,false))}
  else renderZone(kind)}
@@ -139,7 +141,7 @@ const settingsRow=(label,sub,fn,indicator=U.chevronRight())=>{
 };
 function openSettings(){activeKey='settings';const content=E('div','vc-settings'),menu=E('div','vc-settings-group');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
- menu.append(E('h3','','서비스'),settingsRow('공유하기','극장 링크 공유',()=>{modal.close();safe(()=>window.qa267Share())}),settingsRow('아이디·비밀번호 관리',id?'등록된 아이디: '+id:'미등록 · 기록 저장 및 불러오기',openAccount));
+ menu.append(E('h3','','서비스'),settingsRow('공유하기','극장 링크 공유',()=>{modal.close();safe(()=>window.qa267Share())}),settingsRow('아이디·비밀번호 관리',id?(safe(()=>!!localStorage.getItem('aic.acctPending'),false)?'이 기기에만 저장 중 · 연결되면 자동 등록: ':'등록된 아이디: ')+id:'미등록 · 기록 저장 및 불러오기',openAccount));
  const qbox=E('div','vc-settings-group');qbox.append(E('h3','','화면'),E('label','','화질'));const sel=E('select','vc-modal-select');sel.setAttribute('aria-label','화질 설정');for(const [v,t] of [['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']]){const o=E('option','',t);o.value=v;sel.append(o)}sel.value=window.QA484Q||'auto';sel.onchange=()=>{window.QA484Q=sel.value;safe(()=>localStorage.setItem('aic.quality',sel.value));notify('화질 설정을 변경했어요.')};qbox.append(sel);
  const audio=E('div','vc-settings-group');audio.append(E('h3','','소리'));
  const toggle=(label,get,change)=>{const state=E('span');const b=settingsRow(label,'',()=>{change();refresh();syncSoon()},state);state.style.fontSize='14px';state.style.fontWeight='600';const refresh=()=>{const on=!!get();b.setAttribute('aria-pressed',String(on));state.textContent=on?'켜짐':'꺼짐';state.style.color=on?'var(--modal-ink)':'var(--modal-muted)'};refresh();return b};

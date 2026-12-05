@@ -626,13 +626,13 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
   -webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur);
 }
 #ui545 .vc-lobby-tools{
-  position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));
+  position:absolute;top:max(16px,env(safe-area-inset-top));left:auto;right:max(22px,env(safe-area-inset-right));
   display:flex;align-items:center;gap:8px;
 }
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel{position:static;max-width:none}
 #ui545 .vc-system > [data-action=music]{position:relative;width:36px;height:36px}
 @media(max-width:699px){
-  #ui545 .vc-lobby-tools{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));gap:5px}
+  #ui545 .vc-lobby-tools{top:max(12px,env(safe-area-inset-top));left:auto;right:max(12px,env(safe-area-inset-right));gap:5px}
   #ui545 .vc-system > [data-action=music]{width:34px;height:34px}
 }
 @media(max-width:360px){#ui545 .vc-system > [data-action=music]{width:32px;height:32px}}
@@ -827,3 +827,10 @@ html.ui545 .vc-modal .ui545-don .en-option{box-sizing:border-box;min-height:var(
 html.ui545 .vc-modal .ui545-don .en-option div{gap:4px;min-width:0}
 html.ui545 .vc-modal .ui545-don .en-option b{font:500 14px/20px 'Noto Sans KR',sans-serif}
 html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans KR',sans-serif;color:var(--cine-modal-muted)}
+/* Figma 529:1422 / 529:1475: lobby only, left Music → Settings, right channel. */
+#ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(20px,env(safe-area-inset-left));right:auto;justify-content:flex-start}
+#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(22px,env(safe-area-inset-right))}
+@media(max-width:699px){
+ #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(12px,env(safe-area-inset-left));right:auto}
+ #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(12px,env(safe-area-inset-right))}
+}

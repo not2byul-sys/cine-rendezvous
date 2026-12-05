@@ -124,3 +124,26 @@ test('registration field and two-line settings rows follow common modal sizing',
   assert.match(app, /\.vc-settings-label small\{line-height:16px\}/);
   assert.strictEqual(20+4+16+2*8+2, 58);
 });
+
+test('lobby HUD follows music-settings-left and channel-right Figma layout', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
+  assert.match(js, /baseSys\.querySelector\('\[data-action=settings\]'\)\.before\(musicButton\)/);
+  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:auto;right:max\(22px,/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:max\(20px,[^;]+;right:auto;justify-content:flex-start\}/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:auto;right:max\(12px,/);
+});
+test('NPC popover placement stays inside viewport and above dock', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const fn = html.match(/function cineNpcPopoverPlacement\([\s\S]*?\n\}/);
+  assert.ok(fn);
+  const place = new Function(fn[0] + ';return cineNpcPopoverPlacement')();
+  const m = {w:150,h:128,left:0,top:0,right:390,bottom:752,mobile:true};
+  assert.deepStrictEqual(place({...m,x:80,y:300}), {x:92,y:300,side:'right'});
+  assert.deepStrictEqual(place({...m,x:320,y:300}), {x:158,y:300,side:'left'});
+  assert.deepStrictEqual(place({...m,right:280,x:140,y:320}), {x:65,y:612,side:'bottom'});
+  assert.deepStrictEqual(place({...m,x:80,y:740}), {x:92,y:612,side:'right'});
+  assert.deepStrictEqual(place({...m,x:80,y:-10}), {x:92,y:12,side:'right'});
+  assert.match(html,/left:var\(--cine-npc-left,12px\)!important;right:auto!important;top:var\(--cine-npc-top,60px\)!important;bottom:auto!important/);
+  assert.match(html,/if\(el\.dataset\.dialogue!=='npc'\)\{el\.hidden=false;return\}/);
+});

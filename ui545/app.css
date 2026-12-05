@@ -804,3 +804,26 @@ html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%
 /* Figma specifies background blur alone; all zone docks use that same blur. Top tools retain their previous glass treatment. */
 html.ui545{--hud-c-dock-blur:blur(18px)}
 #ui545 .vc-hud .vc-dock{-webkit-backdrop-filter:var(--hud-c-dock-blur);backdrop-filter:var(--hud-c-dock-blur)}
+
+/* 12/05 사용자 지시: Figma 「CINÉ · Design System v1」(505:948) 가이드 기준 맞춤.
+   Notification / Toast 521:1110 — 145×44, 여백 11/20, 16/22 Medium, #28171d, 테두리 없음, 그림자 0 2 20 #000 8%. */
+html.ui545 body #toast[id]{border:0!important;color:#28171d!important;font:500 16px/22px 'Noto Sans KR',sans-serif!important;box-shadow:0 2px 20px rgba(0,0,0,.08)!important}
+/* Notification / Gift body 521:1118 — 내용 맞춤 폭(260), 높이 42, 여백 10/14, 간격 0, r24. 확인 36·닫기 28×36. */
+#vc-first-gift{width:max-content!important;max-width:calc(100vw - 24px);height:42px;min-height:42px!important;padding:10px 14px!important;gap:0!important;border-radius:24px!important;box-shadow:none}
+#vc-first-gift .vc-gift-copy{flex:none}
+#vc-first-gift .vc-gift-copy b{white-space:nowrap;min-width:168px}
+#vc-first-gift .vc-gift-open{min-width:36px;padding:0 6px!important}
+/* Modal / 극장 후원 531:4117 — 닫기 없음, 본문 15/22 + 보조 12/18(간격 8), 왼쪽 정렬, 구역 간격 PC 24 / 모바일 16. */
+html.ui545 .vc-modal:has(.ui545-don .en-support-head) .vc-modal-close{display:none}
+html.ui545 .vc-modal .ui545-don .en-support-head{text-align:left;justify-items:start;gap:8px;padding:0}
+html.ui545 .vc-modal .ui545-don .en-support-head{margin-block:8px}
+@media(max-width:480px){html.ui545 .vc-modal .ui545-don .en-support-head{margin-block:2px}}
+html.ui545 .vc-modal .ui545-don .en-support-head>svg{display:none}
+html.ui545 .vc-modal .ui545-don .en-support-head h3{font:400 15px/22px 'Noto Sans KR',sans-serif;color:var(--cine-modal-ink)}
+html.ui545 .vc-modal .ui545-don .en-support-head .en-sub{font:400 12px/18px 'Noto Sans KR',sans-serif;color:var(--cine-modal-muted)}
+/* Modal / 후원 방법 531:4148 — Modal / List row: 높이 58, 여백 12/14(두 줄은 8/14), 간격 12, 테두리 #f5ebdf 30% 1px, r12, 채움 없음, 행 간격 8. */
+html.ui545 .vc-modal .ui545-don .en-support-options{gap:8px}
+html.ui545 .vc-modal .ui545-don .en-option{box-sizing:border-box;min-height:var(--cine-live-list-row-height,58px);padding:8px var(--cine-size-list-row-padding-x,14px);gap:var(--cine-size-list-row-gap,12px);border:1px solid rgba(245,235,223,.3);border-radius:var(--cine-size-modal-control-radius,12px);background:transparent}
+html.ui545 .vc-modal .ui545-don .en-option div{gap:4px;min-width:0}
+html.ui545 .vc-modal .ui545-don .en-option b{font:500 14px/20px 'Noto Sans KR',sans-serif}
+html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans KR',sans-serif;color:var(--cine-modal-muted)}

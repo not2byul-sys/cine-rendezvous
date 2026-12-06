@@ -1,0 +1,16 @@
+const L=require('./lib.cjs'),fs=require('fs'),path=require('path');
+const collect=()=>{const host=document.getElementById('ui545-editor');if(!host||!host.shadowRoot)return {err:'no editor'};const PR=['display','position','boxSizing','width','height','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor','borderTopLeftRadius','backgroundColor','color','fontSize','fontWeight','lineHeight','letterSpacing','gap','boxShadow','backdropFilter','opacity','gridTemplateColumns'];const els=[];
+ const seg=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).slice(0,3).join('.'):'');
+ const walk=(e,pth)=>{if(e.nodeType!==1)return;if(e.closest('svg')&&e.tagName.toLowerCase()!=='svg')return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return;const p2=pth?pth+' > '+seg(e):seg(e);if(r.width>=1&&r.height>=1){const st={};PR.forEach(k=>st[k]=cs[k]);const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();const it={path:'ui545-editor » '+p2,rect:[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10),style:st,state:(e.getAttribute('aria-pressed')||e.getAttribute('aria-selected')||'')+(e.disabled?' disabled':'')};if(own)it.text=own.slice(0,40);els.push(it)}for(const c of e.children)walk(c,p2)};
+ for(const c of host.shadowRoot.children)if(c.tagName!=='STYLE')walk(c,'');return {viewport:[innerWidth,innerHeight],roots:['ui545-editor(shadow)'],count:els.length,elements:els}};
+(async()=>{for(const dev of ['pc','mobile']){const dir=require('path').join(__dirname,'out',dev);fs.mkdirSync(dir,{recursive:true});const s=await L.start(dev,L.seeded),p=s.p;await L.enter(p,s.base);
+ await p.evaluate(async()=>{const b=[...document.querySelectorAll('#ui545 .vc-dock button')].find(b=>(b.getAttribute('aria-label')||b.textContent).includes('캐릭터'));b.click()});await p.waitForTimeout(4000);
+ const save=async label=>{await p.waitForTimeout(700);const st=await p.evaluate(collect);st.label=label;fs.writeFileSync(path.join(dir,label+'.styles.json'),JSON.stringify(st));await p.screenshot({path:path.join(dir,label+'.png')});console.log(dev,label,st.count||st.err)};
+ const click=t=>p.evaluate(t=>{const sr=document.getElementById('ui545-editor').shadowRoot;const b=[...sr.querySelectorAll('button,[role=tab]')].find(b=>b.textContent.trim()===t&&b.getBoundingClientRect().width>0);if(!b)return 'no '+t+': '+[...sr.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(Boolean).slice(0,30).join('/');b.click();return 'ok'},t);
+ await save('editor_캐릭터');
+ console.log(await click('액세서리'));await save('editor_액세서리_안경');
+ for(const part of ['모자','가방','신발']){const r=await click(part);if(r==='ok')await save('editor_액세서리_'+part);else console.log(r.slice(0,200))}
+ console.log(await click('색상'));await save('editor_색상');
+ /* 이름 수정 창 */
+ const nm=await p.evaluate(()=>{const sr=document.getElementById('ui545-editor').shadowRoot;const b=sr.querySelector('.nm-edit,.name-row button');if(!b)return 'no name btn';b.click();return 'ok'});await save('editor_이름수정');console.log(nm,s.errors.slice(0,3));
+ await s.close()}})().catch(e=>{console.error(e);process.exit(1)});

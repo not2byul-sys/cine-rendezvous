@@ -478,7 +478,6 @@ html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.2
 #ui545 .vc-hud button:focus-visible{outline-color:rgba(245,235,223,.5)}
 #ui545 .vc-hud .vc-dock button:focus-visible{outline-color:rgba(245,235,223,.5)}
 #ui545 .vc-hud .vc-channel:focus-visible,#ui545 .vc-hud .vc-channel-menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px rgba(245,235,223,.5)}
-#ui545 .vc-hud .vc-dock{background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);color:var(--vc-hud-ink);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #ui545 .vc-hud .vc-dock button{color:var(--vc-hud-ink);background:transparent;border-radius:23px}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){background:var(--vc-hud-active)}
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1px}
@@ -619,9 +618,9 @@ html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actor
 
 /* Shared live HUD aliases: Figma 507:874, used by the game and design-system preview.
    The generated r2 export remains immutable; these are the later approved runtime values. */
-html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(245,235,223,.1215686275);--hud-c-bd:1px solid rgba(255,255,255,.18);--hud-c-blur:blur(18px) saturate(1.8);--hud-c-sh:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28)}
+html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(245,235,223,.1215686275);--hud-c-bd:1px solid rgba(255,255,255,.18);--hud-c-blur:blur(18px) saturate(1.8);--hud-c-dock-blur:blur(18px);--hud-c-sh:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28)}
 /* Lobby HUD uses the same glass material as the production lobby. */
-#ui545 .vc-hud:not(.vc-zone-hud) :is(.vc-dock,.vc-channel,.vc-system > [data-action=music],.vc-system > [data-action=settings]){
+#ui545 .vc-hud:not(.vc-zone-hud) :is(.vc-channel,.vc-system > [data-action=music],.vc-system > [data-action=settings]){
   background:var(--hud-c-bg);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);
   -webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur);
 }
@@ -642,7 +641,9 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 /* 12/04 HUD dock sync — Figma 507:874 (lobby dock master); zone docks 521:1133·521:1154·521:1196·526:641·521:1217 use the same shell.
    Shell: 64h · r32 · pad4 · gap4 · #2E1A20 42% · white 18% stroke · blur18 · inset white22% y1 · drop black28% y8 blur24.
    Item 64×54 (active 60×54) · r27 · gap4 · pad-y2 · icon20 · Noto Sans KR Medium 10. Widths stay responsive; zone menus untouched. */
-#ui545 .vc-hud .vc-dock{box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur)}
+#ui545 .vc-hud .vc-dock{box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-dock-blur);backdrop-filter:var(--hud-c-dock-blur)}
+/* Preserve the lobby's existing saturation; zone docks use blur alone. */
+#ui545 .vc-hud:not(.vc-zone-hud){--hud-c-dock-blur:var(--hud-c-blur)}
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-dock{width:min(346px,calc(100% - 24px))}
 #ui545 .vc-hud .vc-dock button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;font:500 10px/13px 'Noto Sans KR',sans-serif;color:var(--hud-c-ink);background:transparent}
 #ui545 .vc-hud .vc-dock button>span{font:500 10px/13px 'Noto Sans KR',sans-serif}
@@ -801,9 +802,6 @@ html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%
 #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button>span{font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
 #ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon]{stroke:none;stroke-width:0!important;fill:none}
 #ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon] mask path{stroke:none;fill:white}
-/* Figma specifies background blur alone; all zone docks use that same blur. Top tools retain their previous glass treatment. */
-html.ui545{--hud-c-dock-blur:blur(18px)}
-#ui545 .vc-hud .vc-dock{-webkit-backdrop-filter:var(--hud-c-dock-blur);backdrop-filter:var(--hud-c-dock-blur)}
 
 /* 12/05 사용자 지시: Figma 「CINÉ · Design System v1」(505:948) 가이드 기준 맞춤.
    Notification / Toast 521:1110 — 145×44, 여백 11/20, 16/22 Medium, #28171d, 테두리 없음, 그림자 0 2 20 #000 8%. */

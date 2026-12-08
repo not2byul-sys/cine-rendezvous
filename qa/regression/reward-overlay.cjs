@@ -82,6 +82,45 @@ const IMG = 'qa95_assets/snack/opening-chocolate.png';
   await enter(); const s4 = await store();
   check('새로고침 뒤에도 소품 · 표시 유지', !!s4.gift[who2] && s4.keeps.length === 1, JSON.stringify(s4));
 
+  /* 5) 버리기: 소품은 저장하지 않고 '받았다'만 기록, 다시 선물해도 답례 없음 (새 화면에서는 버리기 버튼이 CSS로 숨겨져 있어 코드로 누른다) */
+  const drop = () => p.evaluate(() => { const b = [...document.querySelectorAll('#qa338v .zb button')].find(b => /버리기/.test(b.textContent)); if (!b) return false; b.click(); return true; });
+  const waitItem = async () => { let t = null; for (let i = 0; i < 24 && !((t = await title()) && /‘/.test(t)); i++) { if (t && !/‘/.test(t)) await take(); await p.waitForTimeout(500); } return t; };
+  const who5 = await gift('클로에'); const t5 = await waitItem();
+  const d5 = await drop(); await p.waitForTimeout(800); const s5 = await store();
+  check('버리기를 누르면 소품 저장 없이 받았다 표시만 기록', !!t5 && d5 && !!s5.gift[who5] && s5.keeps.length === 1, t5 + ' / ' + JSON.stringify(s5));
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+  await gift(who5); await p.waitForTimeout(6500); const t5b = await title(); const s5b = await store();
+  check('버린 뒤 같은 인물에게 다시 선물해도 답례 소품 없음', !(t5b && /‘/.test(t5b)) && s5b.keeps.length === 1, JSON.stringify(s5b) + ' / 화면: ' + t5b);
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+
+  /* 6) 답례 화면이 다른 QA338 화면(확인 창 등)에 밀려 선택 없이 닫힌 경우: 소품 · 표시 모두 기록되지 않고, 60초 뒤(또는 새로고침 뒤) 다시 받을 수 있다 */
+  const who6 = await gift('에밀 감독'); const t6 = await waitItem();
+  await p.evaluate(() => { QA338.ask('표본 확인 창', '확인', () => {}); }); await p.waitForTimeout(500);
+  const t6b = await p.evaluate(() => { const v = document.getElementById('qa338v'); return v ? v.innerText.replace(/\n+/g, ' ').slice(0, 30) : null; });
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} }); const s6 = await store();
+  check('다른 화면에 밀려 닫혀도 유실 표시가 남지 않음', !!t6 && /표본 확인 창/.test(t6b || '') && !s6.gift[who6] && s6.keeps.length === 1, t6 + ' → ' + t6b + ' / ' + JSON.stringify(s6));
+  await gift(who6); await p.waitForTimeout(6500); const t6c = await title();
+  check('밀린 직후 60초 안에는 같은 답례를 다시 시작하지 않음', !(t6c && /‘/.test(t6c)), '화면: ' + t6c);
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+  await p.evaluate(n => { window.QA338RET.set(n, Date.now() - 61000); }, who6);
+  await gift(who6); const t6d = await waitItem(); await take(); await p.waitForTimeout(1000); const s6d = await store();
+  check('60초가 지나면 다시 선물해 답례를 받을 수 있음', !!t6d && !!s6d.gift[who6] && s6d.keeps.length === 2, t6d + ' / ' + JSON.stringify(s6d));
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+
+  /* 7) 답례 화면이 떠 있는 사이 다른 탭이 같은 답례를 이미 받은 것으로 기록한 경우: 한 번 더 저장하지 않는다 */
+  const who7 = await gift('알프레도 할아버지'); const t7 = await waitItem();
+  await p.evaluate(n => { const M = JSON.parse(localStorage.getItem('aic.meet') || '{}'); (M[n] = M[n] || { days: [], first: Date.now() }).gift = 1; localStorage.setItem('aic.meet', JSON.stringify(M)); }, who7);
+  await take(); await p.waitForTimeout(1000); const s7 = await store();
+  check('이미 받은 것으로 기록돼 있으면 중복 저장하지 않음', !!t7 && s7.keeps.length === 2, t7 + ' / ' + JSON.stringify(s7));
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+
+  /* 8) 답례 화면이 떠 있는 동안 화면의 다른 조작이 막혀 있는지(다른 화면을 열어 밀어낼 수 없는지) */
+  const who8 = await gift('마들렌 할머니'); await p.waitForTimeout(500);
+  await p.evaluate(src => { QA338.item(src, '소품 E를 받았어요.', { nm: '소품 E', text: 't' }, () => {}); }, IMG); await p.waitForTimeout(600);
+  const cover = await p.evaluate(() => { const pts = [[innerWidth / 2, innerHeight - 40], [40, 34], [innerWidth - 60, 34], [innerWidth / 2, innerHeight / 2], [60, innerHeight / 2]]; return pts.map(([x, y]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest('#qa338v')); }); });
+  check('획득 화면이 화면 전체(퀵바 · 상단 버튼 · 가운데)를 덮어 다른 조작을 막음', cover.every(Boolean), JSON.stringify(cover));
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+
   await browser.close(); srv.close();
   const bad = results.filter(r => !r.ok).length; console.log(`\n${results.length}건 중 통과 ${results.length - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

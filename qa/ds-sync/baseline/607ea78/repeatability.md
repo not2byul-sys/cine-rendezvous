@@ -2,7 +2,7 @@
 - 기준: 1차 수집(이 기준선)
 - 비교: 2차 수집
 - 허용 오차: 0.5px
-- 화면 282개 중 동일 274 · 차이 8 (요소 28, 속성 63)
+- 화면 330개 중 동일 322 · 차이 8 (요소 28, 속성 63)
 
 ### m320/panel_quiz — 요소 5개 차이 (기준 28 / 비교 28)
 - **변경** `div#pn > div.pbox > div.pin > div.vc-extra.ui545-quiz:nth-of-type(2) > div.quiz-question:nth-of-type(2) #0`

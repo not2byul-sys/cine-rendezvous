@@ -27,7 +27,7 @@ const DEVICES = [
   { id: 'm320', viewport: { width: 320, height: 568 }, mobile: true },
 ].filter(d => !ARG.only || String(ARG.only).split(',').includes(d.id));
 /* --states: 기기마다 '처음 방문자' 흐름을 한 번 더 돈다(같은 폴더에 first_* 로 저장) */
-if (ARG.states) for (const d of [...DEVICES]) DEVICES.push({ ...d, first: true });
+if (ARG.states) for (const d of [...DEVICES]) DEVICES.push({ ...d, first: true }, { ...d, club: true });
 /* 누르면 상태가 크게 바뀌는 HUD 버튼은 열지 않는다 */
 const SKIP_HUD = /나가기|로비로|로그아웃|초기화|삭제|탈퇴|종료/;
 
@@ -178,6 +178,8 @@ async function runDevice(browser, base, dev) {
       localStorage.setItem('aic.acct', JSON.stringify({ id: 'qa-ui-scan', pin: '0000' }));
     } catch (e) {}
   });
+  /* 아지트 흐름: 초대장을 가진 상태로 시작(로컬 검사 전용 상태) */
+  if (dev.club) await p.addInitScript(() => { try { localStorage.setItem('aic.club', JSON.stringify({ t: 1 })); } catch (e) {} });
   /* --styles: 퀴즈·월드컵·초대장처럼 무작위로 고르는 내용이 실행마다 같도록 난수를 고정한다(전후 비교용) */
   if (ARG.styles) await p.addInitScript(() => { let x = 20261205; Math.random = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; });
   const t0 = Date.now(), log = m => console.log(`[${dev.id} ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
@@ -252,6 +254,22 @@ async function runDevice(browser, base, dev) {
     });
     await p.keyboard.press('Escape'); await wait(400);
   };
+  if (dev.club) {
+    /* RF06 G0 보완: 아지트(영화클럽) — 비밀문으로 내려가 HUD · 회원명부 · 영상 정지 토스트 */
+    const go = await p.evaluate(() => { try { if (!localStorage.getItem('aic.club')) return 'no invite flag'; A.godown(); return null; } catch (e) { return String(e).slice(0, 120); } });
+    let inB = false; for (let i = 0; i < 70 && !inB; i++) { await wait(1000); inB = await p.evaluate(() => { try { return curZone(me) === 'B'; } catch (e) { return false; } }); }
+    await wait(2500);
+    await scan('club:hud', inB ? undefined : 'not found: 아지트에 들어가지 못함' + (go ? ' (' + go + ')' : ''));
+    if (inB) {
+      await p.evaluate(() => { try { CineQuest.directory(); } catch (e) {} }); await scan('club:directory'); await closeAll();
+      await p.evaluate(() => { try { A.clubstop(); } catch (e) {} }); await scan('club:video-stop-toast');
+      await p.evaluate(() => { try { A.clubstop(); } catch (e) {} });
+      for (const v of ['cbcafe', 'cbwine', 'cbsnack']) { await closeAll(); await p.evaluate(v => { try { opanel(v); } catch (e) {} }, v); await scan('club:order-' + v); }
+      await closeAll();
+    }
+    await ctx.close();
+    return { device: dev.id, viewport: dev.viewport, results, pageErrors: [...new Set(errors)].slice(0, 20) };
+  }
   await scan('lobby-hud');
   /* HUD 버튼 */
   const hudNames = await p.evaluate(() => [...document.querySelectorAll('button')]
@@ -294,6 +312,14 @@ async function runDevice(browser, base, dev) {
     await tryState('state:npc-menu', () => { showActorMenu(NPCS[0], true); });
     await tryState('state:phone-pov', () => { CineQuest.phone(); });
     await p.evaluate(() => { document.getElementById('cine-phone-pov')?.remove(); document.getElementById('actorMenu')?.remove(); });
+    await tryState('state:toast-limit', () => { toast(SNACK_LIMIT_MSG, 60000); });
+    await p.evaluate(() => { const t = document.getElementById('toast'); if (t) { t.classList.remove('on'); t.hidden = true; } });
+    await tryState('state:register-prompt', () => { QA342.tell(); });
+    await tryState('state:account-manage', () => { UI545.openSettings(); const r = [...document.querySelectorAll('dialog[open] button')].find(b => /아이디·비밀번호/.test(b.innerText)); if (!r) return 'no row'; r.click(); });
+    await tryState('state:help', () => { UI545.openHelp(); });
+    await tryState('state:film-end', () => { UI545.showFilmEnd(UI545.inv.films().find(f => !f.closed)); });
+    await tryState('state:film-info-from-list', () => { UI545.openFilmInfo(UI545.inv.films().find(f => !f.closed), () => UI545.inv.open('film')); });
+    await tryState('state:order-vendor', () => { opanel('vendor'); });
     await tryState('state:account-new', () => { QA341.form('new'); });
     await tryState('state:account-load', () => { QA341.form('load'); });
     await tryState('state:film-info', () => { const f = UI545.inv.films().find(f => !f.closed); UI545.openFilmInfo(f); });
@@ -331,6 +357,11 @@ async function runDevice(browser, base, dev) {
     await scan('hall-hud', `booth "입장하기" ${dev.mobile ? 'tap' : 'click'}: ${pressed ? 'pressed' : 'button not found'}, entered hall: ${entered}`);
     if (ARG.states && entered) {
       await p.evaluate(() => { try { UI545.openViewMode(); } catch (e) {} }); await scan('hall:viewmode'); await closeAll();
+      await p.evaluate(() => { try { opanel('ouv'); } catch (e) {} }); await scan('hall:order-usher'); await closeAll();
+      await p.evaluate(() => { try { UI545.inv.open('bag', 'ticket'); } catch (e) {} }); await scan('hall:bag-ticket');
+      const td = await p.evaluate(() => { const b = [...document.querySelectorAll('dialog[open] .vc-inventory button')].find(b => !b.matches('[role=tab]') && b.getBoundingClientRect().width > 60); if (!b) return false; b.click(); return true; });
+      await scan('hall:ticket-detail', td ? undefined : 'not found: 티켓 카드 없음');
+      await p.evaluate(() => { document.querySelectorAll('dialog.iv-full-view').forEach(d => { try { d.close(); } catch (e) {} d.remove(); }); }); await closeAll();
       const sm = await p.evaluate(() => { const b = [...document.querySelectorAll('#ui545 .vc-dock button')].find(b => /좌석표/.test(b.textContent)); if (!b) return false; b.click(); return true; });
       await scan('hall:seatmap', sm ? undefined : 'not found: 퀵바에 좌석표 버튼 없음'); await closeAll();
     }

@@ -1,12 +1,12 @@
 # UI 화면 점검 보고서 · 기준선 607ea78
 
-- 수집: 2026-12-08, 헤드리스 크롬, 외부 글꼴·외부 스크립트 차단, 3D 그리기 중지
+- 수집: 2026-12-08~09, 헤드리스 크롬, 외부 글꼴·외부 스크립트 차단, 3D 그리기 중지
 - 검사: 버튼 가운데를 누르면 그 버튼이 눌리는지 / 창이 화면 밖으로 넘치는지 / 창 안 글자·버튼끼리 겹치는지
 - 이 표의 문제 기록은 리팩토링 전 현재 상태입니다. 통과/실패 판정이 아닙니다.
 
 ## pc (1280×720)
 
-수집 94개 · 문제 기록 2개 · 페이지 오류 0건
+수집 110개 · 문제 기록 3개 · 페이지 오류 0건
 
 | 화면 | 버튼 | 가려진 버튼 | 넘침 | 겹침 | 값 수집 요소 | 메모 |
 |---|---|---|---|---|---|---|
@@ -104,6 +104,22 @@
 | state:editor-색상-신발 | 8 |  |  |  | 50 |  |
 | hall:viewmode | 10 |  |  |  | 11 |  |
 | hall:seatmap | 71 |  |  |  | 20 |  |
+| state:toast-limit | 8 |  |  |  | 28 |  |
+| state:register-prompt | 2 |  |  |  | 6 |  |
+| state:account-manage | 12 |  |  |  | 27 |  |
+| state:help | 10 |  |  |  | 9 |  |
+| state:film-end | 9 |  |  |  | 11 |  |
+| state:film-info-from-list | 11 |  |  | 1 | 19 |  |
+| state:order-vendor | 12 |  |  |  | 22 |  |
+| hall:order-usher | 13 |  |  |  | 44 |  |
+| hall:bag-ticket | 11 |  |  |  | 26 |  |
+| hall:ticket-detail | 6 |  |  |  | 35 |  |
+| club:hud | 6 |  |  |  | 21 |  |
+| club:directory | 11 |  |  |  | 24 |  |
+| club:video-stop-toast | 6 |  |  |  | 22 |  |
+| club:order-cbcafe | 13 |  |  |  | 34 |  |
+| club:order-cbwine | 11 |  |  |  | 26 |  |
+| club:order-cbsnack | 9 |  |  |  | 18 |  |
 
 ### pc · panel:shop
 - 가려짐: button.vc-order-card "캐러멜 막대사탕" ← button.secondary "취소"
@@ -113,9 +129,12 @@
 ### pc · first:entry
 - 넘침: {"surface": "div#qa338v.qa406.q422 \"입장 캐릭터 확인\"", "clipped": "div.stage \"\"", "contentWidth": 242, "boxWidth": 220}
 
+### pc · state:film-info-from-list
+- 겹침: button.en-btn.primary "입장하기" ↔ button.secondary "목록" (29%)
+
 ## mobile (390×844)
 
-수집 94개 · 문제 기록 7개 · 페이지 오류 0건
+수집 110개 · 문제 기록 9개 · 페이지 오류 0건
 
 | 화면 | 버튼 | 가려진 버튼 | 넘침 | 겹침 | 값 수집 요소 | 메모 |
 |---|---|---|---|---|---|---|
@@ -213,6 +232,22 @@
 | state:editor-색상-신발 | 8 |  |  |  | 48 |  |
 | hall:viewmode | 10 |  |  |  | 11 |  |
 | hall:seatmap | 67 |  |  |  | 20 |  |
+| state:toast-limit | 8 |  |  |  | 28 |  |
+| state:register-prompt | 2 |  |  |  | 6 |  |
+| state:account-manage | 12 |  |  |  | 27 |  |
+| state:help | 10 |  |  |  | 9 |  |
+| state:film-end | 9 |  |  |  | 11 |  |
+| state:film-info-from-list | 11 |  |  |  | 19 |  |
+| state:order-vendor | 12 |  |  |  | 22 |  |
+| hall:order-usher | 13 |  |  |  | 44 |  |
+| hall:bag-ticket | 12 |  |  | 1 | 26 |  |
+| hall:ticket-detail | 7 |  |  | 1 | 35 |  |
+| club:hud | 6 |  |  |  | 21 |  |
+| club:directory | 11 |  |  |  | 24 |  |
+| club:video-stop-toast | 6 |  |  |  | 22 |  |
+| club:order-cbcafe | 13 |  |  |  | 34 |  |
+| club:order-cbwine | 11 |  |  |  | 26 |  |
+| club:order-cbsnack | 9 |  |  |  | 18 |  |
 
 ### mobile · hud:상영작
 - 가려짐: button "상영작 모집" ← dialog.vc-modal "상영작 안내티켓을 받고 상영관 좌석에"
@@ -238,9 +273,15 @@
 - 겹침: button.iv-card "첫 방문 기념 초콜릿 크게 보기" ↔ button.iv-delete "첫 방문 기념 초콜릿 버리기" (100%)
 - 겹침: img "" ↔ button.iv-delete "첫 방문 기념 초콜릿 버리기" (41%)
 
+### mobile · hall:bag-ticket
+- 겹침: button.iv-card "1관 · 입장 티켓 크게 보기" ↔ button.iv-delete "1관 · 입장 티켓 버리기" (100%)
+
+### mobile · hall:ticket-detail
+- 겹침: button.iv-card "1관 · 입장 티켓 크게 보기" ↔ button.iv-delete "1관 · 입장 티켓 버리기" (100%)
+
 ## m320 (320×568)
 
-수집 94개 · 문제 기록 8개 · 페이지 오류 0건
+수집 110개 · 문제 기록 12개 · 페이지 오류 0건
 
 | 화면 | 버튼 | 가려진 버튼 | 넘침 | 겹침 | 값 수집 요소 | 메모 |
 |---|---|---|---|---|---|---|
@@ -338,6 +379,22 @@
 | state:editor-색상-신발 | 8 |  |  |  | 48 |  |
 | hall:viewmode | 10 |  |  |  | 11 |  |
 | hall:seatmap | 67 |  |  |  | 20 |  |
+| state:toast-limit | 8 |  |  |  | 28 |  |
+| state:register-prompt | 2 |  |  |  | 6 |  |
+| state:account-manage | 12 |  |  |  | 27 |  |
+| state:help | 10 |  |  |  | 9 |  |
+| state:film-end | 9 |  |  |  | 11 |  |
+| state:film-info-from-list | 11 | 1 |  | 2 | 19 |  |
+| state:order-vendor | 12 |  |  |  | 22 |  |
+| hall:order-usher | 13 | 1 |  | 2 | 44 |  |
+| hall:bag-ticket | 12 |  |  | 1 | 26 |  |
+| hall:ticket-detail | 7 |  |  | 1 | 35 |  |
+| club:hud | 6 |  |  |  | 21 |  |
+| club:directory | 11 |  |  |  | 24 |  |
+| club:video-stop-toast | 6 |  |  |  | 22 |  |
+| club:order-cbcafe | 13 |  |  |  | 34 |  |
+| club:order-cbwine | 11 |  |  |  | 26 |  |
+| club:order-cbsnack | 9 |  |  |  | 18 |  |
 
 ### m320 · hud:설정
 - 겹침: button.vc-settings-row "아이디·비밀번호 관리등록된 아이디: " ↔ button.primary "닫기" (64%)
@@ -382,3 +439,19 @@
 ### m320 · first:after-gift-detail
 - 겹침: button.iv-card "첫 방문 기념 초콜릿 크게 보기" ↔ button.iv-delete "첫 방문 기념 초콜릿 버리기" (100%)
 - 겹침: img "" ↔ button.iv-delete "첫 방문 기념 초콜릿 버리기" (60%)
+
+### m320 · state:film-info-from-list
+- 가려짐: button.en-btn.primary "입장하기" ← footer.vc-modal-footer "목록"
+- 겹침: p "이상한 나라의 앨리스를 익숙하면서 낯" ↔ button.secondary "목록" (48%)
+- 겹침: button.en-btn.primary "입장하기" ↔ button.secondary "목록" (24%)
+
+### m320 · hall:order-usher
+- 가려짐: button.vc-order-card "구운 땅콩" ← button.secondary "취소"
+- 겹침: button.vc-order-card "구운 땅콩" ↔ button.secondary "취소" (100%)
+- 겹침: img.vc-order-img "" ↔ button.secondary "취소" (75%)
+
+### m320 · hall:bag-ticket
+- 겹침: button.iv-card "1관 · 입장 티켓 크게 보기" ↔ button.iv-delete "1관 · 입장 티켓 버리기" (100%)
+
+### m320 · hall:ticket-detail
+- 겹침: button.iv-card "1관 · 입장 티켓 크게 보기" ↔ button.iv-delete "1관 · 입장 티켓 버리기" (100%)

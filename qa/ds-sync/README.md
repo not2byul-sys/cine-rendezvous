@@ -30,3 +30,9 @@ node --test qa/*.cjs
 ## 한계
 - 헤드리스 크롬 · 외부 글꼴 미로딩 · 3D 그리기 중지 상태의 값입니다. 실기기·실제 GPU 화면은 별도 확인이 필요합니다.
 - 화면 스캔은 "이미 방문한 사용자"로 시작합니다. 온보딩·첫 선물 알림·토스트·상황 액션·전화 POV·캐릭터 편집기 상태별은 아직 기준선에 없습니다(C01 문서 7절).
+
+## RF06 (2026-12-08~) 기준선
+- 지금 쓰는 기준선: `baseline/607ea78-r2/` (PC 1280×720 · Mobile 390×844 · 320×568 각 110개, 상태 격리 적용). `baseline/607ea78/`은 격리 전 첫 수집으로 이력 보존용, `baseline/e89a9bf/`은 다른 브랜치(`90eaca8`)에 있습니다.
+- 수집: `NODE_PATH=<playwright> node qa/ui-scan/scan.cjs --pc=1280x720 --styles --states --out=/tmp/now` — **한 번에 하나만** 돌립니다.
+- 비교: `node qa/ds-sync/compare.cjs qa/ds-sync/baseline/607ea78-r2 /tmp/now --out=/tmp/diff.md`
+- 인벤토리 · 결정 기록: `G0-inventory.md`

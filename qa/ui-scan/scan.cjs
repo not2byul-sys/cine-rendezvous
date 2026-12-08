@@ -251,6 +251,9 @@ async function runDevice(browser, base, dev) {
       try { UI545.modal.close(); } catch (e) {}
       try { closePanel(); } catch (e) {}
       document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} });
+      /* 상태 격리: 펼쳐진 채널 메뉴, 카메라 모드 */
+      try { const m = document.querySelector('#ui545 .vc-channel-menu'); const c = document.querySelector('#ui545 .vc-channel'); if (m && c && m.offsetParent !== null && getComputedStyle(m).display !== 'none') c.click(); } catch (e) {}
+      try { const x = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === '취소' && [...document.querySelectorAll('button')].some(o => o.offsetParent && o.textContent.trim() === '사진 찍기')); x && x.click(); } catch (e) {}
     });
     await p.keyboard.press('Escape'); await wait(400);
   };
@@ -279,8 +282,11 @@ async function runDevice(browser, base, dev) {
     if (SKIP_HUD.test(name)) continue;
     if (ONLY && !ONLY.test('hud:' + name)) continue;
     await closeAll();
-    const ok = await p.evaluate(n => { const b = [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('dialog,#pn')).find(b => (b.getAttribute('aria-label') || b.textContent.trim()).slice(0, 20) === n); if (!b) return false; b.click(); return true; }, name);
+    const ok = await p.evaluate(n => { const b = [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('dialog,#pn')).find(b => (b.getAttribute('aria-label') || b.textContent.trim()).slice(0, 20) === n); if (!b) return false; b.dataset.qaScan = (b.getAttribute('aria-pressed') || '') + '|' + (b.getAttribute('aria-expanded') || ''); b.click(); return true; }, name);
     if (ok) await scan('hud:' + name);
+    /* 상태 격리: 눌러서 켜지거나 펼쳐진 버튼(채널 메뉴 · 음악 등)은 다시 눌러 원래대로 — 뒤 화면 캡처에 남지 않게 */
+    await p.evaluate(() => { const b = document.querySelector('[data-qa-scan]'); if (!b) return; const was = b.dataset.qaScan; delete b.dataset.qaScan; const now = (b.getAttribute('aria-pressed') || '') + '|' + (b.getAttribute('aria-expanded') || ''); if (now !== was && b.offsetParent) b.click(); });
+    await wait(300);
   }
   /* 게임 창(PANELS 전체) */
   const panels = await p.evaluate(() => Object.keys(PANELS));
@@ -296,6 +302,8 @@ async function runDevice(browser, base, dev) {
       if (ONLY && !ONLY.test(label)) return;
       await closeAll();
       await p.evaluate(() => { document.getElementById('cine-phone-pov')?.remove(); document.getElementById('actorMenu')?.remove(); try { QA338.close(); } catch (e) {} document.querySelectorAll('dialog.iv-full-view').forEach(d => { try { d.close(); } catch (e) {} d.remove(); }); });
+      /* 상태 격리: 입장 직후 잠깐 뜨는 안내 말풍선(#qa244tip)은 시간에 따라 있다 없다 하므로 상태 화면에서는 끈다 */
+      await p.evaluate(() => { const t = document.getElementById('qa244tip'); if (t) t.style.display = 'none'; });
       const err = await p.evaluate(fn, arg).then(v => v || null, e => String(e).slice(0, 160));
       await scan(label, err ? 'open error: ' + err : undefined);
     };

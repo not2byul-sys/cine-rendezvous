@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/*
+ * 답례 소품 · 카드 획득 화면 회귀 검사 (12/09)
+ *
+ * 고친 문제: NPC에게 선물하면 답례 소품 화면과 카드 화면이 따로 뜨는데, 소품 화면이 떠 있을 때 카드 화면이 오면
+ * 소품 화면이 콜백 없이 닫혀 소품이 저장되지 않았고, '받았다' 표시(aic.meet[이름].gift)만 남아 다시 받을 수도 없었다.
+ *
+ * 사용: NODE_PATH=<playwright가 있는 node_modules> node qa/regression/reward-overlay.cjs [저장소 경로]
+ * 종료 코드: 모두 통과 0, 하나라도 실패 1.  (브라우저가 필요해 `node --test qa/*.cjs` 대상이 아니다 — 하위 폴더에 둔다)
+ */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '../..'));
+const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary' };
+const IMG = 'qa95_assets/snack/opening-chocolate.png';
+(async () => {
+  const srv = await new Promise(r => { const s = http.createServer((q, res) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; const fp = path.join(ROOT, f); if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(fp).pipe(res); }).listen(0, '127.0.0.1', () => r(s)); });
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const p = await ctx.newPage();
+  await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); if (r.request().resourceType() === 'script') return r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }); return r.fulfill({ status: 404, body: '' }); });
+  await p.addInitScript(() => { try { if (!localStorage.getItem('aic.saveAsked')) { localStorage.setItem('aic.saveAsked', '1'); localStorage.setItem('aic.openchoc', JSON.stringify({ t: 1, st: 'gone' })); } } catch (e) {} });
+  const enter = async () => {
+    await p.goto(base + '/index.html', { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await p.waitForFunction(() => document.documentElement.dataset.cinemaReady, null, { timeout: 180000 });
+    await p.evaluate(() => { const l = document.getElementById('cine-first-load'); l && l.remove(); const b = [...document.querySelectorAll('button')].find(b => /이대로 입장/.test(b.textContent)); b && b.click(); });
+    for (let i = 0; i < 30 && !(await p.evaluate(() => typeof me !== 'undefined' && !!me)); i++) await p.waitForTimeout(1000);
+    await p.waitForTimeout(2500);
+    await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+  };
+  const title = () => p.evaluate(() => { const v = document.getElementById('qa338v'); return v ? ((v.querySelector('.tt') || {}).innerText || '').replace(/\n/g, ' ') : null; });
+  const take = () => p.evaluate(() => { const b = [...document.querySelectorAll('#qa338v .zb button')].find(b => /수집하기/.test(b.textContent)); if (!b) return false; b.click(); return true; });
+  const store = () => p.evaluate(() => { const J = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }; const M = J('aic.meet') || {}; return { gift: Object.fromEntries(Object.entries(M).filter(([, r]) => r.gift).map(([n]) => [n, 1])), keeps: (J('aic.keeps') || []).map(k => k.nm + ' ← ' + k.from) }; });
+  const results = []; const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log((ok ? '통과' : '실패') + ' · ' + name + (detail ? ' — ' + detail : '')); };
+
+  await enter();
+  /* 1) 소품 화면이 떠 있을 때 카드 화면이 와도 소품이 밀려나지 않고, 둘 다 차례로 수집된다 */
+  await p.evaluate(src => { window.__r = { item: 0, card: 0 }; QA338.item(src, '소품 A를 받았어요.', { nm: '소품 A', text: 't' }, () => { window.__r.item++; }); }, IMG);
+  await p.waitForTimeout(300); const a1 = await title();
+  await p.evaluate(src => { QA338.card(src, () => { window.__r.card++; }, () => {}, { text: 'b' }, '카드 A를 받았어요.'); }, IMG);
+  await p.waitForTimeout(400); const a2 = await title();
+  await take(); let a3 = null; for (let i = 0; i < 12 && !(a3 = await title()); i++) await p.waitForTimeout(300);
+  await take(); await p.waitForTimeout(800); const a4 = await title();
+  const ra = await p.evaluate(() => window.__r);
+  check('소품 화면 위로 카드가 와도 소품 화면 유지', a1 === '소품 A를 받았어요.' && a2 === '소품 A를 받았어요.', `${a1} → ${a2}`);
+  check('소품 수집 뒤 카드 화면이 이어서 뜸', a3 === '카드 A를 받았어요.' && a4 === null, `${a3} → ${a4}`);
+  check('소품 · 카드 콜백이 각각 한 번', ra.item === 1 && ra.card === 1, JSON.stringify(ra));
+  /* 2) 카드가 먼저여도 둘 다 수집된다(기존 동작 유지) */
+  await p.evaluate(src => { window.__r = { item: 0, card: 0 }; QA338.card(src, () => { window.__r.card++; }, () => {}, { text: 'b' }, '카드 B를 받았어요.'); QA338.item(src, '소품 B를 받았어요.', { nm: '소품 B', text: 't' }, () => { window.__r.item++; }); }, IMG);
+  await p.waitForTimeout(800); const b1 = await title(); await take(); let b2 = null; for (let i = 0; i < 12 && !(b2 = await title()); i++) await p.waitForTimeout(300); await take(); await p.waitForTimeout(800);
+  const rb = await p.evaluate(() => window.__r);
+  check('카드가 먼저일 때 카드 → 소품 순서로 둘 다 수집', b1 === '카드 B를 받았어요.' && b2 === '소품 B를 받았어요.' && rb.item === 1 && rb.card === 1, `${b1} → ${b2} ${JSON.stringify(rb)}`);
+  /* 3) 수집하기를 빠르게 두 번 눌러도 콜백은 한 번 */
+  await p.evaluate(src => { window.__r = { item: 0 }; QA338.item(src, '소품 C를 받았어요.', { nm: '소품 C', text: 't' }, () => { window.__r.item++; }); }, IMG);
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { const b = [...document.querySelectorAll('#qa338v .zb button')].find(b => /수집하기/.test(b.textContent)); b.click(); b.click(); });
+  await p.waitForTimeout(600);
+  check('수집하기 연타에도 콜백 한 번', (await p.evaluate(() => window.__r.item)) === 1, String(await p.evaluate(() => window.__r.item)));
+
+  /* 4) 실제 선물 흐름: 화면이 뜨기 전에 새로고침하면 '받았다' 표시가 남지 않고, 다음 선물에서 다시 받는다 */
+  const gift = name => p.evaluate(name => { let g = null; S.traverse(o => { if (!g && o.userData && o.userData.displayName === name && o !== me) g = o; }); const k = Object.keys(IT).find(k => { try { return isFlower(k); } catch (e) { return false; } }) || Object.keys(IT)[0]; HELD.push({ k }); GIFT_TARGET = g; giveItem(HELD.length - 1); return g.userData.displayName; }, name);
+  const who = await gift('마들렌 할머니');
+  await p.waitForTimeout(1000); const s0 = await store();
+  check('선물 직후(답례 화면 뜨기 전) 받았다 표시 없음', !s0.gift[who], who + ' ' + JSON.stringify(s0));
+  await enter(); const s1 = await store();
+  check('그 상태로 새로고침해도 표시 · 소품 모두 없음(유실 아님)', !s1.gift[who] && !s1.keeps.length, JSON.stringify(s1));
+  const who2 = await gift(who);
+  let t = null; for (let i = 0; i < 24 && !(t = await title()); i++) await p.waitForTimeout(500);
+  check('다시 선물하면 답례 화면이 뜸', !!t && /받았어요/.test(t), who2 + ' / ' + t);
+  /* 답례 화면이 떠 있는 동안 카드 화면이 와도 유지 */
+  await p.evaluate(src => { QA338.card(src, () => {}, () => {}, { text: 'b' }, '카드 D를 받았어요.'); }, IMG); await p.waitForTimeout(700);
+  check('답례 화면 위로 카드가 와도 답례 화면 유지', (await title()) === t, String(await title()));
+  await take(); await p.waitForTimeout(1500); const s2 = await store();
+  check('수집하면 소품 저장 + 받았다 표시 기록', !!s2.gift[who2] && s2.keeps.length === 1, JSON.stringify(s2));
+  await take(); await p.waitForTimeout(600);
+  await gift(who); await p.waitForTimeout(6500); const s3 = await store();
+  const t3 = await title(); /* 이때 카드 획득 화면은 뜰 수 있다(카드는 답례 소품과 별개). 답례 소품 화면이 다시 뜨지 않고 소품이 늘지 않으면 통과 */
+  check('같은 인물에게 다시 선물해도 답례 소품은 한 번만', !(t3 && /‘/.test(t3)) && s3.keeps.length === 1, JSON.stringify(s3) + ' / 화면: ' + t3);
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+  await enter(); const s4 = await store();
+  check('새로고침 뒤에도 소품 · 표시 유지', !!s4.gift[who2] && s4.keeps.length === 1, JSON.stringify(s4));
+
+  await browser.close(); srv.close();
+  const bad = results.filter(r => !r.ok).length; console.log(`\n${results.length}건 중 통과 ${results.length - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

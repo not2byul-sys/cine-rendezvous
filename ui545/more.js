@@ -16,9 +16,9 @@ safe(()=>{PANELS.closedh=h=>U.openClosedHall(h)});
 let viewMode='normal';const ZOOM=1.65;
 const applyZoom=()=>safe(()=>{const inHall=D.body.classList.contains('inhall'),seated=!!(me&&me.userData.seat&&me.userData.seat.kind==='cine');const z=inHall&&seated&&viewMode==='wide'?ZOOM:1;if(Math.abs((C.zoom||1)-z)>.001){C.zoom=z;C.updateProjectionMatrix()}if(!inHall&&viewMode!=='normal')viewMode='normal'});
 setInterval(applyZoom,300);
-U.openViewMode=()=>{const cur=safe(()=>FULL,0)?'video':viewMode,r=E('div','vc-extra');
- for(const [k,t,d] of [['normal','일반 관람','상영관 공간과 스크린'],['wide','스크린 확대','스크린 중심의 확대 시점'],['video','영상 전체화면','스크린 영역만 표시']]){r.append(B(t+' · '+d,()=>{modal.close();viewMode=k==='video'?viewMode:k;safe(()=>{if(k==='video'){if(!FULL)A.cfull()}else if(FULL)A.cfull()});applyZoom();U.sync()},'outline'+(cur===k?' selected':'')))}
- modal.open({title:'관람 모드',content:r,buttons:[]})};
+U.openViewMode=()=>{const cur=safe(()=>FULL,0)?'video':viewMode,r=E('div','vc-extra cine-content-stack'),section=E('section','cine-content-section'),fields=E('div','cine-content-section__body');section.append(fields);r.append(section);
+ for(const [k,t,d] of [['normal','일반 관람','상영관 공간과 스크린'],['wide','스크린 확대','스크린 중심의 확대 시점'],['video','영상 전체화면','스크린 영역만 표시']]){const b=B('',()=>{modal.close();viewMode=k==='video'?viewMode:k;safe(()=>{if(k==='video'){if(!FULL)A.cfull()}else if(FULL)A.cfull()});applyZoom();U.sync()},'cine-label-row vc-view-choice');const label=E('span','cine-label-row__text',t);b.append(label,U.chevronRight());b.title=d;b.setAttribute('aria-pressed',String(cur===k));fields.append(b)}
+ modal.open({listPattern:'content',title:'관람 모드',content:r,buttons:[]})};
 
 /* ── 상영관: 좌석 · 상태 자막, 관람 중 4초 뒤 HUD 숨김 ── */
 const cap=E('div','vc-zone-caption');cap.hidden=true;layer.append(cap);let idleT=0;
@@ -38,13 +38,13 @@ setInterval(()=>safe(()=>{const m=$('qa127map');if(!m||m.hidden||m.classList.con
 /* ── 상영관 '간식': 원본 '내 간식' 모달(목록 줄 + 간식 주문하기). 먹기 · 주문은 운영 처리 그대로 ── */
 if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSnack=_sn;window.qa370Snack=function(){const L=safe(()=>qa117Ord().filter(([it])=>!isFlower(it.k)),[]),blocked=safe(()=>snackPurchaseBlocked(),true);
  if(!L.length&&!blocked){safe(()=>A.qa230buy());return}
- const body=E('div','vc-extra'),grid=E('div','vc-hall-snacks');body.append(E('p','muted',L.length?'먹을 간식을 골라 주세요':'가지고 있는 간식이 없어요'));
- for(const item of (U.inv?.data.snack()||[]).filter(x=>!x.flower)){const box=E('article','vc-hall-snack'),it=L.find(([x])=>x.k===item.k);box.append(U.inv.picture(item),E('strong','',item.title+(item.qty>1?' ×'+item.qty:'')));
+ const body=E('div','vc-extra cine-list-module cine-gift-picker'),grid=E('div','vc-hall-snacks cine-list-module__grid');body.append(E('p','muted',L.length?'먹을 간식을 골라 주세요':'가지고 있는 간식이 없어요'));
+ for(const item of (U.inv?.data.snack()||[]).filter(x=>!x.flower)){const box=E('article','vc-hall-snack cine-slot'),it=L.find(([x])=>x.k===item.k);const art=U.inv.picture(item),label=E('div','cine-slot__label');art.classList.add('cine-slot__media');label.append(E('strong','cine-slot__name',item.title+(item.qty>1?' ×'+item.qty:'')));box.append(art,label);
   const eating=safe(()=>EAT,null),own=eating&&it&&eating.it===it[0];const b=B(own?'그만 먹기':'먹기',()=>{modal.close('snack-action');if(own)safe(()=>A.qa341stop());else if(it)safe(()=>startEat(it[1]))});b.disabled=!!(!it||it[0].slow||(eating&&!own));box.append(b);grid.append(box)}
  if(L.length)body.append(grid);
  const buttons=blocked?[]:[{label:'간식 구매',primary:true,onClick:()=>{if(safe(()=>snackRoom(),0)===0){notify('간식은 5개까지만 구매할 수 있어요');return false}setTimeout(()=>safe(()=>A.qa230buy()),0)}}];
  if(blocked)body.append(E('p','muted','상영 중에는 간식을 구매할 수 없어요'));
- modal.open({title:'내 간식',content:body,buttons})}}
+ modal.open({listPattern:'gift',title:'내 간식',content:body,buttons})}}
  
 /* G3-3: single List_1 / gift instance (531:2506 -> 1354:21282 -> 1341:25475).
    Legacy callback owns item mutation, reply reward and confirmation. */

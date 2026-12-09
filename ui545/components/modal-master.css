@@ -1,0 +1,47 @@
+/* G2 modal/content master preparation. Figma 566:5765, 566:5794,
+   1012:8887, 506:885, 1514:13975/13978/13981/13984. Opt-in only. */
+.cine-dialog-frame,.cine-dialog-header,.cine-dialog-footer,.cine-dialog-body,
+.cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-choices {
+ box-sizing:border-box;min-width:0;font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+}
+.cine-dialog-frame{
+ display:flex;flex-direction:column;gap:0;width:100%;max-width:440px;
+ padding:calc(var(--ds-p-number-24,24)*1px);
+ border:1px solid rgba(245,235,223,.3019607843);
+ border-radius:calc(var(--ds-p-number-24,24)*1px);
+ background:#281219;color:var(--ds-p-color-f6f0ea,#f6f0ea);
+}
+.cine-dialog-header{
+ display:flex;align-items:flex-start;gap:calc(var(--ds-p-number-12,12)*1px);
+ padding:0 0 calc(var(--ds-p-number-16,16)*1px);
+}
+.cine-dialog-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:calc(var(--ds-p-number-4,4)*1px)}
+.cine-dialog-title{margin:0;color:var(--ds-p-color-f6f0ea,#f6f0ea);font-size:calc(var(--ds-p-number-20,20)*1px);line-height:25px;font-weight:var(--type-weight-semibold,600);letter-spacing:calc(var(--ds-p-number-neg-0-5,-.5)*1px)}
+.cine-dialog-description{margin:0;color:var(--ds-p-color-e5d7c6,#e5d7c6);font-size:calc(var(--ds-p-number-14,14)*1px);line-height:calc(var(--ds-p-number-20,20)*1px);font-weight:var(--type-weight-regular,400);letter-spacing:0}
+.cine-dialog-title,.cine-dialog-description{overflow-wrap:anywhere}
+/* Shared header has a 44×44 actual Plain instance, not the 32px standalone
+   specimen. It uses the same Icon button CSS with a measured size override. */
+.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:44px}
+.cine-dialog-body{display:flex;flex-direction:column;gap:calc(var(--ds-p-number-8,8)*1px)}
+.cine-dialog-footer{
+ display:flex;gap:calc(var(--ds-p-number-12,12)*1px);
+ padding:calc(var(--ds-p-number-8,8)*1px) 0 0;
+}
+.cine-dialog-footer>.cine-btn{flex:1 1 0;min-width:0}
+.cine-dialog-frame[data-kind="notice"]{gap:calc(var(--ds-p-number-28,28)*1px)}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-header{padding-bottom:calc(var(--ds-p-number-8,8)*1px)}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{gap:calc(var(--ds-p-number-6,6)*1px)}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-description{font-size:calc(var(--ds-p-number-15,15)*1px);line-height:calc(var(--ds-p-number-22,22)*1px);letter-spacing:calc(var(--ds-p-number-neg-0-3,-.3)*1px)}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:calc(var(--ds-p-number-32,32)*1px)}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-footer{padding-top:0}
+.cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-section__body{display:flex;flex-direction:column;min-width:0}
+.cine-content-description{gap:calc(var(--ds-p-number-4,4)*1px)}
+.cine-content-description__body{margin:0;color:var(--ds-p-color-f6f0ea,#f6f0ea);font-size:calc(var(--ds-p-number-15,15)*1px);line-height:calc(var(--ds-p-number-22,22)*1px);font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-3,-.3)*1px)}
+.cine-content-description__caption,.cine-content-section__title{margin:0;color:var(--ds-p-color-e5d7c6,#e5d7c6);font-size:calc(var(--ds-p-number-12,12)*1px);line-height:calc(var(--ds-p-number-18,18)*1px);font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px)}
+.cine-content-section,.cine-content-section__body{gap:calc(var(--ds-p-number-8,8)*1px)}
+.cine-content-stack{gap:calc(var(--ds-p-number-16,16)*1px)}
+.cine-content-choices{display:flex;flex-wrap:wrap;gap:calc(var(--ds-p-number-8,8)*1px)}
+.cine-content-description__body,.cine-content-description__caption,.cine-content-section__title{overflow-wrap:anywhere}
+/* Empty Figma SLOT reference sizes are fixture data, never fixed body
+   heights in consumers. Existing dialog lifecycle, focus restoration,
+   ESC/click-away, data and action bindings must be retained on integration. */

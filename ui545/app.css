@@ -32,11 +32,12 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
  #ui545 .vc-hud .vc-system{right:max(12px,env(safe-area-inset-right));gap:5px}
  #ui545 .vc-hud .vc-system>button{flex:0 0 34px;width:34px;min-width:0}
 }
-html.ui545 body #toast[id]{margin:0!important;pointer-events:none;letter-spacing:0!important}
+
 @media(max-width:699px){html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px + var(--vc-vv-top,0px))!important}}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
-html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;min-height:44px!important;box-sizing:border-box!important;padding:11px 20px!important;display:block; background:#fff!important;border:1px solid rgba(84,41,50,.20)!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#33261f!important;font:500 15px/22px 'Noto Sans KR',sans-serif!important;text-align:center!important;white-space:normal!important;text-wrap:wrap!important;overflow-wrap:anywhere;word-break:keep-all;margin:0!important;letter-spacing:0!important;z-index:120!important}
+/* Live toast shares Notification master; keep runtime placement and viewport cap only. */
+html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;z-index:120!important;white-space:normal;word-break:keep-all;pointer-events:none;margin:0!important}
 html.ui545 body #toast[hidden]{display:none!important}
 @media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
 @media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}}
@@ -453,20 +454,20 @@ html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline-color:rgba(245,
 
   #ui545 .vc-hud[data-theme=brown] :is(.vc-glass,.vc-channel-menu button):hover{box-shadow:inset 0 0 0 100px rgba(255,245,230,.12)}
 }
-#vc-first-gift{
+#vc-first-gift:not(.cine-gift){
   position:fixed;z-index:95;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:min(310px,calc(100vw - 24px));min-height:68px;
   padding:12px 14px;background:#f0d5d6;color:var(--cine-wine,#542932);border-radius:16px;
   font:500 13px/1.5 'Noto Sans KR',sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.12);pointer-events:auto;
 }
-#vc-first-gift::after{content:'';position:absolute;left:var(--gift-arrow,36px);bottom:-8px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:#f0d5d6;border-radius:2px;pointer-events:none}
-#vc-first-gift .vc-gift-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
-#vc-first-gift .vc-gift-copy b{font:500 14px/20px 'Noto Sans KR',sans-serif;color:var(--cine-wine,#542932)}
-#vc-first-gift .vc-gift-copy span{font:400 13px/19px 'Noto Sans KR',sans-serif;color:#80535b}
-#vc-first-gift button{display:flex;align-items:center;justify-content:center;flex:none;border:0;background:none;color:var(--cine-wine,#542932);border-radius:8px;padding:0;min-width:0;cursor:pointer;font:600 13px/1.5 'Noto Sans KR',sans-serif}
-#vc-first-gift .vc-gift-open{height:32px;padding:0 6px}
-#vc-first-gift .vc-gift-close{width:28px;height:32px}
-#vc-first-gift svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-#vc-first-gift button:hover{background:rgba(84,41,50,.08)}
+#vc-first-gift:not(.cine-gift)::after{content:'';position:absolute;left:var(--gift-arrow,36px);bottom:-8px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:#f0d5d6;border-radius:2px;pointer-events:none}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy b{font:500 14px/20px 'Noto Sans KR',sans-serif;color:var(--cine-wine,#542932)}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy span{font:400 13px/19px 'Noto Sans KR',sans-serif;color:#80535b}
+#vc-first-gift:not(.cine-gift) button{display:flex;align-items:center;justify-content:center;flex:none;border:0;background:none;color:var(--cine-wine,#542932);border-radius:8px;padding:0;min-width:0;cursor:pointer;font:600 13px/1.5 'Noto Sans KR',sans-serif}
+#vc-first-gift:not(.cine-gift) .vc-gift-open{height:32px;padding:0 6px}
+#vc-first-gift:not(.cine-gift) .vc-gift-close{width:28px;height:32px}
+#vc-first-gift:not(.cine-gift) svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#vc-first-gift:not(.cine-gift) button:hover{background:rgba(84,41,50,.08)}
 body.vc-first-gift-unread #ui545 .vc-dock button[data-src=bag]{position:relative}
 body.vc-first-gift-unread #ui545 .vc-dock button[data-src=bag]::after{content:'';position:absolute;top:8px;right:9px;width:6px;height:6px;background:#f0d5d6;border-radius:50%;pointer-events:none}
 html.ui545-cover #vc-first-gift{display:none}
@@ -536,10 +537,10 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 
 /* 12/01 mobile QA: gift tooltip, detail overlay and immersive phone POV */
 /* Toss reference proportions; retain Ciné Rendez-vous notification palette and bag anchor. */
-#vc-first-gift{min-height:60px!important;width:min(360px,calc(100vw - 24px));padding:10px 14px!important;gap:8px!important;border-radius:24px!important}
-#vc-first-gift .vc-gift-copy b{font-size:15px;line-height:22px}
-#vc-first-gift .vc-gift-open,#vc-first-gift .vc-gift-close{height:36px!important}
-#vc-first-gift::after{width:14px;height:14px;bottom:-7px}
+#vc-first-gift:not(.cine-gift){min-height:60px!important;width:min(360px,calc(100vw - 24px));padding:10px 14px!important;gap:8px!important;border-radius:24px!important}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy b{font-size:15px;line-height:22px}
+#vc-first-gift:not(.cine-gift) .vc-gift-open,#vc-first-gift:not(.cine-gift) .vc-gift-close{height:36px!important}
+#vc-first-gift:not(.cine-gift)::after{width:14px;height:14px;bottom:-7px}
 .iv-full-view::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 @media(max-width:699px){.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view[data-mode=detail] .iv-full-art[data-fit=snack]>.iv-image img{max-width:100%;max-height:36dvh;width:auto;height:auto;object-fit:contain}.iv-full-view[data-welcome=true] .iv-full-art{width:min(72vw,300px);max-height:45dvh}.iv-full-view[data-welcome=true] .iv-full-art img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
 #cine-phone-pov{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
@@ -710,7 +711,7 @@ html.ui545 .vc-modal .iv-list .iv-label strong{font-size:var(--cine-live-invento
 html.ui545 .vc-modal .iv-list .iv-label small{font-size:var(--cine-live-inventory-subtitle)}
 html.ui545 .iv-full-view:not(.iv-full-confirm) .iv-full-buttons button{height:var(--cine-live-overlay-action-height);min-height:var(--cine-live-overlay-action-height)}
 html.ui545 .iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin-top:calc(var(--cine-live-ticket-detail-gap) - 12px)}
-html.ui545 body #toast[id]{min-height:var(--cine-live-toast-height)!important;padding:var(--cine-live-toast-pad)!important;border-radius:var(--cine-live-toast-radius)!important}
+
 
 /* 12/04: Shared burgundy booth; portrait poster keeps the full original composition. */
 .vc-booth .tcw{display:grid;gap:12px;margin:0;padding:0;background:transparent;border:0;min-width:0}
@@ -804,12 +805,12 @@ html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%
 
 /* 12/05 사용자 지시: Figma 「CINÉ · Design System v1」(505:948) 가이드 기준 맞춤.
    Notification / Toast 521:1110 — 145×44, 여백 11/20, 16/22 Medium, #28171d, 테두리 없음, 그림자 0 2 20 #000 8%. */
-html.ui545 body #toast[id]{border:0!important;color:#28171d!important;font:500 16px/22px 'Noto Sans KR',sans-serif!important;box-shadow:0 2px 20px rgba(0,0,0,.08)!important}
+
 /* Notification / Gift body 521:1118 — 내용 맞춤 폭(260), 높이 42, 여백 10/14, 간격 0, r24. 확인 36·닫기 28×36. */
-#vc-first-gift{width:max-content!important;max-width:calc(100vw - 24px);height:42px;min-height:42px!important;padding:10px 14px!important;gap:0!important;border-radius:24px!important;box-shadow:none}
-#vc-first-gift .vc-gift-copy{flex:none}
-#vc-first-gift .vc-gift-copy b{white-space:nowrap;min-width:168px}
-#vc-first-gift .vc-gift-open{min-width:36px;padding:0 6px!important}
+#vc-first-gift:not(.cine-gift){width:max-content!important;max-width:calc(100vw - 24px);height:42px;min-height:42px!important;padding:10px 14px!important;gap:0!important;border-radius:24px!important;box-shadow:none}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy{flex:none}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy b{white-space:nowrap;min-width:168px}
+#vc-first-gift:not(.cine-gift) .vc-gift-open{min-width:36px;padding:0 6px!important}
 /* Modal / 극장 후원 531:4117 — 닫기 없음, 본문 15/22 + 보조 12/18(간격 8), 왼쪽 정렬, 구역 간격 PC 24 / 모바일 16. */
 html.ui545 .vc-modal:has(.ui545-don .en-support-head) .vc-modal-close{display:none}
 html.ui545 .vc-modal .ui545-don .en-support-head{text-align:left;justify-items:start;gap:8px;padding:0}
@@ -846,3 +847,9 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
 .vc-modal .iv-item:has(.iv-card:focus-visible) .iv-delete.cine-icon-btn,.vc-modal .iv-item .iv-delete.cine-icon-btn:focus-visible{visibility:visible}
 @media(hover:hover) and (pointer:fine){.vc-modal .iv-item:hover .iv-delete.cine-icon-btn{visibility:visible}}
 @media(hover:none),(pointer:coarse){.vc-modal .iv-item .iv-delete.cine-icon-btn{visibility:visible}}
+
+/* 14-C-5: master gift retains bag-anchor positioning and dynamic arrow. */
+#vc-first-gift.cine-gift{position:fixed;z-index:95;max-width:calc(100vw - 24px);pointer-events:auto;isolation:isolate}
+#vc-first-gift.cine-gift::after{left:var(--gift-arrow,var(--spacing-32));transform:translateX(-50%) rotate(45deg);pointer-events:none}
+#vc-first-gift.cine-gift .cine-gift-control svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+html.ui545 body #toast.cine-notice-toast{border:0;backdrop-filter:none;-webkit-backdrop-filter:none}

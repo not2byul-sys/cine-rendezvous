@@ -13,7 +13,8 @@
  *   F. 바인딩 밖 토큰: Figma가 그 부품에 묶어 두지 않은 토큰을 CSS가 참조
  *   G. 바인딩 미사용: Figma가 묶어 둔 변수를 CSS가 한 번도 참조하지 않음
  *   (Figma 변수 ID → CSS 이름은 ui545/tokens/tokens.map.json, 부품별 ID 집합은 qa/ds-sync/r3/basic-bound-ids.json)
- *   tokens.map.json 이 없는 저장소 상태에서는 F·G를 건너뛰지 않고 실패로 처리한다(--no-bindings 로만 끔).
+ *   tokens.map.json 이 없는 저장소 상태에서는 F·G를 건너뛰지 않고 실패로 처리한다. --no-bindings · --allow-empty 는 진단용이며 종료 코드는 항상 1(승인 판정에 쓸 수 없음).
+ *   F·G는 탐지용이다(파일 전체의 토큰 집합 비교). 승인 기준은 3차 전파 검사(binding-propagation-check.cjs): 변형 · 상태 · 속성마다 그 변수가 실제로 쓰이는지 확인.
  * 부품 CSS가 하나도 없으면 실패(검사 대상 누락을 통과로 보지 않음, --allow-empty 로만 허용).
  * 아직 없는 것(3차): 속성 단위 대조(어느 속성이 어느 변수인지) · 모드별 값 · Master → Basic 인스턴스 기준 재사용 · 패턴 → 마스터 · 화면 → 패턴.
  *
@@ -116,7 +117,8 @@ function check(files, defined, allow, bind) {
   return { rows, viol };
 }
 
-const definedIn = css => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|[{;\s])(--[\w-]+)\s*:/g)].map(m => m[1]));
+// 이름에는 한글 등 비ASCII 글자가 올 수 있다(Figma webSyntax 그대로)
+const definedIn = css => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|[{;\s])(--[^\s:;(){},]+)\s*:/g)].map(m => m[1]));
 
 if (args['self-test']) {
   const tokens = ':root{--cine-cream:#f5ebdf;--cine-space-12:12px;--type-weight-medium:500}';
@@ -150,8 +152,15 @@ if (!args['no-bindings']) {
   const mapPath = path.resolve(args.map || path.join(root, 'ui545/tokens/tokens.map.json')), boundPath = path.resolve(args.bound || path.join(__dirname, 'r3/basic-bound-ids.json'));
   if (!fs.existsSync(mapPath)) fatal.push('tokens.map.json 없음(12-2 토큰이 들어온 저장소 상태에서 실행): ' + mapPath);
   else if (!fs.existsSync(boundPath)) fatal.push('basic-bound-ids.json 없음: ' + boundPath);
-  else { const map = JSON.parse(read(mapPath)); bind = { map, files: JSON.parse(read(boundPath)).files, tokenNames: new Set(Object.values(map.variables).map(v => v.name).concat(map.asisKeep || [], map.asisFrozen || [])) }; }
+  else {
+    const map = JSON.parse(read(mapPath)), bfiles = (JSON.parse(read(boundPath)).files) || {};
+    if (!map.variables || !Object.keys(map.variables).length) fatal.push('tokens.map.json 에 변수가 없음');
+    for (const b of BASIC) { if (!bfiles[b] || !(bfiles[b].ids || []).length) fatal.push('바인딩 ID 집합이 비어 있음: ' + b); if (!files.some(f => f.name === b)) fatal.push('필수 Basic 부품 CSS 없음: ' + b); }
+    bind = { map, files: bfiles, tokenNames: new Set(Object.values(map.variables || {}).map(v => v.name).concat(map.asisKeep || [], map.asisFrozen || [])) };
+  }
 }
+// 예외는 좁게: 파일 · 종류 · 값 · 사유가 모두 있어야 한다(빈 객체나 선택자 정규식만으로 넓게 허용하는 것 금지)
+for (const a of allow) if (!a || !a.file || !a.kind || !a.value || !a.reason) fatal.push('예외 형식 오류(file · kind · value · reason 필수): ' + JSON.stringify(a));
 if (fatal.length) { console.error('구조 검사 실패(검사 대상 누락):\n- ' + fatal.join('\n- ')); process.exit(1); }
 const { rows, viol } = check(files, defined, allow, bind);
 const sum = k => rows.reduce((n, r) => n + r[k], 0);
@@ -169,5 +178,6 @@ for (const v of viol) L.push('| ' + v.file + ' | ' + v.kind + ' | `' + v.ctx.rep
 const report = L.join('\n') + '\n';
 if (args.out) fs.writeFileSync(path.resolve(args.out), report);
 console.log(L.slice(0, 8 + rows.length + 6).join('\n'));
-console.log(viol.length ? '\n구조 검사 실패: 위반 ' + viol.length + '건' : '\n구조 검사 통과');
-process.exit(viol.length ? 1 : 0);
+const diag = args['no-bindings'] || args['allow-empty'];
+console.log(viol.length ? '\n구조 검사 실패: 위반 ' + viol.length + '건' : diag ? '\n위반 0건이지만 진단 모드(--no-bindings/--allow-empty)라 승인 판정으로 쓸 수 없음' : '\n구조 검사 통과');
+process.exit(viol.length || diag ? 1 : 0);

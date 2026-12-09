@@ -45,15 +45,15 @@ html.ui545 body #toast[hidden]{display:none!important}
 html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
 html.ui545 body #ctxbar[id][id][id][hidden]{display:none!important}
 html.ui545 body #ctxbar[id][id][id] button{box-sizing:border-box!important;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border-radius:22px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid #f5ebdf;outline-offset:3px}
+html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid var(--cine-cream,#f5ebdf);outline-offset:3px}
 /* 미션(퀴즈 풀기)만 크림색으로 채움 — 나머지는 테두리형 */
-html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
+html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 @media(hover:hover){html.ui545 body #ctxbar[id][id][id] button:not([data-mission=true]):hover{background:rgba(78,53,39,.86)!important}}
 
 /* 카메라 구도 잡기(운영 #qa338cam): 원본 카메라 창의 [취소][사진 찍기]와 같은 위계 — 버튼은 상황 액션 규격, 사진 찍기만 크림 채움 */
 html.ui545 body #qa338cam[id] .cb{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px)!important;gap:6px!important}
 html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border-radius:22px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
-html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important}
+html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
 html.ui545 body.qa338cam #hint{opacity:0!important}
 
@@ -138,19 +138,19 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
 html.ui545 body #actorMenu[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
-html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#f5ebdf!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
-html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:#f5ebdf!important;border-color:#f5ebdf!important;color:#542932!important;font-weight:600!important}
+html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:var(--cine-cream,#f5ebdf)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
+html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 html.ui545 body #actorMenu[id][id][id] button span{font:inherit!important;color:inherit!important}
 /* V5.45 NPC action sizing: desktop 13px / 14px padding; narrow mobile 12px / 10px. */
 @media(max-width:480px){html.ui545 body #actorMenu[id][id][id] button{padding:8px 10px!important;font-size:12px!important}}
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
 .ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
 @media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-between{color:#542932!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-between{color:var(--cine-wine,#542932)!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-tag{color:var(--modal-muted)!important;font:400 12px/18px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-note p{margin:0!important;font:400 12px/19.2px 'Noto Sans KR',sans-serif!important;color:var(--modal-muted)!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:44px!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:10px 14px!important;border:0!important;border-radius:999px!important;background:#542932!important;color:#f5ebdf!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy:disabled{background:#542932!important;color:#f5ebdf!important;opacity:.45!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:44px!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:10px 14px!important;border:0!important;border-radius:999px!important;background:var(--cine-wine,#542932)!important;color:var(--cine-cream,#f5ebdf)!important;font:400 14px/21px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy:disabled{background:var(--cine-wine,#542932)!important;color:var(--cine-cream,#f5ebdf)!important;opacity:.45!important}
 /* 운영의 '#pn .pbox *{font-weight:500}'이 티켓 SVG 글자 굵기(700·400)를 덮어쓰지 않게 */
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .en-ticket svg text[font-weight="700"]{font-weight:700!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .en-ticket svg text[font-weight="400"]{font-weight:400!important}

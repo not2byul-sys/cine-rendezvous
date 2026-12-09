@@ -110,19 +110,19 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figcaption{margin-top:8px;font-size:
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button.sec{min-height:48px!important;height:48px!important;margin:0!important;padding:8px 14px!important;border:0!important;border-radius:12px!important;background:var(--modal-secondary)!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
 
 
-/* ── 6. 확인 시트(.qa134) → 공통 확인 모달 ───────────────── */
-html.ui545 body .qa134-bg{position:fixed!important;inset:0!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
-html.ui545 body .qa134{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100% - 32px))!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:22px 24px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:var(--cine-burgundy,#28171d)!important;color:var(--cine-modal-ink,#f6f0ea)!important;box-shadow:0 16px 60px #130b0b42!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-align:left!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;display:block!important;gap:0!important}
-html.ui545 body .qa134>p{margin:0 0 16px!important;padding:0!important;font:600 20px/29px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;white-space:normal!important}
-html.ui545 body .qa134>p b{display:block;font:inherit!important}
-html.ui545 body .qa134>p small,html.ui545 body .qa134>.d{display:block!important;margin:6px 0 0!important;font:400 14px/20px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:left!important;white-space:normal!important}
-html.ui545 body .qa134>.d{margin:-10px 0 16px!important}
-html.ui545 body .qa134 .r{display:flex!important;gap:8px!important;margin:0!important;padding:0!important;justify-content:stretch!important}
-html.ui545 body .qa134 .r button{flex:1!important;min-width:0!important;min-height:48px!important;height:48px!important;margin:0!important;padding:8px 14px!important;border:0!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:normal!important;box-shadow:none!important;display:block!important}
-html.ui545 body .qa134 .r button.pri{background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-modal-primary-ink,#211317)!important;font-weight:600!important}
-html.ui545 body .qa134 .lnk{display:block!important;margin:12px auto 0!important;padding:6px!important;border:0!important;background:none!important;color:var(--cine-modal-muted,#c6b6b8)!important;font:400 13px/1.4 'Noto Sans KR',sans-serif!important;text-decoration:underline!important}
-html.ui545 body .qa134 .ck{display:grid!important;gap:8px!important;margin:0 0 16px!important}
-@media(max-width:480px){html.ui545 body .qa134{padding:18px 20px 20px!important}html.ui545 body .qa134>p{font-size:18px!important;margin-bottom:14px!important}}
+/* ── 6. 확인 시트(.qa134:where(:not([data-cine-pattern]))) → 공통 확인 모달 ───────────────── */
+html.ui545 body .qa134-bg:where(:not([data-cine-pattern])){position:fixed!important;inset:0!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])){position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100% - 32px))!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:22px 24px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:var(--cine-burgundy,#28171d)!important;color:var(--cine-modal-ink,#f6f0ea)!important;box-shadow:0 16px 60px #130b0b42!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-align:left!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;display:block!important;gap:0!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern]))>p{margin:0 0 16px!important;padding:0!important;font:600 20px/29px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;white-space:normal!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern]))>p b{display:block;font:inherit!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern]))>p small,html.ui545 body .qa134:where(:not([data-cine-pattern]))>.d{display:block!important;margin:6px 0 0!important;font:400 14px/20px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:left!important;white-space:normal!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern]))>.d{margin:-10px 0 16px!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .r{display:flex!important;gap:8px!important;margin:0!important;padding:0!important;justify-content:stretch!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .r button{flex:1!important;min-width:0!important;min-height:48px!important;height:48px!important;margin:0!important;padding:8px 14px!important;border:0!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:normal!important;box-shadow:none!important;display:block!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .r button.pri{background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-modal-primary-ink,#211317)!important;font-weight:600!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .lnk{display:block!important;margin:12px auto 0!important;padding:6px!important;border:0!important;background:none!important;color:var(--cine-modal-muted,#c6b6b8)!important;font:400 13px/1.4 'Noto Sans KR',sans-serif!important;text-decoration:underline!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .ck{display:grid!important;gap:8px!important;margin:0 0 16px!important}
+@media(max-width:480px){html.ui545 body .qa134:where(:not([data-cine-pattern])){padding:18px 20px 20px!important}html.ui545 body .qa134:where(:not([data-cine-pattern]))>p{font-size:18px!important;margin-bottom:14px!important}}
 
 /* ── 7. 좌석표(운영 #qa127map) → 핸드오프 좌석표 패널 색 ─── */
 html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:16px!important;background:var(--cine-burgundy,#28171d)!important;color:var(--cine-cream,#f5ebdf)!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;font-family:'Noto Sans KR',sans-serif!important}
@@ -199,31 +199,31 @@ html.ui545 body.inhall #qa127map[id][id] .g>i,html.ui545 body.inhall #qa127map[i
 @media(max-width:699px){html.ui545 body.inhall #qa127map[id][id]:not(.min){max-height:calc(100dvh - 100px)!important;overflow:auto!important;overscroll-behavior:contain}html.ui545 body.inhall.qa386m #qa127map[id][id]:not(.min){width:236px!important}}
 html.ui545 body.inhall #qa127map[id][id].min{display:none!important}
 
-/* ── 13. 획득 · 크게 보기(운영 #qa338v · #qa336v) → 원본 전체 덮개 수치 ──
+/* ── 13. 획득 · 크게 보기(운영 #qa338v:where(:not([data-cine-pattern])) · #qa336v) → 원본 전체 덮개 수치 ──
    원본: 배경 rgba(16,8,12,.94)+blur(4px), 안쪽 여백 20px, 제목 18/600, 이름 17/500, 설명 14 #c6b6b8,
    버튼 48px·좌우 20px·알약형(보조=테두리, 주=크림 채움) */
-html.ui545 body #qa338v[id],html.ui545 body #qa336v[id]{background:rgba(16,8,12,.94)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id],html.ui545 body #qa336v[id]{background:rgba(16,8,12,.94)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
 html.ui545 body #qa336v[id]{gap:12px!important;background:rgba(16,8,12,.64)!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important}
-html.ui545 body #qa338v[id] .tt{font:600 18px/26.1px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:pre-line!important;text-align:center!important;color:var(--cine-modal-ink,#f6f0ea)!important;margin:0!important;padding:0!important}
-html.ui545 body #qa338v[id]>p,html.ui545 body #qa336v[id]>p{font:400 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:center!important;margin:0!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .tt{font:600 18px/26.1px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:pre-line!important;text-align:center!important;color:var(--cine-modal-ink,#f6f0ea)!important;margin:0!important;padding:0!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id]>p,html.ui545 body #qa336v[id]>p{font:400 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:center!important;margin:0!important}
 html.ui545 body #qa336v[id]>b{font:500 17px/23.8px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:center!important;margin:0!important}
 html.ui545 body #qa336v[id]>canvas{width:min(400px,calc((100vw - 40px)*.955))!important;height:auto!important;aspect-ratio:1!important;margin:0 0 12px!important}
-html.ui545 body #qa338v[id] .zb,html.ui545 body #qa336v[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important}
-html.ui545 body #qa338v[id] .zb button,html.ui545 body #qa336v[id] .zb button{min-width:0!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 20px!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:999px!important;background:transparent!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22.5px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;box-shadow:none!important}
-html.ui545 body #qa338v[id] .zb button.pri{border:0!important;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-modal-primary-ink,#211317)!important;font-weight:600!important}
-html.ui545 body #qa338v[id] .zb button,html.ui545 body #qa336v[id] .zb button{text-align:center!important;white-space:normal!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb,html.ui545 body #qa336v[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button,html.ui545 body #qa336v[id] .zb button{min-width:0!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 20px!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:999px!important;background:transparent!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22.5px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;box-shadow:none!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button.pri{border:0!important;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-modal-primary-ink,#211317)!important;font-weight:600!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button,html.ui545 body #qa336v[id] .zb button{text-align:center!important;white-space:normal!important}
 /* 획득 화면은 원본처럼 '수집하기' 하나만 — 버리기는 수집함의 휴지통에서(운영 처리 그대로) */
-html.ui545 body #qa338v[id].rw .zb button:not(.pri){display:none!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id].rw .zb button:not(.pri){display:none!important}
 /* 확인 문구(버릴까요? 등)와 아이디 등록·불러오기 양식은 모달 카드 모양으로 */
-html.ui545 body #qa338v[id] .tx,html.ui545 body #qa338v[id] .fm{box-sizing:border-box!important;width:min(440px,calc(100vw - 32px))!important;padding:22px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:var(--cine-burgundy,#28171d)!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;font:600 18px/1.5 'Noto Sans KR',sans-serif!important}
-html.ui545 body #qa338v[id] .fm{display:grid!important;gap:12px!important;font-weight:400!important;font-size:14px!important}
-html.ui545 body #qa338v[id] .fm b{font:600 20px/29px 'Noto Sans KR',sans-serif!important}
-html.ui545 body #qa338v[id] .fm p{margin:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;text-align:left!important}
-html.ui545 body #qa338v[id] .fm input:not(.cine-input){width:100%!important;box-sizing:border-box!important;min-height:var(--cine-size-field-height)!important;padding:12px var(--cine-size-field-padding-x)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
-html.ui545 body #qa338v[id] .fm input:not(.cine-input)::placeholder{color:var(--cine-modal-muted,#c6b6b8)!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .tx,html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm{box-sizing:border-box!important;width:min(440px,calc(100vw - 32px))!important;padding:22px 24px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:24px!important;background:var(--cine-burgundy,#28171d)!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;font:600 18px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm{display:grid!important;gap:12px!important;font-weight:400!important;font-size:14px!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm b{font:600 20px/29px 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm p{margin:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;text-align:left!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm input:not(.cine-input){width:100%!important;box-sizing:border-box!important;min-height:var(--cine-size-field-height)!important;padding:12px var(--cine-size-field-padding-x)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm input:not(.cine-input)::placeholder{color:var(--cine-modal-muted,#c6b6b8)!important}
 /* 12/04 모바일 오류: 공통 카드(.qa372c) 안의 폼은 카드가 이미 테두리·배경·좌우 패딩을 가지므로 폼 자체의 상자(고정 너비·패딩·테두리)를 없애 카드 밖으로 넘치지 않게 한다. */
-html.ui545 body #qa338v[id] .qa372c .fm{width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-html.ui545 body #qa338v[id] .qa372c .fm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .qa372c .fm{width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .qa372c .fm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 
 /* ── 14. 사진을 찍었어요(운영 #qa68photo) → 공통 모달 ─── */
 html.ui545 body #qa68photo[id]{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
@@ -307,7 +307,7 @@ html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}
    Only editable text fields in the front-end, never the administrator (.leg). */
 @media(max-width:699px) and (pointer:coarse){
  html.ui545 body #pn#pn#pn#pn:not(.leg) .pin :is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=number],textarea,select),
- html.ui545 body #qa338v[id] .fm input,
+ html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm input,
  html.ui545 body .vc-modal :is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=number],textarea,select),
  html.ui545 body dialog:has(>main>.preview>.avatar) .nm-modal input{font-size:16px!important}
 }
@@ -316,7 +316,7 @@ html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}
 /* FIRST_ENTRY_FIGMA_496_905_496_931 */
 /* Figma edited frames: PC 496:905 / Mobile 496:931. Keep live QA406 avatar and actions.
    Scope to first-entry only; do not inherit reward-view typography, dimmer or button rules. */
-html body #qa338v[id].qa406.q422{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
   --entry-stage-h:277.838px;
   --entry-center-offset:39.5px;
   --entry-cta-h:54px;
@@ -326,73 +326,73 @@ html body #qa338v[id].qa406.q422{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   font-family:'Noto Sans KR',sans-serif!important;overflow:hidden;
 }
-html body #qa338v[id].qa406.q422 .blk{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk{
   position:absolute!important;left:50%!important;top:calc(50% - var(--entry-center-offset))!important;
   transform:translate(-50%,-50%)!important;width:min(402px,100%)!important;height:auto!important;
   display:grid!important;grid-template-columns:minmax(0,1fr);
   grid-template-rows:20px 6px 32px 46px 31px 2px var(--entry-stage-h) 32px 22px 14px 40px;
   justify-items:center;align-items:center;gap:0!important;padding:0!important;margin:0!important;
 }
-html body #qa338v[id].qa406.q422 .blk>.ey,
-html body #qa338v[id].qa406.q422 .blk>.tt,
-html body #qa338v[id].qa406.q422 .blk>.nm,
-html body #qa338v[id].qa406.q422 .blk>.stage,
-html body #qa338v[id].qa406.q422 .blk>p,
-html body #qa338v[id].qa406.q422 .blk>.zb{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.ey,
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.tt,
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.nm,
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.stage,
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>p,
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb{
   position:relative!important;inset:auto!important;transform:none!important;min-height:0!important;
   box-sizing:border-box!important;margin:0!important;
 }
-html body #qa338v[id].qa406.q422 .blk>.ey{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.ey{
   grid-row:1;width:100%;height:20px!important;padding:0!important;text-align:center;
   font:500 13px/20px 'Noto Sans KR',sans-serif!important;letter-spacing:.26px!important;color:#b8a5a9!important;
 }
-html body #qa338v[id].qa406.q422 .blk>.tt{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.tt{
   grid-row:3;width:100%;height:32px!important;
   font:600 26px/32px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:#fff!important;
   text-align:center!important;padding:0!important;white-space:nowrap!important;
 }
-html body #qa338v[id].qa406.q422 .blk>.nm{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.nm{
   grid-row:5;display:flex;align-items:center;justify-content:center;max-width:min(220px,calc(100vw - 32px));
   height:31px!important;padding:0 14px!important;border-radius:999px;background:#ededec!important;
   font:500 15px/31px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:#2a141c!important;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-html body #qa338v[id].qa406.q422 .blk>.stage{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.stage{
   grid-row:7;width:220px!important;height:var(--entry-stage-h)!important;
   max-height:none!important;aspect-ratio:auto!important;overflow:hidden;
 }
-html body #qa338v[id].qa406.q422 .stage canvas{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .stage canvas{
   /* Figma character image: 90 × 235.438, centered; retain real rotating model. */
   transform:scale(1.2033);transform-origin:50% 50%;
 }
-html body #qa338v[id].qa406.q422 .stage::after{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .stage::after{
   content:'';position:absolute;left:32%;right:32%;top:89.778%;bottom:auto;
   height:14.4px;border-radius:50%;background:rgba(0,0,0,.30);filter:blur(5px);
   animation:none!important;pointer-events:none;
 }
-html body #qa338v[id].qa406.q422 .blk>p{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>p{
   grid-row:9;width:100%;height:22px!important;padding:0 8px!important;text-align:center;
   font:400 13px/22px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;
   color:rgba(184,165,169,.8)!important;opacity:1!important;white-space:nowrap;
 }
-html body #qa338v[id].qa406.q422 .blk>.zb{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb{
   grid-row:11;width:auto!important;max-width:none!important;height:40px;display:flex!important;
   justify-content:center!important;align-items:center!important;padding:0!important;
 }
-html body #qa338v[id].qa406.q422 .blk>.zb button.rc{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb button.rc{
   display:inline-flex!important;justify-content:center!important;align-items:center!important;
   flex:none!important;width:117px!important;height:40px!important;min-height:40px!important;
   padding:0 16px!important;gap:10px!important;border:0!important;border-radius:999px!important;
   background:transparent!important;box-shadow:inset 0 0 0 1px rgba(184,165,169,.6)!important;
   color:#fff!important;font:500 14px/38px 'Noto Sans KR',sans-serif!important;white-space:nowrap!important;
 }
-html body #qa338v[id].qa406.q422 .blk>.zb button.rc svg{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb button.rc svg{
   width:18px!important;height:18px!important;flex:none!important;
 }
-html body #qa338v[id].qa406.q422>.zb{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422>.zb{
   position:static!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;
 }
-html body #qa338v[id].qa406.q422>.zb button.go{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422>.zb button.go{
   position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
   transform:translateX(-50%)!important;bottom:var(--entry-cta-bottom)!important;
   width:min(364px,calc(100% - 38px))!important;max-width:none!important;height:var(--entry-cta-h)!important;
@@ -402,19 +402,19 @@ html body #qa338v[id].qa406.q422>.zb button.go{
   color:#2a141c!important;font:600 17px/54px 'Noto Sans KR',sans-serif!important;white-space:nowrap!important;
 }
 @media(min-width:700px){
-  html body #qa338v[id].qa406.q422{--entry-center-offset:34.42px;--entry-cta-h:52px;--entry-cta-bottom:40px;}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{--entry-center-offset:34.42px;--entry-cta-h:52px;--entry-cta-bottom:40px;}
 }
 @media(max-height:660px){
-  html body #qa338v[id].qa406.q422{--entry-stage-h:clamp(100px,calc(100dvh - 405px),277.838px);}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{--entry-stage-h:clamp(100px,calc(100dvh - 405px),277.838px);}
 }
 @media(max-height:440px){
-  html body #qa338v[id].qa406.q422{overflow:auto!important;--entry-stage-h:100px;--entry-center-offset:0px;--entry-cta-bottom:12px;}
-  html body #qa338v[id].qa406.q422 .blk{position:relative!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;grid-template-rows:20px 4px 32px 8px 31px 2px var(--entry-stage-h) 8px 22px 8px 40px;margin:12px 0 84px!important;}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{overflow:auto!important;--entry-stage-h:100px;--entry-center-offset:0px;--entry-cta-bottom:12px;}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk{position:relative!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;grid-template-rows:20px 4px 32px 8px 31px 2px var(--entry-stage-h) 8px 22px 8px 40px;margin:12px 0 84px!important;}
 }
 
 
 /* Entry name badge: reduce the visible gap above the rotating model without changing the model or CTA positions. */
-html body #qa338v[id].qa406.q422 .blk>.nm{transform:translateY(clamp(8px,calc(var(--entry-stage-h) * .094),26px))!important}
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.nm{transform:translateY(clamp(8px,calc(var(--entry-stage-h) * .094),26px))!important}
 /* Inventory slots use filled hover; discard keeps its original fill and icon, only its outline changes. */
 @media(hover:hover) and (pointer:fine){
   .vc-modal .iv-list .iv-item:not(.cine-slot):not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover{
@@ -441,7 +441,7 @@ html body #qa338v[id].qa406.q422 .blk>.nm{transform:translateY(clamp(8px,calc(va
 html.ui545 body #ctxbar[id][id][id] button[data-a=qa13stop]:disabled{opacity:.55!important;cursor:default!important;pointer-events:none}
 
 /* Final user-approved HUD and first-visit gift refinements, 2026-11-30. */
-html body #qa338v[id].qa406.q422{
+html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
   background:rgba(41,15,20,.84)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
 }
 html.ui545 body #ctxbar[id][id][id] button{
@@ -735,13 +735,13 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){he
 /* 12/05: finish shared confirmation adapter with the live Figma tokens.
    Pure text alerts keep 28px before their action row; content-rich dialogs keep their own body layout. */
 html.ui545 .vc-modal:has(.vc-modal-body:empty):has(.vc-modal-footer:not(:empty)) .vc-modal-header{padding-bottom:var(--size-alert-body-button-gap)}
-html.ui545 body .qa134{padding:var(--modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom)!important;border-radius:var(--cine-modal-radius)!important}
-html.ui545 body .qa134>p{font-size:var(--header-title-font)!important;line-height:var(--header-title-line)!important;letter-spacing:var(--header-title-tracking)!important}
-html.ui545 body .qa134>p small,html.ui545 body .qa134>.d{font-size:var(--size-modal-body)!important;line-height:var(--type-line-height-22)!important;letter-spacing:var(--type-tracking-15)!important}
-html.ui545 body .qa134:has(>.d)>.d{margin-bottom:var(--size-alert-body-button-gap)!important}
-html.ui545 body .qa134:not(:has(>.d)):has(>.r)>p{margin-bottom:var(--size-alert-body-button-gap)!important}
-html.ui545 body .qa134 .r{gap:var(--cine-live-footer-gap,12px)!important}
-html.ui545 body .qa134 .r button{height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important;letter-spacing:var(--type-tracking-15)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])){padding:var(--modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom)!important;border-radius:var(--cine-modal-radius)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern]))>p{font-size:var(--header-title-font)!important;line-height:var(--header-title-line)!important;letter-spacing:var(--header-title-tracking)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern]))>p small,html.ui545 body .qa134:where(:not([data-cine-pattern]))>.d{font-size:var(--size-modal-body)!important;line-height:var(--type-line-height-22)!important;letter-spacing:var(--type-tracking-15)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])):has(>.d)>.d{margin-bottom:var(--size-alert-body-button-gap)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])):not(:has(>.d)):has(>.r)>p{margin-bottom:var(--size-alert-body-button-gap)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .r{gap:var(--cine-live-footer-gap,12px)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .r button{height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important;letter-spacing:var(--type-tracking-15)!important}
 html.ui545 .vc-modal .vc-booth .tcw .qa88-buy{margin:0!important;max-width:100%;min-width:0;color:var(--modal-primary-ink);background:var(--modal-primary)}
 
 /* 12/05 final reusable control sync — Figma 531:1824, 568:6251/6273,

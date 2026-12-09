@@ -176,7 +176,7 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
 
 test('registration field and two-line settings rows follow common modal sizing', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
-  const registration = app.match(/#qa338v\[id\] \.fm input(?::not\(\.cine-input\))?\{([^}]+)\}/);/* 14-C: 공통 Input을 쓰는 입력은 이 기존 규칙에서 제외된다 */
+  const registration = app.match(/#qa338v(?::where\(:not\(\[data-cine-pattern\]\)\))?\[id\] \.fm input(?::not\(\.cine-input\))?\{([^}]+)\}/);/* 19-1: 공용 창 패턴으로 옮긴 창은 옛 규칙에서 제외 *//* 14-C: 공통 Input을 쓰는 입력은 이 기존 규칙에서 제외된다 */
   assert.ok(registration);
   assert.match(registration[1], /min-height:var\(--cine-size-field-height\)!important/);
   assert.match(registration[1], /padding:12px var\(--cine-size-field-padding-x\)!important/);

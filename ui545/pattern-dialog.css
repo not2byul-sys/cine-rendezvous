@@ -1,0 +1,10 @@
+/* 19-1: pattern positioning only; geometry and styles come from G2 masters.
+ * Existing QA134/QA338 IDs, z-order and events remain. Old appearance selectors
+ * explicitly exclude these opted-in surfaces; legacy pick/reward/first-entry stay intact.
+ */
+.qa134-bg[data-cine-pattern="alert"]{position:fixed;inset:0;z-index:60;background:var(--ds-color-semantic-overlay-modal-backdrop)}
+.qa134[data-cine-pattern="alert"]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:calc(100% - 2 * var(--spacing-16));max-height:calc(100dvh - 2 * var(--spacing-16));overflow:auto}
+#qa338v[data-cine-pattern]{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:var(--spacing-16);background:var(--ds-color-semantic-overlay-modal-backdrop);overflow:auto}
+#qa338v[data-cine-pattern]>.cine-dialog-frame{max-height:100%;overflow:auto}
+#qa338v[data-cine-pattern] .cine-dialog-body>.cine-input{width:100%;min-width:0;box-sizing:border-box}
+#qa338v[data-cine-pattern] .cine-dialog-description{white-space:pre-line}

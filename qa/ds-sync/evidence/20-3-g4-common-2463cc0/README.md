@@ -11,3 +11,10 @@
 | 승인 제외 | 3 | 엽서 540:5389 · 540:5307 · 540:5348 |
 - 20-2 결함 재검사: 꽃 · 아지트 카페 · 와인 바 · 스낵 바 주문 = 3057a71로 통과(3폭). 관람 모드 531:5818은 여전히 결함.
 - 보정: tobe-adopted --size-inventory-height(754) — Figma List_1 1341:25475 height가 566:5754에 바인딩됨을 직접 확인.
+
+## 편집기 7케이스 보정 — 통합 560a0ca
+- 원인: Figma(654:8263 · 654:8975 · 534:5448)는 부위 선택 HORIZONTAL gap4 Chip 66×36 · Slots HORIZONTAL+wrap gap12 Slot 155×196 · Palette HORIZONTAL+wrap gap5 Chip 44×44 → 마스터 flex가 맞음. proto.css 옛 grid 규칙(dialog:has(...) .grid / .part-picker / .color-chips, 특이도 0,3,x)이 마스터(0,1,0)를 이김. 편집기 기본 button 규칙이 Chip 테두리 · 글자 크기를 지움.
+- 보정: 옛 규칙에 :where(:not(마스터 클래스)) — 마스터 요소만 제외, 비마스터 · [hidden] 규칙 그대로. 슬롯 선택은 data-state=selected로 공용 Slot 선택 표시.
+- 결과: 편집기 7 + 이름 수정 3폭 통과(1280은 첫 편집기 열림이 느려 실행마다 첫 케이스만 경로 실패 → 케이스별로 1280 통과 확인: r10 · r11 · r12). 1280 실측 Slot 155×196 · Chip 66×36 · 색상 Chip 44×44, 390 색상 화면 팔레트 정상 배치(editor-color-390.png).
+- 동작: 캐릭터 슬롯 클릭 → 선택 이동(aria-pressed · data-state 1개), 부위 칩 클릭 → data-part 변경, 색상 칩 클릭 → 선택 표시. 페이지 오류 0. 단위 테스트 새 실패 0.
+- 22로: '없음' 슬롯은 Figma가 이미지 채움인데 런타임은 ∅ 글자(왼쪽 위), 390에서 부위 칩 6개가 2줄로 감김(칩 55px), 공용 Slot 마우스 hover 테두리가 마스터에 없음(가방과 동일).

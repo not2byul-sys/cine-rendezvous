@@ -1,14 +1,15 @@
 # 전파 검사 결과 (구조 검사 3차)
 
-- 계약: `basic-property-contract.json` (Figma 스냅샷 1189838, sha256 6e7006ae9ca1) · 변형 116 · 계약 1539줄 · 검사 1646건(변수 ID 단위)
-- 토큰: r3 f8d8ac5 · 조건: 폭 1280/481/480/390/320 × 바탕 기본 · light · light>dark = 조합 24690건
+- 계약: `basic-property-contract.json` (Figma 스냅샷 1189838, sha256 6e7006ae9ca1) · 변형 116 · 계약 1537줄 · 검사 1644건(변수 ID 단위)
+- 수정안: `pencil-amendment.json` (sha256 5740616ff8e9) · 비표시 메타데이터 4줄(검사에서 뺌, 통과로 치지 않음) · 추가 2줄
+- 토큰: r3 f8d8ac5 · 조건: 폭 1280/481/480/390/320 × 바탕 기본 · light · light>dark = 조합 24660건
 
 | 부품 | 검사 | 통과 | 미전파 | 값 다름 | 기준값 불일치 | 순서 다름 | 스코프에 막힘 | 바깥에서 물려받음 | 이름 없음 | 대상 없음 | 변수 미정의 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | button | 1344 | 48 | 1296 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| input | 103 | 5 | 94 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 |
+| input | 101 | 5 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | icon-button | 199 | 0 | 199 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **합계** | 1646 | 53 | 1589 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 |
+| **합계** | 1644 | 53 | 1591 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## 실패 묶음(부품 · 속성 · 종류)
 
@@ -61,10 +62,8 @@
 - icon-button · padding-right · 미전파: 3
 - icon-button · padding-bottom · 미전파: 3
 - input · width · 미전파: 2
-- input · stroke-width(strokeTopWeight) · 이름 없음: 1
-- input · stroke-width(strokeBottomWeight) · 이름 없음: 1
-- input · stroke-width(strokeLeftWeight) · 이름 없음: 1
-- input · stroke-width(strokeRightWeight) · 이름 없음: 1
+- input · stroke-width · 미전파: 1
+- input · stroke · 미전파: 1
 
 ## 실패 목록
 
@@ -1442,10 +1441,8 @@
 | input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit` | padding-top | `--spacing-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit` | padding-right | `--spacing-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit` | padding-bottom | `--spacing-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit svg` | stroke-width · strokeTopWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | 이름 없음 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit svg` | stroke-width · strokeBottomWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | 이름 없음 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit svg` | stroke-width · strokeLeftWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | 이름 없음 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit svg` | stroke-width · strokeRightWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | 이름 없음 | 1280, 1280 light, 1280 light>dark |
+| input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit svg path` | stroke-width | `--cine-hud-icon-stroke` | 미전파 | 1280, 1280 light, 1280 light>dark |
+| input | Type=Name field, State=Default | default | `.cine-name-field .cine-name-field__edit svg path` | stroke | `--cine-modal-ink` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text area, State=Default | default | `textarea.cine-input` | padding-left | `--ds-rsp-input-padding-x` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text area, State=Default | default | `textarea.cine-input` | padding-top | `--spacing-12` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text area, State=Default | default | `textarea.cine-input` | padding-right | `--ds-rsp-input-padding-x` | 미전파 | 1280, 1280 light, 1280 light>dark |
@@ -1663,3 +1660,12 @@
 | icon-button | Style=Danger, Size=32, State=Disabled | disabled | `.cine-icon-btn[data-style="danger"][data-size="32"]` | height | `--ds-rsp-icon-button-size-sm` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | icon-button | Style=Danger, Size=32, State=Disabled | disabled | `.cine-icon-btn[data-style="danger"][data-size="32"]` | background | `--ds-color-semantic-action-delete-surface` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | icon-button | Style=Danger, Size=32, State=Disabled | disabled | `.cine-icon-btn[data-style="danger"][data-size="32"]` | border-color | `--ds-color-semantic-action-delete-line` | 미전파 | 1280, 1280 light, 1280 light>dark |
+
+## 비표시 메타데이터(검사에서 뺀 줄 — 통과 아님)
+
+| 부품 | 변형 | 노드 | Figma 속성 | 변수 | 사유 | 근거 |
+|---|---|---|---|---|---|---|
+| input | Type=Name field, State=Default | 791:9023 | strokeTopWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width | fd077a8 |
+| input | Type=Name field, State=Default | 791:9023 | strokeBottomWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width | fd077a8 |
+| input | Type=Name field, State=Default | 791:9023 | strokeLeftWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width | fd077a8 |
+| input | Type=Name field, State=Default | 791:9023 | strokeRightWeight | `VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885` | Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width | fd077a8 |

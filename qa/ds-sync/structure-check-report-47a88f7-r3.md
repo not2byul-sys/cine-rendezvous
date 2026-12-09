@@ -1,7 +1,7 @@
 # 구조 검사 결과 (1·2차)
 
 - 대상: `ui545/components` (PR #24 47a88f7) + 토큰 PR #26 71d5bad 부품 CSS 11개, 토큰 정의 1446개(`ui545/tokens/tokens.css`)
-- 위반 합계(A·B·C·F·G·H·I·J): **1156건** · 예외 처리 0건
+- 위반 합계(A·B·C·F·G·H·I·J): **1188건** · 예외 처리 0건
 
 | 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |
 |---|---|---|---|---|---|---|---|---|
@@ -14,13 +14,13 @@
 | modal-master.css | 74 | 0 | 39 | 6 | — | — | 34 | 3 |
 | selection.css | 100 | 0 | 39 | 36 | — | — | 33 | 0 |
 | special-content.css | 199 | 0 | 24 | 76 | — | — | 14 | 1 |
-| special-list.css | 137 | 0 | 10 | 34 | — | — | 3 | 0 |
-| world-feedback.css | 253 | 1 | 26 | 126 | — | — | 12 | 0 |
-| **합계** | 1265 | 1 | 259 | 433 | 52 | 81 | 196 | 7 |
+| special-list.css | 137 | 0 | 10 | 63 | — | — | 3 | 0 |
+| world-feedback.css | 253 | 1 | 26 | 129 | — | — | 12 | 0 |
+| **합계** | 1265 | 1 | 259 | 465 | 52 | 81 | 196 | 7 |
 
 - Master 층(탐지): 패밀리 49 · Figma가 묶은 변수 310개 · Master CSS가 쓰는 토큰 37개 → **H 바인딩 밖 28 · I 미사용 301** · Basic 직접 인스턴스 37개 대비 Basic 클래스 사용 7회 · 외부 변수 3종(판정 제외)
 - input.css: 외부 라이브러리 변수 1개(로컬 r3 밖, 판정 제외) VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885
-종류별: B 리터럴 fallback 259 · C 리터럴(색) 81 · C 리터럴(길이) 345 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 81 · C 리터럴(숫자) 7 · A 미정의 var 1 · H Master 바인딩 밖 토큰 28 · I Master 바인딩 미사용 301 · J Basic 재사용 부족 1
+종류별: B 리터럴 fallback 259 · C 리터럴(색) 81 · C 리터럴(길이) 345 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 81 · C 리터럴(숫자) 7 · C 리터럴(길이(화면 · 컨테이너 단위)) 28 · C 리터럴(색 이름) 4 · A 미정의 var 1 · H Master 바인딩 밖 토큰 28 · I Master 바인딩 미사용 301 · J Basic 재사용 부족 1
 
 미정의 var 이름: `--chip-color`
 
@@ -139,13 +139,13 @@
 | hud-master.css | B 리터럴 fallback | `.cine-hud-dock,.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-dropdown,.cine-hud-action` | `font-family` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
 | hud-master.css | B 리터럴 fallback | `.cine-hud-dock,.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-dropdown,.cine-hud-action` | `color` | `--ds-p-color-f5ebdf → #f5ebdf` |
 | hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `background-color` | `rgba(46,26,32,.42)` |
-| hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `border` | `rgba(255,255,255,.18)` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `border` | `1px` |
-| hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(255,255,255,.22)` |
-| hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(0,0,0,.28)` |
+| hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `border` | `rgba(255,255,255,.18)` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `1px` |
+| hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(255,255,255,.22)` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `8px` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `24px` |
+| hud-master.css | C 리터럴(색) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(0,0,0,.28)` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `backdrop-filter` | `18px` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]` | `-webkit-backdrop-filter` | `18px` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-dock` | `width` | `376px` |
@@ -205,13 +205,13 @@
 | hud-master.css | C 리터럴(색) | `.cine-hud-action[data-style="emphasis"]` | `--hud-pressed` | `rgba(84,41,50,.12)` |
 | hud-master.css | B 리터럴 fallback | `.cine-hud-action[data-style="liquid"]` | `--hud-hover` | `--ds-p-color-f5ebdf1f → #f5ebdf1f` |
 | hud-master.css | B 리터럴 fallback | `.cine-hud-action[data-style="liquid"]` | `--hud-pressed` | `--ds-p-color-f5ebdf33 → #f5ebdf33` |
+| hud-master.css | C 리터럴(길이) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `1px` |
 | hud-master.css | C 리터럴(색) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(255,255,255,.18)` |
+| hud-master.css | C 리터럴(길이) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `1px` |
 | hud-master.css | C 리터럴(색) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(255,255,255,.22)` |
-| hud-master.css | C 리터럴(색) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(0,0,0,.28)` |
-| hud-master.css | C 리터럴(길이) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `1px` |
-| hud-master.css | C 리터럴(길이) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `1px` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `8px` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `24px` |
+| hud-master.css | C 리터럴(색) | `.cine-hud-action[data-style="liquid"]` | `box-shadow` | `rgba(0,0,0,.28)` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-action>svg` | `width` | `18px` |
 | hud-master.css | C 리터럴(길이) | `.cine-hud-action>svg` | `height` | `18px` |
 | hud-master.css | B 리터럴 fallback | `@media(hover:hover) » .cine-hud-item:not([aria-pressed="true"]):hover,.cine-hud-option:not([aria-selected="true"]):hover` | `background` | `--ds-p-color-f5ebdf1f → #f5ebdf1f` |
@@ -224,8 +224,8 @@
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn` | `--ib-icon` | `--ds-p-number-18 → 18` |
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn` | `--ib-radius` | `--ds-p-number-999 → 999` |
 | icon-button.css | C 리터럴(색) | `.cine-icon-btn` | `--ib-bg` | `rgba(46,26,32,.42)` |
-| icon-button.css | C 리터럴(색) | `.cine-icon-btn` | `--ib-border` | `rgba(255,255,255,.18)` |
 | icon-button.css | C 리터럴(길이) | `.cine-icon-btn` | `--ib-border` | `1px` |
+| icon-button.css | C 리터럴(색) | `.cine-icon-btn` | `--ib-border` | `rgba(255,255,255,.18)` |
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn` | `--ib-shadow` | `--ds-p-number-1 → 1` |
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn` | `--ib-shadow` | `--ds-p-number-8 → 8` |
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn` | `--ib-shadow` | `--ds-p-number-24 → 24` |
@@ -239,8 +239,8 @@
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn[data-style="plain"]` | `--ib-radius` | `--ds-p-number-12 → 12` |
 | icon-button.css | B 리터럴 fallback | `.cine-icon-btn[data-style="danger"]` | `--ib-icon` | `--ds-p-number-16 → 16` |
 | icon-button.css | C 리터럴(색) | `.cine-icon-btn[data-style="danger"]` | `--ib-bg` | `rgba(40,18,25,.7)` |
-| icon-button.css | C 리터럴(색) | `.cine-icon-btn[data-style="danger"]` | `--ib-border` | `rgba(245,235,223,.5)` |
 | icon-button.css | C 리터럴(길이) | `.cine-icon-btn[data-style="danger"]` | `--ib-border` | `1px` |
+| icon-button.css | C 리터럴(색) | `.cine-icon-btn[data-style="danger"]` | `--ib-border` | `rgba(245,235,223,.5)` |
 | icon-button.css | B 리터럴 fallback | `@media (hover:hover) » .cine-icon-btn:not(:disabled):hover` | `--ib-overlay` | `--ds-p-color-f5ebdf1f → #f5ebdf1f` |
 | icon-button.css | C 리터럴(숫자) | `@media (hover:hover) » .cine-icon-btn[data-style="danger"]:not(:disabled):hover` | `--ib-opacity` | `.85` |
 | icon-button.css | B 리터럴 fallback | `[data-cine-preview] .cine-icon-btn[data-preview-state="hover"]` | `--ib-overlay` | `--ds-p-color-f5ebdf1f → #f5ebdf1f` |
@@ -374,8 +374,8 @@
 | inventory.css | C 리터럴(길이) | `.cine-label-row,.cine-list-row` | `gap` | `12px` |
 | inventory.css | C 리터럴(길이) | `.cine-label-row,.cine-list-row` | `padding` | `14px` |
 | inventory.css | C 리터럴(길이) | `.cine-label-row,.cine-list-row` | `border-radius` | `12px` |
-| inventory.css | C 리터럴(색) | `.cine-label-row,.cine-list-row` | `border` | `rgba(245,235,223,.3019607843)` |
 | inventory.css | C 리터럴(길이) | `.cine-label-row,.cine-list-row` | `border` | `1px` |
+| inventory.css | C 리터럴(색) | `.cine-label-row,.cine-list-row` | `border` | `rgba(245,235,223,.3019607843)` |
 | inventory.css | C 리터럴(길이) | `.cine-label-row` | `min-height` | `58px` |
 | inventory.css | B 리터럴 fallback | `.cine-label-row` | `color` | `--ds-p-color-e5d7c6 → #e5d7c6` |
 | inventory.css | C 리터럴(길이) | `.cine-label-row` | `font-size` | `14px` |
@@ -430,8 +430,8 @@
 | inventory.css | B 리터럴 fallback | `.cine-slot__subtitle` | `color` | `--ds-p-color-e5d7c6 → #e5d7c6` |
 | inventory.css | C 리터럴(길이) | `.cine-slot__delete` | `top` | `8px` |
 | inventory.css | C 리터럴(길이) | `.cine-slot__delete` | `right` | `8.332px` |
-| inventory.css | C 리터럴(색) | `.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after` | `box-shadow` | `rgba(245,235,223,.3019607843)` |
 | inventory.css | C 리터럴(길이) | `.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after` | `box-shadow` | `1px` |
+| inventory.css | C 리터럴(색) | `.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after` | `box-shadow` | `rgba(245,235,223,.3019607843)` |
 | inventory.css | B 리터럴 fallback | `.cine-slot[data-state="selected"]::after` | `box-shadow` | `--ds-p-color-f5ebdf → #f5ebdf` |
 | inventory.css | C 리터럴(길이) | `.cine-slot[data-state="selected"]::after` | `box-shadow` | `2px` |
 | media-master.css | B 리터럴 fallback | `.cine-media__empty>svg,.cine-media__unavailable>svg` | `width` | `--ds-p-number-32 → 32` |
@@ -440,8 +440,8 @@
 | modal-master.css | B 리터럴 fallback | `.cine-dialog-frame,.cine-dialog-header,.cine-dialog-footer,.cine-dialog-body, .cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-choices` | `font-family` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
 | modal-master.css | C 리터럴(길이) | `.cine-dialog-frame` | `max-width` | `440px` |
 | modal-master.css | B 리터럴 fallback | `.cine-dialog-frame` | `padding` | `--ds-p-number-24 → 24` |
-| modal-master.css | C 리터럴(색) | `.cine-dialog-frame` | `border` | `rgba(245,235,223,.3019607843)` |
 | modal-master.css | C 리터럴(길이) | `.cine-dialog-frame` | `border` | `1px` |
+| modal-master.css | C 리터럴(색) | `.cine-dialog-frame` | `border` | `rgba(245,235,223,.3019607843)` |
 | modal-master.css | B 리터럴 fallback | `.cine-dialog-frame` | `border-radius` | `--ds-p-number-24 → 24` |
 | modal-master.css | C 리터럴(색) | `.cine-dialog-frame` | `background` | `#281219` |
 | modal-master.css | B 리터럴 fallback | `.cine-dialog-frame` | `color` | `--ds-p-color-f6f0ea → #f6f0ea` |
@@ -485,8 +485,8 @@
 | selection.css | B 리터럴 fallback | `.cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell` | `font-family` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
 | selection.css | B 리터럴 fallback | `.cine-chip` | `min-height` | `--ds-p-number-36 → 36` |
 | selection.css | B 리터럴 fallback | `.cine-chip` | `padding` | `--ds-p-number-6 → 6` |
-| selection.css | C 리터럴(색) | `.cine-chip` | `border` | `rgba(245,235,223,.2196078431372549)` |
 | selection.css | C 리터럴(길이) | `.cine-chip` | `border` | `1px` |
+| selection.css | C 리터럴(색) | `.cine-chip` | `border` | `rgba(245,235,223,.2196078431372549)` |
 | selection.css | B 리터럴 fallback | `.cine-chip` | `border-radius` | `--ds-p-number-999 → 999` |
 | selection.css | C 리터럴(색) | `.cine-chip` | `color` | `rgba(245,235,223,.65)` |
 | selection.css | B 리터럴 fallback | `.cine-chip` | `font-size` | `--ds-p-number-12 → 12` |
@@ -523,8 +523,8 @@
 | selection.css | C 리터럴(길이) | `.cine-choice-row` | `padding` | `10px` |
 | selection.css | C 리터럴(길이) | `.cine-choice-row` | `padding` | `14px` |
 | selection.css | C 리터럴(길이) | `.cine-choice-row` | `gap` | `10px` |
-| selection.css | C 리터럴(색) | `.cine-choice-row` | `border` | `rgba(245,235,223,.3019607843)` |
 | selection.css | C 리터럴(길이) | `.cine-choice-row` | `border` | `1px` |
+| selection.css | C 리터럴(색) | `.cine-choice-row` | `border` | `rgba(245,235,223,.3019607843)` |
 | selection.css | C 리터럴(길이) | `.cine-choice-row` | `border-radius` | `12px` |
 | selection.css | B 리터럴 fallback | `.cine-choice-row` | `color` | `--ds-p-color-e5d7c6 → #e5d7c6` |
 | selection.css | C 리터럴(길이) | `.cine-choice-row` | `font-size` | `14px` |
@@ -541,8 +541,8 @@
 | selection.css | B 리터럴 fallback | `.cine-choice-row[data-state="correct"]` | `color` | `--ds-p-color-542932 → #542932` |
 | selection.css | C 리터럴(길이) | `.cine-seat-cell` | `width` | `36px` |
 | selection.css | C 리터럴(길이) | `.cine-seat-cell` | `height` | `24px` |
-| selection.css | C 리터럴(색) | `.cine-seat-cell` | `border` | `rgba(245,235,223,.3)` |
 | selection.css | C 리터럴(길이) | `.cine-seat-cell` | `border` | `1px` |
+| selection.css | C 리터럴(색) | `.cine-seat-cell` | `border` | `rgba(245,235,223,.3)` |
 | selection.css | C 리터럴(길이) | `.cine-seat-cell` | `border-radius` | `4px` |
 | selection.css | B 리터럴 fallback | `.cine-seat-cell` | `background` | `--ds-p-color-493238 → #493238` |
 | selection.css | B 리터럴 fallback | `.cine-seat-cell` | `color` | `--ds-p-color-f5ebdf → #f5ebdf` |
@@ -645,8 +645,8 @@
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset` | `width` | `36px` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset` | `height` | `36px` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset` | `border-radius` | `12px` |
-| special-content.css | C 리터럴(색) | `.cine-editor-options__reset` | `border` | `rgba(245,235,223,.219607843)` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset` | `border` | `1px` |
+| special-content.css | C 리터럴(색) | `.cine-editor-options__reset` | `border` | `rgba(245,235,223,.219607843)` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset>svg` | `width` | `16px` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset>svg` | `height` | `16px` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__parts` | `gap` | `4px` |
@@ -657,16 +657,45 @@
 | special-content.css | C 리터럴(길이) | `.cine-editor-options__reset:focus-visible,.cine-editor-options__slots>.cine-slot:focus-visible` | `outline-offset` | `2px` |
 | special-content.css | C 리터럴(길이) | `.cine-list-editor__preview` | `gap` | `12px` |
 | special-content.css | C 리터럴(길이) | `.cine-editor-preview__image` | `width` | `206px` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-front` | `gap` | `4.142cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-front` | `min-height` | `138.08cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-front` | `padding` | `5.407cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-front` | `padding` | `5.678cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-front` | `padding` | `6.489cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-front` | `border-radius` | `6.489cqw` |
 | special-list.css | C 리터럴(색) | `.cine-special-media__card-front` | `background` | `#fff` |
 | special-list.css | C 리터럴(색) | `.cine-special-media__card-front` | `color` | `#141414` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-header` | `gap` | `2cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-header` | `min-height` | `7.407cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__serial` | `font` | `6.218cqw` |
 | special-list.css | B 리터럴 fallback | `.cine-special-media__card-name` | `font` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-name` | `font` | `5.407cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-name` | `font` | `6.489cqw` |
 | special-list.css | B 리터럴 fallback | `.cine-special-media__stars` | `font` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__stars` | `font` | `4.596cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__facts` | `gap` | `1.1cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__facts` | `gap` | `2cqw` |
 | special-list.css | B 리터럴 fallback | `.cine-special-media__facts` | `font` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__facts` | `font` | `4.055cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-back` | `gap` | `3.704cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-back` | `padding` | `8.642cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-back` | `padding` | `7.407cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-back` | `padding` | `7.407cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__card-back` | `border-radius` | `7.407cqw` |
+| special-list.css | C 리터럴(색 이름) | `.cine-special-media__card-back` | `background` | `white` |
 | special-list.css | C 리터럴(색) | `.cine-special-media__card-back` | `color` | `#141414` |
 | special-list.css | B 리터럴 fallback | `.cine-special-media__card-back` | `font-family` | `--type-family-ui → 'Noto Sans KR',sans-serif` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__back-title` | `font-size` | `6.173cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__back-title` | `line-height` | `9.259cqw` |
 | special-list.css | B 리터럴 fallback | `.cine-special-media__back-title` | `font-weight` | `--type-weight-bold → 700` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__back-story` | `font-size` | `4.938cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__back-story` | `line-height` | `8.148cqw` |
 | special-list.css | B 리터럴 fallback | `.cine-special-media__back-story` | `font-weight` | `--type-weight-regular → 400` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__photo` | `gap` | `10.1376cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__photo` | `padding` | `3.8825cqw` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__photo` | `border-radius` | `.4314cqw` |
 | special-list.css | C 리터럴(색) | `.cine-special-media__photo` | `background` | `#f7f3ea` |
+| special-list.css | C 리터럴(길이(화면 · 컨테이너 단위)) | `.cine-special-media__date` | `font` | `3.5735cqw` |
 | special-list.css | C 리터럴(색) | `.cine-special-media__date` | `color` | `#8a7d6b` |
 | special-list.css | C 리터럴(길이) | `.cine-list-module` | `gap` | `24px` |
 | special-list.css | C 리터럴(길이) | `.cine-list-module` | `max-width` | `590px` |
@@ -725,13 +754,13 @@
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `padding` | `6px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `border-radius` | `16px` |
 | world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `background` | `rgba(46,26,32,.42)` |
-| world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `border` | `rgba(255,255,255,.18)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `border` | `1px` |
-| world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `box-shadow` | `rgba(255,255,255,.22)` |
-| world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `box-shadow` | `rgba(0,0,0,.28)` |
+| world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `border` | `rgba(255,255,255,.18)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `box-shadow` | `1px` |
+| world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `box-shadow` | `rgba(255,255,255,.22)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `box-shadow` | `8px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `box-shadow` | `24px` |
+| world-feedback.css | C 리터럴(색) | `.cine-npc-menu` | `box-shadow` | `rgba(0,0,0,.28)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `backdrop-filter` | `18px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-menu` | `-webkit-backdrop-filter` | `18px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-npc-choice` | `min-height` | `32px` |
@@ -750,6 +779,7 @@
 | world-feedback.css | C 리터럴(길이) | `.cine-nameplate` | `padding` | `8px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-nameplate` | `border-radius` | `999px` |
 | world-feedback.css | C 리터럴(색) | `.cine-nameplate` | `background` | `rgba(42,20,28,.8784313725)` |
+| world-feedback.css | C 리터럴(색 이름) | `.cine-nameplate` | `color` | `white` |
 | world-feedback.css | C 리터럴(길이) | `.cine-nameplate` | `font-size` | `12px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-nameplate` | `line-height` | `18px` |
 | world-feedback.css | B 리터럴 fallback | `.cine-nameplate` | `font-weight` | `--type-weight-medium → 500` |
@@ -782,24 +812,26 @@
 | world-feedback.css | C 리터럴(길이) | `.cine-tooltip` | `line-height` | `18px` |
 | world-feedback.css | B 리터럴 fallback | `.cine-tooltip` | `font-weight` | `--type-weight-medium → 500` |
 | world-feedback.css | B 리터럴 fallback | `.cine-tooltip` | `letter-spacing` | `--ds-p-number-neg-0-28 → -.28` |
-| world-feedback.css | C 리터럴(색) | `.cine-tooltip` | `box-shadow` | `rgba(0,0,0,.08)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-tooltip` | `box-shadow` | `2px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-tooltip` | `box-shadow` | `20px` |
+| world-feedback.css | C 리터럴(색) | `.cine-tooltip` | `box-shadow` | `rgba(0,0,0,.08)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `min-height` | `44px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `padding` | `10px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `padding` | `20px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `border-radius` | `999px` |
+| world-feedback.css | C 리터럴(색 이름) | `.cine-notice-toast` | `background` | `white` |
 | world-feedback.css | C 리터럴(색) | `.cine-notice-toast` | `color` | `#281219` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `font-size` | `16px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `line-height` | `24px` |
 | world-feedback.css | B 리터럴 fallback | `.cine-notice-toast` | `font-weight` | `--type-weight-medium → 500` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `letter-spacing` | `-.32px` |
-| world-feedback.css | C 리터럴(색) | `.cine-notice-toast` | `box-shadow` | `rgba(0,0,0,.08)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `box-shadow` | `2px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-notice-toast` | `box-shadow` | `20px` |
+| world-feedback.css | C 리터럴(색) | `.cine-notice-toast` | `box-shadow` | `rgba(0,0,0,.08)` |
 | world-feedback.css | C 리터럴(길이) | `.cine-guide` | `width` | `190px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-guide` | `height` | `47px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-guide` | `padding-top` | `10px` |
+| world-feedback.css | C 리터럴(색 이름) | `.cine-guide` | `color` | `white` |
 | world-feedback.css | C 리터럴(길이) | `.cine-guide` | `font-size` | `13px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-guide` | `line-height` | `19px` |
 | world-feedback.css | B 리터럴 fallback | `.cine-guide` | `font-weight` | `--type-weight-regular → 400` |
@@ -843,8 +875,8 @@
 | world-feedback.css | C 리터럴(길이) | `.cine-editor-chip__swatch` | `border-radius` | `7px` |
 | world-feedback.css | A 미정의 var | `.cine-editor-chip__swatch` | `background` | `--chip-color` |
 | world-feedback.css | B 리터럴 fallback | `.cine-editor-chip__swatch` | `background` | `--chip-color → transparent` |
-| world-feedback.css | C 리터럴(색) | `.cine-editor-chip[data-kind="none"] .cine-editor-chip__swatch` | `border` | `#c6b6b8` |
 | world-feedback.css | C 리터럴(길이) | `.cine-editor-chip[data-kind="none"] .cine-editor-chip__swatch` | `border` | `1px` |
+| world-feedback.css | C 리터럴(색) | `.cine-editor-chip[data-kind="none"] .cine-editor-chip__swatch` | `border` | `#c6b6b8` |
 | world-feedback.css | C 리터럴(길이) | `.cine-editor-chip__swatch>svg` | `width` | `20px` |
 | world-feedback.css | C 리터럴(길이) | `.cine-editor-chip__swatch>svg` | `height` | `20px` |
 | world-feedback.css | B 리터럴 fallback | `.cine-editor-chip[aria-pressed="true"]` | `box-shadow` | `--ds-p-color-f5ebdf → #f5ebdf` |

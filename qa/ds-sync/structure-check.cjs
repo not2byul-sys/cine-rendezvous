@@ -74,18 +74,50 @@ function splitVars(val) {
   return { vars, rest };
 }
 
+/* 값 → 토큰 목록(문자열 · 함수 중첩 · 수+단위 · #색 · 이름 · 연산자). 정규식 한 줄로 훑지 않고 값의 구조를 읽는다. */
+function tokenize(s) {
+  let i = 0;
+  const list = (close) => { const out = [];
+    while (i < s.length) { const ch = s[i];
+      if (close && ch === ')') { i++; return out; }
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '"' || ch === "'") { const st = i++; while (i < s.length && !(s[i] === ch && s[i - 1] !== '\\')) i++; i++; out.push({ t: 'str', v: s.slice(st + 1, i - 1), raw: s.slice(st, i) }); continue; }
+      let m = /^(?:--[^\s,()\/*+]+|-?[a-zA-Z_§][\w-]*)/.exec(s.slice(i));
+      if (m) { const st = i; i += m[0].length; if (s[i] === '(') { i++; const name = m[0]; if (/^url$/i.test(name)) { let d = 1; while (i < s.length && d) { if (s[i] === '(') d++; else if (s[i] === ')') d--; i++; } out.push({ t: 'func', name, args: [], raw: s.slice(st, i) }); } else { const args = list(true); out.push({ t: 'func', name, args, raw: s.slice(st, i) }); } } else out.push({ t: 'ident', v: m[0], raw: m[0] }); continue; }
+      m = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i.exec(s.slice(i));
+      if (m && !(/^[+-]$/.test(ch) && out.length && out[out.length - 1].t !== 'op' && /\s/.test(s[i + 1] || ' '))) { const st = i; i += m[0].length; const u = /^(?:%|[a-zA-Z]+)/.exec(s.slice(i)); if (u) i += u[0].length; out.push({ t: 'num', n: parseFloat(m[0]), unit: u ? u[0] : '', raw: s.slice(st, i) }); continue; }
+      if (ch === '#') { const h = /^#[\w-]+/.exec(s.slice(i)); if (h) { i += h[0].length; out.push({ t: 'hash', v: h[0], raw: h[0] }); continue; } }
+      if (ch === '(') { i++; const st = i - 1; const args = list(true); out.push({ t: 'func', name: '', args, raw: s.slice(st, i) }); continue; }
+      out.push({ t: 'op', v: ch, raw: ch }); i++;
+    }
+    return out; };
+  return list(false);
+}
+const NAMED = new Set('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' '));
+const COLOR_FN = /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)$/i;
+const LEN_ABS = /^(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|cm|mm|q|in|pt|pc)$/i;
+const LEN_VIEW = /^(?:[sld]?v[whib]|[sld]?vmin|[sld]?vmax|cq[whib]|cqmin|cqmax)$/i;
+const COLOR_PROP = /^--|color|background|border|outline|shadow|^fill$|^stroke$|^text-decoration|^column-rule|^caret|^accent|filter$|^mask/i;
 const KEYWORD = /^(?:0|none|auto|inherit|initial|unset|normal|transparent|currentcolor|§|\s)*$/i;
-/* var() 를 뺀 나머지에서 디자인 리터럴을 찾는다. */
+/* var() 를 뺀 나머지에서 디자인 리터럴을 찾는다(값의 구조를 읽어서).
+ *   색: #hex, rgb/hsl/hwb/lab/lch/oklab/oklch/color() 함수, 색 이름(색을 받는 속성 · 그라디언트 안)
+ *   길이: px · rem · em · ch · lh · pt 등 절대/글자 기준 단위, 화면 · 컨테이너 단위(vw · dvh · cqw …; 100 은 전체 폭/높이라 제외)
+ *   글자 굵기(수 · bold), 글꼴 이름, opacity · line-height · letter-spacing 의 수, color-mix 의 혼합 비율
+ *   제외: 0, 키워드, url(), calc 안의 단위 변환(§ * 1px), %, 시간 · 각도(Figma 변수 범위 밖) */
 function literals(prop, rest) {
-  const found = []; let s = rest.replace(/\*\s*1px/g, ' ').replace(/url\([^)]*\)/g, ' ');
-  if (KEYWORD.test(s)) return found;
-  for (const m of s.matchAll(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)/g)) found.push(['색', m[0]]);
-  s = s.replace(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)/g, ' ');
-  for (const m of s.matchAll(/(?<![\w.#-])-?\d*\.?\d+(?:px|rem|em)\b/g)) if (parseFloat(m[0]) !== 0) found.push(['길이', m[0]]);
-  const p = prop.toLowerCase();
-  if (/(^|-)font-weight$|weight$/.test(p)) for (const m of s.matchAll(/(?<![\w.-])[1-9]00\b/g)) found.push(['글자 굵기', m[0]]);
-  if (/(^|-)font-family$|family/.test(p)) { const fam = s.split(',').map(x => x.trim().replace(/^['"]|['"]$/g, '')).filter(x => x && x !== '§' && !/^(?:sans-serif|serif|monospace|system-ui|inherit)$/i.test(x)); for (const f of fam) found.push(['글꼴 이름', f]); }
-  if (/^(?:opacity|line-height|letter-spacing)$/.test(p) || /(?:opacity|-line$|spacing)$/.test(p)) for (const m of s.matchAll(/(?<![\w.#-])-?\d*\.?\d+(?![\w.%])/g)) if (parseFloat(m[0]) !== 0 && parseFloat(m[0]) !== 1) found.push(['숫자', m[0]]);
+  const found = []; if (KEYWORD.test(rest)) return found;
+  const p = prop.toLowerCase(), colorProp = COLOR_PROP.test(p), weight = /(^|-)font-weight$|weight$/.test(p), numeric = /^(?:opacity|line-height|letter-spacing)$/.test(p) || /(?:opacity|-line$|spacing)$/.test(p);
+  const walk = (toks, fn) => toks.forEach((t, i) => {
+    if (t.t === 'func') { const name = t.name.toLowerCase(); if (name === 'url') return; if (COLOR_FN.test(name)) { found.push(['색', t.raw]); return; } if (name === 'color-mix') for (const a of t.args) if (a.t === 'num' && a.unit === '%' && a.n !== 0 && a.n !== 100) found.push(['혼합 비율', a.raw]); walk(t.args, name || fn); return; }
+    if (t.t === 'hash') { if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t.v)) found.push(['색', t.v]); return; }
+    if (t.t === 'ident') { const v = t.v.toLowerCase(); if (NAMED.has(v) && (colorProp || (fn && /gradient|color-mix|drop-shadow/.test(fn)))) found.push(['색 이름', t.v]); else if (weight && /^(?:bold|bolder|lighter)$/.test(v)) found.push(['글자 굵기', t.v]); return; }
+    if (t.t !== 'num' || t.n === 0) return;
+    if (LEN_ABS.test(t.unit)) { const mul = x => x && x.t === 'op' && x.v === '*'; if (Math.abs(t.n) === 1 && fn && /^(?:calc|min|max|clamp)$/.test(fn) && (mul(toks[i - 1]) || mul(toks[i + 1]))) return; found.push(['길이', t.raw]); return; }
+    if (LEN_VIEW.test(t.unit)) { if (t.n !== 100) found.push(['길이(화면 · 컨테이너 단위)', t.raw]); return; }
+    if (!t.unit) { if (weight && t.n >= 1 && t.n <= 1000) found.push(['글자 굵기', t.raw]); else if (numeric && t.n !== 1) found.push(['숫자', t.raw]); }
+  });
+  const toks = tokenize(rest); walk(toks, null);
+  if (/(^|-)font-family$|family/.test(p)) { let cur = []; const flush = () => { const f = cur.join(' ').trim(); cur = []; if (f && f !== '§' && !/^(?:sans-serif|serif|monospace|system-ui|ui-sans-serif|ui-serif|ui-monospace|cursive|fantasy|inherit)$/i.test(f)) found.push(['글꼴 이름', f]); }; for (const t of toks) { if (t.t === 'op' && t.v === ',') flush(); else if (t.t === 'ident' || t.t === 'str') cur.push(t.v); } flush(); }
   return found;
 }
 
@@ -135,7 +167,13 @@ if (args['self-test']) {
   const fb = runB('.b{color:var(--cine-cream);font-weight:var(--type-weight-medium)}'), fg = runB('.b{color:var(--cine-cream);padding:var(--cine-space-12)}');
   const fk = new Set(fb.viol.map(v => v.kind[0]));
   console.log('바인딩 위반 예시: ' + fb.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ' / 바인딩 정상 예시: ' + fg.viol.length + '건');
-  const ok = kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0 && fk.has('F') && fk.has('G') && fg.viol.length === 0;
+  // 3차(리터럴 판정 보강): 색 이름 · 새 색 함수 · 컨테이너 단위 · calc 안의 길이 · bold 를 잡고, 전체 폭(100cqw) · 키워드 · 시간은 잡지 않는다
+  const b2 = run('.y{color:red;background:oklch(70% 0.1 200);width:50cqw;border-color:hwb(0 0% 0%);padding:calc(var(--cine-space-12) + 4px);font-weight:bold;background-image:linear-gradient(white,var(--cine-cream));margin:1777px}');
+  const g2 = run('.y{width:100cqw;height:100dvh;color:currentColor;transition:color .2s ease;border:0 solid transparent;inset:0;flex:1 1 0;white-space:nowrap;height:calc(var(--cine-space-12) * 1px);transform:rotate(45deg)}');
+  const want2 = ['C 리터럴(색 이름) red', 'C 리터럴(색) oklch(70% 0.1 200)', 'C 리터럴(길이(화면 · 컨테이너 단위)) 50cqw', 'C 리터럴(색) hwb(0 0% 0%)', 'C 리터럴(길이) 4px', 'C 리터럴(글자 굵기) bold', 'C 리터럴(색 이름) white', 'C 리터럴(길이) 1777px'];
+  const got2 = b2.viol.map(v => v.kind + ' ' + v.value); const ok2 = JSON.stringify(got2) === JSON.stringify(want2) && g2.viol.length === 0;
+  console.log('리터럴 보강 위반 예시: ' + got2.join(' | ')); console.log('리터럴 보강 정상 예시: ' + g2.viol.length + '건' + (g2.viol.length ? ' ' + JSON.stringify(g2.viol) : ''));
+  const ok = ok2 && kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0 && fk.has('F') && fk.has('G') && fg.viol.length === 0;
   console.log('위반 예시: ' + b.viol.length + '건 (' + b.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ')');
   console.log('정상 예시: ' + g.viol.length + '건' + (g.viol.length ? ' ' + JSON.stringify(g.viol) : ''));
   console.log(ok ? '자체 검증 통과: 위반 예시는 실패, 정상 예시는 통과' : '자체 검증 실패');

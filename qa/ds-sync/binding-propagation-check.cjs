@@ -20,6 +20,9 @@
  * 한계: 계약에 있는 "직접 바인딩"만 본다. 미바인딩 값 · 스타일 상속 · 접근성 예외 · 실제 게임 DOM · 실제 조작(클릭 · 키보드)은 범위 밖(13-B · 14-B · 15).
  *   요소는 계약의 선택자로 만든 것이라 실제 렌더러 DOM과 같다는 보장은 없다(name field의 수정 버튼은 button 으로 만든다).
  *   상태: hover/pressed/focus는 브라우저 강제 상태, disabled는 disabled 속성, error는 aria-invalid="true".
+ * 수정안(--amendment=<파일>, Basic): 원래 계약을 고치지 않고 그 위에 적용한다. metadata 줄(칠해지지 않는 컨테이너의 바인딩 등)은 원래 계약의
+ *   한 줄과 정확히 맞아야 하고 사유 · 근거가 있어야 하며, 검사에서 빼고 따로 센다(통과 아님). addedContracts 줄은 검사 대상에 더한다.
+ *   적용 뒤 개수 = 수정안의 expectedCounts, 수정안 = 잠금 파일(r3/basic-contract-amendment.lock.json).
  * Master 층(--master=<계약 폴더>): 계약 17개와 인덱스(master-property-contract-index.json)를 읽어, 실제 견본 화면
  *   <root>/qa/ds-sync/g2-button-preview.html 에서 검사한다(요소를 합성하지 않는다).
  *   - 입력 검증: 인덱스에 적힌 파일 지문(git blob) · 줄 수 · 총합, 계약의 토큰 이름 = 변수 표의 이름, 잠금 파일(r3/master-contract.lock.json).
@@ -319,20 +322,44 @@ async function mainMaster() {
   else if (JSON.stringify(JSON.parse(fs.readFileSync(lockPath, 'utf8'))) !== JSON.stringify(lockNow)) fatal.push('계약이 잠금 파일과 다름: ' + JSON.stringify(lockNow));
   if (dup) fatal.push('계약에 중복 줄 ' + dup + '개');
   if (!variants.length || !lines || !Object.keys(map.variables || {}).length) fatal.push('계약 또는 변수 표가 비어 있음');
+  // 수정안(--amendment): 원래 계약은 그대로 두고, 그 위에 정확히 적용한다(계약 작성자 ChatGPT의 규칙).
+  //   metadata 줄 = 원래 계약의 한 줄과 (노드 · Figma 속성 · 변수 ID)가 정확히 맞아야 하고, 사유 · 근거가 있어야 한다 → 검사에서 빼고 따로 센다(통과 아님).
+  //   addedContracts 줄 = 검사 대상에 더한다. 적용 뒤 개수는 수정안의 expectedCounts 와 같아야 하고, 수정안도 잠금 파일과 같아야 한다.
+  let amendInfo = null; const metaRows = [];
+  if (args.amendment && !fatal.length) {
+    const araw = fs.readFileSync(path.resolve(args.amendment)), am = JSON.parse(araw);
+    if (am.baseSha256 !== lockNow.sha256) fatal.push('수정안이 가리키는 계약 지문이 지금 계약과 다름');
+    const v = variants.find(x => x.variantId === am.variantId);
+    if (!v) fatal.push('수정안의 변형이 계약에 없음: ' + am.variantId);
+    else {
+      for (const m of am.metadata || []) { if (!m.reason || !m.evidence) { fatal.push('사유 · 근거 없는 메타데이터 줄: ' + m.nodeId + ' ' + m.figmaProperty); continue; } const hit = v.contracts.filter(c => c.nodeId === m.nodeId && c.figmaProperty === m.figmaProperty && JSON.stringify(c.variableIds) === JSON.stringify(m.variableIds)); if (hit.length !== 1) { fatal.push(`메타데이터 줄이 원래 계약의 한 줄과 맞지 않음(${hit.length}줄): ${m.nodeId} ${m.figmaProperty}`); continue; } v.contracts.splice(v.contracts.indexOf(hit[0]), 1); metaRows.push({ family: v.family, variant: v.variantName, ...hit[0], reason: m.reason, evidence: m.evidence }); }
+      for (const a of am.addedContracts || []) { if (!a.cssTarget || !a.cssProperty || !(a.variableIds || []).length) { fatal.push('추가 줄 형식 오류: ' + JSON.stringify(a).slice(0, 100)); continue; } (a.variableIds || []).forEach((id, i) => { const mn = map.variables[id] && map.variables[id].name; if (!mn || mn !== (a.provisionalCanonicalNames || [])[i]) fatal.push(`추가 줄의 토큰 이름이 변수 표와 다름: ${id} ${(a.provisionalCanonicalNames || [])[i]} ≠ ${mn}`); }); if (v.contracts.some(c => c.nodeId === a.nodeId && c.figmaProperty === a.figmaProperty && c.cssTarget === a.cssTarget && c.cssProperty === a.cssProperty)) fatal.push('추가 줄이 이미 있는 줄과 겹침: ' + a.nodeId + ' ' + a.figmaProperty); else v.contracts.push(a); }
+    }
+    let l2 = 0, r2 = 0; for (const x of variants) for (const c of x.contracts) { l2++; r2 += c.variableIds.length; }
+    const got = { variants: variants.length, contracts: l2, activeRefs: r2, metadata: metaRows.length };
+    if (JSON.stringify(got) !== JSON.stringify({ variants: (am.expectedCounts || {}).variants, contracts: (am.expectedCounts || {}).contracts, activeRefs: (am.expectedCounts || {}).activeRefs, metadata: (am.expectedCounts || {}).metadata })) fatal.push('수정안 적용 뒤 개수가 expectedCounts 와 다름: ' + JSON.stringify(got));
+    amendInfo = { sha256: crypto.createHash('sha256').update(araw).digest('hex'), baseSha256: am.baseSha256, variantId: am.variantId, metadata: metaRows.length, added: (am.addedContracts || []).length, counts: got };
+    const alock = path.join(__dirname, 'r3/basic-contract-amendment.lock.json');
+    if (args['update-lock']) fs.writeFileSync(alock, JSON.stringify(amendInfo, null, 1) + '\n');
+    if (!fs.existsSync(alock)) fatal.push('basic-contract-amendment.lock.json 없음(--update-lock 으로 처음 한 번 만든다)');
+    else if (JSON.stringify(JSON.parse(fs.readFileSync(alock, 'utf8'))) !== JSON.stringify(amendInfo)) fatal.push('수정안이 잠금 파일과 다름: ' + JSON.stringify(amendInfo));
+    lines = l2;
+  }
   if (fatal.length) { console.error('전파 검사 실패(입력 검증):\n- ' + fatal.slice(0, 12).join('\n- ')); process.exit(1); }
   const css = [need[1], ...need.slice(3)].map(p => fs.readFileSync(p, 'utf8')).join('\n');
   const { rows, contexts } = await run({ css, variants, vars: map.variables });
   const fams = [...new Set(rows.map(r => r.family))];
   const cnt = (f, k) => rows.filter(r => (!f || r.family === f) && (!k || r.result === k)).length;
   const cols = ['ok', ...BAD];
-  const L = ['# 전파 검사 결과 (구조 검사 3차)', '', `- 계약: \`${path.basename(need[0])}\` (Figma 스냅샷 ${String(contract.figmaSnapshot || '').slice(0, 7)}, sha256 ${lockNow.sha256.slice(0, 12)}) · 변형 ${variants.length} · 계약 ${lines}줄 · 검사 ${rows.length}건(변수 ID 단위)`, `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 조건: 폭 ${WIDTHS.join('/')} × 바탕 ${SURFACES.map(s => s.join('>') || '기본').join(' · ')} = 조합 ${contexts}건`, '', '| 부품 | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' |', '|---|---:|' + cols.map(() => '---:').join('|') + '|'];
+  const L = ['# 전파 검사 결과 (구조 검사 3차)', '', `- 계약: \`${path.basename(need[0])}\` (Figma 스냅샷 ${String(contract.figmaSnapshot || '').slice(0, 7)}, sha256 ${lockNow.sha256.slice(0, 12)}) · 변형 ${variants.length} · 계약 ${lines}줄 · 검사 ${rows.length}건(변수 ID 단위)`, ...(amendInfo ? [`- 수정안: \`${path.basename(args.amendment)}\` (sha256 ${amendInfo.sha256.slice(0, 12)}) · 비표시 메타데이터 ${amendInfo.metadata}줄(검사에서 뺌, 통과로 치지 않음) · 추가 ${amendInfo.added}줄`] : []), `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 조건: 폭 ${WIDTHS.join('/')} × 바탕 ${SURFACES.map(s => s.join('>') || '기본').join(' · ')} = 조합 ${contexts}건`, '', '| 부품 | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' |', '|---|---:|' + cols.map(() => '---:').join('|') + '|'];
   for (const f of fams) L.push(`| ${f} | ${cnt(f)} | ${cols.map(c => cnt(f, c)).join(' | ')} |`);
   L.push(`| **합계** | ${cnt()} | ${cols.map(c => cnt(null, c)).join(' | ')} |`, '');
   const byProp = {}; for (const r of rows) if (r.result !== 'ok') { const k = r.family + ' · ' + r.prop + (SIDE[r.fprop] ? '(' + r.fprop + ')' : '') + ' · ' + LABEL[r.result]; byProp[k] = (byProp[k] || 0) + 1; }
   L.push('## 실패 묶음(부품 · 속성 · 종류)', '', ...Object.entries(byProp).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${k}: ${n}`), '', '## 실패 목록', '', '| 부품 | 변형 | 상태 | 대상 | 속성 | 변수 | 결과 | 처음 걸린 조건 |', '|---|---|---|---|---|---|---|---|');
   for (const r of rows) if (r.result !== 'ok') L.push(`| ${r.family} | ${r.variant} | ${r.state} | \`${r.target}\` | ${r.prop}${SIDE[r.fprop] ? ' · ' + r.fprop : ''} | \`${r.name || r.id}\` | ${LABEL[r.result]} | ${r.where} |`);
+  if (metaRows.length) { L.push('', '## 비표시 메타데이터(검사에서 뺀 줄 — 통과 아님)', '', '| 부품 | 변형 | 노드 | Figma 속성 | 변수 | 사유 | 근거 |', '|---|---|---|---|---|---|---|'); for (const m of metaRows) L.push(`| ${m.family} | ${m.variant} | ${m.nodeId} | ${m.figmaProperty} | \`${m.variableIds.join(', ')}\` | ${m.reason} | ${m.evidence.slice(0, 7)} |`); }
   if (args.out) fs.writeFileSync(path.resolve(args.out), L.join('\n') + '\n');
-  console.log(L.slice(0, 8 + fams.length + 2).join('\n'));
+  console.log(L.slice(0, 8 + fams.length + 2 + (amendInfo ? 1 : 0)).join('\n'));
   const fail = cnt() - cnt(null, 'ok');
   console.log(fail ? `\n전파 검사 실패: ${fail}건` : '\n전파 검사 통과'); process.exit(fail ? 1 : 0);
 })();

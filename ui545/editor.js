@@ -14,22 +14,29 @@ export async function openAvatarEditor({initial={}, baseline={}, characters=[], 
   const extra=document.createElement('style');extra.textContent=`:host{all:initial}dialog{font-family:'Noto Sans KR',sans-serif}.vc-avatar-demo:focus{outline:none}.vc-avatar-demo .preview .avatar canvas{display:block;object-fit:contain}.grid.chars button img{width:100%;height:auto;aspect-ratio:1/1.25;object-fit:contain;display:block}output{display:block;padding:0 24px 12px;color:#f0aaa5;font-size:13px}output:empty{display:none}.color-chip.pat{background:var(--chip)}`;
   // Figma 2035060055 supersedes earlier cream fills; keep name inset and mobile layout.
   extra.textContent+=`
-    dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field input{padding-left:12px}
+    /* 14-C-2 · Figma Modal / List_2(1305:45466) 안 Input Name field(654:7227) 인스턴스 1305:45335:
+       글자 → 연필 순서, 미리보기 폭을 채움(FILL), 높이 · 여백 · 테두리 · 반경 · 글자는 공통 부품(input.css)의 토큰.
+       안의 readonly input 은 글자 자리(__value)라 기본 모양만 지운다(값 없음 · 키워드만). */
+    .preview .cine-name-field{width:100%;cursor:pointer}
+    .cine-name-field__value{flex:1;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
+    .cine-name-field__value:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
     @media(min-width:761px){
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{background:var(--panel);gap:12px;padding:16px}
-      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field{background:#39252c}
+      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .cine-name-field{background:#39252c} /* 인스턴스 1305:45335 에서 덮어쓴 미바인딩 채움 */
     }
     @media(max-width:760px){
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{grid-template-columns:minmax(0,154fr) minmax(0,162fr);grid-template-rows:clamp(130px,22dvh,186px);gap:8px;padding:8px 12px;background:#39252c}
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .avatar{grid-column:1;grid-row:1;min-width:0;border-radius:8px;background:transparent}
-      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field{grid-column:2;grid-row:1;height:44px;max-width:100%}
-      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .vc-name-field .nm-edit{height:42px}
+      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .cine-name-field{grid-column:2;grid-row:1;align-self:center}
     }
   `;
-  const ready=new Promise((res,rej)=>{css.onload=res;css.onerror=()=>rej(new Error('proto.css 로드 실패'))});root.append(css,extra);
+  /* 14-C-2: 공통 Input 부품 CSS 를 편집 창(shadow DOM) 안에도 로드. 토큰(사용자 정의 속성)은 문서에서 상속된다 */
+  const inputCss=document.createElement('link');inputCss.rel='stylesheet';inputCss.href=new URL('./components/input.css',import.meta.url);
+  const load=(l,nm)=>new Promise((res,rej)=>{l.onload=res;l.onerror=()=>rej(new Error(nm+' 로드 실패'))});
+  const ready=Promise.all([load(css,'proto.css'),load(inputCss,'input.css')]);root.append(css,inputCss,extra);
   const E=(tag,cls,t)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(t!=null)x.textContent=t;return x},B=(t,fn,cls)=>{const x=E('button',cls,t);x.type='button';x.onclick=fn;return x};
   const d=E('dialog','vc-avatar-demo');d.setAttribute('aria-labelledby','editor-title');
-  d.innerHTML=`<header><div><h2 id="editor-title">캐릭터 꾸미기</h2><p>오늘 극장에서 만날 나의 모습</p></div><button class="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><main><section class="preview"><div class="avatar"></div><div class="name-row vc-name-field"><button class="nm-edit" type="button" aria-label="이름 수정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L20 7.2a2.8 2.8 0 0 0-4-4L4 15.2Z"/></svg></button><input readonly maxlength="14" aria-label="내 캐릭터 이름, 눌러서 수정" aria-haspopup="dialog"></div></section><section class="controls"><nav aria-label="꾸미기 메뉴"></nav><div class="options"></div></section><footer><button class="reset">초기화</button><button class="save">저장</button></footer></main><output role="alert"></output><dialog class="nm-modal"><form method="dialog"><h3>이름 수정</h3><input maxlength="14" aria-label="닉네임" aria-describedby="nm-hint"><small id="nm-hint">최대 14자까지 입력할 수 있어요</small><div class="nm-btns"><button type="button" value="cancel">취소</button><button type="button" value="ok" class="pri">확인</button></div></form></dialog>`;
+  d.innerHTML=`<header><div><h2 id="editor-title">캐릭터 꾸미기</h2><p>오늘 극장에서 만날 나의 모습</p></div><button class="close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><main><section class="preview"><div class="avatar"></div><div class="name-row vc-name-field cine-name-field"><input class="cine-name-field__value" readonly maxlength="14" aria-label="내 캐릭터 이름, 눌러서 수정" aria-haspopup="dialog"><button class="nm-edit cine-name-field__edit" type="button" aria-label="이름 수정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L20 7.2a2.8 2.8 0 0 0-4-4L4 15.2Z"/></svg></button></div></section><section class="controls"><nav aria-label="꾸미기 메뉴"></nav><div class="options"></div></section><footer><button class="reset">초기화</button><button class="save">저장</button></footer></main><output role="alert"></output><dialog class="nm-modal"><form method="dialog"><h3>이름 수정</h3><input class="cine-input" maxlength="14" aria-label="닉네임" aria-describedby="nm-hint"><small id="nm-hint">최대 14자까지 입력할 수 있어요</small><div class="nm-btns"><button type="button" value="cancel">취소</button><button type="button" value="ok" class="pri">확인</button></div></form></dialog>`;
   root.append(d);document.body.append(host);try{await ready}catch(e){host.remove();throw e}
   const q=s=>d.querySelector(s),panel=q('.options'),previewHost=q('.avatar'),name=q('.preview input');
   const select=(b,v)=>b.setAttribute('aria-pressed',String(!!v));

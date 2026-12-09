@@ -9,10 +9,16 @@
  * 참고(판정 아님, r3 바인딩 자료가 나오면 판정):
  *   D. 값 이름 primitive 참조 (--ds-p-number-42, --ds-p-color-f5ebdf 처럼 값이 이름인 토큰)
  *   E. Master 파일이 Basic 클래스(.cine-btn · .cine-input · .cine-icon-btn)를 쓰는 횟수
- * 아직 없는 것(2차): Figma 바인딩 변수 ↔ CSS 참조 대조(r3/bindings 필요), 패턴 → 마스터 · 화면 → 패턴 재사용.
+ * 2차(2026-12-09, r3 바인딩 자료 이후) — Basic 3개(button · input · icon-button)에 한해:
+ *   F. 바인딩 밖 토큰: Figma가 그 부품에 묶어 두지 않은 토큰을 CSS가 참조
+ *   G. 바인딩 미사용: Figma가 묶어 둔 변수를 CSS가 한 번도 참조하지 않음
+ *   (Figma 변수 ID → CSS 이름은 ui545/tokens/tokens.map.json, 부품별 ID 집합은 qa/ds-sync/r3/basic-bound-ids.json)
+ *   tokens.map.json 이 없는 저장소 상태에서는 F·G를 건너뛰지 않고 실패로 처리한다(--no-bindings 로만 끔).
+ * 부품 CSS가 하나도 없으면 실패(검사 대상 누락을 통과로 보지 않음, --allow-empty 로만 허용).
+ * 아직 없는 것(3차): 속성 단위 대조(어느 속성이 어느 변수인지) · 모드별 값 · Master → Basic 인스턴스 기준 재사용 · 패턴 → 마스터 · 화면 → 패턴.
  *
  * 사용법:
- *   node qa/ds-sync/structure-check.cjs [--root=저장소경로] [--out=보고서.md] [--allow=예외.json]
+ *   node qa/ds-sync/structure-check.cjs [--root=저장소경로] [--out=보고서.md] [--allow=예외.json] [--map=tokens.map.json] [--bound=basic-bound-ids.json] [--no-bindings] [--allow-empty]
  *   node qa/ds-sync/structure-check.cjs --self-test     위반 예시는 실패, 정상 예시는 통과하는지 증명
  * 종료 코드: 위반(A·B·C, 예외 제외)이 0이면 0, 있으면 1.
  */
@@ -79,7 +85,7 @@ function literals(prop, rest) {
   return found;
 }
 
-function check(files, defined, allow) {
+function check(files, defined, allow, bind) {
   const rows = []; const viol = [];
   const isAllowed = v => allow.some(a => (!a.file || a.file === v.file) && (!a.kind || a.kind === v.kind) && (!a.prop || a.prop === v.prop) && (!a.value || a.value === v.value) && (!a.ctx || new RegExp(a.ctx).test(v.ctx)));
   for (const f of files) {
@@ -95,6 +101,16 @@ function check(files, defined, allow) {
       for (const [k, lit] of literals(d.prop, rest)) add('C 리터럴(' + k + ')', d, lit);
     }
     if (!BASIC.includes(f.name)) c.E = (f.css.replace(/\/\*[\s\S]*?\*\//g, '').match(BASIC_CLASS) || []).length;
+    c.F = 0; c.G = 0;
+    if (bind && bind.files[f.name]) {
+      const expect = new Map(); const external = [];
+      for (const id of bind.files[f.name].ids) { const v = bind.map.variables[id]; if (v) expect.set(v.name, v.path); else external.push(id); }
+      const used = new Set();
+      for (const d of decls) for (const v of splitVars(d.val).vars) if (bind.tokenNames.has(v.name)) used.add(v.name);
+      for (const n of used) if (!expect.has(n)) { const v = { file: f.name, kind: 'F 바인딩 밖 토큰', ctx: '(파일 전체)', prop: '-', value: n }; if (isAllowed(v)) c.allowed++; else { c.F++; viol.push(v); } }
+      for (const [n, p] of expect) if (!used.has(n)) { const v = { file: f.name, kind: 'G 바인딩 미사용', ctx: '(파일 전체)', prop: p, value: n }; if (isAllowed(v)) c.allowed++; else { c.G++; viol.push(v); } }
+      c.external = external;
+    }
     rows.push(c);
   }
   return { rows, viol };
@@ -108,7 +124,12 @@ if (args['self-test']) {
   const good = '.x{--x-pad:var(--cine-space-12);color:var(--cine-cream);padding:0 var(--x-pad);display:flex;width:100%;margin:0;height:calc(var(--cine-space-12) * 1px);font-weight:var(--type-weight-medium);background:linear-gradient(transparent,transparent),var(--cine-cream)}';
   const run = css => { const def = new Set([...definedIn(tokens), ...definedIn(css)]); return check([{ name: 'sample.css', css }], def, []); };
   const b = run(bad), g = run(good); const kinds = new Set(b.viol.map(v => v.kind[0]));
-  const ok = kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0;
+  const fakeBind = { map: { variables: { 'VariableID:1:1': { name: '--cine-cream', path: 'semantic/cream' }, 'VariableID:1:2': { name: '--cine-space-12', path: 'space/12' } } }, files: { 'button.css': { ids: ['VariableID:1:1', 'VariableID:1:2'] } }, tokenNames: new Set(['--cine-cream', '--cine-space-12', '--type-weight-medium']) };
+  const runB = css => check([{ name: 'button.css', css }], new Set([...definedIn(tokens), ...definedIn(css)]), [], fakeBind);
+  const fb = runB('.b{color:var(--cine-cream);font-weight:var(--type-weight-medium)}'), fg = runB('.b{color:var(--cine-cream);padding:var(--cine-space-12)}');
+  const fk = new Set(fb.viol.map(v => v.kind[0]));
+  console.log('바인딩 위반 예시: ' + fb.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ' / 바인딩 정상 예시: ' + fg.viol.length + '건');
+  const ok = kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0 && fk.has('F') && fk.has('G') && fg.viol.length === 0;
   console.log('위반 예시: ' + b.viol.length + '건 (' + b.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ')');
   console.log('정상 예시: ' + g.viol.length + '건' + (g.viol.length ? ' ' + JSON.stringify(g.viol) : ''));
   console.log(ok ? '자체 검증 통과: 위반 예시는 실패, 정상 예시는 통과' : '자체 검증 실패');
@@ -123,12 +144,22 @@ const tokenDefs = definedIn(read(path.join(root, 'ui545/tokens/tokens.css')));
 const defined = new Set([...tokenDefs, ...files.flatMap(f => [...definedIn(f.css)])]);
 const legacyDefs = new Set([...definedIn(read(path.join(root, 'ui545/app.css'))), ...definedIn(read(path.join(root, 'ui545/proto.css')))]);
 const allow = args.allow ? JSON.parse(read(path.resolve(args.allow)) || '[]') : [];
-const { rows, viol } = check(files, defined, allow);
+let bind = null, fatal = [];
+if (!files.length && !args['allow-empty']) fatal.push('부품 CSS가 없음: ' + compDir);
+if (!args['no-bindings']) {
+  const mapPath = path.resolve(args.map || path.join(root, 'ui545/tokens/tokens.map.json')), boundPath = path.resolve(args.bound || path.join(__dirname, 'r3/basic-bound-ids.json'));
+  if (!fs.existsSync(mapPath)) fatal.push('tokens.map.json 없음(12-2 토큰이 들어온 저장소 상태에서 실행): ' + mapPath);
+  else if (!fs.existsSync(boundPath)) fatal.push('basic-bound-ids.json 없음: ' + boundPath);
+  else { const map = JSON.parse(read(mapPath)); bind = { map, files: JSON.parse(read(boundPath)).files, tokenNames: new Set(Object.values(map.variables).map(v => v.name).concat(map.asisKeep || [], map.asisFrozen || [])) }; }
+}
+if (fatal.length) { console.error('구조 검사 실패(검사 대상 누락):\n- ' + fatal.join('\n- ')); process.exit(1); }
+const { rows, viol } = check(files, defined, allow, bind);
 const sum = k => rows.reduce((n, r) => n + r[k], 0);
 const L = [];
-L.push('# 구조 검사 결과 (1차 버전)', '', '- 대상: `' + path.relative(process.cwd(), compDir) + '` 부품 CSS ' + files.length + '개, 토큰 정의 ' + tokenDefs.size + '개(`ui545/tokens/tokens.css`)', '- 위반 합계(A·B·C): **' + viol.length + '건** · 예외 처리 ' + sum('allowed') + '건', '', '| 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |', '|---|---|---|---|---|---|---|');
-for (const r of rows) L.push('| ' + r.file + ' | ' + r.decl + ' | ' + r.A + ' | ' + r.B + ' | ' + r.C + ' | ' + r.D + ' | ' + (BASIC.includes(r.file) ? '—' : r.E) + ' |');
-L.push('| **합계** | ' + sum('decl') + ' | ' + sum('A') + ' | ' + sum('B') + ' | ' + sum('C') + ' | ' + sum('D') + ' | ' + sum('E') + ' |', '');
+L.push('# 구조 검사 결과 (1·2차)', '', '- 대상: `' + path.relative(process.cwd(), compDir) + '` 부품 CSS ' + files.length + '개, 토큰 정의 ' + tokenDefs.size + '개(`ui545/tokens/tokens.css`)', '- 위반 합계(A·B·C·F·G): **' + viol.length + '건** · 예외 처리 ' + sum('allowed') + '건', '', '| 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |', '|---|---|---|---|---|---|---|---|---|');
+for (const r of rows) L.push('| ' + r.file + ' | ' + r.decl + ' | ' + r.A + ' | ' + r.B + ' | ' + r.C + ' | ' + (BASIC.includes(r.file) && bind ? r.F : '—') + ' | ' + (BASIC.includes(r.file) && bind ? r.G : '—') + ' | ' + r.D + ' | ' + (BASIC.includes(r.file) ? '—' : r.E) + ' |');
+L.push('| **합계** | ' + sum('decl') + ' | ' + sum('A') + ' | ' + sum('B') + ' | ' + sum('C') + ' | ' + sum('F') + ' | ' + sum('G') + ' | ' + sum('D') + ' | ' + sum('E') + ' |', '');
+for (const r of rows) if (r.external && r.external.length) L.push('- ' + r.file + ': 외부 라이브러리 변수 ' + r.external.length + '개(로컬 r3 밖, 판정 제외) ' + r.external.join(', '));
 const byKind = {}; for (const v of viol) byKind[v.kind] = (byKind[v.kind] || 0) + 1;
 L.push('종류별: ' + Object.entries(byKind).map(([k, n]) => k + ' ' + n).join(' · '), '');
 const undef = [...new Set(viol.filter(v => v.kind[0] === 'A').map(v => v.value))];
@@ -137,6 +168,6 @@ L.push('## 위반 목록', '', '| 파일 | 종류 | 선택자 | 속성 | 값 |',
 for (const v of viol) L.push('| ' + v.file + ' | ' + v.kind + ' | `' + v.ctx.replace(/\|/g, '\\|') + '` | `' + v.prop + '` | `' + String(v.value).replace(/\|/g, '\\|') + '` |');
 const report = L.join('\n') + '\n';
 if (args.out) fs.writeFileSync(path.resolve(args.out), report);
-console.log(L.slice(0, 8 + rows.length + 4).join('\n'));
+console.log(L.slice(0, 8 + rows.length + 6).join('\n'));
 console.log(viol.length ? '\n구조 검사 실패: 위반 ' + viol.length + '건' : '\n구조 검사 통과');
 process.exit(viol.length ? 1 : 0);

@@ -962,6 +962,22 @@
       "value": "2.9px",
       "node": "521:1129 / 521:1130",
       "reason": "Rotated square extent: (14√2−14)/2 ≈2.8995 CSS coordinate compensation."
+    },
+    {
+      "file": "world-feedback.css",
+      "selector": ".cine-overlay::before",
+      "property": "backdrop-filter",
+      "value": "2.5px",
+      "node": "1435:30618",
+      "reason": "Figma unbound radius 5; existing approved R/2 conversion yields CSS 2.5px. Test verifies computed pseudo filter."
+    },
+    {
+      "file": "world-feedback.css",
+      "selector": ".cine-overlay::before",
+      "property": "-webkit-backdrop-filter",
+      "value": "2.5px",
+      "node": "1435:30618",
+      "reason": "Figma unbound radius 5; existing approved R/2 conversion yields CSS 2.5px. Test verifies computed pseudo filter."
     }
   ],
   "remaining": "All raw rows not in this source evidence require exact verification. No blanket allowlist or approvedBy asserted. Source candidates and raw scan counts differ; independent checker must match each live declaration against current candidate.",
@@ -969,28 +985,13 @@
   "latestSourceCandidate": "7d25e14fbc4ef4c88546329d795afbbe02838e37",
   "openItems": [
     {
-      "file": "world-feedback.css",
-      "selector": ".cine-overlay::before",
-      "properties": [
-        "backdrop-filter",
-        "-webkit-backdrop-filter"
-      ],
-      "value": "5px",
-      "node": "1435:30618",
-      "reason": "Figma unbound background blur radius5 verified. Visual conversion R/2 previously used for glass, must compare overlay specifically; do not approve blindly."
-    },
-    {
-      "file": "world-feedback.css",
-      "selector": ".cine-gift::after",
-      "property": "left",
-      "value": "32px",
-      "node": "521:1129",
-      "reason": "Source padLeft32 is bound, check exact variable mapping and rotated bounds before changing or allowing."
-    },
-    {
       "file": "special-list.css",
       "selector": ".cine-special-media__card-front",
       "reason": "Real fonts loaded in consumer remain 14-B scope; validate visual actual assets."
+    },
+    {
+      "selector": ".cine-dialog-frame[data-kind=notice] .cine-dialog-description",
+      "reason": "Confirm exact unbound tracking on notice descendant; remaining H use not approved until then."
     }
   ],
   "removedOrReplaced": [
@@ -998,5 +999,184 @@
     "special-content.css .cine-cinema-end width390px → existing source token --size-cinema-end-content-width-390",
     "special-list card header gap2cqw and facts grid gaps replaced with source grouping and rows",
     "old contract raw unmatched rows need rescan at latest SHA; evidence file is not an approved allowlist"
+  ],
+  "hSourceEvidence": [
+    {
+      "token": "--type-tracking-10",
+      "value": "-0.1px",
+      "sites": [
+        [
+          "hud-master.css",
+          ".cine-hud-item",
+          "507:923"
+        ],
+        [
+          "selection.css",
+          ".cine-seat-cell",
+          "1428:29679"
+        ],
+        [
+          "world-feedback.css",
+          ".cine-self-badge",
+          "516:957"
+        ]
+      ]
+    },
+    {
+      "token": "--type-tracking-14",
+      "value": "-0.28px",
+      "sites": [
+        [
+          "inventory.css",
+          ".cine-label-row",
+          "1352:23814"
+        ],
+        [
+          "inventory.css",
+          ".cine-list-row__title",
+          "1352:23816"
+        ],
+        [
+          "selection.css",
+          ".cine-choice-row",
+          "1352:23809"
+        ],
+        [
+          "special-content.css",
+          ".cine-editor-options__title",
+          "672:8211"
+        ],
+        [
+          "world-feedback.css",
+          ".cine-npc-choice",
+          "506:848/850/852,1077:895"
+        ],
+        [
+          "world-feedback.css",
+          ".cine-tooltip",
+          "326:997"
+        ]
+      ]
+    },
+    {
+      "token": "--ds-p-number-32",
+      "value": "32px",
+      "sites": [
+        [
+          "media-master.css",
+          ".cine-media__empty>svg",
+          "I1379:14264;1341:14110 / I1379:14274;1341:14110"
+        ],
+        [
+          "media-master.css",
+          ".cine-media__unavailable>svg",
+          "1554:14302"
+        ]
+      ]
+    },
+    {
+      "token": "--type-tracking-value-neg-0-5",
+      "value": "-0.5px",
+      "sites": [
+        [
+          "modal-master.css",
+          ".cine-dialog-title",
+          "566:5768"
+        ]
+      ]
+    },
+    {
+      "token": "--type-tracking-15",
+      "value": "-0.3px",
+      "sites": [
+        [
+          "modal-master.css",
+          ".cine-content-description__body",
+          "1514:13985"
+        ],
+        [
+          "modal-master.css",
+          ".cine-dialog-frame[data-kind=notice] .cine-dialog-description",
+          "506:887 child description (verify exact descendant)"
+        ],
+        [
+          "world-feedback.css",
+          ".cine-gift-body__text",
+          "521:1119"
+        ]
+      ]
+    },
+    {
+      "token": "--radius-4",
+      "value": "4px",
+      "sites": [
+        [
+          "selection.css",
+          ".cine-seat-cell",
+          "1428:29680"
+        ]
+      ]
+    },
+    {
+      "token": "--spacing-18",
+      "value": "18px",
+      "sites": [
+        [
+          "special-list.css",
+          ".cine-notebook__rows",
+          "560:5847"
+        ]
+      ]
+    },
+    {
+      "token": "--type-size-20",
+      "value": "20px",
+      "sites": [
+        [
+          "world-feedback.css",
+          ".cine-overlay__title",
+          "993:8470"
+        ]
+      ]
+    },
+    {
+      "token": "--type-size-17",
+      "value": "17px",
+      "sites": [
+        [
+          "world-feedback.css",
+          ".cine-overlay__item",
+          "1352:23887"
+        ]
+      ]
+    },
+    {
+      "token": "--cine-npc-hover-radius",
+      "value": "8px",
+      "sites": [
+        [
+          "world-feedback.css",
+          ".cine-npc-choice",
+          "506:847/849/851,1077:894"
+        ]
+      ]
+    },
+    {
+      "token": "--type-tracking-16",
+      "value": "-0.32px",
+      "sites": [
+        [
+          "world-feedback.css",
+          ".cine-notice-toast",
+          "521:1111"
+        ]
+      ]
+    }
+  ],
+  "hRemoved": [
+    {
+      "token": "--ds-rsp-modal-description-size",
+      "reason": "Figma 566:5769 unbound 14px, existing token 15px incorrect; use existing --type-size-14 in a3cb131, test pending"
+    }
   ]
 }

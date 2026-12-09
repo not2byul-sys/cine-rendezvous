@@ -8,3 +8,10 @@
 #qa338v[data-cine-pattern]>.cine-dialog-frame{max-height:100%;overflow:auto}
 #qa338v[data-cine-pattern] .cine-dialog-body>.cine-input{width:100%;min-width:0;box-sizing:border-box}
 #qa338v[data-cine-pattern] .cine-dialog-description{white-space:pre-line}
+
+/* G4: native account-management dialog opts into the existing Form master.
+ * Scope old vc-modal padding overrides to this consumer; other dialogs unchanged. */
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--spacing-16));max-width:var(--modal-width-480-366);padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border);border-radius:var(--cine-modal-radius)}
+.vc-modal[data-cine-pattern="form"]>.cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
+.vc-modal[data-cine-pattern="form"]>.cine-dialog-body{padding:var(--spacing-0);min-height:0;overflow:auto}
+.vc-modal[data-cine-pattern="form"]>.cine-dialog-footer{padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);flex-shrink:0}

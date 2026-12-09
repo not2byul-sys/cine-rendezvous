@@ -2777,6 +2777,7 @@ function move(c,nx,nz){if(c!==me&&c.userData.npc&&npcAtBoard(nx,nz,c.userData.lv
  if(nz_==='S'){nx=Math.max(ST.x2,Math.min(ST.x3,nx))}
  else{const b=bounds(nz_,nx,nz);if(!b)return false;nx=Math.max(b[0],Math.min(b[1],nx));nz=Math.max(b[2],Math.min(b[3],nz))}
  if((c===me||u.npc&&!u.counterStaff&&!u.remote)&&(nz_==='L0'||nz_==='L1'||nz_==='B')&&!LAYED){const L=nz_==='L1'?1:0;if(blocked(nx,nz,L)&&!blocked(ox,oz,L)){if(!blocked(nx,oz,L))nz=oz;else if(!blocked(ox,nz,L))nx=ox;else return false}}
+ /* 19.1: only autonomous NPC roaming; existing scripted/player movement is unchanged. */if(c!==me&&u.npc&&u.roamActive&&!u.counterStaff&&!u.remote&&!u.seat&&!u.sitAnim&&!LAYED&&['L0','L1','B'].includes(nz_)&&typeof qa11NpcPeerClear==='function'&&!qa11NpcPeerClear(c,nx,nz,nz_,lvl))return false;
  u.lvl=lvl;c.position.x=nx;c.position.z=nz;return true}
 function targetY(c){const u=c.userData,x=c.position.x,z=c.position.z;if(inStair(x,z))return stairY(z);let hy_=0;try{const zn_=zoneOf(x,z,u.lvl);if(zn_&&zn_[0]==='H')hy_=HRZ}catch(e){}return u.lvl*4.2+(u.floorOffset||0)+hy_/* QA228: 상영관 바닥 높이 */}
 const SPEED=3.4;
@@ -2792,14 +2793,15 @@ function npcWander(c,dt,t){const u=c.userData;if(u.treeCeremony||u.interactionPa
    const corners=[[-6.5,-3.8],[-6.1,3.9],[-7.1,4.3],[-7.0,-1.8]];
    const idx=(u.marcusCorner=(u.marcusCorner==null?0:(u.marcusCorner+1)%corners.length));
    const [xx,zz]=corners[idx],x=BCX+xx,z=BCZ+zz;
-   if(zoneOf(x,z,0)==='B'){u.roamActive=true;u.path=[{x,z}];u.after=()=>{u.roamActive=false;u.stood=0};}
+   if(zoneOf(x,z,0)==='B'&&typeof qa11Route==='function'&&typeof qa11NpcPeerClear==='function'&&qa11NpcPeerClear(c,x,z,zn,0)){const route=qa11Route(c,x,z,zn);if(route?.length){u.roamActive=true;u.path=route;u.after=()=>{u.roamActive=false;u.stood=0};}}
    u.roamNext=t+9+Math.random()*5;return;
  }
  for(let j=0;j<8;j++){const a=Math.random()*Math.PI*2,r=.7+Math.random()*1.1,x=u.roamHome.x+Math.cos(a)*r,z=u.roamHome.z+Math.sin(a)*r;
  if(zoneOf(x,z,u.lvl)!==zn||inStair(x,z)||npcAtBoard(x,z,u.lvl))continue;if(typeof qa318Keep==='function'&&(qa318Keep(x,z,u.lvl)||qa318Keep((x+c.position.x)/2,(z+c.position.z)/2,u.lvl)))continue/* QA318: 후원함 앞 동선은 비워 둠 */;if(zn==='L0'&&x< -5.55&&z>9.1&&z<13.3)continue;if(zn==='L0'&&x< -4.9&&z>12.6&&z<16.9)continue/* QA84: 트리 둘레·뒤쪽으로는 걸어가지 않음 */;if(zn==='B'&&(Math.abs(x-BCX)<4.5&&z<BCZ+3||x>BCX+6))continue;
  if((zn==='L0'||zn==='L1')&&Array.from({length:9},(_,i)=>{const f=i/8;return blocked(c.position.x+(x-c.position.x)*f,c.position.z+(z-c.position.z)*f,u.lvl)}).some(Boolean))continue;
  if(same&&(Math.hypot(x-me.position.x,z-me.position.z)<3||mp.some(p=>Math.hypot(x-p.x,z-p.z)<2.2)))continue;
- if(u.seat)standUp(c,true);u.roamActive=true;u.path=[{x,z}];u.after=()=>{u.roamActive=false;u.stood=0};break}
+ if(typeof qa11NpcPeerClear==='function'&&!qa11NpcPeerClear(c,x,z,zn,u.lvl))continue;
+  if(u.seat)standUp(c,true);const route=typeof qa11Route==='function'&&['L0','L1','B'].includes(zn)?qa11Route(c,x,z,zn):null;if(!route?.length)continue;u.roamActive=true;u.path=route;u.after=()=>{u.roamActive=false;u.stood=0};break}
 }
 function idlePose(c,dt=.016){const u=c.userData,n=c.children[0],fade=Math.min(1,Math.max(0,dt)*9);
  u.walkBlend=Math.max(0,(u.walkBlend||0)-Math.max(0,dt)*5);

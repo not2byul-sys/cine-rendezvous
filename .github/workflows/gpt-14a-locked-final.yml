@@ -12,12 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a8a747da1035801f0fad1638929a7768f17a7d99
+          ref: af82c7f36a5e7e3888c984f61db5ef3cb9dcbdb9
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 5c30306a60181a5a9f818437c8b16042483c3cf0
+          ref: 9b26a5965502bdd7357133d5889b1a2ef1139f02
           path: checker
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -42,9 +42,11 @@ jobs:
           T="$PWD/checker/qa/ds-sync"
           O="$RUNNER_TEMP/master-evidence"
           mkdir -p "$O"
-          echo "10b0067e3667b5b94c697f65973ded32ef75c8638cfebe06451da521ecf9217a  $P/master-property-contract-index.json" | sha256sum -c
+          A="$T/r3/master-amendment-1"
+          cp "$A/master-property-contract-index.json" "$A/master-property-contract-list-frame1.json" "$A/master-property-contract-list-frame2.json" "$P/"
+          echo "3def0b9f85f03906b8a821654fb7862618d7c26ec4f87b071067e3b2bdea1fd7  $P/master-property-contract-index.json" | sha256sum -c
           set +e
-          node "$T/binding-propagation-check.cjs" --master="$P" --contract="$P/basic-property-contract.json" --dom-index="$PWD/dom/docs/design-handoff-20261203/r3/prep/master-dom-cross-review.json" --root="$PWD/candidate" --out="$O/master.md" --rows="$O/master.csv"
+          node "$T/binding-propagation-check.cjs" --master="$P" --contract="$P/basic-property-contract.json" --dom-index="$A/master-dom-cross-review-a1.json" --root="$PWD/candidate" --out="$O/master.md" --rows="$O/master.csv"
           p=$?
           node "$T/structure-check.cjs" --root="$PWD/candidate" --out="$O/structure.md"
           s=$?
@@ -64,5 +66,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-a8a747d-locked
+          name: master-af82c7f-amended
           path: ${{ runner.temp }}/master-evidence

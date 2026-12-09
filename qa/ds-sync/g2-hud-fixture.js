@@ -35,6 +35,6 @@ function g2CheckHud(issues){const eq=(k,a,b)=>{if(a!==b)issues.push(k+': '+a+' â
  if(s.kind==='option'){eq(k+' height',r.height,40);col(k+' surface',c.backgroundColor,s.state==='selected'?'rgba(245,235,223,.1411764705882353)':s.state==='hover'?'#f5ebdf1f':'transparent');}
  if(s.kind==='dropdown'){eq(k+' width',r.width,144);eq(k+' height',r.height,210);eq(k+' children',e.children.length,5);}
  if(s.kind==='action'){eq(k+' height',r.height,s.size==='small'?36:42);eq(k+' font',parseFloat(c.fontSize),s.size==='small'?13:15);eq(k+' disabled',e.disabled,s.state==='disabled');eq(k+' opacity',Number(c.opacity),s.state==='disabled'?.38:1);const expected=s.state==='hover'?(s.style==='liquid'?'#f5ebdf1f':'rgba(84,41,50,.06)'):s.state==='pressed'?(s.style==='liquid'?'#f5ebdf33':'rgba(84,41,50,.12)'):'transparent';col(k+' overlay',c.getPropertyValue('--hud-overlay').trim(),expected);}
- if(s.kind==='dock'||s.kind==='channel'||s.kind==='dropdown'||s.kind==='action'&&s.style==='liquid'){eq(k+' blur',c.backdropFilter||c.webkitBackdropFilter,'blur(18px)');if(c.boxShadow==='none')issues.push(k+' missing glass shadow')}
+ if(s.kind==='dock'||s.kind==='channel'||s.kind==='dropdown'||s.kind==='action'&&s.style==='liquid'){eq(k+' blur',c.backdropFilter||c.webkitBackdropFilter,'blur(9px)');if(c.boxShadow==='none')issues.push(k+' missing glass shadow')}
  if(r.right>innerWidth)issues.push(k+' page overflow');
  }eq('hud variants',g2Hud.length,26);}

@@ -1,0 +1,29 @@
+name: Master Selection first-pass QA
+on:
+  push:
+    branches: [qa/gpt-12-3-b-independent-20261209]
+    paths: ['.github/workflows/gpt-14a-selection.yml']
+permissions:
+  contents: read
+jobs:
+  selection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d6dc6bf1eaae14463b79f7d2c1fb593accea2044
+          path: candidate
+          persist-credentials: false
+      - name: Install isolated browser
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = d6dc6bf1eaae14463b79f7d2c1fb593accea2044
+          npm install --prefix "$RUNNER_TEMP/selection-deps" --ignore-scripts --no-fund --no-audit playwright@1.51.1
+          "$RUNNER_TEMP/selection-deps/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/selection-deps/node_modules" >> "$GITHUB_ENV"
+      - name: Existing Selection fixture at three widths
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'),path=require('path');
+          (async()=>{const browser=await chromium.launch();let failures=0;for(const width of [320,390,1280]){const page=await browser.newPage({viewport:{width,height:900}});await page.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await page.goto('file://'+path.resolve('candidate/qa/ds-sync/g2-button-preview.html'));await page.waitForFunction(()=>typeof g2CheckSelection==='function'&&typeof normalizeColor==='function');const out=await page.evaluate(()=>{const issues=[];g2CheckSelection(issues);return {count:g2Selection.length,issues}});const live=page.locator('#selection-matrix .cine-tabs[aria-label="검수용 탭"]');const tabs=live.getByRole('tab');await tabs.nth(0).focus();await tabs.nth(0).press('ArrowRight');const selected=await tabs.nth(1).getAttribute('aria-selected');await tabs.nth(1).press('End');const end=await tabs.nth(2).getAttribute('aria-selected');if(selected!=='true'||end!=='true')out.issues.push('tab keyboard regression');console.log(JSON.stringify({width,...out,keyboard:{selected,end}}));failures+=out.issues.length;await page.close()}await browser.close();process.exitCode=failures?1:0})().catch(e=>{console.error(e);process.exitCode=1});
+          JS

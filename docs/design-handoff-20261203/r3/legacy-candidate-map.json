@@ -1,0 +1,761 @@
+{
+  "status": "draft-candidates-not-authorized-runtime-replacement",
+  "sourceCommit": "1189838d87cee47a3a76f73b885e7ea428378bd3",
+  "legacyCommit": "73fd409",
+  "notes": [
+    "Exact webSyntax proves CSS identifier continuity, not variable ID identity nor all consumer semantics.",
+    "Keep all legacy definitions and old effective values in 12.6. A candidate with changed value requires visual approval; do not alias old name to r3 if it changes existing UI.",
+    "Direct consumers must be mapped by actual Figma binding/role; generic cream/ink/spacing primitive can have multiple role-specific targets. Indirect primitives are compatibility candidates only, not component targets.",
+    "No candidate is a final per-property mapping. For primitive number 4/8, prefer actual spacing/control/dimension binding in each consumer; preserve unitless legacy number until migrated."
+  ],
+  "rows": [
+    {
+      "legacyName": "--cine-cream",
+      "legacyDeclaration": "--cine-cream:var(--ds-p-color-f5ebdf);",
+      "oldValue": "#f5ebdf",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:965",
+          "path": "semantic/cream",
+          "collection": "color",
+          "webSyntax": "var(--cine-cream)",
+          "resolved": "#f5ebdf"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-modal-ink",
+      "legacyDeclaration": "--cine-modal-ink:var(--ds-p-color-f6f0ea);",
+      "oldValue": "#f6f0ea",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:968",
+          "path": "semantic/modal-ink",
+          "collection": "color",
+          "webSyntax": "var(--cine-modal-ink)",
+          "resolved": "#f6f0ea"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-modal-muted",
+      "legacyDeclaration": "--cine-modal-muted:var(--ds-p-color-c6b6b8);",
+      "oldValue": "#c6b6b8",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:969",
+          "path": "semantic/modal-muted",
+          "collection": "color",
+          "webSyntax": "var(--cine-modal-muted)",
+          "resolved": "#e5d7c6"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-wine",
+      "legacyDeclaration": "--cine-wine:var(--ds-p-color-542932);",
+      "oldValue": "#542932",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:967",
+          "path": "semantic/wine",
+          "collection": "color",
+          "webSyntax": "var(--cine-wine)",
+          "resolved": "#542932"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-burgundy",
+      "legacyDeclaration": "--cine-burgundy:var(--ds-p-color-28171d);",
+      "oldValue": "#28171d",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:966",
+          "path": "semantic/burgundy",
+          "collection": "color",
+          "webSyntax": "var(--cine-burgundy)",
+          "resolved": "#281219"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-modal-primary-ink",
+      "legacyDeclaration": "--cine-modal-primary-ink:var(--ds-p-color-211317);",
+      "oldValue": "#211317",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:971",
+          "path": "semantic/modal-primary-ink",
+          "collection": "color",
+          "webSyntax": "var(--cine-modal-primary-ink)",
+          "resolved": "#1d0d12"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-modal-secondary",
+      "legacyDeclaration": "--cine-modal-secondary:var(--ds-p-color-39252c);",
+      "oldValue": "#39252c",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:970",
+          "path": "semantic/modal-secondary",
+          "collection": "color",
+          "webSyntax": "var(--cine-modal-secondary)",
+          "resolved": "#39252c"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--type-tracking-15",
+      "legacyDeclaration": "--type-tracking-15:calc(var(--ds-p-number-neg-0-3) * 1px);",
+      "oldValue": -0.3,
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1166",
+          "path": "semantic/tracking/15",
+          "collection": "typography",
+          "webSyntax": "var(--type-tracking-15)",
+          "resolved": -0.3
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--type-tracking-14",
+      "legacyDeclaration": "--type-tracking-14:calc(var(--ds-p-number-neg-0-28) * 1px);",
+      "oldValue": -0.28,
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1162",
+          "path": "semantic/tracking/14",
+          "collection": "typography",
+          "webSyntax": "var(--type-tracking-14)",
+          "resolved": -0.28
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--type-line-height-22",
+      "legacyDeclaration": "--type-line-height-22:calc(var(--ds-p-number-22) * 1px);",
+      "oldValue": 22,
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1163",
+          "path": "semantic/line-height/22",
+          "collection": "typography",
+          "webSyntax": "var(--type-line-height-22)",
+          "resolved": 22
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--type-weight-semibold",
+      "legacyDeclaration": "--type-weight-semibold:var(--ds-p-number-600);",
+      "oldValue": 600,
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1144",
+          "path": "semantic/weight/semibold",
+          "collection": "typography",
+          "webSyntax": "var(--type-weight-semibold)",
+          "resolved": 600
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--cine-cream-muted",
+      "legacyDeclaration": "--cine-cream-muted:var(--ds-p-color-725d52);",
+      "oldValue": "#725d52",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:972",
+          "path": "semantic/cream-muted",
+          "collection": "color",
+          "webSyntax": "var(--cine-cream-muted)",
+          "resolved": "#725d52"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--type-family-ui",
+      "legacyDeclaration": "--type-family-ui:var(--ds-p-font-family-noto-sans-kr);",
+      "oldValue": "Noto Sans KR",
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1138",
+          "path": "semantic/family/ui",
+          "collection": "typography",
+          "webSyntax": "var(--type-family-ui)",
+          "resolved": "Noto Sans KR"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--type-line-height-20",
+      "legacyDeclaration": "--type-line-height-20:calc(var(--ds-p-number-20) * 1px);",
+      "oldValue": 20,
+      "classification": "direct",
+      "criterion": "exact webSyntax (new ID); verify consumer role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1206",
+          "path": "semantic/line-height/20",
+          "collection": "typography",
+          "webSyntax": "var(--type-line-height-20)",
+          "resolved": 20
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-4",
+      "legacyDeclaration": "--ds-p-number-4:4;",
+      "oldValue": 4,
+      "classification": "direct",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:944",
+          "path": "primitive/number/4",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 4
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-8",
+      "legacyDeclaration": "--ds-p-number-8:8;",
+      "oldValue": 8,
+      "classification": "direct",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:958",
+          "path": "primitive/number/8",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 8
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-font-family-noto-sans-kr",
+      "legacyDeclaration": "--ds-p-font-family-noto-sans-kr:'Noto Sans KR', sans-serif;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive family role",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1137",
+          "path": "primitive/font/family/noto-sans-kr",
+          "collection": "typography",
+          "webSyntax": null,
+          "resolved": "Noto Sans KR"
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-1",
+      "legacyDeclaration": "--ds-p-number-1:1;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:951",
+          "path": "primitive/number/1",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 1
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-10",
+      "legacyDeclaration": "--ds-p-number-10:10;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1171",
+          "path": "primitive/number/10",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 10
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-11",
+      "legacyDeclaration": "--ds-p-number-11:11;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:946",
+          "path": "primitive/number/11",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 11
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-12",
+      "legacyDeclaration": "--ds-p-number-12:12;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:956",
+          "path": "primitive/number/12",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 12
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-14",
+      "legacyDeclaration": "--ds-p-number-14:14;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:947",
+          "path": "primitive/number/14",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 14
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-15",
+      "legacyDeclaration": "--ds-p-number-15:15;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:957",
+          "path": "primitive/number/15",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 15
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-16",
+      "legacyDeclaration": "--ds-p-number-16:16;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:963",
+          "path": "primitive/number/16",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 16
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-18",
+      "legacyDeclaration": "--ds-p-number-18:18;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1136",
+          "path": "primitive/number/18",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 18
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-2",
+      "legacyDeclaration": "--ds-p-number-2:2;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1210",
+          "path": "primitive/number/2",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 2
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-20",
+      "legacyDeclaration": "--ds-p-number-20:20;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:954",
+          "path": "primitive/number/20",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 20
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-22",
+      "legacyDeclaration": "--ds-p-number-22:22;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:964",
+          "path": "primitive/number/22",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 22
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-24",
+      "legacyDeclaration": "--ds-p-number-24:24;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:945",
+          "path": "primitive/number/24",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 24
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-26",
+      "legacyDeclaration": "--ds-p-number-26:26;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1177",
+          "path": "primitive/number/26",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 26
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-28",
+      "legacyDeclaration": "--ds-p-number-28:28;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1167",
+          "path": "primitive/number/28",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 28
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-29",
+      "legacyDeclaration": "--ds-p-number-29:29;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1199",
+          "path": "primitive/number/29",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 29
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-3",
+      "legacyDeclaration": "--ds-p-number-3:3;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1217",
+          "path": "primitive/number/3",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 3
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-32",
+      "legacyDeclaration": "--ds-p-number-32:32;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:942",
+          "path": "primitive/number/32",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 32
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-36",
+      "legacyDeclaration": "--ds-p-number-36:36;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1216",
+          "path": "primitive/number/36",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 36
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-42",
+      "legacyDeclaration": "--ds-p-number-42:42;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:962",
+          "path": "primitive/number/42",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 42
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-46",
+      "legacyDeclaration": "--ds-p-number-46:46;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:949",
+          "path": "primitive/number/46",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 46
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-48",
+      "legacyDeclaration": "--ds-p-number-48:48;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:955",
+          "path": "primitive/number/48",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 48
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-6",
+      "legacyDeclaration": "--ds-p-number-6:6;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:961",
+          "path": "primitive/number/6",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 6
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-600",
+      "legacyDeclaration": "--ds-p-number-600:600;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1143",
+          "path": "primitive/number/600",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": 600
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-neg-0-28",
+      "legacyDeclaration": "--ds-p-number-neg-0-28:-0.28;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1161",
+          "path": "primitive/number/neg-0-28",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": -0.28
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-neg-0-3",
+      "legacyDeclaration": "--ds-p-number-neg-0-3:-0.3;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1165",
+          "path": "primitive/number/neg-0-3",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": -0.3
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-neg-0-45",
+      "legacyDeclaration": "--ds-p-number-neg-0-45:-0.45;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1182",
+          "path": "primitive/number/neg-0-45",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": -0.45
+        }
+      ],
+      "status": "candidate-not-approved"
+    },
+    {
+      "legacyName": "--ds-p-number-neg-0-5",
+      "legacyDeclaration": "--ds-p-number-neg-0-5:-0.5;",
+      "oldValue": null,
+      "classification": "indirect",
+      "criterion": "same primitive path suffix; preserve raw unitless value, component must use its actual bound semantic token",
+      "candidates": [
+        {
+          "id": "VariableID:1659:1155",
+          "path": "primitive/number/neg-0-5",
+          "collection": "dimension",
+          "webSyntax": null,
+          "resolved": -0.5
+        }
+      ],
+      "status": "candidate-not-approved"
+    }
+  ]
+}

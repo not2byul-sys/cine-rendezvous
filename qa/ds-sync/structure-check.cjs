@@ -91,7 +91,8 @@ function literals(prop, rest) {
 
 function check(files, defined, allow, bind) {
   const rows = []; const viol = [];
-  const isAllowed = v => allow.some(a => (!a.file || a.file === v.file) && (!a.kind || a.kind === v.kind) && (!a.prop || a.prop === v.prop) && (!a.value || a.value === v.value) && (!a.ctx || new RegExp(a.ctx).test(v.ctx)));
+  // 예외는 파일 · 종류 · 선택자 · 속성 · 값이 모두 글자 그대로 같을 때만 적용한다(정규식 · 일부만 지정 금지)
+  const isAllowed = v => allow.some(a => a.file === v.file && a.kind === v.kind && a.ctx === v.ctx && a.prop === v.prop && a.value === v.value);
   for (const f of files) {
     const decls = parse(f.css); const c = { file: f.name, decl: decls.length, A: 0, B: 0, C: 0, D: 0, E: 0, allowed: 0 };
     const add = (kind, d, value) => { const v = { file: f.name, kind, ctx: d.ctx, prop: d.prop, value }; if (isAllowed(v)) { c.allowed++; return; } c[kind[0]]++; viol.push(v); };
@@ -162,8 +163,8 @@ if (!args['no-bindings']) {
     bind = { map, files: bfiles, tokenNames: new Set(Object.values(map.variables || {}).map(v => v.name).concat(map.asisKeep || [], map.asisFrozen || [])) };
   }
 }
-// 예외는 좁게: 파일 · 종류 · 값 · 사유가 모두 있어야 한다(빈 객체나 선택자 정규식만으로 넓게 허용하는 것 금지)
-for (const a of allow) if (!a || !a.file || !a.kind || !a.value || !a.reason) fatal.push('예외 형식 오류(file · kind · value · reason 필수): ' + JSON.stringify(a));
+// 예외는 좁게: 파일 · 종류 · 선택자 · 속성 · 값 · 사유 · 승인자가 모두 있어야 한다
+for (const a of allow) if (!a || !a.file || !a.kind || !a.ctx || !a.prop || !a.value || !a.reason || !a.approvedBy) fatal.push('예외 형식 오류(file · kind · ctx · prop · value · reason · approvedBy 필수): ' + JSON.stringify(a));
 if (fatal.length) { console.error('구조 검사 실패(검사 대상 누락):\n- ' + fatal.join('\n- ')); process.exit(1); }
 const { rows, viol } = check(files, defined, allow, bind);
 // Master 층(탐지): Basic이 아닌 부품 CSS 전체 ↔ Master 49패밀리의 바인딩 변수 합집합

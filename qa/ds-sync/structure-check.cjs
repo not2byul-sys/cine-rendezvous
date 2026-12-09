@@ -212,7 +212,8 @@ if (!args['no-bindings']) {
     // 묶인 ID 목록은 수정안까지 적용한 계약에서 파생된 것이어야 한다: 목록에 적힌 계약 · 수정안 지문 = 잠금 파일의 지문
     if (!args.bound) { const lk = f => { const q = path.join(__dirname, 'r3', f); return fs.existsSync(q) ? JSON.parse(read(q)).sha256 : null; }; const cs = lk('basic-contract.lock.json'), as = lk('basic-contract-amendment.lock.json'), src = bjson.source || {};
       if (!cs || src.contractSha256 !== cs) fatal.push('basic-bound-ids.json 이 잠긴 계약에서 파생된 것이 아님(계약 지문 불일치) — binding-propagation-check.cjs --write-bound-ids 로 다시 만든다');
-      if ((src.amendmentSha256 || null) !== as) fatal.push('basic-bound-ids.json 이 잠긴 수정안까지 적용된 것이 아님(수정안 지문 불일치)'); }
+      const locks = [as]; for (let n = 2; lk('basic-contract-amendment-' + n + '.lock.json'); n++) locks.push(lk('basic-contract-amendment-' + n + '.lock.json')); const have = src.amendments || (src.amendmentSha256 ? [src.amendmentSha256] : []);
+      if (JSON.stringify(have) !== JSON.stringify(locks.filter(Boolean))) fatal.push('basic-bound-ids.json 이 잠긴 수정안 전부(순서대로)까지 적용된 것이 아님(수정안 지문 불일치)'); }
     if (!map.variables || !Object.keys(map.variables).length) fatal.push('tokens.map.json 에 변수가 없음');
     for (const b of BASIC) { if (!bfiles[b] || !(bfiles[b].ids || []).length) fatal.push('바인딩 ID 집합이 비어 있음: ' + b); if (!files.some(f => f.name === b)) fatal.push('필수 Basic 부품 CSS 없음: ' + b); }
     bind = { map, files: bfiles, tokenNames: new Set(Object.values(map.variables || {}).map(v => v.name).concat(map.asisKeep || [], map.asisFrozen || [])) };

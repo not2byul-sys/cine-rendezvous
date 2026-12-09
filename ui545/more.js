@@ -46,13 +46,25 @@ if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSna
  if(blocked)body.append(E('p','muted','상영 중에는 간식을 구매할 수 없어요'));
  modal.open({title:'내 간식',content:body,buttons})}}
  
-/* ── 선물 고르기: 고르는 화면만 바꾸고, 건네기는 운영(#qa295)의 처리 그대로 ── */
-if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295Open=function(target){_g.apply(this,arguments);const w=$('qa295');if(!w)return;const L=safe(()=>qa295Items(),[]);const r=E('div','vc-extra');
-  const pick=i=>{modal.close();const b=w.querySelector('.it[data-i="'+i+'"]');if(b)b.click();else w.remove()};
-  for(const [title,f] of [['손에 든 것',x=>x.t==='held'],['수집함 · 소품·패키지',x=>x.t==='keep'||x.t==='wrap'],['수집함 · 카드',x=>x.t==='card']]){const g=L.map((x,i)=>[x,i]).filter(([x])=>f(x));if(!g.length)continue;const grid=E('div','cards');r.append(E('h3','',title),grid);
-   for(const [x,i] of g){const b=B('',()=>pick(i),'gift-slot'),frame=E('div','gift-image');frame.dataset.kind=x.t==='card'?'card':'snack';if(x.img){const im=E('img');im.alt='';im.src=x.img;im.onerror=()=>{im.remove();frame.append(E('span','noimg','이미지 준비 중'))};frame.append(im)}else frame.append(E('span','noimg','이미지 준비 중'));b.append(frame,E('span','',x.nm));grid.append(b)}}
-  if(!r.children.length)r.append(E('p','empty','선물할 것이 없어요.'));
-  modal.open({title:(safe(()=>target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:r,buttons:[],onClose:()=>{const x=$('qa295');if(x)x.remove()}})}}
+/* G3-3: single List_1 / gift instance (531:2506 -> 1354:21282 -> 1341:25475).
+   Legacy callback owns item mutation, reply reward and confirmation. */
+if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295Open=function(target){
+ return _g.call(this,target,(L,choose)=>{
+  const root=E('div','cine-list-module cine-gift-picker'),grid=E('div','cine-list-module__grid');
+  root.append(grid);let used=false;
+  for(const [i,x] of L.entries()){
+   const slot=E('article','cine-slot');slot.dataset.state='default';
+   const button=B('',()=>{if(used||!modal.isOpen()||!root.isConnected||!modal.element.contains(root))return;used=true;if(modal.close('gift-select'))choose(i);else used=false},'cine-gift-choice');
+   button.setAttribute('aria-label',x.nm+' 선물하기');
+   const media=E('div','cine-slot__media cine-media');media.dataset.kind=x.t==='card'?'gift-card':'gift-object';
+   const fallback=()=>{media.replaceChildren(E('span','cine-media__unavailable',x.em||'이미지 없음'))};
+   if(x.img){const img=E('img');img.alt='';img.src=x.img;img.onerror=fallback;media.append(img)}else fallback();
+   const label=E('div','cine-slot__label');label.append(E('strong','cine-slot__name',x.nm));
+   button.append(media,label);slot.append(button);grid.append(slot);
+  }
+  return modal.open({title:(safe(()=>target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,buttons:[],listPattern:'gift'});
+ });
+}}
 
 /* ── 안내창(notice) → 공통 모달 ─────────────────────── */
 if(typeof notice==='function'){const _n=notice;U._prodNotice=_n;notice=function(t,sub,btns){try{const body=E('div','ui545-notice');body.innerHTML=String(sub||'');/* 운영이 만든 문구(이름은 운영에서 이미 escape) */

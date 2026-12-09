@@ -6920,8 +6920,10 @@ html body.cineseat #hb button#qa133full{display:inline-flex!important;width:36px
  window.qa295Has=()=>items().length>0;
  const THX=['고마워요, 소중히 간직할게요.','어머, 이런 걸 주시다니. 정말 고마워요.','와, 이건 꼭 갖고 싶었어요!','잘 받을게요. 오늘 하루가 좋아졌어요.'];
  const close=()=>{const e=$('qa295');if(e)e.remove()};
- window.qa295Open=target=>{if(!target)return;const L=items();if(!L.length){toast('선물할 것이 없어요');return}
-  close();const w=document.createElement('div');w.id='qa295';
+ window.qa295Open=(target,render)=>{if(!target)return;const L=items();if(!L.length){toast('선물할 것이 없어요');return}
+  close();/* G3-3: modern picker consumes this exact snapshot and same gift handler, without legacy DOM. */
+  if(typeof render==='function'){let used=false;const choose=i=>{if(used||!Number.isInteger(i)||!L[i])return false;used=true;give(target,L[i]);return true};return render(L,choose)}
+  const w=document.createElement('div');w.id='qa295';
   const sec=(t,f)=>{const g=L.map((x,i)=>[x,i]).filter(([x])=>f(x));if(!g.length)return '';
    return `<h3>${t}</h3><div class="grid">${g.map(([x,i])=>`<button type="button" class="it" data-i="${i}">${x.img?`<img alt="" src="${x.img}">`:`<span class="em">${x.em||'🎁'}</span>`}<b>${esc(x.nm)}</b></button>`).join('')}</div>`};
   w.innerHTML=`<div class="dlg" role="dialog" aria-label="선물 고르기"><header><div><h2>${esc(target.userData.displayName||'')}에게 주기</h2><p>건네줄 선물을 골라 주세요</p></div><button class="close" type="button" data-k="x" aria-label="닫기">✕</button></header><div class="body">${sec('손에 든 것',x=>x.t==='held')}${sec('수첩 · 소품',x=>x.t==='keep'||x.t==='wrap')}${sec('수첩 · 카드',x=>x.t==='card')}</div></div>`;

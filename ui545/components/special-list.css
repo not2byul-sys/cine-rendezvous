@@ -50,3 +50,18 @@
    choices, not approved consumer breakpoint changes. Exact runtime
    card/Polaroid renderers, image data, editor preview and action hooks
    must be reused rather than replaced by these specimen wrappers. */
+
+/* List_1 gift case 1354:21282: 440px instance, same common header and slots;
+   no footer in Figma. Old order and snack actions are unaffected. */
+.cine-dialog-frame[data-list-width="440"]{max-width:var(--modal-width-440-358)}
+.vc-modal.cine-dialog-frame[data-cine-pattern="gift"]{width:min(var(--modal-width-440-358),calc(100% - var(--spacing-32)));background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border)}
+.vc-modal[data-cine-pattern="gift"] .cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
+.vc-modal[data-cine-pattern="gift"] .cine-dialog-heading{padding:var(--spacing-0)}
+.vc-modal[data-cine-pattern="gift"] .cine-list-frame__body{padding:var(--spacing-0);overflow:auto}
+.cine-gift-picker .cine-list-module__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vc-modal[data-cine-pattern="gift"] .cine-gift-choice{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:var(--spacing-0);border:0;border-radius:inherit;background:transparent;text-align:start;overflow:hidden}
+.cine-gift-picker .cine-slot__media{display:grid;place-items:center}
+.cine-gift-picker .cine-slot__media>img{object-fit:contain}
+.cine-gift-picker .cine-slot__label{width:100%}
+.cine-gift-picker .cine-gift-choice:focus-visible{outline:var(--stroke-width-1) solid var(--cine-cream);outline-offset:calc(-1 * var(--stroke-width-1))}
+@media(hover:hover){.cine-gift-picker .cine-gift-choice:hover{box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border)}}

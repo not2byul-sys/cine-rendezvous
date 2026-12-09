@@ -15,7 +15,7 @@ for f in os.listdir(src):
 idx_name = 'master-property-contract-index.json'
 idx = json.load(open(os.path.join(out, idx_name), encoding='utf8'))
 log = []
-for p in P['patch']:
+for p in P.get('patch', []):
     name = os.path.basename(p['path']); fp = os.path.join(out, name); raw = open(fp, 'rb').read()
     if gblob(raw) != p['baseBlob']: sys.exit(f'원본 지문 다름: {name} {gblob(raw)} != {p["baseBlob"]}')
     d = json.loads(raw.decode('utf8'))
@@ -38,12 +38,36 @@ for p in P['patch']:
     fe = [f for f in idx['files'] if name.endswith('-' + f['name'] + '.json')]
     if len(fe) != 1: sys.exit(f'인덱스에 {name} 항목이 {len(fe)}개')
     fe[0]['blob'] = gblob(nb)
+moved = 0
+for p in P.get('patches', []):
+    # 수정안 2 형식: 보류(deferred) 줄을 정확히 같은 내용으로 찾아 빼고, 대응(contracts) 줄로 옮긴다(원본 ID · 변수 순서 그대로)
+    name = 'master-property-contract-' + p['name'] + '.json'; fp = os.path.join(out, name); raw = open(fp, 'rb').read()
+    if gblob(raw) != p['baseBlob']: sys.exit(f'원본 지문 다름: {name} {gblob(raw)} != {p["baseBlob"]}')
+    d = json.loads(raw.decode('utf8')); vs = [v for v in d['variants'] if v.get('variantId') == p['variantId']]
+    if len(vs) != 1: sys.exit(f'변형 {p["variantId"]} 가 {len(vs)}개')
+    v = vs[0]
+    for r in p['rows']:
+        hit = [i for i, x in enumerate(v.get('deferred', [])) if x == r['from']]
+        if len(hit) != 1: sys.exit(f'보류 줄이 정확히 1개가 아님({len(hit)}): {name} {r["from"].get("nodeId")} {r["from"].get("figmaProperty")}')
+        f0, t0 = dict(r['from']), dict(r['to']); f0.pop('reason', None); f0.pop('cssTarget', None); t1 = dict(t0); t1.pop('cssTarget', None)
+        if f0 != t1: sys.exit(f'대상 선택자 말고 다른 칸이 바뀜: {name} {r["from"].get("nodeId")} {r["from"].get("figmaProperty")}')
+        if not t0.get('cssTarget'): sys.exit('대상 선택자 없음')
+        v['deferred'].pop(hit[0]); v['contracts'].append(t0); moved += 1; log.append(f'{name} {t0["nodeId"]} {t0["figmaProperty"]}/{t0["cssProperty"]}: 보류 → 대응 {t0["cssTarget"]}')
+    nb = (json.dumps(d, ensure_ascii=False, indent=1) + '\n').encode('utf8'); open(fp, 'wb').write(nb)
+    fe = [f for f in idx['files'] if f['name'] == p['name']]
+    if len(fe) != 1: sys.exit(f'인덱스에 {p["name"]} 항목이 {len(fe)}개')
+    fe[0]['blob'] = gblob(nb)
+if moved:
+    st = idx['stats']; st['mapped'] += moved
+    if st.get('deferred', 0) >= moved: st['deferred'] -= moved
+    else: sys.exit('인덱스 보류 수보다 옮긴 줄이 많음')
+    if 'after' in P and (st['mapped'], st['deferred'] + st.get('hidden', 0)) != (P['after']['mapped'], P['after']['deferred']): sys.exit(f'수정안의 after 와 다름: {st}')
 idx['amendments'] = idx.get('amendments', []) + [{'proposal': os.path.basename(prop), 'status': P.get('status'), 'baseCommit': P.get('baseCommit'), 'changes': len(log)}]
 open(os.path.join(out, idx_name), 'w', encoding='utf8').write(json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
 if len(sys.argv) > 5:
     X = json.load(open(sys.argv[4], encoding='utf8')); n = 0
     allsel = {}
-    for p in P['patch']:
+    for p in P.get('patch', []):
         for r in p.get('reuse', []): allsel[r['nodeId']] = r['to']
     for ref in X.get('basicReferences', []):
         if ref.get('nodeId') in allsel:

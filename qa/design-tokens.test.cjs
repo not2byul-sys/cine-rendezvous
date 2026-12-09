@@ -207,7 +207,89 @@ test('NPC popover placement stays inside viewport and above dock', () => {
   assert.deepStrictEqual(place({...m,x:80,y:740}), {x:92,y:612,side:'right'});
   assert.deepStrictEqual(place({...m,x:80,y:-10}), {x:92,y:12,side:'right'});
   assert.match(html,/left:var\(--cine-npc-left,12px\)!important;right:auto!important;top:var\(--cine-npc-top,60px\)!important;bottom:auto!important/);
-  assert.match(html,/if\(el\.dataset\.dialogue!=='npc'\)\{el\.hidden=false;return\}/);
+  assert.match(html,/if\(el&&el\.dataset\.dialogue!=='npc'\)el\.hidden=false/);
+});
+
+test('NPC popover clears both speech bubbles or hides when there is no room', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const match = html.match(/function cineNpcPopoverPlacement\([\s\S]*?\n\}/);
+  const place = new Function(match[0] + ';return cineNpcPopoverPlacement')();
+  for (const right of [320, 390, 1280]) {
+    const viewport = {left:0, top:0, right, bottom:540};
+    const speech = [
+      {left:75, top:160, right:248, bottom:284},
+      {left:35, top:306, right:220, bottom:405}
+    ];
+    const input = {x:110, y:200, w:150, h:128, ...viewport, mobile:right<700, speech};
+    const result = place(input);
+    assert.ok(result);
+    assert.ok(result.x>=12 && result.y>=12 && result.x+150<=right-12 && result.y+128<=528);
+    for(const r of speech){
+      assert.ok(result.x+150+12<=r.left || result.x>=r.right+12 ||
+        result.y+128+12<=r.top || result.y>=r.bottom+12);
+    }
+  }
+
+  const keyboardViewport = {x:180, y:180, w:150, h:128, left:20, top:95, right:340, bottom:325, mobile:true};
+  const covering = {left:25, top:125, right:335, bottom:300};
+  assert.equal(place({...keyboardViewport, speech:[covering]}), null);
+  assert.ok(place({...keyboardViewport, speech:[]}));
+  assert.match(html,/tick\(\);cinePlaceNpcPopover\(\)/);
+  assert.match(html,/\[data-placement="blocked"\]\{visibility:hidden!important\}/);
+});
+
+test('speech rectangle matches the projected sprite size and anchor', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const match = html.match(/function cineSpeechRect\([\s\S]*?\n\}/);
+  const THREE = require('../vendor/three.min.js');
+  const rect = new Function('THREE', match[0] + ';return cineSpeechRect')(THREE);
+  const camera = new THREE.PerspectiveCamera(90, 2, 0.1, 100);
+  camera.updateMatrixWorld(true);
+  const actor = new THREE.Group();
+  actor.position.z = -5;
+  actor.scale.setScalar(2);
+  const speech = new THREE.Sprite(new THREE.SpriteMaterial({sizeAttenuation:false}));
+  speech.scale.set(0.5, 0.25, 1);
+  speech.center.set(0.5, 0.25);
+  actor.add(speech);
+  function check(expected){
+    const result = rect(speech,camera,800,400);
+    for (const key of Object.keys(expected)) assert.ok(Math.abs(result[key]-expected[key])<1e-6);
+  }
+  check({left:300,top:125,right:500,bottom:225});
+  actor.position.z = -10;
+  check({left:300,top:125,right:500,bottom:225});
+  speech.material.sizeAttenuation = true;
+  check({left:390,top:192.5,right:410,bottom:202.5});
+  speech.visible = false;
+  assert.equal(rect(speech,camera,800,400),null);
+  speech.visible = true;
+  actor.position.z = 5;
+  assert.equal(rect(speech,camera,800,400),null);
+});
+
+test('flower vendor stays at the original stand through idle and customer interaction', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const source = html.match(/function vendTick\([\s\S]*?(?=\n\/\* QA06: sliding shelf)/)[0];
+  const vendor = {userData:{arms:[{rotation:{}}]}, position:{x:1.6,y:0,z:9}, rotation:{y:0}};
+  const target = {};
+  const player = {position:{x:3,z:10}};
+  const calls = [];
+  const tick = new Function('VENDS','space','ORD','VSTAFF','me','ACTOR_SESSION','$','sayB','idlePose','targetY',
+    source + ';return vendTick')(
+    [{v:vendor,hb:{userData:{act:{pt:target}}}}],
+    0,null,{},player,{phase:'menu'},()=>({hidden:true}),()=>calls.push('sales call'),()=>{},()=>0
+  );
+  tick(5);
+  assert.equal(calls.length,1);
+  vendor.userData.interactionPause = true;
+  tick(5);
+  assert.equal(vendor.position.x,1.6);
+  assert.equal(vendor.position.z,9);
+  assert.deepEqual(target,{x:1.6,z:9.9});
+  assert.equal(vendor.rotation.y,Math.atan2(1.4,1));
+  assert.equal(calls.length,1);
+  assert.match(html,/if\(u\.seat\|\|u\.counterStaff\|\|u\.trayVendor\|\|zone!==curZone\(me\)\)return null/);
 });
 
 test('TO-BE 전환 목록은 적힌 파일 · 선택자 · 속성 · 값에서만 허용된다(넓히면 실패)', () => {

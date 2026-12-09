@@ -26,7 +26,7 @@ const speech=worldEl('div','cine-speech','오늘도 영화 보러 오셨군요.'
 worldGroupEl=worldGroup('Tooltip · 1');
 const tooltip=worldEl('div','cine-tooltip','로비음악 끄기');tooltip.setAttribute('role','tooltip');worldSample(worldGroupEl,'Label',tooltip);g2World.push({kind:'tooltip',el:tooltip});
 worldGroupEl=worldGroup('Notification · 6');
-const toast=worldEl('div','cine-notice-toast','👜  가방에 넣었어요');worldSample(worldGroupEl,'Toast',toast);g2World.push({kind:'toast',el:toast});
+const toast=worldEl('div','cine-notice-toast');toast.append(worldEl('span','cine-notice-toast__text','👜  가방에 넣었어요'));worldSample(worldGroupEl,'Toast',toast);g2World.push({kind:'toast',el:toast});
 const guide=worldEl('div','cine-guide');guide.append(g2WorldGlyph('guide'),worldEl('span','','의상과 닉네임을 바꿀 수 있어요'));worldSample(worldGroupEl,'Guide',guide);g2World.push({kind:'guide',el:guide});
 function giftControl(kind){const b=worldButton('cine-gift-control');b.dataset.kind=kind;if(kind==='dismiss'){b.setAttribute('aria-label','선물 알림 닫기');b.append(g2WorldGlyph('giftClose'));}else b.textContent='확인';b.addEventListener('click',()=>worldAction(kind==='dismiss'?'알림 닫기':'선물 확인'));return b}
 function giftBody(){const e=worldEl('div','cine-gift-body');e.append(worldEl('span','cine-gift-body__text','🎁  선물이 도착했어요'),giftControl('action'),giftControl('dismiss'));return e}
@@ -48,7 +48,7 @@ function g2CheckWorld(issues){
  if(s.kind==='self'){eq(k+' width',r.width,19);eq(k+' height',r.height,19)}
  if(s.kind==='speech'){eq(k+' height',r.height,42);eq(k+' radius',parseFloat(c.borderTopLeftRadius),11);col(k+' color',c.color,'#2a1418')}
  if(s.kind==='tooltip'){eq(k+' height',r.height,32);col(k+' background',c.backgroundColor,'#141414')}
- if(s.kind==='toast'){eq(k+' height',r.height,44);col(k+' background',c.backgroundColor,'#fff');eq(k+' font',parseFloat(c.fontSize),16)}
+ if(s.kind==='toast'){eq(k+' height',r.height,44);col(k+' background',c.backgroundColor,'#fff');eq(k+' font',parseFloat(c.fontSize),16);const text=e.firstElementChild.getBoundingClientRect();near(k+' source text height',text.height,24);near(k+' source text top',text.top-r.top,10);near(k+' source text left',text.left-r.left,20);const clone=e.cloneNode(true);clone.style.position='absolute';clone.style.visibility='hidden';e.parentElement.append(clone);try{clone.firstElementChild.append(document.createElement('br'),document.createTextNode('보관함에서 확인하세요'));near(k+' two-line text height',clone.firstElementChild.getBoundingClientRect().height,48);near(k+' two-line toast height',clone.getBoundingClientRect().height,68);clone.firstElementChild.replaceChildren(document.createTextNode('👜  가방에 넣었어요'));clone.style.paddingBlock='12px';near(k+' negative control nominal padding height',clone.getBoundingClientRect().height,48)}finally{clone.remove()}}
  if(s.kind==='guide'){eq(k+' height',r.height,47);eq(k+' width',r.width,190)}
  if(s.kind==='gift')near(k+' height',r.height,51.8);
  if(s.kind==='giftBody'){eq(k+' height',r.height,42);col(k+' background',c.backgroundColor,'#f0d5d6')}

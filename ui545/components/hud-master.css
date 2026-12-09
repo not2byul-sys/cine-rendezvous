@@ -3,24 +3,25 @@
 .cine-hud-dock,.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-dropdown,.cine-hud-action{
  box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);color:var(--cine-cream);
 }
-.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]{
+.cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"],
+#ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"],#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown{
  background-color:var(--ds-color-semantic-liquid-surface);border:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);
  box-shadow:inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--effect-color-ffffff-22),var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28);
  /* Figma background blur radius R maps to CSS standard deviation R/2 (Basic gate). */
  backdrop-filter:blur(calc(var(--effect-blur-18) / 2));-webkit-backdrop-filter:blur(calc(var(--effect-blur-18) / 2));
 }
-.cine-hud-dock{display:flex;width:min(100%,376px);height:var(--cine-hud-height);gap:var(--cine-hud-gap);padding:var(--cine-hud-padding);border-radius:var(--cine-hud-radius);align-items:center}
+.cine-hud-dock,#ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]{display:flex;width:min(var(--cine-dock-limit,100%),var(--cine-dock-width,376px));height:var(--cine-hud-height);min-height:var(--cine-hud-height);gap:var(--cine-hud-gap);padding:var(--cine-hud-padding);border-radius:var(--cine-hud-radius);align-items:center;justify-content:center}
 .cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action{appearance:none;margin:0;cursor:pointer}
-.cine-hud-item{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:var(--cine-hud-gap);height:var(--cine-hud-item-height);width:70px;padding:var(--spacing-2) var(--spacing-0);border:0;border-radius:var(--cine-hud-item-radius);background:transparent;font-size:var(--type-size-10);line-height:var(--type-line-height-14);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-10)}
-.cine-hud-item>svg{display:block;width:var(--cine-hud-icon);height:var(--cine-hud-icon);flex:none}
-.cine-hud-item[aria-pressed="true"]{background:var(--cine-cream);color:var(--cine-wine)}
-.cine-hud-channel,.cine-hud-option{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-0);font-weight:var(--type-weight-medium);font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);letter-spacing:var(--type-tracking-13);text-align:left}
-.cine-hud-channel{width:var(--size-hud-channel-width-112);height:var(--size-hud-control-height);padding:var(--spacing-0) var(--spacing-12);border-radius:var(--cine-pill-radius)}
+.cine-hud-item,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item{display:flex;flex:1 1 70px;flex-direction:column;align-items:center;justify-content:center;gap:var(--cine-hud-gap);height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);width:70px;max-width:70px;padding:var(--spacing-2) var(--spacing-0);border:0;border-radius:var(--cine-hud-item-radius);background:transparent;color:var(--cine-cream);font-family:var(--type-family-ui);font-size:var(--type-size-10);line-height:var(--type-line-height-14);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-10)}
+.cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>img{display:block;width:var(--cine-hud-icon);height:var(--cine-hud-icon);flex:none}
+.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[data-context-primary],#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item[aria-pressed="true"]{background:var(--cine-cream);color:var(--cine-wine)}
+.cine-hud-channel,.cine-hud-option,#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-0);font-weight:var(--type-weight-medium);font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);letter-spacing:var(--type-tracking-13);text-align:left}
+.cine-hud-channel,#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel{width:var(--size-hud-channel-width-112);height:var(--size-hud-control-height);min-height:var(--size-hud-control-height);padding:var(--spacing-0) var(--spacing-12);border-radius:var(--cine-pill-radius)}
 .cine-hud-channel>svg{width:14px;height:14px;flex:none}
-.cine-hud-option{width:100%;height:var(--size-hud-channel-option-height-40);padding:var(--spacing-0) var(--spacing-10);border-radius:var(--radius-11);border:0;background:transparent}
-.cine-hud-option__count{font-size:var(--type-size-11);line-height:var(--ds-type-semantic-line-height-16);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-11);color:var(--ds-color-semantic-modal-muted)}
-.cine-hud-option[aria-selected="true"]{background:var(--color-hud-selected-overlay)}
-.cine-hud-dropdown{display:flex;flex-direction:column;width:var(--size-hud-channel-dropdown-width-144);padding:var(--spacing-4);border-radius:var(--radius-16);gap:var(--spacing-0)}
+.cine-hud-option,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{width:100%;height:var(--size-hud-channel-option-height-40);min-height:var(--size-hud-channel-option-height-40);padding:var(--spacing-0) var(--spacing-10);border-radius:var(--radius-11);border:0;background:transparent}
+.cine-hud-option__count,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option>.cine-hud-option__count{font-size:var(--type-size-11);line-height:var(--ds-type-semantic-line-height-16);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-11);color:var(--ds-color-semantic-modal-muted)}
+.cine-hud-option[aria-selected="true"],#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option[aria-selected="true"]{background:var(--color-hud-selected-overlay)}
+.cine-hud-dropdown,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown{display:flex;flex-direction:column;width:var(--size-hud-channel-dropdown-width-144);padding:var(--spacing-4);border-radius:var(--radius-16);gap:var(--spacing-0)}
 .cine-hud-action{display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-rsp-button-gap);height:var(--ds-rsp-button-height-md);padding:var(--spacing-0) var(--ds-rsp-button-padding-x-md);border-radius:var(--ds-rsp-button-radius-pill);font-size:var(--ds-rsp-button-font-size-md);line-height:var(--ds-rsp-button-line-height-md);font-weight:var(--type-weight-medium);letter-spacing:0;--hud-overlay:transparent;background-image:linear-gradient(var(--hud-overlay),var(--hud-overlay))}
 .cine-hud-action[data-size="small"]{height:var(--ds-rsp-button-height-sm);padding:var(--spacing-0) var(--ds-rsp-button-padding-x-sm);font-size:var(--ds-rsp-button-font-size-sm);line-height:var(--ds-rsp-button-line-height-sm)}
 .cine-hud-action[data-style="emphasis"]{border:0;background-color:var(--cine-cream);color:var(--ds-color-semantic-burgundy);opacity:calc(var(--opacity-action-emphasis) / 100);--hud-hover:var(--color-action-emphasis-hover);--hud-pressed:var(--color-action-emphasis-pressed)}
@@ -40,3 +41,18 @@
 :is(.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action):focus-visible{outline:2px solid var(--cine-cream);outline-offset:2px}
 /* Channel counts, selected states and live actions come from caller data.
    No game controls, navigation, account or network mutations are introduced. */
+
+/* G4 live consumer bridge. 543:5337 desktop 376; mobile available 366;
+ * zone instances 529:1954/1559/1660/1761/1862 = 302 (four slots).
+ * Legacy runtime selectors retain only placement and event hooks here;
+ * their redundant declarations are inventoried for G5 rather than deleted.
+ * Existing exact SVG paths and callbacks are intentionally reused. */
+#ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-dock-limit:calc(100% - 2 * var(--spacing-12));--cine-dock-width:376px;max-width:var(--cine-dock-limit);min-width:0;color:var(--cine-cream)}
+#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock{--cine-dock-width:302px}
+#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]{--cine-dock-width:302px}
+#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>span,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item>span{font:inherit;letter-spacing:inherit;white-space:nowrap}
+#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg:not([data-figma-playing-icon]){stroke-width:var(--cine-hud-icon-stroke)}
+#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[hidden],#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown[hidden]{display:none}
+#ui545 .vc-hud .vc-channel.cine-hud-channel>img{width:var(--type-size-14);height:var(--type-size-14);flex:none}
+#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{font-family:var(--type-family-ui);color:var(--cine-cream);white-space:nowrap}
+@media(hover:hover){#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item:not(:disabled):not([aria-pressed="true"]):not([data-context-primary]):hover,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option:not(:disabled):not([aria-selected="true"]):hover{background:var(--cine-hud-hover)}}

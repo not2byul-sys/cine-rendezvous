@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../../ui545/components/icon-button.css">
 <link rel="stylesheet" href="../../ui545/components/selection.css">
 <link rel="stylesheet" href="../../ui545/components/inventory.css">
+<link rel="stylesheet" href="../../ui545/components/modal-master.css">
 <style>
 /* Fixture layout only; the actual button implementation is imported above. */
 body{margin:0;background:#281219;color:#f6f0ea;font:400 14px/1.5 'Noto Sans KR',sans-serif}
@@ -30,10 +31,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #icon-live,#button-icon-live{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.field-live{max-width:320px}.icon-backdrop{background:linear-gradient(120deg,#39252c,#76545c,#281219);padding:12px;border-radius:12px}
 .selection-group{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.selection-group h3{flex:0 0 100%;font-size:14px;margin:0}.selection-specimen,.selection-wide,.selection-row{display:grid;gap:6px;min-width:0}.selection-wide{width:min(100%,590px)}.selection-row{width:min(100%,320px)}.selection-group>.cine-tabs{max-width:590px}
 .inventory-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.inventory-examples h3{flex:0 0 100%;font-size:14px;margin:0}.inventory-example{display:grid;gap:6px;min-width:0}
+.modal-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.modal-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.modal-example{display:grid;gap:6px;min-width:0}.modal-empty-reference{min-height:100px;min-width:0;width:100%}
 </style>
 </head>
 <body><main>
-<h1>G2 · 기본 및 선택 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · Selection 21 · Inventory 7 · 실제 공통 CSS 직접 사용</p>
+<h1>G2 · 기본 및 선택 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · Selection 21 · Inventory 7 · Modal/Content 9 · 실제 공통 CSS 직접 사용</p>
 <p>독립 검수 페이지입니다. 서비스 데이터와 기존 화면을 연결하지 않습니다.</p>
 <section><h2>조합별 상태</h2><div id="matrix" class="matrix"></div></section>
 <section><h2>실제 상태 · 키보드 테스트</h2>
@@ -47,12 +49,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <section><h2>Icon button · 15가지 변형</h2><div class="icon-backdrop"><div id="icon-matrix" class="icon-matrix"></div></div><p>실제 Hover·키보드·44px hit area</p><div id="icon-live"></div><p id="icon-action" role="status">활성 아이콘 실행 0회</p></section>
 <section><h2>Selection master · 21가지 변형</h2><div id="selection-matrix"></div></section>
 <section><h2>Inventory master · 7가지 변형</h2><div id="inventory-matrix"></div><p id="inventory-action" role="status"></p></section>
+<section><h2>Modal/Content master · 9가지 변형</h2><div id="modal-matrix"></div><p id="modal-action" role="status"></p></section>
 <section><h2>계산된 스타일 검사</h2><p id="result" role="status">검사 대기</p><pre id="failures"></pre></section>
 </main>
 <script src="g2-icon-assets.js"></script>
 <script src="g2-input-icon-fixture.js"></script>
 <script src="g2-selection-fixture.js"></script>
 <script src="g2-inventory-fixture.js"></script>
+<script src="g2-modal-fixture.js"></script>
 <script>
 'use strict';
 const sizes={small:[36,12,13,18,500,0],medium:[42,16,15,20,500,0],large:[44,20,17,22,500,0],xlarge:[54,24,17,22,600,-.3]};
@@ -103,9 +107,10 @@ async function check(){
  g2CheckSelection(issues);
  await Promise.all(g2Inventory.filter(x=>x.img).map(async x=>{try{await x.img.decode();}catch(e){issues.push("Inventory artwork unavailable: "+x.img.getAttribute("src"));}}));
  g2CheckInventory(issues);
+ g2CheckModal(issues);
  if(!slot.hidden){const r=slot.getBoundingClientRect();if(r.width!==18||r.height!==18)issues.push('button icon slot expected 18×18');}
  if(document.documentElement.scrollWidth>innerWidth)issues.push('fixture horizontal overflow');
- document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length+g2Inventory.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
+ document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length+g2Inventory.length+g2Modal.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
  document.getElementById('failures').textContent=issues.join('\n');
  document.documentElement.dataset.check=issues.length?'fail':'pass';
 }

@@ -1,0 +1,46 @@
+/* 14 · measured Inventory/Row/Slot masters. Opt-in; no live handlers. */
+.cine-empty,.cine-label-row,.cine-list-row,.cine-slot {
+ box-sizing:border-box;min-width:0;font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+}
+.cine-empty {
+ display:flex;align-items:center;justify-content:center;min-height:200px;padding:50px 12px;
+ color:var(--ds-p-color-e5d7c6,#e5d7c6);font-size:14px;line-height:21px;font-weight:var(--type-weight-regular,400);text-align:center;
+}
+.cine-label-row,.cine-list-row {
+ display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;
+ background:transparent;border:1px solid rgba(245,235,223,.3019607843);width:100%;
+}
+.cine-label-row {
+ min-height:58px;text-align:left;color:var(--ds-p-color-e5d7c6,#e5d7c6);
+ font-size:14px;line-height:21px;font-weight:var(--type-weight-medium,500);
+ letter-spacing:calc(var(--ds-p-number-neg-0-28,-.28)*1px);cursor:pointer;
+}
+.cine-label-row__text{flex:1;min-width:0;overflow-wrap:anywhere}
+.cine-label-row>svg{flex:none;width:16px;height:16px}
+.cine-label-row:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.cine-list-row{border-color:var(--ds-p-color-f5ebdf33,#f5ebdf33)}
+.cine-list-row__text{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere}
+.cine-list-row__title{font-size:14px;line-height:21px;font-weight:var(--type-weight-semibold,600);letter-spacing:calc(var(--ds-p-number-neg-0-28,-.28)*1px);color:var(--ds-p-color-f5ebdf,#f5ebdf)}
+.cine-list-row__description{font-size:12px;line-height:18px;font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px);color:var(--ds-p-color-e5d7c6,#e5d7c6)}
+.cine-list-row>.cine-btn,.cine-list-row>.cine-icon-btn{flex:none}
+.cine-list-row[data-style="bubble"]{border:0;border-radius:18px;background:var(--ds-p-color-ffffff,#fff)}
+.cine-list-row[data-style="bubble"] .cine-list-row__text{gap:4px}
+.cine-list-row[data-style="bubble"] .cine-list-row__title{color:#9b805f;font-size:12px;line-height:14px;font-weight:var(--type-weight-bold,700);letter-spacing:0}
+.cine-list-row[data-style="bubble"] .cine-list-row__description{color:#281219;font-size:14px;line-height:1.6;letter-spacing:0}
+/* Actual bubble specimen overrides the existing Small Button instance colors.
+   Keep its size/state implementation; interactive tone variations require approval. */
+.cine-list-row[data-style="bubble"] .cine-btn{--cine-btn-bg:#281219;--cine-btn-ink:var(--ds-p-color-f5ebdf,#f5ebdf);--cine-btn-hover:rgba(245,235,223,.06);--cine-btn-pressed:rgba(245,235,223,.12)}
+.cine-slot{position:relative;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--ds-p-color-493238,#493238);width:100%}
+.cine-slot__media{display:block;width:100%;aspect-ratio:1;overflow:hidden}
+.cine-slot__media>img{display:block;width:100%;height:100%;object-fit:cover}
+.cine-slot__label{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-width:0}
+.cine-slot__name{font-size:13px;line-height:19px;font-weight:var(--type-weight-semibold,600);letter-spacing:calc(var(--ds-p-number-neg-0-26,-.26)*1px);color:var(--ds-p-color-f6f0ea,#f6f0ea)}
+.cine-slot__subtitle{font-size:12px;line-height:18px;font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px);color:var(--ds-p-color-e5d7c6,#e5d7c6)}
+.cine-slot__name,.cine-slot__subtitle{overflow-wrap:anywhere}
+.cine-slot__delete{position:absolute;top:8px;right:8.332px;display:none;z-index:2}
+.cine-slot[data-state="hover"] .cine-slot__delete{display:inline-grid}
+.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(245,235,223,.3019607843);z-index:1}
+.cine-slot[data-state="selected"]::after{box-shadow:inset 0 0 0 2px var(--ds-p-color-f5ebdf,#f5ebdf)}
+/* Figma hover/delete is a measured overlay. Actual consumers must expose
+   independent delete and select actions, reserve accessible touch targets,
+   and preserve data. No nested interactive elements; no live deletion. */

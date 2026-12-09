@@ -1,0 +1,74 @@
+/* G2 Input · Figma 531:1830 (five variants). Opt-in only.
+   13-A (2026-12-09, Figma r3): 값을 Figma가 변형 · 상태별로 묶어 둔 변수로 바꿨다
+   (근거: r3/prep/basic-property-contract.json + pencil amendment). 리터럴 fallback 은 쓰지 않는다.
+   Figma에서 변수에 묶이지 않은 값은 "미바인딩" 주석 자리에만 있다. */
+.cine-input,.cine-name-field {
+  box-sizing:border-box;
+  max-width:100%;
+  min-width:0;
+  margin:0;
+  background:transparent;
+  border:var(--ds-rsp-input-border-width) solid var(--color-border-cream-30);
+  border-radius:var(--ds-rsp-input-radius);
+  color:var(--ds-color-semantic-modal-muted);
+  font-family:var(--type-family-ui);
+  font-size:var(--type-size-14);
+  font-weight:var(--type-weight-regular);
+  line-height:var(--type-line-height-20);
+  letter-spacing:var(--type-tracking-14); /* 텍스트 스타일 Body / Compact · Label / Strong 의 자간 -.28px(노드에는 미바인딩, 같은 뜻의 Figma 변수 semantic/tracking/14) */
+  box-shadow:none;
+}
+.cine-input {
+  display:block;
+  appearance:none;
+  width:100%;
+  height:var(--ds-rsp-input-height);
+  padding:var(--ds-dim-control-inset-y-0) var(--ds-rsp-input-padding-x);
+  gap:var(--ds-dim-control-gap-0);
+}
+.cine-input::placeholder {color:var(--ds-color-semantic-input-placeholder);opacity:1}
+.cine-input:focus {outline:none;border-color:var(--ds-color-semantic-input-focus)}
+.cine-input:focus::placeholder {color:var(--ds-color-semantic-modal-muted)}
+.cine-input[aria-invalid="true"] {border-color:var(--ds-color-semantic-input-error)}
+.cine-input[aria-invalid="true"]::placeholder {color:var(--ds-color-semantic-modal-muted)}
+/* Native textarea has only Default in Figma. Focus feedback is accessibility,
+   not a claim that a separate textarea Focus variant exists. */
+textarea.cine-input {
+  width:var(--size-form-text-input-width-390);
+  height:var(--ds-rsp-input-height-multiline);
+  min-height:var(--ds-rsp-input-height-multiline);
+  padding:var(--spacing-12) var(--ds-rsp-input-padding-x);
+  border-width:var(--stroke-width-1);
+  resize:vertical;
+}
+.cine-name-field {
+  display:flex;align-items:center;justify-content:space-between;
+  height:var(--ds-rsp-input-height);
+  width:var(--size-editor-name-field-width-206);
+  padding:var(--spacing-0) var(--spacing-0) var(--spacing-0) var(--spacing-10);
+  border-color:var(--ds-color-semantic-editor-line-field);
+  color:var(--cine-modal-ink);
+  font-weight:var(--type-weight-semibold);
+  line-height:var(--type-line-height-21);
+}
+.cine-name-field__value {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 미바인딩: 수정 버튼 칸 42×46, 아이콘 16 (계약에 크기 줄 없음) */
+.cine-name-field__edit {
+  flex:none;display:inline-grid;place-items:center;
+  width:42px;
+  height:46px;
+  box-sizing:border-box;border:0;padding:var(--spacing-0);margin:0;background:transparent;color:inherit;
+  border-radius:var(--ds-rsp-input-radius);cursor:pointer;
+}
+.cine-name-field__edit svg {width:16px;height:16px;display:block}
+/* 연필: 칠해지는 Vector 의 선 색 · 두께(수정안 a1ff219) */
+.cine-name-field__edit svg path {stroke:var(--cine-modal-ink);stroke-width:var(--cine-hud-icon-stroke)}
+.cine-name-field__edit:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+[data-cine-preview] .cine-input[data-preview-state="focus"] {border-color:var(--ds-color-semantic-input-focus)}
+[data-cine-preview] .cine-input[data-preview-state="focus"]::placeholder {color:var(--ds-color-semantic-modal-muted)}
+/* Name field is an edit action, not a generic editable text input.
+   Caller opens the existing edit UI; no service handler is defined here. */
+
+/* Fixture specimens have fixed comparison states. Real focus is exercised on a separate live input. */
+[data-cine-preview] .cine-input[data-preview-state="default"] {border-color:var(--color-border-cream-30)}
+[data-cine-preview] .cine-input[data-preview-state="default"]::placeholder {color:var(--ds-color-semantic-input-placeholder)}

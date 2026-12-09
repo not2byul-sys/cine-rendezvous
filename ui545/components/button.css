@@ -1,0 +1,114 @@
+/* CINÉ G2 · opt-in Button, Figma 506:862.
+   13-A (2026-12-09, Figma r3): 내부 속성(--cine-btn-*)이 가리키는 값을 Figma가 변형 · 상태별로
+   묶어 둔 변수로 바꿨다(근거: r3/prep/basic-property-contract.json + pencil amendment).
+   규칙 구조(내부 속성 → 실제 속성)는 그대로다. 리터럴 fallback 은 쓰지 않는다.
+   Figma에서 변수에 묶이지 않은 값은 아래 "미바인딩" 주석 자리에만 있다. */
+.cine-btn {
+  --cine-btn-h:var(--ds-rsp-button-height-md);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-md);
+  --cine-btn-font:var(--ds-rsp-button-font-size-md);
+  --cine-btn-line:var(--ds-rsp-button-line-height-md);
+  --cine-btn-weight:var(--type-weight-medium); /* 미바인딩: 텍스트 스타일 Button/* 의 Medium */
+  --cine-btn-spacing:0;
+  --cine-btn-radius:var(--ds-rsp-button-radius-rounded);
+  --cine-btn-bg:var(--ds-surface-button-primary-bg);
+  --cine-btn-ink:var(--ds-surface-button-primary-ink);
+  --cine-btn-overlay:transparent;
+  --cine-btn-hover:var(--ds-surface-button-primary-hover);
+  --cine-btn-pressed:var(--ds-surface-button-primary-pressed);
+  --cine-btn-off-bg:var(--ds-surface-button-primary-disabled-bg);
+  --cine-btn-off-ink:var(--ds-surface-button-primary-disabled-ink);
+  --cine-btn-line-color:transparent;
+  --cine-btn-off-line:transparent;
+  --cine-btn-border:0;
+  box-sizing:border-box;
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--ds-rsp-button-gap);
+  min-height:var(--cine-btn-h);
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  padding:0 var(--cine-btn-px);
+  border:var(--cine-btn-border) solid var(--cine-btn-line-color);
+  border-radius:var(--cine-btn-radius);
+  background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);
+  color:var(--cine-btn-ink);
+  font-family:var(--type-family-ui);
+  font-size:var(--cine-btn-font);
+  font-weight:var(--cine-btn-weight);
+  line-height:var(--cine-btn-line);
+  letter-spacing:var(--cine-btn-spacing);
+  text-align:center;
+  text-decoration:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cine-btn[data-size="small"] {
+  --cine-btn-h:var(--ds-rsp-button-height-sm);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-sm);
+  --cine-btn-font:var(--ds-rsp-button-font-size-sm);
+  --cine-btn-line:var(--ds-rsp-button-line-height-sm);
+}
+.cine-btn[data-size="large"] {
+  --cine-btn-h:var(--ds-rsp-button-height-lg);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-lg);
+  --cine-btn-font:var(--ds-rsp-button-font-size-lg);
+  --cine-btn-line:var(--ds-rsp-button-line-height-lg);
+}
+.cine-btn[data-size="xlarge"] {
+  --cine-btn-h:var(--ds-rsp-button-height-xl);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-xl);
+  --cine-btn-font:var(--ds-rsp-modal-button-font-size);
+  --cine-btn-line:var(--ds-rsp-modal-button-line-height);
+  --cine-btn-weight:var(--type-weight-semibold);
+  --cine-btn-spacing:-.3px; /* 미바인딩: 텍스트 스타일 Modal button 의 자간 */
+}
+.cine-btn[data-shape="pill"] { --cine-btn-radius:var(--ds-rsp-button-radius-pill); }
+.cine-btn[data-style="secondary"] {
+  --cine-btn-bg:var(--ds-surface-button-secondary-bg);
+  --cine-btn-ink:var(--ds-surface-button-secondary-ink);
+  --cine-btn-hover:var(--ds-surface-button-secondary-hover);
+  --cine-btn-pressed:var(--ds-surface-button-secondary-pressed);
+  --cine-btn-off-bg:var(--ds-surface-button-secondary-disabled-bg);
+  --cine-btn-off-ink:var(--ds-surface-button-secondary-disabled-ink);
+}
+.cine-btn[data-style="outline"] {
+  --cine-btn-bg:transparent;
+  --cine-btn-ink:var(--ds-surface-button-outline-ink);
+  --cine-btn-line-color:var(--ds-surface-button-outline-line);
+  --cine-btn-off-line:var(--ds-surface-button-outline-disabled-line);
+  --cine-btn-border:var(--stroke-width-1);
+  --cine-btn-hover:var(--ds-surface-button-state-hover);
+  --cine-btn-pressed:var(--ds-surface-button-state-pressed);
+  --cine-btn-off-bg:transparent;
+  --cine-btn-off-ink:var(--ds-surface-button-outline-disabled-ink);
+}
+@media (hover:hover) {
+  .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); }
+}
+.cine-btn:not(:disabled):not([aria-disabled="true"]):active { --cine-btn-overlay:var(--cine-btn-pressed); }
+/* Forced states for the isolated fixture only. */
+[data-cine-preview] .cine-btn[data-preview-state="default"] { --cine-btn-overlay:transparent; }
+[data-cine-preview] .cine-btn[data-preview-state="hover"] { --cine-btn-overlay:var(--cine-btn-hover); }
+[data-cine-preview] .cine-btn[data-preview-state="pressed"] { --cine-btn-overlay:var(--cine-btn-pressed); }
+.cine-btn:disabled,.cine-btn[aria-disabled="true"] {
+  --cine-btn-bg:var(--cine-btn-off-bg);
+  --cine-btn-ink:var(--cine-btn-off-ink);
+  --cine-btn-line-color:var(--cine-btn-off-line);
+  --cine-btn-overlay:transparent;
+  cursor:default;
+}
+/* Focus is a functional accessibility addition, not a Figma fifth state (미바인딩: 두께 · 간격). */
+.cine-btn:focus-visible { outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:2px; }
+.cine-btn__label { min-width:0;overflow-wrap:anywhere; }
+/* 미바인딩: 아이콘 자리 18 (계약에 아이콘 줄 없음) */
+.cine-btn__icon { flex:none;width:18px;height:18px;display:inline-grid;place-items:center; }
+.cine-btn__icon[hidden] { display:none; }
+/* Caller provides the existing, verified icon asset. Hit-area mapping is
+   deferred: do not expand an interactive box into an adjacent control. */

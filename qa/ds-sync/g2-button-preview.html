@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko" data-cine-preview>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CINÉ G2 · 기본 컴포넌트 검수</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../ui545/tokens/tokens.css">
+<link rel="stylesheet" href="../../ui545/components/button.css">
+<link rel="stylesheet" href="../../ui545/components/input.css">
+<link rel="stylesheet" href="../../ui545/components/icon-button.css">
+<link rel="stylesheet" href="../../ui545/components/selection.css">
+<link rel="stylesheet" href="../../ui545/components/inventory.css">
+<link rel="stylesheet" href="../../ui545/components/modal-master.css">
+<link rel="stylesheet" href="../../ui545/components/media-master.css">
+<link rel="stylesheet" href="../../ui545/components/hud-master.css">
+<link rel="stylesheet" href="../../ui545/components/world-feedback.css">
+<link rel="stylesheet" href="../../ui545/components/special-list.css">
+<link rel="stylesheet" href="../../ui545/components/special-content.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Inter:ital,wght@1,800&display=swap">
+<style>
+/* Fixture layout only; the actual button implementation is imported above. */
+body{margin:0;background:#281219;color:#f6f0ea;font:400 14px/1.5 'Noto Sans KR',sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+h1{font-size:22px;margin:0 0 8px}h2{font-size:16px;margin:0 0 12px}
+p{margin:0 0 12px}section{margin:24px 0}
+.matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.specimen{padding:12px;border:1px solid #f5ebdf4d;border-radius:12px;min-width:0}
+.row{display:grid;grid-template-columns:minmax(64px,1fr) minmax(0,2fr);align-items:center;gap:8px;margin-top:8px}
+.row small{color:#e5d7c6}.row button{justify-self:start}
+.footer-sample{max-width:390px;display:flex;gap:12px;padding-top:8px}
+.footer-sample .cine-btn{flex:1 1 0}
+.long-sample{max-width:220px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.field-matrix{display:flex;flex-wrap:wrap;gap:16px}.field-example{width:min(100%,320px);min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.field-example.name-example{width:min(100%,206px)}.field-example.area-example{width:min(100%,390px)}
+.icon-matrix{display:grid;gap:12px}.icon-example{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px;border:1px solid #f5ebdf4d;border-radius:12px}.icon-example strong{min-width:100px}.icon-cell{display:grid;justify-items:center;gap:6px;min-width:52px}.icon-cell small{font-size:11px}
+#icon-live,#button-icon-live{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.field-live{max-width:320px}.icon-backdrop{background:linear-gradient(120deg,#39252c,#76545c,#281219);padding:12px;border-radius:12px}
+.selection-group{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.selection-group h3{flex:0 0 100%;font-size:14px;margin:0}.selection-specimen,.selection-wide,.selection-row{display:grid;gap:6px;min-width:0}.selection-wide{width:min(100%,590px)}.selection-row{width:min(100%,320px)}.selection-group>.cine-tabs{max-width:590px}
+.inventory-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.inventory-examples h3{flex:0 0 100%;font-size:14px;margin:0}.inventory-example{display:grid;gap:6px;min-width:0}
+.modal-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.modal-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.modal-example{display:grid;gap:6px;min-width:0}.modal-empty-reference{min-height:100px;min-width:0;width:100%}
+.media-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,189px),1fr));gap:16px;align-items:start}.media-example{display:grid;gap:6px;min-width:0;width:min(100%,189px)}
+.hud-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.hud-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.hud-example{display:grid;justify-items:start;gap:6px;min-width:0;max-width:100%}.hud-example:has(.cine-hud-dock){width:min(100%,376px)}
+.world-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.world-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.world-example{display:grid;justify-items:start;gap:6px;min-width:0;max-width:100%}.world-example.world-wide{width:min(100%,490px)}.world-example:has(.cine-overlay){width:100%;background:linear-gradient(120deg,#543238,#74535e,#281219)}.world-example:has(.cine-gift),.world-example:has(.cine-gift-body){width:min(100%,260px)}.cine-gift{isolation:isolate}
+.special-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.special-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.special-example{display:grid;gap:6px;min-width:0}.special-example>small{overflow-wrap:anywhere}
+.content-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.content-example{display:grid;gap:6px;min-width:0}.content-example>small{overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>G2 · 기본 및 선택 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · Selection 21 · Inventory 7 · Modal/Content 9 · Media 7 · HUD 26 · World/Editor 20 · Special Media/List 10 · Cinema/Editor 9 · 실제 공통 CSS 직접 사용</p>
+<p>독립 검수 페이지입니다. 서비스 데이터와 기존 화면을 연결하지 않습니다.</p>
+<section><h2>조합별 상태</h2><div id="matrix" class="matrix"></div></section>
+<section><h2>실제 상태 · 키보드 테스트</h2>
+<div id="live"></div><p id="click-result" role="status">활성 버튼 클릭 0회</p>
+<p>Tab으로 이동하고 Enter/Space로 실행합니다. 비활성 버튼은 실행되지 않아야 합니다.</p>
+</section>
+<section><h2>Modal footer · 피그마 기준 XL 54px</h2><div class="footer-sample" id="footer"></div></section>
+<section><h2>긴 한국어 라벨 / 좁은 폭</h2><div class="long-sample" id="long"></div></section>
+<section><h2>Button · 아이콘 속성</h2><div id="button-icon-live"></div></section>
+<section><h2>Input · 5가지 변형</h2><div id="input-matrix" class="field-matrix"></div><p id="field-action" role="status"></p><label for="field-live">실제 입력과 포커스 확인</label><input id="field-live" class="cine-input field-live" placeholder="입력" type="text"></section>
+<section><h2>Icon button · 15가지 변형</h2><div class="icon-backdrop"><div id="icon-matrix" class="icon-matrix"></div></div><p>실제 Hover·키보드·44px hit area</p><div id="icon-live"></div><p id="icon-action" role="status">활성 아이콘 실행 0회</p></section>
+<section><h2>Selection master · 21가지 변형</h2><div id="selection-matrix"></div></section>
+<section><h2>Inventory master · 7가지 변형</h2><div id="inventory-matrix"></div><p id="inventory-action" role="status"></p></section>
+<section><h2>Modal/Content master · 9가지 변형</h2><div id="modal-matrix"></div><p id="modal-action" role="status"></p></section>
+<section><h2>Media master · 직사각형 7가지 변형</h2><div id="media-matrix" class="media-examples"></div></section>
+<section><h2>HUD master · 26가지 변형</h2><div id="hud-matrix" class="icon-backdrop"></div><p id="hud-action-result" role="status"></p></section>
+<section><h2>World/Editor master · 20가지 변형</h2><div id="world-matrix"></div><p id="world-action-result" role="status"></p></section>
+<section><h2>Special Media/List · 10가지 변형 및 구조</h2><div id="special-matrix"></div><p id="special-action" role="status"></p></section>
+<section><h2>Cinema/Editor · 9가지 원본 구조</h2><div id="content-matrix" class="content-examples"></div><p id="content-action" role="status"></p></section>
+<section><h2>계산된 스타일 검사</h2><p id="result" role="status">검사 대기</p><pre id="failures"></pre></section>
+</main>
+<script src="g2-icon-assets.js"></script>
+<script src="g2-input-icon-fixture.js"></script>
+<script src="g2-selection-fixture.js"></script>
+<script src="g2-inventory-fixture.js"></script>
+<script src="g2-modal-fixture.js"></script>
+<script src="g2-media-assets.js"></script>
+<script src="g2-media-fixture.js"></script>
+<script src="g2-hud-assets.js"></script>
+<script src="g2-hud-fixture.js"></script>
+<script src="g2-world-assets.js"></script>
+<script src="g2-world-fixture.js"></script>
+<script src="g2-special-fixture.js"></script>
+<script src="g2-content-assets.js"></script>
+<script src="g2-editor-art.js"></script>
+<script src="g2-content-fixture.js"></script>
+<script>
+'use strict';
+const sizes={small:[36,12,13,18,500,0],medium:[42,16,15,20,500,0],large:[44,20,17,22,500,0],xlarge:[54,24,17,22,600,-.3]};
+const shapes={rounded:12,pill:999};
+const styles=['primary','secondary','outline'],states=['default','hover','pressed','disabled'];
+const expected={
+ primary:{default:['#f5ebdf','#1d0d12','transparent','transparent'],hover:['#f5ebdf','#1d0d12','rgba(84,41,50,.06)','transparent'],pressed:['#f5ebdf','#1d0d12','rgba(84,41,50,.12)','transparent'],disabled:['#625c56','#dad6d1','transparent','transparent']},
+ secondary:{default:['#39252c','#f6f0ea','transparent','transparent'],hover:['#39252c','#f6f0ea','rgba(245,235,223,.06)','transparent'],pressed:['#39252c','#f6f0ea','rgba(245,235,223,.12)','transparent'],disabled:['#2e1a20','#c6b6b8','transparent','transparent']},
+ outline:{default:['transparent','#f5ebdf','transparent','rgba(245,235,223,.3019607843)'],hover:['transparent','#f5ebdf','rgba(245,235,223,.1215686275)','rgba(245,235,223,.3019607843)'],pressed:['transparent','#f5ebdf','rgba(245,235,223,.2)','rgba(245,235,223,.3019607843)'],disabled:['transparent','#c6b6b8','transparent','#625c56']}
+};
+function button(size,shape,style,state,label='버튼',force=true){
+ const b=document.createElement('button');b.type='button';b.className='cine-btn';Object.assign(b.dataset,{size,shape,style});
+ if(force)b.dataset.previewState=state;
+ b.disabled=state==='disabled';
+ const text=document.createElement('span');text.className='cine-btn__label';text.textContent=label;b.append(text);return b;
+}
+const specimens=[];
+for(const size of Object.keys(sizes))for(const shape of Object.keys(shapes))for(const style of styles){
+ const card=document.createElement('div');card.className='specimen';const h=document.createElement('strong');h.textContent=[size,shape,style].join(' / ');card.append(h);
+ for(const state of states){const row=document.createElement('div');row.className='row';const name=document.createElement('small');name.textContent=state;const b=button(size,shape,style,state);row.append(name,b);card.append(row);specimens.push({b,size,shape,style,state});}
+ document.getElementById('matrix').append(card);
+}
+let clicks=0;
+for(const state of ['default','disabled']){const b=button('medium','rounded','primary',state,state==='default'?'활성 버튼':'비활성 버튼',false);b.addEventListener('click',()=>{document.getElementById('click-result').textContent='활성 버튼 클릭 '+(++clicks)+'회';});document.getElementById('live').append(b);}
+document.getElementById('footer').append(button('xlarge','rounded','secondary','default','취소',false),button('xlarge','rounded','primary','default','확인',false));
+document.getElementById('long').append(button('medium','rounded','primary','default','긴 한국어 문구가 들어가는 버튼에서도 내용 확인이 가능해야 합니다',false));
+const withIcon=button("medium","rounded","primary","default","설정",false);
+const slot=document.createElement("span");slot.className="cine-btn__icon";slot.setAttribute("aria-hidden","true");const glyph=g2Icon("glass");for(const path of glyph.querySelectorAll("[stroke]"))path.setAttribute("stroke","currentColor");slot.append(glyph);withIcon.prepend(slot);document.getElementById("button-icon-live").append(withIcon);const toggle=document.createElement("button");toggle.type="button";toggle.className="cine-btn";toggle.textContent="아이콘 표시 전환";toggle.addEventListener("click",()=>{slot.hidden=!slot.hidden;});document.getElementById("button-icon-live").append(toggle);
+const ctx=document.createElement('canvas').getContext('2d');
+function normalizeColor(value){ctx.fillStyle='#010203';ctx.fillStyle=value;return ctx.fillStyle;}
+async function check(){
+ const issues=[];
+ if(!document.fonts){issues.push("FontFaceSet unavailable");}
+ else{for(const weight of [400,500,600,700]){try{
+ const spec=weight+' 17px "Noto Sans KR"';const faces=await document.fonts.load(spec,"버튼 올드보이");
+ if(!faces.length||faces.some(f=>f.status!=="loaded"||f.family.replace(/["']/g,"")!=="Noto Sans KR"||!(f.weight===String(weight)||f.weight.split(" ").length===2&&Number(f.weight.split(" ")[0])<=weight&&Number(f.weight.split(" ")[1])>=weight)))issues.push("Noto Sans KR "+weight+" actual font load not confirmed");
+ }catch(e){issues.push("Noto Sans KR "+weight+" load failed: "+e.message);}}}
+ for(const s of specimens){const {b,size,shape,style,state}=s;const key=[size,shape,style,state].join('/');const css=getComputedStyle(b),[h,p,font,line,weight,letter]=sizes[size];const [bg,ink,overlay,stroke]=expected[style][state];const compare=(field,actual,wanted)=>{if(actual!==wanted)issues.push(key+' '+field+': '+actual+' ≠ '+wanted);};
+ for(const [field,actual,wanted] of [['height',b.getBoundingClientRect().height,h],['padding-left',parseFloat(css.paddingLeft),p],['padding-right',parseFloat(css.paddingRight),p],['font-size',parseFloat(css.fontSize),font],['line-height',parseFloat(css.lineHeight),line],['font-weight',parseFloat(css.fontWeight),weight],['letter-spacing',parseFloat(css.letterSpacing)||0,letter],['radius',parseFloat(css.borderTopLeftRadius),shapes[shape]],['gap',parseFloat(css.columnGap),6],['border',parseFloat(css.borderLeftWidth),style==='outline'?1:0],['disabled',b.disabled,state==='disabled']])compare(field,actual,wanted);
+ for(const [field,actual,wanted] of [['background',css.backgroundColor,bg],['ink',css.color,ink],['overlay',css.getPropertyValue('--cine-btn-overlay').trim(),overlay]])compare(field,normalizeColor(actual),normalizeColor(wanted));
+ if(style==='outline')compare('stroke',normalizeColor(css.borderLeftColor),normalizeColor(stroke));
+ }
+ compareFooter();
+ function compareFooter(){for(const b of document.querySelectorAll('#footer .cine-btn'))if(b.getBoundingClientRect().height!==54)issues.push('footer: expected 54px');}
+ const disabled=document.querySelector('#live button:disabled');const before=clicks;disabled.click();if(clicks!==before)issues.push('disabled activation');
+ if(specimens.length!==96)issues.push('matrix count '+specimens.length);
+ g2CheckExtra(issues);
+ g2CheckSelection(issues);
+ await Promise.all(g2Inventory.filter(x=>x.img).map(async x=>{try{await x.img.decode();}catch(e){issues.push("Inventory artwork unavailable: "+x.img.getAttribute("src"));}}));
+ g2CheckInventory(issues);
+ g2CheckModal(issues);
+ await Promise.all(g2Media.filter(x=>x.img).map(async x=>{try{await x.img.decode();}catch(e){issues.push("Media artwork unavailable: "+x.img.getAttribute("src"));}}));
+ g2CheckMedia(issues);
+ g2CheckHud(issues);
+ await Promise.all(g2World.filter(x=>x.img).map(async x=>{try{await x.img.decode();}catch(e){issues.push("World artwork unavailable: "+x.img.getAttribute("src"));}}));
+ g2CheckWorld(issues);
+ await Promise.all(g2Special.filter(x=>x.img).map(async x=>{try{await x.img.decode();}catch(e){issues.push("Special artwork unavailable: "+x.img.getAttribute("src"));}}));
+ g2CheckSpecial(issues);
+ await Promise.all(Array.from(document.querySelectorAll("#content-matrix img,.cine-list-editor .cine-editor-options img")).map(async img=>{try{await img.decode();}catch(e){issues.push("Content artwork unavailable: "+img.alt);}}));
+ g2CheckContent(issues);
+ if(document.fonts){for(const [family,spec] of [["Damion","400 14px Damion"],["Inter","italic 800 14px Inter"]]){try{const faces=await document.fonts.load(spec,"Paris F67 유다 벤허");if(!faces.length||faces.some(f=>f.status!=="loaded"))issues.push("Special source font not confirmed: "+family);}catch(e){issues.push("Special source font failed: "+family);}}}
+ if(!slot.hidden){const r=slot.getBoundingClientRect();if(r.width!==18||r.height!==18)issues.push('button icon slot expected 18×18');}
+ if(document.documentElement.scrollWidth>innerWidth)issues.push('fixture horizontal overflow');
+ document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length+g2Inventory.length+g2Modal.length+g2Media.length+g2Hud.length+g2World.length+g2Special.length+g2Content.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
+ document.getElementById('failures').textContent=issues.join('\n');
+ document.documentElement.dataset.check=issues.length?'fail':'pass';
+}
+check();window.addEventListener('resize',check);
+</script></body></html>

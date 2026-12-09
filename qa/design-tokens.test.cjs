@@ -96,7 +96,11 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   assert.match(app, /width:min\(352px,calc\(100% - 24px\)\);max-width:calc\(100% - 24px\);justify-content:flex-start/);
   assert.match(app, /flex:1 1 0;min-width:0;max-width:none;font:500 10px\/14px/);
   assert.match(app, /letter-spacing:-\.1px/);
-  assert.match(app, /--hud-c-dock-blur:blur\(18px\)/);
+  /* 12/07 사용자 결정(607ea78): 모든 퀵바는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8.
+     예전의 퀵바 전용 변수(--hud-c-dock-blur)는 없어졌고 퀵바는 공통 변수(--hud-c-blur)를 쓴다. */
+  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
+  assert.match(app, /#ui545 \.vc-hud \.vc-dock\{[^}]*backdrop-filter:var\(--hud-c-blur\)/);
+  assert.doesNotMatch(app, /--hud-c-dock-blur/);
   assert.match(app, /svg:not\(\[data-figma-playing-icon\]\)/);
   assert.match(runtime, /qa219stop:'일시 정지'/);
   assert.match(runtime, /playing&&window\.cinemaPlayingDockIcon\?window\.cinemaPlayingDockIcon\(ICON\[a\]\)/);

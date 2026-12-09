@@ -114,6 +114,38 @@ const IMG = 'qa95_assets/snack/opening-chocolate.png';
   check('이미 받은 것으로 기록돼 있으면 중복 저장하지 않음', !!t7 && s7.keeps.length === 2, t7 + ' / ' + JSON.stringify(s7));
   await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
 
+  /* 7-b) 중복이라 저장하지 않았을 때는 '넣었어요' 토스트를 띄우지 않는다 */
+  const toastText = () => p.evaluate(() => (document.getElementById('toast') || {}).textContent || '');
+  await p.evaluate(n => { const M = JSON.parse(localStorage.getItem('aic.meet') || '{}'); delete M[n].gift; localStorage.setItem('aic.meet', JSON.stringify(M)); window.QA338RET.delete(n); }, who7);
+  await gift(who7); const t7b = await waitItem();
+  await p.evaluate(n => { const M = JSON.parse(localStorage.getItem('aic.meet') || '{}'); M[n].gift = 1; localStorage.setItem('aic.meet', JSON.stringify(M)); document.getElementById('toast').textContent = '(비움)'; }, who7);
+  await take(); await p.waitForTimeout(800); const tt7 = await toastText(); const s7b = await store();
+  check('중복으로 저장하지 않을 때는 넣었다는 토스트도 없음', !!t7b && tt7 === '(비움)' && s7b.keeps.length === 2, '토스트: ' + tt7 + ' / ' + JSON.stringify(s7b));
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+
+  /* 9) 계정 일치: 답례 화면이 떠 있는 사이 같은 브라우저의 다른 탭에서 계정이 바뀌면, 이 탭의 낡은 답례는 저장 · 표시 · 토스트 모두 하지 않는다 */
+  const who9 = await gift('올드 톰'); const t9 = await waitItem();
+  const tab2 = await ctx.newPage();
+  await tab2.route('**/*', r => { const u = r.request().url(); if (u.startsWith(base)) return r.continue(); return r.fulfill({ status: 404, body: '' }); });
+  await tab2.goto(base + '/ui545/tokens/tokens.css', { waitUntil: 'domcontentloaded' });
+  const acctB = await tab2.evaluate(() => { const before = localStorage.getItem('aic.acct'); localStorage.setItem('aic.acct', JSON.stringify({ id: 'tab-b', pin: '0000' })); return { before, after: localStorage.getItem('aic.acct') }; });
+  await tab2.close();
+  await p.evaluate(() => { document.getElementById('toast').textContent = '(비움)'; });
+  await take(); await p.waitForTimeout(800); const s9 = await store(); const tt9 = await toastText();
+  check('다른 탭에서 계정이 바뀌면 낡은 답례를 저장하지 않음(소품 · 표시 · 토스트 없음)', !!t9 && acctB.before !== acctB.after && !s9.gift[who9] && s9.keeps.length === 2 && tt9 === '(비움)', t9 + ' / 계정 ' + acctB.before + ' → ' + acctB.after + ' / ' + JSON.stringify(s9) + ' / 토스트: ' + tt9);
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+  /* 9-b) 화면이 뜨기 전에 계정이 바뀐 경우: 답례 화면 자체를 띄우지 않는다 */
+  const who9b = await gift('미스 모지'); await p.waitForTimeout(300);
+  await p.evaluate(() => { localStorage.setItem('aic.acct', JSON.stringify({ id: 'tab-c', pin: '0000' })); });
+  await p.waitForTimeout(6500); const t9b = await title(); const s9b = await store();
+  check('답례 화면이 뜨기 전에 계정이 바뀌면 화면을 띄우지 않음', !(t9b && /‘/.test(t9b)) && !s9b.gift[who9b] && s9b.keeps.length === 2, '화면: ' + t9b + ' / ' + JSON.stringify(s9b));
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+  /* 9-c) 계정이 그대로면 정상 저장(위 방어가 평소 흐름을 막지 않는지) */
+  await p.evaluate(n => { window.QA338RET.delete(n); }, who9b);
+  await gift(who9b); const t9c = await waitItem(); await p.evaluate(() => { document.getElementById('toast').textContent = '(비움)'; }); await take(); await p.waitForTimeout(800); const s9c = await store(); const tt9c = await toastText();
+  check('계정이 그대로면 저장 · 표시 · 토스트 정상', !!t9c && !!s9c.gift[who9b] && s9c.keeps.length === 3 && tt9c !== '(비움)', JSON.stringify(s9c) + ' / 토스트: ' + tt9c);
+  await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
+
   /* 8) 답례 화면이 떠 있는 동안 화면의 다른 조작이 막혀 있는지(다른 화면을 열어 밀어낼 수 없는지) */
   const who8 = await gift('마들렌 할머니'); await p.waitForTimeout(500);
   await p.evaluate(src => { QA338.item(src, '소품 E를 받았어요.', { nm: '소품 E', text: 't' }, () => {}); }, IMG); await p.waitForTimeout(600);

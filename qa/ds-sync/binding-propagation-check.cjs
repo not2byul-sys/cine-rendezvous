@@ -134,7 +134,11 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
         const cs = getComputedStyle(el, pseudo || null);
         if (SIDE[j.fprop] && /^border-/.test(j.prop)) return [[SIDE[j.fprop], cs.getPropertyValue(SIDE[j.fprop])]];
         // 크기 속성은 배치 뒤 줄어든 값이 아니라 지정된 계산값을 본다(flex 수축 · 늘어남 때문에 생기는 거짓 실패 방지)
-        if (!pseudo && /^(min-|max-)?(width|height)$/.test(j.prop) && el.computedStyleMap) { const v = el.computedStyleMap().get(j.prop); return [[j.prop, v ? v.toString() : '']]; }
+        if (!pseudo && /^(min-|max-)?(width|height)$/.test(j.prop) && el.computedStyleMap) { const m = el.computedStyleMap(), v = m.get(j.prop), sv0 = v ? v.toString() : '';
+          // 실무 CSS 동등 규칙(12/10): Figma 고정 크기(height · width)를 CSS가 height:auto + min-height 로 옮긴 경우만 min-* 값을 본다(내용이 넘치면 늘어나는 방식).
+          // height 에 다른 값(고정 리터럴 등)이 있으면 그 값을 그대로 보므로 min-* 가 가리지 못한다. 결과는 ok:min-height 로 따로 센다.
+          if (/^(width|height)$/.test(j.prop) && sv0 === 'auto') { const mv = m.get('min-' + j.prop), ms = mv ? mv.toString() : ''; if (ms && ms !== 'auto' && ms !== '0px') return [['min-' + j.prop, ms]]; }
+          return [[j.prop, sv0]]; }
         if (j.prop === 'background') return [['background-image', cs.backgroundImage], ['background-color', cs.backgroundColor]];
         if (j.prop === 'border-color') { const sides = ['top', 'right', 'bottom', 'left']; const vis = sides.filter(s => cs.getPropertyValue('border-' + s + '-style') !== 'none' && parseFloat(cs.getPropertyValue('border-' + s + '-width')) > 0); return (vis.length ? vis : sides).map(s => ['border-' + s + '-color', cs.getPropertyValue('border-' + s + '-color')]); }
         if (j.prop === 'border-width') return ['top', 'right', 'bottom', 'left'].map(s => ['border-' + s + '-width', cs.getPropertyValue('border-' + s + '-width')]);
@@ -210,7 +214,7 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
         rootEl.style.setProperty(j.name, sv); const inside = fields(el, pseudo, j).filter(([, v]) => has(v, j, expect)).length >= 1;
         if (rv) rootEl.style.setProperty(j.name, rv, rp); else rootEl.style.removeProperty(j.name);
         if (!inside) return 'outside';
-        return 'ok' + (/\//.test(j.prop) ? ':' + hit.map(h => h[0]).join('+') : '');
+        return 'ok' + (/\//.test(j.prop) ? ':' + hit.map(h => h[0]).join('+') : after[0] && after[0][0] === 'min-' + j.prop ? ':min-' + j.prop : '');
       };
       // 표시용 값은 변형 요소의 부모(모든 data-cine-* 스코프의 안쪽)에 넣는다 — 바깥 스코프에 막히지 않는다.
       // 넣었는데도 대상 요소의 변수 값이 표시용 값이 아니면, 부품 CSS가 그 변수를 안쪽에서 다시 정의하고 있는 것(스코프에 막힘).
@@ -338,8 +342,9 @@ async function mainMaster() {
   L.push('', '## 실패 묶음(부품 · 속성 · 종류)', '', ...Object.entries(byProp).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${k}: ${n}`));
   const why = {}; for (const v of variants) for (const c of v.deferred) why[c.reason || '(사유 없음)'] = (why[c.reason || '(사유 없음)'] || 0) + 1;
   L.push('', '## 보류 사유(계약 원문)', '', ...Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${n}: ${k}`), '', '통과한 줄 · 실패한 줄 전체는 `--rows=` 로 낸 CSV에 있다.');
+  { const mn = rows.filter(r => /ok:min-(height|width)/.test(r.detail || '')).length; if (mn) L.splice(3, 0, '- 크기 계약(height · width)을 `height:auto` + `min-*`로 연결해 통과한 줄: ' + mn + '줄(실무 CSS 동등 규칙, 고정 값이 있으면 인정 안 함)'); }
   if (args.out) fs.writeFileSync(path.resolve(args.out), L.join('\n') + '\n');
-  if (args.rows) { const q = t => '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; fs.writeFileSync(path.resolve(args.rows), ['family,variant,cssTarget,cssProperty,figmaProperty,variableId,token,result'].concat(rows.map(r => [r.family, r.variant, r.target, r.prop, r.fprop, r.id.replace('VariableID:', ''), r.name || '', r.result].map(q).join(','))).join('\n') + '\n'); }
+  if (args.rows) { const q = t => '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; fs.writeFileSync(path.resolve(args.rows), ['family,variant,cssTarget,cssProperty,figmaProperty,variableId,token,result,detail,where'].concat(rows.map(r => [r.family, r.variant, r.target, r.prop, r.fprop, r.id.replace('VariableID:', ''), r.name || '', r.result, r.detail || '', r.where || ''].map(q).join(','))).join('\n') + '\n'); }
   console.log(L.slice(0, 6).join('\n')); console.log(`합계: 검사 ${cnt()} · ` + cols.map(c => LABEL[c] + ' ' + cnt(null, c)).join(' · ') + ` · 보류 ${def()}`);
   console.log('재사용: ' + Object.keys(KN).map(k => KN[k] + ' ' + reuse.filter(r => r.kind === k && r.result === 'ok').length + '/' + reuse.filter(r => r.kind === k).length).join(' · '));
   const fail = cnt() - cnt(null, 'ok') + def() + reuse.filter(r => r.result !== 'ok').length;
@@ -355,6 +360,10 @@ async function mainMaster() {
     const go = async body => (await run({ css: tokens + body, variants, vars })).rows.map(r => r.result).join(',');
     const good = await go('.cine-btn{background:linear-gradient(var(--t-ov),var(--t-ov)),var(--t-bg);padding-left:var(--t-pad);font-weight:var(--t-w);border-top-left-radius:var(--t-r);color:var(--s-ink);display:flex}');
     const bad = await go('.cine-btn{background:linear-gradient(var(--t-bg),var(--t-bg)),var(--t-ov);padding-left:calc(var(--t-pad) + 1000px);font-weight:600;border-top-right-radius:var(--t-r);color:#fff;display:flex}');
+    const hv = [{ family: 'x', selector: S, state: 'default', contracts: [{ cssTarget: S, cssProperty: 'height', figmaProperty: 'height', variableIds: ['pad'] }] }];
+    const goH = async body => (await run({ css: tokens + body, variants: hv, vars })).rows.map(r => r.result + '/' + (/ok:min-height/.test(r.detail) ? 'min' : '')).join(',');
+    const hGot = [await goH('.cine-btn{display:flex;height:auto;min-height:var(--t-pad)}'), await goH('.cine-btn{display:flex;min-height:12px}'), await goH('.cine-btn{display:flex;height:20px;min-height:var(--t-pad)}'), await goH('.cine-btn{display:flex;height:var(--t-pad)}')].join(' | ');
+    console.log('크기 계약(height) 예시(min-height 연결 · min-height 리터럴 · 고정 height가 가림 · height 연결): ' + hGot);
     console.log('정상 예시: ' + good); console.log('위반 예시(겹 순서 뒤바뀜 · 값을 더함(1777px) · 리터럴 · 다른 면 · 리터럴 색): ' + bad);
     // 실제 견본 화면 방식(Master): 견본 영역 안의 요소만 고르고, Count · Active로 가려내고, 재사용 자리를 확인하는지
     const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-selftest-')); const fx = path.join(tmp, 'fixture.html');
@@ -409,7 +418,7 @@ async function mainMaster() {
     fs.rmSync(T, { recursive: true, force: true }); console.log('잠금 · 수정안 예시(틀린 지문 · 기록 · 기록 · 수정안 없음 · 변조 · 줄 불일치 · 정상): ' + lk);
     const lkOk = lk2Ok && lk === '1:거부 | 0 | 0 | 1:수정안 필수 | 1:잠금과 다름 | 1:줄 불일치 | 0';
     const mOk = lkOk && fxOk && mGot === 'ok,ok,ok,ok,no-propagation,ok,no-target,outside | ok,variant,variant-missing,missing,ok | 2>1,1>1,2>1,2>0,1>1';
-    const ok = mOk && good === 'ok,ok,ok,ok,ok,ok,no-name' && bad === 'order,order,wrong-value,no-propagation,no-propagation,no-propagation,no-name';
+    const ok = hGot === 'ok/min | no-propagation/ | no-propagation/ | ok/' && mOk && good === 'ok,ok,ok,ok,ok,ok,no-name' && bad === 'order,order,wrong-value,no-propagation,no-propagation,no-propagation,no-name';
     console.log(ok ? '자체 검증 통과' : '자체 검증 실패'); process.exit(ok ? 0 : 1);
   }
   if (args.master) return mainMaster();
@@ -480,6 +489,7 @@ async function mainMaster() {
     if (cl.length) L.push('', '## 여러 겹 배경 — 화면 색이 변수 값을 겹친 색과 다른 곳', '', '연결(전파)이 안 된 줄은 표의 결과가 미전파로 먼저 잡힌다. 아래는 그와 별개로 화면에 그려진 색 자체가 다른 변형이다(흰 바탕 · 폭 1280 기준, 처음 걸린 조건).', '', '| 부품 | 변형 | 상태 | 화면 색 ≠ 기대 색 | 그 줄의 결과 |', '|---|---|---|---|---|', ...cl); }
   if (retRows.length) { L.push('', '## 대상 변경(수정안) — 같은 줄의 확인 대상만 바꿈', '', '| 부품 | 변형 | 노드 | 속성 | 원래 대상 | 바꾼 대상 | 사유 | 근거 |', '|---|---|---|---|---|---|---|---|'); for (const r of retRows) L.push(`| ${r.family} | ${r.variant} | ${r.nodeId} | ${r.cssProperty} | \`${r.from}\` | \`${r.to}\` | ${r.reason} | ${String(r.evidence).slice(0, 60)} |`); }
   if (metaRows.length) { L.push('', '## 비표시 메타데이터(검사에서 뺀 줄 — 통과 아님)', '', '| 부품 | 변형 | 노드 | Figma 속성 | 변수 | 사유 | 근거 |', '|---|---|---|---|---|---|---|'); for (const m of metaRows) L.push(`| ${m.family} | ${m.variant} | ${m.nodeId} | ${m.figmaProperty} | \`${m.variableIds.join(', ')}\` | ${m.reason} | ${m.evidence.slice(0, 7)} |`); }
+  { const mn = rows.filter(r => /ok:min-(height|width)/.test(r.detail || '')).length; if (mn) L.splice(3, 0, '- 크기 계약(height · width)을 `height:auto` + `min-*`로 연결해 통과한 줄: ' + mn + '줄(실무 CSS 동등 규칙, 고정 값이 있으면 인정 안 함)'); }
   if (args.out) fs.writeFileSync(path.resolve(args.out), L.join('\n') + '\n');
   console.log(L.slice(0, 9 + fams.length + 2 + (amendInfo ? 1 : 0)).join('\n'));
   const fail = cnt() - cnt(null, 'ok');

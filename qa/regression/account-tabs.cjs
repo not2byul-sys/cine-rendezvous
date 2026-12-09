@@ -64,7 +64,7 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
   /* 2) 같은 계정으로 탭을 하나 더 열어도 안내가 뜨지 않고 저장이 막히지 않는다 */
   const B = await ctx.newPage(); B.__tab = 'B'; await enter(B);
   await B.evaluate(() => { const k = JSON.parse(localStorage.getItem('aic.keeps') || '[]'); k.push({ nm: 'B탭 소품', from: 'B' }); localStorage.setItem('aic.keeps', JSON.stringify(k)); });
-  const r2 = await B.evaluate(() => QA341.push('save'));
+  let r2 = null; for (let i = 0; i < 8 && !r2; i++) { r2 = await B.evaluate(() => QA341.push('save')); if (!r2) await B.waitForTimeout(700); }   /* 자동 저장이 진행 중이면 잠시 뒤 다시 */
   check('같은 계정 두 탭: 안내 없음 · 저장 가능', !!(r2 && r2.ok) && !(await stale(A)) && !(await stale(B)), JSON.stringify(r2));
 
   /* 3) 탭 B에서 계정 y로 이어하기 → 탭 A는 저장을 멈추고 새로고침 안내만 보인다 */

@@ -1,7 +1,7 @@
 /* 20-3 (G4) Common 경로표(Claude 검수용). 계약 JSON의 runtimeRoute(ChatGPT)를 그대로 쓰고 여는 방법만 적는다: contractRoute:true.
  * 실행: node qa/regression/g4-screen-run.cjs <저장소> qa/regression/g4-screen-routes-common.cjs */
 const W="const w=ms=>new Promise(r=>setTimeout(r,ms));";
-const ED=(tab,part)=>`(async()=>{${W}if(!document.querySelector('#ui545-editor')?.shadowRoot?.querySelector('dialog.vc-avatar-demo[open]')){qa40Open();await w(2500)}const sr=document.querySelector('#ui545-editor')?.shadowRoot;if(!sr)return;[...sr.querySelectorAll('button,[role=tab]')].find(b=>b.dataset.tab==='${tab}')?.click();await w(400);${part?`[...sr.querySelectorAll('button')].find(b=>b.getClientRects().length&&b.textContent.trim()==='${part}')?.click();await w(400);`:''}})()`;
+const ED=(tab,part)=>`(async()=>{${W}if(!document.querySelector('#ui545-editor')?.shadowRoot?.querySelector('dialog.vc-avatar-demo[open]')){try{QA66.open=false}catch(e){};qa40Open();for(let i=0;i<40&&!document.querySelector('#ui545-editor')?.shadowRoot?.querySelector('dialog.vc-avatar-demo[open]');i++)await w(250);await w(600)}const sr=document.querySelector('#ui545-editor')?.shadowRoot;if(!sr)return;[...sr.querySelectorAll('button,[role=tab]')].find(b=>b.dataset.tab==='${tab}')?.click();await w(400);${part?`[...sr.querySelectorAll('button')].find(b=>b.getClientRects().length&&b.textContent.trim()==='${part}')?.click();await w(400);`:''}})()`;
 const INV=(k,t,pre='')=>`(async()=>{${pre}UI545.inv.open('${k}','${t}');await new Promise(r=>setTimeout(r,800))})()`;
 const OV=(item,o)=>`(async()=>{UI545.inv.overlay(${item},${o});await new Promise(r=>setTimeout(r,700))})()`;
 const SET=`[...document.querySelectorAll('#ui545 button')].find(b=>b.getClientRects().length&&/설정/.test(b.getAttribute('aria-label')||''))?.click();await w(600);`;
@@ -15,7 +15,7 @@ module.exports=[
  {id:'654:8797',open:ED('accessory','신발'),contractRoute:true},
  {id:'654:8975',open:ED('color','상의'),contractRoute:true},
  {id:'654:9153',open:ED('color','안경'),contractRoute:true},
- {id:'531:6523',open:`(async()=>{${W}qa40Open();await w(2500);document.querySelector('#ui545-editor')?.shadowRoot?.querySelector('.cine-name-field__edit')?.click();await w(600)})()`,contractRoute:true},
+ {id:'531:6523',open:`(async()=>{${W}try{QA66.open=false}catch(e){};qa40Open();for(let i=0;i<40&&!document.querySelector('#ui545-editor')?.shadowRoot?.querySelector('dialog.vc-avatar-demo[open]');i++)await w(250);await w(600);document.querySelector('#ui545-editor')?.shadowRoot?.querySelector('.cine-name-field__edit')?.click();await w(600)})()`,contractRoute:true},
  {id:'531:5033',open:INV('bag','snack',"HELD.push({k:Object.keys(IT)[0]});try{refreshMe()}catch(e){};"),contractRoute:true},
  {id:'531:5102',open:INV('bag','ticket'),contractRoute:true},
  {id:'531:5145',open:INV('bag','things'),contractRoute:true},

@@ -126,7 +126,7 @@ new MutationObserver(syncSoon).observe(D.body,{subtree:true,childList:true,attri
 setInterval(()=>safe(sync),600);addEventListener('resize',syncSoon);
 
 /* ── 도움말 · 설정 ─────────────────────────────────────── */
-function openHelp(){activeKey='help';modal.open({title:'조작 방법',description:'바닥 또는 오브젝트를 클릭해 이동합니다.',buttons:[ok()]})}
+function openHelp(){activeKey='help';modal.open({notice:true,title:'조작 방법',description:'바닥 또는 오브젝트를 클릭해 이동합니다.',buttons:[ok()]})}
 LUC['chevron-right']='<path d="m9 18 6-6-6-6"/>';
 U.chevronRight=()=>{
   const icon=E('span','vc-settings-chevron');
@@ -152,11 +152,11 @@ function openSettings(){activeKey='settings';const content=E('div','vc-settings'
   if(vol){const line=E('label','','영화 소리 크기'),out=E('output','',vol.value+'%'),r=E('input');r.type='range';r.min=0;r.max=100;r.value=vol.value;r.style.width='100%';r.style.accentColor='var(--modal-ink)';r.setAttribute('aria-label','영화 소리 크기');line.style.display='flex';line.style.justifyContent='space-between';line.append(out);r.oninput=()=>{vol.value=r.value;vol.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=r.value+'%'};audio.append(line,r)}}
  else if(zone==='B'||zone==='P'){const cs=$('qa413snd');if(cs&&!cs.hidden)audio.append(toggle('영상 소리',()=>cs.getAttribute('aria-pressed')==='true',()=>press(cs)))}
  content.append(audio,qbox,menu);modal.open({title:'설정',content,buttons:[ok('닫기')]})}
-function openAccount(){const body=E('div','vc-settings'),info=E('div','vc-settings-account');
+function openAccount(){const body=E('div','vc-settings cine-content-stack'),info=E('div','vc-settings-account cine-content-description');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
  info.append(E('strong','',id||'등록된 아이디가 없어요.'),E('small','',id?'등록된 기록을 관리할 수 있어요.':'아이디 등록 후 가방과 수집함의 기록을 저장할 수 있어요.'));body.append(info);
- const g=E('div','vc-settings-group'),reg=settingsRow('아이디 등록','닉네임과 숫자 4자리 비밀번호',()=>{modal.close();safe(()=>A.qa341new())});reg.disabled=!!id;
- g.append(reg,settingsRow('기록 불러오기','등록한 아이디와 비밀번호로 이어하기',()=>{modal.close();safe(()=>A.qa341load())}));body.append(g);
+ const g=E('div','vc-settings-group cine-content-section'),reg=settingsRow('아이디 등록','닉네임과 숫자 4자리 비밀번호',()=>{modal.close();safe(()=>A.qa341new())});reg.disabled=!!id;
+ const fields=E('div','cine-content-section__body');fields.append(reg,settingsRow('기록 불러오기','등록한 아이디와 비밀번호로 이어하기',()=>{modal.close();safe(()=>A.qa341load())}));g.append(fields);body.append(g);
  modal.open({form:true,title:'아이디·비밀번호 관리',content:body,buttons:[{label:'뒤로',onClick:()=>{openSettings();return false}},ok('닫기')]})}
 /* 창이 열려 있을 때 뜨는 알림은 창 위(최상위 레이어)에 보이게 */
 safe(()=>{const t=$('toast');if(!t||!t.showPopover)return;new MutationObserver(()=>{safe(()=>{const need=!t.hidden&&!!D.querySelector('dialog[open]');if(need){if(!t.hasAttribute('popover'))t.setAttribute('popover','manual');if(!t.matches(':popover-open'))t.showPopover()}else if(t.hasAttribute('popover')){if(t.matches(':popover-open'))t.hidePopover();t.removeAttribute('popover')}})}).observe(t,{attributes:true,attributeFilter:['hidden']})});

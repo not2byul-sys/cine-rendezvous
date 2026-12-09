@@ -24,7 +24,7 @@ test('r3 구조: Figma 변수 1,247개(8 컬렉션) + AS-IS 호환층, 이름 �
   assert.strictEqual(rsp.length, 211);
   for (const v of rsp) assert.ok(now.mobile.has(v.name), v.name + ' Mobile 모드 없음');
   // 모드 스코프: Surface 2, Overlay Geometry 10, Media type 6
-  assert.strictEqual((css.match(/^\[data-cine-surface="light"\]\{$/gm) || []).length, 1);
+  assert.deepStrictEqual((css.match(/^\[data-cine-surface="[a-z-]+"\]\{$/gm) || []).sort(), ['[data-cine-surface="dark"]{', '[data-cine-surface="light"]{']);
   assert.strictEqual((css.match(/\[data-cine-overlay="[a-z-]+"\]\{$/gm) || []).length, 10);
   assert.strictEqual((css.match(/^\[data-cine-media="[a-z-]+"\]\{$/gm) || []).length, 6);
 });
@@ -38,6 +38,8 @@ test('AS-IS(r2) 583개 이름이 모두 남아 있고, 현재 코드가 쓰는 �
   const r = drift.run();
   assert.deepStrictEqual(r.missing, []);
   assert.deepStrictEqual(r.usedDrift.map(d => d.name + ': ' + d.asis + ' → ' + d.now), []);
+  assert.deepStrictEqual(r.unresolved, []);
+  assert.ok(r.files > 5 && r.direct > 40, '조사 대상이 비어 있으면 통과로 보지 않는다');
 });
 test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(TO-BE 값은 경로 이름으로 정의)', () => {
   const freeze = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-freeze.json'), 'utf8'));
@@ -48,6 +50,22 @@ test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(T
     const tobe = [drift.resolve(now, v.name, false), drift.resolve(now, v.name, true)], asis = [px(f.name), drift.resolve(now, f.name, true)];
     assert.notDeepStrictEqual(tobe, asis, f.name + ' 은 Figma 값과 같아졌으므로 고정 목록에서 빼야 함');
   }
+});
+test('원본 잠금: 8 컬렉션 · 1,247개 · 원본 커밋이 tokens.map.json 과 일치', () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
+  assert.strictEqual(Object.keys(lock.files).length, 8);
+  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1247);
+  assert.strictEqual(lock.rawSnapshotCommit, tokenMap.rawSnapshotCommit);
+  for (const f of Object.values(lock.files)) assert.match(f.sha256, /^[0-9a-f]{64}$/);
+});
+test('별칭 보존: 투명도 토큰은 원시 수를 값으로 풀지 않고 참조한다(원본이 바뀌면 따라 바뀜)', () => {
+  assert.strictEqual(now.root.get('--opacity-action-disabled'), 'var(--ds-dim-primitive-number-38)');
+  assert.strictEqual(now.root.get('--ds-dim-primitive-number-38'), '38');
+  assert.ok(!('unitResolved' in tokenMap));
+  // 원시 수를 바꾸면 그것을 참조하는 토큰의 계산값도 바뀌어야 한다(값으로 풀려 있으면 바뀌지 않음)
+  const mutated = drift.parse(css.replace('  --ds-dim-primitive-number-38:38;', '  --ds-dim-primitive-number-38:55;'));
+  assert.strictEqual(drift.resolve(mutated, '--opacity-action-disabled', false), '55');
+  assert.strictEqual(drift.resolve(mutated, '--ds-dim-size-overlay-ticket-label-gap', false), '55px');
 });
 test('3D 변수는 --cine-3d-* / --ds-3dp-* 네임스페이스로 분리', () => {
   const d3 = new Set(rootDecls.filter(m => /^--(cine-3d-|ds-3dp-)/.test(m[1])).map(m => m[1]));

@@ -7,7 +7,7 @@
  *  2) 창이 화면 밖으로 넘치는지, 페이지가 가로로 넘치는지
  * 를 검사하고 PC·모바일 캡처와 보고서를 남긴다. 디자인 코드는 건드리지 않는다.
  *
- * 사용:  node qa/ui-scan/scan.cjs [--only=pc|mobile|m320(쉼표로 여러 개)] [--surface=정규식] [--no-hall] [--out=폴더] [--pc=1280x720] [--styles] [--states]
+ * 사용:  node qa/ui-scan/scan.cjs [--only=pc|mobile|m320(쉼표로 여러 개)] [--surface=정규식] [--no-hall] [--out=폴더] [--pc=1280x720] [--styles] [--states] [--pseudo]
  *        --styles: 화면마다 computed style(<화면>.styles.json)도 저장 — qa/ds-sync/compare.cjs 로 전후 비교
  * 결과:  qa/ui-scan/out/<시각>/report.md · report.json · <기기>/*.png
  */
@@ -209,6 +209,24 @@ async function runDevice(browser, base, dev) {
     if (note) r.note = note;
     const file = label.replace(/[^\w가-힣.-]+/g, '_') + '.png';
     await p.screenshot({ path: path.join(shotDir, file) }); r.shot = dev.id + '/' + file;
+    /* --pseudo: 보이는 버튼·입력 요소마다 hover / focus-visible 상태를 강제로 켜고 색·테두리·외곽선·그림자를 기록(<화면>.pseudo.json) — 전후 비교용. shadow DOM 안쪽은 대상이 아니다 */
+    if (ARG.pseudo) {
+      try {
+        const cdp = p.__cdp || (p.__cdp = await p.context().newCDPSession(p)); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+        const els = await p.evaluate(() => { document.querySelectorAll('[data-qa-ps]').forEach(e => e.removeAttribute('data-qa-ps')); let i = 0; const all = [...document.querySelectorAll('button,[role=button],a[href],input,textarea,select,[tabindex]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; }).slice(0, 80); return all.map(e => { e.setAttribute('data-qa-ps', i++); return (e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ' "' + ((e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 16)) + '"'); }); });
+        /* 색이 서서히 바뀌는 전환(transition) 도중의 값을 읽지 않도록 전환을 끄고 읽는다 */
+        await p.evaluate(() => { const st = document.createElement('style'); st.id = 'qa-ps-off'; st.textContent = '*,*::before,*::after{transition:none!important}'; document.head.appendChild(st); });
+        const { root } = await cdp.send('DOM.getDocument', { depth: 0 }); const rows = [];
+        const read = i => p.evaluate(i => { const e = document.querySelector('[data-qa-ps="' + i + '"]'); if (!e) return null; const c = getComputedStyle(e), o = {}; ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'borderTopWidth', 'outlineColor', 'outlineStyle', 'outlineWidth', 'outlineOffset', 'boxShadow', 'opacity', 'textDecorationLine', 'transform', 'filter'].forEach(k => o[k] = c[k]); const ic = e.querySelector('svg,img'); if (ic) { const s = getComputedStyle(ic); o.iconColor = s.color; o.iconStroke = s.stroke; o.iconFill = s.fill; o.iconOpacity = s.opacity; } return o; }, i);
+        for (let i = 0; i < els.length; i++) {
+          const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-qa-ps="' + i + '"]' }); if (!nodeId) continue; const row = { path: els[i] };
+          for (const [name, st] of [['hover', ['hover']], ['focus', ['focus', 'focus-visible']], ['active', ['hover', 'active']]]) { await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: st }); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); row[name] = await read(i); }
+          await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] }); rows.push(row);
+        }
+        await p.evaluate(() => { document.querySelectorAll('[data-qa-ps]').forEach(e => e.removeAttribute('data-qa-ps')); const st = document.getElementById('qa-ps-off'); st && st.remove(); });
+        fs.writeFileSync(path.join(shotDir, file.replace(/\.png$/, '.pseudo.json')), JSON.stringify({ label, rows }));
+      } catch (e) { fs.writeFileSync(path.join(shotDir, file.replace(/\.png$/, '.pseudo.json')), JSON.stringify({ label, error: String(e).slice(0, 200), rows: [] })); }
+    }
     if (ARG.styles) { const st = await p.evaluate(pageStyles); st.label = label; fs.writeFileSync(path.join(shotDir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(st)); r.styles = dev.id + '/' + file.replace(/\.png$/, '.styles.json'); r.styleElements = st.count; }
     results.push(r);
     log(`${label}: buttons ${r.inView}, blocked ${r.blocked.length}, overflow ${r.overflow.length}, overlap ${r.overlap.length}${note ? ' · ' + note : ''}`);

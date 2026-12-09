@@ -47,3 +47,23 @@ function qa11SeatExit(c,sp){
  for(const radius of [.9,1.2,1.5,1.9,2.4])for(let k=0;k<24;k++){const angle=sp.rot+k*Math.PI/12,x=sp.x+Math.sin(angle)*radius,z=sp.z+Math.cos(angle)*radius,b=bounds(sp.zone,x,z);if(b&&zoneOf(x,z,level)===sp.zone&&x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&!blocked(x,z,level)){const n=Math.ceil(radius/.04);let ok=true;for(let i=1;i<=n&&ok;i++){const px=sp.x+(x-sp.x)*i/n,pz=sp.z+(z-sp.z)*i/n;if(rects.some(r=>{const q=r[5]||r;return px>q[0]&&px<q[1]&&pz>q[2]&&pz<q[3]}))ok=false}if(ok){c.position.x=x;c.position.z=z;return true}}}
  return false;
 }
+
+/* 19.1: autonomous standing NPC clearance; does not change player/seat/staff paths. */
+function qa11NpcSegmentClear(ax,az,bx,bz,px,pz,gap=.55){
+ const dx=bx-ax,dz=bz-az,rx=ax-px,rz=az-pz,d2=dx*dx+dz*dz,start=rx*rx+rz*rz,min=gap*gap;
+ if(d2<1e-12)return start>=min-1e-9;
+ const dot=rx*dx+rz*dz;
+ // An existing overlap may escape only along a non-approaching segment.
+ if(start<min-1e-9)return dot>=-1e-9&&(rx+dx)**2+(rz+dz)**2>start+1e-9;
+ const t=Math.max(0,Math.min(1,-dot/d2));
+ return (rx+t*dx)**2+(rz+t*dz)**2>=min-1e-9;
+}
+function qa11NpcPeerClear(c,x,z,zone,level){
+ const peers=[...NPCS,...(typeof CLUBN!=='undefined'?CLUBN:[])];
+ for(const p of peers){
+  const u=p.userData;
+  if(p===c||!p.visible||!u?.npc||u.remote||u.counterStaff||u.seat||u.sitAnim||u.lvl!==level||zoneOf(p.position.x,p.position.z,u.lvl)!==zone)continue;
+  if(!qa11NpcSegmentClear(c.position.x,c.position.z,x,z,p.position.x,p.position.z))return false;
+ }
+ return true;
+}

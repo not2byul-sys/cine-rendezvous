@@ -416,10 +416,10 @@ html body #qa338v[id].qa406.q422>.zb button.go{
 html body #qa338v[id].qa406.q422 .blk>.nm{transform:translateY(clamp(8px,calc(var(--entry-stage-h) * .094),26px))!important}
 /* Inventory slots use filled hover; discard keeps its original fill and icon, only its outline changes. */
 @media(hover:hover) and (pointer:fine){
-  .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover{
+  .vc-modal .iv-list .iv-item:not(.cine-slot):not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover{
     background:#493238!important;border-color:rgba(245,235,223,1)!important;
   }
-  .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover :is(.iv-card,.iv-image,.iv-label){
+  .vc-modal .iv-list .iv-item:not(.cine-slot):not(.iv-locked):not([data-item-kind=card]):not([data-item-kind=photo]):not([data-item-kind=ticket]):hover :is(.iv-card,.iv-image,.iv-label){
     background:#493238!important;
   }
   .vc-modal .iv-list .iv-item .iv-delete:not(.cine-icon-btn):hover,
@@ -705,9 +705,9 @@ html.ui545 .vc-modal .vc-order-card{padding:var(--cine-live-order-pad);gap:var(-
 html.ui545 .vc-modal .vc-order-visual{height:var(--cine-live-order-image-height)}
 html.ui545 .vc-modal .vc-order-description{font-size:var(--cine-live-order-description)}
 html.ui545 .vc-modal .iv-list .iv-grid{gap:var(--cine-live-inventory-grid-gap)}
-html.ui545 .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=ticket]) .iv-label{min-height:var(--cine-live-inventory-label-height);padding:var(--cine-live-inventory-label-pad)}
-html.ui545 .vc-modal .iv-list .iv-label strong{font-size:var(--cine-live-inventory-name)}
-html.ui545 .vc-modal .iv-list .iv-label small{font-size:var(--cine-live-inventory-subtitle)}
+html.ui545 .vc-modal .iv-list .iv-item:not(.cine-slot):not(.iv-locked):not([data-item-kind=ticket]) .iv-label{min-height:var(--cine-live-inventory-label-height);padding:var(--cine-live-inventory-label-pad)}
+html.ui545 .vc-modal .iv-list .iv-label strong:not(.cine-slot__name){font-size:var(--cine-live-inventory-name)}
+html.ui545 .vc-modal .iv-list .iv-label small:not(.cine-slot__subtitle){font-size:var(--cine-live-inventory-subtitle)}
 html.ui545 .iv-full-view:not(.iv-full-confirm) .iv-full-buttons button{height:var(--cine-live-overlay-action-height);min-height:var(--cine-live-overlay-action-height)}
 html.ui545 .iv-full-view[data-mode=detail] .iv-full-art[data-fit=ticket]+.iv-full-cap{margin-top:calc(var(--cine-live-ticket-detail-gap) - 12px)}
 html.ui545 body #toast[id]{min-height:var(--cine-live-toast-height)!important;padding:var(--cine-live-toast-pad)!important;border-radius:var(--cine-live-toast-radius)!important}
@@ -764,30 +764,14 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw{
  padding:var(--cine-size-list-row-padding-y) var(--cine-size-list-row-padding-x)!important;
  border-radius:var(--cine-size-modal-control-radius)!important;
 }
-html.ui545 .vc-modal .iv-list .iv-tabs{
+/* 14-C-4: old inventory tab/label rules kept only for unmigrated consumers.
+   The live classes use the same source declarations as the G2 fixture. */
+html.ui545 .vc-modal .iv-list .iv-tabs:not(.cine-tabs){
  height:var(--cine-live-inventory-tabbar-height);min-height:var(--cine-live-inventory-tabbar-height);
  gap:var(--size-inventory-tab-gap);padding:var(--size-inventory-tab-padding);
  border-radius:var(--size-inventory-tabbar-radius);background:var(--cine-modal-secondary);
  margin-bottom:var(--size-inventory-tabbar-bottom-gap);
 }
-html.ui545 .vc-modal .iv-list .iv-tabs button{
- height:var(--size-inventory-tab-height);min-height:var(--size-inventory-tab-height);
- padding-inline:var(--size-inventory-tab-padding-x);border-radius:var(--size-inventory-tab-radius);
-}
-html.ui545 .vc-modal .iv-list[data-kind=bag] .iv-tabs button:not([aria-selected=true]){color:var(--cine-modal-ink)}
-html.ui545 .vc-modal .iv-list[data-kind=notebook] .iv-tabs button{
- padding-inline:var(--size-collection-tab-padding-x);font-size:var(--collection-tab-font);
-}
-html.ui545 .vc-modal .iv-list .iv-note-tabs{
- gap:var(--size-note-tab-gap);margin-bottom:var(--size-note-tab-after-gap);
- border-bottom-width:var(--size-note-tab-divider);
-}
-html.ui545 .vc-modal .iv-list .iv-note-tabs button{
- box-sizing:border-box;height:var(--cine-live-notebook-tab-height);min-height:var(--cine-live-notebook-tab-height);
- padding:var(--size-note-tab-padding-top) var(--size-note-tab-padding-x) var(--size-note-tab-padding-bottom);
- border-bottom-width:var(--size-note-tab-underline);
-}
-html.ui545 .vc-modal .iv-list .iv-item:not(.iv-locked):not([data-item-kind=ticket]) .iv-label{gap:var(--size-inventory-label-gap)}
 html.ui545 .vc-modal .iv-list[data-tab=photo] :is(.iv-item,.iv-card,.iv-image,.iv-image img){border-radius:var(--size-inventory-photo-radius)}
 
 /* 684:9678 Order / Square card. The regular 100/84px artwork layout remains the default. */
@@ -846,3 +830,20 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
 .vc-modal .iv-item:has(.iv-card:focus-visible) .iv-delete.cine-icon-btn,.vc-modal .iv-item .iv-delete.cine-icon-btn:focus-visible{visibility:visible}
 @media(hover:hover) and (pointer:fine){.vc-modal .iv-item:hover .iv-delete.cine-icon-btn{visibility:visible}}
 @media(hover:none),(pointer:coarse){.vc-modal .iv-item .iv-delete.cine-icon-btn{visibility:visible}}
+
+/* 14-C-4 live inventory: layout/interaction adapters only. Shared visual styles
+   are owned by selection.css, inventory.css, special-list.css. */
+.vc-modal .iv-list .cine-tabs{flex:none;margin-block-end:var(--size-inventory-tabbar-bottom-gap)}
+.vc-modal .iv-list .cine-notebook__tabs{flex:none;margin:0}
+.vc-modal .iv-list .cine-slot>.iv-card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;text-align:start;border-radius:inherit}
+.vc-modal .iv-list .cine-slot>.iv-card:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}
+.vc-modal .iv-list .cine-slot__label{width:100%}
+.vc-modal .iv-list .cine-slot__media{position:relative}
+.vc-modal .iv-list .cine-slot[data-item-kind=card],.vc-modal .iv-list .cine-slot[data-item-kind=photo]{background:transparent;border:0;aspect-ratio:auto}
+.vc-modal .iv-list .cine-slot .cine-special-media{height:auto}
+.vc-modal .iv-list .cine-slot .cine-special-media>img{width:100%;height:100%;padding:0;object-fit:contain}
+.vc-modal .iv-list .cine-slot[data-item-kind=ticket] .cine-list-ticket{min-height:0}
+.vc-modal .iv-list .cine-slot__delete.cine-icon-btn{right:8.332px}
+.vc-modal .iv-list .cine-list-row .cine-icon-btn{position:static}
+.vc-modal .iv-list .cine-list-row__description{margin:0;white-space:pre-wrap}
+.vc-modal .iv-list .cine-empty>p{margin:0}

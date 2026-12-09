@@ -1,7 +1,7 @@
 # r3 토큰 대조 · 매핑 (노션 12.5 / RF01-B)
 
 - 원본: Figma `jzgUUNCrSDmACH3dWpoxgT` 로컬 변수 8컬렉션 1,247개. 내보내기 파일은 ChatGPT가 `design-handoff-20261203` 브랜치 `docs/design-handoff-20261203/r3/tokens/*.json`에 올림(기준 커밋 `b1d5711`).
-- **대조 결과: r3 토큰 파일 8개 = 실제 Figma, 1,247개 전부 일치**(지문 56묶음 불일치 0, 2026-12-09 19:33). 재현: `python3 verify-fingerprint.py <r3/tokens> figma-fingerprint-20261209.json`
+- **대조 결과: r3 토큰 파일 8개 = 실제 Figma, 1,247개 전부 일치**(지문 55묶음 불일치 0, 색 8비트 · 수치 소수 3자리 양자화 기준, 2026-12-09 19:33). 재현: `python3 verify-fingerprint.py <r3/tokens> figma-fingerprint-20261209.json`
 - 이 폴더는 조사 자료다. Figma · 런타임 코드 · `tokens.css`는 바꾸지 않았다.
 
 ## 1. r2(12/03, 583개) ↔ r3(1,247개)
@@ -15,7 +15,7 @@
 | Figma에서 없어짐 | 336 | r2에는 있었으나 지금 Figma에 같은 ID가 없음 → 3절 |
 
 - 같은 ID 247개 중 이름이 바뀐 것 9개(`modal/width-440-358` → `modal/width-s` 등, `Legacy/` 접두 3개 포함).
-- 없어진 336개는 r3에 **같은 이름도 없다**(이름 대조 0건). 3D Primitives 79 · 3D Semantic 80 · Primitives 103 · Semantic 74.
+- 없어진 336개는 **ID가 없어진 것**이다. Figma 경로 이름으로는 r3에 같은 것이 없지만(0건), 그중 **143개는 새 ID의 변수가 같은 webSyntax(CSS 이름)를 갖고 있어 이름을 이어받는다**(값 같음 135 · 다름 8). 실제로 이어받는 변수가 없는 옛 이름은 193개. 3D Primitives 79 · 3D Semantic 80 · Primitives 103 · Semantic 74.
 - 전체 표: `mapping.csv`(1,583행 = r3 1,247 + 없어진 336). "현재 코드 사용"은 통합 브랜치 `73fd409`의 런타임 파일 기준.
 
 ## 2. 같은 ID인데 값이 바뀐 50개

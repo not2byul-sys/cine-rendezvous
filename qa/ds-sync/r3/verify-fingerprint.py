@@ -24,7 +24,10 @@ files=sorted(glob.glob(sys.argv[1].rstrip('/')+'/*.json'))
 bad=[];tot=0;seen=set()
 if not files: bad.append('토큰 파일이 없음: '+sys.argv[1])
 for f in files:
-    d=json.load(open(f)); cid=d['collection']['id']; vs=sorted(d['variables'],key=lambda v:v[0]); seen.add(cid)
+    d=json.load(open(f)); cid=d['collection']['id']; vs=sorted(d['variables'],key=lambda v:v[0])
+    if cid in seen: bad.append(f.split('/')[-1]+': 같은 컬렉션 ID가 두 파일에 있음 '+cid)
+    seen.add(cid)
+    if len(set(v[0] for v in vs))!=len(vs): bad.append(f.split('/')[-1]+': 변수 ID 중복')
     ch=[fnv('\n'.join(canon(v) for v in vs[i:i+25])) for i in range(0,len(vs),25)]
     if cid not in fig: bad.append(f.split('/')[-1]+': Figma 지문에 없는 컬렉션 '+cid); continue
     fc=fig[cid]['chunks'].split(); tot+=len(vs)
@@ -36,6 +39,7 @@ for f in files:
 for cid in fig:
     if cid not in seen: bad.append('파일에 없는 컬렉션 '+cid)
 chunks=sum(len(c['chunks'].split()) for c in fig.values())
+if tot!=sum(c['n'] for c in fig.values()): bad.append('총 변수 수 %d ≠ Figma %d'%(tot,sum(c['n'] for c in fig.values())))
 print('total',tot,'/ Figma',sum(c['n'] for c in fig.values()),'· 묶음',chunks,'· 문제',len(bad))
 for b in bad: print('  실패:',b)
 sys.exit(1 if bad else 0)

@@ -451,6 +451,93 @@
           "min": 1
         }
       ]
+    },
+    "Common / Overlay": {
+      "master": {
+        "selector": ".cine-overlay[data-cine-overlay=\"runtime\"]",
+        "file": "ui545/components/world-feedback.css",
+        "ruleSelector": ".cine-overlay[data-cine-overlay=\"runtime\"]",
+        "property": "position",
+        "value": "fixed"
+      },
+      "children": [
+        {
+          "selector": ".cine-overlay__stack",
+          "file": "ui545/components/world-feedback.css",
+          "ruleSelector": ".cine-overlay__stack",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-overlay__art",
+          "file": "ui545/components/world-feedback.css",
+          "ruleSelector": ".cine-overlay__art",
+          "property": "display",
+          "value": "grid",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-overlay__actions",
+          "file": "ui545/components/world-feedback.css",
+          "ruleSelector": ".cine-overlay__actions",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Content / Photo": {
+      "master": {
+        "selector": ".cine-film-photo",
+        "file": "ui545/components/special-content.css",
+        "ruleSelector": ".cine-film-photo",
+        "property": "gap",
+        "value": null
+      },
+      "children": [
+        {
+          "selector": ".cine-film-photo__art",
+          "file": "ui545/components/special-content.css",
+          "ruleSelector": ".cine-film-photo__art",
+          "property": "aspect-ratio",
+          "value": "390 / 220",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-film-photo__art>img",
+          "file": "ui545/components/special-content.css",
+          "ruleSelector": ".cine-film-photo__art>img",
+          "property": "object-fit",
+          "value": null,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Row / Label + value": {
+      "master": {
+        "selector": ".cine-label-row",
+        "file": "ui545/components/inventory.css",
+        "ruleSelector": ".cine-label-row",
+        "property": "height",
+        "value": null
+      },
+      "children": [
+        {
+          "selector": ".cine-label-row__text",
+          "file": "ui545/components/inventory.css",
+          "ruleSelector": ".cine-label-row__text",
+          "property": "flex",
+          "value": null,
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   },
   "cases": [
@@ -1486,7 +1573,21 @@
         "Content / Photo",
         "Footer"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"content\"]:has(.ui545-photo[data-photo-state=\"stored\"])",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "수집함 속 사진"
+        },
+        "extraRoles": [
+          "Modal / Shared header",
+          "Content / Photo",
+          "Modal / Shared footer"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma 1769:15439 Content / Photo 1545:14267, real qa68Show proxy; actual save/download/discard preserved"
+      },
       "approvedExclusion": null
     },
     {
@@ -1495,7 +1596,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1711:14387\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1711:14387"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5182 첫 방문 기념 초콜릿 획득, master 1711:14387; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1504,7 +1620,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1769:15615\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1769:15615"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5209 소품 3D 상세, master 1769:15615; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1513,7 +1644,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1692:27399\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1692:27399"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5232 패키지 상세, master 1692:27399; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1522,7 +1668,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1683:26805\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1683:26805"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5255 카드 앞면, master 1683:26805; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1531,7 +1692,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1683:27348\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1683:27348"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5282 카드 뒷면, master 1683:27348; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1540,7 +1716,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1683:26809\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1683:26809"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5309 사진 상세, master 1683:26809; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1549,7 +1740,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1683:26811\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1683:26811"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5336 티켓 상세, master 1683:26811; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1558,7 +1764,22 @@
       "group": "Common · 02 가방 및 보관함",
       "knownRoles": [],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".cine-overlay[data-cine-variant=\"1484:13699\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1484:13699"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma actual frame 534:5381 아이템 획득, master 1484:13699; existing CineOverlay.mount and actual variant, runtime pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1569,7 +1790,17 @@
         "Modal / Alert"
       ],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#qa338v[data-cine-pattern=\"notice\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "안내 표본"
+        },
+        "extraRoles": [],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Claude 20-2 real game runner cb8692a, three widths passed"
+      },
       "approvedExclusion": null
     },
     {
@@ -1580,7 +1811,17 @@
         "Modal / Alert"
       ],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#qa338v[data-cine-pattern=\"notice\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "확인 표본"
+        },
+        "extraRoles": [],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Claude 20-2 real game runner cb8692a, three widths passed"
+      },
       "approvedExclusion": null
     },
     {
@@ -1621,7 +1862,19 @@
         "광고 10초",
         "광고 5초"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"list\"]:has(.ui545-don)",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "극장 후원"
+        },
+        "extraRoles": [
+          "Content / Description"
+        ],
+        "resolvedInstances": false,
+        "counts": {},
+        "source": "Figma 1542:13870 single shared List master, existing staged donation handlers preserved; 10/5 second ad controls absent from current backend"
+      },
       "approvedExclusion": null
     },
     {
@@ -1662,7 +1915,29 @@
         "Row · 극장 후원",
         "Content / Theatre address"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"list\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "설정"
+        },
+        "extraRoles": [
+          "Content / Section",
+          "Content / Description",
+          "Row / Label + value"
+        ],
+        "resolvedInstances": false,
+        "counts": {
+          "Content / Section": {
+            "min": 3,
+            "max": 3
+          },
+          "Row / Label + value": {
+            "min": 5
+          }
+        },
+        "source": "Figma 1542:13868, settings actual rows and address; quality row and exact modal width pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1714,7 +1989,25 @@
         "광고 10초",
         "광고 5초"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"list\"]:has(.ui545-don)",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "후원 방법"
+        },
+        "extraRoles": [
+          "Content / Description",
+          "Content / Section",
+          "Row / Label + value"
+        ],
+        "resolvedInstances": false,
+        "counts": {
+          "Row / Label + value": {
+            "min": 1
+          }
+        },
+        "source": "Figma 1542:13870 single shared List master, existing staged donation handlers preserved; 10/5 second ad controls absent from current backend"
+      },
       "approvedExclusion": null
     },
     {
@@ -1735,7 +2028,24 @@
         "광고 10초",
         "광고 5초"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"list\"]:has(.ui545-don)",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "송금하기"
+        },
+        "extraRoles": [
+          "Content / Section",
+          "Row / Label + value"
+        ],
+        "resolvedInstances": false,
+        "counts": {
+          "Row / Label + value": {
+            "min": 1
+          }
+        },
+        "source": "Figma 1542:13870 single shared List master, existing staged donation handlers preserved; 10/5 second ad controls absent from current backend"
+      },
       "approvedExclusion": null
     },
     {
@@ -1825,7 +2135,8 @@
         "Modal / Button"
       ],
       "runtimeRoute": null,
-      "approvedExclusion": null
+      "approvedExclusion": null,
+      "pendingReason": "Current PANELS.club early-return CINE_REVIEWS_VISIBLE=false. RF06 excludes only #77/79/80; #76 remains active contract pending scope confirmation; do not enable hidden reviews or claim pass."
     },
     {
       "id": "540:5389",
@@ -1841,7 +2152,10 @@
         "Modal / 사진"
       ],
       "runtimeRoute": null,
-      "approvedExclusion": null
+      "approvedExclusion": {
+        "reason": "RF06 #77 user-approved non-visible postcard; preserve code and spec, active runtime scope only",
+        "approvalRef": "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7522685593"
+      }
     },
     {
       "id": "531:6563",
@@ -1855,7 +2169,21 @@
         "Content / Photo",
         "Footer"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"content\"]:has(.ui545-photo[data-photo-state=\"captured\"])",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "사진을 찍었어요"
+        },
+        "extraRoles": [
+          "Modal / Shared header",
+          "Content / Photo",
+          "Modal / Shared footer"
+        ],
+        "resolvedInstances": true,
+        "counts": {},
+        "source": "Figma 1769:15527 Content / Photo 1545:14267, real qa68Show proxy; actual save/download/discard preserved"
+      },
       "approvedExclusion": null
     },
     {
@@ -1871,7 +2199,10 @@
         "Modal / 사진"
       ],
       "runtimeRoute": null,
-      "approvedExclusion": null
+      "approvedExclusion": {
+        "reason": "RF06 #79 user-approved non-visible postcard; preserve code and spec, active runtime scope only",
+        "approvalRef": "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7522685593"
+      }
     },
     {
       "id": "540:5348",
@@ -1886,7 +2217,10 @@
         "Modal / 사진"
       ],
       "runtimeRoute": null,
-      "approvedExclusion": null
+      "approvedExclusion": {
+        "reason": "RF06 #80 user-approved non-visible postcard; preserve code and spec, active runtime scope only",
+        "approvalRef": "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7522685593"
+      }
     },
     {
       "id": "656:8701",

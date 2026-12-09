@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b9dc3043387246a83454c35798b3cceb0510e8b8
+          ref: d28d5016ea98747ce0c29b3580b621443527e26f
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -38,8 +38,14 @@ jobs:
           assert len(list(p.glob('figma-*.png')))==9, 'missing existing Figma captures'
           print('33 code captures; nine previous Figma captures. Visual comparison still required.')
           PY
+      - name: Capture full viewport overlay
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');const path=require('path');
+          (async()=>{const b=await chromium.launch();try{const p=await b.newPage({viewport:{width:1280,height:720}});await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await p.goto('file://'+path.resolve('candidate/qa/ds-sync/g2-button-preview.html')+'?specimen=overlay');const e=p.locator('.g2-overlay-stage .cine-overlay');await e.waitFor({state:'visible'});const r=await e.boundingBox();if(!r||r.x!==0||r.y!==0||r.width!==1280||r.height!==720)throw Error(JSON.stringify(r));await p.screenshot({path:'/tmp/vis/overlay-full-1280x720.png'});console.log(JSON.stringify(r));}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: visual-b9dc304
+          name: visual-d28d501
           path: /tmp/vis

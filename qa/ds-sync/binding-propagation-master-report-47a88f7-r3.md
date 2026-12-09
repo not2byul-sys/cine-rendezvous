@@ -2,7 +2,7 @@
 
 - 계약: 인덱스 sha256 10b0067e3667 · 원본 f55d1c3 · 파일 17 · 패밀리 49 · 변형 109 · 대응 6043줄 · 보류(숨김 포함) 1184줄
 - 토큰: r3 f8d8ac5 · 견본: `qa/ds-sync/g2-button-preview.html`(실제 fixture, 합성 없음) · 조건: 폭 1280/481/480/390/320 = 조합 30215건
-- 견본 찾기: 변형 109개 중 1개로 정해짐 105 · 여러 개(전부 검사, 가장 나쁜 결과) 4 · 없음 0
+- 견본 찾기: 변형 109개 중 1개로 정해짐 109 · 여러 개(전부 검사, 가장 나쁜 결과) 0 · 없음 0 · 교차 인덱스 적용(자체 규칙과 같은 요소 105 · 후보 중에서 좁힘 4 · 다른 요소 0 · 화면과 불일치 0)
 - 보류 줄은 통과로 치지 않는다(계약에서 대응이 확정되면 검사 대상이 된다).
 
 | 부품(패밀리) | 검사 | 통과 | 미전파 | 값 다름 | 기준값 불일치 | 순서 다름 | 스코프에 막힘 | 바깥에서 물려받음 | 이름 없음 | 대상 없음 | 변수 미정의 | 보류 |
@@ -142,40 +142,40 @@
 
 | 부품 | 변형 | 선택자 | 화면 전체 | 검사한 수 | 고른 방법 |
 |---|---|---|---:|---:|---|
-| Chip / Selection | State=Default | `.cine-chip[aria-pressed="false"]` | 10 | 2 | 견본 영역 |
-| Chip / Selection | State=Selected | `.cine-chip[aria-pressed="true"]` | 3 | 1 | 견본 영역 |
-| Tab | Type=Pill, State=Default, Tone=Standard | `.cine-tab[data-type="pill"][data-tone="standard"][aria-selected="false"]` | 21 | 1 | 따로 놓인 견본 |
-| Tab | Type=Pill, State=Selected, Tone=Standard | `.cine-tab[data-type="pill"][data-tone="standard"][aria-selected="true"]` | 9 | 1 | 따로 놓인 견본 |
-| Tabs | Count=3, Active=1 | `.cine-tabs` | 14 | 2 | 견본 영역 → Count · Active |
-| Tabs | Count=3, Active=2 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active |
-| Tabs | Count=3, Active=3 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active |
-| Tabs | Count=4, Active=1 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active |
-| Tabs | Count=4, Active=2 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active |
-| Tabs | Count=4, Active=3 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active |
-| Tabs | Count=4, Active=4 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active |
-| Seat cell | State=Empty | `.cine-seat-cell[data-state="empty"]` | 81 | 1 | 견본 영역 |
-| Row / List item | Style=Bubble | `.cine-list-row[data-style="bubble"]` | 3 | 1 | 견본 영역 |
-| Slot | State=Default | `.cine-slot[data-state="default"]` | 29 | 1 | 견본 영역 |
-| Modal / Shared header | Theme=Burgundy | `.cine-dialog-header` | 5 | 1 | 견본 영역 → 따로 놓인 견본 |
-| Modal / Shared footer | Theme=Burgundy, Count=1 | `.cine-dialog-footer` | 6 | 1 | 견본 영역 → 따로 놓인 견본 → count |
-| Modal / Shared footer | Theme=Burgundy, Count=2 | `.cine-dialog-footer` | 6 | 1 | 견본 영역 → 따로 놓인 견본 → count |
-| Modal / Structure | Modal / Structure | `.cine-dialog-frame:not([data-kind])` | 3 | 1 | 견본 영역 |
-| Content / Description | Content / Description | `.cine-content-description` | 2 | 1 | 견본 영역 |
-| Modal / List module | Modal / List module | `.cine-list-module` | 2 | 1 | 따로 놓인 견본 |
-| HUD / Item | State=Default | `.cine-hud-item[data-preview-state="default"]` | 6 | 1 | 따로 놓인 견본 |
-| HUD / Channel | State=Closed | `.cine-hud-channel[aria-expanded="false"]` | 2 | 2 | 전부 |
-| HUD / Channel option | State=Default | `.cine-hud-option[data-preview-state="default"]` | 5 | 1 | 따로 놓인 견본 |
-| HUD / Channel option | State=Selected | `.cine-hud-option[data-preview-state="selected"]` | 2 | 1 | 따로 놓인 견본 |
-| HUD / Channel dropdown | HUD / Channel dropdown | `.cine-hud-dropdown` | 2 | 2 | 전부 |
-| Character / Self badge | Character / Self badge | `.cine-self-badge` | 2 | 1 | 따로 놓인 견본 |
-| Notification / Control | Kind=Action | `.cine-gift-control[data-kind="action"]` | 3 | 1 | 따로 놓인 견본 |
-| Notification / Control | Kind=Dismiss | `.cine-gift-control[data-kind="dismiss"]` | 3 | 1 | 따로 놓인 견본 |
-| Notification / Gift body | Notification / Gift body | `.cine-gift-body` | 2 | 1 | 따로 놓인 견본 |
-| Editor / Color chip | Kind=Color | `.cine-editor-chip[data-kind="color"]` | 147 | 1 | 견본 영역 → 따로 놓인 견본 |
-| Editor / Color chip | Kind=None | `.cine-editor-chip[data-kind="none"]` | 5 | 1 | 견본 영역 → 따로 놓인 견본 |
-| Editor / Palette | Type=색상 | `.cine-editor-palette` | 4 | 1 | 견본 영역 → 순서 짝 |
-| Editor / Palette | Type=패턴 | `.cine-editor-palette` | 4 | 1 | 견본 영역 → 순서 짝 |
-| Editor / Options | Tab=캐릭터 | `.cine-editor-options[data-tab="character"]` | 2 | 1 | 견본 영역 |
+| Chip / Selection | State=Default | `.cine-chip[aria-pressed="false"]` | 10 | 1 | 견본 영역 → 교차 인덱스 |
+| Chip / Selection | State=Selected | `.cine-chip[aria-pressed="true"]` | 3 | 1 | 견본 영역 → 교차 인덱스 |
+| Tab | Type=Pill, State=Default, Tone=Standard | `.cine-tab[data-type="pill"][data-tone="standard"][aria-selected="false"]` | 21 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| Tab | Type=Pill, State=Selected, Tone=Standard | `.cine-tab[data-type="pill"][data-tone="standard"][aria-selected="true"]` | 9 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| Tabs | Count=3, Active=1 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Tabs | Count=3, Active=2 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Tabs | Count=3, Active=3 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Tabs | Count=4, Active=1 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Tabs | Count=4, Active=2 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Tabs | Count=4, Active=3 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Tabs | Count=4, Active=4 | `.cine-tabs` | 14 | 1 | 견본 영역 → Count · Active → 교차 인덱스 |
+| Seat cell | State=Empty | `.cine-seat-cell[data-state="empty"]` | 81 | 1 | 견본 영역 → 교차 인덱스 |
+| Row / List item | Style=Bubble | `.cine-list-row[data-style="bubble"]` | 3 | 1 | 견본 영역 → 교차 인덱스 |
+| Slot | State=Default | `.cine-slot[data-state="default"]` | 29 | 1 | 견본 영역 → 교차 인덱스 |
+| Modal / Shared header | Theme=Burgundy | `.cine-dialog-header` | 5 | 1 | 견본 영역 → 따로 놓인 견본 → 교차 인덱스 |
+| Modal / Shared footer | Theme=Burgundy, Count=1 | `.cine-dialog-footer` | 6 | 1 | 견본 영역 → 따로 놓인 견본 → count → 교차 인덱스 |
+| Modal / Shared footer | Theme=Burgundy, Count=2 | `.cine-dialog-footer` | 6 | 1 | 견본 영역 → 따로 놓인 견본 → count → 교차 인덱스 |
+| Modal / Structure | Modal / Structure | `.cine-dialog-frame:not([data-kind])` | 3 | 1 | 견본 영역 → 교차 인덱스 |
+| Content / Description | Content / Description | `.cine-content-description` | 2 | 1 | 견본 영역 → 교차 인덱스 |
+| Modal / List module | Modal / List module | `.cine-list-module` | 2 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| HUD / Item | State=Default | `.cine-hud-item[data-preview-state="default"]` | 6 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| HUD / Channel | State=Closed | `.cine-hud-channel[aria-expanded="false"]` | 2 | 1 | 교차 인덱스 |
+| HUD / Channel option | State=Default | `.cine-hud-option[data-preview-state="default"]` | 5 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| HUD / Channel option | State=Selected | `.cine-hud-option[data-preview-state="selected"]` | 2 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| HUD / Channel dropdown | HUD / Channel dropdown | `.cine-hud-dropdown` | 2 | 1 | 교차 인덱스 |
+| Character / Self badge | Character / Self badge | `.cine-self-badge` | 2 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| Notification / Control | Kind=Action | `.cine-gift-control[data-kind="action"]` | 3 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| Notification / Control | Kind=Dismiss | `.cine-gift-control[data-kind="dismiss"]` | 3 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| Notification / Gift body | Notification / Gift body | `.cine-gift-body` | 2 | 1 | 따로 놓인 견본 → 교차 인덱스 |
+| Editor / Color chip | Kind=Color | `.cine-editor-chip[data-kind="color"]` | 147 | 1 | 견본 영역 → 따로 놓인 견본 → 교차 인덱스 |
+| Editor / Color chip | Kind=None | `.cine-editor-chip[data-kind="none"]` | 5 | 1 | 견본 영역 → 따로 놓인 견본 → 교차 인덱스 |
+| Editor / Palette | Type=색상 | `.cine-editor-palette` | 4 | 1 | 견본 영역 → 순서 짝 → 교차 인덱스 |
+| Editor / Palette | Type=패턴 | `.cine-editor-palette` | 4 | 1 | 견본 영역 → 순서 짝 → 교차 인덱스 |
+| Editor / Options | Tab=캐릭터 | `.cine-editor-options[data-tab="character"]` | 2 | 1 | 견본 영역 → 교차 인덱스 |
 
 ## 실패 묶음(부품 · 속성 · 종류)
 

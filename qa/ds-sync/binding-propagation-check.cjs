@@ -26,6 +26,8 @@
  *   - 견본 찾기: 계약의 선택자와 맞는 요소 중 ① 그 묶음의 견본 영역(#<group>-matrix) 안 ② 다른 부품(cine-*) 안에 들어 있지 않은 것
  *     ③ fixtureSpec 의 Count · Active(자식 수 · 선택된 자식 위치), count(자식 수) ④ 같은 선택자를 쓰는 변형 수 = 남은 후보 수이면 순서대로 짝.
  *     그래도 여러 개면 전부 검사해 가장 나쁜 결과를 쓴다. 고른 방법은 보고서에 변형마다 적는다. 표시용 값은 견본 요소의 부모에 넣는다.
+ *     --dom-index=<master-dom-cross-review.json> 을 주면 그 인덱스(견본 등록 목록 g2<Group> 의 index + 관측 선택자)가 기준이 된다.
+ *     등록된 요소가 관측 선택자 · 계약 선택자와 맞지 않으면 그 변형은 '대상 없음'으로 실패한다. 자체 규칙과 같은 요소였는지도 보고서에 센다.
  *   - 조건: 폭 1280 · 481 · 480 · 390 · 320, 바탕은 견본 화면이 정한 그대로(다른 바탕으로 옮겨 보지 않는다).
  *   - 재사용: basicReuse · masterReuse · nestedReuse 의 기대 선택자가 견본 안에 실제로 있는지. Basic은 Basic 클래스인지와,
  *     Figma가 둔 Basic 변형의 속성(data-size · data-shape · data-style)이 같은지(다르면 '변형 다름', 속성이 없어 기본값에 기대면 '변형 속성 빠짐'). Tab은 선택 상태까지.
@@ -45,7 +47,7 @@ const SIDE = { topLeftRadius: 'border-top-left-radius', topRightRadius: 'border-
 const BAD = ['no-propagation', 'wrong-value', 'baseline-mismatch', 'order', 'scope-blocked', 'outside', 'no-name', 'no-target', 'undefined-var'];
 const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', outside: '바깥에서 물려받음', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
 
-async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, fixture }) {
+async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, fixture, domIndex }) {
   if (fixture) surfaces = [[]]; // 실제 견본 화면은 그 화면이 정한 바탕 그대로 본다
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: widths[0], height: 720 } });
   if (fixture) { await page.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort())); await page.goto('file://' + fixture, { waitUntil: 'load' }); await page.waitForTimeout(500); await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' }); }
@@ -65,8 +67,13 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       if (v.spec && v.spec.count != null && /^\d+$/.test(String(v.spec.count))) keep(e => e.children.length === +v.spec.count, 'count');
       // 같은 선택자를 쓰는 변형 수와 남은 후보 수가 같으면 계약 순서 = 화면 순서로 짝짓는다(예: Palette 색상 · 패턴)
       if (c.length > 1 && v.sibs > 1 && v.sibs === c.length) { c = [c[v.ord]]; how.push('순서 짝'); }
-      window.__pcR['0_' + i] = c; return { all, used: c.length, how: how.join(' → ') || (all === 1 ? '하나뿐' : '전부') }; }); },
-    variants.map((v, i, arr) => { const same = arr.filter(x => x.family === v.family && x.selector === v.selector); return { selector: v.selector, spec: v.fixtureSpec || null, group: v.fixtureGroup || null, sibs: same.length, ord: same.indexOf(v) }; }));
+      // 교차 인덱스(ChatGPT · Codex가 맞춘 견본 위치)가 있으면 그것이 기준: 견본 등록 목록(g2<Group>)의 index 번째 요소가 관측 선택자와 맞아야 한다.
+      let ix = '';
+      if (v.dom) { const reg = (() => { try { return new Function('return typeof ' + v.dom.reg + ' !== "undefined" ? ' + v.dom.reg + ' : null')(); } catch (e) { return null; } })(); const rec = reg && reg[v.dom.index]; const el = rec && (rec.el || rec.b); let okSel = false; try { okSel = !!el && el.matches(v.dom.observed) && el.matches(v.selector); } catch (e) {}
+        if (!okSel) { window.__pcR['0_' + i] = []; return { all, used: 0, how: '교차 인덱스와 화면이 다름', ix: 'bad' }; }
+        ix = c.length === 1 && c[0] === el ? 'same' : c.includes(el) ? 'narrowed' : 'diff'; c = [el]; how.push('교차 인덱스'); }
+      window.__pcR['0_' + i] = c; return { all, used: c.length, how: how.join(' → ') || (all === 1 ? '하나뿐' : '전부'), ix }; }); },
+    variants.map((v, i, arr) => { const same = arr.filter(x => x.family === v.family && x.selector === v.selector); const dx = domIndex && domIndex[v.variantId]; return { selector: v.selector, spec: v.fixtureSpec || null, group: v.fixtureGroup || null, sibs: same.length, ord: same.indexOf(v), dom: dx ? { reg: 'g2' + dx.group[0].toUpperCase() + dx.group.slice(1), index: dx.index, observed: dx.observed } : null }; }));
   else built = await page.evaluate(({ vs, surfaces }) => {
     const make = (sel, isRoot) => { const m = sel.match(/^([a-z]+)?((?:\.[\w-]+)*)((?:\[[^\]]+\])*)$/); if (!m) return null; const cls = m[2].split('.').filter(Boolean); const tag = m[1] || ((isRoot && cls.some(c => /^cine-(icon-)?btn$/.test(c))) || cls.some(c => /__edit$/.test(c)) ? 'button' : isRoot ? 'div' : 'span'); const el = document.createElement(tag); el.className = cls.join(' '); for (const a of m[3].matchAll(/\[([\w-]+)="([^"]*)"\]/g)) el.setAttribute(a[1], a[2]); return el; };
     const ids = [];
@@ -114,6 +121,8 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
         return j.prop.split('/').map(p => p.trim()).map(p => [p, cs.getPropertyValue(p)]);
       };
       const sentinel = (j, el) => j.prop === 'opacity' && j.unit !== 'color' ? (parseFloat(getComputedStyle(el).getPropertyValue(j.name)) > 1 ? ['50', '0.5'] : ['0.5', '0.5']) : j.unit === 'color' ? ['rgb(1, 2, 3)', 'rgb(1, 2, 3)'] : j.unit === 'px' ? ['777px', '777px'] : j.unit === 'str' ? ["'SentinelA'", 'SentinelA'] : /weight/.test(j.prop) ? ['900', '900'] : /^opacity\//.test(j.path) ? ['50', '0.5'] : ['77', '77'];
+      // 값 단위 일치: 777px 가 1777px 에, 900 이 1900 에 걸리지 않게 한다. 글꼴은 첫 번째 family 가 표시용 값이어야 한다.
+      const has = (v, j, expect) => { v = String(v).trim(); if (j.unit === 'color') return v.includes(expect); if (j.unit === 'str') return v.split(',')[0].trim().replace(/^["']|["']$/g, '') === expect; return new RegExp('(^|[^\\d.\\w-])' + expect.replace(/\./g, '\\.') + (/px$/.test(expect) ? '' : '(px)?') + '(?![\\d.\\w%])').test(v); };
       const sentinelN = (j, n) => j.unit === 'color' ? 'rgb(' + (n + 1) + ', 2, 3)' : (700 + n) + 'px';
       // 표시용 값은 변형을 감싼 요소(모든 data-cine-* 스코프의 안쪽)에 넣는다 — 그 요소에서 실제로 유효한 정의 자리이고, 바깥 스코프에 막히지 않는다.
       // 넣었는데도 대상 요소의 변수 값이 표시용 값이 아니면, 부품 CSS가 그 변수를 안쪽에서 다시 정의하고 있는 것(스코프에 막힘).
@@ -125,9 +134,15 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
         const before = fields(el, pseudo, j); const [sv, expect] = sentinel(j, el);
         // ① 기준값: 겹 · 효과가 아닌 단일 값 속성은 지금 계산값이 변수 값과 같아야 한다
         let base = true;
-        if (j.layers === 1 && j.prop !== 'background' && !/box-shadow/.test(j.prop) && (j.unit === 'px' || j.unit === 'color')) {
-          const pp = j.unit === 'px' ? '--probe-px' : '--probe-color'; el.style.setProperty(pp, 'var(' + j.name + ')'); const tv = getComputedStyle(el).getPropertyValue(pp).trim(); el.style.removeProperty(pp);
-          base = before.every(([, v]) => j.unit === 'px' ? Math.abs(parseFloat(v) - parseFloat(tv)) < 0.02 : v.trim() === tv);
+        { const raw = getComputedStyle(el).getPropertyValue(j.name).trim(); const pp = j.unit === 'px' ? '--probe-px' : j.unit === 'color' ? '--probe-color' : j.unit === 'str' ? null : '--probe-num'; let tv = raw;
+          if (pp) { el.style.setProperty(pp, 'var(' + j.name + ')'); tv = getComputedStyle(el).getPropertyValue(pp).trim(); el.style.removeProperty(pp); }
+          const single = j.layers === 1 && j.prop !== 'background' && !/box-shadow|filter/.test(j.prop) && !/\//.test(j.prop);
+          const norm = t => t.split(',').map(x => x.trim().replace(/^["']|["']$/g, '').toLowerCase());
+          if (!single) base = j.unit === 'px' || j.unit === 'color' ? before.some(([, v]) => j.unit === 'color' ? v.includes(tv) : has(v, j, tv)) : true; // 겹 · 효과: 변수의 지금 값이 그 속성 안에 값 단위로 들어 있어야 한다
+          else if (j.unit === 'px') base = before.every(([, v]) => Math.abs(parseFloat(v) - parseFloat(tv)) < 0.02);
+          else if (j.unit === 'color') base = before.every(([, v]) => v.trim() === tv);
+          else if (j.unit === 'str') { const want = norm(raw); base = before.every(([, v]) => { const got = norm(v); return want.every((w, n) => got[n] === w); }); } // 글꼴: 토큰의 family 목록이 순서대로 앞에 와야 한다
+          else { const n = parseFloat(tv); base = before.every(([, v]) => { const g = parseFloat(v); return Math.abs(g - n) < 0.001 || (j.prop === 'opacity' && n > 1 && Math.abs(g - n / 100) < 0.001); }); }
         }
         // ② 전파: 표시용 값이 해당 속성(면)에 그대로 나타나야 한다(넣기 전 값은 그대로 되돌린다)
         const pv = scope.style.getPropertyValue(j.name), pp2 = scope.style.getPropertyPriority(j.name);
@@ -135,14 +150,14 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
         if (pv) scope.style.setProperty(j.name, pv, pp2); else scope.style.removeProperty(j.name);
         if (!reached) return 'scope-blocked';
         const changed = after.some(([, v], n) => v !== before[n][1]);
-        const hit = after.filter(([, v]) => v.includes(expect));
+        const hit = after.filter(([, v]) => has(v, j, expect));
         const all = SIDE[j.fprop] || j.prop === 'background' || /\//.test(j.prop) ? hit.length >= 1 : hit.length === after.length;
         if (!changed) return 'no-propagation';
         if (!all) return 'wrong-value';
         if (!base) return 'baseline-mismatch';
         // ③ 부품 안에서 연결됐는가: 변형 요소 자신에 넣어도 나타나야 한다. 부모에 넣을 때만 나타나면 부품 바깥의 스타일을 물려받은 것.
         const rv = rootEl.style.getPropertyValue(j.name), rp = rootEl.style.getPropertyPriority(j.name);
-        rootEl.style.setProperty(j.name, sv); const inside = fields(el, pseudo, j).filter(([, v]) => v.includes(expect)).length >= 1;
+        rootEl.style.setProperty(j.name, sv); const inside = fields(el, pseudo, j).filter(([, v]) => has(v, j, expect)).length >= 1;
         if (rv) rootEl.style.setProperty(j.name, rv, rp); else rootEl.style.removeProperty(j.name);
         if (!inside) return 'outside';
         return 'ok' + (/\//.test(j.prop) ? ':' + hit.map(h => h[0]).join('+') : '');
@@ -161,11 +176,15 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       // ③ 겹 순서: 채우기가 여러 겹이면 Figma 아래 → 위(variableIds 순서)가 CSS 뒤 → 앞과 같아야 한다
       const order = {};
       for (let s = 0; s < nS; s++) { const groups = {}; jobs.forEach((j, n) => { if (j.layers > 1 && j.prop === 'background') (groups[j.i + '/' + j.ci] = groups[j.i + '/' + j.ci] || []).push(n); });
-        for (const g of Object.values(groups)) { const js = g.map(n => jobs[n]); if (js.some(j => !j.name)) continue; const rootEl = (R[s + '_' + js[0].i] || [])[0]; if (!rootEl) continue; const sets = []; let okScope = true;
-          const sc = rootEl.parentElement || rootEl; js.forEach((j, n) => { sc.style.setProperty(j.name, sentinelN(j, n)); sets.push([sc, j.name]); });
-          const cs = getComputedStyle(tgt(js[0], rootEl)[0] || rootEl); const str = cs.backgroundImage + ' | ' + cs.backgroundColor; for (const [sc, nm] of sets) sc.style.removeProperty(nm);
-          if (!okScope) continue; const pos = js.map((j, n) => str.indexOf(sentinelN(j, n))); if (pos.some(p => p < 0)) continue;
-          const good = pos.every((p, n) => n === 0 || p < pos[n - 1]); if (!good) for (const n of g) order[s + ':' + n] = 1; } }
+        for (const g of Object.values(groups)) { const js = g.map(n => jobs[n]); if (js.some(j => !j.name)) continue; const pseudo = (js[0].target.match(/::[\w-]+$/) || [''])[0];
+          for (const rootEl of R[s + '_' + js[0].i] || []) { const sc = rootEl.parentElement || rootEl; for (const tEl of tgt(js[0], rootEl)) {
+            const prev = js.map(j => [j.name, sc.style.getPropertyValue(j.name), sc.style.getPropertyPriority(j.name)]);
+            js.forEach((j, n) => sc.style.setProperty(j.name, sentinelN(j, n)));
+            const cs = getComputedStyle(tEl, pseudo || null); const str = cs.backgroundImage + ' | ' + cs.backgroundColor;
+            for (const [nm, pv, pr] of prev) { if (pv) sc.style.setProperty(nm, pv, pr); else sc.style.removeProperty(nm); }
+            const pos = js.map((j, n) => str.indexOf(sentinelN(j, n)));
+            // 같은 토큰이 두 겹에 쓰였거나 한 겹이라도 안 보이면 순서를 확인할 수 없으므로 실패로 둔다
+            const good = pos.every(p => p >= 0) && pos.every((p, n) => n === 0 || p < pos[n - 1]); if (!good) for (const n of g) order[s + ':' + n] = 1; } } } }
       return { out, order };
     }, { jobs, nS: surfaces.length, SIDE, BADL: BAD });
     res.out.forEach((arr, s) => arr.forEach((r, n) => { contexts++; const key = res.order[s + ':' + n] && r.startsWith('ok') ? 'order' : r; (perJob[n][key] = perJob[n][key] || []).push(w + (surfaces[s].length ? ' ' + surfaces[s].join('>') : '')); }));
@@ -222,13 +241,16 @@ async function mainMaster() {
   if (!fs.existsSync(lockPath)) fatal.push('master-contract.lock.json 없음(--update-lock 으로 처음 한 번 만든다)');
   else if (JSON.stringify(JSON.parse(fs.readFileSync(lockPath, 'utf8'))) !== JSON.stringify(lockNow)) fatal.push('계약이 잠금 파일과 다름: ' + JSON.stringify(lockNow));
   if (fatal.length) die('전파 검사 실패(입력 검증)');
-  const { rows, contexts, picked, reuse } = await run({ variants, vars: map.variables, fixture });
+  // 교차 인덱스(선택): 변형마다 견본 등록 목록의 위치와 관측 선택자. 있으면 그 요소만 검사하고, 화면과 다르면 그 변형은 '대상 없음'으로 실패한다.
+  let domIndex = null;
+  if (args['dom-index']) { const dj = JSON.parse(fs.readFileSync(path.resolve(args['dom-index']), 'utf8')); domIndex = {}; for (const v of dj.variants || []) if (v.fixture && v.fixture.group != null && v.fixture.index != null && v.observedSelector) domIndex[v.variantId] = { group: v.fixture.group, index: v.fixture.index, observed: v.observedSelector }; const lack = variants.filter(v => !domIndex[v.variantId]).length; if (lack) { fatal.push('교차 인덱스에 없는 변형 ' + lack + '개'); die('전파 검사 실패(입력 검증)'); } }
+  const { rows, contexts, picked, reuse } = await run({ variants, vars: map.variables, fixture, domIndex });
   const famName = id => variants.find(v => v.familyId === id).family; const famOf = {}; variants.forEach(v => { famOf[v.family] = v.familyId; });
   const cnt = (f, k) => rows.filter(r => (!f || r.family === f) && (!k || r.result === k)).length;
   const def = f => variants.filter(v => !f || v.family === f).reduce((a, v) => a + v.deferred.length, 0);
   const cols = ['ok', ...BAD]; const names = [...new Set(variants.map(v => v.family))];
   const one = picked.filter(x => x.used === 1).length, many = picked.filter(x => x.used > 1).length, none = picked.filter(x => x.used < 1).length;
-  const L = ['# 전파 검사 결과 — Master 층 (구조 검사 3차)', '', `- 계약: 인덱스 sha256 ${lockNow.indexSha256.slice(0, 12)} · 원본 ${String(index.sourceCommit || '').slice(0, 7)} · 파일 ${lockNow.files} · 패밀리 ${fams.length} · 변형 ${variants.length} · 대응 ${lines}줄 · 보류(숨김 포함) ${deferred}줄`, `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 견본: \`qa/ds-sync/g2-button-preview.html\`(실제 fixture, 합성 없음) · 조건: 폭 ${WIDTHS.join('/')} = 조합 ${contexts}건`, `- 견본 찾기: 변형 ${variants.length}개 중 1개로 정해짐 ${one} · 여러 개(전부 검사, 가장 나쁜 결과) ${many} · 없음 ${none}`, '- 보류 줄은 통과로 치지 않는다(계약에서 대응이 확정되면 검사 대상이 된다).', '', '| 부품(패밀리) | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' | 보류 |', '|---|---:|' + cols.map(() => '---:').join('|') + '|---:|'];
+  const L = ['# 전파 검사 결과 — Master 층 (구조 검사 3차)', '', `- 계약: 인덱스 sha256 ${lockNow.indexSha256.slice(0, 12)} · 원본 ${String(index.sourceCommit || '').slice(0, 7)} · 파일 ${lockNow.files} · 패밀리 ${fams.length} · 변형 ${variants.length} · 대응 ${lines}줄 · 보류(숨김 포함) ${deferred}줄`, `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 견본: \`qa/ds-sync/g2-button-preview.html\`(실제 fixture, 합성 없음) · 조건: 폭 ${WIDTHS.join('/')} = 조합 ${contexts}건`, `- 견본 찾기: 변형 ${variants.length}개 중 1개로 정해짐 ${one} · 여러 개(전부 검사, 가장 나쁜 결과) ${many} · 없음 ${none}` + (domIndex ? ` · 교차 인덱스 적용(자체 규칙과 같은 요소 ${picked.filter(x => x.ix === 'same').length} · 후보 중에서 좁힘 ${picked.filter(x => x.ix === 'narrowed').length} · 다른 요소 ${picked.filter(x => x.ix === 'diff').length} · 화면과 불일치 ${picked.filter(x => x.ix === 'bad').length})` : ''), '- 보류 줄은 통과로 치지 않는다(계약에서 대응이 확정되면 검사 대상이 된다).', '', '| 부품(패밀리) | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' | 보류 |', '|---|---:|' + cols.map(() => '---:').join('|') + '|---:|'];
   for (const f of names) L.push(`| ${f} | ${cnt(f)} | ${cols.map(c => cnt(f, c)).join(' | ')} | ${def(f)} |`);
   L.push(`| **합계** | ${cnt()} | ${cols.map(c => cnt(null, c)).join(' | ')} | ${def()} |`, '');
   const RL = { ok: '확인', missing: '그 자리에 없음', 'not-basic': 'Basic 클래스 아님', variant: 'Basic 변형 다름', 'variant-missing': '변형 속성 빠짐', state: '선택 상태 다름', unmapped: '대응 미정', 'no-target': '견본 없음' }, RK = Object.keys(RL), KN = { basic: 'Master → Basic', master: 'Master → Master', nested: 'Tabs → Tab' };
@@ -239,7 +261,7 @@ async function mainMaster() {
   const miss = picked.map((x, i) => [x, variants[i]]).filter(([x]) => x.used < 1);
   if (miss.length) { L.push('', '## 견본을 찾지 못한 변형', ''); for (const [x, v] of miss) L.push(`- ${v.family} · ${v.variantName} · \`${v.selector}\` (화면 전체 일치 ${x.all})`); }
   L.push('', '## 견본을 고른 방법(화면에 같은 선택자가 여러 개인 변형)', '', '| 부품 | 변형 | 선택자 | 화면 전체 | 검사한 수 | 고른 방법 |', '|---|---|---|---:|---:|---|');
-  picked.forEach((x, i) => { if (x.all !== 1) L.push(`| ${variants[i].family} | ${variants[i].variantName} | \`${variants[i].selector}\` | ${x.all} | ${x.used} | ${x.how} |`); });
+  picked.forEach((x, i) => { if (x.all !== 1 || x.ix === 'diff' || x.ix === 'bad') L.push(`| ${variants[i].family} | ${variants[i].variantName} | \`${variants[i].selector}\` | ${x.all} | ${x.used} | ${x.how} |`); });
   const byProp = {}; for (const r of rows) if (r.result !== 'ok') { const k = r.family + ' · ' + r.prop + ' · ' + LABEL[r.result]; byProp[k] = (byProp[k] || 0) + 1; }
   L.push('', '## 실패 묶음(부품 · 속성 · 종류)', '', ...Object.entries(byProp).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${k}: ${n}`));
   const why = {}; for (const v of variants) for (const c of v.deferred) why[c.reason || '(사유 없음)'] = (why[c.reason || '(사유 없음)'] || 0) + 1;
@@ -260,8 +282,8 @@ async function mainMaster() {
     const vars = { bg: { name: '--t-bg', unit: 'color' }, ov: { name: '--t-ov', unit: 'color' }, pad: { name: '--t-pad', unit: 'px' }, w: { name: '--t-w', unit: 'num' }, r: { name: '--t-r', unit: 'px' }, ink: { name: '--s-ink', unit: 'color' } };
     const go = async body => (await run({ css: tokens + body, variants, vars })).rows.map(r => r.result).join(',');
     const good = await go('.cine-btn{background:linear-gradient(var(--t-ov),var(--t-ov)),var(--t-bg);padding-left:var(--t-pad);font-weight:var(--t-w);border-top-left-radius:var(--t-r);color:var(--s-ink);display:flex}');
-    const bad = await go('.cine-btn{background:linear-gradient(var(--t-bg),var(--t-bg)),var(--t-ov);padding-left:calc(var(--t-pad) * 2);font-weight:600;border-top-right-radius:var(--t-r);color:#fff;display:flex}');
-    console.log('정상 예시: ' + good); console.log('위반 예시(겹 순서 뒤바뀜 · 배율 · 리터럴 · 다른 면 · 리터럴 색): ' + bad);
+    const bad = await go('.cine-btn{background:linear-gradient(var(--t-bg),var(--t-bg)),var(--t-ov);padding-left:calc(var(--t-pad) + 1000px);font-weight:600;border-top-right-radius:var(--t-r);color:#fff;display:flex}');
+    console.log('정상 예시: ' + good); console.log('위반 예시(겹 순서 뒤바뀜 · 값을 더함(1777px) · 리터럴 · 다른 면 · 리터럴 색): ' + bad);
     // 실제 견본 화면 방식(Master): 견본 영역 안의 요소만 고르고, Count · Active로 가려내고, 재사용 자리를 확인하는지
     const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-selftest-')); const fx = path.join(tmp, 'fixture.html');
     fs.writeFileSync(fx, '<!doctype html><html><head><style>:root{--t-pad:12px;--t-bg:#102030;--t-r:8px}.cine-x{padding-left:var(--t-pad);background-color:var(--t-bg);border-top-left-radius:var(--t-r);width:var(--t-pad)}.cine-tabs{display:flex;gap:var(--t-pad)}</style></head><body><div id="x-matrix"><div><div class="cine-x" data-k="good"><button class="cine-btn" data-size="large">a</button></div></div><div><div class="cine-x" data-k="bad" style="padding-left:12px"><span class="fake">a</span></div></div><div><div class="cine-tabs"><b aria-selected="true">1</b><b>2</b><b>3</b></div></div><div><div class="cine-tabs"><b>1</b><b aria-selected="true">2</b><b>3</b></div></div><div style="color:var(--t-bg)"><div class="cine-y">상속</div></div></div><div><div class="cine-x" data-k="good" style="padding-left:1px">견본 영역 밖</div></div></body></html>');

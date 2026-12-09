@@ -149,10 +149,10 @@
 .iv-list .iv-tabs:not(.cine-tabs){position:static;flex:none;height:44px;margin:0 0 16px}.iv-list .iv-tabs button:not(.cine-tab){height:36px}
 .iv-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding-right:2px}
 .iv-content:has(>.iv-empty:only-child){display:flex;align-items:center;justify-content:center}.iv-content>.iv-empty{width:100%}
-.iv-list .iv-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.iv-list[data-tab=people] .iv-grid,.iv-list[data-tab=photo] .iv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.iv-list .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(4,minmax(0,1fr))}.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(3,minmax(0,1fr))}
 .iv-list .iv-ticket{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-list .iv-film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:16px}.iv-film-group{min-width:0}
 .iv-image[data-fit=card],.iv-locked .iv-image{aspect-ratio:370/520}.iv-detail .iv-image[data-fit=card]{aspect-ratio:370/520}
-@media(max-width:699px){.vc-modal:has(.iv-list){width:calc(100% - 32px);height:min(640px,calc(100dvh - 32px))}.vc-modal:has(.iv-list) .vc-modal-body{padding:0 16px 20px}.iv-list .iv-grid,.iv-list[data-tab=people] .iv-grid,.iv-list[data-tab=photo] .iv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-list .iv-ticket,.iv-list .iv-film-grid{grid-template-columns:1fr}.iv-content{scrollbar-gutter:auto}}
+@media(max-width:699px){.vc-modal:has(.iv-list){width:calc(100% - 32px);height:min(640px,calc(100dvh - 32px))}.vc-modal:has(.iv-list) .vc-modal-body{padding:0 16px 20px}.iv-list .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(2,minmax(0,1fr))}.iv-list .iv-ticket,.iv-list .iv-film-grid{grid-template-columns:1fr}.iv-content{scrollbar-gutter:auto}}
 
 /* Film layout restored to V5.1: single column, natural modal height. */
 .iv-film-list .iv-film-group + .iv-film-group{margin-top:18px}
@@ -164,7 +164,7 @@
 /* V5.5: QA338-style hover overlay; no extra card footer or label on empty slots. */
 .iv-list[data-tab=people] .iv-item:not(.cine-slot){aspect-ratio:370/520;min-width:0;border-radius:12px;overflow:hidden}
 .iv-list[data-tab=people] .iv-item[data-item-kind=card]{border:0;background:transparent}
-.iv-list[data-tab=people] .iv-card,.iv-list[data-tab=people] .iv-image:not(.cine-special-media){width:100%;height:100%;border-radius:12px;aspect-ratio:370/520}
+.iv-list[data-tab=people] .iv-item:not(.cine-slot) .iv-card,.iv-list[data-tab=people] .iv-image:not(.cine-special-media){width:100%;height:100%;border-radius:12px;aspect-ratio:370/520}
 .iv-list[data-tab=people] .iv-image img{padding:0;object-fit:contain}
 .iv-list[data-tab=people] .iv-locked .iv-image{border:0;background:#39252c}
 .vc-modal .iv-item .iv-delete:not(.cine-icon-btn){position:absolute;top:6px;right:6px;bottom:auto;z-index:3;display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(245,235,223,.5);background:rgba(51,38,31,.82);color:#f5ebdf;opacity:0;pointer-events:none}
@@ -221,7 +221,7 @@
 @media(max-width:480px){.iv-list .iv-grid{gap:8px}.iv-list .iv-label:not(.cine-slot__label){padding:8px;min-height:48px}.iv-list .iv-label strong:not(.cine-slot__name){font-size:11px}.iv-list .iv-label small:not(.cine-slot__subtitle){font-size:10px}.iv-list .iv-item .iv-delete:not(.cine-icon-btn){width:28px;height:28px}.iv-list .iv-qty{right:38px;font-size:10px;min-width:18px;padding:0 3px}}
 
 /* V5.9 photo-only cards; understated delete states */
-.iv-list[data-tab=photo] .iv-item{border:0;background:transparent;aspect-ratio:1/1;overflow:hidden;border-radius:12px}.iv-list[data-tab=photo] .iv-card,.iv-list[data-tab=photo] .iv-image{width:100%;height:100%;aspect-ratio:1/1;background:transparent!important;border-radius:12px}.iv-list[data-tab=photo] .iv-image img{width:100%;height:100%;padding:0;object-fit:cover}.iv-list[data-tab=photo] .iv-image .iv-image-note,.iv-list[data-tab=photo] .iv-image .iv-sample{display:none}.iv-list[data-tab=photo] .iv-label{display:none}.vc-modal .iv-item .iv-delete:not(.cine-icon-btn){background:rgba(40,23,29,.70);color:#f5ebdf;border-color:rgba(245,235,223,.5)}@media(hover:hover) and (pointer:fine){.vc-modal .iv-item .iv-delete:not(.cine-icon-btn):hover{background:#28171d;color:#f5ebdf;border-color:rgba(245,235,223,.5)}}
+.iv-list[data-tab=photo] .iv-item:not(.cine-slot){border:0;background:transparent;aspect-ratio:1/1;overflow:hidden;border-radius:12px}.iv-list[data-tab=photo] .iv-item:not(.cine-slot) .iv-card,.iv-list[data-tab=photo] .iv-image:not(.cine-special-media){width:100%;height:100%;aspect-ratio:1/1;background:transparent!important;border-radius:12px}.iv-list[data-tab=photo] .iv-image img{width:100%;height:100%;padding:0;object-fit:cover}.iv-list[data-tab=photo] .iv-image .iv-image-note,.iv-list[data-tab=photo] .iv-image .iv-sample{display:none}.iv-list[data-tab=photo] .iv-label{display:none}.vc-modal .iv-item .iv-delete:not(.cine-icon-btn){background:rgba(40,23,29,.70);color:#f5ebdf;border-color:rgba(245,235,223,.5)}@media(hover:hover) and (pointer:fine){.vc-modal .iv-item .iv-delete:not(.cine-icon-btn):hover{background:#28171d;color:#f5ebdf;border-color:rgba(245,235,223,.5)}}
 
 .iv-list[data-tab=photo] .iv-fallback{display:none}
 
@@ -416,7 +416,7 @@ dialog:has(>main>.preview>.avatar) .nm-modal:not([open]){display:none!important}
 .iv-full-view[data-mode=collection] .iv-full-art[data-fit=keep] img{width:68%;height:68%}
 .iv-full-view[data-mode=collection] .iv-full-name,.iv-full-view[data-mode=collection] .iv-full-cap{margin:0;text-align:center;max-width:min(90vw,440px);overflow-wrap:anywhere}
 /* Photos are already instant prints in production, never add a duplicate frame. */
-.iv-list[data-tab=photo] .iv-item,.iv-list[data-tab=photo] .iv-card,.iv-list[data-tab=photo] .iv-image{aspect-ratio:600/733;border-radius:2px}
+.iv-list[data-tab=photo] .iv-item:not(.cine-slot),.iv-list[data-tab=photo] .iv-item:not(.cine-slot) .iv-card,.iv-list[data-tab=photo] .iv-image:not(.cine-special-media){aspect-ratio:600/733;border-radius:2px}
 .iv-list[data-tab=photo] .iv-image img{object-fit:contain;border-radius:2px}
 .iv-full-art[data-fit=photo]>.iv-image{width:auto;height:auto;aspect-ratio:auto;border-radius:2px;background:transparent}
 .iv-full-art[data-fit=photo]>.iv-image img{width:auto;height:auto;max-width:100%;max-height:66dvh;object-fit:contain;border-radius:2px}

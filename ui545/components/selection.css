@@ -1,85 +1,91 @@
-/* G2 master selection preparation — Figma actual sources:
+/* G2 master selection — 14-A first token-binding pass, Figma r3 actual sources:
    Chip 654:7221, Tab 531:1835, Tabs 568:6250, Choice 1245:9945,
    Seat cell 1428:29681. Isolated; do not import in app until G1/P0/G2 approvals. */
 .cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell {
   box-sizing:border-box;appearance:none;margin:0;box-shadow:none;
-  font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+  font-family:var(--type-family-ui);
   display:inline-flex;align-items:center;justify-content:center;
   min-width:0;max-width:100%;cursor:pointer;white-space:normal;
 }
 .cine-chip {
-  min-height:calc(var(--ds-p-number-36,36)*1px);
-  padding:0 calc(var(--ds-p-number-6,6)*1px);
-  border:1px solid rgba(245,235,223,.2196078431372549);
-  border-radius:calc(var(--ds-p-number-999,999)*1px);
-  background:transparent;color:rgba(245,235,223,.65);
-  font-size:calc(var(--ds-p-number-12,12)*1px);
-  line-height:calc(var(--ds-p-number-18,18)*1px);
-  font-weight:var(--type-weight-medium,500);
-  letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px);
+  height:var(--ds-dim-control-height-36);
+  gap:var(--ds-dim-control-gap-0);
+  padding:var(--ds-dim-control-inset-y-0) var(--ds-dim-control-inset-x-6);
+  border:var(--stroke-width-1) solid var(--ds-color-semantic-editor-line-chip);
+  border-radius:var(--ds-dim-control-radius-pill);
+  background:transparent;color:var(--cine-npc-muted);
+  font-size:var(--type-size-12);
+  line-height:var(--type-line-height-18);
+  font-weight:var(--type-weight-medium);
+  letter-spacing:var(--type-tracking-12);
 }
 .cine-chip[aria-pressed="true"] {
-  border-color:var(--ds-p-color-f5ebdf,#f5ebdf);
-  color:var(--ds-p-color-f5ebdf,#f5ebdf);
-  font-weight:var(--type-weight-semibold,600);
+  border-color:var(--cine-cream);
+  color:var(--cine-cream);
+  font-weight:var(--type-weight-semibold);
 }
 /* Hover outline is represented in Figma as a hidden reference layer.
    Do not introduce it as a visible Figma variant without approval. */
 .cine-tab {
   flex:1 1 0;
-  height:calc(var(--ds-p-number-36,36)*1px);
-  padding:0 calc(var(--ds-p-number-6,6)*1px);
-  border:0;border-radius:calc(var(--ds-p-number-8,8)*1px);
-  background:transparent;color:var(--ds-p-color-f6f0ea,#f6f0ea);
-  font-size:calc(var(--ds-p-number-13,13)*1px);
-  line-height:calc(var(--ds-p-number-19,19)*1px);
-  font-weight:var(--type-weight-semibold,600);
-  letter-spacing:calc(var(--ds-p-number-neg-0-26,-.26)*1px);
+  height:var(--ds-dim-control-height-36);
+  gap:var(--ds-dim-control-gap-0);
+  padding:var(--ds-dim-control-inset-y-0) var(--ds-dim-control-inset-x-6);
+  border:0;border-radius:var(--ds-dim-control-radius-8);
+  background:transparent;color:var(--cine-modal-ink);
+  font-size:var(--type-size-13);
+  line-height:var(--ds-type-semantic-line-height-19);
+  font-weight:var(--type-weight-semibold);
+  letter-spacing:var(--type-tracking-13);
   overflow-wrap:anywhere;
 }
-.cine-tab[data-tone="muted"]{color:var(--ds-p-color-e5d7c6,#e5d7c6)}
-.cine-tab[aria-selected="true"]{background:var(--ds-p-color-f5ebdf,#f5ebdf);color:#281219}
+.cine-tab[data-tone="muted"]{color:var(--ds-color-semantic-modal-muted)}
+.cine-tab[aria-selected="true"]{background:var(--cine-cream);color:var(--ds-color-semantic-burgundy)}
 .cine-tab[data-type="underline"]{
-  height:39px;border-radius:0;border-bottom:2px solid transparent;
-  padding:8px 2px 10px;background:transparent;
-  color:var(--ds-p-color-e5d7c6,#e5d7c6);
+  /* Standard tab label wrapper preserves the source zero outer padding and label insets. */
+  height:calc(var(--ds-type-semantic-line-height-19) + var(--size-note-tab-padding-top) + var(--size-note-tab-padding-bottom) + var(--size-note-tab-underline));border-radius:0;border-bottom:var(--size-note-tab-underline) solid transparent;justify-content:flex-start;
+  gap:var(--spacing-0);
+  padding:var(--spacing-0);background:transparent;
+  color:var(--ds-color-semantic-modal-muted);
 }
+.cine-tab[data-type="underline"]>.cine-tab__label{display:block;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--size-note-tab-padding-top) var(--size-note-tab-padding-x) var(--size-note-tab-padding-bottom)}
 .cine-tab[data-type="underline"][aria-selected="true"]{
-  border-color:var(--ds-p-color-f5ebdf,#f5ebdf);
-  color:var(--ds-p-color-f5ebdf,#f5ebdf);
+  border-color:var(--cine-cream);
+  color:var(--cine-cream);
 }
 .cine-tabs {
   box-sizing:border-box;display:flex;width:100%;min-width:0;
-  gap:calc(var(--ds-p-number-4,4)*1px);
-  padding:calc(var(--ds-p-number-4,4)*1px);
-  border-radius:calc(var(--ds-p-number-12,12)*1px);
-  background:var(--ds-p-color-39252c,#39252c);
+  gap:var(--size-inventory-tab-gap);
+  padding:var(--size-inventory-tab-padding);
+  border-radius:var(--size-inventory-tabbar-radius);
+  background:var(--cine-modal-secondary);
 }
 .cine-choice-row {
   width:100%;min-height:48px;justify-content:flex-start;text-align:left;
-  padding:10px 14px;gap:10px;border:1px solid rgba(245,235,223,.3019607843);
-  border-radius:12px;background:transparent;
-  color:var(--ds-p-color-e5d7c6,#e5d7c6);
-  font-size:14px;line-height:21px;font-weight:var(--type-weight-medium,500);
-  letter-spacing:calc(var(--ds-p-number-neg-0-28,-.28)*1px);
+  padding:var(--spacing-10) var(--spacing-14);gap:var(--spacing-10);border:var(--stroke-width-1) solid var(--color-border-cream-30);
+  border-radius:var(--ds-dim-control-radius-12);background:transparent;
+  --choice-ink:var(--ds-color-semantic-modal-muted);
+  color:var(--choice-ink);
+  font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);
+  letter-spacing:var(--type-tracking-14);
 }
-.cine-choice-row__letter{flex:0 0 22px;font-size:12px;line-height:18px;letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px)}
-.cine-choice-row__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.cine-choice-row[data-state="wrong"]{border-color:rgb(94% 40% 36%);color:rgb(94% 40% 36%)}
-.cine-choice-row[data-state="correct"]{background:var(--ds-p-color-f5ebdf,#f5ebdf);color:var(--ds-p-color-542932,#542932)}
+.cine-choice-row__letter{flex:0 0 22px;color:var(--choice-ink);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-12)}
+.cine-choice-row__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--choice-ink);line-height:var(--type-line-height-21)}
+.cine-choice-row[data-state="wrong"]{border-color:var(--ds-color-semantic-feedback-error);--choice-ink:var(--ds-color-semantic-feedback-error)}
+.cine-choice-row[data-state="correct"]{background:var(--ds-color-semantic-feedback-quiz-correct-bg);--choice-ink:var(--ds-color-semantic-feedback-quiz-correct-ink)}
 .cine-seat-cell{
-  width:36px;height:24px;padding:0;
-  border:1px solid rgba(245,235,223,.3);border-radius:4px;
-  background:var(--ds-p-color-493238,#493238);
-  color:var(--ds-p-color-f5ebdf,#f5ebdf);
-  font-size:10px;line-height:14px;
-  font-weight:var(--type-weight-medium,500);
-  letter-spacing:calc(var(--ds-p-number-neg-0-1,-.1)*1px);
+  width:36px;height:24px;padding:var(--spacing-0);gap:var(--spacing-12);
+  border:var(--stroke-width-1) solid var(--ds-color-color-f5ebdf4d);border-radius:var(--radius-4);
+  background:var(--ds-p-color-493238);
+  color:var(--cine-cream);
+  font-size:var(--type-size-10);line-height:var(--type-line-height-14);
+  font-weight:var(--type-weight-medium);
+  letter-spacing:var(--type-tracking-10);
 }
-.cine-seat-cell[data-state="taken"]{background:#382a2d;border-color:transparent}
-.cine-seat-cell[data-state="mine"]{background:#f3e4c4;color:#1d0d12;border-color:#1d0d12}
+.cine-seat-cell[data-state="taken"]{background:var(--ds-color-semantic-seat-taken);border-color:transparent}
+.cine-seat-cell[data-state="mine"]{background:var(--cinema-cream);color:var(--ds-color-semantic-text-on-light);border-color:var(--ds-pal-primary-950)}
 .cine-seat-cell:disabled{cursor:default}
-:is(.cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell):focus-visible{outline:2px solid var(--ds-p-color-f5ebdf,#f5ebdf);outline-offset:2px}
+:is(.cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell):focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:2px}
 /* Figma hidden 44px hit-area guide is not rendered as a visual layer.
    Integrating containers must reserve a nonoverlapping target separately.
    Seat occupancy and quiz results are data, not inferred from CSS. */

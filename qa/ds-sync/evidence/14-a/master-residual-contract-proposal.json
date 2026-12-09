@@ -1,0 +1,70 @@
+{
+  "status": "proposed, no coverage deletion, no approvedBy, not a pass",
+  "candidate": "5d293a5c66f33d78adc9ba7c1f0c0a70825e709e",
+  "checker": "5c30306",
+  "lastVerified": {
+    "candidate": "a9038e2",
+    "pass": 6031,
+    "mapped": 6043,
+    "unmapped": 1184,
+    "scopeBlocked": 0
+  },
+  "items": [
+    {
+      "variantId": "1379:14247",
+      "sourceNode": "1384:23903",
+      "variableId": "808:9115",
+      "token": "--radius-2",
+      "selector": ".cine-special-media[data-kind=\"photo\"] .cine-special-media__photo",
+      "properties": [
+        "border-top-left-radius",
+        "border-top-right-radius",
+        "border-bottom-left-radius",
+        "border-bottom-right-radius"
+      ],
+      "source": {
+        "w": 189,
+        "h": 221.0785369873047,
+        "radius": 0.8153192400932312,
+        "boundRadius": 2
+      },
+      "css": "border-radius:.4314cqw",
+      "expectedRelation": "computed radius = art container inline size × 0.8153192400932312 / 189 (±0.02px rounding tolerance); source scale 0.4076596200466156",
+      "decision": "Retain variable ID and all four rows as alternate geometry check. Do not claim raw propagation. Verify at each available width and at two distinct art container widths (including 189), all four corners. Verify negative control: 2px static and wrong cqw fail. If token changes, source measurement/ratio must be refreshed. Do not invent token or force 2px."
+    },
+    {
+      "variantId": "521:1110",
+      "sourceNode": "521:1110",
+      "textNode": "521:1111",
+      "variableId": "809:9119",
+      "token": "--spacing-12",
+      "selector": ".cine-notice-toast",
+      "properties": [
+        "padding-top",
+        "padding-bottom"
+      ],
+      "source": {
+        "w": 167,
+        "h": 44,
+        "layoutSizingVertical": "FIXED",
+        "nominalPadding": [
+          12,
+          20,
+          12,
+          20
+        ],
+        "child": {
+          "w": 127,
+          "h": 24,
+          "x": 20,
+          "y": 10
+        }
+      },
+      "css": "min-height:44px; padding:var(--spacing-10) var(--spacing-20); line-height:24px (existing line-height token)",
+      "decision": "Do not label raw propagation pass. Source nominal 12+24+12=48 but actual fixed geometry is 44 and text y10. Use alternate geometry check: one-line h44, text center y10, horizontal inset20; two-line no clipping and naturally grows to ≥68 with 10px effective vertical padding. Verify negative control: 12px padding with auto height yields 48 and fails source single-line geometry. Keep both source IDs, independently review approved equivalent. Do not change Figma or lock without review."
+    }
+  ],
+  "overlay": "5d293a5 explicitly connects height and max-width to existing tokens; container-size cap preserves 1:1 on narrow viewports. Must rerun.",
+  "footer": "Existing exact selector proposal b1f0967, independent lock approval required.",
+  "remaining": "1184 deferred and all unmatched structural rows remain unresolved. Do not count them as pass or silently waive."
+}

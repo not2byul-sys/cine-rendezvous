@@ -25,12 +25,12 @@ function g2CheckModal(issues){
  const eq=(k,a,b)=>{if(a!==b)issues.push(k+': '+a+' ≠ '+b)};
  const col=(k,a,b)=>eq(k,normalizeColor(a),normalizeColor(b));
  for(const [i,s] of g2Modal.entries()){
-  const k='modal/'+s.kind+'/'+i,el=s.el,c=getComputedStyle(el),r=el.getBoundingClientRect();
-  if(s.kind==='header'){eq(k+' height',r.height,65);eq(k+' close width',el.querySelector('button').getBoundingClientRect().width,44);eq(k+' bottom padding',parseFloat(c.paddingBottom),16);eq(k+' gap',parseFloat(c.gap),12)}
+  const k='modal/'+s.kind+'/'+i,el=s.el,c=getComputedStyle(el),r=el.getBoundingClientRect(),mobile=matchMedia('(max-width:480px)').matches;
+  if(s.kind==='header'){eq(k+' height',r.height,mobile?63:65);eq(k+' close width',el.querySelector('button').getBoundingClientRect().width,44);eq(k+' bottom padding',parseFloat(c.paddingBottom),mobile?14:16);eq(k+' gap',parseFloat(c.gap),12)}
   if(s.kind==='footer'){eq(k+' height',r.height,62);eq(k+' gap',parseFloat(c.gap),12);eq(k+' buttons',el.children.length,s.count)}
   if(s.kind==='frame'||s.kind==='notice'){
-    eq(k+' radius',parseFloat(c.borderTopLeftRadius),24);eq(k+' padding',parseFloat(c.paddingTop),24);col(k+' bg',c.backgroundColor,'#281219');
-    if(s.kind==='frame'||r.width===440)eq(k+' height',r.height,s.kind==='frame'?272:193);
+    eq(k+' radius',parseFloat(c.borderTopLeftRadius),24);eq(k+' padding',parseFloat(c.paddingTop),s.kind==='frame'&&mobile?20:24);col(k+' bg',c.backgroundColor,'#281219');
+    if(s.kind==='frame'||r.width===440)eq(k+' height',r.height,s.kind==='frame'?(mobile?262:272):193);
     eq(k+' close',el.querySelector('.cine-icon-btn').getBoundingClientRect().width,s.kind==='frame'?44:32);
     for(const b of el.querySelectorAll('.cine-btn'))eq(k+' action height',b.getBoundingClientRect().height,54);
     eq(k+' gap',parseFloat(c.gap),s.kind==='frame'?0:28);

@@ -44,6 +44,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .world-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.world-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.world-example{display:grid;justify-items:start;gap:6px;min-width:0;max-width:100%}.world-example.world-wide{width:min(100%,490px)}.world-example:has(.cine-overlay){width:100%;background:linear-gradient(120deg,#543238,#74535e,#281219)}.world-example:has(.cine-gift),.world-example:has(.cine-gift-body){width:min(100%,260px)}.cine-gift{isolation:isolate}
 .special-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.special-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.special-example{display:grid;gap:6px;min-width:0}.special-example>small{overflow-wrap:anywhere}
 .content-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.content-example{display:grid;gap:6px;min-width:0}.content-example>small{overflow-wrap:anywhere}
+/* Dedicated full-viewport source specimen; normal matrix remains unchanged. */
+html.g2-overlay-only body{margin:0;overflow:hidden}html.g2-overlay-only main{max-width:none;padding:0;margin:0}html.g2-overlay-only .cine-overlay{width:100vw;height:100vh}html.g2-overlay-only .g2-overlay-stage{width:100vw;height:100vh;background:linear-gradient(120deg,#543238,#74535e,#281219)}
 </style>
 </head>
 <body><main>
@@ -72,6 +74,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <script src="g2-icon-assets.js"></script>
 <script src="g2-input-icon-fixture.js"></script>
 <script src="g2-selection-fixture.js"></script>
+<script src="g2-exact-art.js"></script>
 <script src="g2-inventory-fixture.js"></script>
 <script src="g2-modal-fixture.js"></script>
 <script src="g2-media-assets.js"></script>
@@ -84,6 +87,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <script src="g2-content-assets.js"></script>
 <script src="g2-editor-art.js"></script>
 <script src="g2-content-fixture.js"></script>
+<script>
+if(new URLSearchParams(location.search).get('specimen')==='overlay'){
+ document.documentElement.classList.add('g2-overlay-only');
+ const stage=document.createElement('div');stage.className='g2-overlay-stage';
+ const overlay=document.querySelector('.cine-overlay');stage.append(overlay);
+ document.querySelector('main').hidden=true;document.body.append(stage);
+}
+</script>
 <script>
 'use strict';
 const sizes={small:[36,12,13,18,500,0],medium:[42,16,15,20,500,0],large:[44,20,17,22,500,0],xlarge:[54,24,17,22,600,-.3]};

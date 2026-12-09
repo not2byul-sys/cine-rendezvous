@@ -1,59 +1,61 @@
 /* Specialized content and editor compositions; original source IDs
    1545:14261/14264/14267, 1580:15000/15563, 574:6486, 654:8093.
    No import from the running application. */
-.cine-screenings,.cine-screening,.cine-film-info,.cine-film-photo,.cine-ticket-booth,.cine-seat-map,.cine-cinema-end,.cine-editor-options,.cine-editor-options__scroll{box-sizing:border-box;min-width:0;font-family:var(--type-family-ui,'Noto Sans KR',sans-serif)}
-.cine-screenings{display:flex;gap:12px;width:min(100%,390px);overflow-x:auto;align-items:stretch;scrollbar-width:thin}
-.cine-screening{flex:0 0 248px;display:flex;flex-direction:column;padding:14px;border-radius:12px;background:var(--ds-p-color-493238,#493238)}
-.cine-screening[data-kind="unavailable"]{flex-basis:217px}
-.cine-screening__art{width:100%;height:293px;display:grid;place-items:center;overflow:hidden}
-.cine-screening__art>img{display:block;width:100%;height:100%;object-fit:cover}
+.cine-screenings,.cine-screening,.cine-film-info,.cine-film-photo,.cine-ticket-booth,.cine-seat-map,.cine-cinema-end,.cine-editor-options,.cine-editor-options__scroll{box-sizing:border-box;min-width:0;font-family:var(--type-family-ui)}
+.cine-screenings{display:flex;gap:var(--spacing-12);padding:var(--spacing-0);width:min(100%,390px);overflow-x:auto;align-items:stretch;scrollbar-width:thin}
+.cine-screening{flex:0 0 217px;display:flex;flex-direction:column;gap:var(--spacing-0);padding:var(--spacing-14);border-radius:var(--size-inventory-slot-radius);background:var(--color-inventory-label)}
+.cine-screening__art{width:100%;height:293px;display:flex;align-items:center;justify-content:center;padding:var(--spacing-0);overflow:hidden}
+.cine-screening[data-kind="available"] .cine-screening__art{justify-content:flex-start}
+.cine-screening[data-kind="unavailable"] .cine-screening__art{background:var(--ds-pal-support-600)}
+.cine-screening__art>img{display:block;flex:none;width:220px;height:293px;max-width:none;object-fit:cover}
 .cine-screening__art>svg{width:32px;height:32px}
-.cine-screening__label{display:flex;flex-direction:column;gap:4px;padding:12px 0;min-height:69px;box-sizing:border-box}
-.cine-screening__name{font-size:15px;line-height:23px;font-weight:var(--type-weight-semibold,600);color:var(--ds-p-color-f6f0ea,#f6f0ea)}
-.cine-screening__sub,.cine-film-info__meta,.cine-film-photo__caption{font-size:12px;line-height:18px;font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px);color:var(--ds-p-color-e5d7c6,#e5d7c6)}
+.cine-screening__label{display:flex;flex-direction:column;gap:var(--ds-dim-size-collection-tab-padding-x);padding:var(--inventory-side-padding) var(--inventory-header-padding-x) var(--inventory-bottom-padding);min-height:69px;box-sizing:border-box}
+.cine-screening__name{font-size:var(--type-size-15);line-height:22.5px;font-weight:var(--type-weight-semibold);color:var(--cine-modal-ink)}
+.cine-screening__sub,.cine-film-info__meta,.cine-film-photo__caption{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
 .cine-screening>.cine-btn{width:100%}
-.cine-film-info,.cine-film-photo{display:flex;flex-direction:column;gap:20px;width:min(100%,390px)}
-.cine-film-info__art,.cine-film-photo__art{width:100%;aspect-ratio:390/220;overflow:hidden;background:var(--ds-p-color-f5ebdf1f,#f5ebdf1f)}
+.cine-film-info,.cine-film-photo{display:flex;flex-direction:column;gap:var(--spacing-20);padding:var(--spacing-0);width:min(100%,390px)}
+.cine-film-info__art,.cine-film-photo__art{width:100%;aspect-ratio:390/220;overflow:hidden;background:var(--ds-p-color-f5ebdf1f)}
 .cine-film-info__art>img,.cine-film-photo__art>img{width:100%;height:100%;display:block;object-fit:cover}
-.cine-film-info__metadata{display:flex;flex-direction:column;gap:6px}
-.cine-film-info__title{font-size:18px;line-height:24px;font-weight:var(--type-weight-semibold,600);letter-spacing:-.36px;color:var(--ds-p-color-f6f0ea,#f6f0ea)}
-.cine-film-info__synopsis{font:500 14px/20px var(--type-family-ui,'Noto Sans KR',sans-serif);color:var(--ds-p-color-f6f0ea,#f6f0ea);overflow-wrap:anywhere}
-.cine-film-photo{gap:8px}
-.cine-ticket-booth{display:flex;flex-direction:column;align-items:center;gap:28px;padding:20px 0;width:min(100%,430px)}
-.cine-ticket-booth>img{display:block;width:min(100%,400px);height:auto}
-.cine-ticket-booth .cine-content-description{width:100%;text-align:center;white-space:pre-line}
-.cine-seat-map{display:flex;flex-direction:column;gap:8px;width:min(100%,390px)}
-.cine-seat-map__screen{display:grid;place-items:center;height:34px;background:var(--ds-p-color-39252c,#39252c);color:var(--ds-p-color-f5ebdf,#f5ebdf);font-size:12px;line-height:18px;font-weight:var(--type-weight-medium,500);letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px)}
-.cine-seat-map__grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.cine-seat-map__grid>.cine-seat-cell{width:100%;min-width:0;padding:0}
-.cine-cinema-end{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(100%,390px);color:var(--ds-p-color-f5ebdf,#f5ebdf);text-align:center}
-.cine-cinema-end__heading,.cine-cinema-end__credits{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cine-film-info__metadata{display:flex;flex-direction:column;gap:var(--spacing-6)}
+.cine-film-info__title{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-semibold);letter-spacing:-.36px;color:var(--cine-modal-ink)}
+.cine-film-info__synopsis{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--type-family-ui);color:var(--cine-modal-ink);overflow-wrap:anywhere}
+.cine-film-photo{gap:var(--ds-rsp-modal-body-gap-tight)}
+.cine-ticket-booth{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-28);padding:var(--spacing-20) var(--spacing-0);width:min(100%,430px)}
+.cine-ticket-booth>img{display:block;width:var(--ticket-box-office-artwork-width);max-width:100%;height:auto}
+.cine-ticket-booth .cine-content-description{width:100%;text-align:left;white-space:pre-line}
+.cine-seat-map{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);width:min(100%,390px)}
+.cine-seat-map__screen{box-sizing:border-box;display:grid;place-items:center;gap:var(--spacing-12);padding:var(--spacing-8) var(--spacing-0);height:34px;background:var(--cine-modal-secondary);color:var(--cine-cream);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-12)}
+.cine-seat-map__grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--spacing-4)}
+.cine-seat-map__grid>.cine-seat-cell{width:100%;min-width:0;padding:var(--spacing-0)}
+.cine-cinema-end{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-12);padding:var(--spacing-0);width:min(100%,var(--size-cinema-end-content-width-390));color:var(--cine-cream);text-align:center}
+.cine-cinema-end__heading,.cine-cinema-end__credits{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-2);padding:var(--spacing-0)}
 .cine-cinema-end__icon{width:44px;height:44px;display:grid;place-items:center}
 .cine-cinema-end__icon>svg{width:32px;height:32px}
-.cine-cinema-end__title{font-size:24px;line-height:32px;font-weight:var(--type-weight-semibold,600);letter-spacing:-.48px}
-.cine-cinema-end__credits{width:100%;gap:4px;padding:12px 0;box-sizing:border-box}
-.cine-cinema-end__film{font-size:18px;line-height:24px;font-weight:var(--type-weight-medium,500);letter-spacing:-.36px}
-.cine-cinema-end__author{font-size:13px;line-height:19px;font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-26,-.26)*1px);color:rgba(245,235,223,.65)}
-.cine-editor-options{display:flex;flex-direction:column;gap:12px;width:min(100%,490px);height:474.857px}
-.cine-editor-options__scroll{display:flex;flex-direction:column;gap:14px;min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
-.cine-editor-options__heading{display:flex;align-items:center;gap:8px;min-height:36px;flex-wrap:wrap;flex:none}
-.cine-editor-options__title{font-size:14px;line-height:21px;color:var(--ds-p-color-f6f0ea,#f6f0ea);font-weight:var(--type-weight-semibold,600);letter-spacing:calc(var(--ds-p-number-neg-0-28,-.28)*1px)}
-.cine-editor-options__spacer{flex:1}
-.cine-editor-options__reset{appearance:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;border:1px solid rgba(245,235,223,.219607843);background:transparent;color:inherit;cursor:pointer;flex:none}
+.cine-cinema-end__title{font-size:var(--type-size-24);line-height:var(--type-line-height-32);font-weight:var(--type-weight-semibold);letter-spacing:-.48px;color:var(--cine-cream)}
+.cine-cinema-end__credits{width:100%;gap:var(--spacing-4);padding:var(--spacing-12) var(--spacing-0);box-sizing:border-box}
+.cine-cinema-end__film{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:-.36px;color:var(--cine-cream)}
+.cine-cinema-end__author{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-13);color:var(--cine-npc-muted)}
+.cine-editor-options{display:flex;flex-direction:column;gap:var(--editor-controls-gap);padding:var(--spacing-0);width:min(100%,490px);height:474.857px}
+.cine-editor-options__scroll{display:flex;flex-direction:column;gap:var(--spacing-14);padding:var(--spacing-0);min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+.cine-editor-options__heading{display:flex;align-items:center;gap:var(--spacing-8);padding:var(--spacing-0);min-height:36px;flex-wrap:wrap;flex:none}
+.cine-editor-options__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);color:var(--cine-modal-ink);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-14)}
+.cine-editor-options[data-tab="color"] .cine-editor-options__heading{gap:var(--spacing-6)}
+.cine-editor-options__spacer{flex:1;padding:var(--spacing-0)}
+.cine-editor-options__reset{appearance:none;display:grid;place-items:center;width:36px;height:36px;padding:var(--spacing-0);border-radius:var(--radius-10);border:var(--stroke-width-1) solid var(--ds-color-semantic-editor-line-chip);background:transparent;color:inherit;cursor:pointer;flex:none}
 .cine-editor-options__reset>svg{width:16px;height:16px}
-.cine-editor-options__parts{display:flex;flex-wrap:wrap;gap:4px}
-.cine-editor-options__parts>.cine-chip{width:66px}
-.cine-editor-options__slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:none}
-.cine-editor-options__slots .cine-slot{border:0;text-align:left;appearance:none;padding:0;cursor:pointer;color:inherit}
+.cine-editor-options__parts{display:flex;flex-wrap:wrap;gap:var(--editor-chip-gap);padding:var(--spacing-0)}
+.cine-editor-options__parts>.cine-chip{width:var(--ds-rsp-editor-part-chip-width)}
+.cine-editor-options__slots{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--spacing-12);padding:var(--spacing-0);flex:none}
+.cine-editor-options__slots .cine-slot{flex:0 1 var(--ds-rsp-editor-slot-width);width:var(--ds-rsp-editor-slot-width);max-width:100%;border:0;border-color:var(--cine-hud-line);text-align:left;appearance:none;padding:var(--spacing-0);cursor:pointer;color:inherit}
 .cine-editor-options__slots .cine-slot__media{aspect-ratio:4/5}
 .cine-editor-options[data-tab="accessory"] .cine-slot__media{aspect-ratio:1}
 .cine-editor-options__slots .cine-slot__label{min-height:41px;box-sizing:border-box}
 .cine-editor-options__scroll>.cine-editor-palette{flex:none}
 .cine-editor-options__reset:focus-visible,.cine-editor-options__slots>.cine-slot:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media(max-width:600px){.cine-editor-options__slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Slot count follows the available container width and existing responsive slot width token. */
 /* Responsive wrapping is fixture-only; preserve live palette row policy,
    avatar material and selection events, booking occupancy, ticket IDs,
    and film routing at actual consumer integration. */
 
-.cine-list-editor__preview{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cine-list-editor__preview{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-12)}
 .cine-editor-preview__image{display:block;width:min(100%,206px);aspect-ratio:206/408;object-fit:contain}

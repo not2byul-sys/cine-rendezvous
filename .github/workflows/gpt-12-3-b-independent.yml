@@ -12,12 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4e6de4e978ee3a5a97b2fc1b9128480f3c8b72bd
+          ref: b87de111b2ee827eb3487db978fbb17a822ba0ae
           persist-credentials: false
       - name: Verify bundle and prepare isolated runner
         shell: bash
         run: |
-          test "$(git hash-object qa/ds-sync/bundle/run-12-3-b.cjs)" = d251e6cccba2d48c0f310427481a37ef9e160b6b
+          test "$(git hash-object qa/ds-sync/bundle/run-12-3-b.cjs)" = 8245560b93bae9621c63c29a2856191fb9e01d5d
           mkdir -p "$RUNNER_TEMP/gpt-12-3-b-deps"
           npm install --prefix "$RUNNER_TEMP/gpt-12-3-b-deps" --no-audit --no-fund --ignore-scripts playwright@1.51.1
           "$RUNNER_TEMP/gpt-12-3-b-deps/node_modules/.bin/playwright" install --with-deps chromium

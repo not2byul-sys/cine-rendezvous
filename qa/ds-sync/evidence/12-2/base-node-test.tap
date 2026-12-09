@@ -1,0 +1,731 @@
+✔ 변경 감지는 길이가 같은 값의 수정도 다르게 본다 (4.065571ms)
+✔ 다른 계정을 불러올 때 이전 기록을 지우고, 전환 중에는 저장을 보내지 않는다 (1.599814ms)
+✔ 서버 등록 실패는 대기 상태로 남기고 이후 저장 때 등록을 다시 시도한다 (4.233185ms)
+✔ 선물 알림을 놓치고 가방을 직접 열어도 등록 안내를 예약한다 (0.353887ms)
+✔ HUD 동기화는 같은 값을 다시 쓰지 않는다 (0.239433ms)
+✔ 티켓도 계정 저장 대상이라 계정을 바꾸면 함께 교체된다 (2.710508ms)
+✔ the rendered chat input moves with the keyboard, clears held movement and enables send only with text (2.98875ms)
+✖ the seller and customer stay still while the ad hides the purchase panel, then resume (4.697459ms)
+✖ a rejected ad releases both movement locks without giving a flower (1.634607ms)
+✔ keyboard movement accelerates and brakes gradually rather than jumping or snapping (36.348878ms)
+✔ braking yields to a new tap path and collision cannot leave residual motion (1.750592ms)
+ℹ Error: Test "the seller and customer stay still while the ad hides the purchase panel, then resume" at qa/batch05.integration.test.cjs:89:1 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: snackPurchaseGuard is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "a rejected ad releases both movement locks without giving a flower" at qa/batch05.integration.test.cjs:110:1 generated asynchronous activity after the test ended. This activity created the error "Error: offline" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+✔ a postcard link preserves Korean text and line breaks without saving before consent (5.131887ms)
+✔ malformed and oversized shared payloads are rejected and fields are bounded (2.234757ms)
+✔ postcard display escapes markup and preserves the full body (3.046998ms)
+✔ shared postcards save only on explicit action, deduplicate, and survive a new context (4.528232ms)
+✔ with reviews hidden (default) postcard links do not open, nothing is shown or saved, and stored notes stay intact (3.407173ms)
+✔ damaged stored notes cannot break the board or inject unsafe markup (1.818796ms)
+✔ blank quotes do not save; valid quotes retain 300 characters and cap history at 30 (42.50098ms)
+✔ quote detail opens the whole escaped text rather than truncating it (1.871046ms)
+✔ AdService grants immediately with no ad overlay, timer or SDK (21.435496ms)
+✔ all 15 world cup matches finish and the champion and ranking persist on reload (7.546888ms)
+✔ world cup rejects picks that are not one of the two current films (2.114645ms)
+✔ club videos advance through all 13 files and wrap to the first (2.707423ms)
+✔ portrait and wide films fit inside the same screen without cropping (1.545562ms)
+✔ an all-missing playlist stops after one bounded pass instead of retrying forever (1.117924ms)
+✔ successful media loading resets the error streak; leaving pauses decoding (1.050082ms)
+✔ every referenced local script and every registered MP4 is an actual file of the right type (99.924577ms)
+✖ a far touch pauses immediately and approaches the facing side before opening a menu (5.798979ms)
+✖ a new selection cancels the previous approach and its stale completion callback (1.262693ms)
+✖ NPC touch introduces the character directly, without a social tooltip (1.205366ms)
+✖ the flower seller and Alfredo use the same immediate pause and approach (1.331989ms)
+✖ gift menu depends on held inventory and talking opens the existing chat (1.197464ms)
+✔ blocked approach and disappearing target release pause and selection (2.326926ms)
+✔ a selected NPC cannot advance its route or restart autonomous wandering (1.527385ms)
+✔ ordinary movement preserves camera heading, while a space transition aligns once (3.145086ms)
+✔ interaction routing goes around a table and every segment stays outside furniture (26.619993ms)
+✔ an unreachable interaction returns no route instead of walking through a wall (9.617716ms)
+✔ touching the shelf slides it away and leaves the revealed club door closed without an invitation (2.724249ms)
+✔ an invitation permits door animation and entry only after the animation completes (1.088961ms)
+✔ a missing or revoked invitation cannot enter through either door action (1.77499ms)
+✔ quiz attempts are high, medium, then always low, including after reload (2.248147ms)
+✔ a wrong answer provides a direct retry and stale right-answer timers cannot open an invitation (1.493162ms)
+✔ admin authentication survives refresh and clock access, without saving the password (7.934164ms)
+✔ flower purchase provides the Alfredo clue and remote gifts consume items only after the receiver confirms (2.146494ms)
+✔ 548개 변수 + 모바일 모드 55개 중복 정의(responsive) 구조 (1.414263ms)
+✔ 모든 var() 참조가 정의되어 있음 (1.943205ms)
+✔ 3D 변수는 --cine-3d-* / --ds-3dp-* 네임스페이스로 분리 (0.358162ms)
+✔ 길이 변수는 단위 포함(px) — 단위 없는 숫자 금지(FONT_WEIGHT·원시 primitives 제외) (2.994829ms)
+✔ r2: r1 548 변수 이름이 보존되고 신규 35개가 추가됨 (1.142141ms)
+✔ 2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 var()로 소비 (1.694037ms)
+✔ game and showcase consume the same approved HUD glass aliases (0.840263ms)
+✔ current reusable component masters share runtime styles (0.810358ms)
+✔ playback HUD uses the shared dock colors in every zone and state (2.402932ms)
+✔ Playing HUD matches Figma 526:641 geometry and original SVG assets (3.82044ms)
+✔ registration field and two-line settings rows follow common modal sizing (0.52788ms)
+✔ lobby HUD follows music-settings-left and channel-right Figma layout (0.563644ms)
+✔ NPC popover placement stays inside viewport and above dock (5.844047ms)
+✔ full-cover adapter parses (1.624132ms)
+✔ cover hides both NPC and local avatar speech (1.261021ms)
+✔ closing cover restores exact layer masks, including descendants (1.70852ms)
+✔ expired bubble is restored and repeated cover cycles preserve self mask (0.781394ms)
+✔ all new scripts parse and ready is set after the added dependencies initialize (4.336733ms)
+✔ furniture routing goes around multiple obstacles and reaches the requested point (90.317997ms)
+✔ standing inside chair safety padding can escape without crossing the physical chair (1.68244ms)
+✔ a narrow open gap falls back to a finer route without cutting its corners (38.629509ms)
+✔ tapping an occupied point resolves to a reachable nearby edge (1.672905ms)
+✔ an actually sealed destination remains unreachable and never gains a teleport path (40.747834ms)
+✔ ordinary floor movement uses the same obstacle route as interactions (15.556626ms)
+✔ an interrupted move replans around a new obstacle and retries remain bounded (46.756591ms)
+✔ standing up exits the chair sideways instead of stepping into its table (1.589449ms)
+✔ leaving a chair cannot pass through a surrounding solid enclosure (1.346501ms)
+✔ all 13 film hitboxes and approach targets move to the left of the screen together (2.627391ms)
+✔ a shared cafe approach target moves exactly once even if two hitboxes reference it (0.883769ms)
+✖ the ticket side table registers two facing usable seats in the same layout item (1.474204ms)
+✔ long NPC speech keeps every character across wrapped lines with no generated ellipsis (2.145952ms)
+✔ winter snow ground stays outside the lobby boundary (0.98926ms)
+✔ carol playback schedules a bounded original phrase and resumes without a background backlog (0.840644ms)
+✔ 의상 팔레트: 이전 12색 복원·순서 유지, 기본값 매핑 유지 (1.522537ms)
+✔ pre-show news defaults to the requested YouTube video (1.228211ms)
+✔ pre-show YouTube embed uses documented parameters and starts hidden and non-interactive (4.392007ms)
+✔ pre-show YouTube player is shown only while playing and hidden otherwise (0.762626ms)
+✔ on iOS a blocked pre-show autoplay reveals the player for a manual tap, and only before it has ever played (0.822176ms)
+✔ pre-show YouTube player fades out before the end screen can appear (0.451244ms)
+✔ pause and resume also cover the YouTube pre-show clip (0.281126ms)
+✔ QA15 front glass window area is 1.30x (each side x sqrt(1.3)) and the wall opening matches (1.142882ms)
+✔ QA15 snow particles grow by 20% (1050 -> 1260) and stay outdoors (0.281046ms)
+✔ QA15 every lobby ceiling light except the chandelier is flush-mounted (no rod) (0.241646ms)
+✔ QA15/27 chat has no separate X button; the send button is X until text is typed (0.664608ms)
+✔ QA15 local NPCs and staff get a gift option whenever something is held, flowers included (0.879523ms)
+✔ QA15 cinema: wood walls, brighter sconces dimmed while playing, free camera before seating and locked after (0.723196ms)
+✔ QA16 invite follows the Figma 76:2228 layout (1.04922ms)
+✔ QA16 lobby plays a calm classical schedule and is 5% darker (0.673421ms)
+✔ QA16 chat send button uses the shadcn icon button shape (1.080097ms)
+✔ QA16 bookshelf door sound is quiet (0.187844ms)
+✔ QA16 club: brick walls, no quote board, no chalkboards, world cup trophy opens the panel (25.9517ms)
+✔ QA16 shop purchase completes immediately with a pickup button above the nav (1.81411ms)
+✔ QA16 ticket checker guidance and silent punch (0.826673ms)
+✔ QA16 hall: cream plaster, brick pilasters, green carpet, skyline frames (1.553914ms)
+✔ QA17 ceremony dims lobby emissives and drops the awe line (1.594196ms)
+✔ QA17 snack table in front of the shop is removed (0.754833ms)
+✔ QA17 checker without ticket speaks and offers a booth shortcut above the nav (0.74594ms)
+✔ QA17 punch keeps only the punch sound and no pre-punch notice (0.965112ms)
+✔ QA17 fig plant no longer overlaps the ticket booth (1.270976ms)
+✔ QA17 club entry view, unified mute, tap-to-pause screen (0.787273ms)
+✔ QA17 shop purchase uses an auto-dismissing toast (0.41572ms)
+✔ QA17 chat placeholder 15px and round send button (0.53457ms)
+✔ QA17 trophy follows the reference without the text banner (0.781705ms)
+✔ QA17 bouquet is white-wrapped red roses carried in the basket (0.463182ms)
+✔ QA17 snowy street uses a moonlit snow material (0.371453ms)
+✔ QA18 empty join ticket shows the enter stub (Figma 3:6) (1.475226ms)
+✔ QA284 punch sound is a short, crisp ticket-punch (quieter than the original) (0.571857ms)
+✔ QA18 every NPC has its own gift voice and hint (0.803006ms)
+✔ QA18 lobby music-only toggle and 10s ceremony with English Santa greeting (0.810448ms)
+✔ QA18 welcome mat removed, reference-style tree and club mini tree (1.934852ms)
+✔ QA18 avatars use the attached 3D figure proportions (0.26382ms)
+✔ QA19 hall follows the reference proportions: narrow room, smaller screen, larger avatars, plush seats (1.551792ms)
+✔ QA19 world cup trophy sits on the left bar cart without its pedestal (0.52778ms)
+✔ QA19 NPC actions render as a pill row above the bottom nav (1.094569ms)
+✔ QA19 every NPC gift line reacts in character and then hints at the club (1.032735ms)
+✔ QA19 mobile camera is game-style and taps show a destination mark (0.604656ms)
+✔ QA19 avatar floor shadow is hidden (1.075019ms)
+✖ QA20 context actions are text-only pill chips in the quick bar palette (7.645107ms)
+✔ QA20 situational buttons leave the quick bar and live in the context bar (1.154249ms)
+✔ QA20 objects ask first with a named action and a look-around chip (2.33595ms)
+✖ QA20 avatar chips add hint, wave, clap, follow and flower purchase; no block/report (0.688894ms)
+✔ QA21 likes and one-line reviews live only in the timetable panel, gated by one minute of viewing (2.502903ms)
+✔ QA28 entrance plaque removed, tree starts on tap, single small ripple, emotes never empty (1.231527ms)
+✔ QA21 shared storage is a Pages Function on KV that refuses gracefully when unbound (0.352033ms)
+✔ QA21 review function validates and dedupes per user (29.319554ms)
+✔ QA22 popups are centered, scroll inside the inner frame, and the booth lists only open halls (0.273404ms)
+✔ QA26 like is a context action bar toggle chip while watching; film end adds the review chip (2.015374ms)
+✔ QA24 popups follow the Figma panel structure and quick bar icons are 16px (0.157729ms)
+✔ QA27 top chips align, chat shows X until typing, last nickname always kept (1.210715ms)
+✔ QA29 action chips sit behind every modal (0.122236ms)
+✔ QA33 sconces stay lit during the ceremony, no toasts then, tree chips return afterwards (0.663305ms)
+✔ QA34 star faces the viewer, glow only, gold dust, toast matches nav width (1.369286ms)
+✔ QA36 random pick relabels to re-pick, options centered, darker room keeps the tree lit (0.363832ms)
+✔ QA37 tree stands at the lobby centre and first entry faces the theatre with the entrance behind (0.396521ms)
+✔ QA39 Alfredo offers only a talk chip that opens the quiz, seats show gold number plates, club waits for the film, hall camera frames the screen (0.945613ms)
+✔ QA66 quick bar opens the editor module with the full character list, live Three.js preview, save and sync; arms are longer with rounded shoulders (3.762352ms)
+✔ QA67 lobby music control is a shadcn-style toggle whose pressed state means music on (0.715113ms)
+✔ QA44 tree tick declares endS before use, auditorium is gently stepped, mobile playback turns landscape, bottom nav splits evenly (10.327642ms)
+✔ QA46 tickets have filled sides; punching cuts only a right-center half circle (0.577716ms)
+✔ QA49 selecting an actor eases the camera lower and closer to frame both, and restores on dismiss (1.030251ms)
+✔ QA50 lobby point lights reach farther with gentler falloff so the floor reads evenly (0.493919ms)
+✔ QA55 lobby materials are driven by LOBBY_PALETTE: panel walls on both floors and the stair side, dark wood frames, dusty pink/cream floor, cream ceiling trim (0.378493ms)
+✔ QA56 burgundy rails, softer neutral lobby light, natural tree greens, no lobby brick columns (0.269539ms)
+✔ QA57 wall wood is tuned slightly deeper to match the reference render (0.357933ms)
+✔ QA58 tree sits left of the ticket booth, the table moves in front of the shop, ceremony is 20% less dark and brightens gradually (0.606088ms)
+✔ QA59 soft clay pass tones down gloss and self-illumination on characters and lobby objects, keeping palette materials (0.764378ms)
+✔ QA60 tree bulbs follow one spiral string from bottom to top; bells are not lights (0.165691ms)
+✔ QA63 lighting the tree first walks the player to the best viewing spot; tree lights fade out at the end (0.383501ms)
+✔ QA68 a photo opens a preview with keep-in-bag, discard and download; bag photos stay on the device (1.064173ms)
+✔ QA70 ordinary chairs and sofas use a walk-up, turn and knee-bend sit animation; cinema seats stay instant (0.622433ms)
+✔ QA72 each hall has 64 flat seats (4+4 by 8 rows, A01~H08), width 14.88, and a door-icon exit at the end of the quick bar (3.41809ms)
+✔ QA73 lobby materials follow the 2026-11-14 Figma palette through lobby-only materials (2.313757ms)
+✔ QA74 admin can edit lobby colours and lighting (50-150%, 2700-6500K opt-in) with preview, save and reset (2.005529ms)
+✖ QA75 quick bar has no chat entry, NPC menus have no talk action, Alfredo offers only the quiz (4.550557ms)
+✔ QA78 screening view: camera approach, sconces off, replay, chip-style overlay buttons, external-link title chip, fixed-size labels (3.679786ms)
+✔ QA84 lobby: chandelier bulbs glow, Champs-Elysees street outside, NPC spots clear of the tree (1.955723ms)
+✔ QA86 ticket issue walks into the hall with a notice, club board says not ready, bubbles back to world size (1.440153ms)
+✔ QA87 a punched ticket still routes around lobby furniture to the hall gate first (0.2179ms)
+✔ QA88 hands hold two, the rest go to the bag; context discard opens the bag and drops in place; trash can still walks there (1.284757ms)
+✖ QA91 interaction policy: tap a chair to walk and sit, exits live at the quick bar end, one name per action, clear notices (3.255814ms)
+✖ QA93 policy checklist: objects open without a chip step, film-title field, stand up after closing the screen, ticket button below, not-ready toast, one-line gift notices (0.458525ms)
+✔ QA94 mission and combined-state fixes (2.148226ms)
+✔ QA95 performance and eating fixes (2.676816ms)
+✖ QA100 snack rules, unified bag discard, hall snacks (0.631997ms)
+✔ QA102 first concept batch: tests, boards, free seating, light rhythm, instant photo, easter eggs, credits, licence fields (2.227536ms)
+✔ 말을 걸면 내 말풍선과 NPC 대답이 기다리지 않고 바로 뜬다 (2.787404ms)
+✔ QA421 NPC 혼잣말은 10초 간격으로 차례로, NPC마다 하루 한 번만 (3.508116ms)
+✔ QA421 멀리 있는 NPC는 혼잣말하지 않고, 대화 중에는 끼어들지 않는다 (1.112586ms)
+✔ 벽을 보고 선 NPC도 내가 있는 쪽에서 다가간다 (1.056922ms)
+✔ 이미 말 걸 만한 거리면 걷지 않는다 (0.735435ms)
+✔ 앉아 있는 NPC는 등 뒤로 가지 않고 옆·앞으로 돌아간다 (0.746712ms)
+✔ 카운터 직원과 다른 유저는 예전처럼 정면으로 다가간다 (1.163894ms)
+✔ 내 쪽이 막혀 있으면 갈 수 있는 다른 쪽을 고른다 (0.742015ms)
+✔ 스와이프한 회전은 손을 뗀 뒤 0.5초 안에 끝난다 (4.757059ms)
+✔ 빠르게 연달아 스와이프해도 화면이 크게 뒤처지지 않고, 마지막 스와이프 뒤 곧 멈춘다 (2.609765ms)
+✔ 화면이 느려도(초당 30장) 같은 시간에 같은 만큼 돈다 (2.014413ms)
+✔ 게임이 돌리는 시점은 예전처럼 천천히(초당 40° 이하) 따라간다 (1.336204ms)
+✔ 직접 돌린 뒤 0.4초가 지나면 자동 회전은 다시 천천히 (0.944812ms)
+✔ 먼 쪽이 아니라 가까운 쪽으로 돈다(350° → 10°는 20°만) (0.852963ms)
+✔ 두 시점 계산 모두 같은 방식을 쓰고, 드래그·Q/E·마우스 관성이 직접 회전으로 처리된다 (0.805991ms)
+✔ 인트로 동안 유튜브 본편은 멈추지 않고 소리만 끈 채 돌려 둔다 (2.829799ms)
+✔ 본편이 멈춰 있거나 아직 시작 전이면 다시 재생시키되, 1초에 한 번만 시도한다 (3.025455ms)
+✔ 업로드 영상이 본편이면 예전처럼 멈춰 두고, 뒤에 남은 유튜브 플레이어는 깨우지 않는다 (12.859529ms)
+✔ 본편 시작: 처음으로 되감고 소리를 켠 뒤, 실제로 재생 중일 때 막을 걷는다 (6.348401ms)
+✔ 함께 보기(시간표) 모드에서는 되감지 않는다 (1.35875ms)
+✔ 아이폰에서는 손대지 않은 소리 켜기를 시도하지 않고, 재생은 그대로 둔 채 소리 켜기 칩을 띄운다 (1.289223ms)
+✔ 소리까지 정상이면 아무것도 띄우지 않고, 소리만 막혔으면 칩, 재생 자체가 안 되면 영화 보기 버튼 (3.427154ms)
+✔ 소리를 꺼 둔 사용자는 소리 켜기 칩을 보지 않는다 (1.10839ms)
+✔ 상영 전 뉴스 영상은 본편 숨김 규칙에 걸리지 않는다 (0.497745ms)
+✔ 메뉴 카드: 폰에서는 PC와 같은 크기로 옆으로 넘기고, 덮어쓰던 규칙은 남아 있지 않다 (0.736977ms)
+✔ 트리 별의 십자 광선과 쓰이지 않던 반짝이 코드는 지워졌다 (1.605803ms)
+✔ 상영관 벽등의 빛 번짐은 전구 재질로 바뀌지 않고(크림색 네모로 보이던 문제), 상영 중에는 벽등과 함께 꺼진다 (0.302789ms)
+✔ 탑바: 높이 46 — 왼쪽 칩과 오른쪽의 분리된 원형 버튼(46×46)이 같은 높이 (1.453813ms)
+✔ 채널 표시: 로비에서는 「로비 01」만 — 접속 인원은 나오지 않는다 (2.088014ms)
+✔ 채널 표시: 상영관에서는 관 이름과 좌석 안내 그대로 (1.118836ms)
+✔ 채널 목록과 안내 문구도 「로비」로 부른다(방 이름 CH01 은 서버 연결용으로 그대로) (0.722105ms)
+✔ 이름표: 카메라 기본 거리(배율 1.15)에서 알약 높이 27px · 글자 12px(QA395) (1.277666ms)
+✔ QA422 내 이름표: 다른 캐릭터와 같은 색 + 앞에 「나」 라벨 (0.890038ms)
+✔ 다른 라벨(자판기 등)은 예전 모양 그대로: 높이 글자+20, 좌우 여백 14 (0.953415ms)
+✔ 설정 파일: 처음 온 방문자는 파일 값을 모두 받는다 (1.160199ms)
+✔ 설정 파일: 관리자가 더 나중에 저장한 브라우저에서는 force 항목만 바뀌고 나머지 입력값은 그대로 (0.849417ms)
+✔ 설정 파일: 같은 판을 이미 받은 브라우저는 다시 덮어쓰지 않는다 (0.704738ms)
+✔ 올려 둔 설정: 크림 타일은 아이보리, 밝기 95% — 두 항목만 고쳐 올린 판 (0.198091ms)
+✔ 조명: 전체 밝기는 110→100%, 등불(점광원)은 지금보다 10% 밝게 (3.673468ms)
+✔ QA327: 모바일 좌석표 — 접힘이 기본, 줄일 때 transform(하단 바와 안 겹침), 칩이 뜨면 한 줄 위 · 공유 아이콘은 종이비행기 · 로비 글자 가운데 (1.706186ms)
+✔ 하단 퀵바·액션 칩은 예전 규칙 그대로(탑바 규칙 블록에 들어 있지 않다) (0.179882ms)
+✔ QA457 popcorn is gone from the menu, the lobby and NPC lines (5.096874ms)
+✔ QA458 popcorn leftovers are gone: icon, wrappers, image files (2.011078ms)
+✔ QA459 projection room has Sherlock, not Robert, and Sherlock no longer rotates (2.508852ms)
+✔ QA459 staff cards show their film (1.699206ms)
+✔ QA460 card back no longer shows the outfit line (0.850008ms)
+✔ QA462 the usherette is 안내원 자닌 on her tag, order panel and lines (3.626175ms)
+✔ QA463 popcorn is only talked about as an American habit (0.969639ms)
+✔ QA465 old popcorn lines are gone (1.167639ms)
+✔ QA466 the ice cream bar is called 에스키모 노르 (1.393452ms)
+✔ QA467 snack illustrations use the cut-out files only (0.694833ms)
+✔ QA468 limited-edition and flat wrappers are gone (4.497246ms)
+✔ QA470 lobby café: counter, staff, menu panel and seats are built (1.528046ms)
+✖ QA470 shop moved +0.9 toward the door, vending machine removed, sofa moved upstairs (6.052562ms)
+✔ create/load/save work and PIN is salted per user (60.705891ms)
+✔ old unsalted accounts still log in and are upgraded in place; legacy hash kept for rollback (4.570105ms)
+✔ server secret (PIN_PEPPER) changes the stored hash (5.02753ms)
+✔ 5 wrong PINs lock the account (5.083975ms)
+✔ nickname length: new ids are 14 chars max (matches the entry screen); old 15-16 char ids still load (1.928302ms)
+✔ QA475 adding PIN_PEPPER later does not lock out existing accounts; they are re-hashed and the legacy hash is dropped (3.577392ms)
+✔ QA472 soft clay helpers exist and lobby items are made matte (0.907566ms)
+✔ QA472 café follows the reference: arch sign on the cornice, hanging globes, framed chalkboard, cushions, palm (1.516248ms)
+✔ QA473 keep prompt names the ticket when only a ticket is held (not a snack) (1.170494ms)
+✔ QA474 pause also pauses the pre-show clip (0.867194ms)
+✔ QA474 seat map: readable seat names and a confirm step before sitting (1.180008ms)
+✔ QA474 register banner hidden and café panel title (1.74239ms)
+✔ QA476 snack table sync: latte and tea no longer sold, crème coffee / parfait / cone added to their counters (4.417716ms)
+✔ QA477 americano and tarte tatin off the menus, café allongé in the club café, parfait renamed (1.708009ms)
+✔ QA478 menus equal the Notion snack table of 11/29 and every menu item is fully defined (7.653459ms)
+✔ 소품 파일은 QA336 뒤에 한 번만 불러온다 (3.615299ms)
+✔ QA336·만남 기록이 새 소품을 받을 수 있게 열려 있다 (0.639739ms)
+✔ 소품은 60개이고 이름이 겹치지 않는다 (0.195827ms)
+✔ 영화 인물 43명에게 새 소품이 배정되고, 배정된 소품은 모두 만들어져 있다 (0.580049ms)
+✔ 기존 16종은 같은 이름으로 갱신된다(주인은 그대로) (1.005714ms)
+✔ 문법 오류가 없다 (2.963842ms)
+✔ QA480: 색 보정(채도↓·어두운 색↑·따뜻한 팔레트)과 단색 바탕 보기가 들어 있다 (0.47499ms)
+✔ QA481: 상영관 전용 파리지앵 오딜 — 1관에만 앉고 로비 교체 명단에서 빠지며, 두 눈 로켓을 준다 (0.706591ms)
+✔ QA481: 누런 기 제거 — 조명은 중립 흰색, 밝은 크림색은 중립 쪽으로 (0.438144ms)
+✔ 캐릭터 재질을 0.9배로 어둡게 누르지 않는다 (1.093177ms)
+✔ 캐릭터 미리보기 세 곳의 조명은 누런 빛(0xfff4e0)이 아니라 중립 흰빛이다 (1.190173ms)
+✖ QA484: 새 UI 레이어는 운영 스크립트 뒤에, 정해진 순서로 실린다 (8.844142ms)
+✔ QA484: 핸드오프 컴포넌트가 그대로 들어 있다 (0.392635ms)
+✔ QA484: 끄는 스위치(?ui545=0)가 있다 (0.100212ms)
+✔ QA484: 데모의 가짜 데이터·테스트 문구·localStorage 시뮬레이션은 들여오지 않는다 (0.368609ms)
+✔ QA484: 가방 = 간식·티켓·수첩(소문/감상기록), 수집함 = 소품·카드·패키지·사진첩 (0.141535ms)
+✔ QA484: 운영 진입점은 그대로 두고 화면만 바꿔 끼운다 (0.26403ms)
+✔ QA484: 펀칭 자리는 글자와 겹치지 않는 범위에서 한 번 정해 저장값을 쓴다 (0.086391ms)
+✔ QA484: 미션(퀴즈 풀기)만 채움 버튼 (0.137729ms)
+✔ QA484: 감상평 서버 — 별점 1~5, 평균은 실제 집계, 기존 한줄평 보존 (41.364949ms)
+✔ QA484: 감상평 서버 — 별점 추가 전에 쌓인 데이터와의 호환 (2.998524ms)
+✔ QA484: 미리보기 얼굴색 — 로비 조명 상쇄값을 미리보기에 곱하지 않고, 썸네일도 같은 톤으로 그린다 (1.441955ms)
+✔ QA484: 추가 화면 — 편집 창·화질·채널·상영관·선물·안내창 (1.654458ms)
+✖ QA484 디자인 동기화: 원본에 없는 버튼은 숨기고, 운영 창은 원본 모달로 비춘다 (0.579638ms)
+✔ QA484 디자인 동기화: 초대장은 전체 획득 덮개, 덮개 중에는 말풍선·버튼 줄이 겹치지 않는다 (0.18497ms)
+✔ QA484 디자인 동기화: 퀴즈는 원본 구조, 채점은 운영 버튼 그대로 (0.485856ms)
+✔ QA484 디자인 동기화: 좌석표는 4+4 규격, 매표소는 공통 버건디 모달 (0.244861ms)
+✔ QA485: 판매 장소별 메뉴 = 노션 파는 곳 (1.912208ms)
+✔ QA485: 판매 중단·삭제 품목은 어떤 메뉴에도 없고, 판매하지 않는 4종은 게임에 없다 (1.185447ms)
+✔ QA485: 기존 상품 ID는 남겨 보유품을 그대로 먹을 수 있다 (7.005217ms)
+✔ QA485: 신규 2종 — 이름·3D (0.873714ms)
+✔ QA485: 첫 방문 기념 초콜릿 — 판매와 분리, 1회 지급 기록은 계정 저장 키, 먹으면 빈 틴케이스 (1.928984ms)
+✖ V5.45 온보딩: 확정 코드 그대로 · 데모 메뉴 없음 · 게임 연결 (2.490685ms)
+✔ QA485: 초콜릿 보상 유실 방지 — held면 새 페이지에서 되돌리고, 접속 중 사라지면 gone (5.761201ms)
+✖ QA485: 모바일 상영관 — 3D 공간만 3:2로 자르고 영상은 화면 안에 원본 비율로 (3.997458ms)
+✔ First-visit gift: non-blocking, auto-store without equipping, existing bag and detail (1.333781ms)
+✔ Tree cancellation: context action, gradual fade, cleanup for both spaces (2.459668ms)
+✔ Art Pass 02·03: wall panels, lobby light and lamp glow use the diff values (1.119397ms)
+✖ Art Pass 02: café and shop moved together with their order points (5.135773ms)
+✖ Art Pass 02 integration: fixed collision boxes follow the moved café, palm and shop (0.539077ms)
+✔ Art Pass 03: softer floor contrast, dimmer ceiling, open lounge table without the lower shelf (0.598838ms)
+✔ Art Pass 03: saved Madeleine table is moved off the café round table only near (4.61, 11.40), and she sits at her own table (1.105806ms)
+✔ FrontendFix: lobby walls, ceiling and entrance blocks are back to the production code (Art Pass 04 wall bands removed) (2.119462ms)
+✔ FrontendFix: admin palette drives wall and frame colours directly again; floor keeps the Art Pass 04 grading (0.286555ms)
+✔ Art Pass 04: lobby light colours, lamp tint, café cushion and lounge leather use the diff values (2.389601ms)
+✔ QA486: 선물 답례는 소품 이름을 spin으로 넘기고, 기존 획득 화면 구성(제목·수집하기)을 바꾸지 않는다 (1.312429ms)
+✔ QA486: view()는 spin이 있으면 이미지 위에 3D를 얹고, 못 얹으면 기존 이미지 그대로 둔다 (1.356315ms)
+✔ QA486: 3D는 화면이 닫히면 스스로 멈추고 WebGL을 정리한다 (0.84466ms)
+✔ QA486: 손 흔들기 버튼은 없고 박수는 남아 있다 (1.325018ms)
+✔ startup registers action handlers after A exists, preventing the reverted QA07 TDZ (42.26275ms)
+✔ 50 complete looks remain distinct and the same nickname is stable across independent clients (3.07486ms)
+✔ self and peer builders receive matching full appearance without the shared ME preset (2.384904ms)
+✔ NPC answers are quoted, topic-aware, and use the character voice (1.463859ms)
+✔ NPC chat answers locally and never broadcasts the conversation to other users (2.17133ms)
+✔ closing the conversation cancels a pending NPC reply and clears the target (1.245908ms)
+✔ public user chat keeps its existing transport and outside touch closes the input (1.401524ms)
+✖ object interaction finds a reachable point and acts only after arriving (1.521546ms)
+✖ an unreachable object never opens remotely or walks into a blocked location (1.216213ms)
+✔ QA276: the wall clock no longer opens the admin login; admin lives on its own address (0.700372ms)
+✔ all generated effects route through the shared gain and mute stops sound and French speech (3.078696ms)
+✔ preparation sound starts once per order and is stopped when preparation finishes (2.957863ms)
+✔ saved mute preference and the accessible lobby button remain in sync (0.793903ms)
+✔ ticket delivery plays only the punch sound, without drawer or speech (QA17) (1.802992ms)
+✔ flower clue is visibly quoted and the tooltip contains action buttons without a nickname heading (0.322749ms)
+✔ the welcome loader waits for successful initialization and two rendered frames (2.350533ms)
+✔ a startup failure leaves a visible retry link without falsely revealing a working lobby (0.740752ms)
+✔ the original ticket booth initializes after the trim rollback and retains the poster images (3.682601ms)
+✔ the original curved booth keeps its ticket opening without the added front frame (1.261582ms)
+✔ the central chandelier builds its candle bulbs with halos without referencing later declarations (1.62973ms)
+✔ concession signage contains only current snacks while the separate club cafe retains coffee (0.419746ms)
+✔ 캐러멜 막대사탕: 메뉴·이름·설명·3D·진열·수집·이미지가 모두 연결됨 (2.938062ms)
+✔ ticket stow settles exactly once: finish (1.99923ms)
+✔ ticket stow settles exactly once: cancel (1.600375ms)
+✔ ticket stow settles exactly once: timeout (0.531516ms)
+✔ ticket stow settles exactly once: reduced (0.517214ms)
+✔ ticket stow settles exactly once: no-animation (0.516093ms)
+✔ ticket stow settles exactly once: throw (0.457703ms)
+✔ review entry is disabled before reading or writing any data (0.87748ms)
+✔ file film ending contains only return to lobby, no rating UI (0.851059ms)
+ℹ tests 317
+ℹ suites 0
+ℹ pass 294
+ℹ fail 23
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4205.005499
+
+✖ failing tests:
+
+test at qa/batch05.integration.test.cjs:89:1
+✖ the seller and customer stay still while the ad hides the purchase panel, then resume (4.697459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/batch05.integration.test.cjs:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa/batch05.integration.test.cjs:110:1
+✖ a rejected ad releases both movement locks without giving a flower (1.634607ms)
+  ReferenceError [Error]: snackPurchaseGuard is not defined
+      at Object.buy (evalmachine.<anonymous>:1:214)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/batch05.integration.test.cjs:112:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at qa/critical06.integration.test.cjs:34:1
+✖ a far touch pauses immediately and approaches the facing side before opening a menu (5.798979ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'dialogue')
+      at showActorMenu (evalmachine.<anonymous>:36:21)
+      at session.finish (evalmachine.<anonymous>:46:37)
+      at arrive (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:30:178)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:44:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at qa/critical06.integration.test.cjs:53:1
+✖ a new selection cancels the previous approach and its stale completion callback (1.262693ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'dialogue')
+      at showActorMenu (evalmachine.<anonymous>:36:21)
+      at session.finish (evalmachine.<anonymous>:46:37)
+      at arrive (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:30:178)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:61:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at qa/critical06.integration.test.cjs:64:1
+✖ NPC touch introduces the character directly, without a social tooltip (1.205366ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'dialogue')
+      at showActorMenu (evalmachine.<anonymous>:36:21)
+      at session.finish (evalmachine.<anonymous>:51:107)
+      at arrive (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:30:178)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:67:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at qa/critical06.integration.test.cjs:72:1
+✖ the flower seller and Alfredo use the same immediate pause and approach (1.331989ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'dialogue')
+      at showActorMenu (evalmachine.<anonymous>:36:21)
+      at session.finish (evalmachine.<anonymous>:51:107)
+      at arrive (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:30:178)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:78:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at qa/critical06.integration.test.cjs:83:1
+✖ gift menu depends on held inventory and talking opens the existing chat (1.197464ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'dialogue')
+      at showActorMenu (evalmachine.<anonymous>:36:21)
+      at session.finish (evalmachine.<anonymous>:46:37)
+      at arrive (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:30:178)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/critical06.integration.test.cjs:85:60)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at qa/layout11.integration.test.cjs:106:1
+✖ the ticket side table registers two facing usable seats in the same layout item (1.474204ms)
+  evalmachine.<anonymous>:2
+  {const m_=layBeg(),x=4.4,z=16.6/* QA58: 매점 앞쪽(주문 동선 밖)으로 이동 */;const top=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.055,24),mat(0x5b3422));top.position.set(x,.73,z);S.add(top);B(.07,.7,.07,BR,x,.35,z);B(.5,.035,.5,WD2,x,.025,z);/* QA195: 테이블 위 종이는 상영작이 아니라 매점 메뉴판 */const mDraw=(c,W,H)=>{c.fillStyle='#f6eedd';c.fillRect(0,0,W,H);c.strokeStyle='#7a1f30';c.lineWidth=3;c.strokeRect(8,8,W-16,H-16);c.strokeStyle='#c9a24a';c.lineWidth=1.5;c.strokeRect(14,14,W-28,H-28);c.fillStyle='#3e1810';c.textAlign='center';c.font='italic 700 34px Georgia,serif';c.fillText('Buvette',W/2,54);c.font='600 13px Georgia,serif';c.fillText('— LA CARTE · 1979 —',W/2,76);c.font='15px "Noto Sans KR",sans-serif';c.textAlign='left';(()=>{try{return MENU.shop}catch(e){return []}})().forEach((k,i)=>{const y=110+i*30,n=(IT[k]&&IT[k][1])||k;c.fillStyle='#3e1810';c.fillText(n,26,y);c.fillStyle='#c9a24a';for(let dx=26+c.measureText(n).width+8;dx<W-34;dx+=7)c.fillRect(dx,y-4,2,2)});c.textAlign='center';c.fillStyle='#7a1f30';c.font='italic 13px Georgia,serif';c.fillText('Commandez au comptoir',W/2,H-24)},mTx=art(256,336,mDraw);[0,1800].forEach(t=>setTimeout(()=>{try{const cv=mTx.image;mDraw(cv.getContext('2d'),cv.width,cv.height);mTx.needsUpdate=true}catch(e){}},t))/* 메뉴·이름 준비 뒤 다시 그림 */;const leaflet=plane(.26,.34,mTx,x,.765,z,0);leaflet.rotation.x=-Math.PI/2;hitbox(x,.6,z,.72,1.1,.72,{fn:()=>openPanel('shop'),pt:{x:x+1,z,zone:'L0'}});thonet209Chair(x,z-.85,0);thonet209Chair(x,z+.85,Math.PI);layEnd(m_,'ticket-side-table','매점 앞 테이블 · 의자 2개',0)}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+  
+  ReferenceError: thonet209Chair is not defined
+      at evalmachine.<anonymous>:2:1428
+      at Script.runInContext (node:vm:149:12)
+      at Object.runInContext (node:vm:301:6)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/layout11.integration.test.cjs:109:6)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at qa/qa20.integration.test.cjs:3:1
+✖ QA20 context actions are text-only pill chips in the quick bar palette (7.645107ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes("'<button role=\"menuitem\" data-a=\"'+a+'\"><span>'+t+'</span></button>'/* QA20"))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa20.integration.test.cjs:4:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa20.integration.test.cjs:18:1
+✖ QA20 avatar chips add hint, wave, clap, follow and flower purchase; no block/report (0.688894ms)
+  AssertionError [ERR_ASSERTION]: 'actorPhoto','','같이 사진찍기'
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa20.integration.test.cjs:19:131)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa21.integration.test.cjs:75:1
+✖ QA75 quick bar has no chat entry, NPC menus have no talk action, Alfredo offers only the quiz (4.550557ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(menu.includes("bt('actorWave','','손 흔들기')"))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa21.integration.test.cjs:77:340)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa21.integration.test.cjs:106:1
+✖ QA91 interaction policy: tap a chair to walk and sit, exits live at the quick bar end, one name per action, clear notices (3.255814ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes("'가방이 가득 찼어요'"))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa21.integration.test.cjs:110:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa21.integration.test.cjs:111:1
+✖ QA93 policy checklist: objects open without a chip step, film-title field, stand up after closing the screen, ticket button below, not-ready toast, one-line gift notices (0.458525ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes("function qa20Obj(act,o,az){/* QA93"))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa21.integration.test.cjs:112:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa21.integration.test.cjs:145:1
+✖ QA100 snack rules, unified bag discard, hall snacks (0.631997ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes("const QA341_EAT=180;")&&source.includes("EAT={t:0,t0:n,until:n+D,it,l0:eatLeft(it),d:D}")&&source.includes("toast(nm+objectParticle(nm)+' 다 먹었어요'+(wr?"))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa21.integration.test.cjs:146:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa470.integration.test.cjs:9:1
+✖ QA470 shop moved +0.9 toward the door, vending machine removed, sofa moved upstairs (6.052562ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes("OBS.push([5.55,LW,13.24,18.04,0])"))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa470.integration.test.cjs:10:53)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa484.ui545.test.cjs:5:1
+✖ QA484: 새 UI 레이어는 운영 스크립트 뒤에, 정해진 순서로 실린다 (8.844142ms)
+  AssertionError [ERR_ASSERTION]: 운영 스크립트가 모두 끝난 뒤에 실려야 한다
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa484.ui545.test.cjs:8:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa484.ui545.test.cjs:68:1
+✖ QA484 디자인 동기화: 원본에 없는 버튼은 숨기고, 운영 창은 원본 모달로 비춘다 (0.579638ms)
+  AssertionError [ERR_ASSERTION]: 화면 위 영화관람 버튼은 퀵메뉴가 있을 때만 숨김
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa484.ui545.test.cjs:71:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa485.snacks.test.cjs:23:1
+✖ V5.45 온보딩: 확정 코드 그대로 · 데모 메뉴 없음 · 게임 연결 (2.490685ms)
+  AssertionError [ERR_ASSERTION]: 미등록 수첩 비활성화
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa485.snacks.test.cjs:30:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa485.snacks.test.cjs:32:1
+✖ QA485: 모바일 상영관 — 3D 공간만 3:2로 자르고 영상은 화면 안에 원본 비율로 (3.997458ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(more.includes('C.setViewOffset(fw,H,(fw-W)/2,0,W,H)')&&more.includes('Math.round(H*1.5)')&&more.includes('Math.min(L+Wd,innerWidth)'))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa485.snacks.test.cjs:32:149)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa486.artpass02.test.cjs:16:1
+✖ Art Pass 02: café and shop moved together with their order points (5.135773ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes('[-.84,.84].forEach(dx=>thonet209Chair(x+dx,z,dx<0?Math.PI/2:-Math.PI/2))'))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa486.artpass02.test.cjs:23:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/qa486.artpass02.test.cjs:26:1
+✖ Art Pass 02 integration: fixed collision boxes follow the moved café, palm and shop (0.539077ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(source.includes('OBS.push([5.55,LW,13.24,18.04,0])'))
+  
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/qa486.artpass02.test.cjs:28:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at qa/recovery08.integration.test.cjs:101:1
+✖ object interaction finds a reachable point and acts only after arriving (1.521546ms)
+  ReferenceError [Error]: K is not defined
+      at Object.approachObject (evalmachine.<anonymous>:8:394)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/recovery08.integration.test.cjs:103:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at qa/recovery08.integration.test.cjs:107:1
+✖ an unreachable object never opens remotely or walks into a blocked location (1.216213ms)
+  ReferenceError [Error]: K is not defined
+      at Object.approachObject (evalmachine.<anonymous>:8:394)
+      at TestContext.<anonymous> (/workspace/work/tokens-base/qa/recovery08.integration.test.cjs:109:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

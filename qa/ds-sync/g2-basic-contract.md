@@ -59,3 +59,22 @@ High-specificity `html.ui545 body #pn#pn#pn#pn` / `!important` legacy rules over
 - `qa/ds-sync/g2-button-preview.html`: isolated 96-variant matrix imports the exact component CSS and existing tokens, computed-style assertions for size, text, state and colors, native disabled click check, footer 54px example, long label and keyboard test. No service/account API or app entrypoint import. Preview-only fixture layout and forced state selectors. The page loads Noto Sans KR 600 explicitly; existing index font request has 400/500/700 only, so verify real 600 before migrating XL.
 - Actual SVG/hit-area property and Input/Icon button implementation still pending. Browser screenshot comparison, font load, 320/390/1280 checks, keyboard/hover and consumer behavior still require browser verification; fixture is not a passing test report.
 - G1 #12–14 passed Claude screen verification; #15–17 still collecting at 13:31 KST report. G2 adoption into existing runtime remains gated. No main/production merge/deploy.
+
+
+## 2026-12-09 · 13-A Input / Icon button checkpoint
+
+Figma read-only measurements: Input 531:1830 (5 variants), Icon button 521:1016 (15 variants), including nested Base/label/icon layers. No Figma mutation.
+
+| Component | Geometry | Paint / typography |
+|---|---|---|
+| Text field (default/focus/error) | sample 320×48; Base radius 12, inside 1px stroke, x padding 12 | transparent; default stroke cream 77/255, focus cream 100%, error RGB 94%/40%/36%; placeholder #b8a5a9 → #e5d7c6 on focus/error; Noto Sans KR 14/20, 400, tracking -0.28px |
+| Name field | sample 206×48; radius 12, inside stroke 1px, left 10; edit target 42×46, pencil 16 | cream stroke 30%, ink #f6f0ea, Noto Sans KR 14/21, 600, tracking -0.28px |
+| Text area | sample 390×100; radius 12, padding 12 | same default field paint and label typography |
+| Glass icon | 36/34/32 square, radius 999, icon 18 | #2e1a20 42%, white 18% 1px stroke, background blur 18, inset white 22% at y1, black 28% y8 blur24; hover cream overlay 31/255; disabled overall opacity .38 |
+| Plain icon | 32 square, radius 12, close glyph 22 | transparent, hover cream overlay 31/255, disabled .38; no stroke/effects |
+| Danger icon | 32 square, radius 999, trash glyph 16 | #281219 70%, cream stroke 50%, hover overall .85, disabled .38; no effects |
+
+- Added opt-in `ui545/components/input.css` and `ui545/components/icon-button.css`. Only use snapshot variables whose values match Figma; missing exact variables stay literal. Figma Name field is an edit action, not a freely editable field. Existing app event handlers, account APIs, production imports, and existing CSS remain untouched.
+- The same isolated `qa/ds-sync/g2-button-preview.html` now loads all three actual component styles and shows 96+5+15=116 Figma variants, native keyboard/click/focus controls, 44px reserved icon hit target, button icon property, long-label and footer example. `g2-icon-assets.js` uses exported source SVG geometry from Figma 521:1018, 506:883, 1244:2041, 791:9023 (not substitute glyphs); fixture only. `g2-input-icon-fixture.js` checks state, size, text, paint, icon dimensions, disabled activation, and overflow. Exact height comparison replaces rounding. FontFaceSet explicitly loads and checks Noto Sans KR 400/500/600 with Korean sample text; loading failure is a reported failure, not a pass.
+- Accessibility decisions: separate live field, textarea focus feedback/vertical resize, native disabled buttons, explicit accessible names, keyboard focus outline, and 44px reserved native hit target for the 32px icon visual. No extra Figma variant is claimed. Name edit fixture only reports a click; actual bottom sheet remains unchanged. Button hit-area visual/property mapping and all service consumer integrations remain deferred until actual instance and layout verification.
+- Browser execution, Figma screenshot comparison including glass compositing, actual Noto Sans KR load, responsive 320/390/1280, real keyboard/hover and service consumer migration remain unverified. 116 is the number of variants represented, not a passed test count. G1 integration and P0 account safety remain gates; no merge/production deployment.

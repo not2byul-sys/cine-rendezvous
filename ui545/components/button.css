@@ -1,30 +1,32 @@
-/* CINÉ G2 · opt-in Button, Figma 506:862, 2026-12-09.
-   Isolated until G1 gate. No global styles or existing consumer imports.
-   Existing token snapshot is not the current Figma palette; missing exact
-   tokens use the observed literal, never a visually different alias. */
+/* CINÉ G2 · opt-in Button, Figma 506:862.
+   13-A (2026-12-09, Figma r3): 내부 속성(--cine-btn-*)이 가리키는 값을 Figma가 변형 · 상태별로
+   묶어 둔 변수로 바꿨다(근거: r3/prep/basic-property-contract.json + pencil amendment).
+   규칙 구조(내부 속성 → 실제 속성)는 그대로다. 리터럴 fallback 은 쓰지 않는다.
+   Figma에서 변수에 묶이지 않은 값은 아래 "미바인딩" 주석 자리에만 있다. */
 .cine-btn {
-  --cine-btn-h:calc(var(--ds-p-number-42,42) * 1px);
-  --cine-btn-px:calc(var(--ds-p-number-16,16) * 1px);
-  --cine-btn-font:calc(var(--ds-p-number-15,15) * 1px);
-  --cine-btn-line:calc(var(--ds-p-number-20,20) * 1px);
-  --cine-btn-weight:var(--type-weight-medium,500);
+  --cine-btn-h:var(--ds-rsp-button-height-md);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-md);
+  --cine-btn-font:var(--ds-rsp-button-font-size-md);
+  --cine-btn-line:var(--ds-rsp-button-line-height-md);
+  --cine-btn-weight:var(--type-weight-medium); /* 미바인딩: 텍스트 스타일 Button/* 의 Medium */
   --cine-btn-spacing:0;
-  --cine-btn-radius:calc(var(--ds-p-number-12,12) * 1px);
-  --cine-btn-bg:var(--ds-p-color-f5ebdf,#f5ebdf);
-  --cine-btn-ink:#1d0d12;
+  --cine-btn-radius:var(--ds-rsp-button-radius-rounded);
+  --cine-btn-bg:var(--ds-surface-button-primary-bg);
+  --cine-btn-ink:var(--ds-surface-button-primary-ink);
   --cine-btn-overlay:transparent;
-  --cine-btn-hover:rgba(84,41,50,.06);
-  --cine-btn-pressed:rgba(84,41,50,.12);
-  --cine-btn-off-bg:#625c56;
-  --cine-btn-off-ink:#dad6d1;
+  --cine-btn-hover:var(--ds-surface-button-primary-hover);
+  --cine-btn-pressed:var(--ds-surface-button-primary-pressed);
+  --cine-btn-off-bg:var(--ds-surface-button-primary-disabled-bg);
+  --cine-btn-off-ink:var(--ds-surface-button-primary-disabled-ink);
   --cine-btn-line-color:transparent;
-  --cine-btn-border:0px;
+  --cine-btn-off-line:transparent;
+  --cine-btn-border:0;
   box-sizing:border-box;
   appearance:none;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:calc(var(--ds-p-number-6,6) * 1px);
+  gap:var(--ds-rsp-button-gap);
   min-height:var(--cine-btn-h);
   min-width:0;
   max-width:100%;
@@ -34,7 +36,7 @@
   border-radius:var(--cine-btn-radius);
   background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);
   color:var(--cine-btn-ink);
-  font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+  font-family:var(--type-family-ui);
   font-size:var(--cine-btn-font);
   font-weight:var(--cine-btn-weight);
   line-height:var(--cine-btn-line);
@@ -48,43 +50,44 @@
   -webkit-tap-highlight-color:transparent;
 }
 .cine-btn[data-size="small"] {
-  --cine-btn-h:calc(var(--ds-p-number-36,36) * 1px);
-  --cine-btn-px:calc(var(--ds-p-number-12,12) * 1px);
-  --cine-btn-font:calc(var(--ds-p-number-13,13) * 1px);
-  --cine-btn-line:calc(var(--ds-p-number-18,18) * 1px);
+  --cine-btn-h:var(--ds-rsp-button-height-sm);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-sm);
+  --cine-btn-font:var(--ds-rsp-button-font-size-sm);
+  --cine-btn-line:var(--ds-rsp-button-line-height-sm);
 }
 .cine-btn[data-size="large"] {
-  --cine-btn-h:44px;
-  --cine-btn-px:calc(var(--ds-p-number-20,20) * 1px);
-  --cine-btn-font:calc(var(--ds-p-number-17,17) * 1px);
-  --cine-btn-line:calc(var(--ds-p-number-22,22) * 1px);
+  --cine-btn-h:var(--ds-rsp-button-height-lg);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-lg);
+  --cine-btn-font:var(--ds-rsp-button-font-size-lg);
+  --cine-btn-line:var(--ds-rsp-button-line-height-lg);
 }
 .cine-btn[data-size="xlarge"] {
-  --cine-btn-h:calc(var(--ds-p-number-54,54) * 1px);
-  --cine-btn-px:calc(var(--ds-p-number-24,24) * 1px);
-  --cine-btn-font:calc(var(--ds-p-number-17,17) * 1px);
-  --cine-btn-line:calc(var(--ds-p-number-22,22) * 1px);
-  --cine-btn-weight:var(--type-weight-semibold,600);
-  --cine-btn-spacing:calc(var(--ds-p-number-neg-0-3,-.3) * 1px);
+  --cine-btn-h:var(--ds-rsp-button-height-xl);
+  --cine-btn-px:var(--ds-rsp-button-padding-x-xl);
+  --cine-btn-font:var(--ds-rsp-modal-button-font-size);
+  --cine-btn-line:var(--ds-rsp-modal-button-line-height);
+  --cine-btn-weight:var(--type-weight-semibold);
+  --cine-btn-spacing:-.3px; /* 미바인딩: 텍스트 스타일 Modal button 의 자간 */
 }
-.cine-btn[data-shape="pill"] { --cine-btn-radius:calc(var(--ds-p-number-999,999) * 1px); }
+.cine-btn[data-shape="pill"] { --cine-btn-radius:var(--ds-rsp-button-radius-pill); }
 .cine-btn[data-style="secondary"] {
-  --cine-btn-bg:var(--ds-p-color-39252c,#39252c);
-  --cine-btn-ink:var(--ds-p-color-f6f0ea,#f6f0ea);
-  --cine-btn-hover:rgba(245,235,223,.06);
-  --cine-btn-pressed:rgba(245,235,223,.12);
-  --cine-btn-off-bg:#2e1a20;
-  --cine-btn-off-ink:var(--ds-p-color-c6b6b8,#c6b6b8);
+  --cine-btn-bg:var(--ds-surface-button-secondary-bg);
+  --cine-btn-ink:var(--ds-surface-button-secondary-ink);
+  --cine-btn-hover:var(--ds-surface-button-secondary-hover);
+  --cine-btn-pressed:var(--ds-surface-button-secondary-pressed);
+  --cine-btn-off-bg:var(--ds-surface-button-secondary-disabled-bg);
+  --cine-btn-off-ink:var(--ds-surface-button-secondary-disabled-ink);
 }
 .cine-btn[data-style="outline"] {
   --cine-btn-bg:transparent;
-  --cine-btn-ink:var(--ds-p-color-f5ebdf,#f5ebdf);
-  --cine-btn-line-color:rgba(245,235,223,.3019607843);
-  --cine-btn-border:calc(var(--ds-p-number-1,1) * 1px);
-  --cine-btn-hover:var(--ds-p-color-f5ebdf1f,#f5ebdf1f);
-  --cine-btn-pressed:var(--ds-p-color-f5ebdf33,#f5ebdf33);
+  --cine-btn-ink:var(--ds-surface-button-outline-ink);
+  --cine-btn-line-color:var(--ds-surface-button-outline-line);
+  --cine-btn-off-line:var(--ds-surface-button-outline-disabled-line);
+  --cine-btn-border:var(--stroke-width-1);
+  --cine-btn-hover:var(--ds-surface-button-state-hover);
+  --cine-btn-pressed:var(--ds-surface-button-state-pressed);
   --cine-btn-off-bg:transparent;
-  --cine-btn-off-ink:var(--ds-p-color-c6b6b8,#c6b6b8);
+  --cine-btn-off-ink:var(--ds-surface-button-outline-disabled-ink);
 }
 @media (hover:hover) {
   .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); }
@@ -97,14 +100,15 @@
 .cine-btn:disabled,.cine-btn[aria-disabled="true"] {
   --cine-btn-bg:var(--cine-btn-off-bg);
   --cine-btn-ink:var(--cine-btn-off-ink);
+  --cine-btn-line-color:var(--cine-btn-off-line);
   --cine-btn-overlay:transparent;
   cursor:default;
 }
-.cine-btn[data-style="outline"]:is(:disabled,[aria-disabled="true"]) { --cine-btn-line-color:#625c56; }
-/* Focus is a functional accessibility addition, not a Figma fifth state. */
-.cine-btn:focus-visible { outline:2px solid var(--ds-p-color-f5ebdf,#f5ebdf);outline-offset:2px; }
+/* Focus is a functional accessibility addition, not a Figma fifth state (미바인딩: 두께 · 간격). */
+.cine-btn:focus-visible { outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:2px; }
 .cine-btn__label { min-width:0;overflow-wrap:anywhere; }
-.cine-btn__icon { flex:none;width:calc(var(--ds-p-number-18,18) * 1px);height:calc(var(--ds-p-number-18,18) * 1px);display:inline-grid;place-items:center; }
+/* 미바인딩: 아이콘 자리 18 (계약에 아이콘 줄 없음) */
+.cine-btn__icon { flex:none;width:18px;height:18px;display:inline-grid;place-items:center; }
 .cine-btn__icon[hidden] { display:none; }
 /* Caller provides the existing, verified icon asset. Hit-area mapping is
    deferred: do not expand an interactive box into an adjacent control. */

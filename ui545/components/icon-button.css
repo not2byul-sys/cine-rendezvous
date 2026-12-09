@@ -1,41 +1,49 @@
 /* G2 Icon button · Figma 521:1016, 15 variants. Opt-in only.
    Caller supplies SVG and accessible name; hit target may be 44px only if
-   layout reserves that space. No absolute overlay over neighboring controls. */
+   layout reserves that space. No absolute overlay over neighboring controls.
+   13-A (2026-12-09, Figma r3): 내부 속성(--ib-*)이 가리키는 값을 Figma가 변형 · 상태별로 묶어 둔 변수로 바꿨다.
+   Glass 효과는 스타일 "CINÉ / Effects / HUD / Liquid glass"의 필드별 변수 그대로
+   (안쪽 그림자 · 바깥 그림자 · 배경 블러, 블러는 Figma 반지름의 1/2 — r3/basic-effect-roles.json). */
 .cine-icon-btn {
-  --ib-size:calc(var(--ds-p-number-32,32)*1px);
-  --ib-icon:calc(var(--ds-p-number-18,18)*1px);--ib-radius:calc(var(--ds-p-number-999,999)*1px);
-  --ib-bg:rgba(46,26,32,.42);--ib-overlay:transparent;
-  --ib-border:1px solid rgba(255,255,255,.18);
-  --ib-shadow:inset 0 calc(var(--ds-p-number-1,1)*1px) 0 rgba(255,255,255,.22),0 calc(var(--ds-p-number-8,8)*1px) calc(var(--ds-p-number-24,24)*1px) rgba(0,0,0,.28);
-  --ib-blur:blur(calc(var(--ds-p-number-18,18)*1px));--ib-opacity:1;
+  --ib-size:var(--ds-rsp-icon-button-size-sm);
+  --ib-icon:18px; /* 미바인딩: 안쪽 아이콘 크기 */
+  --ib-radius:var(--cine-pill-radius);
+  --ib-bg:var(--ds-color-semantic-liquid-surface);--ib-overlay:transparent;
+  --ib-hover:var(--ds-color-semantic-liquid-hover);
+  --ib-line:var(--ds-color-semantic-liquid-line);
+  --ib-border:1px; /* 미바인딩: 테두리 두께 */
+  --ib-pad:0;
+  --ib-shadow:inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--effect-color-ffffff-22),var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28);
+  --ib-blur:blur(calc(var(--effect-blur-18) / 2));--ib-opacity:1;
   appearance:none;box-sizing:border-box;display:inline-grid;place-items:center;
-  flex:none;width:var(--ib-size);height:var(--ib-size);padding:0;margin:0;
-  border:var(--ib-border);border-radius:var(--ib-radius);
+  flex:none;width:var(--ib-size);height:var(--ib-size);padding:var(--ib-pad);margin:0;
+  border:var(--ib-border) solid var(--ib-line);border-radius:var(--ib-radius);
   background:linear-gradient(var(--ib-overlay),var(--ib-overlay)),var(--ib-bg);
-  color:var(--ds-p-color-f5ebdf,#f5ebdf);
+  color:var(--ds-p-color-f5ebdf); /* 미바인딩: 아이콘 선 색(안쪽 인스턴스의 값, 계약에 줄 없음) — 기존 값 유지 */
   box-shadow:var(--ib-shadow);backdrop-filter:var(--ib-blur);-webkit-backdrop-filter:var(--ib-blur);
   opacity:var(--ib-opacity);cursor:pointer;vertical-align:middle;
   -webkit-tap-highlight-color:transparent;
 }
-.cine-icon-btn[data-style="glass"][data-size="36"] {--ib-size:calc(var(--ds-p-number-36,36)*1px)}
-.cine-icon-btn[data-style="glass"][data-size="34"] {--ib-size:34px}
+.cine-icon-btn[data-style="glass"][data-size="36"] {--ib-size:var(--ds-rsp-icon-button-size-lg)}
+.cine-icon-btn[data-style="glass"][data-size="34"] {--ib-size:var(--ds-rsp-icon-button-size-md)}
 .cine-icon-btn[data-style="plain"] {
-  --ib-icon:calc(var(--ds-p-number-22,22)*1px);--ib-radius:calc(var(--ds-p-number-12,12)*1px);
-  --ib-bg:transparent;--ib-border:0 solid transparent;--ib-shadow:none;--ib-blur:none;
+  --ib-icon:22px;--ib-radius:var(--cine-modal-button-radius);
+  --ib-bg:transparent;--ib-line:transparent;--ib-border:0;--ib-pad:var(--spacing-0);--ib-shadow:none;--ib-blur:none;
 }
 .cine-icon-btn[data-style="danger"] {
-  --ib-icon:calc(var(--ds-p-number-16,16)*1px);--ib-bg:rgba(40,18,25,.7);
-  --ib-border:1px solid rgba(245,235,223,.5);--ib-shadow:none;--ib-blur:none;
+  --ib-icon:16px;--ib-bg:var(--ds-color-semantic-action-delete-surface);
+  --ib-line:var(--ds-color-semantic-action-delete-line);--ib-shadow:none;--ib-blur:none;
 }
 .cine-icon-btn > svg {display:block;width:var(--ib-icon);height:var(--ib-icon);flex:none}
 @media (hover:hover) {
-  .cine-icon-btn:not(:disabled):hover {--ib-overlay:var(--ds-p-color-f5ebdf1f,#f5ebdf1f)}
-  .cine-icon-btn[data-style="danger"]:not(:disabled):hover {--ib-overlay:transparent;--ib-opacity:.85}
+  .cine-icon-btn:not(:disabled):hover {--ib-overlay:var(--ib-hover)}
+  .cine-icon-btn[data-style="danger"]:not(:disabled):hover {--ib-overlay:transparent;--ib-opacity:.85} /* 미바인딩: Danger Hover 의 불투명도 */
 }
 [data-cine-preview] .cine-icon-btn[data-preview-state="default"] {--ib-overlay:transparent;--ib-opacity:1}
-[data-cine-preview] .cine-icon-btn[data-preview-state="hover"] {--ib-overlay:var(--ds-p-color-f5ebdf1f,#f5ebdf1f)}
+[data-cine-preview] .cine-icon-btn[data-preview-state="hover"] {--ib-overlay:var(--ib-hover)}
 [data-cine-preview] .cine-icon-btn[data-style="danger"][data-preview-state="hover"] {--ib-overlay:transparent;--ib-opacity:.85}
-.cine-icon-btn:disabled,[data-cine-preview] .cine-icon-btn:disabled {--ib-overlay:transparent;--ib-opacity:.38;cursor:default}
+/* 미바인딩: Disabled 의 불투명도 38 (Figma 변수 opacity/action-disabled 과 같은 값 · 같은 뜻) */
+.cine-icon-btn:disabled,[data-cine-preview] .cine-icon-btn:disabled {--ib-overlay:transparent;--ib-opacity:calc(var(--opacity-action-disabled) / 100);cursor:default}
 .cine-icon-btn:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 /* Optional 44px actual native button; inner visual stays at 32px. Use only
    in a container where the full 44px hit area has been reserved. */
@@ -47,9 +55,9 @@
 .cine-icon-hit > .cine-icon-btn {pointer-events:none}
 .cine-icon-hit:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 .cine-icon-hit:disabled {cursor:default}
-.cine-icon-hit:disabled > .cine-icon-btn {--ib-opacity:.38;--ib-overlay:transparent}
+.cine-icon-hit:disabled > .cine-icon-btn {--ib-opacity:calc(var(--opacity-action-disabled) / 100);--ib-overlay:transparent}
 
 @media (hover:hover) {
   .cine-icon-hit:not(:disabled):hover > .cine-icon-btn[data-style="danger"] {--ib-opacity:.85;--ib-overlay:transparent}
-  .cine-icon-hit:not(:disabled):hover > .cine-icon-btn:not([data-style="danger"]) {--ib-overlay:var(--ds-p-color-f5ebdf1f,#f5ebdf1f)}
+  .cine-icon-hit:not(:disabled):hover > .cine-icon-btn:not([data-style="danger"]) {--ib-overlay:var(--ib-hover)}
 }

@@ -65,10 +65,10 @@ function g2CheckExtra(issues){
   eq(k+' opacity',parseFloat(c.opacity),state==='disabled'?.38:style==='danger'&&state==='hover'?.85:1);
   eq(k+' disabled',b.disabled,state==='disabled');
   eq(k+' stroke width',parseFloat(c.borderLeftWidth),style==='plain'?0:1);
-  col(k+' bg',c.backgroundColor,style==='glass'?'rgba(46,26,32,.42)':style==='danger'?'rgba(40,18,25,.7)':'transparent');
+  col(k+' bg',c.backgroundColor,style==='glass'?'rgba(46,26,32,.42)':style==='danger'?'#281219b2':'transparent');
   col(k+' overlay',c.getPropertyValue('--ib-overlay').trim(),state==='hover'&&style!=='danger'?'rgba(245,235,223,.1215686275)':'transparent');
   if(style!=='plain')col(k+' stroke',c.borderLeftColor,style==='glass'?'rgba(255,255,255,.18)':'rgba(245,235,223,.5)');
-  eq(k+' backdrop',c.backdropFilter||c.webkitBackdropFilter,style==='glass'?'blur(18px)':'none');
+  eq(k+' backdrop',c.backdropFilter||c.webkitBackdropFilter,style==='glass'?'blur(9px)':'none');
   if(style==='glass'&&c.boxShadow==='none')issues.push(k+' missing shadow');
   if(style!=='glass')eq(k+' shadow',c.boxShadow,'none');
  }

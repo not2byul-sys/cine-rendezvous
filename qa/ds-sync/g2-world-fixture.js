@@ -1,6 +1,7 @@
 /* World/feedback and editor specimen matrix. No runtime mutations. */
 'use strict';
 const g2World=[];
+const g2CheckWorld=(()=>{
 const worldRoot=document.getElementById('world-matrix');
 function worldEl(tag,cls,str){const e=document.createElement(tag);e.className=cls;if(str!==undefined)e.textContent=str;return e}
 function worldButton(cls,str){const e=worldEl('button',cls,str);e.type='button';return e}
@@ -57,3 +58,6 @@ function g2CheckWorld(issues){
  if(r.right>innerWidth)issues.push(k+' page overflow');
  }eq('world/editor variants',g2World.length,20);
 }
+
+return g2CheckWorld;
+})();

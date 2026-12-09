@@ -862,3 +862,16 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
 #vc-first-gift.cine-gift::after{left:var(--gift-arrow,var(--spacing-32));transform:translateX(-50%) rotate(45deg);pointer-events:none}
 #vc-first-gift.cine-gift .cine-gift-control svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 html.ui545 body #toast.cine-notice-toast{border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* G4 Common List_1 1341:25475: approved 640 × 754 frame; inner list remains the scrolling consumer. */
+html.ui545 .vc-modal[data-cine-pattern="inventory"]{width:min(var(--modal-width-640-358),calc(100% - var(--spacing-32)));height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32));padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)}
+html.ui545 .vc-modal[data-cine-pattern="inventory"]>.cine-dialog-header{padding:0 0 var(--ds-rsp-modal-header-gap)}
+html.ui545 .vc-modal[data-cine-pattern="inventory"]>.cine-list-frame__body{max-height:none;min-height:0;padding:0;overflow:hidden}
+html.ui545 .vc-modal[data-cine-pattern="inventory"] .cine-list-module{max-width:none;gap:0}
+/* Photo Content 1545:14267 uses the shared 390:220 frame; the captured polaroid itself must not be cropped. */
+html.ui545 .ui545-photo .cine-film-photo__art>img.photo{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;padding:0}
+html.ui545 .vc-theatre-address .cine-content-description__caption{white-space:pre-line}
+
+/* G4 Common settings: the quality control remains a native select, inside the shared Row. */
+html.ui545 .vc-quality-row>.vc-modal-select{width:auto;max-width:60%;min-width:0;margin:0;font:inherit}
+html.ui545 .vc-modal[data-cine-pattern="list"]:has(.ui545-don){width:min(var(--modal-width-480-358),calc(100% - var(--spacing-32)))}

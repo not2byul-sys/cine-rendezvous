@@ -140,18 +140,18 @@ const settingsRow=(label,sub,fn,indicator=U.chevronRight())=>{
   if(sub)t.append(E('small','',sub));
   b.append(t,indicator);b.onclick=fn;return b;
 };
-function openSettings(){activeKey='settings';const content=E('div','vc-settings'),menu=E('div','vc-settings-group');
+function openSettings(){activeKey='settings';const content=E('div','vc-settings cine-content-stack'),menu=E('div','vc-settings-group cine-content-section');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
  menu.append(E('h3','','서비스'),settingsRow('공유하기','극장 링크 공유',()=>{modal.close();safe(()=>window.qa267Share())}),settingsRow('아이디·비밀번호 관리',id?(safe(()=>!!localStorage.getItem('aic.acctPending'),false)?'이 기기에만 저장 중 · 연결되면 자동 등록: ':'등록된 아이디: ')+id:'미등록 · 기록 저장 및 불러오기',openAccount));
- const qbox=E('div','vc-settings-group');qbox.append(E('h3','','화면'),E('label','','화질'));const sel=E('select','vc-modal-select');sel.setAttribute('aria-label','화질 설정');for(const [v,t] of [['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']]){const o=E('option','',t);o.value=v;sel.append(o)}sel.value=window.QA484Q||'auto';sel.onchange=()=>{window.QA484Q=sel.value;safe(()=>localStorage.setItem('aic.quality',sel.value));notify('화질 설정을 변경했어요.')};qbox.append(sel);
- const audio=E('div','vc-settings-group');audio.append(E('h3','','소리'));
+ const qbox=E('div','vc-settings-group cine-content-section');qbox.append(E('h3','','화면'),E('label','','화질'));const sel=E('select','vc-modal-select');sel.setAttribute('aria-label','화질 설정');for(const [v,t] of [['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']]){const o=E('option','',t);o.value=v;sel.append(o)}sel.value=window.QA484Q||'auto';sel.onchange=()=>{window.QA484Q=sel.value;safe(()=>localStorage.setItem('aic.quality',sel.value));notify('화질 설정을 변경했어요.')};qbox.append(sel);
+ const audio=E('div','vc-settings-group cine-content-section');audio.append(E('h3','','소리'));
  const toggle=(label,get,change)=>{const state=E('span');const b=settingsRow(label,'',()=>{change();refresh();syncSoon()},state);state.style.fontSize='14px';state.style.fontWeight='600';const refresh=()=>{const on=!!get();b.setAttribute('aria-pressed',String(on));state.textContent=on?'켜짐':'꺼짐';state.style.color=on?'var(--modal-ink)':'var(--modal-muted)'};refresh();return b};
  audio.append(toggle('배경음악',()=>safe(()=>BGM.on,false),()=>{safe(()=>A.bgm());safe(()=>CinemaAudio.updateButton())}),toggle('전체 소리',()=>!safe(()=>CinemaAudio.muted,false),()=>safe(()=>CinemaAudio.setMuted(!CinemaAudio.muted))));
  const zone=safe(()=>me?String(curZone(me)):'',''),hall=D.body.classList.contains('inhall')||zone[0]==='H';
  if(hall){const snd=$('qa133snd'),vol=D.querySelector('#qa157vol input');if(snd)audio.append(toggle('영화 소리',()=>!safe(()=>ytMuted,true),()=>press(snd)));
   if(vol){const line=E('label','','영화 소리 크기'),out=E('output','',vol.value+'%'),r=E('input');r.type='range';r.min=0;r.max=100;r.value=vol.value;r.style.width='100%';r.style.accentColor='var(--modal-ink)';r.setAttribute('aria-label','영화 소리 크기');line.style.display='flex';line.style.justifyContent='space-between';line.append(out);r.oninput=()=>{vol.value=r.value;vol.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=r.value+'%'};audio.append(line,r)}}
  else if(zone==='B'||zone==='P'){const cs=$('qa413snd');if(cs&&!cs.hidden)audio.append(toggle('영상 소리',()=>cs.getAttribute('aria-pressed')==='true',()=>press(cs)))}
- content.append(audio,qbox,menu);modal.open({title:'설정',content,buttons:[ok('닫기')]})}
+ for(const section of [audio,qbox,menu]){const heading=section.querySelector('h3');heading.classList.add('cine-content-section__title');const fields=E('div','cine-content-section__body');for(const node of [...section.childNodes])if(node!==heading)fields.append(node);section.append(fields)}content.append(audio,qbox,menu);modal.open({listPattern:'content',title:'설정',content,buttons:[ok('닫기')]})}
 function openAccount(){const body=E('div','vc-settings cine-content-stack'),info=E('div','vc-settings-account cine-content-description');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);
  info.append(E('strong','',id||'등록된 아이디가 없어요.'),E('small','',id?'등록된 기록을 관리할 수 있어요.':'아이디 등록 후 가방과 수집함의 기록을 저장할 수 있어요.'));body.append(info);

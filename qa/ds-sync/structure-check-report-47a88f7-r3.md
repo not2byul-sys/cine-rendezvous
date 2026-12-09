@@ -1,7 +1,7 @@
 # 구조 검사 결과 (1·2차)
 
-- 대상: `ui545/components` (PR #24 47a88f7) + 토큰 PR #26 b33974e 부품 CSS 11개, 토큰 정의 1440개(`ui545/tokens/tokens.css`)
-- 위반 합계(A·B·C·F·G): **826건** · 예외 처리 0건
+- 대상: `ui545/components` (PR #24 47a88f7) + 토큰 PR #26 71d5bad 부품 CSS 11개, 토큰 정의 1446개(`ui545/tokens/tokens.css`)
+- 위반 합계(A·B·C·F·G·H·I·J): **1156건** · 예외 처리 0건
 
 | 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |
 |---|---|---|---|---|---|---|---|---|
@@ -18,8 +18,9 @@
 | world-feedback.css | 253 | 1 | 26 | 126 | — | — | 12 | 0 |
 | **합계** | 1265 | 1 | 259 | 433 | 52 | 81 | 196 | 7 |
 
+- Master 층(탐지): 패밀리 49 · Figma가 묶은 변수 310개 · Master CSS가 쓰는 토큰 37개 → **H 바인딩 밖 28 · I 미사용 301** · Basic 직접 인스턴스 37개 대비 Basic 클래스 사용 7회 · 외부 변수 3종(판정 제외)
 - input.css: 외부 라이브러리 변수 1개(로컬 r3 밖, 판정 제외) VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885
-종류별: B 리터럴 fallback 259 · C 리터럴(색) 81 · C 리터럴(길이) 345 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 81 · C 리터럴(숫자) 7 · A 미정의 var 1
+종류별: B 리터럴 fallback 259 · C 리터럴(색) 81 · C 리터럴(길이) 345 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 81 · C 리터럴(숫자) 7 · A 미정의 var 1 · H Master 바인딩 밖 토큰 28 · I Master 바인딩 미사용 301 · J Basic 재사용 부족 1
 
 미정의 var 이름: `--chip-color`
 
@@ -853,3 +854,333 @@
 | world-feedback.css | B 리터럴 fallback | `:is(.cine-npc-choice,.cine-gift-control,.cine-editor-chip):focus-visible` | `outline` | `--ds-p-color-f5ebdf → #f5ebdf` |
 | world-feedback.css | C 리터럴(길이) | `:is(.cine-npc-choice,.cine-gift-control,.cine-editor-chip):focus-visible` | `outline` | `2px` |
 | world-feedback.css | C 리터럴(길이) | `:is(.cine-npc-choice,.cine-gift-control,.cine-editor-chip):focus-visible` | `outline-offset` | `2px` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-color-542932` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-color-e5d7c6` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-color-f5ebdf33` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-neg-0-28` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-neg-0-12` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-neg-0-26` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-color-f6f0ea` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-32` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-color-39252c` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-24` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-12` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-16` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-4` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-20` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-neg-0-5` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-14` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-8` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-28` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-6` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-15` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-22` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-neg-0-3` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-18` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-36` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-999` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-13` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-19` |
+| (Master 전체) | H Master 바인딩 밖 토큰 | `(Master CSS 전체)` | `-` | `--ds-p-number-neg-0-1` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/height/36` | `--ds-dim-control-height-36` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/inset-x/6` | `--ds-dim-control-inset-x-6` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/inset-y/0` | `--ds-dim-control-inset-y-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/radius/pill` | `--ds-dim-control-radius-pill` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/gap/0` | `--ds-dim-control-gap-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/12` | `--type-size-12` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/18` | `--type-line-height-18` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/editor/line-chip` | `--ds-color-semantic-editor-line-chip` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/chip/line-selected` | `--ds-color-semantic-chip-line-selected` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/cream` | `--cine-cream` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/npc-muted` | `--cine-npc-muted` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `stroke/width/1` | `--stroke-width-1` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/radius/8` | `--ds-dim-control-radius-8` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/13` | `--type-size-13` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/19` | `--ds-type-semantic-line-height-19` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/burgundy` | `--ds-color-semantic-burgundy` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/modal-ink` | `--cine-modal-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/modal-muted` | `--ds-color-semantic-modal-muted` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-padding-x` | `--size-note-tab-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-padding-top` | `--size-note-tab-padding-top` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-padding-bottom` | `--size-note-tab-padding-bottom` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-underline` | `--size-note-tab-underline` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/tab-width` | `--size-tab-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/0` | `--spacing-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/modal-secondary` | `--cine-modal-secondary` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-tab-gap` | `--size-inventory-tab-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-tab-padding` | `--size-inventory-tab-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-tabbar-radius` | `--size-inventory-tabbar-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `collection/tabs-width` | `--collection-tabs-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-bag-tabs/width-590` | `--size-inventory-bag-tabs-width-590` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/radius/12` | `--ds-dim-control-radius-12` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/21` | `--type-line-height-21` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/border/cream-30` | `--color-border-cream-30` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/feedback/error` | `--ds-color-semantic-feedback-error` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/feedback/quiz-correct-bg` | `--ds-color-semantic-feedback-quiz-correct-bg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/feedback/quiz-correct-ink` | `--ds-color-semantic-feedback-quiz-correct-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `color/f5ebdf4d` | `--ds-color-color-f5ebdf4d` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/10` | `--type-size-10` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/14` | `--type-line-height-14` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/text/on-light` | `--ds-color-semantic-text-on-light` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/seat/taken` | `--ds-color-semantic-seat-taken` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `ephemera/primitive/cream` | `--cinema-cream` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `primary/950` | `--ds-pal-primary-950` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/12` | `--spacing-12` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/row/hover` | `--ds-color-semantic-row-hover` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/list-row-gap` | `--cine-size-list-row-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/list-row-padding-x` | `--cine-size-list-row-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/list-row-padding-y` | `--ds-dim-size-list-row-padding-y` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-control-radius` | `--cine-size-modal-control-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-list-row/width-320` | `--size-modal-list-row-width-320` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-list-row/height-58` | `--size-modal-list-row-height-58` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/height-sm` | `--ds-rsp-button-height-sm` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/radius-rounded` | `--ds-rsp-button-radius-rounded` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `icon-button/size-sm` | `--ds-rsp-icon-button-size-sm` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/padding-x-sm` | `--ds-rsp-button-padding-x-sm` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/font-size-sm` | `--ds-rsp-button-font-size-sm` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/line-height-sm` | `--ds-rsp-button-line-height-sm` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/gap` | `--ds-rsp-button-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/primary/bg` | `--ds-surface-button-primary-bg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/primary/ink` | `--ds-surface-button-primary-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/bubble-bg` | `--cine-bubble-bg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/14` | `--type-size-14` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/hud-line` | `--cine-hud-line` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/npc-ink` | `--cine-npc-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `secondary/600` | `--ds-pal-secondary-600` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-button-radius` | `--cine-modal-button-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `review/form-padding` | `--review-form-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/effect/color/000000-28` | `--effect-color-000000-28` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/foundation/141414-100` | `--color-foundation-141414-100` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/media/photo-paper` | `--ds-color-semantic-media-photo-paper` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `avatar-editor/fg` | `--ds-color-avatar-editor-fg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `radius/2` | `--radius-2` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/offset/0` | `--effect-offset-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/spread/0` | `--effect-spread-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/blur/24` | `--effect-blur-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/offset/8` | `--effect-offset-8` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/border` | `--ds-rsp-modal-border` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/height-md` | `--ds-rsp-button-height-md` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/padding-x-md` | `--ds-rsp-button-padding-x-md` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/secondary/bg` | `--ds-surface-button-secondary-bg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/tracking/12` | `--type-tracking-12` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/11` | `--type-size-11` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/inventory-label` | `--color-inventory-label` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/16` | `--ds-type-semantic-line-height-16` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/action/delete-surface` | `--ds-color-semantic-action-delete-surface` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/action/delete-line` | `--ds-color-semantic-action-delete-line` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/action/delete-ink` | `--ds-color-semantic-action-delete-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-slot-radius` | `--size-inventory-slot-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-label-gap` | `--size-inventory-label-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `inventory/top-padding` | `--inventory-top-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `inventory/side-padding` | `--inventory-side-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `inventory/bottom-padding` | `--inventory-bottom-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/header-gap` | `--ds-rsp-modal-header-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/title-size` | `--ds-rsp-modal-title-size` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/title-line-height` | `--ds-rsp-modal-title-line-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/description-line-height` | `--ds-rsp-modal-description-line-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/title-gap` | `--ds-rsp-modal-title-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/header-close-gap` | `--ds-rsp-modal-header-close-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/close-size` | `--ds-rsp-modal-close-size` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-icon-stroke` | `--cine-hud-icon-stroke` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/button-gap` | `--ds-rsp-modal-button-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/footer-padding-top` | `--ds-rsp-modal-footer-padding-top` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/button-font-size` | `--ds-rsp-modal-button-font-size` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/button-line-height` | `--ds-rsp-modal-button-line-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/secondary/ink` | `--ds-surface-button-secondary-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/height-xl` | `--ds-rsp-button-height-xl` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/padding-x-xl` | `--ds-rsp-button-padding-x-xl` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/body-gap-tight` | `--ds-rsp-modal-body-gap-tight` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-radius` | `--cine-modal-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/padding-top` | `--ds-rsp-modal-padding-top` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/padding-bottom` | `--modal-padding-bottom` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/padding-x-이전` | `--modal-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/22` | `--type-line-height-22` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/15` | `--type-size-15` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-width` | `--cine-modal-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-padding` | `--cine-modal-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-button-gap` | `--cine-modal-button-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-close` | `--size-modal-close` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/alert-body-button-gap` | `--size-alert-body-button-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/6` | `--spacing-6` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/24` | `--spacing-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/height-lg` | `--ds-rsp-button-height-lg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/radius-pill` | `--ds-rsp-button-radius-pill` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/padding-x-lg` | `--ds-rsp-button-padding-x-lg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/outline/line` | `--ds-surface-button-outline-line` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/24` | `--type-size-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/18` | `--type-size-18` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/32` | `--type-line-height-32` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/line-height/24` | `--ds-type-semantic-line-height-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/14` | `--spacing-14` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/8` | `--spacing-8` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/4` | `--spacing-4` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/2` | `--spacing-2` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/cinema-end-content/width-390` | `--size-cinema-end-content-width-390` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `layout/grid-gap` | `--ds-rsp-layout-grid-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `list/slot-max-width` | `--ds-rsp-list-slot-max-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `avatar-controls/GAP/24` | `--avatar-gap-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/text/slot-placeholder` | `--ds-color-semantic-text-slot-placeholder` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `detail-media/artwork/ticket/area-width` | `--ds-rsp-detail-media-artwork-ticket-area-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `detail-media/artwork/ticket/area-height` | `--ds-rsp-detail-media-artwork-ticket-area-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `detail-media/artwork/ticket/source-width` | `--ds-rsp-detail-media-artwork-ticket-source-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `detail-media/artwork/ticket/source-height` | `--ds-rsp-detail-media-artwork-ticket-source-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/ticket-ink` | `--color-ticket-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/npc-radius` | `--cine-npc-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/body-gap` | `--ds-rsp-modal-body-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-gap` | `--size-note-tab-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-divider` | `--size-note-tab-divider` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/note-tab-after-gap-delta` | `--size-note-tab-after-gap-delta` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/padding-x` | `--ds-rsp-modal-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/padding-y` | `--ds-rsp-modal-padding-y` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/body-bottom` | `--ds-rsp-modal-body-bottom` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/radius` | `--ds-rsp-modal-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/border-width` | `--ds-rsp-modal-border-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/background` | `--ds-rsp-modal-background` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/inventory-height` | `--size-inventory-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/width-xl` | `--modal-width-640-358` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `input/height` | `--ds-rsp-input-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `input/radius` | `--ds-rsp-input-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `input/border-width` | `--ds-rsp-input-border-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/slot-width` | `--ds-rsp-editor-slot-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/editor/line-field` | `--ds-color-semantic-editor-line-field` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/width` | `--editor-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/controls-gap` | `--editor-controls-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `radius/10` | `--radius-10` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `radius/16` | `--radius-16` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/10` | `--spacing-10` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/16` | `--spacing-16` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/font-size-md` | `--ds-rsp-button-font-size-md` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/line-height-md` | `--ds-rsp-button-line-height-md` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `support/600` | `--ds-pal-support-600` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/collection-tab-padding-x` | `--ds-dim-size-collection-tab-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `inventory/header-padding-x` | `--inventory-header-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/20` | `--spacing-20` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `modal/media-height-220-160` | `--modal-media-height-220-160` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `ticket/box-office-artwork-width` | `--ticket-box-office-artwork-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/28` | `--spacing-28` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `viewport/padding-top` | `--ds-ovg-viewport-padding-top` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `viewport/padding-bottom` | `--ds-ovg-viewport-padding-bottom` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `viewport/padding-x` | `--ds-ovg-viewport-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `content/padding-top` | `--ds-ovg-content-padding-top` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `button/outline/ink` | `--ds-surface-button-outline-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `detail-media/ratio/1-1/width` | `--ds-rsp-detail-media-ratio-1-1-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `detail-media/ratio/1-1/height` | `--ds-rsp-detail-media-ratio-1-1-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/text/on-dark` | `--ds-color-semantic-text-on-dark` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/overlay/close-surface` | `--ds-color-semantic-overlay-close-surface` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/overlay/close-ink` | `--ds-color-semantic-overlay-close-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `avatar-controls/GAP/0` | `--avatar-gap-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/detail-backdrop` | `--cine-detail-backdrop` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `overlay/caption/max-width` | `--ds-rsp-overlay-caption-max-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/overlay-actions-gap` | `--ds-dim-size-overlay-actions-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/overlay-pov-close-size` | `--ds-dim-size-overlay-pov-close-size` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/effect/color/ffffff-22` | `--effect-color-ffffff-22` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/liquid/surface` | `--ds-color-semantic-liquid-surface` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/liquid/line` | `--ds-color-semantic-liquid-line` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-height` | `--cine-hud-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-item-height` | `--cine-hud-item-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-radius` | `--cine-hud-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-item-radius` | `--cine-hud-item-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-padding` | `--cine-hud-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-gap` | `--cine-hud-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-icon` | `--cine-hud-icon` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/blur/18` | `--effect-blur-18` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/blur/0` | `--effect-blur-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/offset/1` | `--effect-offset-1` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/wine` | `--cine-wine` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/hud-hover` | `--cine-hud-hover` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/tracking/13` | `--type-tracking-13` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/pill-radius` | `--cine-pill-radius` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-channel/width-112` | `--size-hud-channel-width-112` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-control-height` | `--size-hud-control-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/tracking/11` | `--type-tracking-11` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/hud-selected-overlay` | `--color-hud-selected-overlay` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `radius/11` | `--radius-11` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-channel-option/width-136` | `--size-hud-channel-option-width-136` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-channel-option/height-40` | `--size-hud-channel-option-height-40` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/hud-channel-dropdown/width-144` | `--size-hud-channel-dropdown-width-144` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/action/emphasis-hover` | `--color-action-emphasis-hover` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/action/emphasis-pressed` | `--color-action-emphasis-pressed` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/liquid/ink` | `--ds-color-semantic-liquid-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/liquid/hover` | `--ds-color-semantic-liquid-hover` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/liquid/pressed` | `--ds-color-semantic-liquid-pressed` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/liquid/selected` | `--ds-color-semantic-liquid-selected` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `opacity/action/disabled` | `--opacity-action-disabled` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `opacity/action/emphasis` | `--opacity-action-emphasis` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/npc-hover` | `--cine-npc-hover` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/npc-choice-row/width` | `--ds-dim-size-npc-choice-row-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/npc-choice-row/height` | `--ds-dim-size-npc-choice-row-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/npc-choice-row/padding-x` | `--ds-dim-size-npc-choice-row-padding-x` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/npc-padding` | `--cine-npc-padding` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/npc-choice-menu/width-150` | `--size-npc-choice-menu-width-150` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/nameplate-bg` | `--cine-nameplate-bg` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/nameplate-ink` | `--cine-nameplate-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/nameplate-self` | `--cine-nameplate-self` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/nameplate-self-ink` | `--cine-nameplate-self-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/nameplate-height` | `--cine-nameplate-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/nameplate-padding-right` | `--cine-nameplate-padding-right` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/nameplate-self-size` | `--cine-nameplate-self-size` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/nameplate-self-gap` | `--cine-nameplate-self-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/bubble/ink` | `--ds-color-semantic-bubble-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/action-height` | `--cine-action-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/effect/color/000000-8` | `--effect-color-000000-8` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/tooltip/shortcut-ink` | `--ds-color-semantic-tooltip-shortcut-ink` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/blur/20` | `--effect-blur-20` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `effect/offset/2` | `--effect-offset-2` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/tooltip-height` | `--size-tooltip-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `control/inset-x/0` | `--ds-dim-control-inset-x-0` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/size/16` | `--type-size-16` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/hud-glass-surface` | `--color-hud-glass-surface` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/border/glass-white-22` | `--color-border-glass-white-22` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/gift-surface` | `--color-gift-surface` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/modal-button-height` | `--cine-modal-button-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `radius/24` | `--radius-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `spacing/32` | `--spacing-32` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `size/notification-gift-body/width-260` | `--size-notification-gift-body-width-260` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/border/c6b6b8-100` | `--color-border-c6b6b8-100` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `semantic/editor/reset-line` | `--ds-color-semantic-editor-reset-line` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/color-chip-width` | `--editor-color-chip-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/color-chip-height` | `--editor-color-chip-height` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `radius/7` | `--radius-7` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/color-chip-gap` | `--ds-rsp-editor-color-chip-gap` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/10` | `--cine-3d-clothing-10` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/11` | `--cine-3d-clothing-11` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/12` | `--cine-3d-clothing-12` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/01` | `--cine-3d-clothing-01` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/02` | `--cine-3d-clothing-02` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/03` | `--cine-3d-clothing-03` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/04` | `--cine-3d-clothing-04` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/05` | `--cine-3d-clothing-05` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/06` | `--cine-3d-clothing-06` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/07` | `--cine-3d-clothing-07` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/08` | `--cine-3d-clothing-08` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/09` | `--cine-3d-clothing-09` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/13` | `--ds-color-3d-semantic-clothing-13` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/14` | `--ds-color-3d-semantic-clothing-14` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/15` | `--ds-color-3d-semantic-clothing-15` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/16` | `--ds-color-3d-semantic-clothing-16` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/17` | `--ds-color-3d-semantic-clothing-17` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/18` | `--ds-color-3d-semantic-clothing-18` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/19` | `--ds-color-3d-semantic-clothing-19` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/20` | `--ds-color-3d-semantic-clothing-20` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/21` | `--ds-color-3d-semantic-clothing-21` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/22` | `--ds-color-3d-semantic-clothing-22` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/23` | `--ds-color-3d-semantic-clothing-23` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/24` | `--ds-color-3d-semantic-clothing-24` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/25` | `--ds-color-3d-semantic-clothing-25` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/26` | `--ds-color-3d-semantic-clothing-26` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/27` | `--ds-color-3d-semantic-clothing-27` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/28` | `--ds-color-3d-semantic-clothing-28` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/29` | `--ds-color-3d-semantic-clothing-29` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/30` | `--ds-color-3d-semantic-clothing-30` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/31` | `--ds-color-3d-semantic-clothing-31` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/32` | `--ds-color-3d-semantic-clothing-32` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/33` | `--ds-color-3d-semantic-clothing-33` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/34` | `--ds-color-3d-semantic-clothing-34` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/35` | `--ds-color-3d-semantic-clothing-35` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/36` | `--ds-color-3d-semantic-clothing-36` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/37` | `--ds-color-3d-semantic-clothing-37` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/38` | `--ds-color-3d-semantic-clothing-38` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `3D/semantic/clothing/39` | `--ds-color-3d-semantic-clothing-39` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/part-chip-width` | `--ds-rsp-editor-part-chip-width` |
+| (Master 전체) | I Master 바인딩 미사용 | `(Master CSS 전체)` | `editor/chip-gap` | `--editor-chip-gap` |
+| (Master 전체) | J Basic 재사용 부족 | `(Master CSS 전체)` | `Figma 직접 인스턴스 37` | `Basic 클래스 사용 7` |

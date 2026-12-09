@@ -16,6 +16,9 @@
  *   tokens.map.json 이 없는 저장소 상태에서는 F·G를 건너뛰지 않고 실패로 처리한다. --no-bindings · --allow-empty 는 진단용이며 종료 코드는 항상 1(승인 판정에 쓸 수 없음).
  *   F·G는 탐지용이다(파일 전체의 토큰 집합 비교). 승인 기준은 3차 전파 검사(binding-propagation-check.cjs): 변형 · 상태 · 속성마다 그 변수가 실제로 쓰이는지 확인.
  * 부품 CSS가 하나도 없으면 실패(검사 대상 누락을 통과로 보지 않음, --allow-empty 로만 허용).
+ * Master 층(탐지 수준, r3/master-bound-ids.json): 부품 CSS 중 Basic 3개를 뺀 나머지를 한 덩어리로 보고
+ *   H. Master 바인딩 밖 토큰 / I. Master 바인딩 미사용 / J. Basic 직접 인스턴스 수(Figma) 대비 Basic 클래스 사용 수
+ *   패밀리 → 선택자 대응이 아직 없어 파일 전체 집합 비교다. 승인 기준은 master 속성 계약이 나온 뒤의 전파 검사.
  * 아직 없는 것(3차): 속성 단위 대조(어느 속성이 어느 변수인지) · 모드별 값 · Master → Basic 인스턴스 기준 재사용 · 패턴 → 마스터 · 화면 → 패턴.
  *
  * 사용법:
@@ -163,11 +166,30 @@ if (!args['no-bindings']) {
 for (const a of allow) if (!a || !a.file || !a.kind || !a.value || !a.reason) fatal.push('예외 형식 오류(file · kind · value · reason 필수): ' + JSON.stringify(a));
 if (fatal.length) { console.error('구조 검사 실패(검사 대상 누락):\n- ' + fatal.join('\n- ')); process.exit(1); }
 const { rows, viol } = check(files, defined, allow, bind);
+// Master 층(탐지): Basic이 아닌 부품 CSS 전체 ↔ Master 49패밀리의 바인딩 변수 합집합
+let master = null;
+if (bind) {
+  const mp = path.resolve(args.master || path.join(__dirname, 'r3/master-bound-ids.json'));
+  if (!fs.existsSync(mp)) { console.error('구조 검사 실패(검사 대상 누락):\n- master-bound-ids.json 없음: ' + mp); process.exit(1); }
+  const mb = JSON.parse(read(mp)); if (!(mb.families || []).length) { console.error('구조 검사 실패: master-bound-ids.json 이 비어 있음'); process.exit(1); }
+  const expect = new Map(), ext = new Set(mb.externalIds || []);
+  for (const f of mb.families) for (const id of f.tokenIds) { const v = bind.map.variables[id]; if (v) expect.set(v.name, v.path); }
+  const basicNames = new Set(); for (const b of BASIC) for (const id of bind.files[b].ids) { const v = bind.map.variables[id]; if (v) basicNames.add(v.name); }
+  const used = new Set(); let basicUse = 0;
+  for (const f of files) if (!BASIC.includes(f.name)) { for (const d of parse(f.css)) for (const v of splitVars(d.val).vars) if (bind.tokenNames.has(v.name)) used.add(v.name); basicUse += (f.css.replace(/\/\*[\s\S]*?\*\//g, '').match(BASIC_CLASS) || []).length; }
+  const H = [...used].filter(n => !expect.has(n) && !basicNames.has(n)), I = [...expect.keys()].filter(n => !used.has(n));
+  const need = mb.families.reduce((a, f) => a + (f.basicInstances || 0), 0);
+  for (const n of H) viol.push({ file: '(Master 전체)', kind: 'H Master 바인딩 밖 토큰', ctx: '(Master CSS 전체)', prop: '-', value: n });
+  for (const n of I) viol.push({ file: '(Master 전체)', kind: 'I Master 바인딩 미사용', ctx: '(Master CSS 전체)', prop: expect.get(n), value: n });
+  if (basicUse < need) viol.push({ file: '(Master 전체)', kind: 'J Basic 재사용 부족', ctx: '(Master CSS 전체)', prop: 'Figma 직접 인스턴스 ' + need, value: 'Basic 클래스 사용 ' + basicUse });
+  master = { families: mb.families.length, expect: expect.size, used: used.size, H: H.length, I: I.length, need, basicUse, ext: ext.size };
+}
 const sum = k => rows.reduce((n, r) => n + r[k], 0);
 const L = [];
-L.push('# 구조 검사 결과 (1·2차)', '', '- 대상: `' + path.relative(process.cwd(), compDir) + '` 부품 CSS ' + files.length + '개, 토큰 정의 ' + tokenDefs.size + '개(`ui545/tokens/tokens.css`)', '- 위반 합계(A·B·C·F·G): **' + viol.length + '건** · 예외 처리 ' + sum('allowed') + '건', '', '| 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |', '|---|---|---|---|---|---|---|---|---|');
+L.push('# 구조 검사 결과 (1·2차)', '', '- 대상: `' + path.relative(process.cwd(), compDir) + '` 부품 CSS ' + files.length + '개, 토큰 정의 ' + tokenDefs.size + '개(`ui545/tokens/tokens.css`)', '- 위반 합계(A·B·C·F·G·H·I·J): **' + viol.length + '건** · 예외 처리 ' + sum('allowed') + '건', '', '| 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |', '|---|---|---|---|---|---|---|---|---|');
 for (const r of rows) L.push('| ' + r.file + ' | ' + r.decl + ' | ' + r.A + ' | ' + r.B + ' | ' + r.C + ' | ' + (BASIC.includes(r.file) && bind ? r.F : '—') + ' | ' + (BASIC.includes(r.file) && bind ? r.G : '—') + ' | ' + r.D + ' | ' + (BASIC.includes(r.file) ? '—' : r.E) + ' |');
 L.push('| **합계** | ' + sum('decl') + ' | ' + sum('A') + ' | ' + sum('B') + ' | ' + sum('C') + ' | ' + sum('F') + ' | ' + sum('G') + ' | ' + sum('D') + ' | ' + sum('E') + ' |', '');
+if (master) L.push('- Master 층(탐지): 패밀리 ' + master.families + ' · Figma가 묶은 변수 ' + master.expect + '개 · Master CSS가 쓰는 토큰 ' + master.used + '개 → **H 바인딩 밖 ' + master.H + ' · I 미사용 ' + master.I + '** · Basic 직접 인스턴스 ' + master.need + '개 대비 Basic 클래스 사용 ' + master.basicUse + '회 · 외부 변수 ' + master.ext + '종(판정 제외)');
 for (const r of rows) if (r.external && r.external.length) L.push('- ' + r.file + ': 외부 라이브러리 변수 ' + r.external.length + '개(로컬 r3 밖, 판정 제외) ' + r.external.join(', '));
 const byKind = {}; for (const v of viol) byKind[v.kind] = (byKind[v.kind] || 0) + 1;
 L.push('종류별: ' + Object.entries(byKind).map(([k, n]) => k + ' ' + n).join(' · '), '');
@@ -177,7 +199,7 @@ L.push('## 위반 목록', '', '| 파일 | 종류 | 선택자 | 속성 | 값 |',
 for (const v of viol) L.push('| ' + v.file + ' | ' + v.kind + ' | `' + v.ctx.replace(/\|/g, '\\|') + '` | `' + v.prop + '` | `' + String(v.value).replace(/\|/g, '\\|') + '` |');
 const report = L.join('\n') + '\n';
 if (args.out) fs.writeFileSync(path.resolve(args.out), report);
-console.log(L.slice(0, 8 + rows.length + 6).join('\n'));
+console.log(L.slice(0, 8 + rows.length + 7).join('\n'));
 const diag = args['no-bindings'] || args['allow-empty'];
 console.log(viol.length ? '\n구조 검사 실패: 위반 ' + viol.length + '건' : diag ? '\n위반 0건이지만 진단 모드(--no-bindings/--allow-empty)라 승인 판정으로 쓸 수 없음' : '\n구조 검사 통과');
 process.exit(viol.length || diag ? 1 : 0);

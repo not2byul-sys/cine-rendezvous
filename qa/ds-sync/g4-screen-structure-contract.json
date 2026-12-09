@@ -184,6 +184,45 @@
           "max": 1
         }
       ]
+    },
+    "Modal / 간식 선택": {
+      "master": {
+        "selector": ".cine-dialog-frame",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-frame",
+        "property": "display",
+        "value": "flex"
+      },
+      "variantSelector": ".cine-dialog-frame[data-list-width=\"440\"][data-cine-pattern=\"gift\"]",
+      "children": [
+        {
+          "selector": ".cine-dialog-header",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-header",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-list-frame__body",
+          "file": "ui545/components/special-list.css",
+          "ruleSelector": ".cine-list-frame__body",
+          "property": "overflow",
+          "value": "auto",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-gift-picker .cine-list-module__grid",
+          "file": "ui545/components/special-list.css",
+          "ruleSelector": ".cine-gift-picker .cine-list-module__grid",
+          "property": "grid-template-columns",
+          "value": null,
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   },
   "cases": [
@@ -1059,11 +1098,22 @@
       "id": "531:4983",
       "name": "선물 고르기",
       "group": "Common · 03 시스템 및 공통 기능",
-      "knownRoles": [],
-      "unmappedInstanceNames": [
+      "knownRoles": [
         "Modal / 간식 선택"
       ],
-      "runtimeRoute": null,
+      "unmappedInstanceNames": [],
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"gift\"][data-list-width=\"440\"]",
+        "identity": {
+          "selector": ".vc-modal[data-cine-pattern=\"gift\"]",
+          "attribute": {
+            "name": "data-cine-pattern",
+            "value": "gift"
+          }
+        },
+        "resolvedInstances": true,
+        "source": "531:4983 / List_1 gift 1354:21282; existing more.js gift picker; independent runtime confirmation pending"
+      },
       "approvedExclusion": null
     },
     {

@@ -12,6 +12,7 @@
   --ib-hover:var(--ds-color-semantic-liquid-hover);
   --ib-line:var(--ds-color-semantic-liquid-line);
   --ib-ink:var(--cine-cream);
+  --ib-stroke:var(--cine-hud-icon-stroke);
   --ib-border:1px; /* 미바인딩: 테두리 두께 */
   --ib-pad:0;
   --ib-shadow:inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--effect-color-ffffff-22),var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28);
@@ -33,9 +34,11 @@
 }
 .cine-icon-btn[data-style="danger"] {
   --ib-icon:16px;--ib-bg:var(--ds-color-semantic-action-delete-surface);
-  --ib-line:var(--ds-color-semantic-action-delete-line);--ib-ink:var(--ds-color-semantic-action-delete-ink);--ib-shadow:none;--ib-blur:none;
+  --ib-line:var(--ds-color-semantic-action-delete-line);--ib-ink:var(--ds-color-semantic-action-delete-ink);--ib-stroke:1px;--ib-shadow:none;--ib-blur:none; /* 미바인딩: Trash 선 두께 1 */
 }
 .cine-icon-btn > svg {display:block;width:var(--ib-icon);height:var(--ib-icon);flex:none}
+/* 안쪽 아이콘의 칠해지는 선(stroke 가 있는 도형)만: 색 · 두께를 Figma 가 Vector 에 묶어 둔 변수로. 자산에 적힌 고정 속성보다 우선한다. 도형 · 크기는 그대로. */
+.cine-icon-btn > svg [stroke] {stroke:var(--ib-ink);stroke-width:var(--ib-stroke)}
 @media (hover:hover) {
   .cine-icon-btn:not(:disabled):hover {--ib-overlay:var(--ib-hover)}
   .cine-icon-btn[data-style="danger"]:not(:disabled):hover {--ib-overlay:transparent;--ib-opacity:.85} /* 미바인딩: Danger Hover 의 불투명도 */

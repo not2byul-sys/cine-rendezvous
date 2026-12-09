@@ -1,0 +1,45 @@
+name: 14-A author visual capture against Figma source
+on:
+  push:
+    branches: [qa/gpt-12-3-b-independent-20261209]
+    paths: ['.github/workflows/gpt-14a-visual.yml']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b9dc3043387246a83454c35798b3cceb0510e8b8
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6903cc7
+          path: reference
+          persist-credentials: false
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/check-deps" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/check-deps/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/check-deps/node_modules" >> "$GITHUB_ENV"
+      - name: Capture same source nodes at three viewport widths
+        run: |
+          mkdir -p /tmp/vis
+          R=reference/qa/ds-sync/evidence/14-b/visual-499e6b9
+          cp "$R"/figma-*.png /tmp/vis/
+          sed 's/\[1280,390\]/[1280,390,320]/' "$R/capture.cjs" > "$RUNNER_TEMP/capture.cjs"
+          node "$RUNNER_TEMP/capture.cjs" "$PWD/candidate"
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('/tmp/vis')
+          assert len(list(p.glob('code-*.png')))==33, 'missing code captures'
+          assert len(list(p.glob('figma-*.png')))==9, 'missing existing Figma captures'
+          print('33 code captures; nine previous Figma captures. Visual comparison still required.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-b9dc304
+          path: /tmp/vis

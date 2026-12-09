@@ -48,7 +48,9 @@
   let title=opts.title||'',description='',body=null;
   if(opts.pattern==='form'){
    if(!fm||!title)return false;
-   const p=fm.querySelector('p');if(p){p.classList.add('cine-dialog-description');}
+   const p=fm.querySelector('p'),stack=E('div','cine-content-stack'),section=E('div','cine-content-section'),fields=E('div','cine-content-section__body');
+   if(p){const descriptionBlock=E('div','cine-content-description');p.classList.add('cine-dialog-description');descriptionBlock.append(p);stack.append(descriptionBlock)}
+   fields.append(...fm.childNodes);section.append(fields);stack.append(section);fm.append(stack);
    body=fm;
   }else if(opts.pattern==='notice'){
    if(!tx)return false;

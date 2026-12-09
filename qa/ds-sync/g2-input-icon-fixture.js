@@ -6,7 +6,7 @@ function addInput(state){
  const wrap=document.createElement('div');wrap.className='field-example';
  const label=document.createElement('label');const id='g2-input-'+state;label.htmlFor=id;label.textContent=state;
  const el=document.createElement('input');el.type='text';el.id=id;el.className='cine-input';el.placeholder='입력';
- if(state==='focus')el.dataset.previewState='focus';
+ if(state!=='error')el.dataset.previewState=state;
  if(state==='error')el.setAttribute('aria-invalid','true');
  wrap.append(label,el);sectionInputs.append(wrap);g2Inputs.push({el,state,type:'text'});
 }
@@ -18,7 +18,7 @@ const edit=document.createElement('button');edit.type='button';edit.className='c
 edit.addEventListener('click',()=>{document.getElementById('field-action').textContent='이름 수정 요청 (서비스 연결 없음)';});
 name.append(nameValue,edit);nameWrap.append(nameLabel,name);sectionInputs.append(nameWrap);g2Inputs.push({el:name,state:'default',type:'name'});
 const areaWrap=document.createElement('div');areaWrap.className='field-example area-example';const areaLabel=document.createElement('label');areaLabel.htmlFor='g2-area';areaLabel.textContent='Text area · Default';
-const area=document.createElement('textarea');area.id='g2-area';area.className='cine-input';area.placeholder='아이디를 입력하세요';areaWrap.append(areaLabel,area);sectionInputs.append(areaWrap);g2Inputs.push({el:area,state:'default',type:'area'});
+const area=document.createElement('textarea');area.id='g2-area';area.className='cine-input';area.placeholder='아이디를 입력하세요';area.dataset.previewState='default';areaWrap.append(areaLabel,area);sectionInputs.append(areaWrap);g2Inputs.push({el:area,state:'default',type:'area'});
 const iconMatrix=document.getElementById('icon-matrix');
 let iconClicks=0;
 function iconButton(style,size,state,forced=true){

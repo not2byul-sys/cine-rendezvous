@@ -36,6 +36,8 @@
  *     Figma가 둔 Basic 변형의 속성(data-size · data-shape · data-style)이 같은지(다르면 '변형 다름', 속성이 없어 기본값에 기대면 '변형 속성 빠짐'). Tab은 선택 상태까지.
  *   - 보류(deferred) 줄은 통과로 치지 않고 따로 센다. 실패 · 보류 · 재사용 미확인이 하나라도 있으면 종료 코드 1.
  * 효과(그림자 · 블러): r3/basic-effect-roles.json(효과 스타일의 필드별 변수)로 변수마다 역할 자리(가로 · 세로 · 번짐 · 퍼짐 · 색, 안쪽/바깥)를 대조한다 → '역할 다름'.
+ *   겹 수: box-shadow 의 안쪽/바깥 겹 수, backdrop-filter 의 blur 수, filter 의 blur 수가 Figma 효과 수와 같아야 하고, filter: drop-shadow() 는 있으면 실패 → '효과 겹 수 다름'.
+ *   배경 블러는 역할 표의 환산 규칙(radius/2) 하나만 통과. 한계: 조상 요소 · ::before/::after 에 따로 얹은 그림자, text-shadow 는 보지 않는다(실제 화면 비교는 13-B).
  * 여러 겹 배경: 연결 · 순서에 더해, 화면에 실제로 그려진 색이 변수 값들을 겹친 색과 같은지 화면 캡처로 확인한다 → '합성 결과 다름'.
  * 잠금: --write-lock=<basic|amendment|master> --sha256=<승인한 지문 전체> --approved-by=<누가> 로만 기록하고, 기록 뒤 검사 없이 끝난다.
  *   수정안 잠금이 있으면 --amendment 없이는 실행할 수 없다. --lock-dir 은 자체 검증용.
@@ -154,7 +156,9 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       const fxEval = (el, scope, pseudo, j) => { const rank = { ok: 0, 'blur-rule': 1, 'layer-count': 1, 'wrong-role': 2, 'wrong-value': 2, 'no-propagation': 3, 'scope-blocked': 4 }; let worst = 'ok';
         // 겹 수: 화면의 그림자 겹 수(안쪽/바깥 각각)와 배경 블러 함수 수가 Figma 효과 수와 같아야 한다. 토큰으로 만든 그림자라도 계약에 없는 겹이 더 있으면 실패.
         const cs0 = getComputedStyle(el, pseudo || null), sh0 = parseShadow(cs0.boxShadow), bf0 = (cs0.backdropFilter || 'none') === 'none' ? [] : (cs0.backdropFilter.match(/[a-z-]+\(/g) || []);
-        const want = t => j.fx.filter(e => e.type === t).length; const countOk = sh0.filter(l => l.inset).length === want('INNER_SHADOW') && sh0.filter(l => !l.inset).length === want('DROP_SHADOW') && bf0.length === want('BACKGROUND_BLUR') && bf0.every(f => f === 'blur(');
+        const fl0 = (cs0.filter || 'none') === 'none' ? [] : (cs0.filter.match(/[a-z-]+\(/g) || []);
+        // 그림자는 box-shadow 로만 센다: filter: drop-shadow() 는 토큰으로 만들었어도 계약에 없는 그림자(겹 수 다름). filter 의 blur() 는 Figma 레이어 블러 수와 같아야 한다.
+        const want = t => j.fx.filter(e => e.type === t).length; const countOk = sh0.filter(l => l.inset).length === want('INNER_SHADOW') && sh0.filter(l => !l.inset).length === want('DROP_SHADOW') && bf0.length === want('BACKGROUND_BLUR') && bf0.every(f => f === 'blur(') && !fl0.includes('drop-shadow(') && fl0.filter(f => f === 'blur(').length === want('LAYER_BLUR');
         // 한 효과는 한 겹에만 짝짓는다(같은 종류 효과가 여럿이면 앞에서부터, 아직 안 쓴 겹 중 가장 잘 맞는 겹)
         j.fx.forEach(e => { const mine = e.fields.filter(f => f.name === j.name); if (!mine.length) return;
           const names = [...new Set(e.fields.map(f => f.name))], sv = {}; names.forEach((n, k) => { sv[n] = e.fields.find(x => x.name === n).unit === 'color' ? 'rgb(' + (k + 11) + ', 2, 3)' : (700 + k) + 'px'; });
@@ -370,8 +374,10 @@ async function mainMaster() {
     const SH = 'box-shadow:inset var(--e-x) var(--e-y) var(--e-b0) var(--e-sp) var(--e-c1),var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)';
     const fxFull = await goF('.cine-icon-btn{backdrop-filter:blur(var(--e-blur));' + SH + '}'), fxFullOk = await goF('.cine-icon-btn{backdrop-filter:blur(var(--e-blur));' + SH + '}', 'radius'), fxHalfBad = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + '}', 'radius'), fxNoRule = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + '}', null);
     const fxDup = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + ',var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)}');
+    const fxFilter = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + ';filter:drop-shadow(var(--e-x) var(--e-y8) calc(var(--e-b24) / 2) var(--e-c2))}'), fxBf2 = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2)) blur(calc(var(--e-blur) / 2));' + SH + '}');
+    console.log('같은 토큰의 filter: drop-shadow 추가: ' + fxFilter + ' / 배경 블러 함수 하나 더: ' + fxBf2.split(',')[0]);
     console.log('환산 규칙 예시(R/2 규칙에 R · R 규칙에 R · R 규칙에 R/2 · 규칙 없음): ' + [fxFull, fxFullOk, fxHalfBad, fxNoRule].map(x => x.split(',')[0]).join(' | ') + ' / 같은 그림자 한 겹 추가: ' + fxDup);
-    const fxRule = fxFull.split(',')[0] === 'wrong-value' && fxFullOk === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxHalfBad.split(',')[0] === 'wrong-value' && fxNoRule.split(',')[0] === 'blur-rule' && fxDup === 'layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count';
+    const LC9 = Array(9).fill('layer-count').join(','); const fxRule = fxFilter === LC9 && /^(layer-count|wrong-value)$/.test(fxBf2.split(',')[0]) && fxFull.split(',')[0] === 'wrong-value' && fxFullOk === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxHalfBad.split(',')[0] === 'wrong-value' && fxNoRule.split(',')[0] === 'blur-rule' && fxDup === 'layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count';
     const fxOk = fxRule && fxGood === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxBad === 'no-propagation,wrong-role,wrong-role,ok,ok,ok,ok,ok,ok' && comp === 'composite,composite,ok,ok,ok,ok,no-name';
     // 잠금 · 수정안: 틀린 지문으로는 잠금을 못 쓰고, 수정안 누락 · 변조 · 줄 불일치는 실패하며, 맞으면 통과한다
     const { spawnSync } = require('child_process'); const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-lock-')); const W = (f, t) => { fs.mkdirSync(path.dirname(path.join(T, f)), { recursive: true }); fs.writeFileSync(path.join(T, f), typeof t === 'string' ? t : JSON.stringify(t)); return path.join(T, f); };

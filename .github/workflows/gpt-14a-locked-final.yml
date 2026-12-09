@@ -1,0 +1,68 @@
+name: 14-A locked master candidate diagnostic
+on:
+  push:
+    branches: [qa/gpt-12-3-b-independent-20261209]
+    paths: ['.github/workflows/gpt-14a-locked-final.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 43a670a31080cd1e427fc035751575364dffa932
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7edd5596282aa7470c660dc5ae0d0641f127e25c
+          path: checker
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d97d5e7996cb7cebe0d84ec3e9b530c944936275
+          path: contracts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 45494db80ed784fc933519124f56f31d8c46af4a
+          path: dom
+          persist-credentials: false
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/check-deps" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/check-deps/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/check-deps/node_modules" >> "$GITHUB_ENV"
+      - name: Locked master check, no waivers
+        run: |
+          set -e
+          P="$PWD/contracts/docs/design-handoff-20261203/r3/prep"
+          T="$PWD/checker/qa/ds-sync"
+          O="$RUNNER_TEMP/master-evidence"
+          mkdir -p "$O"
+          echo "10b0067e3667b5b94c697f65973ded32ef75c8638cfebe06451da521ecf9217a  $P/master-property-contract-index.json" | sha256sum -c
+          set +e
+          node "$T/binding-propagation-check.cjs" --master="$P" --contract="$P/basic-property-contract.json" --dom-index="$PWD/dom/docs/design-handoff-20261203/r3/prep/master-dom-cross-review.json" --root="$PWD/candidate" --out="$O/master.md" --rows="$O/master.csv"
+          p=$?
+          node "$T/structure-check.cjs" --root="$PWD/candidate" --only=selection.css,inventory.css,modal-master.css,media-master.css,special-list.css,special-content.css,hud-master.css,world-feedback.css --out="$O/structure.md"
+          s=$?
+          set -e
+          echo "LOCKED_PROPAGATION_EXIT=$p STRUCTURE_EXIT=$s"
+          test -s "$O/master.csv"
+          test -s "$O/structure.md"
+          python - "$O/master.csv" <<'PY'
+          import csv,sys,collections
+          rows=list(csv.DictReader(open(sys.argv[1])))
+          print('ROW_COUNTS',dict(collections.Counter(r['result'] for r in rows)))
+          for r in rows:
+              if r['result']!='pass': print('ROW',r)
+          PY
+          cat "$O/structure.md"
+          test "$p" = 0 && test "$s" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-43a670a-locked
+          path: ${{ runner.temp }}/master-evidence

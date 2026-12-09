@@ -210,9 +210,11 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
         if (!all) return 'wrong-value';
         if (!base) return 'baseline-mismatch';
         // ③ 부품 안에서 연결됐는가: 변형 요소 자신에 넣어도 나타나야 한다. 부모에 넣을 때만 나타나면 부품 바깥의 스타일을 물려받은 것.
-        const rv = rootEl.style.getPropertyValue(j.name), rp = rootEl.style.getPropertyPriority(j.name);
-        rootEl.style.setProperty(j.name, sv); const inside = fields(el, pseudo, j).filter(([, v]) => has(v, j, expect)).length >= 1;
-        if (rv) rootEl.style.setProperty(j.name, rv, rp); else rootEl.style.removeProperty(j.name);
+        // (대상 쪽 토큰 모드 범위가 변형 요소 안에 있으면 그 범위가 곧 부품 안쪽 자리다)
+        const inEl = rootEl.contains(scope) ? scope : rootEl;
+        const rv = inEl.style.getPropertyValue(j.name), rp = inEl.style.getPropertyPriority(j.name);
+        inEl.style.setProperty(j.name, sv); const inside = fields(el, pseudo, j).filter(([, v]) => has(v, j, expect)).length >= 1;
+        if (rv) inEl.style.setProperty(j.name, rv, rp); else inEl.style.removeProperty(j.name);
         if (!inside) return 'outside';
         return 'ok' + (/\//.test(j.prop) ? ':' + hit.map(h => h[0]).join('+') : after[0] && after[0][0] === 'min-' + j.prop ? ':min-' + j.prop : '');
       };
@@ -221,7 +223,10 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       for (let s = 0; s < nS; s++) out.push(jobs.map(j => {
         const roots = R[s + '_' + j.i] || []; if (!roots.length) return 'no-target';
         const pseudo = (j.target.match(/::[\w-]+$/) || [''])[0];
-        const els = []; for (const r of roots) for (const e of tgt(j, r)) els.push([e, r.parentElement || r, r]);
+        // 표시용 값을 넣는 자리: 변형 요소의 부모. 단, 대상과 변형 요소 사이(변형 요소 포함)에 토큰 모드 범위(data-cine-surface · media · overlay)가 있으면
+        // 그 가장 안쪽 범위에 넣는다(Figma 모드 전환을 코드가 같은 모드 범위로 옮긴 것 — 막힘이 아니다. 12/10 보완)
+        const modeScope = (e, r) => { for (let p = e; p; p = p.parentElement) { if (/^(surface|media|overlay)$/.test(Object.keys(p.dataset || {}).map(k => k.replace(/^cine/, '').toLowerCase()).find(k => /^(surface|media|overlay)$/.test(k)) || '')) return p; if (p === r) break; } return r.parentElement || r; };
+        const els = []; for (const r of roots) for (const e of tgt(j, r)) els.push([e, modeScope(e, r), r]);
         if (!els.length) return 'no-target';
         if (!j.name) return 'no-name';
         const rs = els.map(([e, sc, r]) => one(e, sc, pseudo, j, r));
@@ -367,13 +372,16 @@ async function mainMaster() {
     console.log('정상 예시: ' + good); console.log('위반 예시(겹 순서 뒤바뀜 · 값을 더함(1777px) · 리터럴 · 다른 면 · 리터럴 색): ' + bad);
     // 실제 견본 화면 방식(Master): 견본 영역 안의 요소만 고르고, Count · Active로 가려내고, 재사용 자리를 확인하는지
     const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-selftest-')); const fx = path.join(tmp, 'fixture.html');
-    fs.writeFileSync(fx, '<!doctype html><html><head><style>:root{--t-pad:12px;--t-bg:#102030;--t-r:8px}.cine-x{padding-left:var(--t-pad);background-color:var(--t-bg);border-top-left-radius:var(--t-r);width:var(--t-pad)}.cine-tabs{display:flex;gap:var(--t-pad)}</style></head><body><div id="x-matrix"><div><div class="cine-x" data-k="good"><button class="cine-btn" data-size="large">a</button></div></div><div><div class="cine-x" data-k="bad" style="padding-left:12px"><span class="fake">a</span></div></div><div><div class="cine-tabs"><b aria-selected="true">1</b><b>2</b><b>3</b></div></div><div><div class="cine-tabs"><b>1</b><b aria-selected="true">2</b><b>3</b></div></div><div style="color:var(--t-bg)"><div class="cine-y">상속</div></div></div><div><div class="cine-x" data-k="good" style="padding-left:1px">견본 영역 밖</div></div></body></html>');
+    fs.writeFileSync(fx, '<!doctype html><html><head><style>:root{--t-pad:12px;--t-bg:#102030;--t-r:8px}.cine-x{padding-left:var(--t-pad);background-color:var(--t-bg);border-top-left-radius:var(--t-r);width:var(--t-pad)}.cine-tabs{display:flex;gap:var(--t-pad)}[data-cine-surface="light"]{--t-bg:#a0b0c0}.cine-m__in,.cine-n__in{background-color:var(--t-bg)}.cine-n{--t-bg:#111111}</style></head><body><div id="x-matrix"><div><div class="cine-x" data-k="good"><button class="cine-btn" data-size="large">a</button></div></div><div><div class="cine-x" data-k="bad" style="padding-left:12px"><span class="fake">a</span></div></div><div><div class="cine-tabs"><b aria-selected="true">1</b><b>2</b><b>3</b></div></div><div><div class="cine-tabs"><b>1</b><b aria-selected="true">2</b><b>3</b></div></div><div style="color:var(--t-bg)"><div class="cine-y">상속</div></div><div><div class="cine-m" data-cine-surface="light"><i class="cine-m__in">모드</i></div></div><div><div class="cine-n"><i class="cine-n__in">덮음</i></div></div><div><div class="cine-k"><b data-cine-surface="light"><i class="cine-m__in">안쪽 모드</i></b></div></div></div><div><div class="cine-x" data-k="good" style="padding-left:1px">견본 영역 밖</div></div></body></html>');
     const G = '.cine-x[data-k="good"]', B = '.cine-x[data-k="bad"]'; const c1 = (t, p, f, id) => ({ cssTarget: t, cssProperty: p, figmaProperty: f, variableIds: [id] });
     const mv = [{ family: 'm', variantName: 'good', selector: G, state: 'default', fixtureGroup: 'x', contracts: [c1(G, 'padding-left', 'paddingLeft', 'pad'), c1(G, 'background-color', 'fills', 'bg'), c1(G, 'border-top-left-radius', 'topLeftRadius', 'r'), c1(G, 'width', 'width', 'pad')], basicReuse: [{ nodeId: 'n1', basic: { family: 'button', name: 'x' }, expectedSelector: G + ' .cine-btn', basicAttrs: [['data-size', 'large']] }, { nodeId: 'n1b', basic: { family: 'button', name: 'x' }, expectedSelector: G + ' .cine-btn', basicAttrs: [['data-size', 'small']] }, { nodeId: 'n1c', basic: { family: 'button', name: 'x' }, expectedSelector: G + ' .cine-btn', basicAttrs: [['data-size', 'large'], ['data-shape', 'pill']] }] },
       { family: 'm', variantName: 'bad', selector: B, state: 'default', fixtureGroup: 'x', contracts: [c1(B, 'padding-left', 'paddingLeft', 'pad')], basicReuse: [{ nodeId: 'n2', basic: { family: 'button', name: 'x' }, expectedSelector: B + ' .cine-btn' }] },
       { family: 'm', variantName: 'tabs 3/2', selector: '.cine-tabs', state: 'default', fixtureGroup: 'x', fixtureSpec: { Count: '3', Active: '2' }, contracts: [c1('.cine-tabs', 'gap', 'itemSpacing', 'pad')], nestedReuse: [{ nodeId: 'n3', selector: '.cine-tabs > b:nth-child(2)', expectedSelected: true }] },
       { family: 'm', variantName: 'tabs 3/3', selector: '.cine-tabs', state: 'default', fixtureGroup: 'x', fixtureSpec: { Count: '3', Active: '3' }, contracts: [c1('.cine-tabs', 'gap', 'itemSpacing', 'pad')] },
-      { family: 'm', variantName: 'inherit', selector: '.cine-y', state: 'default', fixtureGroup: 'x', contracts: [c1('.cine-y', 'color', 'fills', 'bg')] }];
+      { family: 'm', variantName: 'inherit', selector: '.cine-y', state: 'default', fixtureGroup: 'x', contracts: [c1('.cine-y', 'color', 'fills', 'bg')] },
+      { family: 'm', variantName: 'mode scope', selector: '.cine-m', state: 'default', fixtureGroup: 'x', contracts: [c1('.cine-m .cine-m__in', 'background-color', 'fills', 'bg')] },
+      { family: 'm', variantName: 'class override', selector: '.cine-n', state: 'default', fixtureGroup: 'x', contracts: [c1('.cine-n .cine-n__in', 'background-color', 'fills', 'bg')] },
+      { family: 'm', variantName: 'nested mode scope', selector: '.cine-k', state: 'default', fixtureGroup: 'x', contracts: [c1('.cine-k .cine-m__in', 'background-color', 'fills', 'bg')] }];
     const mr = await run({ variants: mv, vars, fixture: fx }); fs.rmSync(tmp, { recursive: true, force: true });
     const mGot = mr.rows.map(r => r.result).join(',') + ' | ' + mr.reuse.map(r => r.result).join(',') + ' | ' + mr.picked.map(x => x.all + '>' + x.used).join(',');
     console.log('실제 견본 화면 방식: ' + mGot);
@@ -417,7 +425,7 @@ async function mainMaster() {
     const lk2Ok = lk2 === '0 | 1:수정안 필수 | 1:줄 불일치 | 1 | 0';
     fs.rmSync(T, { recursive: true, force: true }); console.log('잠금 · 수정안 예시(틀린 지문 · 기록 · 기록 · 수정안 없음 · 변조 · 줄 불일치 · 정상): ' + lk);
     const lkOk = lk2Ok && lk === '1:거부 | 0 | 0 | 1:수정안 필수 | 1:잠금과 다름 | 1:줄 불일치 | 0';
-    const mOk = lkOk && fxOk && mGot === 'ok,ok,ok,ok,no-propagation,ok,no-target,outside | ok,variant,variant-missing,missing,ok | 2>1,1>1,2>1,2>0,1>1';
+    const mOk = lkOk && fxOk && mGot === 'ok,ok,ok,ok,no-propagation,ok,no-target,outside,ok,scope-blocked,ok | ok,variant,variant-missing,missing,ok | 2>1,1>1,2>1,2>0,1>1,1>1,1>1,1>1';
     const ok = hGot === 'ok/min | no-propagation/ | no-propagation/ | ok/' && mOk && good === 'ok,ok,ok,ok,ok,ok,no-name' && bad === 'order,order,wrong-value,no-propagation,no-propagation,no-propagation,no-name';
     console.log(ok ? '자체 검증 통과' : '자체 검증 실패'); process.exit(ok ? 0 : 1);
   }

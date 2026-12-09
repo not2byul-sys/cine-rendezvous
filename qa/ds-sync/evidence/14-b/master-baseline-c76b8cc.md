@@ -1,6 +1,7 @@
 # 전파 검사 결과 — Master 층 (구조 검사 3차)
 
 - 계약: 인덱스 sha256 10b0067e3667 · 원본 f55d1c3 · 파일 17 · 패밀리 49 · 변형 109 · 대응 6043줄 · 보류(숨김 포함) 1184줄
+- 크기 계약(height · width)을 `height:auto` + `min-*`로 연결해 통과한 줄: 13줄(실무 CSS 동등 규칙, 고정 값이 있으면 인정 안 함)
 - 토큰: r3 f8d8ac5 · 견본: `qa/ds-sync/g2-button-preview.html`(실제 fixture, 합성 없음) · 조건: 폭 1280/481/480/390/320 = 조합 30215건
 - 견본 찾기: 변형 109개 중 1개로 정해짐 109 · 여러 개(전부 검사, 가장 나쁜 결과) 0 · 없음 0 · 교차 인덱스 적용(자체 규칙과 같은 요소 105 · 후보 중에서 좁힘 4 · 다른 요소 0 · 화면과 불일치 0)
 - 보류 줄은 통과로 치지 않는다(계약에서 대응이 확정되면 검사 대상이 된다).
@@ -14,12 +15,12 @@
 | Seat cell | 29 | 4 | 25 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Inventory / Empty state | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Row / Label + value | 17 | 0 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
-| Row / List item | 50 | 22 | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+| Row / List item | 50 | 24 | 26 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
 | Slot | 73 | 10 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 73 |
 | Modal / Shared header | 29 | 12 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 16 |
-| Modal / Shared footer | 52 | 39 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Modal / Structure | 74 | 36 | 38 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
-| Modal / Notice · Burgundy | 76 | 38 | 38 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| Modal / Shared footer | 52 | 42 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Modal / Structure | 74 | 38 | 36 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
+| Modal / Notice · Burgundy | 76 | 40 | 36 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
 | Content / Description | 14 | 3 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Content / Section | 14 | 1 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Content / Stack | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
@@ -32,7 +33,7 @@
 | Modal / List_1 | 251 | 40 | 211 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 47 |
 | Modal / List_2 | 97 | 46 | 51 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 258 |
 | Cinema / End content | 27 | 3 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 46 |
-| Content / Screening list | 77 | 20 | 57 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 31 |
+| Content / Screening list | 77 | 22 | 55 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 31 |
 | Content / Film information | 18 | 3 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Content / Photo | 10 | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Content / Ticket booth | 15 | 2 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
@@ -43,7 +44,7 @@
 | HUD / Channel option | 53 | 12 | 41 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
 | HUD / Channel dropdown | 100 | 20 | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | HUD / Button | 186 | 0 | 186 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 32 |
-| Overlay | 50 | 30 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| Overlay | 50 | 32 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
 | Row / NPC choice | 18 | 4 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
 | NPC / Choice menu | 36 | 4 | 32 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Character / Nameplate | 29 | 2 | 27 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -56,7 +57,7 @@
 | Editor / Color chip | 33 | 0 | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 22 |
 | Editor / Palette | 991 | 0 | 991 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 43 |
 | Editor / Options | 1669 | 32 | 1637 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 123 |
-| **합계** | 6043 | 638 | 5405 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1184 |
+| **합계** | 6043 | 651 | 5392 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1184 |
 
 ## 재사용 확인
 
@@ -386,11 +387,8 @@
 - Slot · border-bottom-left-radius · 미전파: 3
 - Slot · border-bottom-right-radius · 미전파: 3
 - Slot · background-color · 미전파: 3
-- Modal / Shared footer · height · 미전파: 3
-- Modal / Structure · height · 미전파: 3
 - Modal / Notice · Burgundy · padding-top · 미전파: 3
 - Modal / Notice · Burgundy · padding-bottom · 미전파: 3
-- Modal / Notice · Burgundy · height · 미전파: 3
 - Media · background-color · 미전파: 3
 - Modal / List_2 · background-color · 미전파: 3
 - Cinema / End content · gap · 미전파: 3
@@ -425,7 +423,6 @@
 - Overlay · padding-top · 미전파: 3
 - Overlay · gap · 미전파: 3
 - Overlay · color · 미전파: 3
-- Overlay · height · 미전파: 3
 - Notification · gap · 미전파: 3
 - Notification · height · 미전파: 3
 - Notification / Gift body · gap · 미전파: 3
@@ -472,7 +469,6 @@
 - Row / List item · padding-bottom · 미전파: 2
 - Row / List item · font-size · 미전파: 2
 - Row / List item · line-height · 미전파: 2
-- Row / List item · height · 미전파: 2
 - Row / List item · background-color · 미전파: 2
 - Modal / Shared header · gap · 미전파: 2
 - Modal / Shared header · padding-left · 미전파: 2
@@ -509,7 +505,6 @@
 - Content / Screening list · border-bottom-right-radius · 미전파: 2
 - Content / Screening list · font-size · 미전파: 2
 - Content / Screening list · line-height · 미전파: 2
-- Content / Screening list · height · 미전파: 2
 - Content / Ticket booth · gap · 미전파: 2
 - Content / Ticket booth · padding-left · 미전파: 2
 - Content / Ticket booth · padding-top · 미전파: 2
@@ -605,6 +600,7 @@
 - Modal / Structure · font-size · 미전파: 1
 - Modal / Structure · line-height · 미전파: 1
 - Modal / Structure · width · 미전파: 1
+- Modal / Structure · height · 미전파: 1
 - Modal / Notice · Burgundy · border-top-left-radius · 미전파: 1
 - Modal / Notice · Burgundy · border-top-right-radius · 미전파: 1
 - Modal / Notice · Burgundy · border-bottom-left-radius · 미전파: 1
@@ -616,6 +612,7 @@
 - Modal / Notice · Burgundy · background-color · 미전파: 1
 - Modal / Notice · Burgundy · border-color · 미전파: 1
 - Modal / Notice · Burgundy · width · 미전파: 1
+- Modal / Notice · Burgundy · height · 미전파: 1
 - Content / Description · gap · 미전파: 1
 - Content / Description · padding-left · 미전파: 1
 - Content / Description · padding-top · 미전파: 1
@@ -693,6 +690,7 @@
 - Overlay · padding-left · 미전파: 1
 - Overlay · padding-right · 미전파: 1
 - Overlay · background-color · 미전파: 1
+- Overlay · height · 미전파: 1
 - Overlay · max-width · 미전파: 1
 - NPC / Choice menu · gap · 미전파: 1
 - NPC / Choice menu · padding-top · 미전파: 1

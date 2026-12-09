@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../../ui545/components/hud-master.css">
 <link rel="stylesheet" href="../../ui545/components/world-feedback.css">
 <link rel="stylesheet" href="../../ui545/components/special-list.css">
+<link rel="stylesheet" href="../../ui545/components/special-content.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Inter:ital,wght@1,800&display=swap">
 <style>
 /* Fixture layout only; the actual button implementation is imported above. */
@@ -41,10 +42,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .hud-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.hud-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.hud-example{display:grid;justify-items:start;gap:6px;min-width:0;max-width:100%}.hud-example:has(.cine-hud-dock){width:min(100%,376px)}
 .world-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.world-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.world-example{display:grid;justify-items:start;gap:6px;min-width:0;max-width:100%}.world-example.world-wide{width:min(100%,490px)}.world-example:has(.cine-overlay){width:100%;background:linear-gradient(120deg,#543238,#74535e,#281219)}.world-example:has(.cine-gift),.world-example:has(.cine-gift-body){width:min(100%,260px)}.cine-gift{isolation:isolate}
 .special-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.special-examples>h3{flex:0 0 100%;font-size:14px;margin:0}.special-example{display:grid;gap:6px;min-width:0}.special-example>small{overflow-wrap:anywhere}
+.content-examples{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.content-example{display:grid;gap:6px;min-width:0}.content-example>small{overflow-wrap:anywhere}
 </style>
 </head>
 <body><main>
-<h1>G2 · 기본 및 선택 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · Selection 21 · Inventory 7 · Modal/Content 9 · Media 7 · HUD 26 · World/Editor 20 · Special Media/List 10 · 실제 공통 CSS 직접 사용</p>
+<h1>G2 · 기본 및 선택 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · Selection 21 · Inventory 7 · Modal/Content 9 · Media 7 · HUD 26 · World/Editor 20 · Special Media/List 10 · Cinema/Editor 9 · 실제 공통 CSS 직접 사용</p>
 <p>독립 검수 페이지입니다. 서비스 데이터와 기존 화면을 연결하지 않습니다.</p>
 <section><h2>조합별 상태</h2><div id="matrix" class="matrix"></div></section>
 <section><h2>실제 상태 · 키보드 테스트</h2>
@@ -63,6 +65,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <section><h2>HUD master · 26가지 변형</h2><div id="hud-matrix" class="icon-backdrop"></div><p id="hud-action-result" role="status"></p></section>
 <section><h2>World/Editor master · 20가지 변형</h2><div id="world-matrix"></div><p id="world-action-result" role="status"></p></section>
 <section><h2>Special Media/List · 10가지 변형 및 구조</h2><div id="special-matrix"></div><p id="special-action" role="status"></p></section>
+<section><h2>Cinema/Editor · 9가지 원본 구조</h2><div id="content-matrix" class="content-examples"></div><p id="content-action" role="status"></p></section>
 <section><h2>계산된 스타일 검사</h2><p id="result" role="status">검사 대기</p><pre id="failures"></pre></section>
 </main>
 <script src="g2-icon-assets.js"></script>
@@ -77,6 +80,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <script src="g2-world-assets.js"></script>
 <script src="g2-world-fixture.js"></script>
 <script src="g2-special-fixture.js"></script>
+<script src="g2-content-assets.js"></script>
+<script src="g2-editor-art.js"></script>
+<script src="g2-content-fixture.js"></script>
 <script>
 'use strict';
 const sizes={small:[36,12,13,18,500,0],medium:[42,16,15,20,500,0],large:[44,20,17,22,500,0],xlarge:[54,24,17,22,600,-.3]};
@@ -135,10 +141,12 @@ async function check(){
  g2CheckWorld(issues);
  await Promise.all(g2Special.filter(x=>x.img).map(async x=>{try{await x.img.decode();}catch(e){issues.push("Special artwork unavailable: "+x.img.getAttribute("src"));}}));
  g2CheckSpecial(issues);
+ await Promise.all(Array.from(document.querySelectorAll("#content-matrix img,.cine-list-editor .cine-editor-options img")).map(async img=>{try{await img.decode();}catch(e){issues.push("Content artwork unavailable: "+img.alt);}}));
+ g2CheckContent(issues);
  if(document.fonts){for(const [family,spec] of [["Damion","400 14px Damion"],["Inter","italic 800 14px Inter"],["Pretendard","700 14px Pretendard"]]){try{const faces=await document.fonts.load(spec,"Paris F67 유다 벤허");if(!faces.length||faces.some(f=>f.status!=="loaded"))issues.push("Special source font not confirmed: "+family);}catch(e){issues.push("Special source font failed: "+family);}}}
  if(!slot.hidden){const r=slot.getBoundingClientRect();if(r.width!==18||r.height!==18)issues.push('button icon slot expected 18×18');}
  if(document.documentElement.scrollWidth>innerWidth)issues.push('fixture horizontal overflow');
- document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length+g2Inventory.length+g2Modal.length+g2Media.length+g2Hud.length+g2World.length+g2Special.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
+ document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length+g2Inventory.length+g2Modal.length+g2Media.length+g2Hud.length+g2World.length+g2Special.length+g2Content.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
  document.getElementById('failures').textContent=issues.join('\n');
  document.documentElement.dataset.check=issues.length?'fail':'pass';
 }

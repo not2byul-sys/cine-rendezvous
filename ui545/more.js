@@ -85,10 +85,9 @@ safe(()=>{const _q=PANELS.quiz;if(typeof _q!=='function')return;PANELS.quiz=func
 setInterval(()=>safe(()=>{const b=D.querySelector('#qa338cam .cb [data-k=s]');if(b&&b.textContent==='사진찍기')b.textContent='사진 찍기'}),300);
 /* ── 사진 결과: 운영 창(#qa68photo)은 숨기고 원본 '사진을 찍었어요' 모달(사진 · 설명 · 수집함에 넣기 · 다운받기 / 버리기)로 비춘다. 저장 · 내려받기 · 버리기는 운영 버튼 그대로 ── */
 if(typeof qa68Show==='function'){const _s=qa68Show;U._prodPhoto=_s;qa68Show=function(cur){const r=_s.apply(this,arguments);safe(()=>{const o=$('qa68photo');if(!o||o.hidden||!cur)return;o.classList.add('ui545-proxied');const inBag=cur.idx!=null,press=k=>{const b=o.querySelector('[data-ph='+k+']');if(b)b.click()},mine=()=>modal.isOpen()&&!!modal.element.querySelector('.ui545-photo');
-  const root=E('div','vc-extra ui545-photo'),im=E('img','photo');im.alt='찍은 사진';im.src=cur.src;root.append(im,E('p','muted',String(o.querySelector('#qa68-desc').textContent||'').replace('가방에 넣어','수집함에 넣어')));
-  if(!inBag)root.append(B('수집함에 넣기',()=>{press('keep');/* 가득 차면 운영이 안내만 하고 창은 그대로 둔다 */if(o.hidden&&mine())modal.close()},'outline selected'));
-  root.append(B('다운받기',()=>press('down'),'outline'),E('p','form-error',''));
-  modal.open({title:inBag?'수집함 속 사진':'사진을 찍었어요',content:root,buttons:[{label:'버리기',onClick:()=>{press('drop')}}],onClose:()=>{if(!o.hidden)press('close')}})});return r}}
+  const root=E('div','vc-extra ui545-photo cine-film-photo'),im=E('img','photo'),art=E('div','cine-film-photo__art');root.dataset.photoState=inBag?'stored':'captured';im.alt='찍은 사진';im.src=cur.src;art.append(im);root.append(art);const description=inBag?'내려받거나 버릴 수 있어요.':'넣지 않고 닫으면 사진은 사라져요.';
+  const discard={label:'버리기',onClick:()=>{press('drop')}};const download={label:'다운받기',primary:true,close:false,onClick:()=>{press('down');return false}};const keep={label:'수집함에 넣기',primary:true,onClick:()=>{press('keep');if(o.hidden&&mine())modal.close();return false}};if(!inBag){const b=B('다운받기',()=>press('down'),'outline cine-btn');Object.assign(b.dataset,{size:'large',style:'outline'});root.append(b)}
+  root.append(E('p','form-error',''));modal.open({contentPattern:true,title:inBag?'수집함 속 사진':'사진을 찍었어요',description,content:root,buttons:[discard,inBag?download:keep],onClose:()=>{if(!o.hidden)press('close')}})});return r}}
 /* ── 사진 결과(운영 #qa68photo): 사진첩이 수집함으로 옮겨져 문구를 맞춤 ── */
 setInterval(()=>safe(()=>{const o=$('qa68photo');if(!o||o.hidden)return;const k=o.querySelector('[data-ph=keep]');if(k&&k.textContent.trim()==='가방에 넣기')k.textContent='수집함에 넣기';const d=o.querySelector('#qa68-desc');if(d&&d.textContent.includes('가방에 넣어'))d.textContent=d.textContent.replace('가방에 넣어','수집함에 넣어')}),400);
 
@@ -102,15 +101,15 @@ setInterval(()=>safe(()=>{const o=$('qa68photo');if(!o||o.hidden)return;const k=
   if(!e){if(donEl){donEl=null;clearTimeout(donT);donT=setTimeout(()=>{if(!$('qa266')&&mine())modal.close()},700)}return}
   if(e===donEl)return;donEl=e;clearTimeout(donT);e.classList.add('ui545-proxied');
   const p=e.querySelector(':scope>p'),sp=e.querySelector(':scope>span'),ls=[...e.querySelectorAll('.ls button')],rb=[...e.querySelectorAll('.r button')],t=p?p.textContent.trim():'';
-  const root=E('div','vc-entry ui545-don'),first=/계속 운영/.test(t),methods=/어떻게 도와/.test(t);let title=t;const press=b=>()=>{b.click();return false};
+  const root=E('div','vc-entry ui545-don cine-content-stack'),first=/계속 운영/.test(t),methods=/어떻게 도와/.test(t);let title=t;const press=b=>()=>{b.click();return false};
   const back=fn=>()=>{const n=e.querySelector('[data-k=no]');if(n)n.click();setTimeout(()=>safe(fn),520);return false};
   let buttons;
-  if(first){title='극장 후원';const head=E('div','en-support-head');head.append(ico('heart'),E('h3','',t));if(sp)head.append(E('p','en-sub',sp.textContent));root.append(head);
+  if(first){title='극장 후원';const head=E('div','en-support-head cine-content-description');head.append(ico('heart'),E('h3','cine-content-description__body',t));if(sp)head.append(E('p','en-sub cine-content-description__caption',sp.textContent));root.append(head);
    buttons=rb.map(b=>b.dataset.k==='no'?{label:'괜찮아요',cancel:true}:{label:b.textContent.trim(),primary:b.classList.contains('pri'),onClick:press(b)})}
-  else{if(methods){title='후원 방법';root.append(E('p','en-sub',t))}else if(sp){const acc=E('div','en-account');acc.append(E('small','en-sub','후원 계좌'),E('strong','',sp.textContent.trim()));root.append(acc)}
-   if(ls.length){const opts=E('div','en-support-options');for(const b of ls){const k=b.dataset.k,o=E('button','en-option'),tx=E('div');o.type='button';tx.append(E('b','',b.textContent.trim()));if(DESC[k])tx.append(E('small','',DESC[k]));o.append(ico(ICK[k]||'ext'),tx,U.chevronRight());o.onclick=()=>b.click();opts.append(o)}root.append(opts)}
+  else{if(methods){title='후원 방법';const intro=E('div','cine-content-description');intro.append(E('p','en-sub cine-content-description__body',t));if(sp)intro.append(E('p','cine-content-description__caption',sp.textContent));root.append(intro)}else if(sp){const acc=E('div','en-account cine-content-description');acc.append(E('small','en-sub cine-content-description__caption','후원 계좌'),E('strong','cine-content-description__body',sp.textContent.trim()));root.append(acc)}
+   if(ls.length){const section=E('div','cine-content-section'),opts=E('div','en-support-options cine-content-section__body');for(const b of ls){const k=b.dataset.k,o=E('button','en-option cine-label-row'),tx=E('div','cine-label-row__text');o.type='button';tx.append(E('b','',b.textContent.trim()));if(DESC[k])tx.append(E('small','',DESC[k]));o.append(ico(ICK[k]||'ext'),tx,U.chevronRight());o.onclick=()=>b.click();opts.append(o)}section.append(opts);root.append(section)}
    buttons=[{label:'뒤로',onClick:back(methods?()=>window.qa266Theater():()=>window.qa266Choose(window.qa266Cfg()))}]}
-  modal.open({reuse:mine(),title,content:root,buttons,focusHeading:first,onClose:()=>{const x=donEl;if(x&&x.isConnected){const n=x.querySelector('[data-k=no]');if(n)n.click()}}})});
+  modal.open({reuse:mine(),listPattern:'content',title,content:root,buttons,focusHeading:first,onClose:()=>{const x=donEl;if(x&&x.isConnected){const n=x.querySelector('[data-k=no]');if(n)n.click()}}})});
  new MutationObserver(sync).observe(D.body,{childList:true})}
 
 /* ── 내 캐릭터를 누르면: 이름 수정 · 의상 변경 ─────────── */

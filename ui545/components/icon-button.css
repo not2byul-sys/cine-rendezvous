@@ -11,6 +11,7 @@
   --ib-bg:var(--ds-color-semantic-liquid-surface);--ib-overlay:transparent;
   --ib-hover:var(--ds-color-semantic-liquid-hover);
   --ib-line:var(--ds-color-semantic-liquid-line);
+  --ib-ink:var(--cine-cream);
   --ib-border:1px; /* 미바인딩: 테두리 두께 */
   --ib-pad:0;
   --ib-shadow:inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--effect-color-ffffff-22),var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28);
@@ -19,7 +20,7 @@
   flex:none;width:var(--ib-size);height:var(--ib-size);padding:var(--ib-pad);margin:0;
   border:var(--ib-border) solid var(--ib-line);border-radius:var(--ib-radius);
   background:linear-gradient(var(--ib-overlay),var(--ib-overlay)),var(--ib-bg);
-  color:var(--ds-p-color-f5ebdf); /* 미바인딩: 아이콘 선 색(안쪽 인스턴스의 값, 계약에 줄 없음) — 기존 값 유지 */
+  color:var(--ib-ink); /* 안쪽 아이콘 Vector 의 선 색(Figma: semantic/cream, Danger 는 semantic/action/delete-ink) */
   box-shadow:var(--ib-shadow);backdrop-filter:var(--ib-blur);-webkit-backdrop-filter:var(--ib-blur);
   opacity:var(--ib-opacity);cursor:pointer;vertical-align:middle;
   -webkit-tap-highlight-color:transparent;
@@ -32,7 +33,7 @@
 }
 .cine-icon-btn[data-style="danger"] {
   --ib-icon:16px;--ib-bg:var(--ds-color-semantic-action-delete-surface);
-  --ib-line:var(--ds-color-semantic-action-delete-line);--ib-shadow:none;--ib-blur:none;
+  --ib-line:var(--ds-color-semantic-action-delete-line);--ib-ink:var(--ds-color-semantic-action-delete-ink);--ib-shadow:none;--ib-blur:none;
 }
 .cine-icon-btn > svg {display:block;width:var(--ib-icon);height:var(--ib-icon);flex:none}
 @media (hover:hover) {
@@ -49,7 +50,7 @@
    in a container where the full 44px hit area has been reserved. */
 .cine-icon-hit {
   display:inline-grid;place-items:center;box-sizing:border-box;
-  width:44px;height:44px;flex:none;padding:0;border:0;margin:0;
+  width:var(--ds-rsp-icon-button-hit-area);height:var(--ds-rsp-icon-button-hit-area);flex:none;padding:0;border:0;margin:0;
   background:transparent;color:inherit;cursor:pointer;
 }
 .cine-icon-hit > .cine-icon-btn {pointer-events:none}

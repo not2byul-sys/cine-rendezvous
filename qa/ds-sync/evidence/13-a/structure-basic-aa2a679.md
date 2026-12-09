@@ -6,12 +6,12 @@
 | 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |
 |---|---|---|---|---|---|---|---|---|
 | button.css | 94 | 0 | 0 | 5 | 2 | 0 | 1 | — |
-| icon-button.css | 85 | 0 | 0 | 15 | 2 | 0 | 1 | — |
-| input.css | 71 | 0 | 0 | 7 | 1 | 0 | 0 | — |
-| **합계** | 250 | 0 | 0 | 27 | 5 | 0 | 2 | 0 |
+| icon-button.css | 87 | 0 | 0 | 13 | 4 | 0 | 0 | — |
+| input.css | 71 | 0 | 0 | 6 | 2 | 0 | 0 | — |
+| **합계** | 252 | 0 | 0 | 24 | 8 | 0 | 1 | 0 |
 
 - input.css: 비표시 메타데이터 변수 1개(칠해지지 않는 컨테이너의 바인딩 — 판정 제외, 통과 아님) VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885
-종류별: C 리터럴(길이) 22 · F 바인딩 밖 토큰 5 · C 리터럴(숫자) 5
+종류별: C 리터럴(길이) 19 · F 바인딩 밖 토큰 8 · C 리터럴(숫자) 5
 
 ## 위반 목록
 
@@ -33,15 +33,14 @@
 | icon-button.css | C 리터럴(숫자) | `.cine-icon-btn:disabled,[data-cine-preview] .cine-icon-btn:disabled` | `--ib-opacity` | `100` |
 | icon-button.css | C 리터럴(길이) | `.cine-icon-btn:focus-visible` | `outline` | `2px` |
 | icon-button.css | C 리터럴(길이) | `.cine-icon-btn:focus-visible` | `outline-offset` | `2px` |
-| icon-button.css | C 리터럴(길이) | `.cine-icon-hit` | `width` | `44px` |
-| icon-button.css | C 리터럴(길이) | `.cine-icon-hit` | `height` | `44px` |
 | icon-button.css | C 리터럴(길이) | `.cine-icon-hit:focus-visible` | `outline` | `2px` |
 | icon-button.css | C 리터럴(길이) | `.cine-icon-hit:focus-visible` | `outline-offset` | `2px` |
 | icon-button.css | C 리터럴(숫자) | `.cine-icon-hit:disabled > .cine-icon-btn` | `--ib-opacity` | `100` |
 | icon-button.css | C 리터럴(숫자) | `@media (hover:hover) » .cine-icon-hit:not(:disabled):hover > .cine-icon-btn[data-style="danger"]` | `--ib-opacity` | `.85` |
-| icon-button.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--ds-p-color-f5ebdf` |
+| icon-button.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--cine-cream` |
+| icon-button.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--ds-color-semantic-action-delete-ink` |
 | icon-button.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--opacity-action-disabled` |
-| input.css | C 리터럴(길이) | `.cine-input,.cine-name-field` | `letter-spacing` | `-.28px` |
+| icon-button.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--ds-rsp-icon-button-hit-area` |
 | input.css | C 리터럴(길이) | `.cine-name-field__edit` | `width` | `42px` |
 | input.css | C 리터럴(길이) | `.cine-name-field__edit` | `height` | `46px` |
 | input.css | C 리터럴(길이) | `.cine-name-field__edit svg` | `width` | `16px` |
@@ -49,3 +48,4 @@
 | input.css | C 리터럴(길이) | `.cine-name-field__edit:focus-visible` | `outline` | `2px` |
 | input.css | C 리터럴(길이) | `.cine-name-field__edit:focus-visible` | `outline-offset` | `-3px` |
 | input.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--type-family-ui` |
+| input.css | F 바인딩 밖 토큰 | `(파일 전체)` | `-` | `--type-tracking-14` |

@@ -206,3 +206,19 @@ test('NPC popover placement stays inside viewport and above dock', () => {
   assert.match(html,/left:var\(--cine-npc-left,12px\)!important;right:auto!important;top:var\(--cine-npc-top,60px\)!important;bottom:auto!important/);
   assert.match(html,/if\(el\.dataset\.dialogue!=='npc'\)\{el\.hidden=false;return\}/);
 });
+
+test('TO-BE 전환 목록은 적힌 파일 · 선택자 · 속성 · 값에서만 허용된다(넓히면 실패)', () => {
+  const fs = require('fs'), path = require('path');
+  const entries = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/tobe-adopted.json'), 'utf8')).entries;
+  const names = r => r.usedDrift.map(d => d.name);
+  // 목록 그대로: 허용
+  const ok = drift.run({ adopted: entries });
+  assert.deepStrictEqual(names(ok), []);
+  for (const e of entries) assert.ok(ok.adoptedOk.some(d => d.name === e.name), e.name + ' 이 허용 목록대로 쓰이고 있어야 한다');
+  // 목록이 없으면(전역으로 끈 것이 아님을 확인): 값이 달라진 사용 이름은 그대로 실패
+  assert.deepStrictEqual(names(drift.run({ adopted: [] })).sort(), entries.map(e => e.name).sort());
+  // 선택자 · 속성 · 파일 · 전/후 값 중 하나라도 다르면 실패
+  for (const k of ['selector', 'property', 'file', 'asis', 'tobe']) { const bad = entries.map(e => ({ ...e, [k]: e[k] + 'x' })); assert.deepStrictEqual(names(drift.run({ adopted: bad })).sort(), entries.map(e => e.name).sort(), k + ' 가 다르면 실패해야 한다'); }
+  // 필수 칸이 빠지면 형식 오류
+  assert.ok(drift.run({ adopted: entries.map(e => ({ ...e, approvedBy: '' })) }).adoptProblems.length > 0);
+});

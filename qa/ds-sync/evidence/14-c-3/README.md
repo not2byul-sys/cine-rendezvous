@@ -5,7 +5,7 @@
   → `button.vc-modal-close.cine-icon-hit`(누르는 칸 44) 안에 `span.cine-icon-btn[data-style=plain][data-size=32]`(모양 32). 누르는 칸과 모양을 나눔.
 - 카드 버리기: Slot(568:6345)의 Delete = Icon button **Danger 32**, 오른쪽 위 8 · 8, **Hover 상태에서만 보임**(Default · Selected는 숨김).
   → `button.iv-delete.cine-icon-btn[data-style=danger][data-size=32]`. 자리 · 보이는 조건만 `ui545/app.css` 끝 "14-C-3" 블록.
-  **보이는 조건: PC · 모바일 모두 항상 보임**(CLAUDE.md 11절 · Hover로만 나타나는 조작 금지, 12/10 서인님 지시). Figma의 "Hover 때만 보임"과 다른 점으로 기록. Hover · 키보드 포커스는 부품의 Hover(불투명도 .85) · focus-visible 표현으로만 강조.
+  **보이는 조건(CLAUDE.md 11절, 12/10 서인님 지시 "마우스 작동은 무조건 Figma 싱크")**: 마우스 기기 = Figma 그대로 칸에 마우스를 올리면 보임 · 키보드 포커스도 보임, Hover가 없는 터치 기기 = 모바일 방식으로 항상 보임. 숨김은 `visibility`(부품이 `opacity`를 Hover · Disabled에 쓰므로).
 - 아이콘 선: 공통 부품 규칙(`svg [stroke]`)이 선 색 · 두께를 정하도록 `stroke` 속성을 `<svg>`에서 `<path>`로 옮김(모양 · 크기 그대로). Plain 1.33 · Danger 1.
 
 ## 옛 선택자 (G5 인계 — 범위만 좁힘, 삭제 없음)
@@ -19,7 +19,7 @@
 
 ## 화면에서 달라지는 것 (Figma TO-BE)
 - 닫기: 누르는 칸 32 → **44**(모양 32 그대로). 제목만 있는 창은 머리 높이가 12px 늘어 아래 내용이 12px 내려감.
-- 버리기: 36 원형 반투명 → **Danger 32**(배경 #281219 70% · 테두리 크림 50% · 아이콘 선 1), 자리 6 · 6 → **8 · 8**, Hover 때 불투명도 0.85. PC에서도 **항상 보임**(전에는 마우스를 올릴 때만).
+- 버리기: 36 원형 반투명 → **Danger 32**(배경 #281219 70% · 테두리 크림 50% · 아이콘 선 1), 자리 6 · 6 → **8 · 8**, Hover 때 불투명도 0.85. 마우스 기기에서는 Figma대로 칸에 마우스를 올릴 때만, 터치 기기에서는 항상 보임(기존과 같음).
 
 ## 확인 (작성자)
 `NODE_PATH=<playwright> node qa/ds-sync/evidence/14-c-3/close-delete-check.cjs <저장소> <이름> <출력폴더>` — 실제 게임 입장 → 수집함(소품 1개) → 320 · 390(터치) · 1280(마우스)에서 계산값 · 보임 조건 · 버리기 → "버릴까요?" → 취소(소품 그대로) · 닫기 클릭으로 창 닫힘 · 콘솔 오류 0.

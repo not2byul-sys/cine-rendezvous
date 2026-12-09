@@ -1,0 +1,110 @@
+/* CINÉ G2 · opt-in Button, Figma 506:862, 2026-12-09.
+   Isolated until G1 gate. No global styles or existing consumer imports.
+   Existing token snapshot is not the current Figma palette; missing exact
+   tokens use the observed literal, never a visually different alias. */
+.cine-btn {
+  --cine-btn-h:calc(var(--ds-p-number-42,42) * 1px);
+  --cine-btn-px:calc(var(--ds-p-number-16,16) * 1px);
+  --cine-btn-font:calc(var(--ds-p-number-15,15) * 1px);
+  --cine-btn-line:calc(var(--ds-p-number-20,20) * 1px);
+  --cine-btn-weight:var(--type-weight-medium,500);
+  --cine-btn-spacing:0;
+  --cine-btn-radius:calc(var(--ds-p-number-12,12) * 1px);
+  --cine-btn-bg:var(--ds-p-color-f5ebdf,#f5ebdf);
+  --cine-btn-ink:#1d0d12;
+  --cine-btn-overlay:transparent;
+  --cine-btn-hover:rgba(84,41,50,.06);
+  --cine-btn-pressed:rgba(84,41,50,.12);
+  --cine-btn-off-bg:#625c56;
+  --cine-btn-off-ink:#dad6d1;
+  --cine-btn-line-color:transparent;
+  --cine-btn-border:0px;
+  box-sizing:border-box;
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:calc(var(--ds-p-number-6,6) * 1px);
+  min-height:var(--cine-btn-h);
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  padding:0 var(--cine-btn-px);
+  border:var(--cine-btn-border) solid var(--cine-btn-line-color);
+  border-radius:var(--cine-btn-radius);
+  background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);
+  color:var(--cine-btn-ink);
+  font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+  font-size:var(--cine-btn-font);
+  font-weight:var(--cine-btn-weight);
+  line-height:var(--cine-btn-line);
+  letter-spacing:var(--cine-btn-spacing);
+  text-align:center;
+  text-decoration:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cine-btn[data-size="small"] {
+  --cine-btn-h:calc(var(--ds-p-number-36,36) * 1px);
+  --cine-btn-px:calc(var(--ds-p-number-12,12) * 1px);
+  --cine-btn-font:calc(var(--ds-p-number-13,13) * 1px);
+  --cine-btn-line:calc(var(--ds-p-number-18,18) * 1px);
+}
+.cine-btn[data-size="large"] {
+  --cine-btn-h:44px;
+  --cine-btn-px:calc(var(--ds-p-number-20,20) * 1px);
+  --cine-btn-font:calc(var(--ds-p-number-17,17) * 1px);
+  --cine-btn-line:calc(var(--ds-p-number-22,22) * 1px);
+}
+.cine-btn[data-size="xlarge"] {
+  --cine-btn-h:calc(var(--ds-p-number-54,54) * 1px);
+  --cine-btn-px:calc(var(--ds-p-number-24,24) * 1px);
+  --cine-btn-font:calc(var(--ds-p-number-17,17) * 1px);
+  --cine-btn-line:calc(var(--ds-p-number-22,22) * 1px);
+  --cine-btn-weight:var(--type-weight-semibold,600);
+  --cine-btn-spacing:calc(var(--ds-p-number-neg-0-3,-.3) * 1px);
+}
+.cine-btn[data-shape="pill"] { --cine-btn-radius:calc(var(--ds-p-number-999,999) * 1px); }
+.cine-btn[data-style="secondary"] {
+  --cine-btn-bg:var(--ds-p-color-39252c,#39252c);
+  --cine-btn-ink:var(--ds-p-color-f6f0ea,#f6f0ea);
+  --cine-btn-hover:rgba(245,235,223,.06);
+  --cine-btn-pressed:rgba(245,235,223,.12);
+  --cine-btn-off-bg:#2e1a20;
+  --cine-btn-off-ink:var(--ds-p-color-c6b6b8,#c6b6b8);
+}
+.cine-btn[data-style="outline"] {
+  --cine-btn-bg:transparent;
+  --cine-btn-ink:var(--ds-p-color-f5ebdf,#f5ebdf);
+  --cine-btn-line-color:rgba(245,235,223,.3019607843);
+  --cine-btn-border:calc(var(--ds-p-number-1,1) * 1px);
+  --cine-btn-hover:var(--ds-p-color-f5ebdf1f,#f5ebdf1f);
+  --cine-btn-pressed:var(--ds-p-color-f5ebdf33,#f5ebdf33);
+  --cine-btn-off-bg:transparent;
+  --cine-btn-off-ink:var(--ds-p-color-c6b6b8,#c6b6b8);
+}
+@media (hover:hover) {
+  .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); }
+}
+.cine-btn:not(:disabled):not([aria-disabled="true"]):active { --cine-btn-overlay:var(--cine-btn-pressed); }
+/* Forced states for the isolated fixture only. */
+[data-cine-preview] .cine-btn[data-preview-state="default"] { --cine-btn-overlay:transparent; }
+[data-cine-preview] .cine-btn[data-preview-state="hover"] { --cine-btn-overlay:var(--cine-btn-hover); }
+[data-cine-preview] .cine-btn[data-preview-state="pressed"] { --cine-btn-overlay:var(--cine-btn-pressed); }
+.cine-btn:disabled,.cine-btn[aria-disabled="true"] {
+  --cine-btn-bg:var(--cine-btn-off-bg);
+  --cine-btn-ink:var(--cine-btn-off-ink);
+  --cine-btn-overlay:transparent;
+  cursor:default;
+}
+.cine-btn[data-style="outline"]:is(:disabled,[aria-disabled="true"]) { --cine-btn-line-color:#625c56; }
+/* Focus is a functional accessibility addition, not a Figma fifth state. */
+.cine-btn:focus-visible { outline:2px solid var(--ds-p-color-f5ebdf,#f5ebdf);outline-offset:2px; }
+.cine-btn__label { min-width:0;overflow-wrap:anywhere; }
+.cine-btn__icon { flex:none;width:calc(var(--ds-p-number-18,18) * 1px);height:calc(var(--ds-p-number-18,18) * 1px);display:inline-grid;place-items:center; }
+.cine-btn__icon[hidden] { display:none; }
+/* Caller provides the existing, verified icon asset. Hit-area mapping is
+   deferred: do not expand an interactive box into an adjacent control. */

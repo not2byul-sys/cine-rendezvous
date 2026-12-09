@@ -1,0 +1,42 @@
+/* Special Media and list masters. Opt-in only; no consumer migration.
+   Source 1379:14215/1596:34886/1403:13502/1379:14247;
+   1301:11623, 1432:29713/29715/29716, 1341:25475, 1305:45466. */
+.cine-special-media,.cine-list-module,.cine-list-module__grid,.cine-list-placeholder,.cine-list-ticket,.cine-notebook,.cine-list-editor,.cine-list-editor__preview{box-sizing:border-box;min-width:0}
+.cine-special-media{position:relative;display:flex;flex-direction:column;width:100%;overflow:hidden;container-type:inline-size}
+.cine-special-media[data-kind="card-front"],.cine-special-media[data-kind="card-back"]{aspect-ratio:189/256}
+.cine-special-media__card-front{box-sizing:border-box;display:flex;flex-direction:column;gap:4.142cqw;width:100%;min-height:138.08cqw;padding:5.407cqw 5.678cqw 6.489cqw;border-radius:6.489cqw;background:#fff;color:#141414}
+.cine-special-media__card-header{display:flex;align-items:center;justify-content:space-between;gap:2cqw;min-height:7.407cqw}
+.cine-special-media__serial{font:italic 800 6.218cqw/1.15 Inter,sans-serif}
+.cine-special-media__card-name{font:700 5.407cqw/6.489cqw var(--type-family-ui,'Noto Sans KR',sans-serif)}
+.cine-special-media__stars{font:500 4.596cqw/1.2 var(--type-family-ui,'Noto Sans KR',sans-serif)}
+.cine-special-media__image{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.cine-special-media__facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.1cqw 2cqw;margin:0;font:500 4.055cqw/1.35 var(--type-family-ui,'Noto Sans KR',sans-serif)}
+.cine-special-media__facts dd{margin:0}
+.cine-special-media__card-back{box-sizing:border-box;display:flex;flex-direction:column;gap:3.704cqw;height:100%;padding:8.642cqw 7.407cqw 7.407cqw;border-radius:7.407cqw;background:white;color:#141414;font-family:var(--type-family-ui,'Noto Sans KR',sans-serif)}
+.cine-special-media__back-title{margin:0;font-size:6.173cqw;line-height:9.259cqw;font-weight:var(--type-weight-bold,700)}
+.cine-special-media__back-story{margin:0;font-size:4.938cqw;line-height:8.148cqw;font-weight:var(--type-weight-regular,400);overflow-wrap:anywhere}
+.cine-special-media[data-kind="invitation"]{aspect-ratio:1;display:grid;place-items:center}
+.cine-special-media[data-kind="invitation"]>img{width:100%;height:100%;object-fit:contain}
+.cine-special-media[data-kind="photo"]{aspect-ratio:189/221.078537}
+.cine-special-media__photo{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10.1376cqw;width:100%;height:100%;padding:3.8825cqw;border-radius:.4314cqw;background:#f7f3ea}
+.cine-special-media__date{width:100%;margin:0;text-align:center;font:400 3.5735cqw/1.333 Damion,cursive;color:#8a7d6b}
+.cine-list-module{display:flex;flex-direction:column;gap:24px;width:100%;max-width:590px}
+.cine-list-module__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.cine-list-placeholder{display:grid;place-items:center;width:100%;min-height:120px;padding:24px 0;color:#f5ebde;font:400 13px/19px var(--type-family-ui,'Noto Sans KR',sans-serif)}
+.cine-list-ticket{display:grid;place-items:center;min-height:330px;width:100%;padding:10px;border-radius:16px;background:var(--ds-p-color-493238,#493238)}
+.cine-list-ticket>img{display:block;width:min(100%,390px);height:auto}
+.cine-notebook{display:flex;flex-direction:column;gap:12px;width:100%}
+.cine-notebook__tabs{display:flex;align-items:flex-start;gap:20px;min-height:40px;border-bottom:1px solid var(--ds-p-color-f5ebdf,#f5ebdf)}
+.cine-notebook__tabs>.cine-tab{flex:0 0 auto}
+.cine-notebook__rows{display:flex;flex-direction:column;gap:18px;padding:2px 0 8px}
+.cine-dialog-frame[data-list-width="640"]{max-width:640px}
+.cine-dialog-frame[data-list-width="800"]{max-width:800px}
+.cine-list-frame__body{max-height:561px;overflow:auto;min-height:0}
+.cine-list-frame__footer{padding-top:16px}
+.cine-list-editor{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start;width:100%}
+.cine-list-editor__preview{min-height:500px;padding:16px 10px;border-radius:16px;background:var(--ds-p-color-39252c,#39252c)}
+@media(max-width:600px){.cine-list-module__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cine-list-editor{grid-template-columns:minmax(0,1fr)}.cine-list-editor__preview{min-height:0}}
+/* Responsive 2-column grid and stacked editor are provisional fixture
+   choices, not approved consumer breakpoint changes. Exact runtime
+   card/Polaroid renderers, image data, editor preview and action hooks
+   must be reused rather than replaced by these specimen wrappers. */

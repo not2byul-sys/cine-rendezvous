@@ -1,0 +1,50 @@
+/* Measured world, feedback and editor masters. Opt-in, no runtime binding.
+   Source IDs: 1267:25357, 506:846/853, 516:958/956/965, 326:996,
+   1268:12704, 1399:13514, 521:1118, 672:8009, 1407:13714. */
+.cine-overlay,.cine-overlay__stack,.cine-npc-menu,.cine-npc-choice,.cine-nameplate,
+.cine-self-badge,.cine-speech,.cine-tooltip,.cine-notice-toast,.cine-guide,
+.cine-gift,.cine-gift-body,.cine-gift-control,.cine-editor-chip,.cine-editor-palette{
+ box-sizing:border-box;min-width:0;font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+}
+.cine-overlay{position:relative;display:flex;align-items:center;justify-content:center;padding:20px;width:100%;min-height:0;color:var(--ds-p-color-f6f0ea,#f6f0ea);isolation:isolate}
+.cine-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(16,8,12,.6392156863);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.cine-overlay__stack{display:flex;flex-direction:column;align-items:center;gap:24px;width:min(100%,400px);text-align:center}
+.cine-overlay__title{margin:0;font-size:20px;line-height:30px;font-weight:var(--type-weight-semibold,600);letter-spacing:0}
+.cine-overlay__art{display:grid;place-items:center;width:100%;aspect-ratio:1;background:rgba(245,235,223,.1)}
+.cine-overlay__art>img{display:block;width:100%;height:100%;object-fit:contain}
+.cine-overlay__copy{display:flex;flex-direction:column;gap:4px;width:100%}
+.cine-overlay__item{margin:0;font-size:17px;line-height:24px;font-weight:var(--type-weight-medium,500);letter-spacing:0}
+.cine-overlay__caption{margin:0;font-size:14px;line-height:21px;font-weight:var(--type-weight-regular,400);letter-spacing:0}
+.cine-overlay__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cine-npc-menu{display:flex;flex-direction:column;width:150px;padding:6px;border-radius:16px;background:rgba(46,26,32,.42);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.cine-npc-choice{appearance:none;display:flex;align-items:center;width:100%;min-height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ds-p-color-f5ebdf,#f5ebdf);font-size:14px;line-height:22px;font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-28,-.28)*1px);text-align:left;cursor:pointer}
+.cine-npc-choice[data-role="farewell"]{color:rgba(245,235,223,.65)}
+@media(hover:hover){.cine-npc-choice:hover{background:rgba(245,235,223,.12)}}
+[data-cine-preview] .cine-npc-choice[data-preview-state="default"]{background:transparent}
+[data-cine-preview] .cine-npc-choice[data-preview-state="hover"]{background:rgba(245,235,223,.12)}
+.cine-nameplate{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:27px;padding:0 8px;border-radius:999px;background:rgba(42,20,28,.8784313725);color:white;font-size:12px;line-height:18px;font-weight:var(--type-weight-medium,500);letter-spacing:calc(var(--ds-p-number-neg-0-12,-.12)*1px)}
+.cine-self-badge{display:inline-grid;place-items:center;flex:none;width:19px;height:19px;border-radius:999px;background:#edd1cd;color:#2a141c;font-size:10px;line-height:14px;font-weight:var(--type-weight-bold,700);letter-spacing:-.1px}
+.cine-speech{display:inline-flex;align-items:center;justify-content:center;min-height:42px;max-width:100%;padding:7px 11px;border-radius:11px;background:#fff;color:#2a1418;font-size:15px;line-height:20px;font-weight:var(--type-weight-regular,400);letter-spacing:0;overflow-wrap:anywhere}
+.cine-tooltip{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;gap:8px;border-radius:999px;background:#141414;color:#fff;font-size:14px;line-height:18px;font-weight:var(--type-weight-medium,500);letter-spacing:calc(var(--ds-p-number-neg-0-28,-.28)*1px);box-shadow:0 2px 20px rgba(0,0,0,.08)}
+.cine-notice-toast{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:44px;padding:10px 20px;border-radius:999px;background:white;color:#281219;font-size:16px;line-height:24px;font-weight:var(--type-weight-medium,500);letter-spacing:-.32px;text-align:center;box-shadow:0 2px 20px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.cine-guide{position:relative;display:grid;place-items:start center;width:190px;max-width:100%;height:47px;padding-top:10px;color:white;font-size:13px;line-height:19px;font-weight:var(--type-weight-regular,400);letter-spacing:calc(var(--ds-p-number-neg-0-26,-.26)*1px);isolation:isolate}
+.cine-guide>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.cine-gift{position:relative;width:min(100%,260px);padding-bottom:9.8px}
+.cine-gift::after{content:"";position:absolute;width:14px;height:14px;left:32px;bottom:2.9px;transform:rotate(45deg);border-radius:2px;background:#f0d5d6;z-index:-1}
+.cine-gift-body{display:flex;align-items:center;gap:0;width:min(100%,260px);min-height:42px;padding:0 14px;border-radius:24px;background:#f0d5d6;color:var(--ds-p-color-542932,#542932)}
+.cine-gift-body__text{flex:1;min-width:0;font-size:15px;line-height:22px;font-weight:var(--type-weight-medium,500);letter-spacing:calc(var(--ds-p-number-neg-0-3,-.3)*1px);overflow-wrap:anywhere}
+.cine-gift-control{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--ds-p-color-542932,#542932);font-size:13px;line-height:19px;font-weight:var(--type-weight-medium,500);letter-spacing:calc(var(--ds-p-number-neg-0-26,-.26)*1px);cursor:pointer}
+.cine-gift-control[data-kind="dismiss"]{width:28px;padding:0}
+.cine-gift-control>svg{display:block;width:16px;height:16px}
+.cine-editor-chip{appearance:none;display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;padding:4px;cursor:pointer}
+.cine-editor-chip__swatch{display:grid;place-items:center;width:36px;height:36px;border-radius:7px;background:var(--chip-color,transparent)}
+.cine-editor-chip[data-kind="none"] .cine-editor-chip__swatch{border:1px solid #c6b6b8;box-sizing:border-box}
+.cine-editor-chip__swatch>svg{width:20px;height:20px}
+.cine-editor-chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--ds-p-color-f5ebdf,#f5ebdf)}
+.cine-editor-palette{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;width:min(100%,490px)}
+:is(.cine-npc-choice,.cine-gift-control,.cine-editor-chip):focus-visible{outline:2px solid var(--ds-p-color-f5ebdf,#f5ebdf);outline-offset:2px}
+/* Actual 3D nameplates, speech and avatar materials require their existing
+   rendering paths. These CSS masters only specify visual contracts.
+   Selected editor outline is a functional fixture affordance, not an
+   additional Figma variant. Palette pattern colors are source placeholders,
+   not a replacement for real textures; preserve actual asset IDs on wiring. */

@@ -1,0 +1,89 @@
+name: Independent Basic gate 13-B
+on:
+  push:
+    branches: [qa/gpt-12-3-b-independent-20261209]
+    paths: ['.github/workflows/gpt-13-b-independent.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f4361fde2beb874cb9f656405751e35be930ff19
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7edd5596282aa7470c660dc5ae0d0641f127e25c
+          path: checker
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1ff219aa258b8c58d897205e98fd66e2846314a
+          path: contracts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b87de111b2ee827eb3487db978fbb17a822ba0ae
+          path: baseline
+          persist-credentials: false
+      - name: Verify fixed input and prepare isolated runner
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = f4361fde2beb874cb9f656405751e35be930ff19
+          test "$(git -C checker rev-parse HEAD)" = 7edd5596282aa7470c660dc5ae0d0641f127e25c
+          test "$(git -C contracts rev-parse HEAD)" = a1ff219aa258b8c58d897205e98fd66e2846314a
+          test "$(git -C baseline hash-object qa/ds-sync/bundle/run-12-3-b.cjs)" = 8245560b93bae9621c63c29a2856191fb9e01d5d
+          mkdir -p "$RUNNER_TEMP/gpt-13-b-deps" "$RUNNER_TEMP/gpt-13-b"
+          npm install --prefix "$RUNNER_TEMP/gpt-13-b-deps" --ignore-scripts --no-fund --no-audit playwright@1.51.1
+          "$RUNNER_TEMP/gpt-13-b-deps/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/gpt-13-b-deps/node_modules" >> "$GITHUB_ENV"
+      - name: Recheck tool and unchanged baseline
+        run: |
+          T="$PWD/checker/qa/ds-sync"
+          O="$RUNNER_TEMP/gpt-13-b"
+          node "$T/structure-check.cjs" --self-test | tee "$O/structure-self-test.log"
+          node "$T/binding-propagation-check.cjs" --self-test | tee "$O/propagation-self-test.log"
+          node baseline/qa/ds-sync/bundle/run-12-3-b.cjs --dir="$RUNNER_TEMP/baseline-12-3" | tee "$O/baseline.log"
+          grep -F '위 기준선과 이 실행의 숫자: 같음' "$O/baseline.log"
+          set +e
+          node "$T/structure-check.cjs" --root="$RUNNER_TEMP/baseline-12-3/root" --only=basic --out="$O/new-checker-old-css.md" > "$O/baseline-new-structure.log" 2>&1
+          rc=$?
+          set -e
+          cat "$O/baseline-new-structure.log"
+          test "$rc" = 1
+          grep -F '252건' "$O/new-checker-old-css.md"
+      - name: Candidate propagation and narrow exceptions
+        run: |
+          T="$PWD/checker/qa/ds-sync"; P="$PWD/contracts/docs/design-handoff-20261203/r3/prep"; R="$PWD/candidate"; O="$RUNNER_TEMP/gpt-13-b"
+          node "$T/binding-propagation-check.cjs" --contract="$P/basic-property-contract.json" --amendment="$P/basic-property-contract-pencil-amendment.json,$T/r3/basic-property-contract-placeholder-amendment.json" --root="$R" --out="$O/candidate-propagation.md"
+          grep -F '| **합계** | 1644 | 1644 | 0 |' "$O/candidate-propagation.md"
+          grep -F '일치 105곳' "$O/candidate-propagation.md"
+          set +e
+          node "$T/structure-check.cjs" --root="$R" --only=basic --out="$O/structure-raw.md"
+          a=$?
+          node "$T/structure-check.cjs" --root="$R" --only=basic --allow="$R/qa/ds-sync/evidence/13-a/basic-allow.json" --out="$O/structure-approved30.md"
+          b=$?
+          set -e
+          test "$a" = 1 && test "$b" = 1
+          grep -F '34건' "$O/structure-raw.md"
+          grep -F '4건' "$O/structure-approved30.md"
+          node "$R/qa/ds-sync/evidence/13-a/nested-icon-check.cjs" --root="$R" --out="$O/nested-icons.md"
+      - name: Full unit test evidence (not automatic approval)
+        if: always()
+        working-directory: candidate
+        run: |
+          set +e
+          node --test qa/*.cjs > "$RUNNER_TEMP/gpt-13-b/unit-tests.log" 2>&1
+          rc=$?
+          set -e
+          echo "Unit test exit: $rc"
+          grep -E '^not ok|^# (tests|pass|fail|skipped|cancelled)' "$RUNNER_TEMP/gpt-13-b/unit-tests.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-13-b
+          path: ${{ runner.temp }}/gpt-13-b/
+          retention-days: 3

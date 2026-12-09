@@ -7849,9 +7849,9 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
   }
   function lockedDoor(){
     if(!inZone('L1'))return;const p=phase();
-    if(p==='door'){setPhase('manager');mem('비밀의 루프탑 · 완료');mem('극장 관리인 찾기: 루프탑 출입문이 잠겨 있어요. 극장 관리인에게 열쇠를 문의하세요.');showDialog({title:'루프탑 출입문',description:line.door,buttons:[{label:'확인',primary:true}]});toast('새 미션 · 극장 관리인 찾기')}
-    else if(p==='manager')showDialog({title:'루프탑 출입문',description:line.door,buttons:[{label:'확인',primary:true}]});
-    else toast('잠겨 있는 문이에요')
+    if(p==='door'){setPhase('manager');mem('비밀의 루프탑 · 완료');mem('극장 관리인 찾기: 루프탑 출입문이 잠겨 있어요. 극장 관리인에게 열쇠를 문의하세요.');showDialog({notice:true,title:'루프탑 출입문',description:line.door,buttons:[{label:'확인',primary:true}]});toast('새 미션 · 극장 관리인 찾기')}
+    else if(p==='manager')showDialog({notice:true,title:'루프탑 출입문',description:line.door,buttons:[{label:'확인',primary:true}]});
+    else showDialog({notice:true,title:'루프탑 출입문',description:'잠겨 있는 문이에요',buttons:[{label:'확인',primary:true}]})
   }
   function phone(){
     if(!inZone('L0'))return;dismissActor();const ref=window.CineQuestPhone;if(!ref?.phone){toast('전화기를 불러오지 못했어요');return}
@@ -7927,7 +7927,7 @@ html.ui545 body.layed #actorMenu[id][id][id][data-dialogue="npc"],html.ui545 bod
   const session=ACTOR_SESSION,g=session?.target;
   if(!g||g.userData.remote||session.phase!=='menu'||!me||curZone(g)!==curZone(me)||!UI545.modal)return solo.apply(this,arguments);
   const action=(pair)=>()=>{setTimeout(()=>{if(pair&&ACTOR_SESSION===session&&g.visible&&curZone(g)===curZone(me))A.actorPhoto();else solo()},0)};
-  UI545.modal.open({title:'카메라',description:g.userData.displayName+'와 함께 사진을 찍을까요?',buttons:[{label:'혼자 찍기',onClick:action(false)},{label:'같이 사진찍기',primary:true,onClick:action(true)}]});
+  UI545.modal.open({notice:true,title:'카메라',description:g.userData.displayName+'와 함께 사진을 찍을까요?',buttons:[{label:'혼자 찍기',onClick:action(false)},{label:'같이 사진찍기',primary:true,onClick:action(true)}]});
  };
 })();
 </script>

@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: af82c7f36a5e7e3888c984f61db5ef3cb9dcbdb9
+          ref: b2ca2d45b91e4e91411cd5d10ce5a0d111bb75c8
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -45,6 +45,38 @@ jobs:
           A="$T/r3/master-amendment-1"
           cp "$A/master-property-contract-index.json" "$A/master-property-contract-list-frame1.json" "$A/master-property-contract-list-frame2.json" "$P/"
           echo "3def0b9f85f03906b8a821654fb7862618d7c26ec4f87b071067e3b2bdea1fd7  $P/master-property-contract-index.json" | sha256sum -c
+          cp "$T/r3/master-contract.lock.json" "$O/previous-master-contract.lock.json"
+          python - "$P" "$PWD/candidate/qa/ds-sync/evidence/14-a/master-secondary-amendment-2.json" <<'PY'
+          import hashlib,json,sys,copy,pathlib,collections
+          P=pathlib.Path(sys.argv[1]); proposal=json.load(open(sys.argv[2]))
+          ip=P/'master-property-contract-index.json'; idx=json.loads(ip.read_bytes())
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def blob(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          assert sha(ip.read_bytes())==proposal['baseIndexSha256']
+          def dump(p,o):p.write_text(json.dumps(o,ensure_ascii=False,indent=1)+'\n',encoding='utf8')
+          def coverage(v):
+              return collections.Counter((c['nodeId'],c['figmaProperty'],c['cssProperty'],tuple(c['variableIds'])) for c in v['contracts']+v['deferred'])
+          moved=0
+          for patch in proposal['patches']:
+              fp=P/('master-property-contract-'+patch['name']+'.json')
+              assert blob(fp.read_bytes())==patch['baseBlob']
+              d=json.loads(fp.read_bytes()); v=next(v for v in d['variants'] if v['variantId']==patch['variantId']); old=coverage(v)
+              for r in patch['rows']:
+                  assert v['deferred'].count(r['from'])==1
+                  v['deferred'].remove(r['from']); v['contracts'].append(r['to']); moved+=1
+              assert coverage(v)==old
+              dump(fp,d); next(x for x in idx['files'] if x['name']==patch['name'])['blob']=blob(fp.read_bytes())
+          assert moved==28
+          idx['stats']['mapped']+=moved; idx['stats']['deferred']-=moved
+          assert idx['stats']['mapped']==6071 and idx['stats']['deferred']+idx['stats']['hidden']==1156 and idx['stats']['mapped']+idx['stats']['deferred']+idx['stats']['hidden']==7227
+          idx.setdefault('amendments',[]).append({'proposal':'master-secondary-amendment-2.json','status':proposal['status'],'baseCommit':proposal['baseCommit'],'changes':moved})
+          dump(ip,idx)
+          print('amendment 2: 28 exact rows mapped, 7227 source rows preserved; sha256',sha(ip.read_bytes()))
+          PY
+          DIGEST=$(sha256sum "$P/master-property-contract-index.json" | cut -d' ' -f1)
+          node "$T/binding-propagation-check.cjs" --master="$P" --contract="$P/basic-property-contract.json" --root="$PWD/candidate" --write-lock=master --sha256="$DIGEST" --approved-by="ChatGPT author review per user #7557886314; exact Secondary mapping only"
+          cp "$T/r3/master-contract.lock.json" "$O/master-contract-a2.lock.json"
+          cp "$P/master-property-contract-index.json" "$P/master-property-contract-list-frame1.json" "$P/master-property-contract-list-frame2.json" "$O/"
           set +e
           node "$T/binding-propagation-check.cjs" --master="$P" --contract="$P/basic-property-contract.json" --dom-index="$A/master-dom-cross-review-a1.json" --root="$PWD/candidate" --out="$O/master.md" --rows="$O/master.csv"
           p=$?
@@ -66,5 +98,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-af82c7f-amended
+          name: master-b2ca2d4-amendment2
           path: ${{ runner.temp }}/master-evidence

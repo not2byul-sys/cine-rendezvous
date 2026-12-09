@@ -7091,7 +7091,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 (function(){
  const KEYS=['aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */,'aic.tickets'/* 12/05 사용자 결정: 티켓도 계정별로 저장·교체 */];
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
- const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left})))}catch(e){}return o};
+ const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(hReady?HELD.map(x=>({k:x.k,left:x.left})):(hRead()||[]))/* 12/09: 입장 전(손 복원 전)에는 빈손이 아니라 기억된 손 간식을 보냄 */}catch(e){}return o};
  const post=async(b,quiet)=>{const vis=!quiet&&b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};
  const ERR={taken:'이미 쓰는 아이디예요',wrong:'아이디나 비밀번호가 달라요',none:'저장된 기록이 없어요',locked:'잠시 뒤에 다시 해 주세요',bad_input:'아이디는 1~16자, 비밀번호는 숫자 4자리예요'};
  let last='',busy=false;
@@ -7101,6 +7101,25 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
     - switching: 다른 계정을 불러오는 동안에는 자동 저장·나가기 전 저장을 멈춘다(이전 사람의 가방이 새 계정으로 올라가지 않게).
     - aic.acctPending: 서버 등록이 아직 안 된 '이 기기에만 저장 중' 상태. 이후 자동 저장 때 등록(create)을 조용히 다시 시도한다. */
  const PEND='aic.acctPending',pending=()=>{try{return !!localStorage.getItem(PEND)}catch(e){return false}},setPending=v=>{try{v?localStorage.setItem(PEND,'1'):localStorage.removeItem(PEND)}catch(e){}};let switching=false;/* 12/09 P0 탭 계정 안전: own = 이 탭이 열릴 때(또는 이 탭에서 등록할 때)의 계정. 다른 탭에서 계정이 바뀌면 이 탭 메모리(손에 든 간식 등)는 이전 계정 것이므로, 저장을 멈추고 새로고침만 할 수 있게 안내한다 */const aid=()=>{const a=acct();return a&&a.id||''};let own=aid(),stale=false;const staleShow=()=>{try{if(document.querySelector('#qa338v[data-stale]'))return;const w=QA338.view({html:'<div class="tx">다른 탭에서 계정이 바뀌었어요.\n새로고침하면 지금 계정으로 이어져요.</div>',modal:1,btns:[['새로고침',()=>location.reload(),1]]});if(w&&w.dataset)w.dataset.stale='1'}catch(e){}},staleChk=()=>{if(!stale){if(switching||aid()===own)return false;stale=true}staleShow();return true};addEventListener('storage',e=>{if(e.key==='aic.acct'||e.key===null)staleChk()});const claim=()=>{if(!stale)own=aid()};/* 이 탭에서 직접 등록·해제했을 때 소유 계정 갱신 */
+  /* 12/09 손 간식 유지(사용자 결정 A안): 손에 든 간식을 이 브라우저에 기억해 새로고침·같은 계정의 다른 탭에서도 그대로 든다.
+     - 기억: aic.heldNow = {id:계정(없으면 ''), L:[{k,left}]}. 이 탭의 손이 바뀔 때만 쓴다.
+     - 복원: 입장 뒤 한 번. 계정이 같을 때만, 팝콘은 제외(QA457), 이미 든 것은 겹치지 않게.
+     - 같은 계정의 다른 탭이 먹거나 버리면 storage 이벤트로 이 탭의 손도 맞춘다(되살아나지 않게).
+     - 계정이 바뀐 탭(stale)·계정 전환 중에는 기억도 맞춤도 하지 않는다. */
+  const HK='aic.heldNow';let hReady=false,hLast=null;
+  const hOk=()=>!switching&&!stale&&aid()===own;
+  const hSnap=()=>{try{return HELD.filter(x=>x&&x.k).map(x=>x.left==null?{k:x.k}:{k:x.k,left:Math.round(x.left*100)/100})}catch(e){return []}};
+  const hSig=()=>aid()+'|'+JSON.stringify(hSnap());
+  const hRead=()=>{try{const o=JSON.parse(localStorage.getItem(HK)||'null');return o&&o.id===aid()&&Array.isArray(o.L)?o.L.filter(x=>x&&typeof x.k==='string'):null}catch(e){return null}};
+  const hWrite=()=>{if(!hReady||!hOk())return;const g=hSig();if(g===hLast)return;hLast=g;try{localStorage.setItem(HK,JSON.stringify({id:aid(),L:hSnap()}))}catch(e){}};
+  const hRest=()=>{if(hReady||typeof holdAdd!=='function'||typeof me==='undefined'||!me)return;if(localStorage.getItem('aic.heldRestore'))return;/* 이어하기로 받은 손 간식 복원(rest)이 먼저 */
+   hReady=true;if(!hOk())return;try{const L=(hRead()||[]).filter(x=>!/^pop/.test(x.k)),have=HELD.map(x=>x.k),add=L.filter(x=>{const i=have.indexOf(x.k);if(i>=0){have.splice(i,1);return false}return true});
+    if(add.length){const n0=HELD.length;holdAdd(add.map(x=>x.k));add.forEach((x,i)=>{if(HELD[n0+i]&&x.left!=null)HELD[n0+i].left=x.left});if(!n0)QA115_OFF=true;refreshMe()}}catch(e){}};
+  const hApply=L=>{try{const old=HELD.slice(),next=L.map(x=>{const i=old.findIndex(o=>o.k===x.k),it=i>=0?old.splice(i,1)[0]:{k:x.k};if(x.left!=null&&!(EAT&&EAT.it===it))it.left=x.left;return it});
+    if(next.length!==HELD.length||next.some((x,i)=>x!==HELD[i])){if(EAT&&!next.includes(EAT.it)){EAT=null;try{me.userData.arms.forEach(a=>a.rotation.z=0)}catch(e){}}HELD.length=0;next.forEach(x=>HELD.push(x));if(!HELD.length){try{SLOW=null}catch(e){}}try{QA88_N=HELD.length}catch(e){}try{refreshMe()}catch(e){}try{hudUpd()}catch(e){}}
+    hLast=hSig()}catch(e){}};
+  setInterval(()=>{if(!hReady)hRest();else hWrite()},1000);addEventListener('pagehide',()=>hWrite());
+  addEventListener('storage',e=>{if(e.key!==HK||!hReady||!hOk())return;const L=hRead();if(L)hApply(L)});
  const push=async op=>{if(staleChk())return null;const a=acct();if(!a||busy||switching)return null;const retry=op==='save'&&pending();if(retry)op='create';const sig=sigOf();if(op==='save'&&sig===last)return null;const d=snap();busy=true;const r=await post({op,id:a.id,pin:a.pin,data:d},retry);busy=false;
   if(r.ok){last=sig;if(op==='create')setPending(false)}
   else if(op==='save'&&r.error==='none')setPending(true)/* 서버에 계정이 없음 → 다음 저장 때 등록부터 */
@@ -7115,7 +7134,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   w.addEventListener('click',async e=>{const b=e.target.closest('.zb button.pri');if(!b)return;e.stopImmediatePropagation();const id=QA422ID(w.querySelector('#qa341id').value),pin=w.querySelector('#qa341pin').value.trim();
    if(!QA422OK(id)||!/^\d{4}$/.test(pin)){toast(ERR.bad_input);return}b.disabled=true;
    if(mode==='new'){if(staleChk())return;localStorage.setItem('aic.acct',JSON.stringify({id,pin}));own=id;last='';const r=await push('create');if(!r||!r.ok){const e=r&&r.error;if(e==='taken'||e==='locked'||e==='bad_input'){localStorage.removeItem('aic.acct');own='';b.disabled=false;toast(ERR[e]);return}/* 서버에 닿지 않아도 가방은 열어 줌 */setPending(true);localStorage.setItem('aic.saveAsked','1');QA338.close();toast('가방과 수첩이 열렸어요 · 지금은 이 브라우저에만 저장돼요');try{hudUpd()}catch(x){}return}localStorage.setItem('aic.saveAsked','1');QA338.close();toast('가방과 수첩이 열렸어요');try{hudUpd()}catch(x){}}
-   else{const r=await post({op:'load',id,pin});if(!r.ok){b.disabled=false;toast(ERR[r.error]||'불러오지 못했어요');return}switching=true;/* 12/05: 불러온 계정의 기록으로 전부 교체 — 이 기기에 남아 있던 이전 기록을 먼저 지운다 */KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});Object.entries(r.data||{}).forEach(([k,v])=>{if(KEYS.includes(k))try{localStorage.setItem(k,v)}catch(e){}});try{if(r.data&&r.data.held)localStorage.setItem('aic.heldRestore',r.data.held);else localStorage.removeItem('aic.heldRestore')}catch(e){}setPending(false);localStorage.setItem('aic.acct',JSON.stringify({id,pin}));localStorage.setItem('aic.saveAsked','1');location.reload()}},true);
+   else{const r=await post({op:'load',id,pin});if(!r.ok){b.disabled=false;toast(ERR[r.error]||'불러오지 못했어요');return}switching=true;/* 12/05: 불러온 계정의 기록으로 전부 교체 — 이 기기에 남아 있던 이전 기록을 먼저 지운다 */KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});Object.entries(r.data||{}).forEach(([k,v])=>{if(KEYS.includes(k))try{localStorage.setItem(k,v)}catch(e){}});try{if(r.data&&r.data.held)localStorage.setItem('aic.heldRestore',r.data.held);else localStorage.removeItem('aic.heldRestore')}catch(e){}setPending(false);try{localStorage.removeItem(HK)}catch(e){}localStorage.setItem('aic.acct',JSON.stringify({id,pin}));localStorage.setItem('aic.saveAsked','1');location.reload()}},true);
   setTimeout(()=>{const i=w.querySelector('#qa341id');if(i&&matchMedia('(pointer:fine)').matches)i.focus()/* QA372: 모바일은 키보드가 바로 뜨지 않게 */},50)}
  /* QA425: 처음 무언가를 보관할 때 — 가입 창 대신 먼저 묻기(사라져도 괜찮아요 · 등록하고 보관하기) */
  function keepAsk(){/* QA428: 획득한 아이템(간식)을 어떻게 보관할까요? — 가방(수집이면 수첩) 3D가 제목과 버튼 사이에서 회전 */const G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};const it=G('aic.keeps',[]).length||Object.keys(G('aic.wraps',{})).length,cd=G('aic.cards',[]).length,book=!!cd&&!it&&!(window.QA342&&QA342.count()>0),what=(it||cd)?'아이템':(()=>{/* QA473: 손에 간식 없이 티켓만 있으면 '티켓' */try{return !HELD.length&&API.tickets().length?'티켓':'간식'}catch(e){return '간식'}})();
@@ -7131,7 +7150,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
    g.position.y=-.05;sc.add(g);let raf=0,t0=-1;const loop=t=>{if(t0<0)t0=t;if(!w.isConnected){cancelAnimationFrame(raf);sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});try{r.dispose();r.forceContextLoss()}catch(e){}return}raf=requestAnimationFrame(loop);g.rotation.y=-.5+Math.sin((t-t0)/1000*.8)*.75/* 앞표지가 보이게 좌우로 천천히 */;r.render(sc,cam)};raf=requestAnimationFrame(loop)}catch(e){}}
  window.QA341={form,acct,push,keepAsk,pending,claim};A.qa341new=()=>form('new');A.qa341load=()=>form('load');
  /* 이어받은 손·가방 간식 */
- const rest=()=>{const h=localStorage.getItem('aic.heldRestore');if(!h||typeof holdAdd!=='function'||!me)return;localStorage.removeItem('aic.heldRestore');try{const L=JSON.parse(h).filter(x=>x&&!/^pop/.test(x.k))/* QA457 */;if(!HELD.length&&L.length){holdAdd(L.map(x=>x.k));L.forEach((x,i)=>{if(HELD[i]&&x.left!=null)HELD[i].left=x.left});QA115_OFF=true;refreshMe()}}catch(e){}};
+ const rest=()=>{if(!hOk())return;/* 12/09: 계정이 바뀐 다른 탭이 이어하기용 손 간식을 가로채 지우지 않게 */const h=localStorage.getItem('aic.heldRestore');if(!h||typeof holdAdd!=='function'||!me)return;localStorage.removeItem('aic.heldRestore');try{const L=JSON.parse(h).filter(x=>x&&!/^pop/.test(x.k))/* QA457 */;if(!HELD.length&&L.length){holdAdd(L.map(x=>x.k));L.forEach((x,i)=>{if(HELD[i]&&x.left!=null)HELD[i].left=x.left});QA115_OFF=true;refreshMe()}}catch(e){}};
  /* QA347: 첫 입장 티켓의 '이어하기' 버튼은 뺌(불러오기 창 A.qa341load 는 남겨 둠) */
  setInterval(()=>{if(typeof me==='undefined'||!me)return;rest();
   const a=acct(),bag=document.getElementById('qa270');

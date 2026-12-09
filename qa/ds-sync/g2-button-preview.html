@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../../ui545/components/button.css">
 <link rel="stylesheet" href="../../ui545/components/input.css">
 <link rel="stylesheet" href="../../ui545/components/icon-button.css">
+<link rel="stylesheet" href="../../ui545/components/selection.css">
 <style>
 /* Fixture layout only; the actual button implementation is imported above. */
 body{margin:0;background:#281219;color:#f6f0ea;font:400 14px/1.5 'Noto Sans KR',sans-serif}
@@ -26,10 +27,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .field-matrix{display:flex;flex-wrap:wrap;gap:16px}.field-example{width:min(100%,320px);min-width:0;display:grid;gap:6px}.field-example.name-example{width:min(100%,206px)}.field-example.area-example{width:min(100%,390px)}
 .icon-matrix{display:grid;gap:12px}.icon-example{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px;border:1px solid #f5ebdf4d;border-radius:12px}.icon-example strong{min-width:100px}.icon-cell{display:grid;justify-items:center;gap:6px;min-width:52px}.icon-cell small{font-size:11px}
 #icon-live,#button-icon-live{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.field-live{max-width:320px}.icon-backdrop{background:linear-gradient(120deg,#39252c,#76545c,#281219);padding:12px;border-radius:12px}
+.selection-group{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.selection-group h3{flex:0 0 100%;font-size:14px;margin:0}.selection-specimen,.selection-wide,.selection-row{display:grid;gap:6px;min-width:0}.selection-wide{width:min(100%,590px)}.selection-row{width:min(100%,320px)}.selection-group>.cine-tabs{max-width:590px}
 </style>
 </head>
 <body><main>
-<h1>G2 · 기본 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · 실제 공통 CSS 직접 사용</p>
+<h1>G2 · 기본 및 선택 컴포넌트</h1><p>Button 96 · Input 5 · Icon button 15 · Selection 21 · 실제 공통 CSS 직접 사용</p>
 <p>독립 검수 페이지입니다. 서비스 데이터와 기존 화면을 연결하지 않습니다.</p>
 <section><h2>조합별 상태</h2><div id="matrix" class="matrix"></div></section>
 <section><h2>실제 상태 · 키보드 테스트</h2>
@@ -41,10 +43,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <section><h2>Button · 아이콘 속성</h2><div id="button-icon-live"></div></section>
 <section><h2>Input · 5가지 변형</h2><div id="input-matrix" class="field-matrix"></div><p id="field-action" role="status"></p><label for="field-live">실제 입력과 포커스 확인</label><input id="field-live" class="cine-input field-live" placeholder="입력" type="text"></section>
 <section><h2>Icon button · 15가지 변형</h2><div class="icon-backdrop"><div id="icon-matrix" class="icon-matrix"></div></div><p>실제 Hover·키보드·44px hit area</p><div id="icon-live"></div><p id="icon-action" role="status">활성 아이콘 실행 0회</p></section>
+<section><h2>Selection master · 21가지 변형</h2><div id="selection-matrix"></div></section>
 <section><h2>계산된 스타일 검사</h2><p id="result" role="status">검사 대기</p><pre id="failures"></pre></section>
 </main>
 <script src="g2-icon-assets.js"></script>
 <script src="g2-input-icon-fixture.js"></script>
+<script src="g2-selection-fixture.js"></script>
 <script>
 'use strict';
 const sizes={small:[36,12,13,18,500,0],medium:[42,16,15,20,500,0],large:[44,20,17,22,500,0],xlarge:[54,24,17,22,600,-.3]};
@@ -92,9 +96,10 @@ async function check(){
  const disabled=document.querySelector('#live button:disabled');const before=clicks;disabled.click();if(clicks!==before)issues.push('disabled activation');
  if(specimens.length!==96)issues.push('matrix count '+specimens.length);
  g2CheckExtra(issues);
+ g2CheckSelection(issues);
  if(!slot.hidden){const r=slot.getBoundingClientRect();if(r.width!==18||r.height!==18)issues.push('button icon slot expected 18×18');}
  if(document.documentElement.scrollWidth>innerWidth)issues.push('fixture horizontal overflow');
- document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
+ document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
  document.getElementById('failures').textContent=issues.join('\n');
  document.documentElement.dataset.check=issues.length?'fail':'pass';
 }

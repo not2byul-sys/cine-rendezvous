@@ -65,7 +65,8 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
   const B = await ctx.newPage(); B.__tab = 'B'; await enter(B);
   await B.evaluate(() => { const k = JSON.parse(localStorage.getItem('aic.keeps') || '[]'); k.push({ nm: 'B탭 소품', from: 'B' }); localStorage.setItem('aic.keeps', JSON.stringify(k)); });
   let r2 = null; for (let i = 0; i < 8 && !r2; i++) { r2 = await B.evaluate(() => QA341.push('save')); if (!r2) await B.waitForTimeout(700); }   /* 자동 저장이 진행 중이면 잠시 뒤 다시 */
-  check('같은 계정 두 탭: 안내 없음 · 저장 가능', !!(r2 && r2.ok) && !(await stale(A)) && !(await stale(B)), JSON.stringify(r2));
+  await B.waitForTimeout(1500);
+  check('같은 계정 두 탭: 안내 없음 · 저장 가능', /B탭 소품/.test(DB.x.data['aic.keeps'] || '') && !(await stale(A)) && !(await stale(B)), JSON.stringify(r2));
 
   /* 3) 탭 B에서 계정 y로 이어하기 → 탭 A는 저장을 멈추고 새로고침 안내만 보인다 */
   const y0 = JSON.stringify(DB.y.data); const n0 = LOG.length;
@@ -94,7 +95,8 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
   await A.evaluate(() => { const k = JSON.parse(localStorage.getItem('aic.keeps') || '[]'); k.push({ nm: '새로고침 뒤 소품', from: 'A' }); localStorage.setItem('aic.keeps', JSON.stringify(k)); });
   let r4 = null; for (let i = 0; i < 8 && !r4; i++) { r4 = await A.evaluate(() => QA341.push('save')); if (!r4) await A.waitForTimeout(700); }   /* 다른 저장이 진행 중이면 잠시 뒤 다시 */
   check('새로고침 뒤 탭 A는 y 계정으로 이어지고 이전 계정의 간식이 없음', a4.acct === 'y' && !a4.held.includes('rosebouquet') && !(await stale(A)), JSON.stringify(a4));
-  check('새로고침 뒤에는 y 계정으로 정상 저장', !!(r4 && r4.ok) && /새로고침 뒤 소품/.test(DB.y.data['aic.keeps'] || ''), JSON.stringify(r4));
+  await A.waitForTimeout(1500);   /* 20초 자동 저장이 먼저 같은 내용을 보냈으면 직접 호출은 null(바뀐 것 없음)이므로, 서버 기록으로 판정한다 */
+  check('새로고침 뒤에는 y 계정으로 정상 저장', /새로고침 뒤 소품/.test(DB.y.data['aic.keeps'] || '') && !(await stale(A)), JSON.stringify(r4));
 
   /* 5) 계정이 없던 탭: 다른 탭에서 등록이 생기면 안내, 이 탭에서 직접 등록(온보딩 경로 포함)하면 안내 없음 */
   await A.close(); await B.close(); await ctx.close();   /* 3D 화면을 여러 개 띄워 두면 느려져 먼저 닫는다 */

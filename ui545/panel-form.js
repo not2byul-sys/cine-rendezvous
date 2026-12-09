@@ -4,8 +4,39 @@
 (function(){
  'use strict';
  const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+ /* G6: scope focus management to the active G3 Form only. The existing
+  * cancel button and #pn owner remain the single close/persistence path. */
+ const sessions=new WeakMap();
+ const focusable=frame=>[...frame.querySelectorAll('input:not([type="hidden"]),textarea,select,button,a[href],[tabindex]')].filter(e=>!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&e.tabIndex>=0&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+ function bindFocus(root,frame,origin){
+  const previous=sessions.get(root);if(previous)previous.dispose(false);
+  let closed=false;
+  const active=()=>!root.hidden&&root.dataset.cinePanelForm&&root.contains(frame);
+  const topmost=()=>active()&&![...document.querySelectorAll('dialog[open]')].some(d=>!frame.contains(d)&&!d.contains(frame));
+  const focus=e=>{try{e?.focus({preventScroll:true})}catch(_){}};
+  frame.tabIndex=-1;
+  function key(e){
+   if(e.key!=='Tab'||!topmost())return;
+   const nodes=focusable(frame),first=nodes[0],last=nodes[nodes.length-1],current=document.activeElement;
+   if(!first){e.preventDefault();focus(frame);return}
+   if(!frame.contains(current)||current===frame||(e.shiftKey&&current===first)||(!e.shiftKey&&current===last)){
+    e.preventDefault();e.stopPropagation();focus(e.shiftKey?last:first);
+   }
+  }
+  function dispose(restore){
+   if(closed)return;closed=true;observer.disconnect();document.removeEventListener('keydown',key,true);
+   if(sessions.get(root)?.dispose===dispose)sessions.delete(root);
+   if(restore&&origin?.isConnected&&origin.getClientRects().length&&
+      (document.activeElement===document.body||frame.contains(document.activeElement)))focus(origin);
+  }
+  const observer=new MutationObserver(()=>{if(!active())dispose(true)});
+  observer.observe(root,{attributes:true,attributeFilter:['hidden','data-cine-panel-form'],childList:true});
+  sessions.set(root,{dispose});document.addEventListener('keydown',key,true);
+  requestAnimationFrame(()=>{if(topmost())focus(focusable(frame)[0]||frame)});
+ }
  function render(root,html,kind){
   if(!['recruit','dist'].includes(kind))return false;
+  const origin=document.activeElement;
   const draft=E('div');draft.innerHTML=html;
   const h=draft.querySelector('h3'),submit=draft.querySelector('button[data-a="'+(kind==='recruit'?'recmail':'reqmail')+'"]');
   const ids=kind==='recruit'?['rc_t','rc_u','rc_e']:['df_u','df_e'];
@@ -24,7 +55,7 @@
   const footerWrap=E('div','cine-form-footer-area'),footer=E('footer','cine-dialog-footer'),cancel=E('button','cine-btn','취소');
   cancel.type='button';cancel.dataset.a='close';cancel.dataset.style='secondary';cancel.dataset.size='xlarge';
   submit.classList.remove('p');submit.classList.add('cine-btn');submit.removeAttribute('style');submit.type='button';submit.dataset.style='primary';submit.dataset.size='xlarge';footer.append(cancel,submit);footerWrap.append(footer);
-  frame.append(header,body,footerWrap);root.replaceChildren(frame);root.dataset.cinePanelForm=kind;return true;
+  frame.append(header,body,footerWrap);root.replaceChildren(frame);root.dataset.cinePanelForm=kind;bindFocus(root,frame,origin);return true;
  }
  window.CinePanelForm={render};
 })();

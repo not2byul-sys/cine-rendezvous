@@ -1,0 +1,38 @@
+name: Independent Basic gate 12-3-B
+on:
+  push:
+    branches: [qa/gpt-12-3-b-independent-20261209]
+    paths: ['.github/workflows/gpt-12-3-b-independent.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e6de4e978ee3a5a97b2fc1b9128480f3c8b72bd
+          persist-credentials: false
+      - name: Verify bundle and prepare isolated runner
+        shell: bash
+        run: |
+          test "$(git hash-object qa/ds-sync/bundle/run-12-3-b.cjs)" = d251e6cccba2d48c0f310427481a37ef9e160b6b
+          mkdir -p "$RUNNER_TEMP/gpt-12-3-b-deps"
+          npm install --prefix "$RUNNER_TEMP/gpt-12-3-b-deps" --no-audit --no-fund --ignore-scripts playwright@1.51.1
+          "$RUNNER_TEMP/gpt-12-3-b-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Execute original pinned checks
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/gpt-12-3-b-deps/node_modules"
+          node -e 'const p=require("playwright"); (async()=>{const b=await p.chromium.launch();console.log("Chromium",b.version());await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
+          node qa/ds-sync/bundle/run-12-3-b.cjs --dir="$RUNNER_TEMP/gpt-12-3-b" | tee "$RUNNER_TEMP/gpt-12-3-b.log"
+          grep -F '위 기준선과 이 실행의 숫자: 같음' "$RUNNER_TEMP/gpt-12-3-b.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-12-3-b
+          path: |
+            ${{ runner.temp }}/gpt-12-3-b.log
+            ${{ runner.temp }}/gpt-12-3-b/out/
+          retention-days: 3

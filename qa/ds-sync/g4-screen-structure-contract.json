@@ -538,6 +538,45 @@
           "max": 1
         }
       ]
+    },
+    "Common / Inventory List_1": {
+      "master": {
+        "selector": ".cine-dialog-frame",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-frame",
+        "property": "display",
+        "value": "flex"
+      },
+      "variantSelector": ".cine-dialog-frame[data-cine-pattern=\"inventory\"][data-list-width=\"640\"]",
+      "children": [
+        {
+          "selector": ".cine-dialog-header",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-header",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-list-frame__body",
+          "file": "ui545/components/special-list.css",
+          "ruleSelector": ".cine-list-frame__body",
+          "property": "max-height",
+          "value": null,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-list-module",
+          "file": "ui545/components/special-list.css",
+          "ruleSelector": ".cine-list-module",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   },
   "cases": [
@@ -1357,7 +1396,7 @@
         "Modal / 가방"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"snack\"]:has(.cine-list-module__grid>.cine-slot)",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"bag\"][data-tab=\"snack\"]:has(.cine-list-module__grid>.cine-slot))",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1367,10 +1406,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Collection grid"
+          "Common / Collection grid",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2549 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1383,7 +1424,7 @@
         "Modal / 가방"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"ticket\"]",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"bag\"][data-tab=\"ticket\"])",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1393,15 +1434,17 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Ticket slot"
+          "Common / Ticket slot",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
+        "resolvedInstances": true,
         "counts": {
           "Common / Ticket slot": {
             "min": 1
           }
         },
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "source": "Figma 531:2612 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1414,7 +1457,7 @@
         "Modal / 가방"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"things\"]",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"bag\"][data-tab=\"things\"])",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1424,10 +1467,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Notebook"
+          "Common / Notebook",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2649 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1440,7 +1485,7 @@
         "Modal / 수집함"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"etc\"]",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"notebook\"][data-tab=\"etc\"])",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1450,10 +1495,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Collection grid"
+          "Common / Collection grid",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2743 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1466,7 +1513,7 @@
         "Modal / 수집함"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"people\"]",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"notebook\"][data-tab=\"people\"])",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1476,10 +1523,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Collection grid"
+          "Common / Collection grid",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2810 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1492,7 +1541,7 @@
         "Modal / 수집함"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"wrap\"]",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"notebook\"][data-tab=\"wrap\"])",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1502,10 +1551,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Collection grid"
+          "Common / Collection grid",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2877 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1518,7 +1569,7 @@
         "Modal / 수집함"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"photo\"]",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"notebook\"][data-tab=\"photo\"])",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1528,10 +1579,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Collection grid"
+          "Common / Collection grid",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2935 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1544,7 +1597,7 @@
         "Modal / 가방"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"snack\"]:has(>.iv-content>.cine-empty)",
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"inventory\"]:has(.iv-list[data-kind=\"bag\"][data-tab=\"snack\"]:has(>.iv-content>.cine-empty))",
         "identity": {
           "selector": ".iv-list",
           "attribute": {
@@ -1554,10 +1607,12 @@
         },
         "extraRoles": [
           "Common / Collection tabs",
-          "Common / Collection empty"
+          "Common / Collection empty",
+          "Common / Inventory List_1",
+          "Modal / Shared header"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 531:2993 → List_1 1341:25475 → List module 1301:11623; real inv.js binding to shared frame/header/tab/slot; independent runtime pending"
       },
       "approvedExclusion": null
     },
@@ -1964,10 +2019,17 @@
         },
         "extraRoles": [
           "Content / Section",
-          "Content / Description"
+          "Content / Description",
+          "Row / Label + value"
         ],
-        "resolvedInstances": false,
-        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+        "resolvedInstances": true,
+        "source": "Figma 1542:13871 actual shared header, description, stack, section, two rows, footer; app.js preserves account actions; independent runtime pending",
+        "counts": {
+          "Row / Label + value": {
+            "min": 2,
+            "max": 2
+          }
+        }
       },
       "approvedExclusion": null
     },

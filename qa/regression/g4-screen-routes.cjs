@@ -1,6 +1,14 @@
 // 20 G4: Figma 04 Screens 케이스 → 실제 게임 경로(Claude 독립 QA). open은 페이지 안에서 실행할 JS 문자열.
 const DLG='dialog.vc-modal[open]',QV='#qa338v';
+const TP=(k)=>`(async()=>{const c={H1:[HCX[1],-8,HL[1]],B:[BCX,BCZ,0],P:[PCX,PCZ,0]}['${k}'];me.position.set(c[0],me.position.y,c[1]);me.userData.lvl=c[2];await new Promise(r=>setTimeout(r,2500))})()`;
+const ZD={selector:'.vc-zone-hud > .vc-dock',attribute:{name:'aria-label',value:'퀵메뉴'}};
 module.exports=[
+ /* 상영관 · 아지트: 구역 좌표로 이동 후 zone HUD */
+ {id:'529:1525',open:TP('H1'),rootSelector:'#ui545 .vc-zone-hud[data-zone="hall"]',identity:ZD},
+ {id:'529:1929',open:TP('P'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
+ {id:'543:5481',open:TP('B'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
+ {id:'531:5818',open:"(async()=>{const c=[HCX[1],-8,HL[1]];me.position.set(c[0],me.position.y,c[1]);me.userData.lvl=c[2];await new Promise(r=>setTimeout(r,2500));[...document.querySelectorAll('#ui545 .vc-zone-hud button')].find(b=>b.getClientRects().length&&/관람 모드/.test(b.getAttribute('aria-label')||''))?.click();await new Promise(r=>setTimeout(r,800))})()",rootSelector:'dialog.vc-modal[open]',identity:{selector:'.vc-modal-title, .cine-dialog-title',text:'관람 모드'}},
+
  {id:'543:5320',open:'0',rootSelector:'#ui545',identity:{selector:'.vc-hud:not(.vc-zone-hud) > .vc-dock',attribute:{name:'aria-label',value:'퀵메뉴'}}},
  {id:'543:5386',open:"document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel').click()",rootSelector:'#ui545',identity:{selector:'.vc-channel-menu:not([hidden])',attribute:{name:'role',value:'listbox'}}},
  {id:'531:4275',open:"QA338.view({pattern:'notice',html:'<div class=\"tx\">안내 표본</div>',modal:1,btns:[['확인']]})",rootSelector:QV,identity:{selector:'.cine-dialog-frame',attribute:{name:'data-kind',value:'notice'}}},

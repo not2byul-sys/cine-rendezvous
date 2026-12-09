@@ -43,7 +43,7 @@ function g2CheckWorld(issues){
  for(const [i,s] of g2World.entries()){const k='world/'+s.kind+'/'+i,e=s.el,c=getComputedStyle(e),r=e.getBoundingClientRect();
  if(s.kind==='overlay'){const a=e.querySelector('.cine-overlay__art').getBoundingClientRect();near(k+' square',a.width,a.height);if(a.width===400)near(k+' stack height',e.querySelector('.cine-overlay__stack').getBoundingClientRect().height,593);eq(k+' blur',getComputedStyle(e,'::before').backdropFilter,'blur(5px)');if(!s.img.complete||!s.img.naturalWidth)issues.push(k+' chocolate artwork unavailable');}
  if(s.kind==='npc'){eq(k+' height',r.height,32);eq(k+' radius',parseFloat(c.borderTopLeftRadius),8);col(k+' bg',c.backgroundColor,s.state==='hover'?'rgba(245,235,223,.12)':'transparent');col(k+' ink',c.color,s.role==='farewell'?'rgba(245,235,223,.65)':'#f5ebdf');}
- if(s.kind==='npcMenu'){eq(k+' height',r.height,142);eq(k+' width',r.width,150);eq(k+' children',e.children.length,4);eq(k+' blur',c.backdropFilter,'blur(18px)')}
+ if(s.kind==='npcMenu'){eq(k+' height',r.height,142);eq(k+' width',r.width,150);eq(k+' children',e.children.length,4);eq(k+' blur',c.backdropFilter,'blur(9px)')}
  if(s.kind==='plate')eq(k+' height',r.height,27);
  if(s.kind==='self'){eq(k+' width',r.width,19);eq(k+' height',r.height,19)}
  if(s.kind==='speech'){eq(k+' height',r.height,42);eq(k+' radius',parseFloat(c.borderTopLeftRadius),11);col(k+' color',c.color,'#2a1418')}
@@ -54,7 +54,7 @@ function g2CheckWorld(issues){
  if(s.kind==='giftBody'){eq(k+' height',r.height,42);col(k+' background',c.backgroundColor,'#f0d5d6')}
  if(s.kind==='control'){eq(k+' width',r.width,s.type==='action'?36:28);eq(k+' height',r.height,36)}
  if(s.kind==='chip'){eq(k+' width',r.width,44);eq(k+' height',r.height,44);const sw=e.firstChild.getBoundingClientRect();eq(k+' swatch width',sw.width,36);eq(k+' swatch height',sw.height,36)}
- if(s.kind==='palette'){eq(k+' count',e.children.length,s.items.length);eq(k+' gap',parseFloat(c.gap),5);if(r.width===490)eq(k+' source height',r.height,191);for(const b of e.children)eq(k+' chip height',b.getBoundingClientRect().height,44)}
+ if(s.kind==='palette'){eq(k+' count',e.children.length,s.items.length);eq(k+' gap',parseFloat(c.gap),matchMedia('(max-width:480px)').matches?4:5);if(r.width===490)eq(k+' source height',r.height,191);for(const b of e.children)eq(k+' chip height',b.getBoundingClientRect().height,44)}
  if(r.right>innerWidth)issues.push(k+' page overflow');
  }eq('world/editor variants',g2World.length,20);
 }

@@ -223,6 +223,124 @@
           "max": 1
         }
       ]
+    },
+    "Common / Collection tabs": {
+      "master": {
+        "selector": ".cine-tabs",
+        "file": "ui545/components/selection.css",
+        "ruleSelector": ".cine-tabs",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": [
+        {
+          "selector": ".cine-tab[data-type=\"pill\"]",
+          "file": "ui545/components/selection.css",
+          "ruleSelector": ".cine-tab",
+          "property": "height",
+          "value": null,
+          "min": 3,
+          "max": 4
+        }
+      ]
+    },
+    "Common / Collection grid": {
+      "master": {
+        "selector": ".cine-list-module__grid",
+        "file": "ui545/components/special-list.css",
+        "ruleSelector": ".cine-list-module__grid",
+        "property": "display",
+        "value": "grid"
+      },
+      "children": [
+        {
+          "selector": ".cine-slot",
+          "file": "ui545/components/inventory.css",
+          "ruleSelector": ".cine-slot",
+          "property": "display",
+          "value": "flex",
+          "min": 1
+        }
+      ]
+    },
+    "Common / Collection empty": {
+      "master": {
+        "selector": ".cine-empty",
+        "file": "ui545/components/inventory.css",
+        "ruleSelector": ".cine-empty",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": []
+    },
+    "Common / Notebook": {
+      "master": {
+        "selector": ".cine-notebook",
+        "file": "ui545/components/special-list.css",
+        "ruleSelector": ".cine-notebook",
+        "property": "display",
+        "value": null
+      },
+      "children": [
+        {
+          "selector": ".cine-notebook__tabs",
+          "file": "ui545/components/special-list.css",
+          "ruleSelector": ".cine-notebook__tabs",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-tab[data-type=\"underline\"]",
+          "file": "ui545/components/selection.css",
+          "ruleSelector": ".cine-tab",
+          "property": "height",
+          "value": null,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Common / Ticket slot": {
+      "master": {
+        "selector": ".cine-list-ticket",
+        "file": "ui545/components/special-list.css",
+        "ruleSelector": ".cine-list-ticket",
+        "property": "display",
+        "value": "grid"
+      },
+      "children": []
+    },
+    "Content / Section": {
+      "master": {
+        "selector": ".cine-content-section",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-content-section",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": [
+        {
+          "selector": ".cine-content-section__body",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-content-section__body",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Content / Description": {
+      "master": {
+        "selector": ".cine-content-description",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-content-description",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": []
     }
   },
   "cases": [
@@ -873,7 +991,22 @@
       "unmappedInstanceNames": [
         "Modal / 가방"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"snack\"]:has(.cine-list-module__grid>.cine-slot)",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "snack"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Collection grid"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -884,7 +1017,27 @@
       "unmappedInstanceNames": [
         "Modal / 가방"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"ticket\"]",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "ticket"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Ticket slot"
+        ],
+        "resolvedInstances": false,
+        "counts": {
+          "Common / Ticket slot": {
+            "min": 1
+          }
+        },
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -895,7 +1048,22 @@
       "unmappedInstanceNames": [
         "Modal / 가방"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"things\"]",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "things"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Notebook"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -906,7 +1074,22 @@
       "unmappedInstanceNames": [
         "Modal / 수집함"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"etc\"]",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "etc"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Collection grid"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -917,7 +1100,22 @@
       "unmappedInstanceNames": [
         "Modal / 수집함"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"people\"]",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "people"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Collection grid"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -928,7 +1126,22 @@
       "unmappedInstanceNames": [
         "Modal / 수집함"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"wrap\"]",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "wrap"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Collection grid"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -939,7 +1152,22 @@
       "unmappedInstanceNames": [
         "Modal / 수집함"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"notebook\"][data-tab=\"photo\"]",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "photo"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Collection grid"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -950,7 +1178,22 @@
       "unmappedInstanceNames": [
         "Modal / 가방"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open] .iv-list[data-kind=\"bag\"][data-tab=\"snack\"]:has(>.iv-content>.cine-empty)",
+        "identity": {
+          "selector": ".iv-list",
+          "attribute": {
+            "name": "data-tab",
+            "value": "snack"
+          }
+        },
+        "extraRoles": [
+          "Common / Collection tabs",
+          "Common / Collection empty"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1070,7 +1313,16 @@
         "Modal / Alert"
       ],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"alert\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "루프탑 출입문"
+        },
+        "extraRoles": [],
+        "resolvedInstances": true,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1151,7 +1403,19 @@
         "Content / Section",
         "Row / Label + value"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"form\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "아이디·비밀번호 관리"
+        },
+        "extraRoles": [
+          "Content / Section",
+          "Content / Description"
+        ],
+        "resolvedInstances": false,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1211,7 +1475,25 @@
         "Pattern / 아이디 등록",
         "Content / Section"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#qa338v[data-cine-pattern=\"form\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "가방과 수첩을 사용해볼까요?"
+        },
+        "extraRoles": [
+          "Pattern / Form",
+          "Content / Section"
+        ],
+        "resolvedInstances": true,
+        "counts": {
+          "Input": {
+            "min": 2,
+            "max": 2
+          }
+        },
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1229,7 +1511,25 @@
         "Pattern / 이어하기",
         "Content / Section"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#qa338v[data-cine-pattern=\"form\"]",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "이어하기"
+        },
+        "extraRoles": [
+          "Pattern / Form",
+          "Content / Section"
+        ],
+        "resolvedInstances": true,
+        "counts": {
+          "Input": {
+            "min": 2,
+            "max": 2
+          }
+        },
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     },
     {
@@ -1318,7 +1618,16 @@
         "Modal / Alert"
       ],
       "unmappedInstanceNames": [],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": ".vc-modal[open][data-cine-pattern=\"alert\"]:has(.cine-dialog-title)",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "조작 방법"
+        },
+        "extraRoles": [],
+        "resolvedInstances": true,
+        "source": "5526913 production DOM and existing shared CSS; 20-3 candidate, independent real-game verification pending"
+      },
       "approvedExclusion": null
     }
   ]

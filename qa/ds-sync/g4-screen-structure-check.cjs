@@ -2,10 +2,11 @@
 const contract=require('./g4-screen-structure-contract.json');
 // Roles are observed in the actual page. A class alone is insufficient:
 // same-origin shared stylesheet selector/property, visible nesting and computed value are checked.
-function observe({spec,rootSelector,identity}){
+function observe({spec,rootSelector,identity,shadowHostSelector}){
  const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';
  const find=(root,s)=>[...(root.matches?.(s)?[root]:[]),...root.querySelectorAll(s)].filter(visible);
- const roots=[...document.querySelectorAll(rootSelector)].filter(visible);
+ const scope=shadowHostSelector?document.querySelector(shadowHostSelector)?.shadowRoot:document;
+ const roots=scope?[...scope.querySelectorAll(rootSelector)].filter(visible):[];
  const out={width:innerWidth,url:location.href,rootCount:roots.length,identityMatches:false,roles:[]};
  if(roots.length!==1)return out;
  const root=roots[0];
@@ -18,7 +19,7 @@ function observe({spec,rootSelector,identity}){
    if(r.selectorText&&r.style&&r.selectorText.split(',').map(s=>s.trim()).includes(role.ruleSelector)&&el.matches(role.ruleSelector)&&r.style.getPropertyValue(role.property).trim())return true;
    if(r.cssRules&&walk(r.cssRules))return true;
   }return false}
-  for(const sheet of document.styleSheets){if(!sheet.href||sheet.disabled||(sheet.media.mediaText&&!matchMedia(sheet.media.mediaText).matches))continue;
+  for(const sheet of (el.getRootNode().styleSheets||[])){if(!sheet.href||sheet.disabled||(sheet.media.mediaText&&!matchMedia(sheet.media.mediaText).matches))continue;
    const url=new URL(sheet.href,location.href);
    if(url.origin!==location.origin||!url.pathname.endsWith('/'+role.file))continue;
    try{if(walk(sheet.cssRules))return true}catch{}
@@ -62,7 +63,7 @@ async function inspectScreen(page,caseId,contract){
  const c=contract.cases.find(x=>x.id===caseId);if(!c)throw Error('unknown Figma case');
  if(!c.runtimeRoute)throw Error('runtime route not approved: '+caseId);
  const spec=Object.fromEntries([...new Set([...c.knownRoles,...(c.runtimeRoute.extraRoles||[])])].map(k=>[k,contract.roles[k]]));
- const obs=await page.evaluate(observe,{spec,rootSelector:c.runtimeRoute.rootSelector,identity:c.runtimeRoute.identity});
+ const obs=await page.evaluate(observe,{spec,rootSelector:c.runtimeRoute.rootSelector,identity:c.runtimeRoute.identity,shadowHostSelector:c.runtimeRoute.shadowHostSelector});
  return {...obs,caseId};
 }
 function audit(observations,contract){

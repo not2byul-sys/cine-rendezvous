@@ -157,7 +157,7 @@ function openAccount(){const body=E('div','vc-settings'),info=E('div','vc-settin
  info.append(E('strong','',id||'등록된 아이디가 없어요.'),E('small','',id?'등록된 기록을 관리할 수 있어요.':'아이디 등록 후 가방과 수집함의 기록을 저장할 수 있어요.'));body.append(info);
  const g=E('div','vc-settings-group'),reg=settingsRow('아이디 등록','닉네임과 숫자 4자리 비밀번호',()=>{modal.close();safe(()=>A.qa341new())});reg.disabled=!!id;
  g.append(reg,settingsRow('기록 불러오기','등록한 아이디와 비밀번호로 이어하기',()=>{modal.close();safe(()=>A.qa341load())}));body.append(g);
- modal.open({title:'아이디·비밀번호 관리',content:body,buttons:[{label:'뒤로',onClick:()=>{openSettings();return false}},ok('닫기')]})}
+ modal.open({form:true,title:'아이디·비밀번호 관리',content:body,buttons:[{label:'뒤로',onClick:()=>{openSettings();return false}},ok('닫기')]})}
 /* 창이 열려 있을 때 뜨는 알림은 창 위(최상위 레이어)에 보이게 */
 safe(()=>{const t=$('toast');if(!t||!t.showPopover)return;new MutationObserver(()=>{safe(()=>{const need=!t.hidden&&!!D.querySelector('dialog[open]');if(need){if(!t.hasAttribute('popover'))t.setAttribute('popover','manual');if(!t.matches(':popover-open'))t.showPopover()}else if(t.hasAttribute('popover')){if(t.matches(':popover-open'))t.hidePopover();t.removeAttribute('popover')}})}).observe(t,{attributes:true,attributeFilter:['hidden']})});
 /* 이름이 바뀐 메뉴(수첩 → 수집함)에 맞춰 획득 알림 문구만 고친다. 소문은 그대로 가방의 수첩에 적힌다 */

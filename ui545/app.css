@@ -133,7 +133,7 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 .vc-modal .iv-card{position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;background:none;box-shadow:none}
 .vc-modal .iv-card::before,.vc-modal .iv-card::after{content:none!important}
 /* 운영 전역 button 규칙(안쪽 여백·테두리)이 새 창 안으로 새지 않게 */
-.vc-modal button:not(.cine-icon-btn),dialog.iv-full-view button{letter-spacing:0;box-shadow:none}
+.vc-modal button:not(.cine-icon-btn):not(.cine-tab),dialog.iv-full-view button{letter-spacing:0;box-shadow:none}
 
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
 html.ui545 body #actorMenu[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -704,7 +704,7 @@ html.ui545 .vc-modal .vc-order-grid{gap:var(--cine-live-order-grid-gap)}
 html.ui545 .vc-modal .vc-order-card{padding:var(--cine-live-order-pad);gap:var(--cine-live-order-gap)}
 html.ui545 .vc-modal .vc-order-visual{height:var(--cine-live-order-image-height)}
 html.ui545 .vc-modal .vc-order-description{font-size:var(--cine-live-order-description)}
-html.ui545 .vc-modal .iv-list .iv-grid{gap:var(--cine-live-inventory-grid-gap)}
+html.ui545 .vc-modal .iv-list .iv-grid:not(.cine-list-module__grid){gap:var(--cine-live-inventory-grid-gap)}
 html.ui545 .vc-modal .iv-list .iv-item:not(.cine-slot):not(.iv-locked):not([data-item-kind=ticket]) .iv-label{min-height:var(--cine-live-inventory-label-height);padding:var(--cine-live-inventory-label-pad)}
 html.ui545 .vc-modal .iv-list .iv-label strong:not(.cine-slot__name){font-size:var(--cine-live-inventory-name)}
 html.ui545 .vc-modal .iv-list .iv-label small:not(.cine-slot__subtitle){font-size:var(--cine-live-inventory-subtitle)}
@@ -772,7 +772,7 @@ html.ui545 .vc-modal .iv-list .iv-tabs:not(.cine-tabs){
  border-radius:var(--size-inventory-tabbar-radius);background:var(--cine-modal-secondary);
  margin-bottom:var(--size-inventory-tabbar-bottom-gap);
 }
-html.ui545 .vc-modal .iv-list[data-tab=photo] :is(.iv-item,.iv-card,.iv-image,.iv-image img){border-radius:var(--size-inventory-photo-radius)}
+html.ui545 .vc-modal .iv-list[data-tab=photo] :is(.iv-item:not(.cine-slot),.iv-item:not(.cine-slot) .iv-card,.iv-image:not(.cine-special-media),.iv-image:not(.cine-special-media) img){border-radius:var(--size-inventory-photo-radius)}
 
 /* 684:9678 Order / Square card. The regular 100/84px artwork layout remains the default. */
 html.ui545 .vc-modal .vc-order-visual[data-shape=square]{height:auto;aspect-ratio:1;min-height:0}

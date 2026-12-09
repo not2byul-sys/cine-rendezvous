@@ -3595,7 +3595,7 @@ function actorFrontPoint(target){const u=target.userData,zone=curZone(target),r=
 function qaNpcReachablePoint(target){
  let p=actorFrontPoint(target);if(p||!me||target.userData.remote)return p;
  const u=target.userData,zone=curZone(target);
- if(u.seat||u.counterStaff||zone!==curZone(me))return null;
+ if(u.seat||u.counterStaff||u.trayVendor||zone!==curZone(me))return null;
  const origin=target.position.clone(),origHome=u.roamHome&&u.roamHome.clone(),lvl=u.lvl;
  for(const radius of [1.0,1.6,2.4,3.2,4.0,5.2])for(let n=0;n<24;n++){
    const a=n*Math.PI/12,x=origin.x+Math.sin(a)*radius,z=origin.z+Math.cos(a)*radius;
@@ -3633,25 +3633,66 @@ function actorMenuTick(){const session=ACTOR_SESSION;if(!session)return;const ta
  if(session.phase==='greeting'&&performance.now()/1000>=target.userData.introUntil){dismissActor();return}
  if(session.phase==='panel'&&$('pn').hidden&&!target.userData.flowerPurchase){dismissActor();return}
  if(session.phase==='chat'&&!$('mpchat')?.classList.contains('open')){dismissActor();return}
- const el=$('actorMenu');if(!el)return;const p=target.position.clone();p.y+=2.5*target.scale.y;p.project(C);el.hidden=p.z< -1||p.z>1;
- // NPC dialogue is anchored to the projected actor; remote player chips remain fixed.
- if(el.dataset.dialogue!=='npc'){el.hidden=false;return}
- if(p.z< -1||p.z>1||Math.abs(p.x)>1.1||Math.abs(p.y)>1.1){el.hidden=true;return}
- el.hidden=false;
- if(el.dataset.awaiting==='true'||!el.offsetWidth||!el.offsetHeight)return;
+ const el=$('actorMenu');if(el&&el.dataset.dialogue!=='npc')el.hidden=false;
+}
+function cinePlaceNpcPopover(){
+ const target=ACTOR_SESSION?.target,el=$('actorMenu');
+ if(!target||el?.dataset.dialogue!=='npc')return;
+ const p=target.localToWorld(new THREE.Vector3(0,2.5,0)).project(C);
+ el.hidden=p.z< -1||p.z>1||Math.abs(p.x)>1.1||Math.abs(p.y)>1.1;
+ if(el.hidden||el.dataset.awaiting==='true')return;
+ const w=el.offsetWidth,h=el.offsetHeight;
+ if(!w||!h)return;
+
  const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0;
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
+ const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
  const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
- const q=cineNpcPopoverPlacement({x,y,w:el.offsetWidth,h:el.offsetHeight,left:vx,top:vy,right:vx+vw,bottom:dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76,mobile:vw<=699});
- el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');el.dataset.placement=q.side;
+ const speech=[target.userData.b,me?.userData.b].map(sprite=>cineSpeechRect(sprite,C,innerWidth,innerHeight)).filter(Boolean);
+ const q=cineNpcPopoverPlacement({x,y,w,h,left:vx,top:vy,right:vx+vw,bottom,mobile:vw<=699,speech});
+ // Keep a blocked menu measurable so it can return as soon as room opens up.
+ el.dataset.placement=q?.side||'blocked';
+ if(!q)return;
+ el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');
 }
-function cineNpcPopoverPlacement({x,y,w,h,left,top,right,bottom,mobile}){
- const pad=12,gap=12,minX=left+pad,maxX=Math.max(minX,right-pad-w),minY=top+pad,maxY=Math.max(minY,bottom-pad-h);
+function cineSpeechRect(sprite,camera,width,height){
+ if(!sprite?.visible||!sprite.parent?.visible||sprite.material.opacity<=0)return null;
+ const center=sprite.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
+ const depth=-center.z;
+ if(depth<camera.near||depth>camera.far)return null;
+ // Use the same view-space size and anchor as the Three.js perspective sprite shader.
+ const scale=sprite.getWorldScale(new THREE.Vector3());
+ const attenuation=sprite.material.sizeAttenuation===false?1:1/depth;
+ const w=Math.abs(scale.x*camera.projectionMatrix.elements[0]*width/2*attenuation);
+ const h=Math.abs(scale.y*camera.projectionMatrix.elements[5]*height/2*attenuation);
+ center.applyMatrix4(camera.projectionMatrix);
+ const left=(center.x+1)*width/2-w*sprite.center.x;
+ const top=(1-center.y)*height/2-h*(1-sprite.center.y);
+ const right=left+w,bottom=top+h;
+ return right>0&&left<width&&bottom>0&&top<height?{left,top,right,bottom}:null;
+}
+function cineNpcPopoverPlacement({x,y,w,h,left,top,right,bottom,mobile,speech=[]}){
+ const pad=12,gap=12,minX=left+pad,maxX=right-pad-w,minY=top+pad,maxY=bottom-pad-h;
+ if(maxX<minX||maxY<minY)return null;
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  let px=x+gap,py=clamp(y,minY,maxY),side='right';
  if(px>maxX){px=x-gap-w;side='left'}
- if(px<minX||px>maxX){if(mobile){px=(left+right-w)/2;py=maxY;side='bottom'}else{px=clamp(px,minX,maxX);side='clamped'}}
- return {x:clamp(px,minX,maxX),y:py,side};
+ if(px<minX||px>maxX){if(mobile){px=(left+right-w)/2;py=maxY;side='bottom'}else{side='clamped'}}
+ px=clamp(px,minX,maxX);
+ const fits=(a,b)=>speech.every(r=>a+w+gap<=r.left||a>=r.right+gap||b+h+gap<=r.top||b>=r.bottom+gap);
+ if(fits(px,py))return {x:px,y:py,side};
+
+ const xs=[px,minX,maxX,x+gap,x-gap-w],ys=[py,minY,maxY,y];
+ for(const r of speech){
+  xs.push(r.left-gap-w,r.right+gap);
+  ys.push(r.top-gap-h,r.bottom+gap);
+ }
+ let best=null,distance=Infinity;
+ for(const x_ of new Set(xs.map(n=>clamp(n,minX,maxX))))for(const y_ of new Set(ys.map(n=>clamp(n,minY,maxY)))){
+  const d=(x_-px)**2+(y_-py)**2;
+  if(d<distance&&fits(x_,y_)){best={x:x_,y:y_,side:'adjusted'};distance=d}
+ }
+ return best;
 }
 function npcReplyText(target,message){const name=target.userData.displayName,text=String(message||'').trim().toLowerCase(),intro=CHARINFO[name],prefix=name==='비토 콜레오네'?'친구여, ':name==='마커스 교수'?'흥미롭군요. ':name==='알프레도 할아버지'?'허허, ':'';let answer;
  if(/고마|감사|잘\s*가|안녕히|다음에/.test(text))answer='좋은 영화와 함께 즐거운 시간 보내세요. 또 이야기해요.';
@@ -4494,18 +4535,20 @@ function mkVendor(){const v=mk('꽃 파는 소녀',0,{skin:SK.lt,hair:0x523626,h
    {const hd=new THREE.Mesh(new THREE.TorusGeometry(.3,.018,8,24,Math.PI),WK);hd.position.set(0,.13,0);tr.add(hd)}
 const ST=new THREE.MeshPhongMaterial({color:0x6e3e1a});[-1,1].forEach(sx=>{const A=new THREE.Vector3(sx*.32,.78+.14,.5+.15),Bv=new THREE.Vector3(sx*.14,1.12,.05),L=A.distanceTo(Bv),st=new THREE.Mesh(new THREE.BoxGeometry(.03,L,.012),ST);st.position.copy(A).add(Bv).multiplyScalar(.5);st.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());v.children[0].add(st)});
   return v}
-/* 상영관 안을 오가는 쟁반 간식 상인(관마다 1명). 터치하면 사탕·초콜릿만 판매 */
+/* 로비 지정 위치에서 대기하는 꽃 판매 NPC. */
 var VENDS=[];
-function vendInit(){/* 로비를 오가는 쟁반 간식 상인 1명 */const v=mkVendor();v.userData.static=1;v.userData.trayVendor=true;v.userData.lvl=0;v.position.set(1.6,0,9);v.rotation.y=0;
+function vendInit(){const v=mkVendor();v.userData.static=1;v.userData.trayVendor=true;v.userData.lvl=0;v.position.set(1.6,0,9);v.rotation.y=0;
   const hb=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.6,1.4),new THREE.MeshBasicMaterial({visible:false}));hb.position.y=1.2;v.add(hb);hb.userData.act={avatar:v,now:1,fn:()=>selectAvatar(v),pt:{x:1.6,z:9,zone:'L0'}};INTER.push(hb);
-  VENDS.push({v,id:0,cx:1.6,z0:8.6,z1:15.4,dir:1,hb})}
+  VENDS.push({v,hb})}
 function vendTick(dt){if(!VENDS||!VENDS.length)return;const t=performance.now()/1000;VENDS.forEach(o=>{const v=o.v,u=v.userData;v.visible=space===0||space===-1;if(!v.visible)return;
  const busy=!!u.interactionPause||!!u.giftEating||!!u.flowerPurchase||(!$('pn').hidden&&ORD&&ORD.v==='vendor'&&VSTAFF.vendor===v);
  if(!busy&&!u.b&&t>=(u.nextSalesCall||0)){(typeof sayBAmb==='function'?sayBAmb:sayB)(v,'장미꽃 한 송이, 꽃다발 있어요.',4);u.nextSalesCall=t+12+Math.random()*5}
- if(busy){if(!u.giftEating){idlePose(v);if(me&&(!u.interactionPause||ACTOR_SESSION?.phase!=='approach'))v.rotation.y=Math.atan2(me.position.x-v.position.x,me.position.z-v.position.z)}}else{let nextZ=v.position.z+o.dir*.5*dt;if(nextZ<o.z0||nextZ>o.z1){o.dir*=-1;nextZ=Math.max(o.z0,Math.min(o.z1,nextZ))}const nextX=o.cx+Math.sin((nextZ-o.z0)/(o.z1-o.z0)*Math.PI)*.65;
- const blockedByUser=me&&curZone(me)==='L0'&&Math.hypot(me.position.x-nextX,me.position.z-nextZ)<1.15;
- if(blockedByUser){o.dir*=-1;idlePose(v)}else{const dx=nextX-v.position.x,dz=nextZ-v.position.z;v.position.x=nextX;v.position.z=nextZ;v.rotation.y=Math.atan2(dx,dz);u.walkPhase=(u.walkPhase||0)+Math.hypot(dx,dz)*14;walkPose(v,u.walkPhase/10)}}
- if(!u.giftEating&&u.arms)u.arms.forEach(a=>a.rotation.x=-.75);v.position.y=targetY(v);o.hb.userData.act.pt.x=v.position.x;o.hb.userData.act.pt.z=v.position.z+.9})}
+ if(!u.giftEating){
+  idlePose(v,dt);
+  if(busy&&me&&(!u.interactionPause||ACTOR_SESSION?.phase!=='approach'))v.rotation.y=Math.atan2(me.position.x-v.position.x,me.position.z-v.position.z);
+  if(u.arms)u.arms.forEach(a=>a.rotation.x=-.75);
+ }
+ v.position.y=targetY(v);o.hb.userData.act.pt.x=v.position.x;o.hb.userData.act.pt.z=v.position.z+.9})}
 /* QA06: sliding shelf, closed club door, then invitation-gated entry. */
 var DOOR_T=-1;var SHELF_REVEALED=false,SHELF_T=0;
 function doorPlace(){if(typeof TRAP==='undefined'||!TRAP.userData.hb||!window.SHELF)return;const z=Math.max(2.6,Math.min(LD-1.2,SHELF.g.position.z));TRAP.position.z=TRAP.z=z;TRAP.userData.hb.position.z=z;TRAP.userData.hb.userData.act.pt.z=z}
@@ -6145,7 +6188,7 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
    const wpx=hpx*(s.scale.x/(s.scale.y||1)),sx=(V2.x+1)/2*W,sy=(1-V2.y)/2*H;let base=0;try{const tg=o.getObjectByName('avatar-tag');if(tg&&tg.visible){tg.getWorldPosition(V3);const td=cam.distanceTo(V3);V3.project(C);const tsy=(1-V3.y)/2*H,th=tg.userData.px?tg.userData.px[1]:tg.scale.y*ps/(td*tf)*H,tTop=tsy-(1-tg.center.y)*th;base=(sy+u.cy0*hpx)-(tTop-4)}}catch(e){}/* QA214: 말풍선 아래를 이름표 바로 위에 붙임(앉은 사람·작아진 말풍선이 공중에 뜨지 않게) */L.push({s,u,d,hpx,base,x0:sx-wpx/2,x1:sx+wpx/2,top:sy-(1-u.cy0)*hpx,bot:sy+u.cy0*hpx})});
   // Never slide bubbles independently of the speaking avatar. Hide fully offscreen speakers.
   L.sort((a,b)=>a.d-b.d);L.forEach(b=>{const cx=(b.x0+b.x1)/2;b.s.center.x=.5;if(cx<0||cx>W){b.s.visible=false;return}const off=b.base||0;b.s.center.y=b.u.cy0-off/Math.max(1,b.hpx);b.s.renderOrder=2000-Math.round(b.d*10);b.s.updateMatrix();if(b.s.parent)b.s.matrixWorld.multiplyMatrices(b.s.parent.matrixWorld,b.s.matrix)});
- }catch(e){}}/* QA436: 따로 도는 프레임 루프 대신 화면을 그리기 직전에 맞춤 — 카메라·사람이 움직인 같은 프레임에 붙어 한 박자 늦게 따라오지 않음 */(function hook(){if(typeof S==='undefined'||!S){setTimeout(hook,200);return}const o=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o&&o.apply(this,arguments)}catch(e){}if(typeof C!=='undefined'&&cam===C)tick()}})();
+ }catch(e){}}/* QA436: 따로 도는 프레임 루프 대신 화면을 그리기 직전에 맞춤 — 카메라·사람이 움직인 같은 프레임에 붙어 한 박자 늦게 따라오지 않음 */(function hook(){if(typeof S==='undefined'||!S){setTimeout(hook,200);return}const o=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o&&o.apply(this,arguments)}catch(e){}if(typeof C!=='undefined'&&cam===C){tick();cinePlaceNpcPopover()}}})();
 
  /* 2) 입구 분홍 발판 — 불어 「Ciné Rendez-vous」 + 바깥 테두리 무늬 */
  try{const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const c=cv.getContext('2d'),W=1024,H=512;
@@ -7829,6 +7872,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
 /* NPC answers are one compact vertical list, separate from the permanent HUD.
    Existing multiplayer action chips and object controls remain unchanged. */
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"]{left:var(--cine-npc-left,12px)!important;right:auto!important;top:var(--cine-npc-top,60px)!important;bottom:auto!important;transform:none!important;display:flex;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:min(150px,calc(100vw - 32px))!important/* 사용자 12/04: 액션명 8자(14px×8=112) + 행 좌우 12 + 창 6 + 테두리 1 */;max-width:calc(100vw - 32px)!important;max-height:min(38dvh,310px);overflow-y:auto!important;overscroll-behavior:contain;gap:0!important;padding:6px!important;box-sizing:border-box!important;background:var(--hud-c-bg)!important;border:var(--hud-c-bd)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important/* 사용자 12/04: 팝오버만 위쪽 빛 반사선(두께감) 삭제, 바깥 그림자는 유지 */;backdrop-filter:var(--hud-c-blur)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;animation:none!important}
+html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"][data-placement="blocked"]{visibility:hidden!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button{width:100%;flex:none;justify-content:flex-start!important;text-align:left!important;color:#F5EBDF!important;background:transparent!important;border-radius:8px!important;border:0!important;min-height:38px!important;height:auto!important;white-space:nowrap!important;min-width:0!important;padding:4px 12px!important;box-shadow:none!important;font:500 14px/22px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button::before{content:none!important}
 html.ui545 body #actorMenu[id][id][id][data-dialogue="npc"] button[data-a="actorGift"]::before{content:none!important;display:none!important}

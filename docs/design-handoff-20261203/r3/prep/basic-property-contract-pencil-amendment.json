@@ -1,0 +1,109 @@
+{
+  "status": "exact additive amendment; retain original frozen contract and apply to produce v2; no runtime modifications",
+  "baseCommit": "3534696360bb3e1e300aea3a6ac7e3be6ed26eff",
+  "baseSha256": "6e7006ae9ca14f0be7984c5ddd4d3eb0c9914e51c22b777e12f7199d1cc6b947",
+  "variantId": "654:7227",
+  "metadata": [
+    {
+      "nodeId": "791:9023",
+      "nodeRole": "lucide/pencil",
+      "figmaProperty": "strokeTopWeight",
+      "cssTarget": ".cine-name-field .cine-name-field__edit svg",
+      "cssProperty": "stroke-width",
+      "variableIds": [
+        "VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885"
+      ],
+      "provisionalCanonicalNames": [
+        null
+      ],
+      "note": "External icon master 2 vs actual visible Vector 1.33 override: do not force inherited master stroke onto rendered path. Resolve visible override in asset.",
+      "reason": "Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width",
+      "evidence": "fd077a88ff6e68fedfd502ed1ece657a9828aaf1"
+    },
+    {
+      "nodeId": "791:9023",
+      "nodeRole": "lucide/pencil",
+      "figmaProperty": "strokeBottomWeight",
+      "cssTarget": ".cine-name-field .cine-name-field__edit svg",
+      "cssProperty": "stroke-width",
+      "variableIds": [
+        "VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885"
+      ],
+      "provisionalCanonicalNames": [
+        null
+      ],
+      "note": "External icon master 2 vs actual visible Vector 1.33 override: do not force inherited master stroke onto rendered path. Resolve visible override in asset.",
+      "reason": "Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width",
+      "evidence": "fd077a88ff6e68fedfd502ed1ece657a9828aaf1"
+    },
+    {
+      "nodeId": "791:9023",
+      "nodeRole": "lucide/pencil",
+      "figmaProperty": "strokeLeftWeight",
+      "cssTarget": ".cine-name-field .cine-name-field__edit svg",
+      "cssProperty": "stroke-width",
+      "variableIds": [
+        "VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885"
+      ],
+      "provisionalCanonicalNames": [
+        null
+      ],
+      "note": "External icon master 2 vs actual visible Vector 1.33 override: do not force inherited master stroke onto rendered path. Resolve visible override in asset.",
+      "reason": "Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width",
+      "evidence": "fd077a88ff6e68fedfd502ed1ece657a9828aaf1"
+    },
+    {
+      "nodeId": "791:9023",
+      "nodeRole": "lucide/pencil",
+      "figmaProperty": "strokeRightWeight",
+      "cssTarget": ".cine-name-field .cine-name-field__edit svg",
+      "cssProperty": "stroke-width",
+      "variableIds": [
+        "VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885"
+      ],
+      "provisionalCanonicalNames": [
+        null
+      ],
+      "note": "External icon master 2 vs actual visible Vector 1.33 override: do not force inherited master stroke onto rendered path. Resolve visible override in asset.",
+      "reason": "Figma instance has no stroke paints; four per-side weights are nonpainted container metadata, not vector stroke-width",
+      "evidence": "fd077a88ff6e68fedfd502ed1ece657a9828aaf1"
+    }
+  ],
+  "addedContracts": [
+    {
+      "nodeId": "I791:9023;128:1995",
+      "nodeRole": "Vector",
+      "figmaProperty": "strokeWeight",
+      "cssTarget": ".cine-name-field .cine-name-field__edit svg path",
+      "cssProperty": "stroke-width",
+      "variableIds": [
+        "VariableID:505:918"
+      ],
+      "provisionalCanonicalNames": [
+        "--cine-hud-icon-stroke"
+      ],
+      "note": "Actual painted vector, 1.33px; verify real path geometry and computed stroke."
+    },
+    {
+      "nodeId": "I791:9023;128:1995",
+      "nodeRole": "Vector",
+      "figmaProperty": "strokes",
+      "cssTarget": ".cine-name-field .cine-name-field__edit svg path",
+      "cssProperty": "stroke",
+      "variableIds": [
+        "VariableID:1659:968"
+      ],
+      "provisionalCanonicalNames": [
+        "--cine-modal-ink"
+      ],
+      "note": "Actual painted vector color; verify inherited or explicit path stroke."
+    }
+  ],
+  "expectedCounts": {
+    "variants": 116,
+    "contracts": 1537,
+    "activeRefs": 1644,
+    "metadata": 4
+  },
+  "rule": "For variantId 654:7227, match each metadata row to exactly one original contracts entry by nodeId, figmaProperty and variableIds; move it unchanged plus reason/evidence to variant.metadata, append addedContracts; retain all other original rows. Assert counts and uniqueness; actual vector source was read live. Metadata is not a pass or blanket exemption; assert empty wrapper stroke paint and actual visible path. Lock only after reviewer confirms exact source and metadata handling."
+}

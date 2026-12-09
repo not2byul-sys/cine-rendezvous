@@ -62,7 +62,8 @@ lobbyTools.append(baseChan);
 baseSys.querySelector('[data-action=settings]').before(musicButton);
 baseSys.querySelector('[data-action=mute]').hidden=true;
 base.querySelector('.vc-action').remove();/* 상황 액션은 운영 #ctxbar가 맡는다 */
-base.querySelector('.vc-toast').remove();/* 알림은 운영 toast()가 맡는다 */
+base.querySelector('.vc-toast').remove();/* Runtime uses the single #toast status node. */
+const liveToast=D.getElementById('toast');if(liveToast)liveToast.classList.add('cine-notice-toast');
 /* ── HUD: 상영관·아지트 ─────────────────────────────────── */
 const layer=E('div','vc-hud vc-zone-hud');layer.dataset.theme='cream';layer.hidden=true;root.appendChild(layer);
 const zLeft=E('div','vc-zone-left'),zSys=E('div','vc-system'),zDock=E('nav','vc-dock');zDock.setAttribute('aria-label','퀵메뉴');layer.append(zLeft,zSys,zDock);

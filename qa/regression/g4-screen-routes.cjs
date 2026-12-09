@@ -7,7 +7,6 @@ module.exports=[
  {id:'529:1525',open:TP('H1'),rootSelector:'#ui545 .vc-zone-hud[data-zone="hall"]',identity:ZD},
  {id:'529:1929',open:TP('P'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
  {id:'543:5481',open:TP('B'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
- {id:'531:5818',open:"(async()=>{const c=[HCX[1],-8,HL[1]];me.position.set(c[0],me.position.y,c[1]);me.userData.lvl=c[2];await new Promise(r=>setTimeout(r,2500));[...document.querySelectorAll('#ui545 .vc-zone-hud button')].find(b=>b.getClientRects().length&&/관람 모드/.test(b.getAttribute('aria-label')||''))?.click();await new Promise(r=>setTimeout(r,800))})()",rootSelector:'dialog.vc-modal[open]',identity:{selector:'.vc-modal-title, .cine-dialog-title',text:'관람 모드'}},
 
  {id:'543:5320',open:'0',rootSelector:'#ui545',identity:{selector:'.vc-hud:not(.vc-zone-hud) > .vc-dock',attribute:{name:'aria-label',value:'퀵메뉴'}}},
  {id:'543:5386',open:"document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel').click()",rootSelector:'#ui545',identity:{selector:'.vc-channel-menu:not([hidden])',attribute:{name:'role',value:'listbox'}}},
@@ -28,4 +27,16 @@ module.exports=[
  {id:'531:6317',open:"[...document.querySelectorAll('#ui545 button')].find(b=>b.getClientRects().length&&/설정/.test(b.getAttribute('aria-label')||b.title||''))?.click()",rootSelector:DLG,identity:{selector:'.vc-modal-title, .cine-dialog-title',text:'설정'}},
  {id:'531:6388',open:"(async()=>{[...document.querySelectorAll('#ui545 button')].find(b=>b.getClientRects().length&&/설정/.test(b.getAttribute('aria-label')||b.title||''))?.click();await new Promise(r=>setTimeout(r,500));[...document.querySelectorAll('dialog[open] button')].find(b=>/아이디·비밀번호 관리/.test(b.textContent))?.click()})()",rootSelector:DLG,identity:{selector:'.cine-dialog-title',text:'아이디·비밀번호 관리'}},
  {id:'531:4983',open:"(()=>{HELD.push({k:Object.keys(IT)[0]});const t=NPCS.find(n=>n!==me&&!n.userData.remote&&n.userData.displayName);qa295Open(t)})()",contractRoute:true},
+ /* 20-2 후속(cf1bf64): 계약(JSON) 경로 그대로, 여는 방법만 — Claude 검수 */
+ {"id":"531:5818","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));me.position.set(HCX[1],me.position.y,-8);me.userData.lvl=HL[1];await w(2500);UI545.openViewMode();await w(800)})()","contractRoute":true},
+ {"id":"531:5567","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));PANELS.tt();await w(900)})()","contractRoute":true},
+ {"id":"1743:21798","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));PANELS.tt();await w(900);[...document.querySelectorAll('dialog[open] .cine-screenings button')].find(b=>b.getClientRects().length&&/자세히 보기/.test(b.textContent))?.click();await w(900)})()","contractRoute":true},
+ {"id":"531:5614","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));UI545.openFilmInfo(UI545.hallFilm(1));await w(900)})()","contractRoute":true},
+ {"id":"531:5908","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));PANELS.booth();await w(900)})()","contractRoute":true},
+ {"id":"534:5404","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));PANELS.invite();await w(1200)})()","contractRoute":true},
+ {"id":"531:4936","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));me.position.set(HCX[1],me.position.y,-8);me.userData.lvl=HL[1];await w(2500);HELD.push({k:Object.keys(IT)[0]});try{refreshMe()}catch(e){};qa370Snack();await w(900)})()","contractRoute":true},
+ {"id":"531:5947","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));me.position.set(HCX[1],me.position.y,-8);me.userData.lvl=HL[1];await w(2500);[...document.querySelectorAll('#ui545 .vc-zone-hud .cine-hud-item')].find(b=>b.getClientRects().length&&/좌석표/.test(b.textContent))?.click();await w(1000)})()","contractRoute":true},
+ {"id":"531:5859","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const f=UI545.hallFilm(1);UI545.showFilmEnd(f);await w(900)})()","contractRoute":true},
+ {"id":"1793:16098","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));showActorMenu(NPCS.find(n=>n!==me&&!n.userData.remote&&n.userData.displayName),true);await w(900)})()","contractRoute":true},
+ {"id":"529:1416","open":"0","contractRoute":true},
 ];

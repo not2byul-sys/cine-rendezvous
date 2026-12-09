@@ -806,6 +806,27 @@
         "value": null
       },
       "children": []
+    },
+    "Modal / Structure (no header)": {
+      "master": {
+        "selector": ".cine-dialog-frame",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-frame",
+        "property": "display",
+        "value": "flex"
+      },
+      "variantSelector": ".cine-dialog-frame[data-cine-pattern=\"content\"]",
+      "children": [
+        {
+          "selector": ".cine-dialog-body",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-body",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   },
   "cases": [
@@ -1541,16 +1562,16 @@
       "runtimeRoute": {
         "rootSelector": ".vc-modal[open][data-cine-pattern=\"content\"]:has(.cine-cinema-end)",
         "identity": {
-          "selector": ".cine-dialog-title",
+          "selector": ".cine-cinema-end__title",
           "text": "영화가 끝났습니다."
         },
         "extraRoles": [
-          "Modal / Content frame",
+          "Modal / Structure (no header)",
           "Cinema / End content",
           "Modal / Shared footer"
         ],
         "resolvedInstances": true,
-        "source": "Figma 531:3284 directly read; real end flow; return to lobby and optional director link retained; independent 3-width verification pending",
+        "source": "Figma 531:3284 directly read; real end flow; return to lobby and optional director link retained; independent 3-width verification pending · Claude 20-2 검수: Figma 531:3284 = Modal / Structure(Body content + Footer, 헤더 없음) → 헤더 없는 구조 역할 · 제목은 End content 안",
         "counts": {}
       },
       "approvedExclusion": null

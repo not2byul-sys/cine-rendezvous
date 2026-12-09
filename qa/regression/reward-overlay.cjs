@@ -93,6 +93,8 @@ const IMG = 'qa95_assets/snack/opening-chocolate.png';
   check('버린 뒤 같은 인물에게 다시 선물해도 답례 소품 없음', !(t5b && /‘/.test(t5b)) && s5b.keeps.length === 1, JSON.stringify(s5b) + ' / 화면: ' + t5b);
   await p.evaluate(() => { try { QA338.close(); } catch (e) {} });
 
+  /* 앞 단계에서 대기 중인 카드 화면이 남아 있으면 다음 단계의 확인 창을 밀어내므로, 3초 동안 아무 화면도 뜨지 않을 때까지 받아서 비운다(순서 의존 제거) */
+  for (let quiet = 0, i = 0; quiet < 6 && i < 60; i++) { if (await title()) { quiet = 0; if (!(await take())) await p.evaluate(() => { try { QA338.close(); } catch (e) {} }); } else quiet++; await p.waitForTimeout(500); }
   /* 6) 답례 화면이 다른 QA338 화면(확인 창 등)에 밀려 선택 없이 닫힌 경우: 소품 · 표시 모두 기록되지 않고, 60초 뒤(또는 새로고침 뒤) 다시 받을 수 있다 */
   const who6 = await gift('에밀 감독'); const t6 = await waitItem();
   await p.evaluate(() => { QA338.ask('표본 확인 창', '확인', () => {}); }); await p.waitForTimeout(500);

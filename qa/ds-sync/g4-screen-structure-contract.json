@@ -796,6 +796,16 @@
           "max": 1
         }
       ]
+    },
+    "First entry / Shared actions": {
+      "master": {
+        "selector": ".cine-btn[data-size=\"xlarge\"][data-style=\"primary\"]",
+        "file": "ui545/components/button.css",
+        "ruleSelector": ".cine-btn",
+        "property": "height",
+        "value": null
+      },
+      "children": []
     }
   },
   "cases": [
@@ -810,14 +820,25 @@
         "다시 뽑기",
         "go · 이대로 입장"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#qa338v[data-cine-entry=\"confirm\"]",
+        "identity": {
+          "selector": ".go",
+          "text": "이대로 입장"
+        },
+        "extraRoles": [
+          "First entry / Shared actions"
+        ],
+        "resolvedInstances": false,
+        "source": "Actual first-entry CTA uses shared button; distinct nameplate, reroll and WebGL preview dimensions pending."
+      },
       "approvedExclusion": null,
       "figmaSourceMapping": {
         "master": "496:900 / 496:902 / 496:886 / 1712:14468",
         "reason": "Actual #qa338v.qa406.q422 with .nm/.stage canvas/.rc/.go. Legacy first-entry CSS remains; bind measured entry masters separately.",
         "verified": false
       },
-      "pendingReason": "Actual #qa338v.qa406.q422 with .nm/.stage canvas/.rc/.go. Legacy first-entry CSS remains; bind measured entry masters separately."
+      "pendingReason": "First-entry CTA bound. Figma separate nameplate, reroll and 3D preview measurements still pending."
     },
     {
       "id": "529:1416",
@@ -1333,14 +1354,27 @@
         "Action 1",
         "Action 2"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#cine-phone-pov[data-cine-variant=\"1484:13702\"]",
+        "identity": {
+          "selector": ".cine-overlay",
+          "attribute": {
+            "name": "data-cine-variant",
+            "value": "1484:13702"
+          }
+        },
+        "extraRoles": [
+          "Common / Overlay"
+        ],
+        "resolvedInstances": true,
+        "source": "Figma 1484:13702; actual POV image and original token/close callbacks bound to shared overlay; runtime pending."
+      },
       "approvedExclusion": null,
       "figmaSourceMapping": {
         "master": "1484:13702",
         "reason": "Actual #cine-phone-pov; real image, close/token callbacks. Existing POV bespoke layout not bound to shared overlay; no fake token use.",
         "verified": false
-      },
-      "pendingReason": "Actual #cine-phone-pov; real image, close/token callbacks. Existing POV bespoke layout not bound to shared overlay; no fake token use."
+      }
     },
     {
       "id": "531:4733",
@@ -1473,14 +1507,25 @@
         "Header",
         "Content / Seat map"
       ],
-      "runtimeRoute": null,
+      "runtimeRoute": {
+        "rootSelector": "#qa127map[data-cine-pattern=\"seat-map\"]:not(.min):not([hidden])",
+        "identity": {
+          "selector": ".cine-dialog-title",
+          "text": "좌석표"
+        },
+        "extraRoles": [
+          "Modal / Shared header",
+          "Content / Seat map"
+        ],
+        "resolvedInstances": true,
+        "source": "Figma 531:3360; actual seat buttons and aisle reused; native seat confirmation retained; 3 widths pending."
+      },
       "approvedExclusion": null,
       "figmaSourceMapping": {
         "master": "531:3360",
         "reason": "Actual #qa127map:not(.min) .g, .scr. 210px legacy compact popup vs 440px Figma modal; preserve seat topology and event handlers. Requires adapter and real seat-state QA.",
         "verified": false
-      },
-      "pendingReason": "Actual #qa127map:not(.min) .g, .scr. 210px legacy compact popup vs 440px Figma modal; preserve seat topology and event handlers. Requires adapter and real seat-state QA."
+      }
     },
     {
       "id": "531:5859",

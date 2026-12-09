@@ -1,0 +1,65 @@
+/* G3-1: Figma Modal / Notice · Burgundy (506:885) and Modal / Structure (1012:8887).
+ * Only compose existing G2 classes. Do not implement a second dialog lifecycle.
+ * The callers retain their actual buttons, data attributes, account handlers and queue.
+ */
+(function(){
+ 'use strict';
+ const E=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};
+ const enabled=()=>document.documentElement.classList.contains('ui545');
+ function makeFrame(title,description,footer,body,kind){
+  const frame=E('div','cine-dialog-frame');
+  if(kind==='notice')frame.dataset.kind='notice';
+  const header=E('header','cine-dialog-header'),heading=E('div','cine-dialog-heading');
+  const h=E('h2','cine-dialog-title',title);heading.append(h);
+  if(description)heading.append(E('p','cine-dialog-description',description));
+  header.append(heading);frame.append(header);
+  if(body){body.classList.add('cine-dialog-body');frame.append(body);}
+  footer.classList.add('cine-dialog-footer');
+  for(const b of footer.querySelectorAll('button')){
+   b.classList.add('cine-btn');b.dataset.size='xlarge';b.dataset.style=b.classList.contains('pri')?'primary':'secondary';
+  }
+  frame.append(footer);return frame;
+ }
+ function closeIcon(frame,onCancel){
+  if(!onCancel)return;
+  const b=E('button','cine-icon-btn');b.type='button';b.dataset.style='plain';b.setAttribute('aria-label','닫기');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onCancel();});
+  frame.querySelector('.cine-dialog-header').append(b);
+ }
+ function sheet(root,bg,cancel){
+  if(!enabled()||root.querySelector('.lnk'))return false;
+  const q=root.querySelector('p'),footer=root.querySelector('.r');if(!q||!footer)return false;
+  const copy=q.cloneNode(true),desc=copy.querySelector('small'),d=root.querySelector(':scope > .d');
+  const description=desc?.textContent||d?.textContent||'';if(desc)desc.remove();
+  const title=copy.textContent.trim();if(!title)return false;
+  const frame=makeFrame(title,description,footer,null,'notice');
+  closeIcon(frame,cancel);
+  root.dataset.cinePattern='alert';bg.dataset.cinePattern='alert';
+  root.replaceChildren(...frame.children);root.classList.add('cine-dialog-frame');root.dataset.kind='notice';
+  root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');
+  return true;
+ }
+ function view(root,opts){
+  if(!enabled()||!opts.pattern)return false;
+  const footer=root.querySelector('.zb'),oldBody=root.querySelector('.in');
+  if(!footer||!oldBody)return false;
+  const fm=oldBody.querySelector('.fm'),tx=oldBody.querySelector('.tx');
+  let title=opts.title||'',description='',body=null;
+  if(opts.pattern==='form'){
+   if(!fm||!title)return false;
+   const p=fm.querySelector('p');if(p){p.classList.add('cine-dialog-description');}
+   body=fm;
+  }else if(opts.pattern==='notice'){
+   if(!tx)return false;
+   const text=tx.textContent.trim();if(!title){const parts=text.split('\n');title=parts.shift()||'';description=parts.join('\n');}else description=text;
+   if(!title)return false;
+  }else return false;
+  const frame=makeFrame(title,description,footer,body,opts.pattern);
+  const cancel=[...footer.querySelectorAll('button')].find(b=>!b.classList.contains('pri'));
+  if(!opts.locked&&cancel)closeIcon(frame,()=>cancel.click());
+  root.dataset.cinePattern=opts.pattern;root.setAttribute('role','dialog');root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');root.replaceChildren(frame);
+  return true;
+ }
+ window.CinePatternDialog={sheet,view};
+})();

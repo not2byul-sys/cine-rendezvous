@@ -1,4 +1,4 @@
-name: 14-A Inventory and Modal author QA
+name: 14-A Inventory Modal Media List author QA
 on:
   push:
     branches: [qa/gpt-12-3-b-independent-20261209]
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4d198b4acf2dea0fdfbb55a581f76a175cd80006
+          ref: 63e31fd7ce6494d6758efb79c400c503fc8b18b0
           path: candidate
           persist-credentials: false
       - name: Install browser
@@ -24,5 +24,5 @@ jobs:
         run: |
           node <<'JS'
           const {chromium}=require('playwright');const path=require('path');
-          (async()=>{const browser=await chromium.launch();let errors=0;for(const width of [320,390,480,481,1280]){const page=await browser.newPage({viewport:{width,height:900}});await page.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await page.goto('file://'+path.resolve('candidate/qa/ds-sync/g2-button-preview.html'));await page.waitForFunction(()=>typeof g2CheckInventory==='function'&&typeof normalizeColor==='function');const report=await page.evaluate(()=>{const issues=[];g2CheckInventory(issues);const inventoryIssues=issues.slice();const modalIssues=[];g2CheckModal(modalIssues);return {count:g2Inventory.length,issues:inventoryIssues,modalIssues,modalGeometry:g2Modal.map(s=>{const r=s.el.getBoundingClientRect(),c=getComputedStyle(s.el);return {kind:s.kind,w:r.width,h:r.height,padding:c.padding,gap:c.gap,bg:c.backgroundColor}}),geometry:g2Inventory.map(s=>{const c=getComputedStyle(s.el),r=s.el.getBoundingClientRect();const label=s.el.querySelector('.cine-slot__label'),b=s.b;return {kind:s.kind,state:s.state||s.style||'',w:r.width,h:r.height,padding:c.padding,bg:c.backgroundColor,label:label?{h:label.getBoundingClientRect().height,padding:getComputedStyle(label).padding}:null,button:b?{bg:getComputedStyle(b).backgroundColor,ink:getComputedStyle(b).color,height:b.getBoundingClientRect().height}:null}})}});console.log(JSON.stringify({width,...report}));errors+=report.issues.length;await page.close()}await browser.close();process.exitCode=errors?1:0})().catch(e=>{console.error(e);process.exitCode=1})
+          (async()=>{const browser=await chromium.launch();let errors=0;for(const width of [320,390,480,481,1280]){const page=await browser.newPage({viewport:{width,height:900}});await page.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await page.goto('file://'+path.resolve('candidate/qa/ds-sync/g2-button-preview.html'));await page.waitForFunction(()=>typeof g2CheckInventory==='function'&&typeof normalizeColor==='function');const report=await page.evaluate(()=>{const issues=[];g2CheckInventory(issues);const inventoryIssues=issues.slice();const modalIssues=[];g2CheckModal(modalIssues);const specialIssues=[];g2CheckSpecial(specialIssues);const mediaIssues=[];if(typeof g2CheckMedia==='function')g2CheckMedia(mediaIssues);return {count:g2Inventory.length,issues:inventoryIssues,modalIssues,specialIssues,mediaIssues,modalGeometry:g2Modal.map(s=>{const r=s.el.getBoundingClientRect(),c=getComputedStyle(s.el);return {kind:s.kind,w:r.width,h:r.height,padding:c.padding,gap:c.gap,bg:c.backgroundColor}}),geometry:g2Inventory.map(s=>{const c=getComputedStyle(s.el),r=s.el.getBoundingClientRect();const label=s.el.querySelector('.cine-slot__label'),b=s.b;return {kind:s.kind,state:s.state||s.style||'',w:r.width,h:r.height,padding:c.padding,bg:c.backgroundColor,label:label?{h:label.getBoundingClientRect().height,padding:getComputedStyle(label).padding}:null,button:b?{bg:getComputedStyle(b).backgroundColor,ink:getComputedStyle(b).color,height:b.getBoundingClientRect().height}:null}})}});console.log(JSON.stringify({width,...report}));errors+=report.issues.length+report.modalIssues.length+report.specialIssues.length+report.mediaIssues.length;await page.close()}await browser.close();process.exitCode=errors?1:0})().catch(e=>{console.error(e);process.exitCode=1})
           JS

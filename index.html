@@ -2801,7 +2801,7 @@ function npcWander(c,dt,t){const u=c.userData;if(u.treeCeremony||u.interactionPa
  if((zn==='L0'||zn==='L1')&&Array.from({length:9},(_,i)=>{const f=i/8;return blocked(c.position.x+(x-c.position.x)*f,c.position.z+(z-c.position.z)*f,u.lvl)}).some(Boolean))continue;
  if(same&&(Math.hypot(x-me.position.x,z-me.position.z)<3||mp.some(p=>Math.hypot(x-p.x,z-p.z)<2.2)))continue;
  if(typeof qa11NpcPeerClear==='function'&&!qa11NpcPeerClear(c,x,z,zn,u.lvl))continue;
-  if(u.seat)standUp(c,true);const route=typeof qa11Route==='function'&&['L0','L1','B'].includes(zn)?qa11Route(c,x,z,zn):null;if(!route?.length)continue;u.roamActive=true;u.path=route;u.after=()=>{u.roamActive=false;u.stood=0};break}
+  if(u.seat)standUp(c,true);const route=['L0','L1','B'].includes(zn)?(typeof qa11Route==='function'?qa11Route(c,x,z,zn):null):[{x,z}];if(!route?.length)continue;u.roamActive=true;u.path=route;u.after=()=>{u.roamActive=false;u.stood=0};break}
 }
 function idlePose(c,dt=.016){const u=c.userData,n=c.children[0],fade=Math.min(1,Math.max(0,dt)*9);
  u.walkBlend=Math.max(0,(u.walkBlend||0)-Math.max(0,dt)*5);

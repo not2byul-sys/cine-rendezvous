@@ -29,13 +29,15 @@
 .cine-list-ticket{display:grid;place-items:center;min-height:var(--ds-rsp-detail-media-artwork-ticket-area-height);width:100%;padding:var(--spacing-0);border-radius:var(--cine-npc-radius);background:var(--color-inventory-label)}
 .cine-list-ticket>img{display:block;width:var(--ds-rsp-detail-media-artwork-ticket-source-width);max-width:100%;height:auto}
 .cine-notebook{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap);width:100%}
-.cine-notebook__tabs{display:flex;align-items:flex-start;gap:var(--size-note-tab-gap);min-height:40px;padding:var(--spacing-0);border-bottom:var(--size-note-tab-divider) solid var(--cine-cream)}
+.cine-notebook__tabs{box-sizing:border-box;display:flex;align-items:flex-start;gap:var(--size-note-tab-gap);min-height:40px;padding:var(--spacing-0);box-shadow:inset 0 calc(-1 * var(--size-note-tab-divider)) 0 var(--cine-cream)}
 .cine-notebook__tabs>.cine-tab{flex:0 0 auto}
-.cine-notebook__rows{display:flex;flex-direction:column;gap:var(--spacing-18);padding:var(--size-note-tab-after-gap-delta) var(--spacing-0) var(--spacing-8)}
+.cine-notebook__rows{box-sizing:border-box;min-height:170px;display:flex;flex-direction:column;gap:var(--spacing-18);padding:var(--size-note-tab-after-gap-delta) var(--spacing-0) var(--spacing-8)}
 .cine-dialog-frame[data-list-width]{padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x);border-radius:var(--ds-rsp-modal-radius);border-width:var(--ds-rsp-modal-border-width);border-color:var(--ds-rsp-modal-border);background:var(--ds-rsp-modal-background)}
 .cine-dialog-frame[data-list-width="640"]{max-width:var(--modal-width-640-358)}
 .cine-dialog-frame[data-list-width="800"]{max-width:var(--editor-width)}
 .cine-list-frame__body{max-height:561px;overflow:auto;min-height:0}
+/* Figma List_2 1305:45466: desktop content slot is 561px. */
+@media(min-width:801px){.cine-dialog-frame[data-list-width="800"]>.cine-list-frame__body{min-height:561px}}
 .cine-list-frame__footer{padding-top:var(--ds-rsp-modal-body-bottom);background:var(--ds-rsp-modal-background)}
 .cine-list-editor{display:grid;grid-template-columns:236px minmax(0,1fr);gap:var(--spacing-24);align-items:start;width:100%}
 .cine-list-editor__preview{display:flex;flex-direction:column;gap:var(--spacing-12);min-height:500px;padding:var(--spacing-16) var(--spacing-10);border-radius:var(--radius-16);background:var(--cine-modal-secondary)}

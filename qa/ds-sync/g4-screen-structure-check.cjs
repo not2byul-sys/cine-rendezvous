@@ -91,7 +91,7 @@ function selfTest(contract){
  check('three widths accepted',!audit(all,c1).length);check('missing viewport rejected',audit(all.slice(1),c1).some(s=>s.includes('not exercised')));check('duplicate rejected',audit([...all,all[0]],c1).some(s=>s.includes('duplicate')));
  check('unapproved route rejected',validate(sample,{...c,runtimeRoute:null},c1).length>0);
  check('unmapped role rejected',validate(sample,{...c,unmappedInstanceNames:['other']},c1).length>0);
- check('real inventory cannot pass without routes',audit([],contract).length>=contract.cases.length*(contract.widths.length+1));
+ check('real inventory cannot pass without routes',audit([],contract).length>=contract.cases.reduce((n,x)=>n+contract.widths.length+(x.runtimeRoute||x.approvedExclusion?0:1),0)/* 20 검수: 경로가 정해진 케이스가 생기면 그만큼 '경로 미정' 실패가 줄어드는 것이 정상 */);
  return tests;
 }
 module.exports={contract,observe,inspectScreen,validate,audit,selfTest};

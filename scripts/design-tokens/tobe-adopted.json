@@ -103,24 +103,24 @@
   {
    "name": "--cine-hud-icon",
    "file": "ui545/components/hud-master.css",
-   "selector": ".cine-hud-item>svg",
+   "selector": ".cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>img",
    "property": "width",
    "variableId": "VariableID:505:915",
    "asis": "20px",
    "tobe": "18px",
-   "evidence": "Figma 1425:29388 HUD / Dock, 507:919 State=Default, 507:924 State=Hover 외의 height 가 505:915 에 바인딩 — 마스터 계약 mc-a2(잠금 c60cbbc0) 8행, 14-B 전파 검사 통과(rf06 7657818 evidence/14-b/cross-r3)",
-   "approvedBy": "서인님 12/10 02:39 '완료시켜줘'(14-A 완료) · Claude 14-B 교차검수 #9 7560224173 · ChatGPT 6de5538 반영 #9 7560237439"
+   "evidence": "Figma 1425:29388 HUD / Dock, 507:919 State=Default, 507:924 State=Hover 외의 height 가 505:915 에 바인딩 — 마스터 계약 mc-a2(잠금 c60cbbc0) 8행, 14-B 전파 검사 통과(rf06 7657818 evidence/14-b/cross-r3) · 20 G4(1562542): 같은 선언에 실제 HUD 선택자(#ui545 .vc-dock.cine-hud-dock>.cine-hud-item>svg|img)를 더함 — Figma 543:5337 Dock 아이콘 18",
+   "approvedBy": "서인님 12/10 02:39 '완료시켜줘'(14-A 완료) · Claude 14-B 교차검수 #9 7560224173 · ChatGPT 6de5538 반영 #9 7560237439 · 20 G4 Claude 검수(서인님 12/10 06:05 \"20번 먼저해\")"
   },
   {
    "name": "--cine-hud-icon",
    "file": "ui545/components/hud-master.css",
-   "selector": ".cine-hud-item>svg",
+   "selector": ".cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>img",
    "property": "height",
    "variableId": "VariableID:505:915",
    "asis": "20px",
    "tobe": "18px",
-   "evidence": "Figma 1425:29388 HUD / Dock, 507:919 State=Default, 507:924 State=Hover 외의 height 가 505:915 에 바인딩 — 마스터 계약 mc-a2(잠금 c60cbbc0) 8행, 14-B 전파 검사 통과(rf06 7657818 evidence/14-b/cross-r3)",
-   "approvedBy": "서인님 12/10 02:39 '완료시켜줘'(14-A 완료) · Claude 14-B 교차검수 #9 7560224173 · ChatGPT 6de5538 반영 #9 7560237439"
+   "evidence": "Figma 1425:29388 HUD / Dock, 507:919 State=Default, 507:924 State=Hover 외의 height 가 505:915 에 바인딩 — 마스터 계약 mc-a2(잠금 c60cbbc0) 8행, 14-B 전파 검사 통과(rf06 7657818 evidence/14-b/cross-r3) · 20 G4(1562542): 같은 선언에 실제 HUD 선택자(#ui545 .vc-dock.cine-hud-dock>.cine-hud-item>svg|img)를 더함 — Figma 543:5337 Dock 아이콘 18",
+   "approvedBy": "서인님 12/10 02:39 '완료시켜줘'(14-A 완료) · Claude 14-B 교차검수 #9 7560224173 · ChatGPT 6de5538 반영 #9 7560237439 · 20 G4 Claude 검수(서인님 12/10 06:05 \"20번 먼저해\")"
   },
   {
    "name": "--cine-hud-icon",
@@ -220,6 +220,17 @@
    "tobe": "44px",
    "evidence": "Figma 1407:13502 Type=색상, 1408:14280 Type=패턴, 654:7225 Kind=Color 외의 height 가 653:7084 에 바인딩 — 마스터 계약 mc-a2(잠금 c60cbbc0) 152행, 14-B 전파 검사 통과(rf06 7657818 evidence/14-b/cross-r3)",
    "approvedBy": "서인님 12/10 02:39 '완료시켜줘'(14-A 완료) · Claude 14-B 교차검수 #9 7560224173 · ChatGPT 6de5538 반영 #9 7560237439"
+  },
+  {
+   "name": "--cine-hud-icon-stroke",
+   "file": "ui545/components/hud-master.css",
+   "selector": "#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg:not([data-figma-playing-icon])",
+   "property": "stroke-width",
+   "variableId": "VariableID:505:918",
+   "asis": "1.5px",
+   "tobe": "1.33px",
+   "evidence": "20 G4(1562542) 실제 HUD Dock 아이콘 선. Figma 543:5337 · 529:1761 Dock 아이콘 Vector strokeWeight 가 size/hud-icon-stroke(505:918)에 바인딩 — 같은 변수의 기존 허용 항목(input.css · icon-button.css)과 같은 근거",
+   "approvedBy": "20 G4 Claude 검수(서인님 12/10 06:05 \"20번 먼저해\") · 서인님 12/09 19:39 TO-BE(Figma) 기준"
   }
  ]
 }

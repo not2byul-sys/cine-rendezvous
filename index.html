@@ -6116,8 +6116,8 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
   const f=new THREE.Vector3(Math.sin(top.rotation.y+.6),0,Math.cos(top.rotation.y+.6)),cam=new THREE.PerspectiveCamera(28,480/502,.05,100),R=Math.max(sz.x,sz.y*1.05,sz.z)/(2*Math.tan(14*Math.PI/180))*1.08+Math.max(sz.x,sz.z)*.5;cam.position.copy(c).addScaledVector(f,R);cam.position.y=c.y+R*.32;cam.lookAt(c);
   PR.setClearColor(0,0);PR.render(sc,cam);return PR.domElement.toDataURL('image/png')}
  A.qa255info=async()=>{const s_=QA255.sel;if(!s_)return;QA255.sel=null;hudUpd();const d=P[s_.k];if(!d)return;const C_=qa255Cards,L=C_.list(),have=L.find(x=>x.n===d.name);
-  if(have){const U=window.UI545;if(U?.inv)U.inv.overlay({kind:'card',title:d.name,src:have.src},{back:d.story,buttons:[['닫기']]});else QA338.view({img:have.src,card:1});return}
-  let por='';try{por=shot(s_.top)}catch(e){console.warn('item portrait',e)}let src;try{src=await qa255Compose(d.name,por,0,'',null,{pre:'I',no:d.no,rows:d.rows})}catch(e){console.warn('item card',e);toast('카드를 불러오지 못했어요');return}const save=()=>{const L2=C_.list();if(!L2.some(x=>x.n===d.name)){L2.push({n:d.name,src,t:Date.now(),no:d.no,item:1});C_.save()}toast('수집함에 넣었어요')};const U=window.UI545;if(U?.inv){U.inv.overlay({kind:'card',title:d.name,src},{reward:true,title:(k=>{const c=k.charCodeAt(k.length-1);return k+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'을':'를')})(d.kind||'아이템')+' 살펴보고 아이템 카드를 얻었어요',back:d.story,buttons:[['수집하기',save,true]]});return}qa255Fly(src,save,null,{nm:d.name,text:d.story||'',item:1},(()=>{const k=d.kind||'아이템';try{return k+objectParticle(k)+' 살펴보고\n아이템 카드를 얻었어요.'/* QA424: 획득 화면 2줄 규칙 */}catch(e){return '살펴보고 아이템 카드를 얻었어요.'}})()/* QA396 */)};
+  if(have){const U=window.UI545;if(U?.inv)U.inv.overlay({kind:'card',item:true,title:d.name,src:have.src},{back:d.story,buttons:[['닫기']]});else QA338.view({img:have.src,card:1});return}
+  let por='';try{por=shot(s_.top)}catch(e){console.warn('item portrait',e)}let src;try{src=await qa255Compose(d.name,por,0,'',null,{pre:'I',no:d.no,rows:d.rows})}catch(e){console.warn('item card',e);toast('카드를 불러오지 못했어요');return}const save=()=>{const L2=C_.list();if(!L2.some(x=>x.n===d.name)){L2.push({n:d.name,src,t:Date.now(),no:d.no,item:1});C_.save()}toast('수집함에 넣었어요')};const U=window.UI545;if(U?.inv){U.inv.overlay({kind:'card',item:true,title:d.name,src},{reward:true,title:(k=>{const c=k.charCodeAt(k.length-1);return k+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'을':'를')})(d.kind||'아이템')+' 살펴보고 아이템 카드를 얻었어요',back:d.story,buttons:[['수집하기',save,true]]});return}qa255Fly(src,save,null,{nm:d.name,text:d.story||'',item:1},(()=>{const k=d.kind||'아이템';try{return k+objectParticle(k)+' 살펴보고\n아이템 카드를 얻었어요.'/* QA424: 획득 화면 2줄 규칙 */}catch(e){return '살펴보고 아이템 카드를 얻었어요.'}})()/* QA396 */)};
  window.qa255Shot=shot;window.qa255P=P;
 })();
 </script>
@@ -6969,22 +6969,22 @@ body.qa342lock #act [data-a="bag"],body.qa342lock #act [data-a="book"]{position:
 #qa270 .dlg .close:hover,#qa295 .dlg .close:hover{opacity:.7}
 #qa270 .dlg .close:focus-visible,#qa295 .dlg .close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){#qa270 .dlg header,#qa295 .dlg header{padding:16px}#qa270 .dlg .close,#qa295 .dlg .close{right:16px;top:20px}}
-#qa338v:where(:not([data-cine-pattern])){position:fixed;inset:0;z-index:96;background:rgba(16,8,12,.86);/* QA355: 블러 없이 어두운 반투명만 */display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#f5ebdf;font-family:Pretendard,'Noto Sans KR',sans-serif}
-#qa338v:where(:not([data-cine-pattern])) .tt{font:600 20px/1.4 Pretendard,'Noto Sans KR',sans-serif}#qa338v:where(:not([data-cine-pattern])) .tt{text-align:center;padding:0 20px;word-break:keep-all}/* QA421: 긴 획득 문구도 가운데 */
-#qa338v:where(:not([data-cine-pattern])) .in{max-width:min(88vw,432px);display:flex;align-items:center;justify-content:center}
-#qa338v:where(:not([data-cine-pattern])) .in img{display:block;max-width:100%;max-height:66dvh;object-fit:contain}
-#qa338v:where(:not([data-cine-pattern])) .in img.cd{border-radius:6.49%/4.62%;box-shadow:0 14px 34px rgba(0,0,0,.4)}
-#qa338v:where(:not([data-cine-pattern])) .in img.ph{border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
-#qa338v:where(:not([data-cine-pattern])) .in .tk{width:min(86vw,420px)}
-#qa338v:where(:not([data-cine-pattern])) .in .tx{font:500 18px/1.6 Pretendard,'Noto Sans KR',sans-serif;text-align:center;white-space:pre-line;word-break:keep-all}
-#qa338v:where(:not([data-cine-pattern])) p{margin:0;color:#b8a5a9;font:400 14px Pretendard,'Noto Sans KR',sans-serif;text-align:center}
-#qa338v:where(:not([data-cine-pattern])) .zb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#qa338v:where(:not([data-cine-pattern])) .zb button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 14px/40px Pretendard,'Noto Sans KR',sans-serif;box-sizing:border-box}
-#qa338v:where(:not([data-cine-pattern])) .zb button.pri{background:#f6e7cc;border-color:#f6e7cc;color:#211317}
-#qa338v:where(:not([data-cine-pattern])) .flip{perspective:1400px;cursor:pointer}#qa338v:where(:not([data-cine-pattern])) .fi{position:relative;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}#qa338v:where(:not([data-cine-pattern])) .flip.on .fi{transform:rotateY(180deg)}
-#qa338v:where(:not([data-cine-pattern])) .fi img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#qa338v:where(:not([data-cine-pattern])) .bk{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;color:#141414;border-radius:6.49%/4.62%;padding:28px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:auto}
-#qa338v:where(:not([data-cine-pattern])) .bk b{font-size:20px;font-weight:700}#qa338v:where(:not([data-cine-pattern])) .bk span{font-size:16px;line-height:1.65;color:#2a2a2a;white-space:pre-wrap}#qa338v:where(:not([data-cine-pattern])) .bk .fit{margin-top:auto;padding-top:12px;border-top:1px solid #e6e0d6;font-size:13px;line-height:1.5;color:#5a4a4e;display:flex;flex-direction:column;gap:2px}#qa338v:where(:not([data-cine-pattern])) .bk .fit em{font-style:normal;font-weight:700;font-size:12px;color:#8a7a6e}/* QA408 */
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)){position:fixed;inset:0;z-index:96;background:rgba(16,8,12,.86);/* QA355: 블러 없이 어두운 반투명만 */display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#f5ebdf;font-family:Pretendard,'Noto Sans KR',sans-serif}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .tt{font:600 20px/1.4 Pretendard,'Noto Sans KR',sans-serif}#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .tt{text-align:center;padding:0 20px;word-break:keep-all}/* QA421: 긴 획득 문구도 가운데 */
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .in{max-width:min(88vw,432px);display:flex;align-items:center;justify-content:center}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .in img{display:block;max-width:100%;max-height:66dvh;object-fit:contain}
+#qa338v .in img.cd{border-radius:6.49%/4.62%;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#qa338v .in img.ph{border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .in .tk{width:min(86vw,420px)}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .in .tx{font:500 18px/1.6 Pretendard,'Noto Sans KR',sans-serif;text-align:center;white-space:pre-line;word-break:keep-all}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) p{margin:0;color:#b8a5a9;font:400 14px Pretendard,'Noto Sans KR',sans-serif;text-align:center}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .zb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .zb button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 14px/40px Pretendard,'Noto Sans KR',sans-serif;box-sizing:border-box}
+#qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .zb button.pri{background:#f6e7cc;border-color:#f6e7cc;color:#211317}
+#qa338v .flip{perspective:1400px;cursor:pointer}#qa338v .fi{position:relative;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}#qa338v .flip.on .fi{transform:rotateY(180deg)}
+#qa338v .fi img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#qa338v .bk{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;color:#141414;border-radius:6.49%/4.62%;padding:28px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#qa338v .bk b{font-size:20px;font-weight:700}#qa338v .bk span{font-size:16px;line-height:1.65;color:#2a2a2a;white-space:pre-wrap}#qa338v .bk .fit{margin-top:auto;padding-top:12px;border-top:1px solid #e6e0d6;font-size:13px;line-height:1.5;color:#5a4a4e;display:flex;flex-direction:column;gap:2px}#qa338v .bk .fit em{font-style:normal;font-weight:700;font-size:12px;color:#8a7a6e}/* QA408 */
 /* 카메라: 화면 UI를 걷고 정사각 틀만 */
 body.qa338cam #hb,body.qa338cam #chip,body.qa338cam #mpbar,body.qa338cam div.bar,body.qa338cam #ctxbar,body.qa338cam #hint,body.qa338cam #qa127map,body.qa338cam #qa244tip,body.qa338cam #actorMenu,body.qa338cam #qa17cta{display:none!important}
 #qa338cam{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center}
@@ -7011,20 +7011,20 @@ body.qa338cam #hb,body.qa338cam #chip,body.qa338cam #mpbar,body.qa338cam div.bar
 </script>
 <script id="qa406-dice">/* QA406 · QA410 · QA412: 첫 입장 — 둥둥 떠서 도는 캐릭터, 이름표는 머리 위(실제 위치). 「닉네임 다시 뽑기」·「캐릭터 다시 뽑기」·「이대로 입장」. 화면은 아이템 획득 화면(qa338v)과 같은 스타일 */
 (function(){
- const css=document.createElement('style');css.textContent=`#qa338v.rw{display:block;--rh:224px}#qa338v.rwc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
-#qa338v.rw.rwc .tt,#qa338v.rw.rwc .in,#qa338v.rw.rwc .zb{position:static;transform:none;height:auto;left:auto;right:auto;top:auto;bottom:auto}
-#qa338v.rw.rwc .in{max-width:min(88vw,432px)}#qa338v.rw.rwc .in img{max-height:min(66dvh,calc(100dvh - 220px));max-width:100%}
-#qa338v.rw.rwc .in .flip,#qa338v.rw.rwc .in .fi{max-height:none}
-#qa338v.rw .flip{cursor:pointer}
+ const css=document.createElement('style');css.textContent=`#qa338v.rw:where(:not(.cine-overlay)){display:block;--rh:224px}#qa338v.rw:where(:not(.cine-overlay))c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#qa338v.rw:where(:not(.cine-overlay)).rwc .tt,#qa338v.rw:where(:not(.cine-overlay)).rwc .in,#qa338v.rw:where(:not(.cine-overlay)).rwc .zb{position:static;transform:none;height:auto;left:auto;right:auto;top:auto;bottom:auto}
+#qa338v.rw:where(:not(.cine-overlay)).rwc .in{max-width:min(88vw,432px)}#qa338v.rw:where(:not(.cine-overlay)).rwc .in img{max-height:min(66dvh,calc(100dvh - 220px));max-width:100%}
+#qa338v.rw:where(:not(.cine-overlay)).rwc .in .flip,#qa338v.rw:where(:not(.cine-overlay)).rwc .in .fi{max-height:none}
+#qa338v.rw:where(:not(.cine-overlay)) .flip{cursor:pointer}
 /* QA425: 카드는 원래 크기, 제목·버튼과 위아래 20px */
 html body #qa338v.qa372.qa425 .zb{flex-direction:column!important;gap:8px!important}html body #qa338v.qa372.qa425 .zb button{flex:none!important;width:100%!important;min-width:0!important;max-width:none!important;padding:0 10px!important;white-space:nowrap}html body #qa338v.qa372.qa425 .fm .q{display:block;text-align:center;white-space:pre-line;font:600 20px/1.4 'Noto Sans KR',sans-serif;color:#f5ebdf}html body #qa338v.qa372.qa425 .fm .g3{display:flex;justify-content:center;margin:8px 0 6px;height:128px}html body #qa338v.qa372.qa425 .fm p{text-align:center;font-size:14px!important;line-height:1.5;color:rgba(255,255,255,.8)!important;opacity:1!important;margin:0!important;white-space:pre-line;word-break:keep-all}/* QA428 *//* QA427: 버튼 위아래 두 개 */#qa338v.qa372.qa425 .fm p{margin-bottom:0}
-#qa338v.rw .in{position:absolute;left:20px;right:20px;top:50%;height:var(--rh);max-width:none;transform:translateY(-50%);display:flex;align-items:center;justify-content:center}
-#qa338v.rw .in img{max-height:var(--rh);max-width:100%;width:auto;height:auto}
-#qa338v.rw .in .flip,#qa338v.rw .in .fi{max-height:var(--rh);display:flex;align-items:center;justify-content:center}
-#qa338v.rw .tt{position:absolute;left:20px;right:20px;bottom:calc(50% + var(--rh) / 2 + 60px);padding:0;margin:0;text-align:center;white-space:pre-line;word-break:keep-all;font:600 18px/1.45 'Noto Sans KR',Pretendard,sans-serif;color:#f5ebdf}
-#qa338v.rw .zb{position:absolute;left:20px;right:20px;top:calc(50% + var(--rh) / 2 + 60px);gap:8px;flex-wrap:nowrap}
-#qa338v.rw .zb button{height:40px;padding:0 16px;border-radius:100px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 15px/38px 'Noto Sans KR',Pretendard,sans-serif;white-space:nowrap}
-#qa338v.rw .zb button.pri{background:#f3e4c4;border-color:#f3e4c4;color:#211317;font-weight:600}
+#qa338v.rw:where(:not(.cine-overlay)) .in{position:absolute;left:20px;right:20px;top:50%;height:var(--rh);max-width:none;transform:translateY(-50%);display:flex;align-items:center;justify-content:center}
+#qa338v.rw:where(:not(.cine-overlay)) .in img{max-height:var(--rh);max-width:100%;width:auto;height:auto}
+#qa338v.rw:where(:not(.cine-overlay)) .in .flip,#qa338v.rw:where(:not(.cine-overlay)) .in .fi{max-height:var(--rh);display:flex;align-items:center;justify-content:center}
+#qa338v.rw:where(:not(.cine-overlay)) .tt{position:absolute;left:20px;right:20px;bottom:calc(50% + var(--rh) / 2 + 60px);padding:0;margin:0;text-align:center;white-space:pre-line;word-break:keep-all;font:600 18px/1.45 'Noto Sans KR',Pretendard,sans-serif;color:#f5ebdf}
+#qa338v.rw:where(:not(.cine-overlay)) .zb{position:absolute;left:20px;right:20px;top:calc(50% + var(--rh) / 2 + 60px);gap:8px;flex-wrap:nowrap}
+#qa338v.rw:where(:not(.cine-overlay)) .zb button{height:40px;padding:0 16px;border-radius:100px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 15px/38px 'Noto Sans KR',Pretendard,sans-serif;white-space:nowrap}
+#qa338v.rw:where(:not(.cine-overlay)) .zb button.pri{background:#f3e4c4;border-color:#f3e4c4;color:#211317;font-weight:600}
 /* QA422: 아이템·카드 획득 화면 = 피그마 445:5309 규칙 */
 #qa338v.qa406.q422{display:block;padding:0;background:#290f14}
 #qa338v.qa406.q422 .blk{position:absolute;left:50%;width:min(402px,100%);transform:translateX(-50%);height:426px;top:max(16px,calc((100dvh - 86px - 426px) * .631))}
@@ -7073,6 +7073,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   w.addEventListener('keydown',e=>{if(e.key==='Enter'&&!busy&&e.target===bg){e.preventDefault();bg.click()}});bg.focus()};
 })();
 </script>
+<script src="ui545/overlay-pattern.js"></script>
 <script id="qa338-view">/* QA338: 크게 보기·카드 획득·버리기 확인을 한 가지 화면으로. 가방·수첩 슬롯은 누르면 크게 보기, 올리면 휴지통만 */
 (function(){
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -7086,6 +7087,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   const stop=e=>e.stopPropagation();['pointerdown','pointerup','touchstart','touchend','wheel'].forEach(t=>w.addEventListener(t,stop));
   const flip=()=>{const f=w.querySelector('.flip');if(!f)return;const on=f.classList.toggle('on'),t=btns[0]&&btns[0][1]==='flip'&&w.querySelector('.zb button[data-i="0"]');if(t)t.textContent=on?'앞면':'뒷면'};
   w.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.flip')){flip();return}const b=e.target.closest('.zb button');if(!b){if(e.target===w&&!o.modal)close();return}const fn=btns[+b.dataset.i][1];if(fn==='flip'){flip();return}if(w._done)return/* 12/09: 같은 화면의 버튼 콜백은 한 번만(연타로 두 번 저장되지 않게) */;w._done=1;close();if(fn)fn()});
+  if(o.rw&&window.UI545&&window.CineOverlay){const card=!!o.card,itemCard=!!o.back?.item;CineOverlay.mount(w,{title:w.querySelector('.tt'),art:w.querySelector('.in'),captions:[w.querySelector(':scope > p')],actions:w.querySelector('.zb'),media:card?'card':o.photo?'photo':'flexible',variant:card?(itemCard?'1484:13697':'1484:13696'):o.photo?'1484:13698':'1484:13699'});}
   document.body.appendChild(w);V=w;/* QA486: 획득 화면 이미지 자리에서 3D로 돌려 보기(화면 구성은 그대로, 3D를 못 쓰면 기존 이미지 그대로) */if(o.spin&&window.QA336&&QA336.spin){try{QA336.spin(w.querySelector('.in img'),o.spin)}catch(e){}}return w}
  const ask=(msg,label,fn)=>view({pattern:'notice',html:`<div class="tx">${esc(msg)}</div>`,modal:1,btns:[['취소'],[label,fn,1]]});
  /* 12/09: 다른 획득 화면(답례 소품 등)이 떠 있으면 밀어내지 않고 닫힌 뒤에 — 밀려난 소품은 저장되지 않은 채 사라졌음 */const card=(src,onTake,onClose,back,why)=>{const go=()=>{if(V&&V.classList&&V.classList.contains('rw')){setTimeout(go,500);return}view({rw:1,img:src,card:1,title:why||'카드를 획득했습니다.'/* QA396: 왜 받았는지 */,back:back&&back.text?back:null,modal:1,btns:[['수집하기',()=>{window.QA421LAST=why||'';try{onTake&&onTake()}catch(e){}try{toast('수첩에 넣었어요.')}catch(e){}},1],['버리기',()=>{try{onClose&&onClose()}catch(e){}}]]})};go()}/* QA421: 순서 = 뒷면 · 넣기 · 버리기 */;
@@ -7263,10 +7265,10 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 })();
 </script>
 <style id="qa336-css">#qa270 .cell img.p3{width:68px;height:68px;object-fit:contain;flex:none;pointer-events:none}
-#qa336v{position:fixed;inset:0;z-index:97;background:rgba(16,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;color:#f5ebdf;font-family:'Noto Sans KR',sans-serif}
-#qa336v{background:rgba(16,8,12,.86)}#qa336v:where(dialog){box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;outline:none}#qa336v::backdrop{background:transparent}#qa336v:not([open]){display:none}#qa336v canvas{position:static!important;display:block;flex:none;width:min(86vw,400px)!important;height:min(86vw,400px)!important;touch-action:none;cursor:grab}#qa336v .zb{display:flex;gap:8px}
-#qa336v b{font:500 17px/1.4 'Noto Sans KR',sans-serif}#qa336v p{margin:0;color:#b8a5a9;font:400 14px 'Noto Sans KR',sans-serif}
-#qa336v button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 14px/40px 'Noto Sans KR',sans-serif}</style>
+#qa336v:where(:not(.cine-overlay)){position:fixed;inset:0;z-index:97;background:rgba(16,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;color:#f5ebdf;font-family:'Noto Sans KR',sans-serif}
+#qa336v:where(:not(.cine-overlay)){background:rgba(16,8,12,.86)}#qa336v:where(:not(.cine-overlay)):where(dialog){box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;outline:none}#qa336v:where(:not(.cine-overlay))::backdrop{background:transparent}#qa336v:where(:not(.cine-overlay)):not([open]){display:none}#qa336v:where(:not(.cine-overlay)) canvas{position:static!important;display:block;flex:none;width:min(86vw,400px)!important;height:min(86vw,400px)!important;touch-action:none;cursor:grab}#qa336v:where(:not(.cine-overlay)) .zb{display:flex;gap:8px}
+#qa336v:where(:not(.cine-overlay)) b{font:500 17px/1.4 'Noto Sans KR',sans-serif}#qa336v:where(:not(.cine-overlay)) p{margin:0;color:#b8a5a9;font:400 14px 'Noto Sans KR',sans-serif}
+#qa336v:where(:not(.cine-overlay)) button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;border:1px solid #b8a5a9;color:#f5ebdf;font:500 14px/40px 'Noto Sans KR',sans-serif}</style>
 <script id="qa336-props">/* QA336: 받은 소품을 실제 모양 그대로 3D로 — 가방 썸네일 · 자세히 보기 · 선물 고르기 */
 (function(){
  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o||{}));
@@ -7313,6 +7315,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  const open=(x,opt)=>{if(!x||typeof THREE==='undefined')return false;close();
   try{const el=document.createElement('dialog');el.id='qa336v';el.setAttribute('aria-label',(x.nm||'소품')+' 상세보기');const d=x.t||x.ts?new Date(x.t||x.ts):null,ds=d?d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate():'';
    el.innerHTML='<canvas width="800" height="800"></canvas><b></b><p></p><div class="zb"><button type="button">닫기</button>'+(opt&&opt.trash?'<button type="button" data-k="trash">버리기</button>':'')+'</div>';el.querySelector('b').textContent=x.nm||'';el.querySelector('p').textContent=[x.from||'',ds].filter(Boolean).join(' · ');
+   if(window.UI545&&window.CineOverlay){const art=document.createElement('div');art.append(el.querySelector('canvas'));CineOverlay.mount(el,{art,item:el.querySelector('b'),captions:[el.querySelector('p')],actions:el.querySelector('.zb'),media:'square',variant:'1769:15615'});}
    const cv=el.querySelector('canvas'),r=mkR(cv);V={el,r,raf:0};r.setSize(800,800,false);const {S3,C3}=stage(),m=build(x.nm);S3.add(m);let ry=-.22,rx=-.1,drag=null,last=null;
    const stop=e=>e.stopPropagation();['pointerdown','pointerup','pointermove','pointercancel','touchstart','touchmove','touchend','wheel','keydown'].forEach(t=>el.addEventListener(t,stop));
    cv.addEventListener('pointerdown',e=>{if(drag)return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});

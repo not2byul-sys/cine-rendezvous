@@ -66,7 +66,7 @@ base.querySelector('.vc-toast').remove();/* Runtime uses the single #toast statu
 const liveToast=D.getElementById('toast');if(liveToast)liveToast.classList.add('cine-notice-toast');
 /* ── HUD: 상영관·아지트 ─────────────────────────────────── */
 const layer=E('div','vc-hud vc-zone-hud');layer.dataset.theme='cream';layer.hidden=true;root.appendChild(layer);
-const zLeft=E('div','vc-zone-left'),zSys=E('div','vc-system'),zDock=E('nav','vc-dock');zDock.setAttribute('aria-label','퀵메뉴');layer.append(zLeft,zSys,zDock);
+const zLeft=E('div','vc-zone-left'),zSys=E('div','vc-system'),zDock=E('nav','vc-dock cine-hud-dock');zDock.setAttribute('aria-label','퀵메뉴');layer.append(zLeft,zSys,zDock);
 for(const t of ['pointerdown','pointerup','pointermove','click','dblclick','wheel','touchstart','touchend'])layer.addEventListener(t,e=>{if(e.target.closest('button,.vc-dock,.vc-zone-vol'))e.stopPropagation()});
 
 const ICON={bag:'bag',book:'notebook',tt:'film',avatar:'character',camshot:'camera',qa371map:'seat',qa219play:'play',qa219stop:'pause',qa219eat:'snack',qa230buy:'snack',exithall:'exit',goup:'exit',qa199out:'exit'};
@@ -84,7 +84,7 @@ function mirrorDock(dock,inHall,club){const act=$('act');const src=(act?[...act.
  const playing=inHall&&src.some(b=>b.dataset.a==='qa219stop');
  const sig=(inHall?'H':club?'C':'L')+(playing?'P':'')+src.map(b=>[b.dataset.a,b.querySelector('span')?b.querySelector('span').textContent:b.textContent,b.getAttribute('aria-disabled')==='true'?1:0,b.disabled?1:0,b.hidden?1:0].join(':')).join('|');
  if(sig!==dockSig||dock.childElementCount!==src.length){dockSig=sig;dock.replaceChildren();
-  src.forEach(b=>{const a=b.dataset.a,sp=b.querySelector('span'),label=LABEL[a]||(sp?sp.textContent:b.textContent).trim(),n=E('button');n.type='button';n.dataset.src=a;n.setAttribute('aria-label',b.getAttribute('aria-label')||label);n.setAttribute('aria-pressed','false');
+  src.forEach(b=>{const a=b.dataset.a,sp=b.querySelector('span'),label=LABEL[a]||(sp?sp.textContent:b.textContent).trim(),n=E('button','cine-hud-item');n.type='button';n.dataset.src=a;n.setAttribute('aria-label',b.getAttribute('aria-label')||label);n.setAttribute('aria-pressed','false');
    if(ICON[a])n.append(playing&&window.cinemaPlayingDockIcon?window.cinemaPlayingDockIcon(ICON[a]):window.cinemaDockIcon(ICON[a]));else{const sv=b.querySelector('svg');if(sv){const c=sv.cloneNode(true);c.setAttribute('class','src');n.append(c)}}
    n.append(E('span','',label));if(b.getAttribute('aria-disabled')==='true')n.setAttribute('aria-disabled','true');n.disabled=b.disabled;n.hidden=b.hidden;
    n.onclick=()=>{const live=[...$('act').querySelectorAll(':scope>button[data-a]')].find(x=>x.dataset.a===a);press(live)};

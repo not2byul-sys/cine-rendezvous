@@ -1,0 +1,1275 @@
+{
+  "schemaVersion": 1,
+  "source": "ed080b2 Figma screen inventory + dfe76e0 G3 master contract + d9eb898 G2 CSS",
+  "status": "preparation; not approved G4 runtime routes",
+  "widths": [
+    320,
+    390,
+    1280
+  ],
+  "roles": {
+    "Pattern / Dock": {
+      "master": {
+        "selector": ".cine-hud-dock",
+        "file": "ui545/components/hud-master.css",
+        "ruleSelector": ".cine-hud-dock",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": [
+        {
+          "selector": ".cine-hud-item",
+          "file": "ui545/components/hud-master.css",
+          "ruleSelector": ".cine-hud-item",
+          "property": "display",
+          "value": "flex",
+          "min": 1
+        }
+      ]
+    },
+    "Modal / Shared header": {
+      "master": {
+        "selector": ".cine-dialog-header",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-header",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": [
+        {
+          "selector": ".cine-dialog-title",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-title",
+          "property": "font-size",
+          "value": null,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Modal / Shared footer": {
+      "master": {
+        "selector": ".cine-dialog-footer",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-footer",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": []
+    },
+    "Content / Stack": {
+      "master": {
+        "selector": ".cine-content-stack",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-content-stack",
+        "property": "display",
+        "value": "flex"
+      },
+      "children": []
+    },
+    "Input": {
+      "master": {
+        "selector": ".cine-input",
+        "file": "ui545/components/input.css",
+        "ruleSelector": ".cine-input",
+        "property": "height",
+        "value": null
+      },
+      "children": []
+    },
+    "Modal / Alert": {
+      "master": {
+        "selector": ".cine-dialog-frame",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-frame",
+        "property": "display",
+        "value": "flex"
+      },
+      "variantSelector": ".cine-dialog-frame[data-kind=\"notice\"]",
+      "children": [
+        {
+          "selector": ".cine-dialog-header",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-header",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-dialog-footer",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-footer",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Pattern / Order": {
+      "master": {
+        "selector": ".cine-dialog-frame",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-frame",
+        "property": "display",
+        "value": "flex"
+      },
+      "variantSelector": ".cine-dialog-frame[data-list-width=\"640\"]",
+      "children": [
+        {
+          "selector": ".cine-dialog-header",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-header",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-list-frame__body",
+          "file": "ui545/components/special-list.css",
+          "ruleSelector": ".cine-list-frame__body",
+          "property": "overflow",
+          "value": "auto",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-dialog-footer",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-footer",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Pattern / Form": {
+      "master": {
+        "selector": ".cine-dialog-frame",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-dialog-frame",
+        "property": "display",
+        "value": "flex"
+      },
+      "variantSelector": ".cine-dialog-frame:not([data-kind=\"notice\"]):not([data-list-width])",
+      "children": [
+        {
+          "selector": ".cine-dialog-header",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-header",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-dialog-body",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-body",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ".cine-dialog-footer",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-dialog-footer",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "540:5425",
+      "name": "00 · 첫 입장 / 캐릭터 확인",
+      "group": "HUD · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "이름표 · 벤허",
+        "입장 확인 / 3D 캐릭터 프리뷰 220 × 288",
+        "다시 뽑기",
+        "go · 이대로 입장"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "529:1416",
+      "name": "로비 · 기본",
+      "group": "HUD · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "543:5320",
+      "name": "01 · 로비 / 기본 토스트",
+      "group": "HUD · 01 로비",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Channel",
+        "HUD / 배경음악 켜기·끄기",
+        "Icon button",
+        "HUD / Button",
+        "기본 토스트 · 상단 중앙",
+        "Character / Nameplate"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "543:5353",
+      "name": "02 · 로비 / 제한 안내",
+      "group": "HUD · 01 로비",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Channel",
+        "HUD / 배경음악 켜기·끄기",
+        "Icon button",
+        "HUD / Button",
+        "기본 토스트 · 상단 중앙",
+        "Character / Nameplate"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "543:5386",
+      "name": "03 · 로비 / 채널 펼침",
+      "group": "HUD · 01 로비",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Channel",
+        "HUD / 배경음악 켜기·끄기",
+        "Icon button",
+        "HUD / Button",
+        "채널 드롭다운",
+        "기본 토스트 · 상단 중앙",
+        "Character / Nameplate"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "543:5419",
+      "name": "04 · 로비 / 첫 방문 선물",
+      "group": "HUD · 01 로비",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Channel",
+        "HUD / 배경음악 켜기·끄기",
+        "Icon button",
+        "첫 방문 선물 · 가방 앵커",
+        "Character / Nameplate"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "1793:16098",
+      "name": "로비 · NPC 대화 팝오버",
+      "group": "HUD · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "1794:16064",
+      "name": "로비 · NPC 대화 응답",
+      "group": "HUD · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "529:1929",
+      "name": "아지트 / 영사실",
+      "group": "HUD · 02 아지트",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "Icon button",
+        "Character / Speech bubble",
+        "Character / Nameplate",
+        "Tooltip / hover specimen",
+        "Toast · sample"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "543:5481",
+      "name": "06 · 아지트 / 영화클럽",
+      "group": "HUD · 02 아지트",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "Icon button",
+        "기본 토스트 · 상단 중앙",
+        "Character / Nameplate"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "529:1525",
+      "name": "상영관 · 착석 전",
+      "group": "HUD · 03 상영관",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "View mode",
+        "Icon button",
+        "Character / Speech bubble",
+        "Character / Nameplate",
+        "Tooltip / hover specimen",
+        "Toast · sample"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "529:1626",
+      "name": "상영관 · 착석 후",
+      "group": "HUD · 03 상영관",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "View mode",
+        "Icon button",
+        "Character / Nameplate"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "529:1727",
+      "name": "상영관 · 상영 중",
+      "group": "HUD · 03 상영관",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "View mode",
+        "Icon button"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "529:1828",
+      "name": "상영관 · 일시정지",
+      "group": "HUD · 03 상영관",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "View mode",
+        "Icon button"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "543:5452",
+      "name": "05 · 상영관 / 상영 중",
+      "group": "HUD · 03 상영관",
+      "knownRoles": [
+        "Pattern / Dock"
+      ],
+      "unmappedInstanceNames": [
+        "HUD / Button",
+        "View mode",
+        "Icon button",
+        "기본 토스트 · 상단 중앙"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4337",
+      "name": "등록 권유",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4370",
+      "name": "NPC 사진 선택",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4404",
+      "name": "매점 주문",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4496",
+      "name": "카페 주문",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4674",
+      "name": "꽃 주문",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5567",
+      "name": "상영작 안내",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Content / 상영작 정보",
+        "Pattern / 상영작 정보",
+        "Header",
+        "Content / Screening list"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "1743:22035",
+      "name": "영화 정보 · 목록",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "영화 정보 · 목록",
+        "Pattern / 영화 정보",
+        "Header",
+        "Content / Screening list"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5614",
+      "name": "영화 정보",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Content / 영화 정보",
+        "Pattern / 영화 정보",
+        "Header",
+        "Content / Film information",
+        "Footer"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "1743:21798",
+      "name": "상영작 정보 · 상세",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "상영작 정보 · 상세",
+        "Pattern / 상영작 정보",
+        "Header",
+        "Content / Film information",
+        "Footer"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5908",
+      "name": "매표소 · 티켓",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / Cinema",
+        "Pattern / 매표소 · 티켓",
+        "Header",
+        "Content / Ticket booth",
+        "Footer"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6641",
+      "name": "영화 퀴즈",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / 영화 퀴즈",
+        "Content / Section",
+        "Row / Choice",
+        "Pattern / Quiz"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5663",
+      "name": "준비 중인 상영관",
+      "group": "Modal · 01 로비",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5404",
+      "name": "Frame",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5427",
+      "name": "Frame",
+      "group": "Modal · 01 로비",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Overlay · Phone POV",
+        "Overlay / 전화 부스 POV · PC",
+        "Media / Detail",
+        "Action 1",
+        "Action 2"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4733",
+      "name": "아지트 카페 주문",
+      "group": "Modal · 02 아지트",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4818",
+      "name": "와인 바 주문",
+      "group": "Modal · 02 아지트",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4883",
+      "name": "스낵 바 주문",
+      "group": "Modal · 02 아지트",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6692",
+      "name": "회원명부",
+      "group": "Modal · 02 아지트",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / List",
+        "Pattern / 회원명부",
+        "Content / Section",
+        "Row / Label + value"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4588",
+      "name": "안내원 간식 주문",
+      "group": "Modal · 03 상영관",
+      "knownRoles": [
+        "Pattern / Order"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4936",
+      "name": "상영 중 내 간식",
+      "group": "Modal · 03 상영관",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 간식 선택"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5818",
+      "name": "관람 모드",
+      "group": "Modal · 03 상영관",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / List",
+        "Pattern / 관람 모드",
+        "Content / Section",
+        "Row / Label + value"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5947",
+      "name": "좌석표",
+      "group": "Modal · 03 상영관",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / Cinema",
+        "Pattern / 좌석표",
+        "Header",
+        "Content / Seat map"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5859",
+      "name": "상영 종료",
+      "group": "Modal · 03 상영관",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / Cinema",
+        "Pattern / 상영 종료",
+        "Cinema / End content",
+        "Footer"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5448",
+      "name": "Frame",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 캐릭터"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "654:8263",
+      "name": "액세서리 / 안경",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 악세서리"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "654:8441",
+      "name": "액세서리 / 모자",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 악세서리"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "654:8619",
+      "name": "액세서리 / 가방",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 악세서리"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "654:8797",
+      "name": "액세서리 / 신발",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 악세서리"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "654:8975",
+      "name": "색상 / 상의",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 색상"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "654:9153",
+      "name": "색상 / 안경",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Character editor · 색상"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "656:8668",
+      "name": "캐릭터 이름 수정 / PC · Mobile",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack",
+        "Input",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / Name edit",
+        "Pattern / 이름 수정",
+        "Content / Section"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6523",
+      "name": "이름 수정",
+      "group": "Common · 01 캐릭터 설정",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack",
+        "Input",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / Name edit",
+        "Pattern / 이름 수정",
+        "Content / Section"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5033",
+      "name": "가방 / 간식",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 가방"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5102",
+      "name": "가방 / 티켓",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 가방"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5145",
+      "name": "가방 / 수첩 · 소문",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 가방"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5251",
+      "name": "수집함 / 소품",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 수집함"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5324",
+      "name": "수집함 / 카드",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 수집함"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5397",
+      "name": "수집함 / 패키지",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 수집함"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5461",
+      "name": "수집함 / 사진첩",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 수집함"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:5525",
+      "name": "빈 가방",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 가방"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6604",
+      "name": "수집함 속 사진",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Content",
+        "Modal / 사진",
+        "Header",
+        "Content / Photo",
+        "Footer"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5182",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5209",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5232",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5255",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5282",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5309",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5336",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "534:5381",
+      "name": "Frame",
+      "group": "Common · 02 가방 및 보관함",
+      "knownRoles": [],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4275",
+      "name": "일반 안내",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4304",
+      "name": "확인 / 취소",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6743",
+      "name": "잠긴 출입문",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6773",
+      "name": "극장 후원",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / List",
+        "Pattern / 극장 후원",
+        "Content / Description",
+        "Content / Section",
+        "Row / Label + value",
+        "Content / Choice group",
+        "광고 10초",
+        "광고 5초"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:4983",
+      "name": "선물 고르기",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Modal / 간식 선택"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6317",
+      "name": "설정",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / List / 설정",
+        "Pattern / 설정",
+        "Content / Section",
+        "Row / Label + value",
+        "Row · 극장 후원",
+        "Content / Theatre address"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6388",
+      "name": "아이디·비밀번호 관리",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Pattern / Form",
+        "Modal / Shared header",
+        "Content / Stack",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / 아이디·비밀번호 관리",
+        "Content / Description",
+        "Content / Section",
+        "Row / Label + value"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6810",
+      "name": "후원 방법",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / List",
+        "Pattern / 극장 후원",
+        "Content / Description",
+        "Content / Section",
+        "Row / Label + value",
+        "Content / Choice group",
+        "광고 10초",
+        "광고 5초"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6857",
+      "name": "송금하기",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / List",
+        "Pattern / 극장 후원",
+        "Content / Description",
+        "Content / Section",
+        "Row / Label + value",
+        "Content / Choice group",
+        "광고 10초",
+        "광고 5초"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6437",
+      "name": "아이디 등록",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack",
+        "Input",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / Form / 아이디 등록",
+        "Pattern / 아이디 등록",
+        "Content / Section"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6480",
+      "name": "이어하기",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Content / Stack",
+        "Input",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / Form / 이어하기",
+        "Pattern / 이어하기",
+        "Content / Section"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "540:5248",
+      "name": "영화 단상·엽서",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Input",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / 영화 단상·엽서",
+        "Modal / 사진",
+        "Modal / Button"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "540:5389",
+      "name": "엽서 링크",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Input",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / 엽서 링크",
+        "Modal / 사진"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "531:6563",
+      "name": "사진 결과",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [],
+      "unmappedInstanceNames": [
+        "Pattern / Content",
+        "Modal / 사진",
+        "Header",
+        "Content / Photo",
+        "Footer"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "540:5307",
+      "name": "영화 엽서",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / 영화 엽서",
+        "Modal / 사진"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "540:5348",
+      "name": "영화 엽서 · 공유받음",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Shared header",
+        "Modal / Shared footer"
+      ],
+      "unmappedInstanceNames": [
+        "Pattern / 영화 엽서 · 공유받음",
+        "Modal / 사진"
+      ],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    },
+    {
+      "id": "656:8701",
+      "name": "조작 방법 / PC · Mobile",
+      "group": "Common · 03 시스템 및 공통 기능",
+      "knownRoles": [
+        "Modal / Alert"
+      ],
+      "unmappedInstanceNames": [],
+      "runtimeRoute": null,
+      "approvedExclusion": null
+    }
+  ]
+}

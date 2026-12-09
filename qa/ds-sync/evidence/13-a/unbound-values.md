@@ -1,4 +1,4 @@
-# 13-A 미바인딩 값 목록 (34건: 승인 30 · 승인 대기 4)
+# 13-A 미바인딩 값 목록 (34건: 승인 34 — 30건 ChatGPT 7553394166, 4건 Claude 13-B 자체 검수)
 
 Figma가 변수에 묶지 않아 Basic 계약에 줄이 없는 값입니다. 직접 바인딩 통과가 아닙니다. 구조 검사(`--only=basic`)를 예외 없이 돌린 위반 34건과 1:1이며,
 승인 30건은 `basic-allow.json`(ChatGPT #9 7553394166, 정확한 자리 매칭 전제)에, 대기 4건은 `basic-pending.json`에 있습니다. F(토큰) 줄은 그 토큰이 쓰인 자리까지 적었습니다.
@@ -35,7 +35,7 @@ Figma가 변수에 묶지 않아 Basic 계약에 줄이 없는 값입니다. 직
 | 승인 | input.css | `.cine-name-field__edit:focus-visible` | `outline-offset` | `-3px` | C 리터럴(길이) | - | 접근성(기존 구현 보존) · Figma에 없는 포커스 표시. 기존(47a88f7) 값 그대로. |
 | 승인 | input.css | `(파일 전체)` | `-` | `--type-family-ui` | F 바인딩 밖 토큰 | `.cine-input,.cine-name-field { font-family }` | Figma 글꼴 → 같은 뜻의 Figma 변수 · 1395:27949 · 654:7231 · 516:970 (입력칸 글자) · Figma 값 Noto Sans KR · 변수 semantic/family/ui (VariableID:1659:1138) · Input 계약에는 글꼴 줄이 없음(Button XL 에서는 같은 변수가 바인딩됨). |
 | 승인 | input.css | `(파일 전체)` | `-` | `--type-tracking-14` | F 바인딩 밖 토큰 | `.cine-input,.cine-name-field { letter-spacing }` | Figma 텍스트 스타일(미바인딩) → 같은 뜻의 Figma 변수 · 1395:27949 · 654:7231 · 516:970 · CINÉ DS v1/Body / Compact · Label / Strong · Figma 값 letterSpacing -0.28px · 변수 semantic/tracking/14 (VariableID:1659:1162) = -0.28px |
-| 대기 | icon-button.css | `.cine-icon-btn[data-style="danger"]` | `--ib-stroke` | `1px` | C 리터럴(길이) | - | Trash Vector(I1244:2041;1238:1967) strokeWeight 1(미바인딩). 원본 두께 유지 |
-| 대기 | icon-button.css | `(파일 전체)` | `-` | `--cine-cream` | F 바인딩 밖 토큰 | `.cine-icon-btn { --ib-ink }` | 안쪽 아이콘 Vector(I521:1018;791:9007;128:2307 · I506:883;791:9005;128:2935)의 stroke 가 semantic/cream(1659:965)에 바인딩. 실제 path 에 연결(자산의 고정 색보다 우선) — nested-icon-check.md 에서 전파 확인 |
-| 대기 | icon-button.css | `(파일 전체)` | `-` | `--cine-hud-icon-stroke` | F 바인딩 밖 토큰 | `.cine-icon-btn { --ib-stroke }` | Glass · Plain 아이콘 Vector 의 strokeWeight 가 size/hud-icon-stroke(505:918)에 바인딩. 실제 path 에 연결 — nested-icon-check.md 에서 전파 확인 |
-| 대기 | icon-button.css | `(파일 전체)` | `-` | `--ds-color-semantic-action-delete-ink` | F 바인딩 밖 토큰 | `.cine-icon-btn[data-style="danger"] { --ib-ink }` | Trash Vector(I1244:2041;1238:1967)의 stroke 가 semantic/action/delete-ink(1659:1414)에 바인딩. 실제 path 에 연결 — nested-icon-check.md 에서 전파 확인 |
+| 승인(13-B 자체) | icon-button.css | `.cine-icon-btn[data-style="danger"]` | `--ib-stroke` | `1px` | C 리터럴(길이) | - | Trash Vector(I1244:2041;1238:1967) strokeWeight 1(미바인딩). 원본 두께 유지 |
+| 승인(13-B 자체) | icon-button.css | `(파일 전체)` | `-` | `--cine-cream` | F 바인딩 밖 토큰 | `.cine-icon-btn { --ib-ink }` | 안쪽 아이콘 Vector(I521:1018;791:9007;128:2307 · I506:883;791:9005;128:2935)의 stroke 가 semantic/cream(1659:965)에 바인딩. 실제 path 에 연결(자산의 고정 색보다 우선) — nested-icon-check.md 에서 전파 확인 |
+| 승인(13-B 자체) | icon-button.css | `(파일 전체)` | `-` | `--cine-hud-icon-stroke` | F 바인딩 밖 토큰 | `.cine-icon-btn { --ib-stroke }` | Glass · Plain 아이콘 Vector 의 strokeWeight 가 size/hud-icon-stroke(505:918)에 바인딩. 실제 path 에 연결 — nested-icon-check.md 에서 전파 확인 |
+| 승인(13-B 자체) | icon-button.css | `(파일 전체)` | `-` | `--ds-color-semantic-action-delete-ink` | F 바인딩 밖 토큰 | `.cine-icon-btn[data-style="danger"] { --ib-ink }` | Trash Vector(I1244:2041;1238:1967)의 stroke 가 semantic/action/delete-ink(1659:1414)에 바인딩. 실제 path 에 연결 — nested-icon-check.md 에서 전파 확인 |

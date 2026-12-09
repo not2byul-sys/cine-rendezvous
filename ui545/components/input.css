@@ -1,0 +1,61 @@
+/* G2 Input · Figma 531:1830 (five variants). Opt-in only. */
+.cine-input,.cine-name-field {
+  box-sizing:border-box;
+  max-width:100%;
+  min-width:0;
+  margin:0;
+  background:transparent;
+  border:1px solid rgba(245,235,223,.3019607843);
+  border-radius:calc(var(--ds-p-number-12,12)*1px);
+  color:var(--ds-p-color-e5d7c6,#e5d7c6);
+  font-family:var(--type-family-ui,'Noto Sans KR',sans-serif);
+  font-size:calc(var(--ds-p-number-14,14)*1px);
+  font-weight:400;
+  line-height:calc(var(--ds-p-number-20,20)*1px);
+  letter-spacing:-.28px;
+  box-shadow:none;
+}
+.cine-input {
+  display:block;
+  appearance:none;
+  width:100%;
+  height:calc(var(--ds-p-number-48,48)*1px);
+  padding:0 calc(var(--ds-p-number-12,12)*1px);
+}
+.cine-input::placeholder {color:#b8a5a9;opacity:1}
+.cine-input:focus {outline:none;border-color:var(--ds-p-color-f5ebdf,#f5ebdf)}
+.cine-input:focus::placeholder {color:var(--ds-p-color-e5d7c6,#e5d7c6)}
+.cine-input[aria-invalid="true"] {border-color:rgb(94% 40% 36%)}
+.cine-input[aria-invalid="true"]::placeholder {color:var(--ds-p-color-e5d7c6,#e5d7c6)}
+/* Native textarea has only Default in Figma. Focus feedback is accessibility,
+   not a claim that a separate textarea Focus variant exists. */
+textarea.cine-input {
+  height:calc(var(--ds-p-number-100,100)*1px);
+  min-height:calc(var(--ds-p-number-100,100)*1px);
+  padding:calc(var(--ds-p-number-12,12)*1px);
+  resize:vertical;
+}
+.cine-name-field {
+  display:flex;align-items:center;justify-content:space-between;
+  height:calc(var(--ds-p-number-48,48)*1px);
+  width:100%;
+  padding:0 0 0 calc(var(--ds-p-number-10,10)*1px);
+  border-color:rgba(245,235,223,.3);
+  color:var(--ds-p-color-f6f0ea,#f6f0ea);
+  font-weight:600;
+  line-height:calc(var(--ds-p-number-21,21)*1px);
+}
+.cine-name-field__value {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cine-name-field__edit {
+  flex:none;display:inline-grid;place-items:center;
+  width:calc(var(--ds-p-number-42,42)*1px);
+  height:calc(var(--ds-p-number-46,46)*1px);
+  box-sizing:border-box;border:0;padding:0;margin:0;background:transparent;color:inherit;
+  border-radius:calc(var(--ds-p-number-12,12)*1px);cursor:pointer;
+}
+.cine-name-field__edit svg {width:16px;height:16px;display:block}
+.cine-name-field__edit:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+[data-cine-preview] .cine-input[data-preview-state="focus"] {border-color:var(--ds-p-color-f5ebdf,#f5ebdf)}
+[data-cine-preview] .cine-input[data-preview-state="focus"]::placeholder {color:var(--ds-p-color-e5d7c6,#e5d7c6)}
+/* Name field is an edit action, not a generic editable text input.
+   Caller opens the existing edit UI; no service handler is defined here. */

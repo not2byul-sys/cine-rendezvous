@@ -1,39 +1,94 @@
-// 디자인 토큰 CSS 정합 검사 (정적): 583 변수(r2) 중복 없음·var() 참조 해소·모드 정의
+// 디자인 토큰 CSS 정합 검사 (정적): r3(Figma 변수 1,247) + AS-IS 호환층 — 중복 없음·var() 참조 해소·모드 정의·옛 이름 값 보존
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const css = fs.readFileSync(path.join(__dirname, '../ui545/tokens/tokens.css'), 'utf8');
-const rootDecls = [...css.matchAll(/^ {2}(--[\w-]+):(.*);$/gm)];
-test('548개 변수 + 모바일 모드 55개 중복 정의(responsive) 구조', () => {
+const NAME = '--[^\\s:;(){},]+';
+const rootDecls = [...css.matchAll(new RegExp('^ {2}(' + NAME + '):(.*);$', 'gm'))];
+const tokenMap = JSON.parse(fs.readFileSync(path.join(__dirname, '../ui545/tokens/tokens.map.json'), 'utf8'));
+const asisCss = fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-r2.css'), 'utf8');
+const drift = require('./ds-sync/tokens-asis-drift.cjs');
+const now = drift.parse(css), px = n => drift.resolve(now, n, false);
+test('r3 구조: Figma 변수 1,247개(8 컬렉션) + AS-IS 호환층, 이름 중복 없음', () => {
   const names = rootDecls.map(m => m[1]);
-  const mobile = css.slice(css.indexOf('@media (max-width:480px)'), css.indexOf('/* CINÉ DS v1 · 3D Primitives'));
-  const mobileNames = [...mobile.matchAll(/^ {2}(--[\w-]+):/gm)].map(m => m[1]);
-  assert.strictEqual(mobileNames.length, 71); // r2: 기존 55 + 편집기 수치 16
-  // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반 — 변수가 늘어도 하드코딩 수정 불필요
-  const total = [...css.matchAll(/^\/\* CINÉ DS v1 · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
-  assert.strictEqual(total, 583); // r2 (r1 548 + 35)
-  assert.strictEqual(new Set(names).size, total);
-  assert.strictEqual(names.length, total + 71);
+  // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반
+  const total = [...css.matchAll(/^\/\* \d\d · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
+  assert.strictEqual(total, 1247);
+  assert.strictEqual(Object.keys(tokenMap.variables).length, total);
+  const mapNames = Object.values(tokenMap.variables).map(v => v.name);
+  assert.strictEqual(new Set(mapNames).size, total, 'Figma 변수마다 CSS 이름이 하나씩');
+  const rootNames = new Set(now.root.keys());
+  for (const n of mapNames) assert.ok(rootNames.has(n), n + ' :root 정의 없음');
+  assert.strictEqual(new Set(names).size, total + tokenMap.asisKeep.length + tokenMap.asisFrozen.length);
+  assert.strictEqual(rootNames.size, new Set(names).size, '모든 이름은 :root(기본 모드)에 정의');
+  // Responsive(PC/Mobile): 211개 전부 Mobile 모드 정의
+  const rsp = Object.values(tokenMap.variables).filter(v => v.collection === '04 · Responsive');
+  assert.strictEqual(rsp.length, 211);
+  for (const v of rsp) assert.ok(now.mobile.has(v.name), v.name + ' Mobile 모드 없음');
+  // 모드 스코프: Surface 2, Overlay Geometry 10, Media type 6
+  assert.deepStrictEqual((css.match(/^\[data-cine-surface="[a-z-]+"\]\{$/gm) || []).sort(), ['[data-cine-surface="dark"]{', '[data-cine-surface="light"]{']);
+  assert.strictEqual((css.match(/\[data-cine-overlay="[a-z-]+"\]\{$/gm) || []).length, 10);
+  assert.strictEqual((css.match(/^\[data-cine-media="[a-z-]+"\]\{$/gm) || []).length, 6);
 });
 test('모든 var() 참조가 정의되어 있음', () => {
   const defined = new Set(rootDecls.map(m => m[1]));
-  for (const m of rootDecls) for (const r of m[2].matchAll(/var\((--[\w-]+)\)/g)) assert.ok(defined.has(r[1]), m[1] + ' → ' + r[1]);
+  for (const m of rootDecls) for (const r of m[2].matchAll(new RegExp('var\\((' + NAME + ')\\)', 'g'))) assert.ok(defined.has(r[1]), m[1] + ' → ' + r[1]);
+});
+test('AS-IS(r2) 583개 이름이 모두 남아 있고, 현재 코드가 쓰는 이름의 계산값(PC·Mobile)은 그대로', () => {
+  const asisNames = new Set([...asisCss.matchAll(new RegExp('^ {2}(' + NAME + '):', 'gm'))].map(m => m[1]));
+  assert.strictEqual(asisNames.size, 583);
+  const r = drift.run();
+  assert.deepStrictEqual(r.missing, []);
+  assert.deepStrictEqual(r.usedDrift.map(d => d.name + ': ' + d.asis + ' → ' + d.now), []);
+  assert.deepStrictEqual(r.unresolved, []);
+  assert.ok(r.files > 5 && r.direct > 40, '조사 대상이 비어 있으면 통과로 보지 않는다');
+});
+test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(TO-BE 값은 경로 이름으로 정의)', () => {
+  const freeze = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-freeze.json'), 'utf8'));
+  assert.deepStrictEqual(freeze.map(f => f.name).sort(), [...tokenMap.asisFrozen].sort());
+  for (const f of freeze) {
+    const v = tokenMap.variables[f.figmaId];
+    assert.ok(v && v.asisName === f.name && v.name !== f.name, f.name + ' ↔ ' + f.figmaId);
+    const tobe = [drift.resolve(now, v.name, false), drift.resolve(now, v.name, true)], asis = [px(f.name), drift.resolve(now, f.name, true)];
+    assert.notDeepStrictEqual(tobe, asis, f.name + ' 은 Figma 값과 같아졌으므로 고정 목록에서 빼야 함');
+  }
+});
+test('원본 잠금: 8 컬렉션 · 1,247개 · 원본 커밋이 tokens.map.json 과 일치', () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
+  assert.strictEqual(Object.keys(lock.files).length, 8);
+  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1247);
+  assert.strictEqual(lock.rawSnapshotCommit, tokenMap.rawSnapshotCommit);
+  for (const f of Object.values(lock.files)) assert.match(f.sha256, /^[0-9a-f]{64}$/);
+});
+test('별칭 보존: 투명도 토큰은 원시 수를 값으로 풀지 않고 참조한다(원본이 바뀌면 따라 바뀜)', () => {
+  assert.strictEqual(now.root.get('--opacity-action-disabled'), 'var(--ds-dim-primitive-number-38)');
+  assert.strictEqual(now.root.get('--ds-dim-primitive-number-38'), '38');
+  assert.ok(!('unitResolved' in tokenMap));
+  // 원시 수를 바꾸면 그것을 참조하는 토큰의 계산값도 바뀌어야 한다(값으로 풀려 있으면 바뀌지 않음)
+  const mutated = drift.parse(css.replace('  --ds-dim-primitive-number-38:38;', '  --ds-dim-primitive-number-38:55;'));
+  assert.strictEqual(drift.resolve(mutated, '--opacity-action-disabled', false), '55');
+  assert.strictEqual(drift.resolve(mutated, '--ds-dim-size-overlay-ticket-label-gap', false), '55px');
 });
 test('3D 변수는 --cine-3d-* / --ds-3dp-* 네임스페이스로 분리', () => {
-  const d3 = rootDecls.filter(m => /^--(cine-3d-|ds-3dp-)/.test(m[1]));
-  assert.strictEqual(d3.length, 159);
+  const d3 = new Set(rootDecls.filter(m => /^--(cine-3d-|ds-3dp-)/.test(m[1])).map(m => m[1]));
+  assert.strictEqual(d3.size, 159); // r2의 3D 이름 159개가 r3 승계 또는 AS-IS 호환층으로 모두 남아 있음
 });
 test('길이 변수는 단위 포함(px) — 단위 없는 숫자 금지(FONT_WEIGHT·원시 primitives 제외)', () => {
   const bad = rootDecls.filter(m => /^--(cine-size-|ticket-|size-|modal-)/.test(m[1]) && /^-?[\d.]+$/.test(m[2].trim()));
   assert.deepStrictEqual(bad.map(m => m[1]), []);
   for (const n of ['--cine-size-review-star-height', '--cine-size-review-textarea-height', '--cine-size-cinema-pill-height', '--ticket-inventory-artwork-width', '--ticket-box-office-artwork-width'])
-    assert.ok(rootDecls.some(m => m[1] === n && /^\d+px$/.test(m[2])), n);
+    assert.match(String(px(n)), /^\d+(\.\d+)?px$/, n);
+  // 단위 규칙: px 변수가 단위 없는 수를 참조할 때만 calc(var() * 1px), 같은 단위끼리는 var()
+  for (const v of Object.values(tokenMap.variables)) if (v.type === 'FLOAT') {
+    const r = String(px(v.name));
+    assert.match(r, v.unit === 'px' ? /^-?\d+(\.\d+)?px$/ : /^-?\d+(\.\d+)?$/, v.name + ' = ' + r);
+  }
 });
-test('r2: r1 548 변수 이름이 보존되고 신규 35개가 추가됨', () => {
+test('r1·r2 이름 보존: 548 + 35개 이름이 계속 정의되고 편집기 수치는 PC·Mobile 모두 px', () => {
   const names = new Set(rootDecls.map(m => m[1]));
   for (const n of ['--cine-modal-padding', '--cine-modal-radius', '--cine-3d-clothing-10', '--cine-size-review-star-height', '--size-modal-body']) assert.ok(names.has(n), n);
   for (const n of ['--editor-width', '--editor-color-chip-height', '--cine-editor-line', '--cine-3d-clothing-20']) assert.ok(names.has(n), n);
   const lens = rootDecls.filter(m => /^--editor-/.test(m[1]));
   assert.strictEqual(lens.length, 32); // 16개 × (PC + Mobile 모드)
-  for (const m of lens) assert.match(m[2], /^\d+px$/, m[1]);
+  for (const n of new Set(lens.map(m => m[1]))) for (const mob of [false, true]) assert.match(String(drift.resolve(now, n, mob)), /^\d+(\.\d+)?px$/, n);
 });
 test('2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 var()로 소비', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');

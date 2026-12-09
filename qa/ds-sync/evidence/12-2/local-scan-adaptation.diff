@@ -1,0 +1,41 @@
+--- 7800c13 qa/ui-scan/scan.cjs
++++ Codex local scan harness
+@@ -41,6 +41,13 @@
+       const fp = path.join(ROOT, f);
+       if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { r.writeHead(404); return r.end(); }
+       r.writeHead(200, { 'content-type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream' });
++
++      if(f==='/index.html'){
++        const html=fs.readFileSync(fp,'utf8');
++        const before='(function loop(){requestAnimationFrame(loop);const dt=';
++        if(html.split(before).length!==2)throw Error('3D bootstrap marker not unique');
++        return r.end(html.replace(before,'R.render=function(){};'+before));
++      }
+       fs.createReadStream(fp).pipe(r);
+     }).listen(0, '127.0.0.1', () => res(s));
+   });
+@@ -195,6 +202,24 @@
+     if (!r) return false; await press(r.x, r.y); return true;
+   };
+ 
++
++  // Serve the same checked-out static JSON to this one synchronous localhost
++  // request without crossing Chromium's Playwright interception deadlock.
++  await p.addInitScript(({text}) => {
++    const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
++    const key = Symbol('local-config');
++    XMLHttpRequest.prototype.open = function(method, url, async, ...rest) {
++      if (method === 'GET' && async === false && (String(url) === '/api/settings' || String(url).split('?')[0] === 'site-config.json')) {
++        this[key] = String(url) === '/api/settings' ? 404 : 200;
++        return;
++      }
++      return open.call(this, method, url, async, ...rest);
++    };
++    XMLHttpRequest.prototype.send = function(...values) {
++      if (!this[key]) return send.apply(this, values);
++      Object.defineProperties(this, {status:{value:this[key]},responseText:{value:this[key] === 200 ? text : ''},readyState:{value:4}});
++    };
++  }, {text:fs.readFileSync(path.join(ROOT,'site-config.json'),'utf8')});
+   await p.goto(base + '/index.html', { waitUntil: 'domcontentloaded', timeout: 120000 });
+   await p.waitForFunction(() => document.documentElement.dataset.cinemaReady, null, { timeout: 180000 });
+   log('page ready');

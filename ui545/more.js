@@ -85,6 +85,8 @@ safe(()=>{const _q=PANELS.quiz;if(typeof _q!=='function')return;PANELS.quiz=func
 setInterval(()=>safe(()=>{const b=D.querySelector('#qa338cam .cb [data-k=s]');if(b&&b.textContent==='사진찍기')b.textContent='사진 찍기'}),300);
 /* ── 사진 결과: 운영 창(#qa68photo)은 숨기고 원본 '사진을 찍었어요' 모달(사진 · 설명 · 수집함에 넣기 · 다운받기 / 버리기)로 비춘다. 저장 · 내려받기 · 버리기는 운영 버튼 그대로 ── */
 if(typeof qa68Show==='function'){const _s=qa68Show;U._prodPhoto=_s;qa68Show=function(cur){const r=_s.apply(this,arguments);safe(()=>{const o=$('qa68photo');if(!o||o.hidden||!cur)return;o.classList.add('ui545-proxied');const inBag=cur.idx!=null,press=k=>{const b=o.querySelector('[data-ph='+k+']');if(b)b.click()},mine=()=>modal.isOpen()&&!!modal.element.querySelector('.ui545-photo');
+  /* G4: reuse the Overlay master for captured/stored photos; original QA68 owns persistence, limits and URL cleanup. */
+  if(U.inv?.overlay){const buttons=[];if(!inBag)buttons.push(['수집함에 넣기',()=>{press('keep');return o.hidden},true,'if-success']);buttons.push(['다운받기',()=>press('down'),false,'stay'],['버리기',()=>press('drop')]);U.inv.overlay({kind:'photo',title:inBag?'수집함 속 사진':'사진을 찍었어요',src:cur.src},{reward:!inBag,title:'사진을 찍었어요',caption:inBag?'':String(o.querySelector('#qa68-desc').textContent||'').replace('가방에 넣어','수집함에 넣어'),buttons,allowDismiss:true,onDismiss:()=>{if(!o.hidden)press('close')}});return}
   const root=E('div','vc-extra ui545-photo'),im=E('img','photo');im.alt='찍은 사진';im.src=cur.src;root.append(im,E('p','muted',String(o.querySelector('#qa68-desc').textContent||'').replace('가방에 넣어','수집함에 넣어')));
   if(!inBag)root.append(B('수집함에 넣기',()=>{press('keep');/* 가득 차면 운영이 안내만 하고 창은 그대로 둔다 */if(o.hidden&&mine())modal.close()},'outline selected'));
   root.append(B('다운받기',()=>press('down'),'outline'),E('p','form-error',''));

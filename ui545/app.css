@@ -426,7 +426,7 @@ html body #qa338v[id].qa406.q422 .blk>.nm{transform:translateY(clamp(8px,calc(va
   .vc-modal .iv-list .iv-item .iv-delete:focus-visible{
     background:rgba(40,23,29,.70)!important;color:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;
   }
-  .vc-modal .iv-list .iv-item .iv-delete:hover svg{color:inherit!important;stroke:currentColor!important}
+  .vc-modal .iv-list .iv-item .iv-delete:not(.cine-icon-btn):hover svg{color:inherit!important;stroke:currentColor!important}
   .vc-modal .iv-list .iv-item:is([data-item-kind=card],[data-item-kind=photo],[data-item-kind=ticket]):hover .iv-card{
     background:rgba(245,235,223,.12)!important;
   }
@@ -436,7 +436,7 @@ html body #qa338v[id].qa406.q422 .blk>.nm{transform:translateY(clamp(8px,calc(va
     background:rgba(40,23,29,.70)!important;color:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;
   }
 }
-.vc-modal .iv-list .iv-item,.vc-modal .iv-list .iv-item .iv-delete{transition:background-color .15s,border-color .15s,color .15s,opacity .15s}
+.vc-modal .iv-list .iv-item,.vc-modal .iv-list .iv-item .iv-delete:not(.cine-icon-btn){transition:background-color .15s,border-color .15s,color .15s,opacity .15s}
 html.ui545 body #ctxbar[id][id][id] button[data-a=qa13stop]:disabled{opacity:.55!important;cursor:default!important;pointer-events:none}
 
 /* Final user-approved HUD and first-visit gift refinements, 2026-11-30. */
@@ -570,10 +570,10 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 .vc-modal .vc-modal-header{padding:var(--modal-padding-top) var(--modal-padding-x) var(--header-padding-bottom);column-gap:var(--size-dialog-header-gap)}
 .vc-modal .vc-modal-title{font-size:var(--header-title-font);line-height:var(--header-title-line);letter-spacing:var(--header-title-tracking);font-weight:var(--type-weight-semibold)}
 .vc-modal .vc-modal-description{margin-top:var(--size-dialog-description-gap);font-size:var(--size-modal-body);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15)}
-.vc-modal .vc-modal-close{border-radius:var(--cine-modal-button-radius)}
+.vc-modal .vc-modal-close:not(.cine-icon-hit){border-radius:var(--cine-modal-button-radius)}
 /* Visual close control: 32px. Extend only its hit area to 40px, leaving layout unchanged. */
-.vc-modal .vc-modal-close{position:relative}
-.vc-modal .vc-modal-close::before,html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x::before{content:"";position:absolute;inset:-4px;pointer-events:auto}
+.vc-modal .vc-modal-close:not(.cine-icon-hit){position:relative}
+.vc-modal .vc-modal-close:not(.cine-icon-hit)::before,html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x::before{content:"";position:absolute;inset:-4px;pointer-events:auto}
 
 .vc-modal .vc-modal-body{padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x)}
 .vc-modal .vc-modal-footer{padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x);column-gap:var(--cine-modal-button-gap)}
@@ -836,3 +836,13 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
    우선순위로 이기지 않도록, 같은 부품 변수를 footer 안에서 다시 지정한다(새 값 없음). 기존 규칙은 G5에서 정리한다.
    영화 종료(.vc-film-end)는 Figma에서도 공용 footer가 아니므로 제외. */
 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button.cine-btn[data-size][data-style]{flex:1 1 0;height:auto;min-height:var(--cine-btn-h);padding:0 var(--cine-btn-px);border:var(--cine-btn-border) solid var(--cine-btn-line-color);border-radius:var(--cine-btn-radius);background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);color:var(--cine-btn-ink);font-size:var(--cine-btn-font);font-weight:var(--cine-btn-weight);line-height:var(--cine-btn-line);letter-spacing:var(--cine-btn-spacing);filter:none;opacity:1}
+
+/* 14-C-3 · 카드 칸의 버리기 버튼 = 공통 Icon button Danger 32(모양 · 색 · 크기는 components/icon-button.css).
+   여기에는 칸 안의 자리와 보이는 조건만 둔다. Figma Slot(568:6345): 오른쪽 위 8 · 8(constraints MAX/MIN), Hover 상태에서만 보임.
+   보이기/숨기기는 visibility 로 한다(부품이 opacity 를 Hover · Disabled 표현에 쓰므로). 기존 동작 그대로:
+   마우스 → 칸에 올리거나 키보드로 칸에 포커스했을 때, 터치 → 항상. */
+.vc-modal .iv-item .iv-delete.cine-icon-btn{position:absolute;top:var(--spacing-8);right:var(--spacing-8);z-index:3;visibility:hidden}
+.vc-modal .iv-item .iv-delete.cine-icon-btn svg{pointer-events:none}
+.vc-modal .iv-item:has(.iv-card:focus-visible) .iv-delete.cine-icon-btn,.vc-modal .iv-item .iv-delete.cine-icon-btn:focus-visible{visibility:visible}
+@media(hover:hover) and (pointer:fine){.vc-modal .iv-item:hover .iv-delete.cine-icon-btn{visibility:visible}}
+@media(hover:none),(pointer:coarse){.vc-modal .iv-item .iv-delete.cine-icon-btn{visibility:visible}}

@@ -48,3 +48,8 @@
 .cine-icon-hit:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 .cine-icon-hit:disabled {cursor:default}
 .cine-icon-hit:disabled > .cine-icon-btn {--ib-opacity:.38;--ib-overlay:transparent}
+
+@media (hover:hover) {
+  .cine-icon-hit:not(:disabled):hover > .cine-icon-btn[data-style="danger"] {--ib-opacity:.85;--ib-overlay:transparent}
+  .cine-icon-hit:not(:disabled):hover > .cine-icon-btn:not([data-style="danger"]) {--ib-overlay:rgba(245,235,223,.1215686275)}
+}

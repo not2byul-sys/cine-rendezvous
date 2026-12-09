@@ -8,7 +8,7 @@ const layer=D.querySelector('#ui545 .vc-zone-hud');
 
 /* ── 상영관 앞 영화 정보 · 준비 중 ───────────────────── */
 U.openClosedHall=h=>{const name=safe(()=>hallCfg(h).name,'2관'),root=E('div','vc-entry'),cl=E('div','en-closed');cl.append(E('h3','','준비 중입니다'),E('p','en-sub','상영작을 모집하고 있어요'));root.append(cl);
- modal.open({title:name+' 영화 정보',content:root,buttons:[{label:'상영작 모집',primary:true,onClick:()=>{setTimeout(()=>safe(()=>A.recruit({})),0)}}]})};
+ modal.open({title:name+' 영화 정보',content:root,notice:true/* 19-3-2: Figma Alert 531:3112 준비 중인 상영관 */,buttons:[{label:'상영작 모집',primary:true,onClick:()=>{setTimeout(()=>safe(()=>A.recruit({})),0)}}]})};
 if(typeof showBoard==='function'){const _sb=showBoard;showBoard=function(cv,hall){if(hall!=null){const f=safe(()=>U.hallFilm(hall),null);if(f){U.openFilmInfo(f);return}}return _sb.apply(this,arguments)}}
 safe(()=>{PANELS.closedh=h=>U.openClosedHall(h)});
 

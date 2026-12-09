@@ -12,12 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 43a670a31080cd1e427fc035751575364dffa932
+          ref: a8a747da1035801f0fad1638929a7768f17a7d99
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 7edd5596282aa7470c660dc5ae0d0641f127e25c
+          ref: 5c30306a60181a5a9f818437c8b16042483c3cf0
           path: checker
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
           set +e
           node "$T/binding-propagation-check.cjs" --master="$P" --contract="$P/basic-property-contract.json" --dom-index="$PWD/dom/docs/design-handoff-20261203/r3/prep/master-dom-cross-review.json" --root="$PWD/candidate" --out="$O/master.md" --rows="$O/master.csv"
           p=$?
-          node "$T/structure-check.cjs" --root="$PWD/candidate" --only=selection.css,inventory.css,modal-master.css,media-master.css,special-list.css,special-content.css,hud-master.css,world-feedback.css --out="$O/structure.md"
+          node "$T/structure-check.cjs" --root="$PWD/candidate" --out="$O/structure.md"
           s=$?
           set -e
           echo "LOCKED_PROPAGATION_EXIT=$p STRUCTURE_EXIT=$s"
@@ -57,12 +57,12 @@ jobs:
           rows=list(csv.DictReader(open(sys.argv[1])))
           print('ROW_COUNTS',dict(collections.Counter(r['result'] for r in rows)))
           for r in rows:
-              if r['result']!='pass': print('ROW',r)
+              if not r['result'].startswith('ok'): print('ROW',r)
           PY
           cat "$O/structure.md"
           test "$p" = 0 && test "$s" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-43a670a-locked
+          name: master-a8a747d-locked
           path: ${{ runner.temp }}/master-evidence

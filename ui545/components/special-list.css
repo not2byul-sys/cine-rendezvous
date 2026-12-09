@@ -41,6 +41,8 @@
 /* Figma List_2 1305:45466: frame height FIXED, bound to 566:5754 (--size-inventory-height); Content fills. */
 @media(min-width:801px){.cine-dialog-frame[data-list-width="800"]{height:var(--size-inventory-height)}.cine-dialog-frame[data-list-width="800"]>.cine-list-frame__body{flex:1 1 auto}}
 .cine-list-frame__footer{padding-top:var(--ds-rsp-modal-body-bottom);background:var(--ds-rsp-modal-background)}
+/* Shared footer 566:5794 owns the 8px inset. List body separation remains a distinct responsive token. */
+.cine-list-frame__footer>.cine-dialog-footer{padding-top:var(--ds-rsp-modal-footer-padding-top)}
 .cine-list-editor{display:grid;grid-template-columns:236px minmax(0,1fr);gap:var(--spacing-24);align-items:start;width:100%}
 .cine-list-editor__preview{display:flex;flex-direction:column;gap:var(--spacing-12);min-height:500px;padding:var(--spacing-16) var(--spacing-10);border-radius:var(--radius-16);background:var(--cine-modal-secondary)}
 @media(max-width:600px){.cine-list-module__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cine-list-editor{grid-template-columns:minmax(0,1fr)}.cine-list-editor__preview{min-height:0}}

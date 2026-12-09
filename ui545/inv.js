@@ -56,7 +56,7 @@ function onBagClose(reason){
 }
 function show(k,chosen){safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
 function render(focusTab){
- if(kind==='film'){const content=E('div','vc-inventory iv-film-list');renderFilms(content);modal.open({reuse:true,title:titleMap.film,description:'티켓을 받고 상영관 좌석에 앉으면 처음부터 바로 시작돼요',content,buttons:[]});return}
+ if(kind==='film'){const content=E('div','vc-inventory iv-film-list cine-screenings');renderFilms(content);modal.open({reuse:true,contentPattern:true,title:'상영작 정보',description:'현재 극장에서 상영 중인 작품을 만나보세요',content,buttons:[]});return}
  const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind=kind;root.dataset.tab=tab||'';
  const tabs=E('div','iv-tabs cine-tabs');tabs.setAttribute('role','tablist');
  for(const [id,name] of tabSpec[kind]){const b=B(name,e=>{tab=id==='notebook'?noteTab:id;remembered[kind]=tab;render(e.detail===0)});b.classList.add('cine-tab');b.dataset.type='pill';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id||(id==='notebook'&&isNote(tab))));tabs.append(b)}root.append(tabs);
@@ -103,10 +103,7 @@ function detail(item){
  overlay(item,{buttons:btns,back,backTitle})}
 /* 상영작 안내 — 운영 편성(CFG.HALLS · filmBoardInfo)에서 읽는다 */
 function films(){return safe(()=>CFG.HALLS.map(hl=>CLOSEDH.has(hl.id)?[{hall:hl.name,closed:true}]:hl.films.map(f=>{const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,kind:'film',poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),sat:safe(()=>f.id?QA21.sat(f.id):null,null),info:i,raw:f}})).flat(),[])}
-function renderFilms(root){let last=null,group;for(const f of films()){if(f.hall!==last){last=f.hall;group=E('section','iv-film-group');root.append(group);group.append(E('h3','iv-section',f.hall))}
- if(f.closed){const closed=E('div','iv-closed');closed.append(E('strong','','준비 중입니다'),E('p','','상영작을 모집하고 있어요'),B('상영작 모집',()=>{modal.close();safe(()=>A.recruit({}))}));group.append(closed);continue}
- const c=E('article','iv-film-card'),pic=picture(f,f.poster?'poster':'film'),body=E('div','iv-film-content');body.append(E('h3','',f.title),E('small','',[f.credit,f.duration].filter(Boolean).join(' · ')));if(f.syn)body.append(E('p','',f.syn));
- body.append(B('작품 정보',()=>safe(()=>U.openFilmInfo(f,()=>show('film'))),'iv-film-more'));c.append(pic,body);group.append(c)}}
+function renderFilms(root){for(const f of films()){const card=E('article','cine-screening');card.dataset.kind=f.closed?'unavailable':'available';const art=f.closed?E('div','cine-screening__art'):picture(f,f.poster?'poster':'film');art.classList.add('cine-screening__art');if(f.closed)art.append(E('span','','준비중'));const label=E('div','cine-screening__label');label.append(E('strong','cine-screening__name',f.closed?'준비중':f.title),E('small','cine-screening__sub',[f.hall,f.credit].filter(Boolean).join(' · ')));const b=B(f.closed?'상영작 모집':'자세히 보기',()=>{if(f.closed){modal.close();safe(()=>A.recruit({}))}else safe(()=>U.openFilmInfo(f,()=>show('film')))},'cine-btn');Object.assign(b.dataset,{size:'medium',style:'outline'});card.append(art,label,b);root.append(card)}}
 U.inv={open:show,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */
 safe(()=>{U._prodBag=window.qa270.openBag;U._prodBook=window.qa270.openBook;

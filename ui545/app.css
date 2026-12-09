@@ -218,8 +218,8 @@ html.ui545 body #qa338v[id] .tx,html.ui545 body #qa338v[id] .fm{box-sizing:borde
 html.ui545 body #qa338v[id] .fm{display:grid!important;gap:12px!important;font-weight:400!important;font-size:14px!important}
 html.ui545 body #qa338v[id] .fm b{font:600 20px/29px 'Noto Sans KR',sans-serif!important}
 html.ui545 body #qa338v[id] .fm p{margin:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;font:400 13px/1.55 'Noto Sans KR',sans-serif!important;text-align:left!important}
-html.ui545 body #qa338v[id] .fm input{width:100%!important;box-sizing:border-box!important;min-height:var(--cine-size-field-height)!important;padding:12px var(--cine-size-field-padding-x)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
-html.ui545 body #qa338v[id] .fm input::placeholder{color:var(--cine-modal-muted,#c6b6b8)!important}
+html.ui545 body #qa338v[id] .fm input:not(.cine-input){width:100%!important;box-sizing:border-box!important;min-height:var(--cine-size-field-height)!important;padding:12px var(--cine-size-field-padding-x)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important}
+html.ui545 body #qa338v[id] .fm input:not(.cine-input)::placeholder{color:var(--cine-modal-muted,#c6b6b8)!important}
 /* 12/04 모바일 오류: 공통 카드(.qa372c) 안의 폼은 카드가 이미 테두리·배경·좌우 패딩을 가지므로 폼 자체의 상자(고정 너비·패딩·테두리)를 없애 카드 밖으로 넘치지 않게 한다. */
 html.ui545 body #qa338v[id] .qa372c .fm{width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 html.ui545 body #qa338v[id] .qa372c .fm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
@@ -831,3 +831,8 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(12px,env(safe-area-inset-left));right:auto}
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(12px,env(safe-area-inset-right))}
 }
+/* ── G2 14-C 2단계: 공용 모달 footer 버튼 = 공통 Button XLarge (Figma Modal / Shared footer 566:5794 · Button 506:862) ──
+   값의 원천은 ui545/components/button.css 하나다. 기존 footer 버튼 규칙(높이 42 · 글자 15 · 패딩 14 · hover 밝기 · 비활성 투명도)이
+   우선순위로 이기지 않도록, 같은 부품 변수를 footer 안에서 다시 지정한다(새 값 없음). 기존 규칙은 G5에서 정리한다.
+   영화 종료(.vc-film-end)는 Figma에서도 공용 footer가 아니므로 제외. */
+.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button.cine-btn[data-size][data-style]{flex:1 1 0;height:auto;min-height:var(--cine-btn-h);padding:0 var(--cine-btn-px);border:var(--cine-btn-border) solid var(--cine-btn-line-color);border-radius:var(--cine-btn-radius);background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);color:var(--cine-btn-ink);font-size:var(--cine-btn-font);font-weight:var(--cine-btn-weight);line-height:var(--cine-btn-line);letter-spacing:var(--cine-btn-spacing);filter:none;opacity:1}

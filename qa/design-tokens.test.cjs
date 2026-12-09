@@ -98,7 +98,10 @@ test('2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 
   // Resolve real declarations, including later Figma-approved aliases and modal-scoped tokens,
   // rather than assuming that every runtime alias is present in the immutable r2 export.
   const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.css'), 'utf8');
-  const defined = new Set([...rootDecls.map(m => m[1]), ...[...app.matchAll(/(--[\w-]+)\s*:/g), ...proto.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1])]);
+  // G2 14-C: index.html이 로드하는 공통 부품(ui545/components/*.css)의 변수도 런타임 토큰 그래프에 포함한다.
+  const compDir = path.join(__dirname, '../ui545/components');
+  const comps = fs.existsSync(compDir) ? fs.readdirSync(compDir).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(compDir, f), 'utf8')).join('\n') : '';
+  const defined = new Set([...rootDecls.map(m => m[1]), ...[...app.matchAll(/(--[\w-]+)\s*:/g), ...proto.matchAll(/(--[\w-]+)\s*:/g), ...comps.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1])]);
   const used = [...block.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]);
   assert.ok(used.length > 30);
   for (const n of used) assert.ok(defined.has(n), n + ' 미정의');
@@ -173,7 +176,7 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
 
 test('registration field and two-line settings rows follow common modal sizing', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
-  const registration = app.match(/#qa338v\[id\] \.fm input\{([^}]+)\}/);
+  const registration = app.match(/#qa338v\[id\] \.fm input(?::not\(\.cine-input\))?\{([^}]+)\}/);/* 14-C: 공통 Input을 쓰는 입력은 이 기존 규칙에서 제외된다 */
   assert.ok(registration);
   assert.match(registration[1], /min-height:var\(--cine-size-field-height\)!important/);
   assert.match(registration[1], /padding:12px var\(--cine-size-field-padding-x\)!important/);

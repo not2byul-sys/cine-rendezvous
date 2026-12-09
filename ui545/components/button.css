@@ -7,7 +7,7 @@
   --cine-btn-px:calc(var(--ds-p-number-16,16) * 1px);
   --cine-btn-font:calc(var(--ds-p-number-15,15) * 1px);
   --cine-btn-line:calc(var(--ds-p-number-20,20) * 1px);
-  --cine-btn-weight:500;
+  --cine-btn-weight:var(--type-weight-medium,500);
   --cine-btn-spacing:0;
   --cine-btn-radius:calc(var(--ds-p-number-12,12) * 1px);
   --cine-btn-bg:var(--ds-p-color-f5ebdf,#f5ebdf);
@@ -64,8 +64,8 @@
   --cine-btn-px:calc(var(--ds-p-number-24,24) * 1px);
   --cine-btn-font:calc(var(--ds-p-number-17,17) * 1px);
   --cine-btn-line:calc(var(--ds-p-number-22,22) * 1px);
-  --cine-btn-weight:600;
-  --cine-btn-spacing:-.3px;
+  --cine-btn-weight:var(--type-weight-semibold,600);
+  --cine-btn-spacing:calc(var(--ds-p-number-neg-0-3,-.3) * 1px);
 }
 .cine-btn[data-shape="pill"] { --cine-btn-radius:calc(var(--ds-p-number-999,999) * 1px); }
 .cine-btn[data-style="secondary"] {
@@ -80,9 +80,9 @@
   --cine-btn-bg:transparent;
   --cine-btn-ink:var(--ds-p-color-f5ebdf,#f5ebdf);
   --cine-btn-line-color:rgba(245,235,223,.3019607843);
-  --cine-btn-border:1px;
-  --cine-btn-hover:rgba(245,235,223,.1215686275);
-  --cine-btn-pressed:rgba(245,235,223,.2);
+  --cine-btn-border:calc(var(--ds-p-number-1,1) * 1px);
+  --cine-btn-hover:var(--ds-p-color-f5ebdf1f,#f5ebdf1f);
+  --cine-btn-pressed:var(--ds-p-color-f5ebdf33,#f5ebdf33);
   --cine-btn-off-bg:transparent;
   --cine-btn-off-ink:var(--ds-p-color-c6b6b8,#c6b6b8);
 }
@@ -104,7 +104,7 @@
 /* Focus is a functional accessibility addition, not a Figma fifth state. */
 .cine-btn:focus-visible { outline:2px solid var(--ds-p-color-f5ebdf,#f5ebdf);outline-offset:2px; }
 .cine-btn__label { min-width:0;overflow-wrap:anywhere; }
-.cine-btn__icon { flex:none;width:18px;height:18px;display:inline-grid;place-items:center; }
+.cine-btn__icon { flex:none;width:calc(var(--ds-p-number-18,18) * 1px);height:calc(var(--ds-p-number-18,18) * 1px);display:inline-grid;place-items:center; }
 .cine-btn__icon[hidden] { display:none; }
 /* Caller provides the existing, verified icon asset. Hit-area mapping is
    deferred: do not expand an interactive box into an adjacent control. */

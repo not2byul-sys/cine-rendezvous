@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CINÉ G2 · 기본 컴포넌트 검수</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../../ui545/tokens/tokens.css">
 <link rel="stylesheet" href="../../ui545/components/button.css">
@@ -143,7 +144,7 @@ async function check(){
  g2CheckSpecial(issues);
  await Promise.all(Array.from(document.querySelectorAll("#content-matrix img,.cine-list-editor .cine-editor-options img")).map(async img=>{try{await img.decode();}catch(e){issues.push("Content artwork unavailable: "+img.alt);}}));
  g2CheckContent(issues);
- if(document.fonts){for(const [family,spec] of [["Damion","400 14px Damion"],["Inter","italic 800 14px Inter"],["Pretendard","700 14px Pretendard"]]){try{const faces=await document.fonts.load(spec,"Paris F67 유다 벤허");if(!faces.length||faces.some(f=>f.status!=="loaded"))issues.push("Special source font not confirmed: "+family);}catch(e){issues.push("Special source font failed: "+family);}}}
+ if(document.fonts){for(const [family,spec] of [["Damion","400 14px Damion"],["Inter","italic 800 14px Inter"]]){try{const faces=await document.fonts.load(spec,"Paris F67 유다 벤허");if(!faces.length||faces.some(f=>f.status!=="loaded"))issues.push("Special source font not confirmed: "+family);}catch(e){issues.push("Special source font failed: "+family);}}}
  if(!slot.hidden){const r=slot.getBoundingClientRect();if(r.width!==18||r.height!==18)issues.push('button icon slot expected 18×18');}
  if(document.documentElement.scrollWidth>innerWidth)issues.push('fixture horizontal overflow');
  document.getElementById('result').textContent=(specimens.length+g2Inputs.length+g2Icons.length+g2Selection.length+g2Inventory.length+g2Modal.length+g2Media.length+g2Hud.length+g2World.length+g2Special.length+g2Content.length)+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';

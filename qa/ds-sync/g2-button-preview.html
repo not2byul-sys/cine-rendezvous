@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko" data-cine-preview>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CINÉ G2 · Button 검수</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../ui545/tokens/tokens.css">
+<link rel="stylesheet" href="../../ui545/components/button.css">
+<style>
+/* Fixture layout only; the actual button implementation is imported above. */
+body{margin:0;background:#281219;color:#f6f0ea;font:400 14px/1.5 'Noto Sans KR',sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+h1{font-size:22px;margin:0 0 8px}h2{font-size:16px;margin:0 0 12px}
+p{margin:0 0 12px}section{margin:24px 0}
+.matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.specimen{padding:12px;border:1px solid #f5ebdf4d;border-radius:12px;min-width:0}
+.row{display:grid;grid-template-columns:minmax(64px,1fr) minmax(0,2fr);align-items:center;gap:8px;margin-top:8px}
+.row small{color:#e5d7c6}.row button{justify-self:start}
+.footer-sample{max-width:390px;display:flex;gap:12px;padding-top:8px}
+.footer-sample .cine-btn{flex:1 1 0}
+.long-sample{max-width:220px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>G2 · Button</h1><p>피그마 506:862 · 96가지 상태/크기/형태 조합 · 공통 CSS 직접 사용</p>
+<p>독립 검수 페이지입니다. 서비스 데이터와 기존 화면을 연결하지 않습니다.</p>
+<section><h2>조합별 상태</h2><div id="matrix" class="matrix"></div></section>
+<section><h2>실제 상태 · 키보드 테스트</h2>
+<div id="live"></div><p id="click-result" role="status">활성 버튼 클릭 0회</p>
+<p>Tab으로 이동하고 Enter/Space로 실행합니다. 비활성 버튼은 실행되지 않아야 합니다.</p>
+</section>
+<section><h2>Modal footer · 피그마 기준 XL 54px</h2><div class="footer-sample" id="footer"></div></section>
+<section><h2>긴 한국어 라벨 / 좁은 폭</h2><div class="long-sample" id="long"></div></section>
+<section><h2>계산된 스타일 검사</h2><p id="result" role="status">검사 대기</p><pre id="failures"></pre></section>
+</main>
+<script>
+'use strict';
+const sizes={small:[36,12,13,18,500,0],medium:[42,16,15,20,500,0],large:[44,20,17,22,500,0],xlarge:[54,24,17,22,600,-.3]};
+const shapes={rounded:12,pill:999};
+const styles=['primary','secondary','outline'],states=['default','hover','pressed','disabled'];
+const expected={
+ primary:{default:['#f5ebdf','#1d0d12','transparent','transparent'],hover:['#f5ebdf','#1d0d12','rgba(84,41,50,.06)','transparent'],pressed:['#f5ebdf','#1d0d12','rgba(84,41,50,.12)','transparent'],disabled:['#625c56','#dad6d1','transparent','transparent']},
+ secondary:{default:['#39252c','#f6f0ea','transparent','transparent'],hover:['#39252c','#f6f0ea','rgba(245,235,223,.06)','transparent'],pressed:['#39252c','#f6f0ea','rgba(245,235,223,.12)','transparent'],disabled:['#2e1a20','#c6b6b8','transparent','transparent']},
+ outline:{default:['transparent','#f5ebdf','transparent','rgba(245,235,223,.3019607843)'],hover:['transparent','#f5ebdf','rgba(245,235,223,.1215686275)','rgba(245,235,223,.3019607843)'],pressed:['transparent','#f5ebdf','rgba(245,235,223,.2)','rgba(245,235,223,.3019607843)'],disabled:['transparent','#c6b6b8','transparent','#625c56']}
+};
+function button(size,shape,style,state,label='버튼',force=true){
+ const b=document.createElement('button');b.type='button';b.className='cine-btn';Object.assign(b.dataset,{size,shape,style});
+ if(force)b.dataset.previewState=state;
+ b.disabled=state==='disabled';
+ const text=document.createElement('span');text.className='cine-btn__label';text.textContent=label;b.append(text);return b;
+}
+const specimens=[];
+for(const size of Object.keys(sizes))for(const shape of Object.keys(shapes))for(const style of styles){
+ const card=document.createElement('div');card.className='specimen';const h=document.createElement('strong');h.textContent=[size,shape,style].join(' / ');card.append(h);
+ for(const state of states){const row=document.createElement('div');row.className='row';const name=document.createElement('small');name.textContent=state;const b=button(size,shape,style,state);row.append(name,b);card.append(row);specimens.push({b,size,shape,style,state});}
+ document.getElementById('matrix').append(card);
+}
+let clicks=0;
+for(const state of ['default','disabled']){const b=button('medium','rounded','primary',state,state==='default'?'활성 버튼':'비활성 버튼',false);b.addEventListener('click',()=>{document.getElementById('click-result').textContent='활성 버튼 클릭 '+(++clicks)+'회';});document.getElementById('live').append(b);}
+document.getElementById('footer').append(button('xlarge','rounded','secondary','default','취소',false),button('xlarge','rounded','primary','default','확인',false));
+document.getElementById('long').append(button('medium','rounded','primary','default','긴 한국어 문구가 들어가는 버튼에서도 내용 확인이 가능해야 합니다',false));
+const ctx=document.createElement('canvas').getContext('2d');
+function normalizeColor(value){ctx.fillStyle='#010203';ctx.fillStyle=value;return ctx.fillStyle;}
+async function check(){
+ if(document.fonts)await document.fonts.ready;
+ const issues=[];for(const s of specimens){const {b,size,shape,style,state}=s;const key=[size,shape,style,state].join('/');const css=getComputedStyle(b),[h,p,font,line,weight,letter]=sizes[size];const [bg,ink,overlay,stroke]=expected[style][state];const compare=(field,actual,wanted)=>{if(actual!==wanted)issues.push(key+' '+field+': '+actual+' ≠ '+wanted);};
+ for(const [field,actual,wanted] of [['height',Math.round(b.getBoundingClientRect().height),h],['padding-left',parseFloat(css.paddingLeft),p],['padding-right',parseFloat(css.paddingRight),p],['font-size',parseFloat(css.fontSize),font],['line-height',parseFloat(css.lineHeight),line],['font-weight',parseFloat(css.fontWeight),weight],['letter-spacing',parseFloat(css.letterSpacing)||0,letter],['radius',parseFloat(css.borderTopLeftRadius),shapes[shape]],['gap',parseFloat(css.columnGap),6],['border',parseFloat(css.borderLeftWidth),style==='outline'?1:0],['disabled',b.disabled,state==='disabled']])compare(field,actual,wanted);
+ for(const [field,actual,wanted] of [['background',css.backgroundColor,bg],['ink',css.color,ink],['overlay',css.getPropertyValue('--cine-btn-overlay').trim(),overlay]])compare(field,normalizeColor(actual),normalizeColor(wanted));
+ if(style==='outline')compare('stroke',normalizeColor(css.borderLeftColor),normalizeColor(stroke));
+ }
+ compareFooter();
+ function compareFooter(){for(const b of document.querySelectorAll('#footer .cine-btn'))if(Math.round(b.getBoundingClientRect().height)!==54)issues.push('footer: expected 54px');}
+ const disabled=document.querySelector('#live button:disabled');const before=clicks;disabled.click();if(clicks!==before)issues.push('disabled activation');
+ if(specimens.length!==96)issues.push('matrix count '+specimens.length);
+ document.getElementById('result').textContent=specimens.length+' 조합 · 불일치 '+issues.length+'건 · viewport '+innerWidth+'px';
+ document.getElementById('failures').textContent=issues.join('\n');
+ document.documentElement.dataset.check=issues.length?'fail':'pass';
+}
+check();window.addEventListener('resize',check);
+</script></body></html>

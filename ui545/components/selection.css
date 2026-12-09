@@ -42,12 +42,13 @@
 .cine-tab[data-tone="muted"]{color:var(--ds-color-semantic-modal-muted)}
 .cine-tab[aria-selected="true"]{background:var(--cine-cream);color:var(--ds-color-semantic-burgundy)}
 .cine-tab[data-type="underline"]{
-  /* Flattened label-area/underline geometry retained until the nested contract is resolved. */
-  height:39px;border-radius:0;border-bottom:var(--size-note-tab-underline) solid transparent;
+  /* Standard tab label wrapper preserves the source zero outer padding and label insets. */
+  height:calc(var(--ds-type-semantic-line-height-19) + var(--size-note-tab-padding-top) + var(--size-note-tab-padding-bottom) + var(--size-note-tab-underline));border-radius:0;border-bottom:var(--size-note-tab-underline) solid transparent;
   gap:var(--spacing-0);
-  padding:var(--size-note-tab-padding-top) var(--size-note-tab-padding-x) var(--size-note-tab-padding-bottom);background:transparent;
+  padding:var(--spacing-0);background:transparent;
   color:var(--ds-color-semantic-modal-muted);
 }
+.cine-tab[data-type="underline"]>.cine-tab__label{display:block;width:100%;min-width:0;box-sizing:border-box;padding:var(--size-note-tab-padding-top) var(--size-note-tab-padding-x) var(--size-note-tab-padding-bottom)}
 .cine-tab[data-type="underline"][aria-selected="true"]{
   border-color:var(--cine-cream);
   color:var(--cine-cream);

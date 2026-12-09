@@ -1,0 +1,8 @@
+# G3 pattern → master 구조 검사 (19번 선행 준비)
+
+- Figma 현재 원본 `977:9163`에서 5개 그룹의 32개 variant → outermost instance → main component ID를 읽기 전용 추출. Alert 6, Order 1, Form 4, Detail 21. Detail 두 세트 ID를 분리한다. 기존 handoff `LATEST.json`은 r2이므로 여기서는 직접 원본을 확인했다. 디자인 또는 runtime 변경 없음.
+- 19-1~19-4 준비 범위이며 19.1 NPC 충돌 및 전체 03 Patterns 전수 승인은 별개. 실제 G3 착수는 G2 승인 뒤. 기존 토큰/구조 검사를 대체하지 않는다.
+- `node qa/ds-sync/pattern-structure-check.cjs --self-test` — 검사 로직 자체 정상 1, 누락/복제/가짜 클래스/override/coverage 등 실패 제어 15. synthetic data는 검수 도구 단위 테스트 전용이며 서비스 승인 근거 아님.
+- G3 구현 후 기존 Playwright 실제 게임 케이스에서 `const {contract,inspectPattern,auditCoverage}=require('./qa/ds-sync/pattern-structure-check.cjs')`로 가져온다(실제 호출 파일 기준 상대 경로 조정). 실제 상호작용으로 각 variant를 연 뒤 `await inspectPattern(page,{variantId,rootSelector,caseKey},contract)` 호출. rootSelector는 실제 표시되는 해당 케이스의 루트. 320/390/1280 CSS viewport로 실행하고 `auditCoverage(observations,contract)`가 빈 배열일 때만 해당 구조 검사 통과. 결과와 실제 재현 경로·SHA·URL 보존. 같은 창을 다른 ID로 반복 표시하지 말 것. 96 관찰은 최소 요구(실제 variant별 상호작용 경로는 G3 연결 단계에서 확정).
+- 검사: visible root 1, shared master 1, master variant, 하위 header/body/footer 또는 stack/art 관계, 실제 same-origin 공용 stylesheet의 적용 가능한 rule 및 computed layout. 직접 스타일 복제만 하고 공용 rule이 없으면 실패. CSSOM 매칭은 전체 cascade winner/픽셀/토큰 바인딩 증명이 아니며 기존 01-B-3, token propagation, 기능 및 시각 QA를 별도로 유지한다. Form/Order body 역할 등은 현 G2 master CSS 기준 잠정 연결 규약으로 G3 실제 코드와 Figma 비교 검증 후 확정한다. Figma variant별 가시성·상태/버튼 수, overlay custom content 등은 본 최소 구조 검사 범위 밖이며 실제 구현 시 추가 계약 필요.
+- 현재 실제 게임 runner 미연결, browser adapter/Node 실행 미검증. 현재 단계에서는 pure validator self-test만 JS 런타임에서 실행. 선행 G2 통합 승인 및 독립 검수 유지.

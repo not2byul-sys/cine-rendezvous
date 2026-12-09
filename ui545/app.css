@@ -137,13 +137,13 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 .vc-modal button:not(.cine-icon-btn):not(.cine-tab),dialog.iv-full-view button{letter-spacing:0;box-shadow:none}
 
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
-html.ui545 body #actorMenu[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ui545 body #actorMenu[id][id][id]:not(.cine-npc-menu){position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
-html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:var(--cine-cream,#f5ebdf)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
+html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:var(--cine-cream,#f5ebdf)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
-html.ui545 body #actorMenu[id][id][id] button span{font:inherit!important;color:inherit!important}
+html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice) span{font:inherit!important;color:inherit!important}
 /* V5.45 NPC action sizing: desktop 13px / 14px padding; narrow mobile 12px / 10px. */
-@media(max-width:480px){html.ui545 body #actorMenu[id][id][id] button{padding:8px 10px!important;font-size:12px!important}}
+@media(max-width:480px){html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){padding:8px 10px!important;font-size:12px!important}}
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
 .ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
 @media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
@@ -485,20 +485,20 @@ html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.2
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 #ui545 .vc-hud .vc-glass,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]),#ui545 .vc-hud .vc-channel-menu{border-color:var(--vc-hud-line)}
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover,#ui545 .vc-hud .vc-channel-menu button:not(:disabled):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud .vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]):not(:disabled):hover{background:var(--vc-hud-hover-surface)}}
-html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button{box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 13px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]::before{background:var(--cine-cream,#f5ebdf);border-color:var(--cine-cream,#f5ebdf)}
-@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:var(--vc-hud-hover-surface)}html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button span{font:inherit!important;color:inherit!important}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg.lucide{width:18px!important;height:18px!important;stroke-width:1px!important;flex:none}
-@media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{padding:0 13px!important;font-size:13px!important}}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:focus-visible{outline:2px solid rgba(245,235,223,.5);outline-offset:3px}
+html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 13px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)[data-mission=true]::before{background:var(--cine-cream,#f5ebdf);border-color:var(--cine-cream,#f5ebdf)}
+@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):not([data-mission=true]):not(:disabled):hover::before{background:var(--vc-hud-hover-surface)}html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) span{font:inherit!important;color:inherit!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) svg.lucide{width:18px!important;height:18px!important;stroke-width:1px!important;flex:none}
+@media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){padding:0 13px!important;font-size:13px!important}}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):focus-visible{outline:2px solid rgba(245,235,223,.5);outline-offset:3px}
 html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 13px!important;border-radius:22px!important;border:1px solid var(--vc-hud-line)!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 /* Override the earlier 36px physical height: keep a 44px hit area with a 36px visual pill. */
 html.ui545 body #ctxbar[id][id][id] button:not([data-mission=true]):hover{background:transparent!important}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:var(--vc-hud-hover-surface)}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):not([data-mission=true]):not(:disabled):hover::before{background:var(--vc-hud-hover-surface)}
 #ui545 .vc-hud[data-theme=brown] :is(.vc-glass,.vc-channel-menu button):hover{box-shadow:none}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 #ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary])>img{filter:none}
@@ -522,15 +522,15 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}}
 
 /* 2026-12-01: mobile QA action geometry; same sizing on PC. */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{font-size:14px!important;padding:1px 13px!important}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{inset:3px 0}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){font-size:14px!important;padding:1px 13px!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{inset:3px 0}
 html.ui545 body #qa338cam[id] .cb button{font-size:14px!important;padding:1px 13px!important;min-height:46px!important}
 #qa110pre,#qa110pre video,#qa110pre iframe,#qa110pre canvas{border-radius:0!important;clip-path:none!important}
 .vc-hall-snacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vc-hall-snack{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;border:1px solid rgba(245,235,223,.22);border-radius:12px;padding:12px;background:transparent;color:inherit;text-align:center;font:500 13px/1.4 'Noto Sans KR',sans-serif}.vc-hall-snack .iv-image{width:100%;height:84px;display:grid;place-items:center}.vc-hall-snack .iv-image img{max-height:84px;max-width:100%;object-fit:contain}.vc-hall-snack button{width:100%;min-height:36px;border-radius:10px;border:1px solid rgba(245,235,223,.5);background:transparent;color:inherit;font:500 13px 'Noto Sans KR',sans-serif}.vc-hall-snack button:disabled{opacity:.45}.vc-hall-snack small{color:#b8a5a9}
 
 /* 12/01: action button alignment and outline-free touch controls */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{height:46px!important;min-height:46px!important;align-items:center!important;justify-content:center!important}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{border:0!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){height:46px!important;min-height:46px!important;align-items:center!important;justify-content:center!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{border:0!important}
 html.ui545 body #qa338cam[id] .cb button{border:0!important}
 html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
 @media (hover:none),(pointer:coarse){html.ui545 body button:focus,html.ui545 body button:focus-visible{outline:none!important;box-shadow:none!important}}
@@ -652,10 +652,10 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--hud-c-hover)}}
 /* Context action (ctxbar / actorMenu): 42h · pad 13/1 · r999 · 14 Medium · default #2E1A20 82% · mission cream */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button{height:42px!important;min-height:42px!important;padding:1px 13px!important;border-radius:999px!important;font:500 14px/1.3 'Noto Sans KR',sans-serif!important}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button::before{inset:0;border-radius:999px;background:rgba(46,26,32,.82)}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]::before{background:var(--cine-cream,#f5ebdf)}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-mission=true]{font-weight:500!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){height:42px!important;min-height:42px!important;padding:1px 13px!important;border-radius:999px!important;font:500 14px/1.3 'Noto Sans KR',sans-serif!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{inset:0;border-radius:999px;background:rgba(46,26,32,.82)}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)[data-mission=true]::before{background:var(--cine-cream,#f5ebdf)}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)[data-mission=true]{font-weight:500!important}
 
 /* HUD icon stroke — Figma 507:876, 2026-12-04 */
 #ui545 .vc-hud{--vc-hud-stroke:1.33px}
@@ -664,11 +664,11 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button[data-miss
 #ui545 .vc-hud .vc-system img{width:18px;height:18px}
 #ui545 .vc-hud .vc-channel>img{width:14px;height:14px}
 #ui545 .vc-hud .vc-system button .vc-music-slash{height:var(--vc-hud-stroke)}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:1.33px!important;vector-effect:non-scaling-stroke}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:1.33px!important;vector-effect:non-scaling-stroke}
 
 /* Context action surface matches production and Figma 507:961; dock glass remains independent. */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true])::before{background:rgba(46,26,32,.82)!important}
-@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not([data-mission=true]):not(:disabled):hover::before{background:rgba(46,26,32,.92)!important}}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):not([data-mission=true])::before{background:rgba(46,26,32,.82)!important}
+@media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):not([data-mission=true]):not(:disabled):hover::before{background:rgba(46,26,32,.92)!important}}
 
 /* Figma 12/04: Shared footer 566:5795/5798; Order 603:6772/6775. Keep special film-end and ticket actions independent. */
 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer{column-gap:12px}

@@ -7,7 +7,7 @@ const B=(text,fn,cls)=>{const n=E('button',cls,text);n.type='button';n.onclick=f
 const safe=(fn,d)=>{try{return fn()}catch(e){return d}};
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const notify=t=>safe(()=>toast(t));
-const iconTrash=()=>{const n=E('span');n.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';return n.firstChild};
+const iconTrash=()=>{const n=E('span');n.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';return n.firstChild};
 const ymd=ts=>{if(!ts)return '';const d=new Date(ts);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
 
 /* ── 운영 데이터 읽기 ───────────────────────────────── */
@@ -74,7 +74,7 @@ function card(item){const article=E('article','iv-item');article.dataset.itemKin
  const b=B('',()=>detail(item),'iv-card');b.setAttribute('aria-label',item.title+' 크게 보기');const pic=picture(item,fit);if(item.qty>1)pic.append(E('span','iv-qty','×'+item.qty));
  const label=E('div','iv-label');label.append(E('strong','',item.title));if(item.sub)label.append(E('small','',item.sub));b.append(pic);if(!['card','photo'].includes(item.kind))b.append(label);article.append(b);
  if(U.previewOnly)return article; // Isolated design-system fixture: no save/delete actions.
- const trash=B('',()=>confirmDiscard(item),'iv-delete');trash.setAttribute('aria-label',item.title+' 버리기');trash.title='버리기';trash.append(iconTrash());article.append(trash);return article}
+ const trash=B('',()=>confirmDiscard(item),'iv-delete cine-icon-btn');/* 14-C-3: Figma Slot(568:6345) Delete = Icon button Danger 32 */trash.dataset.style='danger';trash.dataset.size='32';trash.setAttribute('aria-label',item.title+' 버리기');trash.title='버리기';trash.append(iconTrash());article.append(trash);return article}
 function confirmDiscard(item,name){modal.open({title:'버릴까요?',description:(name||item.title)+'을(를) 버리면 되돌릴 수 없어요.',buttons:[{label:'취소',onClick:()=>{render();return false}},{label:'버리기',primary:true,onClick:()=>{discard(item);render();return false}}]})}
 /* 크게 보기 — 전체 화면 오버레이 */
 function overlay(item,o){o=o||{};const reward=!!o.reward,d=E('dialog','iv-full-view');const cardMode=item.kind==='card',keepMode=item.kind==='keep',collectionMode=keepMode||item.kind==='wrap';

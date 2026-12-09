@@ -31,9 +31,10 @@ setInterval(()=>{safe(()=>{const inHall=!layer.hidden&&layer.dataset.zone==='hal
 
 /* ── 상영관: 좌석표(운영 #qa127map)에 화면 이름표 · 좌석 번호 ── */
 setInterval(()=>safe(()=>{const m=$('qa127map');if(!m||m.hidden||m.classList.contains('min'))return;const scr=m.querySelector('.scr'),g=m.querySelector('.g');if(!scr||!g)return;
- if(!m.querySelector('.vc-zone-screen-label')){const l=E('div','vc-zone-screen-label','SCREEN');scr.after(l)}
- const bs=[...g.querySelectorAll('button')];if(!bs.length||bs[0].dataset.ui545)return;const per=bs.filter(b=>b.offsetTop===bs[0].offsetTop).length||8;
- bs.forEach((b,i)=>{b.dataset.ui545='1';const lab=String.fromCharCode(65+Math.floor(i/per))+(i%per+1);if(!b.textContent.trim())b.textContent=lab;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',lab+' 좌석')})}),500);
+ if(!m.querySelector('.cine-seat-map')){m.classList.add('cine-dialog-frame');m.dataset.cinePattern='seat-map';const hd=m.querySelector('.hd'),title=hd.querySelector('.qa371t')||E('b','qa371t','좌석표');if(!title.isConnected)hd.prepend(title);title.classList.add('cine-dialog-title');hd.classList.add('cine-dialog-header');const map=E('div','cine-seat-map'),screen=E('div','cine-seat-map__screen','SCREEN');scr.hidden=true;scr.before(map);map.append(screen,g);g.classList.add('cine-seat-map__grid');}
+
+ const bs=[...g.querySelectorAll('button')];if(!bs.length||bs[0].dataset.ui545)return;const per=typeof NSR==='number'?NSR:8;g.style.setProperty('--cine-seat-columns',String(per));
+ bs.forEach((b,i)=>{b.dataset.ui545='1';b.classList.add('cine-seat-cell');const lab=String.fromCharCode(65+Math.floor(i/per))+(i%per+1);if(!b.textContent.trim())b.textContent=lab;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',lab+' 좌석')})}),500);
 
 /* ── 상영관 '간식': 원본 '내 간식' 모달(목록 줄 + 간식 주문하기). 먹기 · 주문은 운영 처리 그대로 ── */
 if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSnack=_sn;window.qa370Snack=function(){const L=safe(()=>qa117Ord().filter(([it])=>!isFlower(it.k)),[]),blocked=safe(()=>snackPurchaseBlocked(),true);

@@ -1,15 +1,16 @@
 # 전파 검사 결과 (구조 검사 3차)
 
 - 계약: `basic-property-contract.json` (Figma 스냅샷 1189838, sha256 6e7006ae9ca1) · 변형 116 · 계약 1537줄 · 검사 1644건(변수 ID 단위)
+- 여러 겹 배경의 실제 화면 색: 105곳 확인 · 변수 값을 겹친 색과 일치 64곳
 - 수정안: `pencil-amendment.json` (sha256 5740616ff8e9) · 비표시 메타데이터 4줄(검사에서 뺌, 통과로 치지 않음) · 추가 2줄
 - 토큰: r3 f8d8ac5 · 조건: 폭 1280/481/480/390/320 × 바탕 기본 · light · light>dark = 조합 24660건
 
-| 부품 | 검사 | 통과 | 미전파 | 값 다름 | 기준값 불일치 | 순서 다름 | 스코프에 막힘 | 바깥에서 물려받음 | 이름 없음 | 대상 없음 | 변수 미정의 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| button | 1344 | 48 | 1296 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| input | 101 | 5 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| icon-button | 199 | 0 | 199 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **합계** | 1644 | 53 | 1591 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 부품 | 검사 | 통과 | 미전파 | 값 다름 | 역할 다름 | 기준값 불일치 | 순서 다름 | 합성 결과 다름 | 스코프에 막힘 | 바깥에서 물려받음 | 이름 없음 | 대상 없음 | 변수 미정의 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| button | 1344 | 48 | 1296 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| input | 101 | 5 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| icon-button | 199 | 0 | 199 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **합계** | 1644 | 53 | 1591 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## 실패 묶음(부품 · 속성 · 종류)
 
@@ -1660,6 +1661,48 @@
 | icon-button | Style=Danger, Size=32, State=Disabled | disabled | `.cine-icon-btn[data-style="danger"][data-size="32"]` | height | `--ds-rsp-icon-button-size-sm` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | icon-button | Style=Danger, Size=32, State=Disabled | disabled | `.cine-icon-btn[data-style="danger"][data-size="32"]` | background | `--ds-color-semantic-action-delete-surface` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | icon-button | Style=Danger, Size=32, State=Disabled | disabled | `.cine-icon-btn[data-style="danger"][data-size="32"]` | border-color | `--ds-color-semantic-action-delete-line` | 미전파 | 1280, 1280 light, 1280 light>dark |
+
+## 여러 겹 배경 — 화면 색이 변수 값을 겹친 색과 다른 곳
+
+연결(전파)이 안 된 줄은 표의 결과가 미전파로 먼저 잡힌다. 아래는 그와 별개로 화면에 그려진 색 자체가 다른 변형이다(흰 바탕 · 폭 1280 기준, 처음 걸린 조건).
+
+| 부품 | 변형 | 상태 | 화면 색 ≠ 기대 색 | 그 줄의 결과 |
+|---|---|---|---|---|
+| button | Size=Large, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 226,212,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 226,212,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,65 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
+| icon-button | Style=Glass, Size=36, State=Hover | hover | 1280 화면 245,235,223 ≠ 기대 177,168,169 | 미전파 |
+| icon-button | Style=Glass, Size=34, State=Hover | hover | 1280 화면 204,195,190 ≠ 기대 177,168,169 | 미전파 |
+| icon-button | Style=Glass, Size=32, State=Hover | hover | 1280 화면 204,196,190 ≠ 기대 177,168,169 | 미전파 |
 
 ## 비표시 메타데이터(검사에서 뺀 줄 — 통과 아님)
 

@@ -8,7 +8,7 @@
  * 입력:
  *   --contract=<basic-property-contract.json>  Figma 바인딩에서 뽑은 속성 계약(변형 → CSS 대상 → 속성 → 변수 ID). ChatGPT 작성.
  *   --root=<저장소>  ui545/tokens/tokens.css · tokens.map.json · ui545/components/{button,input,icon-button}.css
- *   계약은 잠금 파일(qa/ds-sync/r3/basic-contract.lock.json: sha256 · 변형 · 줄 · ID 참조 수)과 같아야 한다(--update-lock 으로만 갱신).
+ *   계약은 잠금 파일(qa/ds-sync/r3/basic-contract.lock.json: sha256 · 변형 · 줄 · ID 참조 수)과 같아야 한다. 잠금은 검사 실행 중에 쓰이지 않는다(아래 --write-lock).
  * 검사 조건(모든 조합에서 통과해야 통과):
  *   폭 1280 · 481 · 480 · 390 · 320 × 바탕 [기본, light 안, light 안의 dark 안]
  *   표시용 값은 변형을 감싼 요소(모든 data-cine-* 스코프의 안쪽)에 넣는다. 그래서 바깥 스코프(light/dark)에 막히지 않고,
@@ -35,20 +35,34 @@
  *   - 재사용: basicReuse · masterReuse · nestedReuse 의 기대 선택자가 견본 안에 실제로 있는지. Basic은 Basic 클래스인지와,
  *     Figma가 둔 Basic 변형의 속성(data-size · data-shape · data-style)이 같은지(다르면 '변형 다름', 속성이 없어 기본값에 기대면 '변형 속성 빠짐'). Tab은 선택 상태까지.
  *   - 보류(deferred) 줄은 통과로 치지 않고 따로 센다. 실패 · 보류 · 재사용 미확인이 하나라도 있으면 종료 코드 1.
- * 사용: NODE_PATH=<playwright> node qa/ds-sync/binding-propagation-check.cjs --contract=… --root=… [--out=보고서.md] [--update-lock]
- *       NODE_PATH=<playwright> node qa/ds-sync/binding-propagation-check.cjs --master=<r3/prep> --contract=<basic-property-contract.json> --root=… [--out=보고서.md] [--rows=전체.csv] [--update-lock]
+ * 효과(그림자 · 블러): r3/basic-effect-roles.json(효과 스타일의 필드별 변수)로 변수마다 역할 자리(가로 · 세로 · 번짐 · 퍼짐 · 색, 안쪽/바깥)를 대조한다 → '역할 다름'.
+ * 여러 겹 배경: 연결 · 순서에 더해, 화면에 실제로 그려진 색이 변수 값들을 겹친 색과 같은지 화면 캡처로 확인한다 → '합성 결과 다름'.
+ * 잠금: --write-lock=<basic|amendment|master> --sha256=<승인한 지문 전체> --approved-by=<누가> 로만 기록하고, 기록 뒤 검사 없이 끝난다.
+ *   수정안 잠금이 있으면 --amendment 없이는 실행할 수 없다. --lock-dir 은 자체 검증용.
+ * 묶인 ID 목록: --write-bound-ids=<r3/basic-bound-ids.json> — 수정안까지 적용한 계약에서 파생(구조 검사 F · G의 단일 원본).
+ * 사용: NODE_PATH=<playwright> node qa/ds-sync/binding-propagation-check.cjs --contract=… --amendment=… --root=… [--out=보고서.md]
+ *       NODE_PATH=<playwright> node qa/ds-sync/binding-propagation-check.cjs --master=<r3/prep> --contract=<basic-property-contract.json> --root=… [--out=보고서.md] [--rows=전체.csv]
  *       node qa/ds-sync/binding-propagation-check.cjs --self-test
  */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { chromium } = require('playwright');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([\w-]+)(?:=(.*))?$/); return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true]; }));
 const FILES = ['button.css', 'input.css', 'icon-button.css'];
+// 잠금: 검사 실행은 잠금 파일을 쓰지 않는다. 쓰기는 별도 명령(--write-lock=<basic|amendment|master> --sha256=<승인한 지문 전체> --approved-by=<누가>)으로만 하고, 쓰고 나면 검사 없이 끝난다.
+const LOCK_DIR = args['lock-dir'] ? path.resolve(args['lock-dir']) : path.join(__dirname, 'r3');
+const sameLock = (p, now) => { const o = JSON.parse(fs.readFileSync(p, 'utf8')); delete o.approvedBy; delete o.approvedAt; return JSON.stringify(o) === JSON.stringify(now); };
+function lockStep(kind, file, now, digest, fatal) {
+  const p = path.join(LOCK_DIR, file);
+  if (args['write-lock'] === kind) { if (fatal.length) return; if (!args.sha256 || args.sha256 !== digest) { fatal.push(`잠금 쓰기 거부(${kind}): --sha256 이 실제 지문과 다름`); return; } if (!args['approved-by'] || args['approved-by'] === true) { fatal.push(`잠금 쓰기 거부(${kind}): --approved-by 필요`); return; } fs.writeFileSync(p, JSON.stringify({ ...now, approvedBy: args['approved-by'], approvedAt: new Date().toISOString().slice(0, 10) }, null, 1) + '\n'); console.log('잠금 기록: ' + file + ' (' + digest.slice(0, 12) + ', 승인 ' + args['approved-by'] + ')'); process.exit(0); }
+  if (!fs.existsSync(p)) fatal.push(file + ' 없음(--write-lock=' + kind + ' 으로 승인된 지문을 기록한다)');
+  else if (!sameLock(p, now)) fatal.push((kind === 'amendment' ? '수정안' : '계약') + '이 잠금 파일과 다름(' + file + '): ' + JSON.stringify(now));
+}
 const STATE = { hover: ['hover'], pressed: ['hover', 'active'], focus: ['focus', 'focus-visible'] };
 const WIDTHS = [1280, 481, 480, 390, 320];
 const SURFACES = [[], ['light'], ['light', 'dark']];
 const SIDE = { topLeftRadius: 'border-top-left-radius', topRightRadius: 'border-top-right-radius', bottomLeftRadius: 'border-bottom-left-radius', bottomRightRadius: 'border-bottom-right-radius', strokeTopWeight: 'border-top-width', strokeRightWeight: 'border-right-width', strokeBottomWeight: 'border-bottom-width', strokeLeftWeight: 'border-left-width' };
-const BAD = ['no-propagation', 'wrong-value', 'baseline-mismatch', 'order', 'scope-blocked', 'outside', 'no-name', 'no-target', 'undefined-var'];
-const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', outside: '바깥에서 물려받음', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
+const BAD = ['no-propagation', 'wrong-value', 'wrong-role', 'baseline-mismatch', 'order', 'composite', 'scope-blocked', 'outside', 'no-name', 'no-target', 'undefined-var'];
+const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'wrong-role': '역할 다름', composite: '합성 결과 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', outside: '바깥에서 물려받음', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
 
 async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, fixture, domIndex }) {
   if (fixture) surfaces = [[]]; // 실제 견본 화면은 그 화면이 정한 바탕 그대로 본다
@@ -105,7 +119,7 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
   for (const id of built) { const f = STATE[variants[+id.split('_')[1]].state]; if (!f) continue; const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#' + id }); if (nodeId) await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: f }); }
   // 3) 검사 단위: 계약 한 줄 × 변수 ID
   const jobs = [];
-  variants.forEach((v, i) => v.contracts.forEach((c, ci) => c.variableIds.forEach((id, k) => jobs.push({ i, ci, k, layers: c.variableIds.length, target: c.cssTarget, sel: v.selector, prop: c.cssProperty, fprop: c.figmaProperty || '', id, name: vars[id] ? vars[id].name : null, unit: vars[id] ? vars[id].unit : null, path: vars[id] ? vars[id].path : '' }))));
+  variants.forEach((v, i) => v.contracts.forEach((c, ci) => c.variableIds.forEach((id, k) => jobs.push({ i, ci, k, layers: c.variableIds.length, fx: c.effectRoles || null, target: c.cssTarget, sel: v.selector, prop: c.cssProperty, fprop: c.figmaProperty || '', id, name: vars[id] ? vars[id].name : null, unit: vars[id] ? vars[id].unit : null, path: vars[id] ? vars[id].path : '' }))));
   const perJob = jobs.map(() => ({})); let contexts = 0;
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 720 });
@@ -132,8 +146,26 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       const out = []; const R = window.__pcR || {}; const tcache = new Map();
       // 대상: 변형 요소와 그 안에서 계약의 CSS 대상 선택자와 맞는 요소 전부
       const tgt = (j, rootEl) => { const k = j.target; let m = tcache.get(rootEl); if (!m) tcache.set(rootEl, m = new Map()); if (m.has(k)) return m.get(k); const base = k.replace(/::[\w-]+$/, ''); let r = []; try { r = [rootEl, ...rootEl.querySelectorAll('*')].filter(e => e.matches(base)); } catch (e) {} m.set(k, r); return r; };
+      // 효과(그림자 · 블러): 변수마다 Figma가 준 역할(가로 · 세로 · 번짐 · 퍼짐 · 색)의 자리에 나타나야 한다.
+      //   한 효과의 변수 전부에 서로 다른 표시용 값을 넣고, 같은 종류(안쪽/바깥) 그림자 겹 중 가장 잘 맞는 겹에서 자리별로 대조한다.
+      //   배경 블러는 Figma 반지름 R 이 CSS blur(R) 또는 blur(R/2) 로 나타나면 통과(둘 중 어느 쪽이 규칙인지는 계약에서 정한다).
+      const splitTop = str => { const out = []; let d = 0, cur = ''; for (const ch of str) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
+      const parseShadow = str => (!str || str === 'none') ? [] : splitTop(str).map(l => { const inset = /(^|\s)inset(\s|$)/.test(l); const color = (l.match(/(?:rgba?|hsla?|color|oklch|oklab|lab|lch|hwb)\([^)]*\)/i) || [''])[0]; const lens = l.replace(color, ' ').replace(/(^|\s)inset(\s|$)/, ' ').trim().split(/\s+/).filter(Boolean); return { inset, color, offsetX: lens[0], offsetY: lens[1], radius: lens[2], spread: lens[3] }; });
+      const fxEval = (el, scope, pseudo, j) => { const rank = { ok: 0, 'wrong-role': 2, 'no-propagation': 3, 'scope-blocked': 4 }; let worst = 'ok';
+        j.fx.forEach(e => { const mine = e.fields.filter(f => f.name === j.name); if (!mine.length) return;
+          const names = [...new Set(e.fields.map(f => f.name))], sv = {}; names.forEach((n, k) => { sv[n] = e.fields.find(x => x.name === n).unit === 'color' ? 'rgb(' + (k + 11) + ', 2, 3)' : (700 + k) + 'px'; });
+          const prev = names.map(n => [n, scope.style.getPropertyValue(n), scope.style.getPropertyPriority(n)]); names.forEach(n => scope.style.setProperty(n, sv[n]));
+          const cs = getComputedStyle(el, pseudo || null), bs = cs.boxShadow, bf = cs.backdropFilter || '', fl = cs.filter || ''; const reached = getComputedStyle(el).getPropertyValue(j.name).trim() === sv[j.name];
+          for (const [n, pv, pr] of prev) { if (pv) scope.style.setProperty(n, pv, pr); else scope.style.removeProperty(n); }
+          const seen = (bs + ' ' + bf + ' ' + fl).includes(sv[j.name]); let r;
+          if (!reached) r = 'scope-blocked';
+          else if (/BLUR$/.test(e.type)) { const m = (e.type === 'LAYER_BLUR' ? fl : bf).match(/blur\(([\d.]+)px\)/), S = parseFloat(sv[j.name]); r = m && (Math.abs(+m[1] - S) < 0.01 || Math.abs(+m[1] - S / 2) < 0.01) ? 'ok' : (seen || m && bf !== 'none' && false) ? 'wrong-role' : 'no-propagation'; }
+          else { let best = null, bestN = -1; for (const l of parseShadow(bs).filter(l => l.inset === (e.type === 'INNER_SHADOW'))) { const n = e.fields.filter(f => l[f.field] === sv[f.name]).length; if (n > bestN) { bestN = n; best = l; } } r = best && mine.every(f => best[f.field] === sv[f.name]) ? 'ok' : seen ? 'wrong-role' : 'no-propagation'; }
+          if (rank[r] > rank[worst]) worst = r; });
+        return worst; };
       const one = (el, scope, pseudo, j, rootEl) => {
         if (!getComputedStyle(el).getPropertyValue(j.name).trim()) return 'undefined-var';
+        if (j.fx) return fxEval(el, scope, pseudo, j);
         const before = fields(el, pseudo, j); const [sv, expect] = sentinel(j, el);
         // ① 기준값: 겹 · 효과가 아닌 단일 값 속성은 지금 계산값이 변수 값과 같아야 한다
         let base = true;
@@ -192,6 +224,22 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
     }, { jobs, nS: surfaces.length, SIDE, BADL: BAD });
     res.out.forEach((arr, s) => arr.forEach((r, n) => { contexts++; const key = res.order[s + ':' + n] && r.startsWith('ok') ? 'order' : r; (perJob[n][key] = perJob[n][key] || []).push(w + (surfaces[s].length ? ' ' + surfaces[s].join('>') : '')); }));
   }
+  // 3-b) 실제 합성: 채우기가 여러 겹인 곳은 화면에 실제로 그려진 색이 "변수 값들을 아래 → 위로 겹친 색"과 같아야 한다(흰 바탕, 요소 opacity 반영).
+  //   겹 순서 · 연결이 맞아도 계약에 없는 겹이 더 있거나 섞기 방식이 다르면 여기서 걸린다. 합성 요소에서만 한다(Master 계약에는 여러 겹 배경 줄이 없다).
+  let composite = { checked: 0, same: 0 };
+  if (!fixture && jobs.some(j => j.layers > 1 && j.prop === 'background')) {
+    await page.setViewportSize({ width: widths[0], height: 720 });
+    const plan = await page.evaluate(({ jobs, nS }) => { const R = window.__pcR || {}; const out = []; const groups = {}; jobs.forEach((j, n) => { if (j.layers > 1 && j.prop === 'background' && !/::/.test(j.target)) (groups[j.i + '/' + j.ci] = groups[j.i + '/' + j.ci] || []).push(n); });
+      for (let s = 0; s < nS; s++) for (const g of Object.values(groups)) { const js = g.map(n => jobs[n]); if (js.some(j => !j.name)) continue; const rootEl = (R[s + '_' + js[0].i] || [])[0]; if (!rootEl) continue; let el = rootEl; try { el = [rootEl, ...rootEl.querySelectorAll('*')].find(e => e.matches(js[0].target)) || rootEl; } catch (e) {}
+        const colors = js.map(j => { el.style.setProperty('--probe-color', 'var(' + j.name + ')'); const v = getComputedStyle(el).getPropertyValue('--probe-color').trim(); el.style.removeProperty('--probe-color'); return v; });
+        let op = 1; for (let p = el; p && p.nodeType === 1; p = p.parentElement) op *= parseFloat(getComputedStyle(p).opacity);
+        const r = el.getBoundingClientRect(), cs = getComputedStyle(el); out.push({ s, g, colors, op, x: Math.round(r.left + scrollX + parseFloat(cs.borderLeftWidth) + 2), y: Math.round(r.top + scrollY + r.height / 2) }); }
+      return out; }, { jobs, nS: surfaces.length });
+    const { PNG } = require('playwright-core/lib/utilsBundle'); const png = PNG.sync.read(await page.screenshot({ fullPage: true }));
+    const rgba = t => { const m = t.match(/^rgba?\(([^)]+)\)$/); if (!m) return null; const a = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return a.length >= 3 && a.every(x => !isNaN(x)) ? [a[0], a[1], a[2], a.length > 3 ? a[3] : 1] : null; };
+    for (const q of plan) { composite.checked++; let px = [255, 255, 255], okParse = true; for (const t of q.colors) { const c = rgba(t); if (!c) { okParse = false; break; } px = px.map((v, k) => v + (c[k] - v) * c[3]); } px = px.map(v => 255 + (v - 255) * q.op);
+      const o = (q.y * png.width + q.x) * 4; const got = q.x < png.width && q.y < png.height ? [png.data[o], png.data[o + 1], png.data[o + 2]] : null; const same = okParse && got && got.every((v, k) => Math.abs(v - px[k]) <= 3);
+      if (same) composite.same++; else for (const n of q.g) (perJob[n].composite = perJob[n].composite || []).push(widths[0] + (surfaces[q.s].length ? ' ' + surfaces[q.s].join('>') : '') + ' 화면 ' + (got ? got.join(',') : '?') + ' ≠ 기대 ' + px.map(v => Math.round(v)).join(',')); } }
   // 4) 재사용(Master 계약): Figma가 Basic · 다른 Master 인스턴스를 둔 자리에 코드도 그 부품을 쓰는가
   let reuse = [];
   if (fixture) { await page.setViewportSize({ width: widths[0], height: 720 });
@@ -204,7 +252,7 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       return out; }, variants.map(v => ({ basic: v.basicReuse || [], master: v.masterReuse || [], nested: v.nestedReuse || [] })));
     reuse = reuse.map(r => ({ ...r, family: variants[r.i].family, variant: variants[r.i].variantName, file: variants[r.i].file })); }
   await browser.close();
-  return { contexts, picked, reuse, rows: jobs.map((j, n) => { const keys = Object.keys(perJob[n]); const bad = BAD.find(b => keys.includes(b)); return { ...j, result: bad || 'ok', detail: keys.map(k => k + '×' + perJob[n][k].length).join(' '), where: bad ? perJob[n][bad].slice(0, 3).join(', ') : '', variant: variants[j.i].variantName || variants[j.i].selector, state: variants[j.i].state, family: variants[j.i].family, file: variants[j.i].file || '' }; }) };
+  return { contexts, picked, reuse, composite, rows: jobs.map((j, n) => { const keys = Object.keys(perJob[n]); const bad = BAD.find(b => keys.includes(b)); return { ...j, result: bad || 'ok', detail: keys.map(k => k + '×' + perJob[n][k].length).join(' '), where: bad ? perJob[n][bad].slice(0, 3).join(', ') : '', compositeNote: (perJob[n].composite || [])[0] || '', variant: variants[j.i].variantName || variants[j.i].selector, state: variants[j.i].state, family: variants[j.i].family, file: variants[j.i].file || '' }; }) };
 }
 
 // Master 층: 계약 17개(인덱스 포함)를 입력으로, 실제 견본 화면(qa/ds-sync/g2-button-preview.html)에서 검사한다.
@@ -216,7 +264,7 @@ async function mainMaster() {
   // Basic 계약(--contract): 재사용 자리의 Basic이 Figma가 둔 변형(크기 · 모양 · 스타일)과 같은지 대조하는 데 쓴다. Basic 잠금 파일과 같아야 한다.
   const basicSel = {};
   if (!args.contract || !fs.existsSync(path.resolve(args.contract))) fatal.push('--contract=<basic-property-contract.json> 필요(재사용 자리의 Basic 변형 대조)');
-  else { const braw = fs.readFileSync(path.resolve(args.contract)), bl = path.join(__dirname, 'r3/basic-contract.lock.json'); if (!fs.existsSync(bl) || JSON.parse(fs.readFileSync(bl, 'utf8')).sha256 !== crypto.createHash('sha256').update(braw).digest('hex')) fatal.push('Basic 계약이 잠금 파일과 다름'); for (const v of JSON.parse(braw).variants || []) basicSel[v.family + '|' + v.variantName] = [...v.selector.matchAll(/\[([\w-]+)="([^"]*)"\]/g)].map(m => [m[1], m[2]]); }
+  else { const braw = fs.readFileSync(path.resolve(args.contract)), bl = path.join(LOCK_DIR, 'basic-contract.lock.json'); if (!fs.existsSync(bl) || JSON.parse(fs.readFileSync(bl, 'utf8')).sha256 !== crypto.createHash('sha256').update(braw).digest('hex')) fatal.push('Basic 계약이 잠금 파일과 다름'); for (const v of JSON.parse(braw).variants || []) basicSel[v.family + '|' + v.variantName] = [...v.selector.matchAll(/\[([\w-]+)="([^"]*)"\]/g)].map(m => [m[1], m[2]]); }
   if (fatal.length) die('전파 검사 실패(입력 누락)');
   const idxRaw = fs.readFileSync(idxP), index = JSON.parse(idxRaw), map = JSON.parse(fs.readFileSync(mapP, 'utf8')), st = index.stats || {};
   const variants = [], seen = new Set(), reuseN = { basic: 0, master: 0, nested: 0 }; let lines = 0, deferred = 0, dup = 0, nameDiff = 0;
@@ -239,10 +287,7 @@ async function mainMaster() {
   if (fams.length !== st.families || variants.length !== st.variants || lines !== st.mapped || deferred !== (st.deferred || 0) + (st.hidden || 0)) fatal.push(`총합이 인덱스와 다름: 패밀리 ${fams.length}/${st.families} · 변형 ${variants.length}/${st.variants} · 대응 ${lines}/${st.mapped} · 보류+숨김 ${deferred}/${(st.deferred || 0) + (st.hidden || 0)}`);
   if (dup) fatal.push('계약에 중복 줄 ' + dup + '개'); if (nameDiff) fatal.push('계약의 토큰 이름이 변수 표와 다른 곳 ' + nameDiff + '개');
   const lockNow = { indexSha256: crypto.createHash('sha256').update(idxRaw).digest('hex'), sourceCommit: index.sourceCommit || null, files: (index.files || []).length, families: fams.length, variants: variants.length, lines, deferred, reuse: reuseN };
-  const lockPath = path.join(__dirname, 'r3/master-contract.lock.json');
-  if (args['update-lock']) fs.writeFileSync(lockPath, JSON.stringify(lockNow, null, 1) + '\n');
-  if (!fs.existsSync(lockPath)) fatal.push('master-contract.lock.json 없음(--update-lock 으로 처음 한 번 만든다)');
-  else if (JSON.stringify(JSON.parse(fs.readFileSync(lockPath, 'utf8'))) !== JSON.stringify(lockNow)) fatal.push('계약이 잠금 파일과 다름: ' + JSON.stringify(lockNow));
+  lockStep('master', 'master-contract.lock.json', lockNow, lockNow.indexSha256, fatal);
   if (fatal.length) die('전파 검사 실패(입력 검증)');
   // 교차 인덱스(선택): 변형마다 견본 등록 목록의 위치와 관측 선택자. 있으면 그 요소만 검사하고, 화면과 다르면 그 변형은 '대상 없음'으로 실패한다.
   let domIndex = null;
@@ -279,7 +324,7 @@ async function mainMaster() {
 
 (async () => {
   if (args['self-test']) {
-    const tokens = ':root{--t-bg:#102030;--t-ov:#405060;--t-other:#102030;--t-pad:12px;--t-num:12;--t-w:600;--t-r:8px;--s-ink:#fff}[data-cine-surface="dark"]{--s-ink:#fff}[data-cine-surface="light"]{--s-ink:#000}@media (max-width:480px){:root{--t-pad:10px}}';
+    const tokens = ':root{--t-bg:#102030;--t-ov:rgba(255,255,255,.2);--t-other:#102030;--e-blur:18px;--e-x:0px;--e-y:1px;--e-b0:0px;--e-sp:0px;--e-c1:rgba(255,255,255,.22);--e-b24:24px;--e-y8:8px;--e-c2:rgba(0,0,0,.28);--t-pad:12px;--t-num:12;--t-w:600;--t-r:8px;--s-ink:#fff}[data-cine-surface="dark"]{--s-ink:#fff}[data-cine-surface="light"]{--s-ink:#000}@media (max-width:480px){:root{--t-pad:10px}}';
     const S = '.cine-btn[data-k="a"]';
     const variants = [{ family: 'x', selector: S, state: 'default', contracts: [{ cssTarget: S, cssProperty: 'background', figmaProperty: 'fills', variableIds: ['bg', 'ov'] }, { cssTarget: S, cssProperty: 'padding-left', figmaProperty: 'paddingLeft', variableIds: ['pad'] }, { cssTarget: S, cssProperty: 'font-weight', figmaProperty: 'fontWeight', variableIds: ['w'] }, { cssTarget: S, cssProperty: 'border-radius', figmaProperty: 'topLeftRadius', variableIds: ['r'] }, { cssTarget: S, cssProperty: 'color', figmaProperty: 'fills', variableIds: ['ink'] }, { cssTarget: S, cssProperty: 'gap', figmaProperty: 'itemSpacing', variableIds: ['ext'] }] }];
     const vars = { bg: { name: '--t-bg', unit: 'color' }, ov: { name: '--t-ov', unit: 'color' }, pad: { name: '--t-pad', unit: 'px' }, w: { name: '--t-w', unit: 'num' }, r: { name: '--t-r', unit: 'px' }, ink: { name: '--s-ink', unit: 'color' } };
@@ -299,7 +344,32 @@ async function mainMaster() {
     const mr = await run({ variants: mv, vars, fixture: fx }); fs.rmSync(tmp, { recursive: true, force: true });
     const mGot = mr.rows.map(r => r.result).join(',') + ' | ' + mr.reuse.map(r => r.result).join(',') + ' | ' + mr.picked.map(x => x.all + '>' + x.used).join(',');
     console.log('실제 견본 화면 방식: ' + mGot);
-    const mOk = mGot === 'ok,ok,ok,ok,no-propagation,ok,no-target,outside | ok,variant,variant-missing,missing,ok | 2>1,1>1,2>1,2>0,1>1';
+    // 합성: 계약에 없는 겹이 하나 더 있으면(연결 · 순서는 맞아도) 화면 색이 달라 실패해야 한다
+    const comp = await go('.cine-btn{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(var(--t-ov),var(--t-ov)),var(--t-bg);padding-left:var(--t-pad);font-weight:var(--t-w);border-top-left-radius:var(--t-r);color:var(--s-ink);display:flex}');
+    console.log('합성 위반 예시(계약에 없는 겹 추가): ' + comp);
+    // 효과 역할: 안쪽 그림자의 가로 · 세로를 바꿔 쓰면 '역할 다름', 블러를 직접 적으면 '미전파'
+    const E = '.cine-icon-btn[data-k="g"]', ev = { blur: { name: '--e-blur', unit: 'px' }, x: { name: '--e-x', unit: 'px' }, y: { name: '--e-y', unit: 'px' }, b0: { name: '--e-b0', unit: 'px' }, sp: { name: '--e-sp', unit: 'px' }, c1: { name: '--e-c1', unit: 'color' }, b24: { name: '--e-b24', unit: 'px' }, y8: { name: '--e-y8', unit: 'px' }, c2: { name: '--e-c2', unit: 'color' } };
+    const F = (field, k) => ({ field, name: ev[k].name, unit: ev[k].unit });
+    const roles = [{ type: 'BACKGROUND_BLUR', fields: [F('radius', 'blur')] }, { type: 'INNER_SHADOW', fields: [F('offsetX', 'x'), F('offsetY', 'y'), F('radius', 'b0'), F('spread', 'sp'), F('color', 'c1')] }, { type: 'DROP_SHADOW', fields: [F('offsetX', 'x'), F('offsetY', 'y8'), F('radius', 'b24'), F('spread', 'sp'), F('color', 'c2')] }];
+    const fv = [{ family: 'x', selector: E, state: 'default', contracts: [{ cssTarget: E, cssProperty: 'box-shadow / backdrop-filter', figmaProperty: 'effects', variableIds: Object.keys(ev), effectRoles: roles }] }];
+    const goF = async body => (await run({ css: tokens + body, variants: fv, vars: ev })).rows.map(r => r.result).join(',');
+    const fxGood = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));box-shadow:inset var(--e-x) var(--e-y) var(--e-b0) var(--e-sp) var(--e-c1),var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)}');
+    const fxBad = await goF('.cine-icon-btn{backdrop-filter:blur(9px);box-shadow:inset var(--e-y) var(--e-x) var(--e-b0) var(--e-sp) var(--e-c1),var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)}');
+    console.log('효과 정상 예시: ' + fxGood); console.log('효과 위반 예시(블러 직접 적음 · 안쪽 그림자 가로/세로 뒤바뀜): ' + fxBad);
+    const fxOk = fxGood === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxBad === 'no-propagation,wrong-role,wrong-role,ok,ok,ok,ok,ok,ok' && comp === 'composite,composite,ok,ok,ok,ok,no-name';
+    // 잠금 · 수정안: 틀린 지문으로는 잠금을 못 쓰고, 수정안 누락 · 변조 · 줄 불일치는 실패하며, 맞으면 통과한다
+    const { spawnSync } = require('child_process'); const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-lock-')); const W = (f, t) => { fs.mkdirSync(path.dirname(path.join(T, f)), { recursive: true }); fs.writeFileSync(path.join(T, f), typeof t === 'string' ? t : JSON.stringify(t)); return path.join(T, f); };
+    W('root/ui545/tokens/tokens.css', ':root{--a:1px;--b:2px}'); W('root/ui545/tokens/tokens.map.json', { revision: 't', variables: { 'V:1': { name: '--a', unit: 'px', path: 'a' }, 'V:2': { name: '--b', unit: 'px', path: 'b' } } });
+    W('root/ui545/components/button.css', '.cine-btn{padding-left:var(--a);padding-right:var(--b)}'); W('root/ui545/components/input.css', ''); W('root/ui545/components/icon-button.css', ''); fs.mkdirSync(path.join(T, 'lock'));
+    const cP = W('contract.json', { variants: [{ family: 'button', variantId: 'v1', variantName: 'x', selector: '.cine-btn', state: 'default', contracts: [{ nodeId: 'n1', figmaProperty: 'paddingLeft', cssTarget: '.cine-btn', cssProperty: 'padding-left', variableIds: ['V:1'] }, { nodeId: 'n2', figmaProperty: 'strokeTopWeight', cssTarget: '.cine-btn', cssProperty: 'border-top-width', variableIds: ['EXT'] }] }] });
+    const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'); const cS = sha(cP);
+    const am = { baseSha256: cS, variantId: 'v1', metadata: [{ nodeId: 'n2', figmaProperty: 'strokeTopWeight', variableIds: ['EXT'], reason: 'r', evidence: 'e' }], addedContracts: [{ nodeId: 'n3', figmaProperty: 'paddingRight', cssTarget: '.cine-btn', cssProperty: 'padding-right', variableIds: ['V:2'], provisionalCanonicalNames: ['--b'] }], expectedCounts: { variants: 1, contracts: 2, activeRefs: 2, metadata: 1 } };
+    const aP = W('amend.json', am), aBad = W('amend-tampered.json', { ...am, metadata: [{ ...am.metadata[0], reason: '바뀜' }] }), aMis = W('amend-mismatch.json', { ...am, metadata: [{ ...am.metadata[0], nodeId: 'zz' }] });
+    const sp = (...a) => { const r = spawnSync(process.execPath, [__filename, '--contract=' + cP, '--root=' + path.join(T, 'root'), '--lock-dir=' + path.join(T, 'lock'), ...a], { encoding: 'utf8' }); return r.status + (/잠금 쓰기 거부/.test(r.stderr) ? ':거부' : /--amendment=<수정안> 필수/.test(r.stderr) ? ':수정안 필수' : /한 줄과 맞지 않음/.test(r.stderr) ? ':줄 불일치' : /잠금 파일과 다름/.test(r.stderr) ? ':잠금과 다름' : ''); };
+    const lk = [sp('--write-lock=basic', '--sha256=' + '0'.repeat(64), '--approved-by=t'), sp('--write-lock=basic', '--sha256=' + cS, '--approved-by=t'), sp('--amendment=' + aP, '--write-lock=amendment', '--sha256=' + sha(aP), '--approved-by=t'), sp(), sp('--amendment=' + aBad), sp('--amendment=' + aMis), sp('--amendment=' + aP)].join(' | ');
+    fs.rmSync(T, { recursive: true, force: true }); console.log('잠금 · 수정안 예시(틀린 지문 · 기록 · 기록 · 수정안 없음 · 변조 · 줄 불일치 · 정상): ' + lk);
+    const lkOk = lk === '1:거부 | 0 | 0 | 1:수정안 필수 | 1:잠금과 다름 | 1:줄 불일치 | 0';
+    const mOk = lkOk && fxOk && mGot === 'ok,ok,ok,ok,no-propagation,ok,no-target,outside | ok,variant,variant-missing,missing,ok | 2>1,1>1,2>1,2>0,1>1';
     const ok = mOk && good === 'ok,ok,ok,ok,ok,ok,no-name' && bad === 'order,order,wrong-value,no-propagation,no-propagation,no-propagation,no-name';
     console.log(ok ? '자체 검증 통과' : '자체 검증 실패'); process.exit(ok ? 0 : 1);
   }
@@ -316,10 +386,9 @@ async function mainMaster() {
   const seen = new Set(); let lines = 0, refs = 0, dup = 0;
   for (const v of variants) for (const c of v.contracts || []) { lines++; refs += (c.variableIds || []).length; const k = [v.variantId, c.nodeId, c.figmaProperty, c.cssTarget, c.cssProperty].join('|'); if (seen.has(k)) dup++; seen.add(k); if (!c.cssTarget || !c.cssProperty || !(c.variableIds || []).length) fatal.push('계약 줄 형식 오류: ' + JSON.stringify(c).slice(0, 120)); }
   const lockNow = { sha256: crypto.createHash('sha256').update(raw).digest('hex'), figmaSnapshot: contract.figmaSnapshot || null, variants: variants.length, lines, variableRefs: refs };
-  const lockPath = path.join(__dirname, 'r3/basic-contract.lock.json');
-  if (args['update-lock']) fs.writeFileSync(lockPath, JSON.stringify(lockNow, null, 1) + '\n');
-  if (!fs.existsSync(lockPath)) fatal.push('basic-contract.lock.json 없음(--update-lock 으로 처음 한 번 만든다)');
-  else if (JSON.stringify(JSON.parse(fs.readFileSync(lockPath, 'utf8'))) !== JSON.stringify(lockNow)) fatal.push('계약이 잠금 파일과 다름: ' + JSON.stringify(lockNow));
+  lockStep('basic', 'basic-contract.lock.json', lockNow, lockNow.sha256, fatal);
+  // 수정안 잠금이 있으면 수정안 없이 돌릴 수 없다(원래 계약만으로 통과/실패를 말하지 못하게)
+  if (!args.amendment && fs.existsSync(path.join(LOCK_DIR, 'basic-contract-amendment.lock.json'))) fatal.push('수정안 잠금(basic-contract-amendment.lock.json)이 있으므로 --amendment=<수정안> 필수');
   if (dup) fatal.push('계약에 중복 줄 ' + dup + '개');
   if (!variants.length || !lines || !Object.keys(map.variables || {}).length) fatal.push('계약 또는 변수 표가 비어 있음');
   // 수정안(--amendment): 원래 계약은 그대로 두고, 그 위에 정확히 적용한다(계약 작성자 ChatGPT의 규칙).
@@ -339,27 +408,36 @@ async function mainMaster() {
     const got = { variants: variants.length, contracts: l2, activeRefs: r2, metadata: metaRows.length };
     if (JSON.stringify(got) !== JSON.stringify({ variants: (am.expectedCounts || {}).variants, contracts: (am.expectedCounts || {}).contracts, activeRefs: (am.expectedCounts || {}).activeRefs, metadata: (am.expectedCounts || {}).metadata })) fatal.push('수정안 적용 뒤 개수가 expectedCounts 와 다름: ' + JSON.stringify(got));
     amendInfo = { sha256: crypto.createHash('sha256').update(araw).digest('hex'), baseSha256: am.baseSha256, variantId: am.variantId, metadata: metaRows.length, added: (am.addedContracts || []).length, counts: got };
-    const alock = path.join(__dirname, 'r3/basic-contract-amendment.lock.json');
-    if (args['update-lock']) fs.writeFileSync(alock, JSON.stringify(amendInfo, null, 1) + '\n');
-    if (!fs.existsSync(alock)) fatal.push('basic-contract-amendment.lock.json 없음(--update-lock 으로 처음 한 번 만든다)');
-    else if (JSON.stringify(JSON.parse(fs.readFileSync(alock, 'utf8'))) !== JSON.stringify(amendInfo)) fatal.push('수정안이 잠금 파일과 다름: ' + JSON.stringify(amendInfo));
+    lockStep('amendment', 'basic-contract-amendment.lock.json', amendInfo, amendInfo.sha256, fatal);
     lines = l2;
   }
+  // 효과 줄: 역할 표(r3/basic-effect-roles.json)에서 효과별 필드 → 변수를 붙인다. 표에 없거나 변수 집합이 계약과 다르면 실패.
+  const rolesP = path.join(LOCK_DIR, 'basic-effect-roles.json'), rolesAll = fs.existsSync(rolesP) ? JSON.parse(fs.readFileSync(rolesP, 'utf8')).nodes || {} : null;
+  for (const v of variants) for (const c of v.contracts) if (c.figmaProperty === 'effects' && !c.effectRoles) { const r = rolesAll && rolesAll[c.nodeId]; if (!r) { fatal.push('효과 역할 표에 없는 노드: ' + c.nodeId); continue; } const ids = new Set(r.effects.flatMap(e => Object.values(e.fields))); if (ids.size !== new Set(c.variableIds).size || c.variableIds.some(i => !ids.has(i))) { fatal.push('효과 역할 표의 변수 집합이 계약과 다름: ' + c.nodeId); continue; } c.effectRoles = r.effects.map(e => ({ type: e.type, fields: Object.entries(e.fields).map(([field, id]) => ({ field, name: map.variables[id] ? map.variables[id].name : null, unit: map.variables[id] ? map.variables[id].unit : null })) })); }
   if (fatal.length) { console.error('전파 검사 실패(입력 검증):\n- ' + fatal.slice(0, 12).join('\n- ')); process.exit(1); }
+  // 묶인 ID 목록(구조 검사 F · G 입력)은 수정안까지 적용한 이 계약에서만 만든다(단일 원본). 계약 · 수정안 지문을 함께 적는다.
+  if (args['write-bound-ids']) { const fam = { button: 'button.css', input: 'input.css', 'icon-button': 'icon-button.css' }, out = { source: { contractSha256: lockNow.sha256, amendmentSha256: amendInfo ? amendInfo.sha256 : null, figmaSnapshot: contract.figmaSnapshot || null }, note: '수정안까지 적용한 Basic 속성 계약에서 파생(binding-propagation-check.cjs --write-bound-ids). 손으로 고치지 않는다. metadata = 칠해지지 않는 컨테이너의 바인딩(판정 제외, 통과 아님).', files: {} };
+    for (const f of Object.values(fam)) out.files[f] = { ids: [], metadata: [] };
+    for (const v of variants) for (const c of v.contracts) for (const id of c.variableIds) if (!out.files[fam[v.family]].ids.includes(id)) out.files[fam[v.family]].ids.push(id);
+    for (const m of metaRows) for (const id of m.variableIds) { const f = out.files[fam[m.family]]; if (!f.metadata.includes(id)) f.metadata.push(id); }
+    for (const f of Object.values(out.files)) { f.ids.sort(); f.metadata.sort(); }
+    fs.writeFileSync(path.resolve(args['write-bound-ids']), JSON.stringify(out, null, 1) + '\n'); console.log('묶인 ID 목록 기록: ' + Object.entries(out.files).map(([f, x]) => f + ' ' + x.ids.length + (x.metadata.length ? '(+메타 ' + x.metadata.length + ')' : '')).join(' · ')); process.exit(0); }
   const css = [need[1], ...need.slice(3)].map(p => fs.readFileSync(p, 'utf8')).join('\n');
-  const { rows, contexts } = await run({ css, variants, vars: map.variables });
+  const { rows, contexts, composite } = await run({ css, variants, vars: map.variables });
   const fams = [...new Set(rows.map(r => r.family))];
   const cnt = (f, k) => rows.filter(r => (!f || r.family === f) && (!k || r.result === k)).length;
   const cols = ['ok', ...BAD];
-  const L = ['# 전파 검사 결과 (구조 검사 3차)', '', `- 계약: \`${path.basename(need[0])}\` (Figma 스냅샷 ${String(contract.figmaSnapshot || '').slice(0, 7)}, sha256 ${lockNow.sha256.slice(0, 12)}) · 변형 ${variants.length} · 계약 ${lines}줄 · 검사 ${rows.length}건(변수 ID 단위)`, ...(amendInfo ? [`- 수정안: \`${path.basename(args.amendment)}\` (sha256 ${amendInfo.sha256.slice(0, 12)}) · 비표시 메타데이터 ${amendInfo.metadata}줄(검사에서 뺌, 통과로 치지 않음) · 추가 ${amendInfo.added}줄`] : []), `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 조건: 폭 ${WIDTHS.join('/')} × 바탕 ${SURFACES.map(s => s.join('>') || '기본').join(' · ')} = 조합 ${contexts}건`, '', '| 부품 | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' |', '|---|---:|' + cols.map(() => '---:').join('|') + '|'];
+  const L = ['# 전파 검사 결과 (구조 검사 3차)', '', `- 계약: \`${path.basename(need[0])}\` (Figma 스냅샷 ${String(contract.figmaSnapshot || '').slice(0, 7)}, sha256 ${lockNow.sha256.slice(0, 12)}) · 변형 ${variants.length} · 계약 ${lines}줄 · 검사 ${rows.length}건(변수 ID 단위)`, `- 여러 겹 배경의 실제 화면 색: ${composite.checked}곳 확인 · 변수 값을 겹친 색과 일치 ${composite.same}곳`, ...(amendInfo ? [`- 수정안: \`${path.basename(args.amendment)}\` (sha256 ${amendInfo.sha256.slice(0, 12)}) · 비표시 메타데이터 ${amendInfo.metadata}줄(검사에서 뺌, 통과로 치지 않음) · 추가 ${amendInfo.added}줄`] : []), `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 조건: 폭 ${WIDTHS.join('/')} × 바탕 ${SURFACES.map(s => s.join('>') || '기본').join(' · ')} = 조합 ${contexts}건`, '', '| 부품 | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' |', '|---|---:|' + cols.map(() => '---:').join('|') + '|'];
   for (const f of fams) L.push(`| ${f} | ${cnt(f)} | ${cols.map(c => cnt(f, c)).join(' | ')} |`);
   L.push(`| **합계** | ${cnt()} | ${cols.map(c => cnt(null, c)).join(' | ')} |`, '');
   const byProp = {}; for (const r of rows) if (r.result !== 'ok') { const k = r.family + ' · ' + r.prop + (SIDE[r.fprop] ? '(' + r.fprop + ')' : '') + ' · ' + LABEL[r.result]; byProp[k] = (byProp[k] || 0) + 1; }
   L.push('## 실패 묶음(부품 · 속성 · 종류)', '', ...Object.entries(byProp).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${k}: ${n}`), '', '## 실패 목록', '', '| 부품 | 변형 | 상태 | 대상 | 속성 | 변수 | 결과 | 처음 걸린 조건 |', '|---|---|---|---|---|---|---|---|');
   for (const r of rows) if (r.result !== 'ok') L.push(`| ${r.family} | ${r.variant} | ${r.state} | \`${r.target}\` | ${r.prop}${SIDE[r.fprop] ? ' · ' + r.fprop : ''} | \`${r.name || r.id}\` | ${LABEL[r.result]} | ${r.where} |`);
+  { const seenC = new Set(), cl = []; for (const r of rows) if (r.compositeNote) { const k = r.variant + '|' + r.state; if (!seenC.has(k)) { seenC.add(k); cl.push(`| ${r.family} | ${r.variant} | ${r.state} | ${r.compositeNote} | ${LABEL[r.result]} |`); } }
+    if (cl.length) L.push('', '## 여러 겹 배경 — 화면 색이 변수 값을 겹친 색과 다른 곳', '', '연결(전파)이 안 된 줄은 표의 결과가 미전파로 먼저 잡힌다. 아래는 그와 별개로 화면에 그려진 색 자체가 다른 변형이다(흰 바탕 · 폭 1280 기준, 처음 걸린 조건).', '', '| 부품 | 변형 | 상태 | 화면 색 ≠ 기대 색 | 그 줄의 결과 |', '|---|---|---|---|---|', ...cl); }
   if (metaRows.length) { L.push('', '## 비표시 메타데이터(검사에서 뺀 줄 — 통과 아님)', '', '| 부품 | 변형 | 노드 | Figma 속성 | 변수 | 사유 | 근거 |', '|---|---|---|---|---|---|---|'); for (const m of metaRows) L.push(`| ${m.family} | ${m.variant} | ${m.nodeId} | ${m.figmaProperty} | \`${m.variableIds.join(', ')}\` | ${m.reason} | ${m.evidence.slice(0, 7)} |`); }
   if (args.out) fs.writeFileSync(path.resolve(args.out), L.join('\n') + '\n');
-  console.log(L.slice(0, 8 + fams.length + 2 + (amendInfo ? 1 : 0)).join('\n'));
+  console.log(L.slice(0, 9 + fams.length + 2 + (amendInfo ? 1 : 0)).join('\n'));
   const fail = cnt() - cnt(null, 'ok');
   console.log(fail ? `\n전파 검사 실패: ${fail}건` : '\n전파 검사 통과'); process.exit(fail ? 1 : 0);
 })();

@@ -1,14 +1,14 @@
 # 구조 검사 결과 (1·2차)
 
-- 대상: `ui545/components` (PR #24 47a88f7) + 토큰 PR #26 71d5bad 부품 CSS 11개, 토큰 정의 1446개(`ui545/tokens/tokens.css`)
-- 위반 합계(A·B·C·F·G·H·I·J): **1188건** · 예외 처리 0건
+- 대상: `ui545/components` (PR #24 47a88f7) + 토큰 0370c14(PR #26 병합) 부품 CSS 11개, 토큰 정의 1446개(`ui545/tokens/tokens.css`)
+- 위반 합계(A·B·C·F·G·H·I·J): **1189건** · 예외 처리 0건
 
 | 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |
 |---|---|---|---|---|---|---|---|---|
 | button.css | 92 | 0 | 34 | 13 | 23 | 38 | 31 | — |
 | hud-master.css | 117 | 0 | 15 | 69 | — | — | 10 | 0 |
 | icon-button.css | 80 | 0 | 15 | 20 | 12 | 20 | 15 | — |
-| input.css | 66 | 0 | 30 | 6 | 17 | 23 | 25 | — |
+| input.css | 66 | 0 | 30 | 6 | 17 | 24 | 25 | — |
 | inventory.css | 117 | 0 | 24 | 47 | — | — | 16 | 3 |
 | media-master.css | 30 | 0 | 3 | 0 | — | — | 3 | 0 |
 | modal-master.css | 74 | 0 | 39 | 6 | — | — | 34 | 3 |
@@ -16,11 +16,11 @@
 | special-content.css | 199 | 0 | 24 | 76 | — | — | 14 | 1 |
 | special-list.css | 137 | 0 | 10 | 63 | — | — | 3 | 0 |
 | world-feedback.css | 253 | 1 | 26 | 129 | — | — | 12 | 0 |
-| **합계** | 1265 | 1 | 259 | 465 | 52 | 81 | 196 | 7 |
+| **합계** | 1265 | 1 | 259 | 465 | 52 | 82 | 196 | 7 |
 
 - Master 층(탐지): 패밀리 49 · Figma가 묶은 변수 310개 · Master CSS가 쓰는 토큰 37개 → **H 바인딩 밖 28 · I 미사용 301** · Basic 직접 인스턴스 37개 대비 Basic 클래스 사용 7회 · 외부 변수 3종(판정 제외)
-- input.css: 외부 라이브러리 변수 1개(로컬 r3 밖, 판정 제외) VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885
-종류별: B 리터럴 fallback 259 · C 리터럴(색) 81 · C 리터럴(길이) 345 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 81 · C 리터럴(숫자) 7 · C 리터럴(길이(화면 · 컨테이너 단위)) 28 · C 리터럴(색 이름) 4 · A 미정의 var 1 · H Master 바인딩 밖 토큰 28 · I Master 바인딩 미사용 301 · J Basic 재사용 부족 1
+- input.css: 비표시 메타데이터 변수 1개(칠해지지 않는 컨테이너의 바인딩 — 판정 제외, 통과 아님) VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885
+종류별: B 리터럴 fallback 259 · C 리터럴(색) 81 · C 리터럴(길이) 345 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 82 · C 리터럴(숫자) 7 · C 리터럴(길이(화면 · 컨테이너 단위)) 28 · C 리터럴(색 이름) 4 · A 미정의 var 1 · H Master 바인딩 밖 토큰 28 · I Master 바인딩 미사용 301 · J Basic 재사용 부족 1
 
 미정의 var 이름: `--chip-color`
 
@@ -357,6 +357,7 @@
 | input.css | G 바인딩 미사용 | `(파일 전체)` | `semantic/input/focus` | `--ds-color-semantic-input-focus` |
 | input.css | G 바인딩 미사용 | `(파일 전체)` | `semantic/modal-ink` | `--cine-modal-ink` |
 | input.css | G 바인딩 미사용 | `(파일 전체)` | `semantic/modal-muted` | `--ds-color-semantic-modal-muted` |
+| input.css | G 바인딩 미사용 | `(파일 전체)` | `size/hud-icon-stroke` | `--cine-hud-icon-stroke` |
 | input.css | G 바인딩 미사용 | `(파일 전체)` | `stroke/width/1` | `--stroke-width-1` |
 | input.css | G 바인딩 미사용 | `(파일 전체)` | `spacing/12` | `--spacing-12` |
 | input.css | G 바인딩 미사용 | `(파일 전체)` | `spacing/10` | `--spacing-10` |

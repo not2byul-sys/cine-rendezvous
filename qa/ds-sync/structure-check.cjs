@@ -22,7 +22,7 @@
  * 아직 없는 것(3차): 속성 단위 대조(어느 속성이 어느 변수인지) · 모드별 값 · Master → Basic 인스턴스 기준 재사용 · 패턴 → 마스터 · 화면 → 패턴.
  *
  * 사용법:
- *   node qa/ds-sync/structure-check.cjs [--root=저장소경로] [--out=보고서.md] [--allow=예외.json] [--map=tokens.map.json] [--bound=basic-bound-ids.json] [--no-bindings] [--allow-empty]
+ *   node qa/ds-sync/structure-check.cjs [--root=저장소경로] [--only=basic|파일.css,…] [--out=보고서.md] [--allow=예외.json] [--map=tokens.map.json] [--bound=basic-bound-ids.json] [--no-bindings] [--allow-empty]
  *   node qa/ds-sync/structure-check.cjs --self-test     위반 예시는 실패, 정상 예시는 통과하는지 증명
  * 종료 코드: 위반(A·B·C, 예외 제외)이 0이면 0, 있으면 1.
  */
@@ -57,14 +57,18 @@ function parse(css) {
   return out;
 }
 
-/* 값 안의 var()를 찾아 [이름, fallback] 을 돌려주고, var() 를 뺀 나머지 문자열을 만든다. */
+/* 값 안의 var()를 찾아 [이름, fallback] 을 돌려주고, var() 를 뺀 나머지 문자열을 만든다.
+ * 따옴표 문자열과 url(...) 안은 그대로 둔다(그 안의 'var(' · 괄호 · 쉼표를 구조로 읽지 않는다). */
 function splitVars(val) {
   const vars = []; let rest = '';
+  const strEnd = (t, i) => { const q = t[i]; let j = i + 1; while (j < t.length && !(t[j] === q && t[j - 1] !== '\\')) j++; return Math.min(j + 1, t.length); };
+  const parenEnd = (t, i) => { let j = i, d = 1; while (j < t.length && d) { if (t[j] === '"' || t[j] === "'") { j = strEnd(t, j); continue; } if (t[j] === '(') d++; else if (t[j] === ')') d--; j++; } return j; }; // i = 여는 괄호 다음
   for (let i = 0; i < val.length;) {
-    if (val.startsWith('var(', i)) {
-      let j = i + 4, d = 1; while (j < val.length && d) { if (val[j] === '(') d++; else if (val[j] === ')') d--; j++; }
-      const inner = val.slice(i + 4, j - 1); let k = -1, dd = 0;
-      for (let t = 0; t < inner.length; t++) { if (inner[t] === '(') dd++; else if (inner[t] === ')') dd--; else if (inner[t] === ',' && !dd) { k = t; break; } }
+    if (val[i] === '"' || val[i] === "'") { const j = strEnd(val, i); rest += val.slice(i, j); i = j; continue; }
+    if (/^url\(/i.test(val.slice(i, i + 4)) && !/[\w-]/.test(val[i - 1] || ' ')) { const j = parenEnd(val, i + 4); rest += val.slice(i, j); i = j; continue; }
+    if (val.startsWith('var(', i) && !/[\w-]/.test(val[i - 1] || ' ')) {
+      const j = parenEnd(val, i + 4); const inner = val.slice(i + 4, j - 1); let k = -1, dd = 0;
+      for (let t = 0; t < inner.length; t++) { if (inner[t] === '"' || inner[t] === "'") { t = strEnd(inner, t) - 1; continue; } if (inner[t] === '(') dd++; else if (inner[t] === ')') dd--; else if (inner[t] === ',' && !dd) { k = t; break; } }
       const name = (k < 0 ? inner : inner.slice(0, k)).trim(); const fb = k < 0 ? null : inner.slice(k + 1).trim();
       vars.push({ name, fb });
       if (fb !== null) { const sub = splitVars(fb); for (const v of sub.vars) vars.push(v); vars[vars.length - sub.vars.length - 1].fbRest = sub.rest.trim(); }
@@ -101,19 +105,19 @@ const COLOR_PROP = /^--|color|background|border|outline|shadow|^fill$|^stroke$|^
 const KEYWORD = /^(?:0|none|auto|inherit|initial|unset|normal|transparent|currentcolor|§|\s)*$/i;
 /* var() 를 뺀 나머지에서 디자인 리터럴을 찾는다(값의 구조를 읽어서).
  *   색: #hex, rgb/hsl/hwb/lab/lch/oklab/oklch/color() 함수, 색 이름(색을 받는 속성 · 그라디언트 안)
- *   길이: px · rem · em · ch · lh · pt 등 절대/글자 기준 단위, 화면 · 컨테이너 단위(vw · dvh · cqw …; 100 은 전체 폭/높이라 제외)
- *   글자 굵기(수 · bold), 글꼴 이름, opacity · line-height · letter-spacing 의 수, color-mix 의 혼합 비율
+ *   길이: px · rem · em · ch · lh · pt 등 절대/글자 기준 단위, 화면 · 컨테이너 단위(vw · dvh · cqw …; 크기 속성의 100 만 전체 폭/높이라 제외)
+ *   글자 굵기(수 · bold), 글꼴 이름, opacity · line-height · letter-spacing 의 수, color-mix 의 혼합 비율, 토큰으로 만든 색 함수 안의 직접 수(알파 등)
  *   제외: 0, 키워드, url(), calc 안의 단위 변환(§ * 1px), %, 시간 · 각도(Figma 변수 범위 밖) */
 function literals(prop, rest) {
   const found = []; if (KEYWORD.test(rest)) return found;
-  const p = prop.toLowerCase(), colorProp = COLOR_PROP.test(p), weight = /(^|-)font-weight$|weight$/.test(p), numeric = /^(?:opacity|line-height|letter-spacing)$/.test(p) || /(?:opacity|-line$|spacing)$/.test(p);
+  const p = prop.toLowerCase(), colorProp = COLOR_PROP.test(p), weight = /(^|-)font-weight$|weight$/.test(p), numeric = /^(?:opacity|line-height|letter-spacing)$/.test(p) || /(?:opacity|-line$|spacing)$/.test(p), fullOk = /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|flex-basis)$/.test(p); // 100vw · 100cqw 같은 '전체'는 크기 속성에서만 구조 값으로 본다
   const walk = (toks, fn) => toks.forEach((t, i) => {
-    if (t.t === 'func') { const name = t.name.toLowerCase(); if (name === 'url') return; if (COLOR_FN.test(name)) { found.push(['색', t.raw]); return; } if (name === 'color-mix') for (const a of t.args) if (a.t === 'num' && a.unit === '%' && a.n !== 0 && a.n !== 100) found.push(['혼합 비율', a.raw]); walk(t.args, name || fn); return; }
+    if (t.t === 'func') { const name = t.name.toLowerCase(); if (name === 'url') return; if (COLOR_FN.test(name)) { if (!t.raw.includes('§')) { found.push(['색', t.raw]); return; } /* 토큰으로 만든 색: 함수 안에 직접 적힌 수(알파 등)만 잡는다 */ const lit = t.args.filter(a => a.t === 'num' && a.n !== 0 && a.n !== 1 && !(a.unit === '%' && a.n === 100)); if (lit.length) found.push(['색 함수 안의 수', lit.map(a => a.raw).join(' ') + ' ← ' + t.raw.replace(/\s+/g, ' ')]); return; } if (name === 'color-mix') for (const a of t.args) if (a.t === 'num' && a.unit === '%' && a.n !== 0 && a.n !== 100) found.push(['혼합 비율', a.raw]); walk(t.args, name || fn); return; }
     if (t.t === 'hash') { if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t.v)) found.push(['색', t.v]); return; }
     if (t.t === 'ident') { const v = t.v.toLowerCase(); if (NAMED.has(v) && (colorProp || (fn && /gradient|color-mix|drop-shadow/.test(fn)))) found.push(['색 이름', t.v]); else if (weight && /^(?:bold|bolder|lighter)$/.test(v)) found.push(['글자 굵기', t.v]); return; }
     if (t.t !== 'num' || t.n === 0) return;
     if (LEN_ABS.test(t.unit)) { const mul = x => x && x.t === 'op' && x.v === '*'; if (Math.abs(t.n) === 1 && fn && /^(?:calc|min|max|clamp)$/.test(fn) && (mul(toks[i - 1]) || mul(toks[i + 1]))) return; found.push(['길이', t.raw]); return; }
-    if (LEN_VIEW.test(t.unit)) { if (t.n !== 100) found.push(['길이(화면 · 컨테이너 단위)', t.raw]); return; }
+    if (LEN_VIEW.test(t.unit)) { if (!(t.n === 100 && fullOk)) found.push(['길이(화면 · 컨테이너 단위)', t.raw]); return; }
     if (!t.unit) { if (weight && t.n >= 1 && t.n <= 1000) found.push(['글자 굵기', t.raw]); else if (numeric && t.n !== 1) found.push(['숫자', t.raw]); }
   });
   const toks = tokenize(rest); walk(toks, null);
@@ -141,7 +145,8 @@ function check(files, defined, allow, bind) {
     c.F = 0; c.G = 0;
     if (bind && bind.files[f.name]) {
       const expect = new Map(); const external = [];
-      for (const id of bind.files[f.name].ids) { const v = bind.map.variables[id]; if (v) expect.set(v.name, v.path); else external.push(id); }
+      for (const id of bind.files[f.name].ids) { const v = bind.map.variables[id]; if (v) expect.set(v.name, v.path); else { external.push(id); const g = { file: f.name, kind: 'G 바인딩 미사용', ctx: '(파일 전체)', prop: '(변수 표에 이름 없음)', value: id }; if (isAllowed(g)) c.allowed++; else { c.G++; viol.push(g); } } }
+      c.metadata = bind.files[f.name].metadata || [];
       const used = new Set();
       for (const d of decls) for (const v of splitVars(d.val).vars) if (bind.tokenNames.has(v.name)) used.add(v.name);
       for (const n of used) if (!expect.has(n)) { const v = { file: f.name, kind: 'F 바인딩 밖 토큰', ctx: '(파일 전체)', prop: '-', value: n }; if (isAllowed(v)) c.allowed++; else { c.F++; viol.push(v); } }
@@ -170,8 +175,12 @@ if (args['self-test']) {
   // 3차(리터럴 판정 보강): 색 이름 · 새 색 함수 · 컨테이너 단위 · calc 안의 길이 · bold 를 잡고, 전체 폭(100cqw) · 키워드 · 시간은 잡지 않는다
   const b2 = run('.y{color:red;background:oklch(70% 0.1 200);width:50cqw;border-color:hwb(0 0% 0%);padding:calc(var(--cine-space-12) + 4px);font-weight:bold;background-image:linear-gradient(white,var(--cine-cream));margin:1777px}');
   const g2 = run('.y{width:100cqw;height:100dvh;color:currentColor;transition:color .2s ease;border:0 solid transparent;inset:0;flex:1 1 0;white-space:nowrap;height:calc(var(--cine-space-12) * 1px);transform:rotate(45deg)}');
+  // 회귀: 문자열 · url 안의 괄호와 'var(' 는 구조로 읽지 않고, 토큰으로 만든 색 함수는 통째로 리터럴이 아니며(직접 적힌 알파만), 100cqw 는 크기 속성에서만 제외
+  const r3 = run('.z{content:"a) var(--nope2) (";background:url("x(1).png") var(--cine-cream);color:rgb(from var(--cine-cream) r g b / 0.38);border-color:rgb(from var(--cine-cream) r g b);padding:100cqw;width:100cqw;font-family:"Noto Sans, KR",sans-serif}');
+  const got3 = r3.viol.map(v => v.kind + ' ' + v.value); const want3 = ['C 리터럴(색 함수 안의 수) 0.38 ← rgb(from § r g b / 0.38)', 'C 리터럴(길이(화면 · 컨테이너 단위)) 100cqw', 'C 리터럴(글꼴 이름) Noto Sans, KR'];
+  console.log('회귀 사례: ' + got3.join(' | '));
   const want2 = ['C 리터럴(색 이름) red', 'C 리터럴(색) oklch(70% 0.1 200)', 'C 리터럴(길이(화면 · 컨테이너 단위)) 50cqw', 'C 리터럴(색) hwb(0 0% 0%)', 'C 리터럴(길이) 4px', 'C 리터럴(글자 굵기) bold', 'C 리터럴(색 이름) white', 'C 리터럴(길이) 1777px'];
-  const got2 = b2.viol.map(v => v.kind + ' ' + v.value); const ok2 = JSON.stringify(got2) === JSON.stringify(want2) && g2.viol.length === 0;
+  const got2 = b2.viol.map(v => v.kind + ' ' + v.value); const ok2 = JSON.stringify(got2) === JSON.stringify(want2) && g2.viol.length === 0 && JSON.stringify(got3) === JSON.stringify(want3);
   console.log('리터럴 보강 위반 예시: ' + got2.join(' | ')); console.log('리터럴 보강 정상 예시: ' + g2.viol.length + '건' + (g2.viol.length ? ' ' + JSON.stringify(g2.viol) : ''));
   const ok = ok2 && kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0 && fk.has('F') && fk.has('G') && fg.viol.length === 0;
   console.log('위반 예시: ' + b.viol.length + '건 (' + b.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ')');
@@ -183,19 +192,27 @@ if (args['self-test']) {
 const root = path.resolve(args.root || path.join(__dirname, '../..'));
 const compDir = path.join(root, 'ui545/components');
 const read = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
-const files = fs.existsSync(compDir) ? fs.readdirSync(compDir).filter(f => f.endsWith('.css')).sort().map(f => ({ name: f, css: read(path.join(compDir, f)) })) : [];
+// --only=basic | a.css,b.css : 그 파일만 판정한다(13-A용 Basic 전용 gate). Master 층(H · I · J)은 섞지 않는다. 미정의 var 판정에는 전체 부품의 정의를 그대로 쓴다.
+const allFiles = fs.existsSync(compDir) ? fs.readdirSync(compDir).filter(f => f.endsWith('.css')).sort().map(f => ({ name: f, css: read(path.join(compDir, f)) })) : [];
+const only = args.only ? (args.only === 'basic' ? BASIC : String(args.only).split(',').map(x => x.trim()).filter(Boolean)) : null;
+const files = only ? allFiles.filter(f => only.includes(f.name)) : allFiles;
 const tokenDefs = definedIn(read(path.join(root, 'ui545/tokens/tokens.css')));
-const defined = new Set([...tokenDefs, ...files.flatMap(f => [...definedIn(f.css)])]);
+const defined = new Set([...tokenDefs, ...allFiles.flatMap(f => [...definedIn(f.css)])]);
 const legacyDefs = new Set([...definedIn(read(path.join(root, 'ui545/app.css'))), ...definedIn(read(path.join(root, 'ui545/proto.css')))]);
 const allow = args.allow ? JSON.parse(read(path.resolve(args.allow)) || '[]') : [];
 let bind = null, fatal = [];
 if (!files.length && !args['allow-empty']) fatal.push('부품 CSS가 없음: ' + compDir);
+if (only) for (const o of only) if (!allFiles.some(f => f.name === o)) fatal.push('--only 에 적은 파일이 없음: ' + o);
 if (!args['no-bindings']) {
   const mapPath = path.resolve(args.map || path.join(root, 'ui545/tokens/tokens.map.json')), boundPath = path.resolve(args.bound || path.join(__dirname, 'r3/basic-bound-ids.json'));
   if (!fs.existsSync(mapPath)) fatal.push('tokens.map.json 없음(12-2 토큰이 들어온 저장소 상태에서 실행): ' + mapPath);
   else if (!fs.existsSync(boundPath)) fatal.push('basic-bound-ids.json 없음: ' + boundPath);
   else {
-    const map = JSON.parse(read(mapPath)), bfiles = (JSON.parse(read(boundPath)).files) || {};
+    const map = JSON.parse(read(mapPath)), bjson = JSON.parse(read(boundPath)), bfiles = bjson.files || {};
+    // 묶인 ID 목록은 수정안까지 적용한 계약에서 파생된 것이어야 한다: 목록에 적힌 계약 · 수정안 지문 = 잠금 파일의 지문
+    if (!args.bound) { const lk = f => { const q = path.join(__dirname, 'r3', f); return fs.existsSync(q) ? JSON.parse(read(q)).sha256 : null; }; const cs = lk('basic-contract.lock.json'), as = lk('basic-contract-amendment.lock.json'), src = bjson.source || {};
+      if (!cs || src.contractSha256 !== cs) fatal.push('basic-bound-ids.json 이 잠긴 계약에서 파생된 것이 아님(계약 지문 불일치) — binding-propagation-check.cjs --write-bound-ids 로 다시 만든다');
+      if ((src.amendmentSha256 || null) !== as) fatal.push('basic-bound-ids.json 이 잠긴 수정안까지 적용된 것이 아님(수정안 지문 불일치)'); }
     if (!map.variables || !Object.keys(map.variables).length) fatal.push('tokens.map.json 에 변수가 없음');
     for (const b of BASIC) { if (!bfiles[b] || !(bfiles[b].ids || []).length) fatal.push('바인딩 ID 집합이 비어 있음: ' + b); if (!files.some(f => f.name === b)) fatal.push('필수 Basic 부품 CSS 없음: ' + b); }
     bind = { map, files: bfiles, tokenNames: new Set(Object.values(map.variables || {}).map(v => v.name).concat(map.asisKeep || [], map.asisFrozen || [])) };
@@ -207,7 +224,7 @@ if (fatal.length) { console.error('구조 검사 실패(검사 대상 누락):\n
 const { rows, viol } = check(files, defined, allow, bind);
 // Master 층(탐지): Basic이 아닌 부품 CSS 전체 ↔ Master 49패밀리의 바인딩 변수 합집합
 let master = null;
-if (bind) {
+if (bind && !only) {
   const mp = path.resolve(args.master || path.join(__dirname, 'r3/master-bound-ids.json'));
   if (!fs.existsSync(mp)) { console.error('구조 검사 실패(검사 대상 누락):\n- master-bound-ids.json 없음: ' + mp); process.exit(1); }
   const mb = JSON.parse(read(mp)); if (!(mb.families || []).length) { console.error('구조 검사 실패: master-bound-ids.json 이 비어 있음'); process.exit(1); }
@@ -225,11 +242,11 @@ if (bind) {
 }
 const sum = k => rows.reduce((n, r) => n + r[k], 0);
 const L = [];
-L.push('# 구조 검사 결과 (1·2차)', '', '- 대상: `' + path.relative(process.cwd(), compDir) + '` 부품 CSS ' + files.length + '개, 토큰 정의 ' + tokenDefs.size + '개(`ui545/tokens/tokens.css`)', '- 위반 합계(A·B·C·F·G·H·I·J): **' + viol.length + '건** · 예외 처리 ' + sum('allowed') + '건', '', '| 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |', '|---|---|---|---|---|---|---|---|---|');
+L.push('# 구조 검사 결과 (1·2차)' + (only ? ' — ' + only.join(' · ') + ' 전용' : ''), '', '- 대상: `' + path.relative(process.cwd(), compDir) + '` 부품 CSS ' + files.length + '개, 토큰 정의 ' + tokenDefs.size + '개(`ui545/tokens/tokens.css`)', '- 위반 합계(A·B·C·F·G·H·I·J): **' + viol.length + '건** · 예외 처리 ' + sum('allowed') + '건', '', '| 파일 | 선언 | A 미정의 var | B 리터럴 fallback | C 디자인 리터럴 | F 바인딩 밖 토큰 | G 바인딩 미사용 | D 값 이름 primitive 참조(참고) | E Basic 클래스 사용(참고) |', '|---|---|---|---|---|---|---|---|---|');
 for (const r of rows) L.push('| ' + r.file + ' | ' + r.decl + ' | ' + r.A + ' | ' + r.B + ' | ' + r.C + ' | ' + (BASIC.includes(r.file) && bind ? r.F : '—') + ' | ' + (BASIC.includes(r.file) && bind ? r.G : '—') + ' | ' + r.D + ' | ' + (BASIC.includes(r.file) ? '—' : r.E) + ' |');
 L.push('| **합계** | ' + sum('decl') + ' | ' + sum('A') + ' | ' + sum('B') + ' | ' + sum('C') + ' | ' + sum('F') + ' | ' + sum('G') + ' | ' + sum('D') + ' | ' + sum('E') + ' |', '');
 if (master) L.push('- Master 층(탐지): 패밀리 ' + master.families + ' · Figma가 묶은 변수 ' + master.expect + '개 · Master CSS가 쓰는 토큰 ' + master.used + '개 → **H 바인딩 밖 ' + master.H + ' · I 미사용 ' + master.I + '** · Basic 직접 인스턴스 ' + master.need + '개 대비 Basic 클래스 사용 ' + master.basicUse + '회 · 외부 변수 ' + master.ext + '종(판정 제외)');
-for (const r of rows) if (r.external && r.external.length) L.push('- ' + r.file + ': 외부 라이브러리 변수 ' + r.external.length + '개(로컬 r3 밖, 판정 제외) ' + r.external.join(', '));
+for (const r of rows) if (r.metadata && r.metadata.length) L.push('- ' + r.file + ': 비표시 메타데이터 변수 ' + r.metadata.length + '개(칠해지지 않는 컨테이너의 바인딩 — 판정 제외, 통과 아님) ' + r.metadata.join(', '));
 const byKind = {}; for (const v of viol) byKind[v.kind] = (byKind[v.kind] || 0) + 1;
 L.push('종류별: ' + Object.entries(byKind).map(([k, n]) => k + ' ' + n).join(' · '), '');
 const undef = [...new Set(viol.filter(v => v.kind[0] === 'A').map(v => v.value))];

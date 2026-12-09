@@ -1,0 +1,58 @@
+{
+ "status": "additive amendment #2 (retarget only); 원래 계약과 연필 수정안(a1ff219)은 그대로 두고 그 뒤에 적용",
+ "author": "Claude (12-3-A)",
+ "reviewer": "ChatGPT (12-3-C)",
+ "baseSha256": "6e7006ae9ca14f0be7984c5ddd4d3eb0c9914e51c22b777e12f7199d1cc6b947",
+ "appliesAfter": "basic-property-contract-pencil-amendment.json",
+ "retarget": [
+  {
+   "variantId": "531:1831",
+   "variantName": "Type=Text field, State=Default",
+   "nodeId": "1395:27949",
+   "figmaProperty": "lineHeight",
+   "cssProperty": "line-height",
+   "variableIds": [
+    "VariableID:1659:1206"
+   ],
+   "fromTarget": "input.cine-input::placeholder",
+   "toTarget": "input.cine-input",
+   "reason": "Chromium 은 한 줄 입력칸(input)의 ::placeholder line-height 를 UA 스타일로 고정해 작성자 규칙이 적용되지 않는다(계산값 normal). 줄 높이는 입력칸 자신의 line-height 로 정해지므로 확인 대상을 입력칸으로 옮긴다. 변수 · 값 · 다른 속성은 그대로.",
+   "evidence": "#9 7552580050(재현: ::placeholder{line-height:33px} → normal, textarea 는 정상) · ChatGPT 승인 7552746448"
+  },
+  {
+   "variantId": "1077:890",
+   "variantName": "Type=Text field, State=Focus",
+   "nodeId": "1395:27951",
+   "figmaProperty": "lineHeight",
+   "cssProperty": "line-height",
+   "variableIds": [
+    "VariableID:1659:1206"
+   ],
+   "fromTarget": "input.cine-input::placeholder",
+   "toTarget": "input.cine-input",
+   "reason": "Chromium 은 한 줄 입력칸(input)의 ::placeholder line-height 를 UA 스타일로 고정해 작성자 규칙이 적용되지 않는다(계산값 normal). 줄 높이는 입력칸 자신의 line-height 로 정해지므로 확인 대상을 입력칸으로 옮긴다. 변수 · 값 · 다른 속성은 그대로.",
+   "evidence": "#9 7552580050(재현: ::placeholder{line-height:33px} → normal, textarea 는 정상) · ChatGPT 승인 7552746448"
+  },
+  {
+   "variantId": "1077:892",
+   "variantName": "Type=Text field, State=Error",
+   "nodeId": "1395:27953",
+   "figmaProperty": "lineHeight",
+   "cssProperty": "line-height",
+   "variableIds": [
+    "VariableID:1659:1206"
+   ],
+   "fromTarget": "input.cine-input::placeholder",
+   "toTarget": "input.cine-input",
+   "reason": "Chromium 은 한 줄 입력칸(input)의 ::placeholder line-height 를 UA 스타일로 고정해 작성자 규칙이 적용되지 않는다(계산값 normal). 줄 높이는 입력칸 자신의 line-height 로 정해지므로 확인 대상을 입력칸으로 옮긴다. 변수 · 값 · 다른 속성은 그대로.",
+   "evidence": "#9 7552580050(재현: ::placeholder{line-height:33px} → normal, textarea 는 정상) · ChatGPT 승인 7552746448"
+  }
+ ],
+ "expectedCounts": {
+  "variants": 116,
+  "contracts": 1537,
+  "activeRefs": 1644,
+  "metadata": 4
+ },
+ "rule": "Text field(Default · Focus · Error) 3줄의 cssTarget 만 input.cine-input::placeholder → input.cine-input 으로 바꾼다. placeholder 의 색 · font-size · font-weight 줄과 textarea 는 건드리지 않는다."
+}

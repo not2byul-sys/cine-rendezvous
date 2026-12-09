@@ -1,8 +1,8 @@
 # 전파 검사 결과 (구조 검사 3차)
 
 - 계약: `basic-property-contract.json` (Figma 스냅샷 1189838, sha256 6e7006ae9ca1) · 변형 116 · 계약 1537줄 · 검사 1644건(변수 ID 단위)
-- 여러 겹 배경의 실제 화면 색: 105곳 확인 · 변수 값을 겹친 색과 일치 64곳
-- 수정안: `pencil-amendment.json` (sha256 5740616ff8e9) · 비표시 메타데이터 4줄(검사에서 뺌, 통과로 치지 않음) · 추가 2줄
+- 여러 겹 배경의 실제 화면 색: 105곳 확인 · 변수 값을 겹친 색과 일치 73곳
+- 수정안 2개: `pencil-amendment.json` (sha256 5740616ff8e9) → `basic-property-contract-placeholder-amendment.json` (sha256 c416fc5df447) · 비표시 메타데이터 4줄(검사에서 뺌, 통과로 치지 않음) · 추가 2줄 · 대상 변경 3줄
 - 토큰: r3 f8d8ac5 · 조건: 폭 1280/481/480/390/320 × 바탕 기본 · light · light>dark = 조합 24660건
 
 | 부품 | 검사 | 통과 | 미전파 | 값 다름 | 역할 다름 | 효과 겹 수 다름 | 블러 환산 규칙 미정 | 기준값 불일치 | 순서 다름 | 합성 결과 다름 | 스코프에 막힘 | 바깥에서 물려받음 | 이름 없음 | 대상 없음 | 변수 미정의 |
@@ -1383,7 +1383,7 @@
 | input | Type=Text field, State=Default | default | `input.cine-input` | border-color | `--color-border-cream-30` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Default | default | `input.cine-input::placeholder` | color | `--ds-color-semantic-input-placeholder` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Default | default | `input.cine-input::placeholder` | font-size | `--type-size-14` | 미전파 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Text field, State=Default | default | `input.cine-input::placeholder` | line-height | `--type-line-height-20` | 미전파 | 1280, 1280 light, 1280 light>dark |
+| input | Type=Text field, State=Default | default | `input.cine-input` | line-height | `--type-line-height-20` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Focus | focus | `input.cine-input` | gap | `--ds-dim-control-gap-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Focus | focus | `input.cine-input` | padding-left | `--ds-rsp-input-padding-x` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Focus | focus | `input.cine-input` | padding-top | `--ds-dim-control-inset-y-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
@@ -1401,7 +1401,7 @@
 | input | Type=Text field, State=Focus | focus | `input.cine-input` | border-color | `--ds-color-semantic-input-focus` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Focus | focus | `input.cine-input::placeholder` | color | `--ds-color-semantic-modal-muted` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Focus | focus | `input.cine-input::placeholder` | font-size | `--type-size-14` | 미전파 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Text field, State=Focus | focus | `input.cine-input::placeholder` | line-height | `--type-line-height-20` | 미전파 | 1280, 1280 light, 1280 light>dark |
+| input | Type=Text field, State=Focus | focus | `input.cine-input` | line-height | `--type-line-height-20` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Error | error | `input.cine-input` | gap | `--ds-dim-control-gap-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Error | error | `input.cine-input` | padding-left | `--ds-rsp-input-padding-x` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Error | error | `input.cine-input` | padding-top | `--ds-dim-control-inset-y-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
@@ -1419,7 +1419,7 @@
 | input | Type=Text field, State=Error | error | `input.cine-input` | border-color | `--ds-color-semantic-input-error` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Error | error | `input.cine-input::placeholder` | color | `--ds-color-semantic-modal-muted` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Text field, State=Error | error | `input.cine-input::placeholder` | font-size | `--type-size-14` | 미전파 | 1280, 1280 light, 1280 light>dark |
-| input | Type=Text field, State=Error | error | `input.cine-input::placeholder` | line-height | `--type-line-height-20` | 미전파 | 1280, 1280 light, 1280 light>dark |
+| input | Type=Text field, State=Error | error | `input.cine-input` | line-height | `--type-line-height-20` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Name field, State=Default | default | `.cine-name-field` | padding-left | `--spacing-10` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Name field, State=Default | default | `.cine-name-field` | padding-top | `--spacing-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
 | input | Type=Name field, State=Default | default | `.cine-name-field` | padding-right | `--spacing-0` | 미전파 | 1280, 1280 light, 1280 light>dark |
@@ -1668,41 +1668,46 @@
 
 | 부품 | 변형 | 상태 | 화면 색 ≠ 기대 색 | 그 줄의 결과 |
 |---|---|---|---|---|
-| button | Size=Large, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=Large, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=Large, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=Large, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=Large, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=Large, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=Large, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=Large, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=Medium, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=Medium, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 226,212,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=Medium, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=Medium, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=Medium, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=Medium, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 226,212,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=Medium, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=Medium, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=Small, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=Small, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=Small, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=Small, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=Small, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=Small, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=Small, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=Small, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,65 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=XLarge, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=XLarge, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=XLarge, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=XLarge, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
-| button | Size=XLarge, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 | 미전파 |
-| button | Size=XLarge, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 | 미전파 |
-| button | Size=XLarge, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 | 미전파 |
-| button | Size=XLarge, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 | 미전파 |
-| icon-button | Style=Glass, Size=36, State=Hover | hover | 1280 화면 245,235,223 ≠ 기대 177,168,169 | 미전파 |
-| icon-button | Style=Glass, Size=34, State=Hover | hover | 1280 화면 204,195,190 ≠ 기대 177,168,169 | 미전파 |
-| icon-button | Style=Glass, Size=32, State=Hover | hover | 1280 화면 204,196,190 ≠ 기대 177,168,169 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 @18,6968 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 @18,7028 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 @18,7208 | 미전파 |
+| button | Size=Large, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 @18,7268 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 @18,7688 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 @18,7748 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 @18,7928 | 미전파 |
+| button | Size=Large, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 @18,7988 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 @18,8405 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 226,212,202 ≠ 기대 65,44,49 @18,8463 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 @18,8637 | 미전파 |
+| button | Size=Medium, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 @18,8695 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 @18,9101 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 226,212,202 ≠ 기대 65,44,49 @18,9159 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 @18,9333 | 미전파 |
+| button | Size=Medium, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 @18,9391 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 @18,9788 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 @18,9840 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 @18,9996 | 미전파 |
+| button | Size=Small, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 79,61,65 ≠ 기대 191,176,163 @18,10048 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 235,223,212 ≠ 기대 52,31,37 @18,10412 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 @18,10464 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,48,54 ≠ 기대 206,191,177 @18,10620 | 미전파 |
+| button | Size=Small, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,65 ≠ 기대 191,176,163 @18,10672 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 @18,11063 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 @18,11133 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 @18,11343 | 미전파 |
+| button | Size=XLarge, Shape=Rounded, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 @18,11413 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Primary, State=Hover | hover | 1280 light 화면 236,224,213 ≠ 기대 52,31,37 @18,11903 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Primary, State=Pressed | pressed | 1280 light 화면 225,211,202 ≠ 기대 65,44,49 @18,11973 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Secondary, State=Hover | hover | 1280 light 화면 68,49,55 ≠ 기대 206,191,177 @18,12183 | 미전파 |
+| button | Size=XLarge, Shape=Pill, Style=Secondary, State=Pressed | pressed | 1280 light 화면 80,61,66 ≠ 기대 191,176,163 @18,12253 | 미전파 |
+
+## 대상 변경(수정안) — 같은 줄의 확인 대상만 바꿈
+
+| 부품 | 변형 | 노드 | 속성 | 원래 대상 | 바꾼 대상 | 사유 | 근거 |
+|---|---|---|---|---|---|---|---|
+| input | Type=Text field, State=Default | 1395:27949 | line-height | `input.cine-input::placeholder` | `input.cine-input` | Chromium 은 한 줄 입력칸(input)의 ::placeholder line-height 를 UA 스타일로 고정해 작성자 규칙이 적용되지 않는다(계산값 normal). 줄 높이는 입력칸 자신의 line-height 로 정해지므로 확인 대상을 입력칸으로 옮긴다. 변수 · 값 · 다른 속성은 그대로. | #9 7552580050(재현: ::placeholder{line-height:33px} → normal,  |
+| input | Type=Text field, State=Focus | 1395:27951 | line-height | `input.cine-input::placeholder` | `input.cine-input` | Chromium 은 한 줄 입력칸(input)의 ::placeholder line-height 를 UA 스타일로 고정해 작성자 규칙이 적용되지 않는다(계산값 normal). 줄 높이는 입력칸 자신의 line-height 로 정해지므로 확인 대상을 입력칸으로 옮긴다. 변수 · 값 · 다른 속성은 그대로. | #9 7552580050(재현: ::placeholder{line-height:33px} → normal,  |
+| input | Type=Text field, State=Error | 1395:27953 | line-height | `input.cine-input::placeholder` | `input.cine-input` | Chromium 은 한 줄 입력칸(input)의 ::placeholder line-height 를 UA 스타일로 고정해 작성자 규칙이 적용되지 않는다(계산값 normal). 줄 높이는 입력칸 자신의 line-height 로 정해지므로 확인 대상을 입력칸으로 옮긴다. 변수 · 값 · 다른 속성은 그대로. | #9 7552580050(재현: ::placeholder{line-height:33px} → normal,  |
 
 ## 비표시 메타데이터(검사에서 뺀 줄 — 통과 아님)
 

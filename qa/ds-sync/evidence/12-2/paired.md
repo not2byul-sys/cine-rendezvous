@@ -1,0 +1,91 @@
+# computed style 비교
+- 기준: work/tokens-base-scan
+- 비교: work/tokens-head-scan
+- 허용 오차: 0.5px
+- 화면 330개 중 동일 318 · 차이 1 (요소 51, 속성 53)
+- 실행마다 내용이 달라져 판정에서 뺀 화면: m320/first_entry (요소 2), m320/panel_invite (요소 1), m320/panel_quiz (요소 5), m320/panel_wcplay (요소 4), m320/state_editor-액세서리-모자 (요소 1), mobile/panel_quiz (요소 27), mobile/panel_wcplay (요소 4), pc/panel_invite (요소 1), pc/panel_quiz (요소 5), pc/panel_wcplay (요소 2), pc/state_editor-액세서리-모자 (요소 1)
+
+### pc/panel_cafe — 요소 51개 차이 (기준 51 / 비교 51)
+- **변경** `dialog.vc-modal #0`
+  - rect.top: 47.4 → 39.4
+  - opacity: 0 → 1
+  - transform: matrix(1, 0, 0, 1, 0, 8) → none
+- **변경** `dialog.vc-modal > header.vc-modal-header #0`
+  - rect.top: 48.4 → 40.4
+- **변경** `dialog.vc-modal > header.vc-modal-header > div.vc-modal-heading #0`
+  - rect.top: 70.4 → 62.4
+- **변경** `h2#vc-modal-1-title #0`
+  - rect.top: 70.4 → 62.4
+- **변경** `dialog.vc-modal > header.vc-modal-header > button.vc-modal-close #0`
+  - rect.top: 70.4 → 62.4
+- **변경** `dialog.vc-modal > header.vc-modal-header > button.vc-modal-close > svg #0`
+  - rect.top: 75.4 → 67.4
+- **변경** `dialog.vc-modal > div.vc-modal-body #0`
+  - rect.top: 118.4 → 110.4
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order #0`
+  - rect.top: 118.4 → 110.4
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > p.vc-order-intro #0`
+  - rect.top: 118.4 → 110.4
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(1) #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(1) > button.vc-order-card #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(1) > button.vc-order-card > div.vc-order-visual #0`
+  - rect.top: 162.9 → 154.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(1) > button.vc-order-card > div.vc-order-visual > img.vc-order-img #0`
+  - rect.top: 169.9 → 161.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(1) > button.vc-order-card > span.vc-order-name:nth-of-type(1) #0`
+  - rect.top: 268.9 → 260.9
+- **변경** `span#order-desc-espresso #0`
+  - rect.top: 293.8 → 285.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(2) #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(2) > button.vc-order-card #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(2) > button.vc-order-card > div.vc-order-visual #0`
+  - rect.top: 162.9 → 154.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(2) > button.vc-order-card > div.vc-order-visual > img.vc-order-img #0`
+  - rect.top: 169.9 → 161.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(2) > button.vc-order-card > span.vc-order-name:nth-of-type(1) #0`
+  - rect.top: 268.9 → 260.9
+- **변경** `span#order-desc-creme #0`
+  - rect.top: 293.8 → 285.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(3) #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(3) > button.vc-order-card #0`
+  - rect.top: 151.9 → 143.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(3) > button.vc-order-card > div.vc-order-visual #0`
+  - rect.top: 162.9 → 154.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(3) > button.vc-order-card > div.vc-order-visual > img.vc-order-img #0`
+  - rect.top: 169.9 → 161.9
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(3) > button.vc-order-card > span.vc-order-name:nth-of-type(1) #0`
+  - rect.top: 268.9 → 260.9
+- **변경** `span#order-desc-vinchaud #0`
+  - rect.top: 293.8 → 285.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(4) #0`
+  - rect.top: 368.8 → 360.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(4) > button.vc-order-card #0`
+  - rect.top: 368.8 → 360.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(4) > button.vc-order-card > div.vc-order-visual #0`
+  - rect.top: 379.8 → 371.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(4) > button.vc-order-card > div.vc-order-visual > img.vc-order-img #0`
+  - rect.top: 386.8 → 378.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(4) > button.vc-order-card > span.vc-order-name:nth-of-type(1) #0`
+  - rect.top: 485.8 → 477.8
+- **변경** `span#order-desc-eclair #0`
+  - rect.top: 510.6 → 502.6
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(5) #0`
+  - rect.top: 368.8 → 360.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(5) > button.vc-order-card #0`
+  - rect.top: 368.8 → 360.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(5) > button.vc-order-card > div.vc-order-visual #0`
+  - rect.top: 379.8 → 371.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(5) > button.vc-order-card > div.vc-order-visual > img.vc-order-img #0`
+  - rect.top: 386.8 → 378.8
+- **변경** `dialog.vc-modal > div.vc-modal-body > div.vc-order > div.vc-order-grid:nth-of-type(1) > div.vc-order-tile:nth-of-type(5) > button.vc-order-card > span.vc-order-name:nth-of-type(1) #0`
+  - rect.top: 485.8 → 477.8
+- **변경** `span#order-desc-cake #0`
+  - rect.top: 510.6 → 502.6
+- … 외 요소 11개

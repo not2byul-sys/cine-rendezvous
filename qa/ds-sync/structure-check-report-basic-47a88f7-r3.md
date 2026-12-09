@@ -13,6 +13,86 @@
 - input.css: 비표시 메타데이터 변수 1개(칠해지지 않는 컨테이너의 바인딩 — 판정 제외, 통과 아님) VariableID:05f16f5d844d198d2df493d0cc857a37ff1c07ac/1046:5885
 종류별: B 리터럴 fallback 79 · C 리터럴(색) 20 · C 리터럴(길이) 14 · F 바인딩 밖 토큰 52 · G 바인딩 미사용 82 · C 리터럴(숫자) 5
 
+## F 바인딩 밖 토큰이 쓰인 자리
+
+| 파일 | 토큰 | 선택자 | 속성 |
+|---|---|---|---|
+| button.css | `--ds-p-number-42` | `.cine-btn` | `--cine-btn-h` |
+| button.css | `--ds-p-number-16` | `.cine-btn` | `--cine-btn-px` |
+| button.css | `--ds-p-number-15` | `.cine-btn` | `--cine-btn-font` |
+| button.css | `--ds-p-number-20` | `.cine-btn` | `--cine-btn-line` |
+| button.css | `--ds-p-number-20` | `.cine-btn[data-size="large"]` | `--cine-btn-px` |
+| button.css | `--type-weight-medium` | `.cine-btn` | `--cine-btn-weight` |
+| button.css | `--ds-p-number-12` | `.cine-btn` | `--cine-btn-radius` |
+| button.css | `--ds-p-number-12` | `.cine-btn[data-size="small"]` | `--cine-btn-px` |
+| button.css | `--ds-p-color-f5ebdf` | `.cine-btn` | `--cine-btn-bg` |
+| button.css | `--ds-p-color-f5ebdf` | `.cine-btn[data-style="outline"]` | `--cine-btn-ink` |
+| button.css | `--ds-p-color-f5ebdf` | `.cine-btn:focus-visible` | `outline` |
+| button.css | `--ds-p-number-6` | `.cine-btn` | `gap` |
+| button.css | `--ds-p-number-36` | `.cine-btn[data-size="small"]` | `--cine-btn-h` |
+| button.css | `--ds-p-number-13` | `.cine-btn[data-size="small"]` | `--cine-btn-font` |
+| button.css | `--ds-p-number-18` | `.cine-btn[data-size="small"]` | `--cine-btn-line` |
+| button.css | `--ds-p-number-18` | `.cine-btn__icon` | `width` |
+| button.css | `--ds-p-number-18` | `.cine-btn__icon` | `height` |
+| button.css | `--ds-p-number-17` | `.cine-btn[data-size="large"]` | `--cine-btn-font` |
+| button.css | `--ds-p-number-17` | `.cine-btn[data-size="xlarge"]` | `--cine-btn-font` |
+| button.css | `--ds-p-number-22` | `.cine-btn[data-size="large"]` | `--cine-btn-line` |
+| button.css | `--ds-p-number-22` | `.cine-btn[data-size="xlarge"]` | `--cine-btn-line` |
+| button.css | `--ds-p-number-54` | `.cine-btn[data-size="xlarge"]` | `--cine-btn-h` |
+| button.css | `--ds-p-number-24` | `.cine-btn[data-size="xlarge"]` | `--cine-btn-px` |
+| button.css | `--ds-p-number-neg-0-3` | `.cine-btn[data-size="xlarge"]` | `--cine-btn-spacing` |
+| button.css | `--ds-p-number-999` | `.cine-btn[data-shape="pill"]` | `--cine-btn-radius` |
+| button.css | `--ds-p-color-39252c` | `.cine-btn[data-style="secondary"]` | `--cine-btn-bg` |
+| button.css | `--ds-p-color-f6f0ea` | `.cine-btn[data-style="secondary"]` | `--cine-btn-ink` |
+| button.css | `--ds-p-color-c6b6b8` | `.cine-btn[data-style="secondary"]` | `--cine-btn-off-ink` |
+| button.css | `--ds-p-color-c6b6b8` | `.cine-btn[data-style="outline"]` | `--cine-btn-off-ink` |
+| button.css | `--ds-p-number-1` | `.cine-btn[data-style="outline"]` | `--cine-btn-border` |
+| button.css | `--ds-p-color-f5ebdf1f` | `.cine-btn[data-style="outline"]` | `--cine-btn-hover` |
+| button.css | `--ds-p-color-f5ebdf33` | `.cine-btn[data-style="outline"]` | `--cine-btn-pressed` |
+| icon-button.css | `--ds-p-number-32` | `.cine-icon-btn` | `--ib-size` |
+| icon-button.css | `--ds-p-number-18` | `.cine-icon-btn` | `--ib-icon` |
+| icon-button.css | `--ds-p-number-18` | `.cine-icon-btn` | `--ib-blur` |
+| icon-button.css | `--ds-p-number-999` | `.cine-icon-btn` | `--ib-radius` |
+| icon-button.css | `--ds-p-number-1` | `.cine-icon-btn` | `--ib-shadow` |
+| icon-button.css | `--ds-p-number-8` | `.cine-icon-btn` | `--ib-shadow` |
+| icon-button.css | `--ds-p-number-24` | `.cine-icon-btn` | `--ib-shadow` |
+| icon-button.css | `--ds-p-color-f5ebdf` | `.cine-icon-btn` | `color` |
+| icon-button.css | `--ds-p-number-36` | `.cine-icon-btn[data-style="glass"][data-size="36"]` | `--ib-size` |
+| icon-button.css | `--ds-p-number-22` | `.cine-icon-btn[data-style="plain"]` | `--ib-icon` |
+| icon-button.css | `--ds-p-number-12` | `.cine-icon-btn[data-style="plain"]` | `--ib-radius` |
+| icon-button.css | `--ds-p-number-16` | `.cine-icon-btn[data-style="danger"]` | `--ib-icon` |
+| icon-button.css | `--ds-p-color-f5ebdf1f` | `@media (hover:hover) » .cine-icon-btn:not(:disabled):hover` | `--ib-overlay` |
+| icon-button.css | `--ds-p-color-f5ebdf1f` | `[data-cine-preview] .cine-icon-btn[data-preview-state="hover"]` | `--ib-overlay` |
+| icon-button.css | `--ds-p-color-f5ebdf1f` | `@media (hover:hover) » .cine-icon-hit:not(:disabled):hover > .cine-icon-btn:not([data-style="danger"])` | `--ib-overlay` |
+| input.css | `--ds-p-number-1` | `.cine-input,.cine-name-field` | `border` |
+| input.css | `--cine-editor-line-field` | `.cine-input,.cine-name-field` | `border` |
+| input.css | `--cine-editor-line-field` | `[data-cine-preview] .cine-input[data-preview-state="default"]` | `border-color` |
+| input.css | `--ds-p-number-12` | `.cine-input,.cine-name-field` | `border-radius` |
+| input.css | `--ds-p-number-12` | `.cine-input` | `padding` |
+| input.css | `--ds-p-number-12` | `textarea.cine-input` | `padding` |
+| input.css | `--ds-p-number-12` | `.cine-name-field__edit` | `border-radius` |
+| input.css | `--ds-p-color-e5d7c6` | `.cine-input,.cine-name-field` | `color` |
+| input.css | `--ds-p-color-e5d7c6` | `.cine-input:focus::placeholder` | `color` |
+| input.css | `--ds-p-color-e5d7c6` | `.cine-input[aria-invalid="true"]::placeholder` | `color` |
+| input.css | `--ds-p-color-e5d7c6` | `[data-cine-preview] .cine-input[data-preview-state="focus"]::placeholder` | `color` |
+| input.css | `--type-family-ui` | `.cine-input,.cine-name-field` | `font-family` |
+| input.css | `--ds-p-number-14` | `.cine-input,.cine-name-field` | `font-size` |
+| input.css | `--ds-p-number-20` | `.cine-input,.cine-name-field` | `line-height` |
+| input.css | `--ds-p-number-neg-0-28` | `.cine-input,.cine-name-field` | `letter-spacing` |
+| input.css | `--ds-p-number-48` | `.cine-input` | `height` |
+| input.css | `--ds-p-number-48` | `.cine-name-field` | `height` |
+| input.css | `--ds-p-color-f5ebdf` | `.cine-input:focus` | `border-color` |
+| input.css | `--ds-p-color-f5ebdf` | `[data-cine-preview] .cine-input[data-preview-state="focus"]` | `border-color` |
+| input.css | `--ds-p-number-100` | `textarea.cine-input` | `height` |
+| input.css | `--ds-p-number-100` | `textarea.cine-input` | `min-height` |
+| input.css | `--ds-p-number-10` | `.cine-name-field` | `padding` |
+| input.css | `--ds-p-color-f6f0ea` | `.cine-name-field` | `color` |
+| input.css | `--ds-p-number-21` | `.cine-name-field` | `line-height` |
+| input.css | `--ds-p-number-42` | `.cine-name-field__edit` | `width` |
+| input.css | `--ds-p-number-46` | `.cine-name-field__edit` | `height` |
+| input.css | `--ds-p-number-16` | `.cine-name-field__edit svg` | `width` |
+| input.css | `--ds-p-number-16` | `.cine-name-field__edit svg` | `height` |
+
 ## 위반 목록
 
 | 파일 | 종류 | 선택자 | 속성 | 값 |

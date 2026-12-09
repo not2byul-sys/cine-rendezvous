@@ -128,7 +128,9 @@ function literals(prop, rest) {
 function check(files, defined, allow, bind) {
   const rows = []; const viol = [];
   // 예외는 파일 · 종류 · 선택자 · 속성 · 값이 모두 글자 그대로 같을 때만 적용한다(정규식 · 일부만 지정 금지)
-  const isAllowed = v => allow.some(a => a.file === v.file && a.kind === v.kind && a.ctx === v.ctx && a.prop === v.prop && a.value === v.value);
+  // F(바인딩 밖 토큰)는 파일 전체 단위 위반이라, 예외도 "그 토큰을 쓰는 선언(선택자 · 속성) 목록"이 실제와 정확히 같을 때만 적용한다(파일 전체 통째 허용 금지).
+  const usesKey = u => (u || []).map(x => x[0] + ' { ' + x[1] + ' }').sort().join(' | ');
+  const isAllowed = v => allow.some(a => a.file === v.file && a.kind === v.kind && a.ctx === v.ctx && a.prop === v.prop && a.value === v.value && (v.kind[0] !== 'F' || (Array.isArray(a.uses) && a.uses.length > 0 && usesKey(a.uses) === usesKey(v.uses))));
   for (const f of files) {
     const decls = parse(f.css); const c = { file: f.name, decl: decls.length, A: 0, B: 0, C: 0, D: 0, E: 0, allowed: 0 };
     const add = (kind, d, value) => { const v = { file: f.name, kind, ctx: d.ctx, prop: d.prop, value }; if (isAllowed(v)) { c.allowed++; return; } c[kind[0]]++; viol.push(v); };
@@ -147,9 +149,9 @@ function check(files, defined, allow, bind) {
       const expect = new Map(); const external = [];
       for (const id of bind.files[f.name].ids) { const v = bind.map.variables[id]; if (v) expect.set(v.name, v.path); else { external.push(id); const g = { file: f.name, kind: 'G 바인딩 미사용', ctx: '(파일 전체)', prop: '(변수 표에 이름 없음)', value: id }; if (isAllowed(g)) c.allowed++; else { c.G++; viol.push(g); } } }
       c.metadata = bind.files[f.name].metadata || [];
-      const used = new Set();
-      for (const d of decls) for (const v of splitVars(d.val).vars) if (bind.tokenNames.has(v.name)) used.add(v.name);
-      for (const n of used) if (!expect.has(n)) { const v = { file: f.name, kind: 'F 바인딩 밖 토큰', ctx: '(파일 전체)', prop: '-', value: n }; if (isAllowed(v)) c.allowed++; else { c.F++; viol.push(v); } }
+      const used = new Set(), usesOf = {};
+      for (const d of decls) for (const v of splitVars(d.val).vars) if (bind.tokenNames.has(v.name)) { used.add(v.name); (usesOf[v.name] = usesOf[v.name] || []).push([d.ctx, d.prop]); }
+      for (const n of used) if (!expect.has(n)) { const v = { file: f.name, kind: 'F 바인딩 밖 토큰', ctx: '(파일 전체)', prop: '-', value: n, uses: usesOf[n] }; if (isAllowed(v)) c.allowed++; else { c.F++; viol.push(v); } }
       for (const [n, p] of expect) if (!used.has(n)) { const v = { file: f.name, kind: 'G 바인딩 미사용', ctx: '(파일 전체)', prop: p, value: n }; if (isAllowed(v)) c.allowed++; else { c.G++; viol.push(v); } }
       c.external = external;
     }
@@ -171,6 +173,11 @@ if (args['self-test']) {
   const runB = css => check([{ name: 'button.css', css }], new Set([...definedIn(tokens), ...definedIn(css)]), [], fakeBind);
   const fb = runB('.b{color:var(--cine-cream);font-weight:var(--type-weight-medium)}'), fg = runB('.b{color:var(--cine-cream);padding:var(--cine-space-12)}');
   const fk = new Set(fb.viol.map(v => v.kind[0]));
+  const FA = uses => [{ file: 'button.css', kind: 'F 바인딩 밖 토큰', ctx: '(파일 전체)', prop: '-', value: '--type-weight-medium', reason: 'r', approvedBy: 't', uses }];
+  const runFA = (css, uses) => check([{ name: 'button.css', css }], new Set([...definedIn(tokens), ...definedIn(css)]), FA(uses), fakeBind).viol.filter(v => v.kind[0] === 'F').length;
+  const fCss = '.b{color:var(--cine-cream);padding:var(--cine-space-12);font-weight:var(--type-weight-medium)}', fCss2 = fCss + '.c{font-weight:var(--type-weight-medium)}';
+  const fAllow = [runFA(fCss, [['.b', 'font-weight']]), runFA(fCss2, [['.b', 'font-weight']]), runFA(fCss, [['.b', 'font-weight'], ['.c', 'font-weight']]), runFA(fCss, undefined)];
+  console.log('F 예외(쓰는 자리 정확 · 자리 하나 더 씀 · 목록에 없는 자리 포함 · 자리 목록 없음): 남은 F ' + fAllow.join(' · '));
   console.log('바인딩 위반 예시: ' + fb.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ' / 바인딩 정상 예시: ' + fg.viol.length + '건');
   // 3차(리터럴 판정 보강): 색 이름 · 새 색 함수 · 컨테이너 단위 · calc 안의 길이 · bold 를 잡고, 전체 폭(100cqw) · 키워드 · 시간은 잡지 않는다
   const b2 = run('.y{color:red;background:oklch(70% 0.1 200);width:50cqw;border-color:hwb(0 0% 0%);padding:calc(var(--cine-space-12) + 4px);font-weight:bold;background-image:linear-gradient(white,var(--cine-cream));margin:1777px}');
@@ -182,7 +189,7 @@ if (args['self-test']) {
   const want2 = ['C 리터럴(색 이름) red', 'C 리터럴(색) oklch(70% 0.1 200)', 'C 리터럴(길이(화면 · 컨테이너 단위)) 50cqw', 'C 리터럴(색) hwb(0 0% 0%)', 'C 리터럴(길이) 4px', 'C 리터럴(글자 굵기) bold', 'C 리터럴(색 이름) white', 'C 리터럴(길이) 1777px'];
   const got2 = b2.viol.map(v => v.kind + ' ' + v.value); const ok2 = JSON.stringify(got2) === JSON.stringify(want2) && g2.viol.length === 0 && JSON.stringify(got3) === JSON.stringify(want3);
   console.log('리터럴 보강 위반 예시: ' + got2.join(' | ')); console.log('리터럴 보강 정상 예시: ' + g2.viol.length + '건' + (g2.viol.length ? ' ' + JSON.stringify(g2.viol) : ''));
-  const ok = ok2 && kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0 && fk.has('F') && fk.has('G') && fg.viol.length === 0;
+  const ok = JSON.stringify(fAllow) === '[0,1,1,1]' && ok2 && kinds.has('A') && kinds.has('B') && kinds.has('C') && b.viol.length >= 6 && g.viol.length === 0 && fk.has('F') && fk.has('G') && fg.viol.length === 0;
   console.log('위반 예시: ' + b.viol.length + '건 (' + b.viol.map(v => v.kind + ' ' + v.value).join(' | ') + ')');
   console.log('정상 예시: ' + g.viol.length + '건' + (g.viol.length ? ' ' + JSON.stringify(g.viol) : ''));
   console.log(ok ? '자체 검증 통과: 위반 예시는 실패, 정상 예시는 통과' : '자체 검증 실패');
@@ -221,6 +228,7 @@ if (!args['no-bindings']) {
 }
 // 예외는 좁게: 파일 · 종류 · 선택자 · 속성 · 값 · 사유 · 승인자가 모두 있어야 한다
 for (const a of allow) if (!a || !a.file || !a.kind || !a.ctx || !a.prop || !a.value || !a.reason || !a.approvedBy) fatal.push('예외 형식 오류(file · kind · ctx · prop · value · reason · approvedBy 필수): ' + JSON.stringify(a));
+for (const a of allow) if (a && a.kind && a.kind[0] === 'F' && !(Array.isArray(a.uses) && a.uses.length && a.uses.every(u => Array.isArray(u) && u.length === 2 && u[0] && u[1]))) fatal.push('예외 형식 오류: F(바인딩 밖 토큰) 예외에는 uses(그 토큰을 쓰는 [선택자, 속성] 목록)가 필요: ' + JSON.stringify(a).slice(0, 120));
 if (fatal.length) { console.error('구조 검사 실패(검사 대상 누락):\n- ' + fatal.join('\n- ')); process.exit(1); }
 const { rows, viol } = check(files, defined, allow, bind);
 // Master 층(탐지): Basic이 아닌 부품 CSS 전체 ↔ Master 49패밀리의 바인딩 변수 합집합
@@ -252,6 +260,7 @@ const byKind = {}; for (const v of viol) byKind[v.kind] = (byKind[v.kind] || 0) 
 L.push('종류별: ' + Object.entries(byKind).map(([k, n]) => k + ' ' + n).join(' · '), '');
 const undef = [...new Set(viol.filter(v => v.kind[0] === 'A').map(v => v.value))];
 if (undef.length) L.push('미정의 var 이름: ' + undef.map(n => '`' + n + '`' + (legacyDefs.has(n) ? '(app.css/proto.css에만 정의)' : '')).join(', '), '');
+{ const fu = viol.filter(v => v.kind[0] === 'F' && v.uses); if (fu.length) { L.push('## F 바인딩 밖 토큰이 쓰인 자리', '', '| 파일 | 토큰 | 선택자 | 속성 |', '|---|---|---|---|'); for (const v of fu) for (const [c, p] of v.uses) L.push('| ' + v.file + ' | `' + v.value + '` | `' + c.replace(/\|/g, '\\|') + '` | `' + p + '` |'); L.push(''); } }
 L.push('## 위반 목록', '', '| 파일 | 종류 | 선택자 | 속성 | 값 |', '|---|---|---|---|---|');
 for (const v of viol) L.push('| ' + v.file + ' | ' + v.kind + ' | `' + v.ctx.replace(/\|/g, '\\|') + '` | `' + v.prop + '` | `' + String(v.value).replace(/\|/g, '\\|') + '` |');
 const report = L.join('\n') + '\n';

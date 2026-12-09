@@ -22,7 +22,7 @@ export async function openAvatarEditor({initial={}, baseline={}, characters=[], 
     .cine-name-field__value:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
     @media(min-width:761px){
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{background:var(--panel);gap:12px;padding:16px}
-      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .cine-name-field{background:#39252c} /* 인스턴스 1305:45335 에서 덮어쓴 미바인딩 채움 */
+      dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview .cine-name-field{background:var(--ds-p-color-39252c)} /* 인스턴스 1305:45335 에서 덮어쓴 채움 #39252C(노드에는 미바인딩) — 같은 값의 새 토큰 */
     }
     @media(max-width:760px){
       dialog:has(>main>.preview>.avatar).vc-avatar-demo .preview{grid-template-columns:minmax(0,154fr) minmax(0,162fr);grid-template-rows:clamp(130px,22dvh,186px);gap:8px;padding:8px 12px;background:#39252c}

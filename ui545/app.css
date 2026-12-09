@@ -884,3 +884,10 @@ html.ui545 body.inhall #qa127map.cine-dialog-frame .scr[hidden]{display:none!imp
 html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid{grid-template-columns:repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr)) var(--spacing-4) repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:var(--spacing-4)!important;margin:0!important;width:100%!important}
 html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important;color:var(--cine-cream)!important;text-align:center!important}
 html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--ds-color-semantic-burgundy)!important}
+
+/* Actual POV image is a 3:4 snapshot; never crop the phone or intercept its original action. */
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"]{flex-direction:row;gap:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--ds-ovg-viewport-padding-top) var(--ds-ovg-viewport-padding-x) var(--ds-ovg-viewport-padding-bottom)}
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__stack{width:min(100%,430px);padding-top:0;gap:var(--spacing-12)}
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art{width:min(100%,430px);height:auto;max-height:55dvh;aspect-ratio:3/4}
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:55dvh;object-fit:contain;border-radius:0;box-shadow:none}
+html.ui545 #cine-phone-pov.cine-overlay .cine-pov-token.cine-btn{height:var(--ds-rsp-button-height-md);padding:0 var(--ds-rsp-button-padding-x-md)}

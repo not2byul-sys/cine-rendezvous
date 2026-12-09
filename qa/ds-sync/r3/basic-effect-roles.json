@@ -6,6 +6,12 @@
   "branch": "design-handoff-20261203"
  },
  "note": "ChatGPT가 Figma에서 읽어 올린 자료에서 기계적으로 뽑았다(Claude). 효과 변수 집합이 노드의 effects 바인딩 집합과 같음을 확인했다.",
+ "backgroundBlurCss": {
+  "rule": "radius/2",
+  "meaning": "Figma 배경 블러 반지름 R → CSS backdrop-filter: blur(R/2). box-shadow 의 번짐(radius)은 1:1(환산 없음).",
+  "evidence": "Codex #9 7551622702 — Figma 내보내기 CSS(Glass 521:1017 · 521:1026 · 767:8833 · 767:8839)에서 blur(calc(var(--effect-blur-18) / 2)) = 9px",
+  "status": "ChatGPT 최종 확인 대기(규칙 담당)"
+ },
  "nodes": {
   "521:1017": {
    "styleId": "S:cac8a816ec89fadea955e5dd2d5a7f1be60b4132,",

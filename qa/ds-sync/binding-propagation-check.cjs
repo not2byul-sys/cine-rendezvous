@@ -61,8 +61,8 @@ const STATE = { hover: ['hover'], pressed: ['hover', 'active'], focus: ['focus',
 const WIDTHS = [1280, 481, 480, 390, 320];
 const SURFACES = [[], ['light'], ['light', 'dark']];
 const SIDE = { topLeftRadius: 'border-top-left-radius', topRightRadius: 'border-top-right-radius', bottomLeftRadius: 'border-bottom-left-radius', bottomRightRadius: 'border-bottom-right-radius', strokeTopWeight: 'border-top-width', strokeRightWeight: 'border-right-width', strokeBottomWeight: 'border-bottom-width', strokeLeftWeight: 'border-left-width' };
-const BAD = ['no-propagation', 'wrong-value', 'wrong-role', 'baseline-mismatch', 'order', 'composite', 'scope-blocked', 'outside', 'no-name', 'no-target', 'undefined-var'];
-const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'wrong-role': '역할 다름', composite: '합성 결과 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', outside: '바깥에서 물려받음', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
+const BAD = ['no-propagation', 'wrong-value', 'wrong-role', 'layer-count', 'blur-rule', 'baseline-mismatch', 'order', 'composite', 'scope-blocked', 'outside', 'no-name', 'no-target', 'undefined-var'];
+const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'wrong-role': '역할 다름', 'layer-count': '효과 겹 수 다름', 'blur-rule': '블러 환산 규칙 미정', composite: '합성 결과 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', outside: '바깥에서 물려받음', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
 
 async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, fixture, domIndex }) {
   if (fixture) surfaces = [[]]; // 실제 견본 화면은 그 화면이 정한 바탕 그대로 본다
@@ -119,7 +119,7 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
   for (const id of built) { const f = STATE[variants[+id.split('_')[1]].state]; if (!f) continue; const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#' + id }); if (nodeId) await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: f }); }
   // 3) 검사 단위: 계약 한 줄 × 변수 ID
   const jobs = [];
-  variants.forEach((v, i) => v.contracts.forEach((c, ci) => c.variableIds.forEach((id, k) => jobs.push({ i, ci, k, layers: c.variableIds.length, fx: c.effectRoles || null, target: c.cssTarget, sel: v.selector, prop: c.cssProperty, fprop: c.figmaProperty || '', id, name: vars[id] ? vars[id].name : null, unit: vars[id] ? vars[id].unit : null, path: vars[id] ? vars[id].path : '' }))));
+  variants.forEach((v, i) => v.contracts.forEach((c, ci) => c.variableIds.forEach((id, k) => jobs.push({ i, ci, k, layers: c.variableIds.length, fx: c.effectRoles || null, fxBlur: c.effectBlur || null, target: c.cssTarget, sel: v.selector, prop: c.cssProperty, fprop: c.figmaProperty || '', id, name: vars[id] ? vars[id].name : null, unit: vars[id] ? vars[id].unit : null, path: vars[id] ? vars[id].path : '' }))));
   const perJob = jobs.map(() => ({})); let contexts = 0;
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 720 });
@@ -151,7 +151,11 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
       //   배경 블러는 Figma 반지름 R 이 CSS blur(R) 또는 blur(R/2) 로 나타나면 통과(둘 중 어느 쪽이 규칙인지는 계약에서 정한다).
       const splitTop = str => { const out = []; let d = 0, cur = ''; for (const ch of str) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
       const parseShadow = str => (!str || str === 'none') ? [] : splitTop(str).map(l => { const inset = /(^|\s)inset(\s|$)/.test(l); const color = (l.match(/(?:rgba?|hsla?|color|oklch|oklab|lab|lch|hwb)\([^)]*\)/i) || [''])[0]; const lens = l.replace(color, ' ').replace(/(^|\s)inset(\s|$)/, ' ').trim().split(/\s+/).filter(Boolean); return { inset, color, offsetX: lens[0], offsetY: lens[1], radius: lens[2], spread: lens[3] }; });
-      const fxEval = (el, scope, pseudo, j) => { const rank = { ok: 0, 'wrong-role': 2, 'no-propagation': 3, 'scope-blocked': 4 }; let worst = 'ok';
+      const fxEval = (el, scope, pseudo, j) => { const rank = { ok: 0, 'blur-rule': 1, 'layer-count': 1, 'wrong-role': 2, 'wrong-value': 2, 'no-propagation': 3, 'scope-blocked': 4 }; let worst = 'ok';
+        // 겹 수: 화면의 그림자 겹 수(안쪽/바깥 각각)와 배경 블러 함수 수가 Figma 효과 수와 같아야 한다. 토큰으로 만든 그림자라도 계약에 없는 겹이 더 있으면 실패.
+        const cs0 = getComputedStyle(el, pseudo || null), sh0 = parseShadow(cs0.boxShadow), bf0 = (cs0.backdropFilter || 'none') === 'none' ? [] : (cs0.backdropFilter.match(/[a-z-]+\(/g) || []);
+        const want = t => j.fx.filter(e => e.type === t).length; const countOk = sh0.filter(l => l.inset).length === want('INNER_SHADOW') && sh0.filter(l => !l.inset).length === want('DROP_SHADOW') && bf0.length === want('BACKGROUND_BLUR') && bf0.every(f => f === 'blur(');
+        // 한 효과는 한 겹에만 짝짓는다(같은 종류 효과가 여럿이면 앞에서부터, 아직 안 쓴 겹 중 가장 잘 맞는 겹)
         j.fx.forEach(e => { const mine = e.fields.filter(f => f.name === j.name); if (!mine.length) return;
           const names = [...new Set(e.fields.map(f => f.name))], sv = {}; names.forEach((n, k) => { sv[n] = e.fields.find(x => x.name === n).unit === 'color' ? 'rgb(' + (k + 11) + ', 2, 3)' : (700 + k) + 'px'; });
           const prev = names.map(n => [n, scope.style.getPropertyValue(n), scope.style.getPropertyPriority(n)]); names.forEach(n => scope.style.setProperty(n, sv[n]));
@@ -159,8 +163,13 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, 
           for (const [n, pv, pr] of prev) { if (pv) scope.style.setProperty(n, pv, pr); else scope.style.removeProperty(n); }
           const seen = (bs + ' ' + bf + ' ' + fl).includes(sv[j.name]); let r;
           if (!reached) r = 'scope-blocked';
-          else if (/BLUR$/.test(e.type)) { const m = (e.type === 'LAYER_BLUR' ? fl : bf).match(/blur\(([\d.]+)px\)/), S = parseFloat(sv[j.name]); r = m && (Math.abs(+m[1] - S) < 0.01 || Math.abs(+m[1] - S / 2) < 0.01) ? 'ok' : (seen || m && bf !== 'none' && false) ? 'wrong-role' : 'no-propagation'; }
-          else { let best = null, bestN = -1; for (const l of parseShadow(bs).filter(l => l.inset === (e.type === 'INNER_SHADOW'))) { const n = e.fields.filter(f => l[f.field] === sv[f.name]).length; if (n > bestN) { bestN = n; best = l; } } r = best && mine.every(f => best[f.field] === sv[f.name]) ? 'ok' : seen ? 'wrong-role' : 'no-propagation'; }
+          else if (/BLUR$/.test(e.type)) { const m = (e.type === 'LAYER_BLUR' ? fl : bf).match(/blur\(([\d.]+)px\)/), S = parseFloat(sv[j.name]); const full = m && Math.abs(+m[1] - S) < 0.01, half = m && Math.abs(+m[1] - S / 2) < 0.01;
+            // 환산 규칙(Figma 블러 반지름 R → CSS blur): 'radius'(R 그대로) 또는 'radius/2'. 역할 표에 정해져 있어야 하고, 반대 식으로 쓰면 값 다름.
+            const m0 = ((e.type === 'LAYER_BLUR' ? cs0.filter : cs0.backdropFilter) || '').match(/blur\(([\d.]+)px\)/);
+            r = !m ? (seen ? 'wrong-role' : 'no-propagation') : !(full || half) ? (m0 && m0[1] === m[1] ? (seen ? 'wrong-role' : 'no-propagation') : 'wrong-value') : !j.fxBlur ? 'blur-rule' : (j.fxBlur === 'radius' ? full : half) ? 'ok' : 'wrong-value'; }
+          else { const same = j.fx.filter(x => x.type === e.type), used = new Set(); let best = null; for (const x of same) { let b = null, bn = -1; const sv2 = x === e ? sv : null; parseShadow(bs).forEach((l, li) => { if (l.inset !== (e.type === 'INNER_SHADOW') || used.has(li)) return; const n = x === e ? x.fields.filter(f => l[f.field] === sv[f.name]).length : 0; if (n > bn) { bn = n; b = li; } }); if (x === e) { best = b === null ? null : parseShadow(bs)[b]; break; } if (b !== null) used.add(b); }
+            r = best && mine.every(f => best[f.field] === sv[f.name]) ? 'ok' : seen ? 'wrong-role' : 'no-propagation'; }
+          if (r === 'ok' && !countOk) r = 'layer-count';
           if (rank[r] > rank[worst]) worst = r; });
         return worst; };
       const one = (el, scope, pseudo, j, rootEl) => {
@@ -351,12 +360,19 @@ async function mainMaster() {
     const E = '.cine-icon-btn[data-k="g"]', ev = { blur: { name: '--e-blur', unit: 'px' }, x: { name: '--e-x', unit: 'px' }, y: { name: '--e-y', unit: 'px' }, b0: { name: '--e-b0', unit: 'px' }, sp: { name: '--e-sp', unit: 'px' }, c1: { name: '--e-c1', unit: 'color' }, b24: { name: '--e-b24', unit: 'px' }, y8: { name: '--e-y8', unit: 'px' }, c2: { name: '--e-c2', unit: 'color' } };
     const F = (field, k) => ({ field, name: ev[k].name, unit: ev[k].unit });
     const roles = [{ type: 'BACKGROUND_BLUR', fields: [F('radius', 'blur')] }, { type: 'INNER_SHADOW', fields: [F('offsetX', 'x'), F('offsetY', 'y'), F('radius', 'b0'), F('spread', 'sp'), F('color', 'c1')] }, { type: 'DROP_SHADOW', fields: [F('offsetX', 'x'), F('offsetY', 'y8'), F('radius', 'b24'), F('spread', 'sp'), F('color', 'c2')] }];
-    const fv = [{ family: 'x', selector: E, state: 'default', contracts: [{ cssTarget: E, cssProperty: 'box-shadow / backdrop-filter', figmaProperty: 'effects', variableIds: Object.keys(ev), effectRoles: roles }] }];
-    const goF = async body => (await run({ css: tokens + body, variants: fv, vars: ev })).rows.map(r => r.result).join(',');
+    const fv = [{ family: 'x', selector: E, state: 'default', contracts: [{ cssTarget: E, cssProperty: 'box-shadow / backdrop-filter', figmaProperty: 'effects', variableIds: Object.keys(ev), effectRoles: roles, effectBlur: 'radius/2' }] }];
+    const goF = async (body, rule) => { fv[0].contracts[0].effectBlur = rule === undefined ? 'radius/2' : rule; return (await run({ css: tokens + body, variants: fv, vars: ev })).rows.map(r => r.result).join(','); };
+    const goF_unused = async body => (await run({ css: tokens + body, variants: fv, vars: ev })).rows.map(r => r.result).join(',');
     const fxGood = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));box-shadow:inset var(--e-x) var(--e-y) var(--e-b0) var(--e-sp) var(--e-c1),var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)}');
     const fxBad = await goF('.cine-icon-btn{backdrop-filter:blur(9px);box-shadow:inset var(--e-y) var(--e-x) var(--e-b0) var(--e-sp) var(--e-c1),var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)}');
     console.log('효과 정상 예시: ' + fxGood); console.log('효과 위반 예시(블러 직접 적음 · 안쪽 그림자 가로/세로 뒤바뀜): ' + fxBad);
-    const fxOk = fxGood === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxBad === 'no-propagation,wrong-role,wrong-role,ok,ok,ok,ok,ok,ok' && comp === 'composite,composite,ok,ok,ok,ok,no-name';
+    // 환산 규칙과 겹 수: 정해진 식의 반대로 쓰면 '값 다름', 규칙이 없으면 '규칙 미정', 토큰으로 만든 그림자라도 한 겹 더 있으면 '겹 수 다름'
+    const SH = 'box-shadow:inset var(--e-x) var(--e-y) var(--e-b0) var(--e-sp) var(--e-c1),var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)';
+    const fxFull = await goF('.cine-icon-btn{backdrop-filter:blur(var(--e-blur));' + SH + '}'), fxFullOk = await goF('.cine-icon-btn{backdrop-filter:blur(var(--e-blur));' + SH + '}', 'radius'), fxHalfBad = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + '}', 'radius'), fxNoRule = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + '}', null);
+    const fxDup = await goF('.cine-icon-btn{backdrop-filter:blur(calc(var(--e-blur) / 2));' + SH + ',var(--e-x) var(--e-y8) var(--e-b24) var(--e-sp) var(--e-c2)}');
+    console.log('환산 규칙 예시(R/2 규칙에 R · R 규칙에 R · R 규칙에 R/2 · 규칙 없음): ' + [fxFull, fxFullOk, fxHalfBad, fxNoRule].map(x => x.split(',')[0]).join(' | ') + ' / 같은 그림자 한 겹 추가: ' + fxDup);
+    const fxRule = fxFull.split(',')[0] === 'wrong-value' && fxFullOk === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxHalfBad.split(',')[0] === 'wrong-value' && fxNoRule.split(',')[0] === 'blur-rule' && fxDup === 'layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count,layer-count';
+    const fxOk = fxRule && fxGood === 'ok,ok,ok,ok,ok,ok,ok,ok,ok' && fxBad === 'no-propagation,wrong-role,wrong-role,ok,ok,ok,ok,ok,ok' && comp === 'composite,composite,ok,ok,ok,ok,no-name';
     // 잠금 · 수정안: 틀린 지문으로는 잠금을 못 쓰고, 수정안 누락 · 변조 · 줄 불일치는 실패하며, 맞으면 통과한다
     const { spawnSync } = require('child_process'); const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-lock-')); const W = (f, t) => { fs.mkdirSync(path.dirname(path.join(T, f)), { recursive: true }); fs.writeFileSync(path.join(T, f), typeof t === 'string' ? t : JSON.stringify(t)); return path.join(T, f); };
     W('root/ui545/tokens/tokens.css', ':root{--a:1px;--b:2px}'); W('root/ui545/tokens/tokens.map.json', { revision: 't', variables: { 'V:1': { name: '--a', unit: 'px', path: 'a' }, 'V:2': { name: '--b', unit: 'px', path: 'b' } } });
@@ -412,8 +428,8 @@ async function mainMaster() {
     lines = l2;
   }
   // 효과 줄: 역할 표(r3/basic-effect-roles.json)에서 효과별 필드 → 변수를 붙인다. 표에 없거나 변수 집합이 계약과 다르면 실패.
-  const rolesP = path.join(LOCK_DIR, 'basic-effect-roles.json'), rolesAll = fs.existsSync(rolesP) ? JSON.parse(fs.readFileSync(rolesP, 'utf8')).nodes || {} : null;
-  for (const v of variants) for (const c of v.contracts) if (c.figmaProperty === 'effects' && !c.effectRoles) { const r = rolesAll && rolesAll[c.nodeId]; if (!r) { fatal.push('효과 역할 표에 없는 노드: ' + c.nodeId); continue; } const ids = new Set(r.effects.flatMap(e => Object.values(e.fields))); if (ids.size !== new Set(c.variableIds).size || c.variableIds.some(i => !ids.has(i))) { fatal.push('효과 역할 표의 변수 집합이 계약과 다름: ' + c.nodeId); continue; } c.effectRoles = r.effects.map(e => ({ type: e.type, fields: Object.entries(e.fields).map(([field, id]) => ({ field, name: map.variables[id] ? map.variables[id].name : null, unit: map.variables[id] ? map.variables[id].unit : null })) })); }
+  const rolesP = path.join(LOCK_DIR, 'basic-effect-roles.json'), rolesJson = fs.existsSync(rolesP) ? JSON.parse(fs.readFileSync(rolesP, 'utf8')) : null, rolesAll = rolesJson ? rolesJson.nodes || {} : null, rolesBlur = rolesJson && rolesJson.backgroundBlurCss && ['radius', 'radius/2'].includes(rolesJson.backgroundBlurCss.rule) ? rolesJson.backgroundBlurCss.rule : null; // 규칙이 없으면 블러 줄은 '블러 환산 규칙 미정'으로 실패한다
+  for (const v of variants) for (const c of v.contracts) if (c.figmaProperty === 'effects' && !c.effectRoles) { const r = rolesAll && rolesAll[c.nodeId]; if (!r) { fatal.push('효과 역할 표에 없는 노드: ' + c.nodeId); continue; } const ids = new Set(r.effects.flatMap(e => Object.values(e.fields))); if (ids.size !== new Set(c.variableIds).size || c.variableIds.some(i => !ids.has(i))) { fatal.push('효과 역할 표의 변수 집합이 계약과 다름: ' + c.nodeId); continue; } c.effectBlur = rolesBlur; c.effectRoles = r.effects.map(e => ({ type: e.type, fields: Object.entries(e.fields).map(([field, id]) => ({ field, name: map.variables[id] ? map.variables[id].name : null, unit: map.variables[id] ? map.variables[id].unit : null })) })); }
   if (fatal.length) { console.error('전파 검사 실패(입력 검증):\n- ' + fatal.slice(0, 12).join('\n- ')); process.exit(1); }
   // 묶인 ID 목록(구조 검사 F · G 입력)은 수정안까지 적용한 이 계약에서만 만든다(단일 원본). 계약 · 수정안 지문을 함께 적는다.
   if (args['write-bound-ids']) { const fam = { button: 'button.css', input: 'input.css', 'icon-button': 'icon-button.css' }, out = { source: { contractSha256: lockNow.sha256, amendmentSha256: amendInfo ? amendInfo.sha256 : null, figmaSnapshot: contract.figmaSnapshot || null }, note: '수정안까지 적용한 Basic 속성 계약에서 파생(binding-propagation-check.cjs --write-bound-ids). 손으로 고치지 않는다. metadata = 칠해지지 않는 컨테이너의 바인딩(판정 제외, 통과 아님).', files: {} };

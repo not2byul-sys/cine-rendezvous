@@ -16,11 +16,22 @@
  *   모서리 · 테두리는 Figma 속성이 가리키는 면(예: topLeftRadius → border-top-left-radius)만 본다.
  *   채우기가 여러 겹이면 겹마다 전파되어야 하고, Figma의 아래 → 위 순서가 CSS의 뒤 → 앞 순서와 같아야 한다.
  *   효과(box-shadow / backdrop-filter)는 변수마다 둘 중 한 곳에 표시용 값이 나타나야 한다(어느 쪽인지 기록).
- * 결과: ok · 미전파 · 값 다름(바뀌었지만 표시용 값이 그대로 나타나지 않음) · 기준값 불일치 · 순서 다름 · 스코프에 막힘 · 이름 없음(외부 변수 등) · 대상 없음 · 변수 미정의
+ * 결과: ok · 미전파 · 값 다름(바뀌었지만 표시용 값이 그대로 나타나지 않음) · 기준값 불일치 · 순서 다름 · 스코프에 막힘 · 바깥에서 물려받음(부품 바깥 조상의 스타일을 상속) · 이름 없음(외부 변수 등) · 대상 없음 · 변수 미정의
  * 한계: 계약에 있는 "직접 바인딩"만 본다. 미바인딩 값 · 스타일 상속 · 접근성 예외 · 실제 게임 DOM · 실제 조작(클릭 · 키보드)은 범위 밖(13-B · 14-B · 15).
  *   요소는 계약의 선택자로 만든 것이라 실제 렌더러 DOM과 같다는 보장은 없다(name field의 수정 버튼은 button 으로 만든다).
  *   상태: hover/pressed/focus는 브라우저 강제 상태, disabled는 disabled 속성, error는 aria-invalid="true".
+ * Master 층(--master=<계약 폴더>): 계약 17개와 인덱스(master-property-contract-index.json)를 읽어, 실제 견본 화면
+ *   <root>/qa/ds-sync/g2-button-preview.html 에서 검사한다(요소를 합성하지 않는다).
+ *   - 입력 검증: 인덱스에 적힌 파일 지문(git blob) · 줄 수 · 총합, 계약의 토큰 이름 = 변수 표의 이름, 잠금 파일(r3/master-contract.lock.json).
+ *   - 견본 찾기: 계약의 선택자와 맞는 요소 중 ① 그 묶음의 견본 영역(#<group>-matrix) 안 ② 다른 부품(cine-*) 안에 들어 있지 않은 것
+ *     ③ fixtureSpec 의 Count · Active(자식 수 · 선택된 자식 위치), count(자식 수) ④ 같은 선택자를 쓰는 변형 수 = 남은 후보 수이면 순서대로 짝.
+ *     그래도 여러 개면 전부 검사해 가장 나쁜 결과를 쓴다. 고른 방법은 보고서에 변형마다 적는다. 표시용 값은 견본 요소의 부모에 넣는다.
+ *   - 조건: 폭 1280 · 481 · 480 · 390 · 320, 바탕은 견본 화면이 정한 그대로(다른 바탕으로 옮겨 보지 않는다).
+ *   - 재사용: basicReuse · masterReuse · nestedReuse 의 기대 선택자가 견본 안에 실제로 있는지. Basic은 Basic 클래스인지와,
+ *     Figma가 둔 Basic 변형의 속성(data-size · data-shape · data-style)이 같은지(다르면 '변형 다름', 속성이 없어 기본값에 기대면 '변형 속성 빠짐'). Tab은 선택 상태까지.
+ *   - 보류(deferred) 줄은 통과로 치지 않고 따로 센다. 실패 · 보류 · 재사용 미확인이 하나라도 있으면 종료 코드 1.
  * 사용: NODE_PATH=<playwright> node qa/ds-sync/binding-propagation-check.cjs --contract=… --root=… [--out=보고서.md] [--update-lock]
+ *       NODE_PATH=<playwright> node qa/ds-sync/binding-propagation-check.cjs --master=<r3/prep> --contract=<basic-property-contract.json> --root=… [--out=보고서.md] [--rows=전체.csv] [--update-lock]
  *       node qa/ds-sync/binding-propagation-check.cjs --self-test
  */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -31,14 +42,32 @@ const STATE = { hover: ['hover'], pressed: ['hover', 'active'], focus: ['focus',
 const WIDTHS = [1280, 481, 480, 390, 320];
 const SURFACES = [[], ['light'], ['light', 'dark']];
 const SIDE = { topLeftRadius: 'border-top-left-radius', topRightRadius: 'border-top-right-radius', bottomLeftRadius: 'border-bottom-left-radius', bottomRightRadius: 'border-bottom-right-radius', strokeTopWeight: 'border-top-width', strokeRightWeight: 'border-right-width', strokeBottomWeight: 'border-bottom-width', strokeLeftWeight: 'border-left-width' };
-const BAD = ['no-propagation', 'wrong-value', 'baseline-mismatch', 'order', 'scope-blocked', 'no-name', 'no-target', 'undefined-var'];
-const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
+const BAD = ['no-propagation', 'wrong-value', 'baseline-mismatch', 'order', 'scope-blocked', 'outside', 'no-name', 'no-target', 'undefined-var'];
+const LABEL = { ok: '통과', 'no-propagation': '미전파', 'wrong-value': '값 다름', 'baseline-mismatch': '기준값 불일치', order: '순서 다름', 'scope-blocked': '스코프에 막힘', outside: '바깥에서 물려받음', 'no-name': '이름 없음', 'no-target': '대상 없음', 'undefined-var': '변수 미정의' };
 
-async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES }) {
+async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES, fixture }) {
+  if (fixture) surfaces = [[]]; // 실제 견본 화면은 그 화면이 정한 바탕 그대로 본다
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: widths[0], height: 720 } });
-  await page.setContent('<!doctype html><html><head><style>' + css + '</style><style>*,*::before,*::after{transition:none!important;animation:none!important}</style></head><body></body></html>');
+  if (fixture) { await page.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort())); await page.goto('file://' + fixture, { waitUntil: 'load' }); await page.waitForTimeout(500); await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' }); }
+  else await page.setContent('<!doctype html><html><head><style>' + css + '</style><style>*,*::before,*::after{transition:none!important;animation:none!important}</style></head><body></body></html>');
   // 1) 바탕 조건마다 변형 요소를 만든다(계약의 선택자에서 태그 · 클래스 · 속성을 읽어 그대로)
-  const built = await page.evaluate(({ vs, surfaces }) => {
+  // 1-b) 실제 견본 화면(Master): 계약의 선택자와 맞는 요소를 그 묶음의 견본 영역(#<group>-matrix)에서 찾는다. 합성하지 않는다.
+  //   Tabs처럼 선택자가 같은 변형은 fixtureSpec의 Count · Active(자식 수 · 선택된 자식 위치)로 고른다. 남은 후보는 전부 검사하고 가장 나쁜 결과를 쓴다.
+  let built = [], picked = null;
+  if (fixture) picked = await page.evaluate(vs => { window.__pcR = {}; return vs.map((v, i) => { const how = [];
+      let c; try { c = [...document.querySelectorAll(v.selector)]; } catch (e) { window.__pcR['0_' + i] = []; return { all: -1, used: 0, how: '선택자 오류' }; } const all = c.length;
+      const keep = (f, tag) => { if (c.length < 2) return; const n = c.filter(f); if (n.length && n.length < c.length) { c = n; how.push(tag); } };
+      const host = v.group && document.getElementById(v.group + '-matrix');
+      if (host) keep(e => host.contains(e), '견본 영역');
+      // 다른 부품(cine-*) 안에 들어 있지 않은, 따로 놓인 견본을 먼저 쓴다
+      keep(e => { for (let p = e.parentElement; p && p !== host && p !== document.body; p = p.parentElement) if (/(^|\s)cine-/.test(p.getAttribute('class') || '')) return false; return true; }, '따로 놓인 견본');
+      if (v.spec && v.spec.Count && v.spec.Active) { const n = c.filter(e => e.children.length === +v.spec.Count && [...e.children].findIndex(x => x.getAttribute('aria-selected') === 'true') === +v.spec.Active - 1); c = n; how.push('Count · Active'); }
+      if (v.spec && v.spec.count != null && /^\d+$/.test(String(v.spec.count))) keep(e => e.children.length === +v.spec.count, 'count');
+      // 같은 선택자를 쓰는 변형 수와 남은 후보 수가 같으면 계약 순서 = 화면 순서로 짝짓는다(예: Palette 색상 · 패턴)
+      if (c.length > 1 && v.sibs > 1 && v.sibs === c.length) { c = [c[v.ord]]; how.push('순서 짝'); }
+      window.__pcR['0_' + i] = c; return { all, used: c.length, how: how.join(' → ') || (all === 1 ? '하나뿐' : '전부') }; }); },
+    variants.map((v, i, arr) => { const same = arr.filter(x => x.family === v.family && x.selector === v.selector); return { selector: v.selector, spec: v.fixtureSpec || null, group: v.fixtureGroup || null, sibs: same.length, ord: same.indexOf(v) }; }));
+  else built = await page.evaluate(({ vs, surfaces }) => {
     const make = (sel, isRoot) => { const m = sel.match(/^([a-z]+)?((?:\.[\w-]+)*)((?:\[[^\]]+\])*)$/); if (!m) return null; const cls = m[2].split('.').filter(Boolean); const tag = m[1] || ((isRoot && cls.some(c => /^cine-(icon-)?btn$/.test(c))) || cls.some(c => /__edit$/.test(c)) ? 'button' : isRoot ? 'div' : 'span'); const el = document.createElement(tag); el.className = cls.join(' '); for (const a of m[3].matchAll(/\[([\w-]+)="([^"]*)"\]/g)) el.setAttribute(a[1], a[2]); return el; };
     const ids = [];
     surfaces.forEach((chain, s) => {
@@ -55,7 +84,7 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES }
           let parent = root;
           for (const part of rest.split(/\s+/)) { let ch = null; try { ch = parent.querySelector(':scope > ' + part); } catch (e) {} if (!ch) { if (/^svg/.test(part)) { ch = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M0 0L8 8'); ch.appendChild(p); } else ch = make(part); if (!ch) break; if (!ch.childNodes.length && ch.tagName !== 'svg') ch.textContent = 'Label'; parent.appendChild(ch); } parent = ch; }
         }
-        ids.push(root.id);
+        ids.push(root.id); (window.__pcR = window.__pcR || {})[s + '_' + i] = [root];
       });
     });
     return ids;
@@ -70,39 +99,40 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES }
   const perJob = jobs.map(() => ({})); let contexts = 0;
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 720 });
-    const res = await page.evaluate(({ jobs, nS, SIDE }) => {
+    const res = await page.evaluate(({ jobs, nS, SIDE, BADL }) => {
       if (!window.__reg) { window.__reg = 1; CSS.registerProperty({ name: '--probe-px', syntax: '<length>', inherits: false, initialValue: '-99999px' }); CSS.registerProperty({ name: '--probe-color', syntax: '<color>', inherits: false, initialValue: 'transparent' }); CSS.registerProperty({ name: '--probe-num', syntax: '<number>', inherits: false, initialValue: '-99999' }); }
       const de = document.documentElement;
       const fields = (el, pseudo, j) => {
         const cs = getComputedStyle(el, pseudo || null);
         if (SIDE[j.fprop] && /^border-/.test(j.prop)) return [[SIDE[j.fprop], cs.getPropertyValue(SIDE[j.fprop])]];
+        // 크기 속성은 배치 뒤 줄어든 값이 아니라 지정된 계산값을 본다(flex 수축 · 늘어남 때문에 생기는 거짓 실패 방지)
+        if (!pseudo && /^(min-|max-)?(width|height)$/.test(j.prop) && el.computedStyleMap) { const v = el.computedStyleMap().get(j.prop); return [[j.prop, v ? v.toString() : '']]; }
         if (j.prop === 'background') return [['background-image', cs.backgroundImage], ['background-color', cs.backgroundColor]];
-        if (j.prop === 'border-color') return ['top', 'right', 'bottom', 'left'].map(s => ['border-' + s + '-color', cs.getPropertyValue('border-' + s + '-color')]);
+        if (j.prop === 'border-color') { const sides = ['top', 'right', 'bottom', 'left']; const vis = sides.filter(s => cs.getPropertyValue('border-' + s + '-style') !== 'none' && parseFloat(cs.getPropertyValue('border-' + s + '-width')) > 0); return (vis.length ? vis : sides).map(s => ['border-' + s + '-color', cs.getPropertyValue('border-' + s + '-color')]); }
         if (j.prop === 'border-width') return ['top', 'right', 'bottom', 'left'].map(s => ['border-' + s + '-width', cs.getPropertyValue('border-' + s + '-width')]);
         if (j.prop === 'border-radius') return ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map(s => ['border-' + s + '-radius', cs.getPropertyValue('border-' + s + '-radius')]);
         return j.prop.split('/').map(p => p.trim()).map(p => [p, cs.getPropertyValue(p)]);
       };
-      const sentinel = j => j.unit === 'color' ? ['rgb(1, 2, 3)', 'rgb(1, 2, 3)'] : j.unit === 'px' ? ['777px', '777px'] : j.unit === 'str' ? ["'SentinelA'", 'SentinelA'] : /weight/.test(j.prop) ? ['900', '900'] : /^opacity\//.test(j.path) ? ['50', '0.5'] : ['77', '77'];
+      const sentinel = (j, el) => j.prop === 'opacity' && j.unit !== 'color' ? (parseFloat(getComputedStyle(el).getPropertyValue(j.name)) > 1 ? ['50', '0.5'] : ['0.5', '0.5']) : j.unit === 'color' ? ['rgb(1, 2, 3)', 'rgb(1, 2, 3)'] : j.unit === 'px' ? ['777px', '777px'] : j.unit === 'str' ? ["'SentinelA'", 'SentinelA'] : /weight/.test(j.prop) ? ['900', '900'] : /^opacity\//.test(j.path) ? ['50', '0.5'] : ['77', '77'];
       const sentinelN = (j, n) => j.unit === 'color' ? 'rgb(' + (n + 1) + ', 2, 3)' : (700 + n) + 'px';
       // 표시용 값은 변형을 감싼 요소(모든 data-cine-* 스코프의 안쪽)에 넣는다 — 그 요소에서 실제로 유효한 정의 자리이고, 바깥 스코프에 막히지 않는다.
       // 넣었는데도 대상 요소의 변수 값이 표시용 값이 아니면, 부품 CSS가 그 변수를 안쪽에서 다시 정의하고 있는 것(스코프에 막힘).
-      const out = [];
-      for (let s = 0; s < nS; s++) out.push(jobs.map(j => {
-        const rootEl = document.getElementById('v' + s + '_' + j.i); if (!rootEl) return 'no-target';
-        const pseudo = (j.target.match(/::[\w-]+$/) || [''])[0]; const rest = j.target.slice(j.sel.length, j.target.length - pseudo.length).trim();
-        let el = rootEl; if (rest) { try { el = rootEl.querySelector(rest); } catch (e) { el = null; } } if (!el) return 'no-target';
-        if (!j.name) return 'no-name';
+      const out = []; const R = window.__pcR || {}; const tcache = new Map();
+      // 대상: 변형 요소와 그 안에서 계약의 CSS 대상 선택자와 맞는 요소 전부
+      const tgt = (j, rootEl) => { const k = j.target; let m = tcache.get(rootEl); if (!m) tcache.set(rootEl, m = new Map()); if (m.has(k)) return m.get(k); const base = k.replace(/::[\w-]+$/, ''); let r = []; try { r = [rootEl, ...rootEl.querySelectorAll('*')].filter(e => e.matches(base)); } catch (e) {} m.set(k, r); return r; };
+      const one = (el, scope, pseudo, j, rootEl) => {
         if (!getComputedStyle(el).getPropertyValue(j.name).trim()) return 'undefined-var';
-        const scope = document.getElementById('w' + s + '_' + j.i);
-        const before = fields(el, pseudo, j); const [sv, expect] = sentinel(j);
+        const before = fields(el, pseudo, j); const [sv, expect] = sentinel(j, el);
         // ① 기준값: 겹 · 효과가 아닌 단일 값 속성은 지금 계산값이 변수 값과 같아야 한다
         let base = true;
         if (j.layers === 1 && j.prop !== 'background' && !/box-shadow/.test(j.prop) && (j.unit === 'px' || j.unit === 'color')) {
           const pp = j.unit === 'px' ? '--probe-px' : '--probe-color'; el.style.setProperty(pp, 'var(' + j.name + ')'); const tv = getComputedStyle(el).getPropertyValue(pp).trim(); el.style.removeProperty(pp);
           base = before.every(([, v]) => j.unit === 'px' ? Math.abs(parseFloat(v) - parseFloat(tv)) < 0.02 : v.trim() === tv);
         }
-        // ② 전파: 표시용 값이 해당 속성(면)에 그대로 나타나야 한다
-        scope.style.setProperty(j.name, sv); const reached = getComputedStyle(el).getPropertyValue(j.name).trim() === sv; const after = fields(el, pseudo, j); scope.style.removeProperty(j.name);
+        // ② 전파: 표시용 값이 해당 속성(면)에 그대로 나타나야 한다(넣기 전 값은 그대로 되돌린다)
+        const pv = scope.style.getPropertyValue(j.name), pp2 = scope.style.getPropertyPriority(j.name);
+        scope.style.setProperty(j.name, sv); const reached = getComputedStyle(el).getPropertyValue(j.name).trim() === sv; const after = fields(el, pseudo, j);
+        if (pv) scope.style.setProperty(j.name, pv, pp2); else scope.style.removeProperty(j.name);
         if (!reached) return 'scope-blocked';
         const changed = after.some(([, v], n) => v !== before[n][1]);
         const hit = after.filter(([, v]) => v.includes(expect));
@@ -110,22 +140,116 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES }
         if (!changed) return 'no-propagation';
         if (!all) return 'wrong-value';
         if (!base) return 'baseline-mismatch';
+        // ③ 부품 안에서 연결됐는가: 변형 요소 자신에 넣어도 나타나야 한다. 부모에 넣을 때만 나타나면 부품 바깥의 스타일을 물려받은 것.
+        const rv = rootEl.style.getPropertyValue(j.name), rp = rootEl.style.getPropertyPriority(j.name);
+        rootEl.style.setProperty(j.name, sv); const inside = fields(el, pseudo, j).filter(([, v]) => v.includes(expect)).length >= 1;
+        if (rv) rootEl.style.setProperty(j.name, rv, rp); else rootEl.style.removeProperty(j.name);
+        if (!inside) return 'outside';
         return 'ok' + (/\//.test(j.prop) ? ':' + hit.map(h => h[0]).join('+') : '');
+      };
+      // 표시용 값은 변형 요소의 부모(모든 data-cine-* 스코프의 안쪽)에 넣는다 — 바깥 스코프에 막히지 않는다.
+      // 넣었는데도 대상 요소의 변수 값이 표시용 값이 아니면, 부품 CSS가 그 변수를 안쪽에서 다시 정의하고 있는 것(스코프에 막힘).
+      for (let s = 0; s < nS; s++) out.push(jobs.map(j => {
+        const roots = R[s + '_' + j.i] || []; if (!roots.length) return 'no-target';
+        const pseudo = (j.target.match(/::[\w-]+$/) || [''])[0];
+        const els = []; for (const r of roots) for (const e of tgt(j, r)) els.push([e, r.parentElement || r, r]);
+        if (!els.length) return 'no-target';
+        if (!j.name) return 'no-name';
+        const rs = els.map(([e, sc, r]) => one(e, sc, pseudo, j, r));
+        return BADL.find(b => rs.includes(b)) || rs[0];
       }));
       // ③ 겹 순서: 채우기가 여러 겹이면 Figma 아래 → 위(variableIds 순서)가 CSS 뒤 → 앞과 같아야 한다
       const order = {};
       for (let s = 0; s < nS; s++) { const groups = {}; jobs.forEach((j, n) => { if (j.layers > 1 && j.prop === 'background') (groups[j.i + '/' + j.ci] = groups[j.i + '/' + j.ci] || []).push(n); });
-        for (const g of Object.values(groups)) { const js = g.map(n => jobs[n]); if (js.some(j => !j.name)) continue; const rootEl = document.getElementById('v' + s + '_' + js[0].i); if (!rootEl) continue; const sets = []; let okScope = true;
-          const sc = document.getElementById('w' + s + '_' + js[0].i); js.forEach((j, n) => { sc.style.setProperty(j.name, sentinelN(j, n)); sets.push([sc, j.name]); });
-          const cs = getComputedStyle(rootEl); const str = cs.backgroundImage + ' | ' + cs.backgroundColor; for (const [sc, nm] of sets) sc.style.removeProperty(nm);
+        for (const g of Object.values(groups)) { const js = g.map(n => jobs[n]); if (js.some(j => !j.name)) continue; const rootEl = (R[s + '_' + js[0].i] || [])[0]; if (!rootEl) continue; const sets = []; let okScope = true;
+          const sc = rootEl.parentElement || rootEl; js.forEach((j, n) => { sc.style.setProperty(j.name, sentinelN(j, n)); sets.push([sc, j.name]); });
+          const cs = getComputedStyle(tgt(js[0], rootEl)[0] || rootEl); const str = cs.backgroundImage + ' | ' + cs.backgroundColor; for (const [sc, nm] of sets) sc.style.removeProperty(nm);
           if (!okScope) continue; const pos = js.map((j, n) => str.indexOf(sentinelN(j, n))); if (pos.some(p => p < 0)) continue;
           const good = pos.every((p, n) => n === 0 || p < pos[n - 1]); if (!good) for (const n of g) order[s + ':' + n] = 1; } }
       return { out, order };
-    }, { jobs, nS: surfaces.length, SIDE });
+    }, { jobs, nS: surfaces.length, SIDE, BADL: BAD });
     res.out.forEach((arr, s) => arr.forEach((r, n) => { contexts++; const key = res.order[s + ':' + n] && r.startsWith('ok') ? 'order' : r; (perJob[n][key] = perJob[n][key] || []).push(w + (surfaces[s].length ? ' ' + surfaces[s].join('>') : '')); }));
   }
+  // 4) 재사용(Master 계약): Figma가 Basic · 다른 Master 인스턴스를 둔 자리에 코드도 그 부품을 쓰는가
+  let reuse = [];
+  if (fixture) { await page.setViewportSize({ width: widths[0], height: 720 });
+    reuse = await page.evaluate(vs => { const R = window.__pcR || {}; const BASIC = { button: /(^|\s)cine-btn(\s|$)/, 'icon-button': /(^|\s)cine-icon-btn(\s|$)/, input: /(^|\s)cine-(field|input|textarea|name-field)[\w-]*(\s|$)/ }; const out = [];
+      const find = (roots, sel) => { const r = []; for (const root of roots) { try { r.push(...[root, ...root.querySelectorAll('*')].filter(e => e.matches(sel))); } catch (e) {} } return r; };
+      vs.forEach((v, i) => { const roots = R['0_' + i] || [];
+        for (const [kind, list] of [['basic', v.basic], ['master', v.master], ['nested', v.nested]]) for (const u of list) { const sel = u.expectedSelector || u.selector || null; let result;
+          if (!roots.length) result = 'no-target'; else if (!sel) result = 'unmapped'; else { const els = find(roots, sel); if (!els.length) result = 'missing'; else if (kind === 'basic' && u.basic && BASIC[u.basic.family] && !els.every(e => BASIC[u.basic.family].test(e.getAttribute('class') || ''))) result = 'not-basic'; else if (kind === 'basic' && u.basicAttrs && els.some(e => u.basicAttrs.some(([a, val]) => e.getAttribute(a) !== null && e.getAttribute(a) !== val))) result = 'variant'; else if (kind === 'basic' && u.basicAttrs && els.some(e => u.basicAttrs.some(([a]) => e.getAttribute(a) === null))) result = 'variant-missing'; else if (kind === 'nested' && typeof u.expectedSelected === 'boolean' && !els.every(e => (e.getAttribute('aria-selected') === 'true') === u.expectedSelected)) result = 'state'; else result = 'ok'; }
+          out.push({ i, kind, nodeId: u.nodeId, sel, what: kind === 'basic' ? (u.basic ? u.basic.family + ' · ' + u.basic.name : '') : (u.master || ''), reason: u.reason || '', result }); } });
+      return out; }, variants.map(v => ({ basic: v.basicReuse || [], master: v.masterReuse || [], nested: v.nestedReuse || [] })));
+    reuse = reuse.map(r => ({ ...r, family: variants[r.i].family, variant: variants[r.i].variantName, file: variants[r.i].file })); }
   await browser.close();
-  return { contexts, rows: jobs.map((j, n) => { const keys = Object.keys(perJob[n]); const bad = BAD.find(b => keys.includes(b)); return { ...j, result: bad || 'ok', detail: keys.map(k => k + '×' + perJob[n][k].length).join(' '), where: bad ? perJob[n][bad].slice(0, 3).join(', ') : '', variant: variants[j.i].variantName || variants[j.i].selector, state: variants[j.i].state, family: variants[j.i].family }; }) };
+  return { contexts, picked, reuse, rows: jobs.map((j, n) => { const keys = Object.keys(perJob[n]); const bad = BAD.find(b => keys.includes(b)); return { ...j, result: bad || 'ok', detail: keys.map(k => k + '×' + perJob[n][k].length).join(' '), where: bad ? perJob[n][bad].slice(0, 3).join(', ') : '', variant: variants[j.i].variantName || variants[j.i].selector, state: variants[j.i].state, family: variants[j.i].family, file: variants[j.i].file || '' }; }) };
+}
+
+// Master 층: 계약 17개(인덱스 포함)를 입력으로, 실제 견본 화면(qa/ds-sync/g2-button-preview.html)에서 검사한다.
+async function mainMaster() {
+  const fatal = []; const die = t => { console.error(t + ':\n- ' + fatal.slice(0, 15).join('\n- ')); process.exit(1); };
+  const root = path.resolve(args.root || path.join(__dirname, '../..')), dir = path.resolve(args.master);
+  const fixture = path.join(root, 'qa/ds-sync/g2-button-preview.html'), mapP = path.join(root, 'ui545/tokens/tokens.map.json'), idxP = path.join(dir, 'master-property-contract-index.json');
+  for (const p of [fixture, mapP, idxP, path.join(root, 'ui545/tokens/tokens.css')]) if (!fs.existsSync(p)) fatal.push('파일 없음: ' + p);
+  // Basic 계약(--contract): 재사용 자리의 Basic이 Figma가 둔 변형(크기 · 모양 · 스타일)과 같은지 대조하는 데 쓴다. Basic 잠금 파일과 같아야 한다.
+  const basicSel = {};
+  if (!args.contract || !fs.existsSync(path.resolve(args.contract))) fatal.push('--contract=<basic-property-contract.json> 필요(재사용 자리의 Basic 변형 대조)');
+  else { const braw = fs.readFileSync(path.resolve(args.contract)), bl = path.join(__dirname, 'r3/basic-contract.lock.json'); if (!fs.existsSync(bl) || JSON.parse(fs.readFileSync(bl, 'utf8')).sha256 !== crypto.createHash('sha256').update(braw).digest('hex')) fatal.push('Basic 계약이 잠금 파일과 다름'); for (const v of JSON.parse(braw).variants || []) basicSel[v.family + '|' + v.variantName] = [...v.selector.matchAll(/\[([\w-]+)="([^"]*)"\]/g)].map(m => [m[1], m[2]]); }
+  if (fatal.length) die('전파 검사 실패(입력 누락)');
+  const idxRaw = fs.readFileSync(idxP), index = JSON.parse(idxRaw), map = JSON.parse(fs.readFileSync(mapP, 'utf8')), st = index.stats || {};
+  const variants = [], seen = new Set(), reuseN = { basic: 0, master: 0, nested: 0 }; let lines = 0, deferred = 0, dup = 0, nameDiff = 0;
+  for (const f of index.files || []) {
+    const p = path.join(dir, 'master-property-contract-' + f.name + '.json'); if (!fs.existsSync(p)) { fatal.push('계약 파일 없음: ' + f.name); continue; }
+    const buf = fs.readFileSync(p); const blob = crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + buf.length + '\0'), buf])).digest('hex');
+    if (blob !== f.blob) fatal.push('계약 파일이 인덱스의 지문과 다름: ' + f.name);
+    const d = JSON.parse(buf), g0 = (String(d.fixture || '').match(/g2-([a-z]+)-fixture/) || [])[1] || null; let n = 0;
+    for (const v of d.variants || []) {
+      v.file = f.name; v.fixtureGroup = (v.fixtureSpec && v.fixtureSpec.group) || g0; v.contracts = v.contracts || []; v.deferred = v.deferred || [];
+      for (const c of v.contracts) { n++; lines++; const k = [v.variantId, c.nodeId, c.figmaProperty, c.cssTarget, c.cssProperty].join('|'); if (seen.has(k)) dup++; seen.add(k);
+        if (!c.cssTarget || !c.cssProperty || !(c.variableIds || []).length) fatal.push('계약 줄 형식 오류: ' + f.name + ' ' + JSON.stringify(c).slice(0, 100));
+        (c.variableIds || []).forEach((id, i) => { const cn = (c.canonicalNames || [])[i], mn = map.variables[id] && map.variables[id].name; if (cn && mn && cn !== mn) nameDiff++; }); }
+      n += v.deferred.length; deferred += v.deferred.length; for (const u of v.basicReuse || []) { const a = u.basic && basicSel[u.basic.family + '|' + u.basic.name]; if (a) u.basicAttrs = a; else if (args.contract) fatal.push('Basic 계약에 없는 변형: ' + JSON.stringify(u.basic)); } reuseN.basic += (v.basicReuse || []).length; reuseN.master += (v.masterReuse || []).length; reuseN.nested += (v.nestedReuse || []).length;
+      variants.push(v);
+    }
+    if (n !== f.bindings) fatal.push(`계약 줄 수가 인덱스와 다름: ${f.name} ${n} ≠ ${f.bindings}`);
+  }
+  const fams = [...new Set(variants.map(v => v.familyId))];
+  if (fams.length !== st.families || variants.length !== st.variants || lines !== st.mapped || deferred !== (st.deferred || 0) + (st.hidden || 0)) fatal.push(`총합이 인덱스와 다름: 패밀리 ${fams.length}/${st.families} · 변형 ${variants.length}/${st.variants} · 대응 ${lines}/${st.mapped} · 보류+숨김 ${deferred}/${(st.deferred || 0) + (st.hidden || 0)}`);
+  if (dup) fatal.push('계약에 중복 줄 ' + dup + '개'); if (nameDiff) fatal.push('계약의 토큰 이름이 변수 표와 다른 곳 ' + nameDiff + '개');
+  const lockNow = { indexSha256: crypto.createHash('sha256').update(idxRaw).digest('hex'), sourceCommit: index.sourceCommit || null, files: (index.files || []).length, families: fams.length, variants: variants.length, lines, deferred, reuse: reuseN };
+  const lockPath = path.join(__dirname, 'r3/master-contract.lock.json');
+  if (args['update-lock']) fs.writeFileSync(lockPath, JSON.stringify(lockNow, null, 1) + '\n');
+  if (!fs.existsSync(lockPath)) fatal.push('master-contract.lock.json 없음(--update-lock 으로 처음 한 번 만든다)');
+  else if (JSON.stringify(JSON.parse(fs.readFileSync(lockPath, 'utf8'))) !== JSON.stringify(lockNow)) fatal.push('계약이 잠금 파일과 다름: ' + JSON.stringify(lockNow));
+  if (fatal.length) die('전파 검사 실패(입력 검증)');
+  const { rows, contexts, picked, reuse } = await run({ variants, vars: map.variables, fixture });
+  const famName = id => variants.find(v => v.familyId === id).family; const famOf = {}; variants.forEach(v => { famOf[v.family] = v.familyId; });
+  const cnt = (f, k) => rows.filter(r => (!f || r.family === f) && (!k || r.result === k)).length;
+  const def = f => variants.filter(v => !f || v.family === f).reduce((a, v) => a + v.deferred.length, 0);
+  const cols = ['ok', ...BAD]; const names = [...new Set(variants.map(v => v.family))];
+  const one = picked.filter(x => x.used === 1).length, many = picked.filter(x => x.used > 1).length, none = picked.filter(x => x.used < 1).length;
+  const L = ['# 전파 검사 결과 — Master 층 (구조 검사 3차)', '', `- 계약: 인덱스 sha256 ${lockNow.indexSha256.slice(0, 12)} · 원본 ${String(index.sourceCommit || '').slice(0, 7)} · 파일 ${lockNow.files} · 패밀리 ${fams.length} · 변형 ${variants.length} · 대응 ${lines}줄 · 보류(숨김 포함) ${deferred}줄`, `- 토큰: ${map.revision} ${String(map.rawSnapshotCommit || '').slice(0, 7)} · 견본: \`qa/ds-sync/g2-button-preview.html\`(실제 fixture, 합성 없음) · 조건: 폭 ${WIDTHS.join('/')} = 조합 ${contexts}건`, `- 견본 찾기: 변형 ${variants.length}개 중 1개로 정해짐 ${one} · 여러 개(전부 검사, 가장 나쁜 결과) ${many} · 없음 ${none}`, '- 보류 줄은 통과로 치지 않는다(계약에서 대응이 확정되면 검사 대상이 된다).', '', '| 부품(패밀리) | 검사 | ' + cols.map(c => LABEL[c]).join(' | ') + ' | 보류 |', '|---|---:|' + cols.map(() => '---:').join('|') + '|---:|'];
+  for (const f of names) L.push(`| ${f} | ${cnt(f)} | ${cols.map(c => cnt(f, c)).join(' | ')} | ${def(f)} |`);
+  L.push(`| **합계** | ${cnt()} | ${cols.map(c => cnt(null, c)).join(' | ')} | ${def()} |`, '');
+  const RL = { ok: '확인', missing: '그 자리에 없음', 'not-basic': 'Basic 클래스 아님', variant: 'Basic 변형 다름', 'variant-missing': '변형 속성 빠짐', state: '선택 상태 다름', unmapped: '대응 미정', 'no-target': '견본 없음' }, RK = Object.keys(RL), KN = { basic: 'Master → Basic', master: 'Master → Master', nested: 'Tabs → Tab' };
+  L.push('## 재사용 확인', '', '| 종류 | 건수 | ' + RK.map(k => RL[k]).join(' | ') + ' |', '|---|---:|' + RK.map(() => '---:').join('|') + '|');
+  for (const k of Object.keys(KN)) L.push(`| ${KN[k]} | ${reuse.filter(r => r.kind === k).length} | ${RK.map(x => reuse.filter(r => r.kind === k && r.result === x).length).join(' | ')} |`);
+  L.push('', '### 재사용이 확인되지 않은 자리', '', '| 종류 | 부품 | 변형 | 기대 부품 | 기대 선택자 | 결과 | 계약의 사유 |', '|---|---|---|---|---|---|---|');
+  for (const r of reuse) if (r.result !== 'ok') L.push(`| ${KN[r.kind]} | ${r.family} | ${r.variant} | ${r.what} | ${r.sel ? '`' + r.sel + '`' : '-'} | ${RL[r.result]} | ${r.reason} |`);
+  const miss = picked.map((x, i) => [x, variants[i]]).filter(([x]) => x.used < 1);
+  if (miss.length) { L.push('', '## 견본을 찾지 못한 변형', ''); for (const [x, v] of miss) L.push(`- ${v.family} · ${v.variantName} · \`${v.selector}\` (화면 전체 일치 ${x.all})`); }
+  L.push('', '## 견본을 고른 방법(화면에 같은 선택자가 여러 개인 변형)', '', '| 부품 | 변형 | 선택자 | 화면 전체 | 검사한 수 | 고른 방법 |', '|---|---|---|---:|---:|---|');
+  picked.forEach((x, i) => { if (x.all !== 1) L.push(`| ${variants[i].family} | ${variants[i].variantName} | \`${variants[i].selector}\` | ${x.all} | ${x.used} | ${x.how} |`); });
+  const byProp = {}; for (const r of rows) if (r.result !== 'ok') { const k = r.family + ' · ' + r.prop + ' · ' + LABEL[r.result]; byProp[k] = (byProp[k] || 0) + 1; }
+  L.push('', '## 실패 묶음(부품 · 속성 · 종류)', '', ...Object.entries(byProp).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${k}: ${n}`));
+  const why = {}; for (const v of variants) for (const c of v.deferred) why[c.reason || '(사유 없음)'] = (why[c.reason || '(사유 없음)'] || 0) + 1;
+  L.push('', '## 보류 사유(계약 원문)', '', ...Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${n}: ${k}`), '', '통과한 줄 · 실패한 줄 전체는 `--rows=` 로 낸 CSV에 있다.');
+  if (args.out) fs.writeFileSync(path.resolve(args.out), L.join('\n') + '\n');
+  if (args.rows) { const q = t => '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; fs.writeFileSync(path.resolve(args.rows), ['family,variant,cssTarget,cssProperty,figmaProperty,variableId,token,result'].concat(rows.map(r => [r.family, r.variant, r.target, r.prop, r.fprop, r.id.replace('VariableID:', ''), r.name || '', r.result].map(q).join(','))).join('\n') + '\n'); }
+  console.log(L.slice(0, 6).join('\n')); console.log(`합계: 검사 ${cnt()} · ` + cols.map(c => LABEL[c] + ' ' + cnt(null, c)).join(' · ') + ` · 보류 ${def()}`);
+  console.log('재사용: ' + Object.keys(KN).map(k => KN[k] + ' ' + reuse.filter(r => r.kind === k && r.result === 'ok').length + '/' + reuse.filter(r => r.kind === k).length).join(' · '));
+  const fail = cnt() - cnt(null, 'ok') + def() + reuse.filter(r => r.result !== 'ok').length;
+  console.log(fail ? `\n전파 검사 실패: ${fail}건(실패 + 보류 + 재사용 미확인)` : '\n전파 검사 통과'); process.exit(fail ? 1 : 0);
 }
 
 (async () => {
@@ -138,9 +262,23 @@ async function run({ css, variants, vars, widths = WIDTHS, surfaces = SURFACES }
     const good = await go('.cine-btn{background:linear-gradient(var(--t-ov),var(--t-ov)),var(--t-bg);padding-left:var(--t-pad);font-weight:var(--t-w);border-top-left-radius:var(--t-r);color:var(--s-ink);display:flex}');
     const bad = await go('.cine-btn{background:linear-gradient(var(--t-bg),var(--t-bg)),var(--t-ov);padding-left:calc(var(--t-pad) * 2);font-weight:600;border-top-right-radius:var(--t-r);color:#fff;display:flex}');
     console.log('정상 예시: ' + good); console.log('위반 예시(겹 순서 뒤바뀜 · 배율 · 리터럴 · 다른 면 · 리터럴 색): ' + bad);
-    const ok = good === 'ok,ok,ok,ok,ok,ok,no-name' && bad === 'order,order,wrong-value,no-propagation,no-propagation,no-propagation,no-name';
+    // 실제 견본 화면 방식(Master): 견본 영역 안의 요소만 고르고, Count · Active로 가려내고, 재사용 자리를 확인하는지
+    const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pc-selftest-')); const fx = path.join(tmp, 'fixture.html');
+    fs.writeFileSync(fx, '<!doctype html><html><head><style>:root{--t-pad:12px;--t-bg:#102030;--t-r:8px}.cine-x{padding-left:var(--t-pad);background-color:var(--t-bg);border-top-left-radius:var(--t-r);width:var(--t-pad)}.cine-tabs{display:flex;gap:var(--t-pad)}</style></head><body><div id="x-matrix"><div><div class="cine-x" data-k="good"><button class="cine-btn" data-size="large">a</button></div></div><div><div class="cine-x" data-k="bad" style="padding-left:12px"><span class="fake">a</span></div></div><div><div class="cine-tabs"><b aria-selected="true">1</b><b>2</b><b>3</b></div></div><div><div class="cine-tabs"><b>1</b><b aria-selected="true">2</b><b>3</b></div></div><div style="color:var(--t-bg)"><div class="cine-y">상속</div></div></div><div><div class="cine-x" data-k="good" style="padding-left:1px">견본 영역 밖</div></div></body></html>');
+    const G = '.cine-x[data-k="good"]', B = '.cine-x[data-k="bad"]'; const c1 = (t, p, f, id) => ({ cssTarget: t, cssProperty: p, figmaProperty: f, variableIds: [id] });
+    const mv = [{ family: 'm', variantName: 'good', selector: G, state: 'default', fixtureGroup: 'x', contracts: [c1(G, 'padding-left', 'paddingLeft', 'pad'), c1(G, 'background-color', 'fills', 'bg'), c1(G, 'border-top-left-radius', 'topLeftRadius', 'r'), c1(G, 'width', 'width', 'pad')], basicReuse: [{ nodeId: 'n1', basic: { family: 'button', name: 'x' }, expectedSelector: G + ' .cine-btn', basicAttrs: [['data-size', 'large']] }, { nodeId: 'n1b', basic: { family: 'button', name: 'x' }, expectedSelector: G + ' .cine-btn', basicAttrs: [['data-size', 'small']] }, { nodeId: 'n1c', basic: { family: 'button', name: 'x' }, expectedSelector: G + ' .cine-btn', basicAttrs: [['data-size', 'large'], ['data-shape', 'pill']] }] },
+      { family: 'm', variantName: 'bad', selector: B, state: 'default', fixtureGroup: 'x', contracts: [c1(B, 'padding-left', 'paddingLeft', 'pad')], basicReuse: [{ nodeId: 'n2', basic: { family: 'button', name: 'x' }, expectedSelector: B + ' .cine-btn' }] },
+      { family: 'm', variantName: 'tabs 3/2', selector: '.cine-tabs', state: 'default', fixtureGroup: 'x', fixtureSpec: { Count: '3', Active: '2' }, contracts: [c1('.cine-tabs', 'gap', 'itemSpacing', 'pad')], nestedReuse: [{ nodeId: 'n3', selector: '.cine-tabs > b:nth-child(2)', expectedSelected: true }] },
+      { family: 'm', variantName: 'tabs 3/3', selector: '.cine-tabs', state: 'default', fixtureGroup: 'x', fixtureSpec: { Count: '3', Active: '3' }, contracts: [c1('.cine-tabs', 'gap', 'itemSpacing', 'pad')] },
+      { family: 'm', variantName: 'inherit', selector: '.cine-y', state: 'default', fixtureGroup: 'x', contracts: [c1('.cine-y', 'color', 'fills', 'bg')] }];
+    const mr = await run({ variants: mv, vars, fixture: fx }); fs.rmSync(tmp, { recursive: true, force: true });
+    const mGot = mr.rows.map(r => r.result).join(',') + ' | ' + mr.reuse.map(r => r.result).join(',') + ' | ' + mr.picked.map(x => x.all + '>' + x.used).join(',');
+    console.log('실제 견본 화면 방식: ' + mGot);
+    const mOk = mGot === 'ok,ok,ok,ok,no-propagation,ok,no-target,outside | ok,variant,variant-missing,missing,ok | 2>1,1>1,2>1,2>0,1>1';
+    const ok = mOk && good === 'ok,ok,ok,ok,ok,ok,no-name' && bad === 'order,order,wrong-value,no-propagation,no-propagation,no-propagation,no-name';
     console.log(ok ? '자체 검증 통과' : '자체 검증 실패'); process.exit(ok ? 0 : 1);
   }
+  if (args.master) return mainMaster();
   const fatal = [];
   const root = path.resolve(args.root || path.join(__dirname, '../..'));
   const need = [args.contract && path.resolve(args.contract), path.join(root, 'ui545/tokens/tokens.css'), path.join(root, 'ui545/tokens/tokens.map.json'), ...FILES.map(f => path.join(root, 'ui545/components', f))];

@@ -80,5 +80,5 @@ test('QA484 디자인 동기화: 퀴즈는 원본 구조, 채점은 운영 버�
  assert.ok(!more.includes('sample-alfredo'));assert.ok(html.includes('data-a="quizans"'))});
 test('QA484 디자인 동기화: 좌석표는 4+4 규격, 매표소는 공통 버건디 모달',()=>{
  assert.ok(css.includes('grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)')&&css.includes('width:270px!important'));
- /* 12/04: 매표소는 크림 테마가 아니라 공통 버건디 모달(.vc-booth) — 크림 전용 규칙은 없어야 함 */assert.ok(css.includes('background:#542932!important')&&css.includes('.vc-booth .tcw{display:grid;gap:12px;'));assert.ok(!css.includes(':has(.tcw){--modal-bg:#f5ebdf')&&!css.includes(':has(.tcw) .phd .x{color:#28171d!important}'),'매표소 크림 테마 규칙이 남아 있으면 안 됨');
+ /* 12/04: 매표소는 크림 테마가 아니라 공통 버건디 모달(.vc-booth) — 크림 전용 규칙은 없어야 함 */assert.ok(/background:(?:#542932|var\(--cine-wine,#542932\))!important/.test(css)/* G1: 같은 값의 토큰 연결(var(--cine-wine,#542932))도 인정 */&&css.includes('.vc-booth .tcw{display:grid;gap:12px;'));assert.ok(!css.includes(':has(.tcw){--modal-bg:#f5ebdf')&&!css.includes(':has(.tcw) .phd .x{color:#28171d!important}'),'매표소 크림 테마 규칙이 남아 있으면 안 됨');
  assert.ok(css.includes('.vc-order-visual,.vc-extra .gift-image,.iv-image:not(.shared-ticket-art){grid-template:minmax(0,1fr)/minmax(0,1fr)}'))});

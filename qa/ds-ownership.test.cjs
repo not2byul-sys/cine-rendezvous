@@ -25,3 +25,10 @@ test('22-4 bridge 검사: 컴포넌트 파일 안의 화면 전용 다리(화면
   assert.deepStrictEqual(res.added, [], '새 bridge:\n' + res.added.join('\n'));
   assert.deepStrictEqual(res.resolved, [], '기준선보다 줄었음 — node qa/ds-sync/bridge-check.cjs --update-baseline 후 커밋:\n' + res.resolved.join('\n'));
 });
+test('22-A P0 회귀: 닫힌 dialog 는 공통 모달 마스터에서 숨긴다(.cine-dialog-frame{display:flex} 가 브라우저 기본 숨김을 이기지 않게)', () => {
+  const css = fs.readFileSync(path.join(root, 'ui545/components/modal-master.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = O.parseRules(css), frame = rules.find(r => r.selector === '.cine-dialog-frame' && r.decls.some(d => d.prop === 'display' && d.value !== 'none'));
+  assert.ok(frame, '전제: .cine-dialog-frame 이 display 를 정한다(이 전제가 바뀌면 테스트를 다시 볼 것)');
+  const hide = rules.find(r => /^dialog\.cine-dialog-frame:not\(\[open\]\)$/.test(r.selector.replace(/\s+/g, '')) && r.decls.some(d => d.prop === 'display' && /^none(!important)?$/.test(d.value.replace(/\s+/g, ''))));
+  assert.ok(hide, '닫힌 dialog 를 숨기는 규칙이 없다: dialog.cine-dialog-frame:not([open]){display:none}');
+});

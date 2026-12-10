@@ -134,7 +134,7 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 .vc-modal .iv-card{position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;background:none;box-shadow:none}
 .vc-modal .iv-card::before,.vc-modal .iv-card::after{content:none!important}
 /* 운영 전역 button 규칙(안쪽 여백·테두리)이 새 창 안으로 새지 않게 */
-.vc-modal button:not(.cine-icon-btn):not(.cine-tab),dialog.iv-full-view button{letter-spacing:0;box-shadow:none}
+.vc-modal button:not(.cine-icon-btn):not(.cine-tab):where(:not(.cine-btn)),dialog.iv-full-view button:where(:not(.cine-btn)){letter-spacing:0;box-shadow:none}
 
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
 html.ui545 body #actorMenu[id][id][id]:not(.cine-npc-menu){position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -545,7 +545,7 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 @media(max-width:699px){.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image img{max-width:100%;max-height:36dvh;width:auto;height:auto;object-fit:contain}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)){width:min(72vw,300px);max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)) img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
 #cine-phone-pov{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
 #cine-phone-pov img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}
-#cine-phone-pov button{font:500 14px/20px 'Noto Sans KR',sans-serif;cursor:pointer}
+#cine-phone-pov button:where(:not(.cine-btn)){font:500 14px/20px 'Noto Sans KR',sans-serif;cursor:pointer}
 #cine-phone-pov .cine-pov-close{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);width:40px;height:40px;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.14);font-size:23px}
 #cine-phone-pov .cine-pov-token{height:44px;padding:0 22px;border:0;border-radius:999px;background:#f5ebdf;color:#28171d}
 #cine-phone-pov .cine-pov-token:disabled{opacity:.45;cursor:default}
@@ -890,6 +890,5 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .qz button.qo.cine-choice-row{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-14)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .qz button.qo.cine-choice-row .letter{font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-12)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]>button.p{font:var(--type-weight-medium) var(--ds-rsp-button-font-size-sm)/var(--ds-rsp-button-line-height-sm) var(--type-family-ui)!important}
-html.ui545 #cine-phone-pov.cine-overlay .cine-overlay__actions .cine-btn{font-family:var(--type-family-ui);font-size:var(--cine-btn-font);font-weight:var(--cine-btn-weight);line-height:var(--cine-btn-line);letter-spacing:var(--cine-btn-spacing)}
 html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>strong{font-weight:var(--type-weight-medium)}
 html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>span{font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}

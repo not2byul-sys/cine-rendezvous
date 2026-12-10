@@ -3,10 +3,6 @@ const DLG='dialog.vc-modal[open]',QV='#qa338v';
 const TP=(k)=>`(async()=>{const c={H1:[HCX[1],-8,HL[1]],B:[BCX,BCZ,0],P:[PCX,PCZ,0]}['${k}'];me.position.set(c[0],me.position.y,c[1]);me.userData.lvl=c[2];await new Promise(r=>setTimeout(r,2500))})()`;
 const ZD={selector:'.vc-zone-hud > .vc-dock',attribute:{name:'aria-label',value:'퀵메뉴'}};
 module.exports=[
- /* 상영관 · 아지트: 구역 좌표로 이동 후 zone HUD */
- {id:'529:1525',open:TP('H1'),rootSelector:'#ui545 .vc-zone-hud[data-zone="hall"]',identity:ZD},
- {id:'529:1929',open:TP('P'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
- {id:'543:5481',open:TP('B'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
 
  {id:'543:5320',open:'0',rootSelector:'#ui545',identity:{selector:'.vc-hud:not(.vc-zone-hud) > .vc-dock',attribute:{name:'aria-label',value:'퀵메뉴'}}},
  {id:'543:5386',open:"document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel').click()",rootSelector:'#ui545',identity:{selector:'.vc-channel-menu:not([hidden])',attribute:{name:'role',value:'listbox'}}},
@@ -39,4 +35,8 @@ module.exports=[
  {"id":"531:5859","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const f=UI545.hallFilm(1);UI545.showFilmEnd(f);await w(900)})()","contractRoute":true},
  {"id":"1793:16098","open":"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));showActorMenu(NPCS.find(n=>n!==me&&!n.userData.remote&&n.userData.displayName),true);await w(900)})()","contractRoute":true},
  {"id":"529:1416","open":"0","contractRoute":true},
+ /* 상영관 · 아지트: 구역 좌표로 이동 후 zone HUD — 로비 화면 뒤에 실행(먼저 이동하면 로비 케이스가 구역 HUD를 보게 됨, 22 회귀에서 확인) */
+ {id:'529:1525',open:TP('H1'),rootSelector:'#ui545 .vc-zone-hud[data-zone="hall"]',identity:ZD},
+ {id:'529:1929',open:TP('P'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
+ {id:'543:5481',open:TP('B'),rootSelector:'#ui545 .vc-zone-hud[data-zone="club"]',identity:ZD},
 ];

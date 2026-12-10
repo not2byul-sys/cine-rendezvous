@@ -155,7 +155,9 @@ test('QA102 first concept batch: tests, boards, free seating, light rhythm, inst
  assert(source.includes("const b=LP_LIGHT.b*(window.QA102_LF||1)")&&source.includes("const tg=on?.78:1"));
  /* 12/10 서인님 지시: 폴라로이드 스펙을 Figma 1380:58050으로 갱신 — 날짜는 글자 2번째 줄, 1번째 줄은 장소(+함께 찍은 사람), 인화 비율 391.5:466.666 */
  assert(source.includes("g.fillText('Paris · déc. 1979',PW/2,TY+LH*1.5)"));
- assert(source.includes("const PW=1080,K=PW/391.5,PH=Math.round(466.66571*K),IX=Math.round(18*K),IS=PW-IX*2,IY=Math.round(13.582932*K),TY=IY+IS+38*K,LH=23*K,FS=Math.round(16.568*K)"));
+ /* 12/10 18:10 서인님 지시: 위 여백 = 좌우 여백(IY=IX) */
+ assert(/const PW=1080,K=PW\/391\.5,IX=Math\.round\(18\*K\),IS=PW-IX\*2,IY=IX\b/.test(source));
+ assert(source.includes("TY=IY+IS+38*K,LH=23*K,FS=Math.round(16.568*K),PH=Math.round(TY+LH*2+13.582932*K)"));
  assert(source.includes("let line='씨네랑데부 '+place+'에서';if(nm){"));
  assert(source.includes("g.fillText(line,PW/2,TY+LH/2)"));
  assert(!source.includes("nmY()"));

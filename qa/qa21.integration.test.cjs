@@ -153,7 +153,12 @@ test('QA102 first concept batch: tests, boards, free seating, light rhythm, inst
  assert(source.includes("const zc=7.48,X=LW-.30")&&source.includes("'TOUR EIFFEL':'ARC DE TRIOMPHE'"));
  assert(source.includes("if(window.QA102_FREESEAT!==false)return;")&&source.includes("${hallCfg(hid).name} · 빈자리"));
  assert(source.includes("const b=LP_LIGHT.b*(window.QA102_LF||1)")&&source.includes("const tg=on?.78:1"));
- assert(source.includes("g.fillText('Paris · déc. 1979',540,nmY())"));
+ /* 12/10 서인님 지시: 폴라로이드 스펙을 Figma 1380:58050으로 갱신 — 날짜는 글자 2번째 줄, 1번째 줄은 장소(+함께 찍은 사람), 인화 비율 391.5:466.666 */
+ assert(source.includes("g.fillText('Paris · déc. 1979',PW/2,TY+LH*1.5)"));
+ assert(source.includes("const PW=1080,K=PW/391.5,PH=Math.round(466.66571*K),IX=Math.round(18*K),IS=PW-IX*2,IY=Math.round(13.582932*K),TY=IY+IS+38*K,LH=23*K,FS=Math.round(16.568*K)"));
+ assert(source.includes("let line='씨네랑데부 '+place+'에서';if(nm){"));
+ assert(source.includes("g.fillText(line,PW/2,TY+LH/2)"));
+ assert(!source.includes("nmY()"));
  assert(source.includes("const RUMORS=")&&source.includes("'qa102arch'")&&source.includes("fillText('CABINE'"));
  assert(source.includes("credit:'제작 Psyche_26 · AI 창작'")&&!source.includes("genre:'고전영화'"));
  assert(source.includes("['license','권리 근거"));

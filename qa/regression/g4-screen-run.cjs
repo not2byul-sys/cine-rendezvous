@@ -22,7 +22,9 @@ for(const [w,h,touch] of [[1280,720,false],[390,844,true],[320,640,true]]){const
  await p.evaluate(()=>{window.__g4home={x:me.position.x,y:me.position.y,z:me.position.z,lvl:me.userData.lvl}});
  for(const rt of ROUTES){const c=contract.cases.find(x=>x.id===rt.id);if(!rt.contractRoute)c.runtimeRoute={rootSelector:rt.rootSelector,identity:rt.identity,counts:rt.counts,resolvedInstances:false};
   const t0=Date.now();
-  await p.evaluate(s=>{eval(s)},CLOSE);await p.waitForTimeout(400);const moved=await p.evaluate(()=>{const h=window.__g4home;if(!h)return false;const d=Math.hypot(me.position.x-h.x,me.position.z-h.z);if(d<1&&me.userData.lvl===h.lvl)return false;me.position.set(h.x,h.y,h.z);me.userData.lvl=h.lvl;return true});if(moved)await p.waitForTimeout(2600);let openErr=null;try{await p.evaluate(s=>Promise.resolve(eval(s)).then(()=>0),rt.open)}catch(e){openErr=e.message.slice(0,80)}await p.waitForTimeout(1000);
+  await p.evaluate(s=>{eval(s)},CLOSE);await p.waitForTimeout(400);
+  /* 22-A P0 회귀: 닫힌 dialog 가 화면에 남아 있으면 안 된다(매표소 창이 닫힌 뒤에도 상영관을 가리던 결함 — #9 7595242853). 앞 화면을 닫은 직후에 본다. */
+  const closedVisible=await p.evaluate(()=>{const sc=[document,...[...document.querySelectorAll('*')].map(e=>e.shadowRoot).filter(Boolean)];return sc.flatMap(d=>[...d.querySelectorAll('dialog')]).filter(d=>!d.open&&d.getClientRects().length).map(d=>(d.querySelector('.cine-dialog-title,.vc-modal-title')||{}).textContent||d.id||String(d.className).slice(0,30))});const moved=await p.evaluate(()=>{const h=window.__g4home;if(!h)return false;const d=Math.hypot(me.position.x-h.x,me.position.z-h.z);if(d<1&&me.userData.lvl===h.lvl)return false;me.position.set(h.x,h.y,h.z);me.userData.lvl=h.lvl;return true});if(moved)await p.waitForTimeout(2600);let openErr=null;try{await p.evaluate(s=>Promise.resolve(eval(s)).then(()=>0),rt.open)}catch(e){openErr=e.message.slice(0,80)}await p.waitForTimeout(1000);
   const t1=Date.now();
   let o,errors;try{o=await M.inspectScreen(p,rt.id,contract);errors=M.validate(o,c,contract)}catch(e){errors=[e.message]}
   const t2=Date.now();
@@ -31,6 +33,7 @@ for(const [w,h,touch] of [[1280,720,false],[390,844,true],[320,640,true]]){const
   const t3=Date.now();
   const structural=errors.filter(e=>e!=='unmapped Figma roles');
   if(openErr)structural.push('route open error: '+openErr);
+  if(closedVisible.length)structural.push('closed dialog still visible before this screen: '+closedVisible.join(', ').slice(0,80));
   if(!info.roots)structural.push('no visible runtime root');
   if(!o)structural.push('screen inspection missing');
   rows.push({ms:{open:t1-t0,inspect:t2-t1,dynamic:t3-t2},obs:o?.roles,w,id:rt.id,name:c.name,roles:c.knownRoles.join('+'),unmapped:c.unmappedInstanceNames.length,openErr,title:info.title,pass:structural.length===0,errors:structural,roleObs:(o?.roles||[]).map(x=>x.name+':'+x.master.count+(x.master.source?'✓':'✗')+(x.variant?'':'(variant✗)')).join(' ')});

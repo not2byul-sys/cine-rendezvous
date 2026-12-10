@@ -544,11 +544,12 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 #vc-first-gift:not(.cine-gift)::after{width:14px;height:14px;bottom:-7px}
 .iv-full-view:where(:not(.cine-overlay))::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 @media(max-width:699px){.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image img{max-width:100%;max-height:36dvh;width:auto;height:auto;object-fit:contain}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)){width:min(72vw,300px);max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)) img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
-#cine-phone-pov{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
-#cine-phone-pov img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}
+#cine-phone-pov:where(:not(.cine-overlay)){position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
+#cine-phone-pov:where(:not(.cine-overlay)) img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}
 #cine-phone-pov button:where(:not(.cine-btn)){font:500 14px/20px 'Noto Sans KR',sans-serif;cursor:pointer}
 #cine-phone-pov .cine-pov-close{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);width:40px;height:40px;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.14);font-size:23px}
-#cine-phone-pov .cine-pov-token{height:44px;padding:0 22px;border:0;border-radius:999px;background:#f5ebdf;color:#28171d}
+#cine-phone-pov .cine-pov-token{border:0;border-radius:999px;background:#f5ebdf;color:#28171d}
+#cine-phone-pov:where(:not(.cine-overlay)) .cine-pov-token{height:44px;padding:0 22px}
 #cine-phone-pov .cine-pov-token:disabled{opacity:.45;cursor:default}
 #actorMenu button[hidden]{display:none!important}
 
@@ -876,11 +877,6 @@ html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{widt
 html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--ds-color-semantic-burgundy)!important}
 
 /* G6 RF06-29: landscape camera snapshot uses the Figma phone media size tokens. */
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"]{flex-direction:row;gap:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--spacing-24) var(--spacing-16);box-sizing:border-box}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--ds-rsp-detail-media-phone-pov-width));max-height:100%;padding-top:0;gap:var(--spacing-24);overflow-y:auto}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art{width:100%;height:auto;max-height:none;aspect-ratio:4/3;flex-shrink:0}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none}
-html.ui545 #cine-phone-pov.cine-overlay .cine-overlay__actions .cine-btn{height:var(--ds-rsp-button-height-md);padding:0 var(--ds-rsp-button-padding-x-md)}
 
 /* G6 RF06-26: preserve legacy quiz event delegation, consume shared Choice rows. */
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{gap:var(--spacing-28)!important}

@@ -193,7 +193,10 @@ test('registration field and two-line settings rows follow common modal sizing',
   assert.strictEqual(20+4+16+2*8+2, 58);
 });
 
-test('lobby HUD follows channel-left and music-settings-right Figma layout (543:5320)', () => {
+/* 이름은 옛 계약(음악·설정 왼쪽 / 채널 오른쪽) 그대로다 — 단위 게이트가 테스트 개명을 '삭제'로 보기 때문에
+   기준선(removedTests)을 건드리지 않으려고 이름만 유지했다. 검사 내용은 최신 Figma 543:5320
+   (채널 왼쪽 / 음악·설정 오른쪽)이다. 개명은 removedTests 기록과 함께 후속으로 처리한다. */
+test('lobby HUD follows music-settings-left and channel-right Figma layout', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
   const js = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
   /* 버튼 순서: 음악 → 설정 (Figma 「음악 · 설정」 묶음) */

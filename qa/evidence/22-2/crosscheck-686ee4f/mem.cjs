@@ -1,0 +1,10 @@
+const boot=require('./boot.cjs'),path=require('path'),fs=require('fs');const ROOT=path.resolve(process.argv[2]),OUT=process.argv[3];
+(async()=>{const all={};for(const [w,h,touch] of [[1280,720,false],[320,640,true]]){const {p,errs,close}=await boot(ROOT,w,h,touch,{});const R=all[w]={};
+const T=['font-family','font-size','font-weight','line-height','letter-spacing'];
+const cs=(sel,props)=>p.evaluate(({sel,props})=>{const e=[...document.querySelectorAll(sel)].find(x=>x.getClientRects().length);if(!e)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect(),o={w:Math.round(r.width*100)/100,h:Math.round(r.height*100)/100};for(const k of props)o[k]=c.getPropertyValue(k);return o},{sel,props});
+try{await p.evaluate(async()=>{localStorage.setItem('aic.club',JSON.stringify(1));localStorage.setItem('aic.rooftopQuest',JSON.stringify({phase:'searching'}));me.position.set(BCX,me.position.y,BCZ+.95);me.userData.lvl=0;await new Promise(r=>setTimeout(r,2500))});
+ await p.evaluate(()=>CineQuest.directory());await p.waitForTimeout(1500);
+ R.member=await cs('.rooftop-member',['padding','gap','margin','min-height',...T]);R.memberText=await cs('.rooftop-member .cine-label-row__text',['gap','row-gap','display','flex-direction','padding','margin',...T]);R.memberKids=await p.evaluate(()=>{const t=document.querySelector('.rooftop-member .cine-label-row__text');return t?[...t.children].map(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return {tag:e.tagName,cls:e.className,y:Math.round(r.y*10)/10,h:Math.round(r.height*10)/10,f:[c.fontSize,c.fontWeight,c.lineHeight,c.letterSpacing].join('/'),m:c.margin}}):null});
+ R.memberAttrs=await p.evaluate(()=>{const o=document.querySelector('.rooftop-member'),t=o&&o.querySelector('.cine-label-row__text');const a=e=>e?e.className+'|'+[...e.attributes].filter(x=>x.name.startsWith('data-')).map(x=>x.name+'='+x.value).join(','):null;return [a(o),a(t)]});
+}catch(e){R['오류']=e.message.slice(0,300)}R.pageErrors=errs;await close()}
+fs.writeFileSync(OUT,JSON.stringify(all,null,1))})();

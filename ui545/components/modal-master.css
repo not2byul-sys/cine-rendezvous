@@ -46,3 +46,9 @@
 /* Empty Figma SLOT reference sizes are fixture data, never fixed body
    heights in consumers. Existing dialog lifecycle, focus restoration,
    ESC/click-away, data and action bindings must be retained on integration. */
+
+/* Account Form variant: shared frame, header, body and footer own geometry. Existing runtime class bridge retained. */
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--spacing-16));max-width:var(--modal-width-480-366);padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border);border-radius:var(--cine-modal-radius)}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-body{padding:var(--spacing-0);min-height:0;overflow:auto}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-footer{padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);flex-shrink:0}

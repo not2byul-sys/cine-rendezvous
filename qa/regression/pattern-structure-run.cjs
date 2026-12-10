@@ -2,7 +2,7 @@
 /* 19 G3: 패턴 구조 검사(qa/ds-sync/pattern-structure-check.cjs)를 실제 게임에 연결.
  * 실제 게임 API로 창을 열고 3폭(320/390/1280)에서 inspectPattern → auditCoverage.
  * 실행: NODE_PATH=<playwright> node qa/regression/pattern-structure-run.cjs [저장소] [--strict]
- * 출력: 변형별 관찰 결과, 위반(열린 창의 구조 실패)과 미실행(아직 게임 경로를 못 연 변형)을 나눠 보여 준다. --strict: 위반이 있으면 1. */
+ * 출력: 변형별 관찰 결과, 위반(열린 창의 구조 실패)과 미실행(아직 게임 경로를 못 연 변형)을 나눠 보여 준다. --strict: 위반·미실행·페이지 오류·경로 오류가 있으면 1. */
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'../..')),STRICT=process.argv.includes('--strict');
@@ -24,7 +24,7 @@ const CASES=[
 (async()=>{const srv=await new Promise(r=>{const s=http.createServer((q,res)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';const fp=path.join(ROOT,f);if(!fp.startsWith(ROOT)||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){res.writeHead(404);return res.end()}res.writeHead(200,{'content-type':MIME[path.extname(fp).toLowerCase()]||'application/octet-stream'});fs.createReadStream(fp).pipe(res)}).listen(0,'127.0.0.1',()=>r(s))});
  const base='http://127.0.0.1:'+srv.address().port;const browser=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const obs=[],log=[],errs=[];
- for(const w of contract.widths){const ctx=await browser.newContext({viewport:{width:w,height:w<500?844:720},hasTouch:w<500,isMobile:w<500});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(w+': '+e.message));
+ for(const w of contract.widths){const ctx=await browser.newContext({viewport:{width:w,height:w===320?640:w<500?844:720},hasTouch:w<500,isMobile:w<500});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(w+': '+e.message));
   await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith(base)||u.startsWith('data:')||u.startsWith('blob:'))return r.continue();if(r.request().resourceType()==='script')return r.fulfill({status:200,contentType:'application/javascript',body:''});return r.fulfill({status:404,body:''})});
   await p.addInitScript(()=>{try{localStorage.setItem('aic.saveAsked','1');localStorage.setItem('aic.openchoc',JSON.stringify({t:1,st:'gone'}));localStorage.setItem('aic.tipAvatar','1')}catch(e){}});
   await p.goto(base+'/index.html',{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>document.documentElement.dataset.cinemaReady,null,{timeout:180000});
@@ -42,4 +42,4 @@ const CASES=[
  console.log(`\n관찰 ${obs.length} · 위반 ${viol.length} · 미실행 ${notRun.length}/${contract.groups.reduce((a,g)=>a+g.variants.length,0)*contract.widths.length} · 페이지 오류 ${errs.length}`);
  for(const f of viol)console.log('위반 · '+f);for(const e of errs.slice(0,5))console.log('오류 · '+e);
  const nr=[...new Set(notRun.map(f=>f.split('@')[0]))];const names=Object.fromEntries(contract.groups.flatMap(g=>g.variants.map(v=>[v[0],g.family+' '+v[1]])));console.log('미실행 변형: '+nr.map(id=>names[id]||id).join(', '));
- process.exit(STRICT&&(viol.length||errs.length)?1:0)})();
+ process.exit(STRICT&&(viol.length||notRun.length||errs.length||log.some(l=>l[2]==='열린 창 없음'||String(l[2]).startsWith('오류 ')))?1:0)})();

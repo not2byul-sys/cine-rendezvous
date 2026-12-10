@@ -76,6 +76,15 @@ if(typeof notice==='function'){const _n=notice;U._prodNotice=_n;notice=function(
 safe(()=>{const _q=PANELS.quiz;if(typeof _q!=='function')return;PANELS.quiz=function(){const vm=window.QSRC==='vend';const r=_q.apply(this,arguments);safe(()=>{const pn=$('pn'),pin=pn.querySelector('.pin'),aq=pin.querySelector('.aq'),qz=pin.querySelector('.qz');pn.dataset.ui='quiz';if(!aq||!qz)return;
   /* 운영 문구에서 난이도 · 문제 · 안내를 읽어 원본 구조(인물 줄 · 문제 · 안내 · 보기)로 다시 놓는다. 보기 버튼(data-a=quizans)은 그대로라 채점은 운영 처리 */
   const hints=[...aq.querySelectorAll('.aq-hint')].map(x=>x.textContent.trim()),qb=aq.querySelector('.aq-say b'),h=pin.querySelector('.phd h3'),who=h?h.textContent.trim():'';if(h)h.textContent='영화 퀴즈';
+  if(!vm){
+    if(h)h.textContent='알프레도 아저씨의 영화퀴즈';
+    const wrap=E('div','vc-extra ui545-quiz cine-content-stack');wrap.dataset.quizPattern='alfredo';
+    const section=E('div','cine-content-section quiz-intro');
+    section.append(E('p','cine-content-section__title','영화 좀 볼 줄 안다면 이 정도 영화 퀴즈는 해볼만 하지?\n혹시 아나. 영화 퀴즈를 맞추면...'),E('div','quiz-question',qb?qb.textContent:''));
+    aq.replaceWith(wrap);wrap.append(section,qz);qz.classList.add('cine-content-choices');
+    [...qz.querySelectorAll('button[data-a="quizans"]')].forEach((b,i)=>{const label=b.textContent;b.classList.add('quiz-answer','cine-choice-row');b.replaceChildren(E('span','letter cine-choice-row__letter',String.fromCharCode(65+i)),E('span','cine-choice-row__label',label))});
+    return;
+  }
   const wrap=E('div','vc-extra ui545-quiz'),head=E('div','quiz-head'),info=E('div','group');
   if(!vm){const src=safe(()=>{const t=(typeof BUFF!=='undefined'&&BUFF)||NPCS.find(x=>x.userData.displayName===who);return t?window.qa194Portrait(t):''},'');if(src&&src.length>2000){const im=E('img');im.alt=who;im.src=src;head.append(im)}}
   info.append(E('strong','',who),E('p','muted',hints[0]||''));head.append(info);wrap.append(head,E('div','quiz-question',qb?qb.textContent:''));if(hints[1])wrap.append(E('p','muted',hints[1]));

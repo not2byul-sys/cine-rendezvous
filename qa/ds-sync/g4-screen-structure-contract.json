@@ -2113,7 +2113,10 @@
         "counts": {},
         "source": "Figma 1769:15439 Content / Photo 1545:14267, real qa68Show proxy; actual save/download/discard preserved"
       },
-      "approvedExclusion": null
+      "approvedExclusion": {
+        "reason": "레거시 — 서인님 확인(12/10 18:26): Figma 1780:8455 「05 · 수집함 속 사진」은 필요 없는 페이지이고 1780:8502 「06 사진 상세」(Overlay 1683:26809, 계약 케이스 534:5309)의 레거시. 새 UI 사진첩 슬롯은 상세 Overlay로 열리며, 이 Content 창은 옛 가방 패널 핸들러(A.qa68open)로만 열린다. 구형 핸들러는 물리 삭제하지 않는다.",
+        "approvalRef": "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7581411880"
+      }
     },
     {
       "id": "534:5182",
@@ -2697,29 +2700,27 @@
       "name": "사진 결과",
       "group": "Common · 03 시스템 및 공통 기능",
       "knownRoles": [],
-      "unmappedInstanceNames": [
-        "Pattern / Content",
-        "Modal / 사진",
-        "Header",
-        "Content / Photo",
-        "Footer"
-      ],
+      "unmappedInstanceNames": [],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open][data-cine-pattern=\"content\"]:has(.ui545-photo[data-photo-state=\"captured\"])",
+        "rootSelector": "dialog.cine-overlay[open][data-photo-result=\"captured\"]",
         "identity": {
-          "selector": ".cine-dialog-title",
-          "text": "사진을 찍었어요"
+          "selector": ".cine-overlay__item",
+          "text": "폴라로이드 사진을 찍었어요"
         },
         "extraRoles": [
-          "Modal / Shared header",
-          "Content / Photo",
-          "Modal / Shared footer"
+          "Common / Overlay"
         ],
         "resolvedInstances": true,
         "counts": {},
-        "source": "Figma 1769:15527 Content / Photo 1545:14267, real qa68Show proxy; actual save/download/discard preserved"
+        "source": "서인님 지시(12/10 16:42): TO-BE는 Figma 1780:8360 「03 · 사진 결과」 = Pattern / Overlay · Photo detail(1683:26809) 인스턴스. 옛 Content 창(531:6563 원본 프레임)은 폐기. 실제 qa68Show 프록시가 U.inv.overlay를 띄우고 저장 · 내려받기 · 버리기는 운영 버튼을 그대로 누른다(커밋 7d996af)."
       },
-      "approvedExclusion": null
+      "approvedExclusion": null,
+      "figmaSourceMapping": {
+        "master": "1683:26809",
+        "sourceFrame": "1780:8360",
+        "reason": "화면 원본 프레임이 531:6563(Content)에서 1780:8360(Overlay)로 바뀜 — 서인님 직접 지시. 3폭 실측 증거: refactor/rf06-css-20261208 qa/evidence/22-A/photo-result-overlay/",
+        "verified": true
+      }
     },
     {
       "id": "540:5307",

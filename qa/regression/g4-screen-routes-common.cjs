@@ -43,4 +43,6 @@ module.exports=[
  {id:'531:6437',open:"QA341.form('new')",contractRoute:true},
  {id:'531:6480',open:"QA341.form('load')",contractRoute:true},
  {id:'531:4983',open:"(()=>{HELD.push({k:Object.keys(IT)[0]});const t=NPCS.find(n=>n!==me&&!n.userData.remote&&n.userData.displayName);qa295Open(t)})()",contractRoute:true},
+ /* 22: 촬영 결과 — 실제 촬영(A.camshot → 셔터) 뒤 Figma 1780:8360 Overlay */
+ {id:'531:6563',open:"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));if(typeof dismissActor==='function')dismissActor();A.camshot();for(let i=0;i<40&&!(document.querySelector('#qa338cam')?.getClientRects().length);i++)await w(250);await w(800);document.querySelector('#qa338cam button[data-k=\"s\"]').click();for(let i=0;i<60&&!document.querySelector('dialog.cine-overlay[open][data-photo-result=\"captured\"] img');i++)await w(250);await w(900)})()",contractRoute:true},
 ];

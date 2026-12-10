@@ -12,7 +12,7 @@
  *   · 선택자에 화면 ID(`#이름`)가 있거나            → kind: id
  *   · 선택자에 body 상태(`body.inhall`, `body[data-…]`)가 있거나  → kind: body-state
  *   · 선언에 `!important` 가 붙었고                  → kind: important
- *   그 선언이 **실제 규격**(간격 · 타이포 · 크기 · 위치 · 격자)인 것.
+ *   그 선언이 **실제 규격**(간격 · 타이포 · 크기 · 위치 · 격자 · 배치 구조(display · flex · 정렬) · 규격용 custom property `--*`)인 것.
  *
  * 세지 않는 것(정상 마스터 문법)
  *   variant · state(`[data-size="xlarge"]`, `:disabled`, `:hover`, `[aria-pressed="true"]`), `@media`,
@@ -31,7 +31,9 @@ const O = require('./ownership-check.cjs');
 
 const BASELINE = 'qa/ds-sync/bridge-baseline.json';
 const OWNER_DIR = 'ui545/components/';
-const SPEC = /^(gap|row-gap|column-gap|padding(-[a-z-]+)?|margin(-[a-z-]+)?|font|font-family|font-size|font-weight|line-height|letter-spacing|width|min-width|max-width|height|min-height|max-height|inline-size|block-size|border-radius|border-(top|bottom|start|end)-(left|right|start|end)-radius|inset(-[a-z-]+)?|top|right|bottom|left|transform|grid-template-columns|grid-template-rows|grid-auto-rows|grid-auto-columns|flex|flex-basis)$/;
+const SPEC = /^(gap|row-gap|column-gap|padding(-[a-z-]+)?|margin(-[a-z-]+)?|font|font-family|font-size|font-weight|line-height|letter-spacing|width|min-width|max-width|height|min-height|max-height|inline-size|block-size|border-radius|border-(top|bottom|start|end)-(left|right|start|end)-radius|inset(-[a-z-]+)?|top|right|bottom|left|transform|grid-template-columns|grid-template-rows|grid-template-areas|grid-template|grid-auto-rows|grid-auto-columns|grid-auto-flow|grid-column|grid-row|grid-area|grid|flex|flex-basis|flex-grow|flex-shrink|flex-direction|flex-wrap|flex-flow|display|position|align-items|align-self|align-content|justify-content|justify-items|justify-self|place-items|place-content|place-self|order|aspect-ratio|box-sizing|overflow|overflow-x|overflow-y)$/;
+/* 규격을 바꾸는 통로인 custom property(--cine-dock-width 등)도 센다 — 값 대신 변수를 덮어 규격을 바꾸는 우회를 막는다(ChatGPT 7594038237). */
+const isSpec = prop => SPEC.test(prop) || prop.startsWith('--');
 
 /* 앱 전체를 감싸는 루트 ID 는 화면 ID 가 아니다(`html.ui545` 와 같은 앱 범위). 여기에 화면 ID 를 추가해 검사를 피하지 않는다. */
 const APP_ROOT_IDS = new Set(['ui545']);
@@ -40,7 +42,8 @@ const bare = sel => { let out = '', d = 0; for (const ch of sel) { if (ch === '[
 function kindsOfSelector(sel) {
   const s = bare(sel), kinds = [];
   if ([...s.matchAll(/#(-?[_a-zA-Z][\w-]*)/g)].some(m => !APP_ROOT_IDS.has(m[1]))) kinds.push('id');
-  if (/(^|[\s>+~(,])body(\.[-_a-zA-Z][\w-]*|:(?!where\(|is\()[a-zA-Z-]+\()/.test(s) || /(^|[\s>+~(,])body\[/.test(sel)) kinds.push('body-state');
+  /* body.상태 · body[속성] · body:is(.상태) · body:where(…) · body:not(…) · body:has(…) 모두 body 상태다 */
+  if (/(^|[\s>+~(,])body(\.[-_a-zA-Z][\w-]*|:[a-zA-Z-]+\()/.test(s) || /(^|[\s>+~(,])body\[/.test(sel)) kinds.push('body-state');
   return kinds;
 }
 const splitSelectors = sel => { const parts = []; let buf = '', d = 0; for (const ch of sel) { if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; if (ch === ',' && d === 0) { parts.push(buf.trim()); buf = '' } else buf += ch } if (buf.trim()) parts.push(buf.trim()); return parts };
@@ -51,7 +54,7 @@ function analyze(files) {
   for (const f of files) for (const r of O.parseRules(f.css)) for (const sel of splitSelectors(r.selector)) {
     const sk = kindsOfSelector(sel);
     for (const d of r.decls) {
-      if (!SPEC.test(d.prop)) continue;
+      if (!isSpec(d.prop)) continue;
       const kinds = sk.slice(); if (/!\s*important\s*$/i.test(d.value)) kinds.push('important');
       if (!kinds.length) continue;
       const value = d.value.replace(/\s*!\s*important\s*$/i, '!important');
@@ -89,12 +92,16 @@ function selfTest() {
   check('body[속성] 도 body 상태로 센다', bad.some(v => v.kinds.includes('body-state') && /body\[data-zone="hall"\] \.cine-dock \| gap/.test(v.key)));
   check('!important 가 붙은 규격 선언을 센다(선택자는 정상이어도)', bad.some(v => v.kinds.length === 1 && v.kinds[0] === 'important' && /\.cine-btn \| min-height \| 40px!important$/.test(v.key)));
   check('ID + !important 는 두 종류로 함께 적는다', bad.some(v => v.kinds.includes('id') && v.kinds.includes('important') && /\| margin \| 0!important$/.test(v.key)));
-  check('같은 규칙의 규격이 아닌 선언(색 · 표시)은 세지 않는다', !has(/\| (color|display|background|opacity) \|/));
+  check('같은 규칙의 규격이 아닌 선언(색 · 배경 · 투명도)은 세지 않는다', !has(/\| (color|background|opacity) \|/));
   check('!important 가 붙어도 규격이 아니면 세지 않는다', !has(/\| color \| .*!important/));
   check('선택자 목록은 선택자마다 따로 본다(정상 선택자는 제외)', has(/#legacy-pop \.cine-label-row \| gap/) && !has(/\| \.cine-label-row\[data-layout="stacked"\] \| gap/));
   check('앱 루트 #ui545 뒤에 화면 ID 가 또 있으면 센다', kindsOfSelector('#ui545 #qa127map .cine-x').includes('id') && !kindsOfSelector('#ui545 .vc-hud .cine-hud-item').includes('id'));
+  check('body:is(.상태) · body:where(…) · body:not(…) 우회도 body 상태로 센다', ['body:is(.inhall) .cine-x', 'html.ui545 body:where(.inhall) .cine-x', 'body:not(.lobby) .cine-x', 'body:has(.open) .cine-x'].every(x => kindsOfSelector(x).includes('body-state')) && !kindsOfSelector('body .cine-x').length && !kindsOfSelector('.nobody.inhall .cine-x').length);
+  check('배치 구조 선언(display · flex-direction · 정렬)도 센다', bad.some(v => /body:is\(\.inhall\) \.cine-dock \| display \| grid$/.test(v.key)) && bad.some(v => /\| flex-direction \| column$/.test(v.key)) && bad.some(v => /\| align-items \| center$/.test(v.key)));
+  check('규격용 custom property 를 덮는 것도 센다', bad.some(v => /#qa-hall \.cine-dock \| --cine-dock-width \| 302px$/.test(v.key)) && bad.some(v => v.kinds.join() === 'important' && /\.cine-dock \| --cine-dock-gap \| 8px!important$/.test(v.key)));
+  check('정상 선택자의 custom property 정의는 세지 않는다', !good.length);
   check('@media 안의 bridge 는 @media 와 함께 적는다', has(/\| @media [^|]*max-width[^|]* \| #qa127map \.cine-seat-cell \| font-size \| 9px$/));
-  check('bridge 총수가 기대와 같다(8건)', keys.length === 8, keys.join('\n'));
+  check('bridge 총수가 기대와 같다(14건)', keys.length === 14, keys.join('\n'));
   const bl = { keys };
   check('기준선과 같으면 통과', judge(bad, bl, keys).problems.length === 0);
   check('새 bridge 가 생기면 실패', judge(bad, { keys: keys.slice(1) }, null).problems.some(p => /새 bridge 1건/.test(p)));

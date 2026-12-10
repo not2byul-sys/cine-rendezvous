@@ -12,22 +12,23 @@
  background:var(--ds-color-semantic-burgundy);color:var(--cine-modal-ink);
 }
 .cine-dialog-header{
- display:flex;align-items:flex-start;gap:var(--ds-rsp-modal-header-close-gap);
+ display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--ds-rsp-modal-header-close-gap);
  padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap);
 }
 .cine-dialog-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--ds-rsp-modal-title-gap);padding:var(--spacing-0)}
 .cine-dialog-title{margin:0;color:var(--cine-modal-ink);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-value-neg-0-5)}
-.cine-dialog-description{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:0}
+.cine-dialog-description{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-dialog-title,.cine-dialog-description{overflow-wrap:anywhere}
 /* Shared header has a 44×44 actual Plain instance, not the 32px standalone
    specimen. It uses the same Icon button CSS with a measured size override. */
 .cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-size)}
-.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight)}
+.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .cine-dialog-footer{
- display:flex;gap:var(--ds-rsp-modal-button-gap);
+ display:flex;flex:none;gap:var(--ds-rsp-modal-button-gap);
  padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);
 }
-.cine-dialog-footer>.cine-btn{flex:1 1 0;min-width:0}
+/* Legacy footer hosts share only the layout contract; Basic Button owns appearance. */
+.cine-dialog-footer>.cine-btn,.vc-modal-footer>.cine-btn{flex:1 1 0;min-width:0}
 .cine-dialog-frame[data-kind="notice"]{gap:var(--size-alert-body-button-gap);padding:var(--spacing-24) var(--cine-modal-padding) var(--cine-modal-padding)}
 .cine-dialog-frame[data-kind="notice"] .cine-dialog-header{gap:var(--spacing-12);padding-bottom:var(--spacing-8)}
 .cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{gap:var(--spacing-6)}
@@ -45,3 +46,13 @@
 /* Empty Figma SLOT reference sizes are fixture data, never fixed body
    heights in consumers. Existing dialog lifecycle, focus restoration,
    ESC/click-away, data and action bindings must be retained on integration. */
+
+/* Account Form variant: shared frame, header, body and footer own geometry. Existing runtime class bridge retained. */
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--spacing-16));max-width:var(--modal-width-480-366);padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border);border-radius:var(--cine-modal-radius)}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-body{padding:var(--spacing-0);min-height:0;overflow:auto}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-footer{padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);flex-shrink:0}
+
+/* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
+html.ui545 body.inhall #qa127map.cine-dialog-frame[data-cine-pattern="seat-map"]:not(.min){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-32)))!important;height:auto!important;max-height:calc(100dvh - var(--spacing-32))!important;top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)!important;border:var(--stroke-width-1) solid var(--color-border-cream-30)!important;border-radius:var(--cine-modal-radius)!important;background:var(--ds-color-semantic-burgundy)!important;overflow:auto!important;zoom:1!important}
+html.ui545 body.inhall #qa127map.cine-dialog-frame .hd.cine-dialog-header{height:auto!important;min-height:var(--ds-rsp-modal-close-size);display:flex!important;justify-content:space-between;align-items:center;padding:0 0 var(--ds-rsp-modal-header-gap)!important;margin:0!important}

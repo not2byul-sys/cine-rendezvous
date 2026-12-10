@@ -166,6 +166,7 @@ if (frozenMobile.length) block(MOBILE + '{:root{', frozenMobile.map(n => `  ${n}
 
 const src = `${manifest.revision} · 원본 커밋 ${String(manifest.rawSnapshotCommit || '').slice(0, 7)}`;
 out.unshift(`/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 ${src} tokens/*.json (Figma 변수 ${total}개) + AS-IS 호환층 ${keep.length} · 고정 ${frozen.length} */`);
+out.splice(1, 0, '@import url("typography-styles.css");'); // companion Figma text styles, kept separate from variable export
 const css = out.join('\n') + '\n';
 
 // 미정의 참조 검사

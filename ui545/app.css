@@ -20,7 +20,7 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 /* 운영의 '비활성처럼 보이지만 누르면 안내가 뜨는' 버튼 */
 #ui545 .vc-dock button[aria-disabled=true]{opacity:.38}
 #ui545 .vc-dock button[hidden]{display:none}
-#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 #ui545 .vc-zone-hud .vc-zone-left[hidden],#ui545 .vc-zone-hud .vc-system[hidden]{display:none}
 #ui545 .vc-zone-vol input{pointer-events:auto}
 
@@ -134,7 +134,7 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 .vc-modal .iv-card{position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;background:none;box-shadow:none}
 .vc-modal .iv-card::before,.vc-modal .iv-card::after{content:none!important}
 /* 운영 전역 button 규칙(안쪽 여백·테두리)이 새 창 안으로 새지 않게 */
-.vc-modal button:not(.cine-icon-btn):not(.cine-tab),dialog.iv-full-view button{letter-spacing:0;box-shadow:none}
+.vc-modal button:not(.cine-icon-btn):not(.cine-tab):where(:not(.cine-btn)),dialog.iv-full-view button:where(:not(.cine-btn)){letter-spacing:0;box-shadow:none}
 
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
 html.ui545 body #actorMenu[id][id][id]:not(.cine-npc-menu){position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -202,16 +202,16 @@ html.ui545 body.inhall #qa127map[id][id].min{display:none!important}
 /* ── 13. 획득 · 크게 보기(운영 #qa338v:where(:not([data-cine-pattern])) · #qa336v) → 원본 전체 덮개 수치 ──
    원본: 배경 rgba(16,8,12,.94)+blur(4px), 안쪽 여백 20px, 제목 18/600, 이름 17/500, 설명 14 #c6b6b8,
    버튼 48px·좌우 20px·알약형(보조=테두리, 주=크림 채움) */
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id],html.ui545 body #qa336v[id]{background:rgba(16,8,12,.94)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
-html.ui545 body #qa336v[id]{gap:12px!important;background:rgba(16,8,12,.64)!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id],html.ui545 body #qa336v:where(:not(.cine-overlay))[id]{background:rgba(16,8,12,.94)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:400 14px/1.5 'Noto Sans KR',sans-serif!important;letter-spacing:0!important}
+html.ui545 body #qa336v:where(:not(.cine-overlay))[id]{gap:12px!important;background:rgba(16,8,12,.64)!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .tt{font:600 18px/26.1px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:pre-line!important;text-align:center!important;color:var(--cine-modal-ink,#f6f0ea)!important;margin:0!important;padding:0!important}
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id]>p,html.ui545 body #qa336v[id]>p{font:400 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:center!important;margin:0!important}
-html.ui545 body #qa336v[id]>b{font:500 17px/23.8px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:center!important;margin:0!important}
-html.ui545 body #qa336v[id]>canvas{width:min(400px,calc((100vw - 40px)*.955))!important;height:auto!important;aspect-ratio:1!important;margin:0 0 12px!important}
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb,html.ui545 body #qa336v[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important}
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button,html.ui545 body #qa336v[id] .zb button{min-width:0!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 20px!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:999px!important;background:transparent!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22.5px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;box-shadow:none!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id]>p,html.ui545 body #qa336v:where(:not(.cine-overlay))[id]>p{font:400 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:center!important;margin:0!important}
+html.ui545 body #qa336v:where(:not(.cine-overlay))[id]>b{font:500 17px/23.8px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:center!important;margin:0!important}
+html.ui545 body #qa336v:where(:not(.cine-overlay))[id]>canvas{width:min(400px,calc((100vw - 40px)*.955))!important;height:auto!important;aspect-ratio:1!important;margin:0 0 12px!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb,html.ui545 body #qa336v:where(:not(.cine-overlay))[id] .zb{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button,html.ui545 body #qa336v:where(:not(.cine-overlay))[id] .zb button{min-width:0!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;padding:0 20px!important;border:1px solid rgba(245,235,223,.5)!important;border-radius:999px!important;background:transparent!important;color:var(--cine-cream,#f5ebdf)!important;font:500 15px/22.5px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;box-shadow:none!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button.pri{border:0!important;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-modal-primary-ink,#211317)!important;font-weight:600!important}
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button,html.ui545 body #qa336v[id] .zb button{text-align:center!important;white-space:normal!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .zb button,html.ui545 body #qa336v:where(:not(.cine-overlay))[id] .zb button{text-align:center!important;white-space:normal!important}
 /* 획득 화면은 원본처럼 '수집하기' 하나만 — 버리기는 수집함의 휴지통에서(운영 처리 그대로) */
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id].rw .zb button:not(.pri){display:none!important}
 /* 확인 문구(버릴까요? 등)와 아이디 등록·불러오기 양식은 모달 카드 모양으로 */
@@ -282,7 +282,8 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head strong{font:700 14
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .muted{margin:0!important;padding:0!important;font:400 12px/19.2px 'Noto Sans KR',sans-serif!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:left!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{margin:0!important;font:600 18px/27.9px 'Noto Sans KR',sans-serif!important;color:var(--cine-modal-ink,#f6f0ea)!important;word-break:keep-all}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz{display:grid!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer{position:static!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;height:auto!important;min-height:48px!important;margin:0!important;padding:10px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:transparent!important;color:var(--cine-modal-ink,#f6f0ea)!important;font:500 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;opacity:1!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer{position:static!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;height:auto!important;min-height:48px!important;margin:0!important;padding:10px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:transparent!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;box-shadow:none!important;opacity:1!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer:where(:not(.cine-choice-row)){font:500 14px/21px 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer .letter{flex:none;min-width:22px;font:500 12px/18px 'Noto Sans KR',sans-serif!important;color:inherit!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer.ok{background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer.no{border-color:#c98e8e!important;color:#f1b6b6!important}
@@ -477,14 +478,14 @@ html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.2
 #ui545 .vc-hud{--vc-glass:var(--vc-hud-surface)}
 #ui545 .vc-hud .vc-channel{width:112px;padding-inline:12px}
 #ui545 .vc-hud button:focus-visible{outline-color:rgba(245,235,223,.5)}
-#ui545 .vc-hud .vc-dock button:focus-visible{outline-color:rgba(245,235,223,.5)}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:focus-visible{outline-color:rgba(245,235,223,.5)}
 #ui545 .vc-hud .vc-channel:focus-visible,#ui545 .vc-hud .vc-channel-menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px rgba(245,235,223,.5)}
 
 
-#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:18px;height:18px;fill:none;stroke:currentColor;}
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 #ui545 .vc-hud .vc-glass,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]),#ui545 .vc-hud .vc-channel-menu{border-color:var(--vc-hud-line)}
-@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover,#ui545 .vc-hud .vc-channel-menu button:not(:disabled):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud .vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]):not(:disabled):hover{background:var(--vc-hud-hover-surface)}}
+@media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):hover,#ui545 .vc-hud .vc-channel-menu button:not(:disabled):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud .vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]):not(:disabled):hover{background:var(--vc-hud-hover-surface)}}
 html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 13px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{content:"";position:absolute;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)[data-mission=true]::before{border-color:var(--cine-cream,#f5ebdf)}
@@ -515,11 +516,11 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 /* 2026-12-01: reconcile approved HUD geometry and state colors with integration overrides. */
 
 
-#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{stroke-width:1px}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{stroke-width:1px}
 
 
 
-@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}}
+@media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}}
 
 /* 2026-12-01: mobile QA action geometry; same sizing on PC. */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){font-size:14px!important;}
@@ -543,24 +544,25 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 #vc-first-gift:not(.cine-gift)::after{width:14px;height:14px;bottom:-7px}
 .iv-full-view:where(:not(.cine-overlay))::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 @media(max-width:699px){.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image img{max-width:100%;max-height:36dvh;width:auto;height:auto;object-fit:contain}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)){width:min(72vw,300px);max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)) img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
-#cine-phone-pov{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
-#cine-phone-pov img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}
-#cine-phone-pov button{font:500 14px/20px 'Noto Sans KR',sans-serif;cursor:pointer}
+#cine-phone-pov:where(:not(.cine-overlay)){position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
+#cine-phone-pov:where(:not(.cine-overlay)) img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}
+#cine-phone-pov button:where(:not(.cine-btn)){font:500 14px/20px 'Noto Sans KR',sans-serif;cursor:pointer}
 #cine-phone-pov .cine-pov-close{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);width:40px;height:40px;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.14);font-size:23px}
-#cine-phone-pov .cine-pov-token{height:44px;padding:0 22px;border:0;border-radius:999px;background:#f5ebdf;color:#28171d}
+#cine-phone-pov .cine-pov-token{border:0;border-radius:999px;background:#f5ebdf;color:#28171d}
+#cine-phone-pov:where(:not(.cine-overlay)) .cine-pov-token{height:44px;padding:0 22px}
 #cine-phone-pov .cine-pov-token:disabled{opacity:.45;cursor:default}
 #actorMenu button[hidden]{display:none!important}
 
 /* 12/01: Toss tab bar proportions, scaled from supplied mobile reference.
    Retain the existing zone palette, menu count, order and behavior. */
 #ui545 .vc-hud .vc-dock{}
-#ui545 .vc-hud .vc-dock button{min-width:0}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{min-width:0}
 
 
-#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-hud .vc-dock svg.src{stroke-width:1.5px}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{stroke-width:1.5px}
 @media(max-width:699px){
- #ui545 .vc-hud .vc-dock{width:min(440px,90%);max-width:calc(100% - 24px)}
- #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock,#ui545 .vc-hud.vc-zone-hud[data-zone=club] .vc-dock{width:min(352px,72%);max-width:calc(100% - 24px)}
+ #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)){width:min(440px,90%);max-width:calc(100% - 24px)}
+ #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock)),#ui545 .vc-hud.vc-zone-hud[data-zone=club] .vc-dock:where(:not(.cine-hud-dock)){width:min(352px,72%);max-width:calc(100% - 24px)}
 }
 
 /* ── DS 2단계: 공통 모달 셸·버튼·필드 토큰 소비 (원천: ui545/tokens/tokens.css, Figma 핸드오프 r2 78c59c7) ──
@@ -568,18 +570,18 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
    색은 값 변경 없이 토큰 참조로, 규격은 Figma 값(헤더 설명 15/22·-0.3, 제목 자간, 닫기 32, 버튼·필드 자간, 필드 높이 48, 비활성 .45). 편집기(shadow DOM)는 건드리지 않음 */
 .vc-modal{--modal-bg:var(--cine-burgundy);--modal-ink:var(--cine-modal-ink);--modal-muted:var(--cine-modal-muted);--modal-secondary:var(--cine-modal-secondary);--modal-primary:var(--cine-cream);--modal-primary-ink:var(--cine-modal-primary-ink);border-radius:var(--cine-modal-radius);font-family:var(--type-family-ui)}
 
-.vc-modal .vc-modal-header{padding:var(--modal-padding-top) var(--modal-padding-x) var(--header-padding-bottom);column-gap:var(--size-dialog-header-gap)}
-.vc-modal .vc-modal-title{font-size:var(--header-title-font);line-height:var(--header-title-line);letter-spacing:var(--header-title-tracking);font-weight:var(--type-weight-semibold)}
-.vc-modal .vc-modal-description{margin-top:var(--size-dialog-description-gap);font-size:var(--size-modal-body);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15)}
+.vc-modal .vc-modal-header:where(:not(.cine-dialog-header)){padding:var(--modal-padding-top) var(--modal-padding-x) var(--header-padding-bottom);column-gap:var(--size-dialog-header-gap)}
+.vc-modal .vc-modal-title:where(:not(.cine-dialog-title)){font-size:var(--header-title-font);line-height:var(--header-title-line);letter-spacing:var(--header-title-tracking);font-weight:var(--type-weight-semibold)}
+.vc-modal .vc-modal-description:where(:not(.cine-dialog-description)){margin-top:var(--size-dialog-description-gap);font-size:var(--size-modal-body);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15)}
 .vc-modal .vc-modal-close:not(.cine-icon-hit){border-radius:var(--cine-modal-button-radius)}
 /* Visual close control: 32px. Extend only its hit area to 40px, leaving layout unchanged. */
 .vc-modal .vc-modal-close:not(.cine-icon-hit){position:relative}
 .vc-modal .vc-modal-close:not(.cine-icon-hit)::before,html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x::before{content:"";position:absolute;inset:-4px;pointer-events:auto}
 
-.vc-modal .vc-modal-body{padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x)}
-.vc-modal .vc-modal-footer{padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x);column-gap:var(--cine-modal-button-gap)}
-.vc-modal .vc-modal-footer button{height:var(--cine-modal-button-height);min-height:var(--cine-modal-button-height);border-radius:var(--cine-modal-button-radius);font-size:var(--cine-modal-button-font);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);font-weight:var(--type-weight-semibold)}
-.vc-modal .vc-modal-footer button:disabled{opacity:.45}
+.vc-modal .vc-modal-body:where(:not(.cine-dialog-body):not(.cine-list-frame__body)){padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x)}
+.vc-modal .vc-modal-footer:where(:not(.cine-dialog-footer)){padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x);column-gap:var(--cine-modal-button-gap)}
+.vc-modal .vc-modal-footer button:where(:not(.cine-btn)){height:var(--cine-modal-button-height);min-height:var(--cine-modal-button-height);border-radius:var(--cine-modal-button-radius);font-size:var(--cine-modal-button-font);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);font-weight:var(--type-weight-semibold)}
+.vc-modal .vc-modal-footer button:where(:not(.cine-btn)):disabled{opacity:.45}
 .vc-modal :is(input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]),select){height:var(--cine-size-field-height);padding-left:var(--cine-size-field-padding-x);border-radius:var(--cine-size-modal-control-radius);letter-spacing:var(--type-tracking-14)}
 .vc-modal :is(input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]),textarea){padding-inline:var(--cine-size-field-padding-x)}
 .vc-modal textarea{padding-left:var(--cine-size-field-padding-x);border-radius:var(--cine-size-modal-control-radius);letter-spacing:var(--type-tracking-14)}
@@ -640,15 +642,15 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 /* 12/04 HUD dock sync — Figma 507:874 (lobby dock master); zone docks 521:1133·521:1154·521:1196·526:641·521:1217 use the same shell.
    Shell: 64h · r32 · pad4 · gap4 · #2E1A20 42% · white 18% stroke · blur18 · inset white22% y1 · drop black28% y8 blur24.
    Item 64×54 (active 60×54) · r27 · gap4 · pad-y2 · icon20 · Noto Sans KR Medium 10. Widths stay responsive; zone menus untouched. */
-#ui545 .vc-hud .vc-dock{box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur)}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)){box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur)}
 /* 12/07 사용자 결정: 모든 퀵바(로비·상영관·아지트)는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8. */
-#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock{width:min(346px,calc(100% - 24px))}
-#ui545 .vc-hud .vc-dock button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;font:500 10px/13px 'Noto Sans KR',sans-serif;color:var(--hud-c-ink);background:transparent}
-#ui545 .vc-hud .vc-dock button>span{font:500 10px/13px 'Noto Sans KR',sans-serif}
-#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-hud .vc-dock button>img,#ui545 .vc-hud .vc-dock svg.src{width:20px;height:20px;flex:none}
-#ui545 .vc-hud .vc-dock button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
+#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock:where(:not(.cine-hud-dock)){width:min(346px,calc(100% - 24px))}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;font:500 10px/13px 'Noto Sans KR',sans-serif;color:var(--hud-c-ink);background:transparent}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>span{font:500 10px/13px 'Noto Sans KR',sans-serif}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>img,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:20px;height:20px;flex:none}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 
-@media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--hud-c-hover)}}
+@media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--hud-c-hover)}}
 /* Context action (ctxbar / actorMenu): 42h · pad 13/1 · r999 · 14 Medium · default #2E1A20 82% · mission cream */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){height:42px!important;min-height:42px!important;padding:1px 13px!important;border-radius:999px!important;font:500 14px/1.3 'Noto Sans KR',sans-serif!important}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{inset:0;border-radius:999px;background:rgba(46,26,32,.82)}
@@ -669,11 +671,11 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine
 @media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):not([data-mission=true]):not(:disabled):hover::before{background:rgba(46,26,32,.92)!important}}
 
 /* Figma 12/04: Shared footer 566:5795/5798; Order 603:6772/6775. Keep special film-end and ticket actions independent. */
-.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer{column-gap:12px}
-.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button{height:42px;min-height:42px}
+.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer:where(:not(.cine-dialog-footer)){column-gap:12px}
+.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button:where(:not(.cine-btn)){height:42px;min-height:42px}
 .vc-modal:has(.vc-order){--modal-bg:var(--cine-burgundy,#28171d);--modal-ink:var(--cine-modal-ink,#f6f0ea);--modal-muted:var(--cine-modal-muted,#c6b6b8);--modal-primary:var(--cine-cream,#f5ebdf);--modal-primary-ink:var(--cine-modal-primary-ink,#211317);--modal-secondary:var(--cine-modal-secondary,#39252c);--modal-border:rgba(245,235,223,.3)}
-.vc-modal:has(.vc-order) .vc-modal-footer .primary:not(:disabled){background:var(--modal-primary);color:var(--modal-primary-ink)}
-.vc-modal:has(.vc-order) .vc-modal-footer .secondary{background:var(--modal-secondary);color:var(--modal-ink)}
+.vc-modal:has(.vc-order) .vc-modal-footer .primary:where(:not(.cine-btn)):not(:disabled){background:var(--modal-primary);color:var(--modal-primary-ink)}
+.vc-modal:has(.vc-order) .vc-modal-footer .secondary:where(:not(.cine-btn)){background:var(--modal-secondary);color:var(--modal-ink)}
 /* Figma ticket detail 534:5015 / 534:5034: 38px artwork-to-label gap on both devices. */
 .iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=ticket]+.iv-full-cap:where(:not(.cine-overlay *)){margin-top:26px}
 
@@ -697,8 +699,8 @@ html.ui545{
  --cine-live-inventory-label-height:48px;--cine-live-inventory-name:11px;--cine-live-inventory-subtitle:10px;
  --cine-live-inventory-label-pad:8px;--cine-live-inventory-grid-gap:8px;
 }}
-html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer{column-gap:var(--cine-live-footer-gap)}
-html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button{height:var(--cine-live-footer-height);min-height:var(--cine-live-footer-height)}
+html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer:where(:not(.cine-dialog-footer)){column-gap:var(--cine-live-footer-gap)}
+html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button:where(:not(.cine-btn)){height:var(--cine-live-footer-height);min-height:var(--cine-live-footer-height)}
 html.ui545 .vc-modal .vc-order-grid{gap:var(--cine-live-order-grid-gap)}
 html.ui545 .vc-modal .vc-order-card{padding:var(--cine-live-order-pad);gap:var(--cine-live-order-gap)}
 html.ui545 .vc-modal .vc-order-visual{height:var(--cine-live-order-image-height)}
@@ -732,7 +734,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){he
 
 /* 12/05: finish shared confirmation adapter with the live Figma tokens.
    Pure text alerts keep 28px before their action row; content-rich dialogs keep their own body layout. */
-html.ui545 .vc-modal:has(.vc-modal-body:empty):has(.vc-modal-footer:not(:empty)) .vc-modal-header{padding-bottom:var(--size-alert-body-button-gap)}
+html.ui545 .vc-modal:has(.vc-modal-body:empty):has(.vc-modal-footer:not(:empty)) .vc-modal-header:where(:not(.cine-dialog-header)){padding-bottom:var(--size-alert-body-button-gap)}
 html.ui545 body .qa134:where(:not([data-cine-pattern])){padding:var(--modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom)!important;border-radius:var(--cine-modal-radius)!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern]))>p{font-size:var(--header-title-font)!important;line-height:var(--header-title-line)!important;letter-spacing:var(--header-title-tracking)!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern]))>p small,html.ui545 body .qa134:where(:not([data-cine-pattern]))>.d{font-size:var(--size-modal-body)!important;line-height:var(--type-line-height-22)!important;letter-spacing:var(--type-tracking-15)!important}
@@ -779,9 +781,9 @@ html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%
 
 /* Figma 526:641 exact Playing layout; narrow devices shrink equally, never overflow.
    The palette stays on the same shared dock tokens as every other HUD. */
-#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true]{width:min(352px,calc(100% - 24px));max-width:calc(100% - 24px);justify-content:flex-start}
-#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button{flex:1 1 0;min-width:0;max-width:none;font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
-#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock[data-playing=true] button>span{font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true]{width:min(352px,calc(100% - 24px));max-width:calc(100% - 24px);justify-content:flex-start}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true] button{flex:1 1 0;min-width:0;max-width:none;font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true] button>span{font:500 10px/14px 'Noto Sans KR',sans-serif;letter-spacing:-.1px}
 #ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon]{stroke:none;stroke-width:0!important;fill:none}
 #ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon] mask path{stroke:none;fill:white}
 
@@ -814,11 +816,7 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(12px,env(safe-area-inset-left));right:auto}
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(12px,env(safe-area-inset-right))}
 }
-/* ── G2 14-C 2단계: 공용 모달 footer 버튼 = 공통 Button XLarge (Figma Modal / Shared footer 566:5794 · Button 506:862) ──
-   값의 원천은 ui545/components/button.css 하나다. 기존 footer 버튼 규칙(높이 42 · 글자 15 · 패딩 14 · hover 밝기 · 비활성 투명도)이
-   우선순위로 이기지 않도록, 같은 부품 변수를 footer 안에서 다시 지정한다(새 값 없음). 기존 규칙은 G5에서 정리한다.
-   영화 종료(.vc-film-end)는 Figma에서도 공용 footer가 아니므로 제외. */
-.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button.cine-btn[data-size][data-style]{flex:1 1 0;height:auto;min-height:var(--cine-btn-h);padding:0 var(--cine-btn-px);border:var(--cine-btn-border) solid var(--cine-btn-line-color);border-radius:var(--cine-btn-radius);background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);color:var(--cine-btn-ink);font-size:var(--cine-btn-font);font-weight:var(--cine-btn-weight);line-height:var(--cine-btn-line);letter-spacing:var(--cine-btn-spacing);filter:none;opacity:1}
+/* Shared footer buttons consume the Basic Button master; legacy styles are excluded above. */
 
 /* 14-C-3 · 카드 칸의 버리기 버튼 = 공통 Icon button Danger 32(모양 · 색 · 크기 · Hover 표현은 components/icon-button.css).
    여기에는 칸 안의 자리와 보이는 조건만 둔다. Figma Slot(568:6345): 오른쪽 위 8 · 8(constraints MAX/MIN), Hover 상태에서만 보임.
@@ -832,8 +830,6 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
 
 /* 14-C-4 live inventory: layout/interaction adapters only. Shared visual styles
    are owned by selection.css, inventory.css, special-list.css. */
-.vc-modal .iv-list .cine-tabs{flex:none;margin-block-end:var(--spacing-24)}
-.vc-modal .iv-list.cine-notebook>.cine-tabs{margin-block-end:var(--spacing-12)}
 .vc-modal .iv-list .cine-notebook__tabs{flex:none;margin:0}
 .vc-modal .iv-list .cine-slot>.iv-card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;text-align:start;border-radius:inherit}
 .vc-modal .iv-list .cine-slot>.iv-card:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}
@@ -861,11 +857,6 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
 #vc-first-gift.cine-gift .cine-gift-control svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 html.ui545 body #toast.cine-notice-toast{border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 
-/* G4 Common List_1 1341:25475: approved 640 × 754 frame; inner list remains the scrolling consumer. */
-html.ui545 .vc-modal[data-cine-pattern="inventory"]{width:min(var(--modal-width-640-358),calc(100% - var(--spacing-32)));height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32));padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)}
-html.ui545 .vc-modal[data-cine-pattern="inventory"]>.cine-dialog-header{padding:0 0 var(--ds-rsp-modal-header-gap)}
-html.ui545 .vc-modal[data-cine-pattern="inventory"]>.cine-list-frame__body{max-height:none;min-height:0;padding:0;overflow:hidden}
-html.ui545 .vc-modal[data-cine-pattern="inventory"] .cine-list-module{max-width:none;gap:0}
 /* Photo Content 1545:14267 uses the shared 390:220 frame; the captured polaroid itself must not be cropped. */
 html.ui545 .ui545-photo .cine-film-photo__art>img.photo{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;padding:0}
 html.ui545 .vc-theatre-address .cine-content-description__caption{white-space:pre-line}
@@ -875,17 +866,18 @@ html.ui545 .vc-quality-row>.vc-modal-select{width:auto;max-width:60%;min-width:0
 html.ui545 .vc-modal[data-cine-pattern="list"]:has(.ui545-don){width:min(var(--modal-width-480-358),calc(100% - var(--spacing-32)))}
 
 /* G4 531:3360: reuse the live seat-map nodes and callbacks; maintain actual aisle and seat topology. Legacy inline !important rules remain until G5. */
-html.ui545 body.inhall #qa127map.cine-dialog-frame[data-cine-pattern="seat-map"]:not(.min){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-32)))!important;height:auto!important;max-height:calc(100dvh - var(--spacing-32))!important;top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)!important;border:var(--stroke-width-1) solid var(--color-border-cream-30)!important;border-radius:var(--cine-modal-radius)!important;background:var(--ds-color-semantic-burgundy)!important;overflow:auto!important;zoom:1!important}
-html.ui545 body.inhall #qa127map.cine-dialog-frame .hd.cine-dialog-header{height:auto!important;min-height:var(--ds-rsp-modal-close-size);display:flex!important;justify-content:space-between;align-items:center;padding:0 0 var(--ds-rsp-modal-header-gap)!important;margin:0!important}
 html.ui545 body.inhall #qa127map.cine-dialog-frame .hd .qa371t{position:static!important;left:auto!important;top:auto!important;font:var(--type-weight-semibold) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)!important}
 html.ui545 body.inhall #qa127map.cine-dialog-frame .scr[hidden]{display:none!important}
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid{grid-template-columns:repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr)) var(--spacing-4) repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:var(--spacing-4)!important;margin:0!important;width:100%!important}
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important;color:var(--cine-cream)!important;text-align:center!important}
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--ds-color-semantic-burgundy)!important}
 
-/* Actual POV image is a 3:4 snapshot; never crop the phone or intercept its original action. */
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"]{flex-direction:row;gap:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--ds-ovg-viewport-padding-top) var(--ds-ovg-viewport-padding-x) var(--ds-ovg-viewport-padding-bottom)}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__stack{width:min(100%,430px);padding-top:0;gap:var(--spacing-12)}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art{width:min(100%,430px);height:auto;max-height:55dvh;aspect-ratio:3/4}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:55dvh;object-fit:contain;border-radius:0;box-shadow:none}
-html.ui545 #cine-phone-pov.cine-overlay .cine-pov-token.cine-btn{height:var(--ds-rsp-button-height-md);padding:0 var(--ds-rsp-button-padding-x-md)}
+/* G6 RF06-29: landscape camera snapshot uses the Figma phone media size tokens. */
+
+/* G6 RF06-26: preserve legacy quiz event delegation, consume shared Choice rows. */
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{gap:var(--spacing-28)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-intro .cine-content-section__title{white-space:pre-line}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-question{font:var(--type-weight-semibold) var(--type-size-18)/normal var(--type-family-ui)!important;letter-spacing:var(--type-tracking-18)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg):has(.ui545-quiz[data-quiz-pattern="alfredo"]) .phd h3{font:var(--type-weight-semibold) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-value-neg-0-5)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-14)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .qz button.qo.cine-choice-row .letter{font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-12)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]>button.p{font:var(--type-weight-medium) var(--ds-rsp-button-font-size-sm)/var(--ds-rsp-button-line-height-sm) var(--type-family-ui)!important}
+html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>strong{font-weight:var(--type-weight-medium)}
+html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>span{font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}

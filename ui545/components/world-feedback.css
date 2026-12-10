@@ -79,3 +79,10 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 
 /* Item acquisition 534:5381 · same shared overlay, acquisition-specific top inset and Outline action. Keep existing callbacks and explicit discard available pending UX approval. */
 .cine-overlay[data-cine-variant="1484:13699"] .cine-overlay__stack{padding-top:calc(var(--ds-dim-primitive-number-15) * 1px)}
+
+/* Common Overlay POV variant (Figma 1484:13702); size and spacing remain token-bound. */
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"]{flex-direction:row;gap:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--spacing-24) var(--spacing-16);box-sizing:border-box}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--ds-rsp-detail-media-phone-pov-width));max-height:100%;padding-top:0;gap:var(--spacing-24);overflow-y:auto}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art{width:100%;height:auto;max-height:none;aspect-ratio:4/3;flex-shrink:0}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__actions .cine-btn{height:var(--cine-btn-h)}

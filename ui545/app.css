@@ -53,7 +53,7 @@ html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:var(--c
 
 /* 카메라 구도 잡기(운영 #qa338cam): 원본 카메라 창의 [취소][사진 찍기]와 같은 위계 — 버튼은 상황 액션 규격, 사진 찍기만 크림 채움 */
 html.ui545 body #qa338cam[id] .cb{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px)!important;gap:6px!important}
-html.ui545 body #qa338cam[id] .cb button{min-height:44px!important;padding:0 18px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;}
+
 html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:var(--cine-cream,#f5ebdf)!important;border-color:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
 html.ui545 body.qa338cam #hint{opacity:0!important}
@@ -322,8 +322,8 @@ html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
   --entry-cta-h:54px;
   --entry-cta-bottom:calc(30px + env(safe-area-inset-bottom,0px));
   position:fixed!important;inset:0!important;display:block!important;box-sizing:border-box!important;
-  padding:0!important;gap:0!important;background:#290f14!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  padding:0!important;gap:0!important;
+
   font-family:'Noto Sans KR',sans-serif!important;overflow:hidden;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk{
@@ -444,10 +444,10 @@ html.ui545 body #ctxbar[id][id][id] button[data-a=qa13stop]:disabled{opacity:.55
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
   background:rgba(41,15,20,.84)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
 }
-html.ui545 body #ctxbar[id][id][id] button{
-  min-height:36px!important;height:36px!important;padding:0 13px!important;border-radius:18px!important;
-  font:500 13px/1.3 'Noto Sans KR',sans-serif!important;
-}
+
+  
+  
+
 html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline-color:rgba(245,235,223,.5)}
 @media(hover:hover) and (pointer:fine){
   html.ui545 body #ctxbar[id][id][id] button:not([data-mission=true]):hover{background:linear-gradient(rgba(255,245,230,.12),rgba(255,245,230,.12)),rgba(51,38,31,.82)!important}
@@ -455,11 +455,11 @@ html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline-color:rgba(245,
   #ui545 .vc-hud[data-theme=brown] :is(.vc-glass,.vc-channel-menu button):hover{box-shadow:inset 0 0 0 100px rgba(255,245,230,.12)}
 }
 #vc-first-gift:not(.cine-gift){
-  position:fixed;z-index:95;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:min(310px,calc(100vw - 24px));min-height:68px;
-  padding:12px 14px;background:#f0d5d6;color:var(--cine-wine,#542932);border-radius:16px;
-  font:500 13px/1.5 'Noto Sans KR',sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.12);pointer-events:auto;
+  position:fixed;z-index:95;display:flex;align-items:center;box-sizing:border-box;
+  background:#f0d5d6;color:var(--cine-wine,#542932);
+  font:500 13px/1.5 'Noto Sans KR',sans-serif;pointer-events:auto;
 }
-#vc-first-gift:not(.cine-gift)::after{content:'';position:absolute;left:var(--gift-arrow,36px);bottom:-8px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:#f0d5d6;border-radius:2px;pointer-events:none}
+#vc-first-gift:not(.cine-gift)::after{content:'';position:absolute;left:var(--gift-arrow,36px);transform:translateX(-50%) rotate(45deg);background:#f0d5d6;border-radius:2px;pointer-events:none}
 #vc-first-gift:not(.cine-gift) .vc-gift-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
 #vc-first-gift:not(.cine-gift) .vc-gift-copy b{font:500 14px/20px 'Noto Sans KR',sans-serif;color:var(--cine-wine,#542932)}
 #vc-first-gift:not(.cine-gift) .vc-gift-copy span{font:400 13px/19px 'Noto Sans KR',sans-serif;color:#80535b}
@@ -494,7 +494,7 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine
 @media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){padding:0 13px!important;font-size:13px!important}}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):focus-visible{outline:2px solid rgba(245,235,223,.5);outline-offset:3px}
 html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
-html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 13px!important;border-radius:22px!important;border:1px solid var(--vc-hud-line)!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
+html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;margin:0!important;border-radius:22px!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 /* Override the earlier 36px physical height: keep a 44px hit area with a 36px visual pill. */
 html.ui545 body #ctxbar[id][id][id] button:not([data-mission=true]):hover{background:transparent!important}

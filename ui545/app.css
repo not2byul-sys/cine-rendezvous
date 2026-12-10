@@ -883,9 +883,22 @@ html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid{grid-t
 html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important;color:var(--cine-cream)!important;text-align:center!important}
 html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--ds-color-semantic-burgundy)!important}
 
-/* Actual POV image is a 3:4 snapshot; never crop the phone or intercept its original action. */
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"]{flex-direction:row;gap:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--ds-ovg-viewport-padding-top) var(--ds-ovg-viewport-padding-x) var(--ds-ovg-viewport-padding-bottom)}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__stack{width:min(100%,430px);padding-top:0;gap:var(--spacing-12)}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art{width:min(100%,430px);height:auto;max-height:55dvh;aspect-ratio:3/4}
-html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:55dvh;object-fit:contain;border-radius:0;box-shadow:none}
-html.ui545 #cine-phone-pov.cine-overlay .cine-pov-token.cine-btn{height:var(--ds-rsp-button-height-md);padding:0 var(--ds-rsp-button-padding-x-md)}
+/* G6 RF06-29: landscape camera snapshot uses the Figma phone media size tokens. */
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"]{flex-direction:row;gap:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--spacing-24) var(--spacing-16);box-sizing:border-box}
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--ds-rsp-detail-media-phone-pov-width));max-height:100%;padding-top:0;gap:var(--spacing-24);overflow-y:auto}
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art{width:100%;height:auto;max-height:none;aspect-ratio:4/3;flex-shrink:0}
+html.ui545 #cine-phone-pov.cine-overlay[data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none}
+html.ui545 #cine-phone-pov.cine-overlay .cine-overlay__actions .cine-btn{height:var(--ds-rsp-button-height-md);padding:0 var(--ds-rsp-button-padding-x-md)}
+
+/* G6 RF06-26: preserve legacy quiz event delegation, consume shared Choice rows. */
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{gap:var(--spacing-28)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-intro .cine-content-section__title{white-space:pre-line}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-question{font:var(--type-weight-semibold) var(--type-size-18)/normal var(--type-family-ui)!important;letter-spacing:var(--type-tracking-18)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg):has(.ui545-quiz[data-quiz-pattern="alfredo"]) .phd h3{font:var(--type-weight-semibold) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-value-neg-0-5)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-14)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .qz button.qo.cine-choice-row{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-14)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .qz button.qo.cine-choice-row .letter{font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)!important;letter-spacing:var(--type-tracking-12)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]>button.p{font:var(--type-weight-medium) var(--ds-rsp-button-font-size-sm)/var(--ds-rsp-button-line-height-sm) var(--type-family-ui)!important}
+html.ui545 #cine-phone-pov.cine-overlay .cine-overlay__actions .cine-btn{font-family:var(--type-family-ui);font-size:var(--cine-btn-font);font-weight:var(--cine-btn-weight);line-height:var(--cine-btn-line);letter-spacing:var(--cine-btn-spacing)}
+html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>strong{font-weight:var(--type-weight-medium)}
+html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>span{font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}

@@ -56,6 +56,11 @@ jobs:
         run: node qa/ds-sync/run-unit-gate.cjs --base-ref "${{ steps.base.outputs.ref }}"
       - name: 공통 소유권(정적) — base 트리 대비 새 위반 0
         run: node qa/ds-sync/ownership-check.cjs --base-ref "${{ steps.base.outputs.ref }}"
+      - name: 컴포넌트 파일 안의 화면 전용 다리(bridge) — 자체 검사 + 기준선 대비 새 bridge 0
+        shell: bash
+        run: |
+          node qa/ds-sync/bridge-check.cjs --self-test
+          node qa/ds-sync/bridge-check.cjs --base-ref "${{ steps.base.outputs.ref }}"
 
   structure:
     name: ds-gate-structure

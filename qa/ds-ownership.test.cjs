@@ -16,3 +16,12 @@ test('22-4 단위 테스트 게이트 · 실제 화면 구조 게이트: 판정 
   const quiet = fn => { const log = console.log, lines = []; console.log = s => lines.push(String(s)); try { return [fn(), lines] } finally { console.log = log } };
   for (const m of ['./ds-sync/run-unit-gate.cjs', './ds-sync/run-structure-gate.cjs']) { const [ok, lines] = quiet(() => require(m).selfTest()); assert.ok(ok, m + '\n' + lines.filter(l => l.startsWith('FAIL')).join('\n')) }
 });
+test('22-4 bridge 검사: 컴포넌트 파일 안의 화면 전용 다리(화면 ID · body 상태 · !important 규격 선언) — fixture 자체 검사 + 실제 트리에서 새 bridge 0', () => {
+  const B = require('./ds-sync/bridge-check.cjs'), log = console.log, lines = []; console.log = s => lines.push(String(s)); let ok; try { ok = B.selfTest() } finally { console.log = log }
+  assert.ok(ok, lines.filter(l => l.startsWith('FAIL')).join('\n'));
+  const blPath = path.join(root, B.BASELINE); assert.ok(fs.existsSync(blPath), 'bridge 기준선 파일 없음 — 미실행은 실패');
+  const files = B.loadOwners(root); assert.deepStrictEqual(B.coverageProblems(files), [], '검사 범위 문제');
+  const res = B.judge(B.analyze(files), JSON.parse(fs.readFileSync(blPath, 'utf8')), null);
+  assert.deepStrictEqual(res.added, [], '새 bridge:\n' + res.added.join('\n'));
+  assert.deepStrictEqual(res.resolved, [], '기준선보다 줄었음 — node qa/ds-sync/bridge-check.cjs --update-baseline 후 커밋:\n' + res.resolved.join('\n'));
+});

@@ -11,6 +11,8 @@
  border-radius:var(--cine-modal-radius);
  background:var(--ds-color-semantic-burgundy);color:var(--cine-modal-ink);
 }
+/* Native dialog lifecycle: a closed dialog must not remain visible. */
+dialog.cine-dialog-frame:not([open]){display:none}
 .cine-dialog-header{
  display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--ds-rsp-modal-header-close-gap);
  padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap);

@@ -1,0 +1,39 @@
+const boot=require('./boot.cjs'),path=require('path'),fs=require('fs');const ROOT=path.resolve(process.argv[2]),OUT=process.argv[4];fs.mkdirSync(OUT,{recursive:true});
+const {acquireTicket}=require(path.join(ROOT,'qa/ds-sync/g6-acquire-samples.cjs'));
+const W=[[1280,720,false],[390,844,true],[320,640,true]].filter(w=>!process.argv[5]||process.argv[5].split(',').includes(String(w[0])));
+(async()=>{const all={sha:process.argv[3],widths:{}};
+for(const [w,h,touch] of W){const {p,errs,close,base}=await boot(ROOT,w,h,touch);const R={};all.widths[w]=R;const log=(k,v)=>{R[k]=v;console.log(w,k,typeof v==='string'?v:JSON.stringify(v))};
+const click=re=>p.evaluate(s=>{const r=new RegExp(s);const b=[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.disabled).find(b=>r.test((b.textContent||'').trim()));if(b){b.click();return true}return false},re.source);
+try{
+ /* 표본 1: 티켓(실제 발권 · 펀칭, ChatGPT 도우미) */
+ const build={g5Approved:true,isolated:true,networkIsolated:true,disposableContext:true,sha:process.argv[3],url:base+'/index.html'};
+ let tk;try{tk=await acquireTicket(p,build,{timeout:120000})}catch(e){tk={status:'error',reason:e.message.slice(0,200)}}log('티켓 표본',tk);
+ await p.evaluate(()=>{try{closePanel()}catch(e){};document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}})});await p.waitForTimeout(800);
+ /* 표본 2: 사진(실제 촬영 → 수집하기) */
+ await p.evaluate(()=>{if(typeof dismissActor==='function')dismissActor();A.camshot()});await p.locator('#qa338cam').waitFor({state:'visible',timeout:30000});await p.waitForTimeout(800);await p.locator('#qa338cam button[data-k="s"]').click();await p.locator('dialog[open] .ui545-photo[data-photo-state="captured"]').waitFor({state:'visible',timeout:30000});await p.waitForTimeout(800);await click(/^수집하기$/);await p.waitForTimeout(1500);log('사진 표본',await p.evaluate(()=>qa68List().length));
+ /* 표본 3: 패키지(상영관에서 실제 주문 → 먹기) */
+ await p.evaluate(async()=>{me.position.set(200,me.position.y,-4.2);me.userData.lvl=HL[1];await new Promise(r=>setTimeout(r,2500))});await p.evaluate(()=>opanel('ouv'));await p.waitForTimeout(1500);await click(/에스키모/);await p.waitForTimeout(500);await click(/^주문하기$/);
+ for(let i=0;i<20&&!(await p.evaluate(()=>HELD.length));i++)await p.waitForTimeout(1500);await click(/^먹기/);for(let i=0;i<60;i++){await p.waitForTimeout(2000);if(await p.evaluate(()=>{const w=localStorage.getItem('aic.wraps');return w&&w!=='{}'&&!(typeof EAT!=='undefined'&&EAT)}))break}log('패키지 표본',await p.evaluate(()=>localStorage.getItem('aic.wraps')));
+ /* 상세 Overlay 3종 */
+ for(const [rf,node,kind,tab] of [['RF06-59','534:5309','notebook','photo'],['RF06-62','534:5232','notebook','wrap'],['RF06-63','534:5336','bag','ticket']]){
+  await p.evaluate(()=>{try{closePanel()}catch(e){};document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}})});await p.waitForTimeout(600);
+  const n=await p.evaluate(tab=>UI545.inv.data[tab]().length,tab);if(!n){log(rf,{status:'blocked',reason:'실제 표본 없음'});continue}
+  await p.evaluate(({kind,tab})=>UI545.inv.open(kind,tab),{kind,tab});await p.waitForTimeout(1200);const trig=await p.evaluate(()=>{const b=document.querySelector('dialog.vc-modal[open] .cine-slot button.iv-card, dialog.vc-modal[open] button.iv-card');if(!b)return null;b.focus();b.click();return b.getAttribute('aria-label')});await p.waitForTimeout(1500);
+  const m=await p.evaluate(()=>{const o=[...document.querySelectorAll('dialog.cine-overlay[open], dialog.iv-full-view[open]')].pop();if(!o)return null;const cs=(e,ps)=>getComputedStyle(e,ps),r=e=>{const b=e.getBoundingClientRect();return {x:+b.x.toFixed(1),y:+b.y.toFixed(1),w:+b.width.toFixed(2),h:+b.height.toFixed(2)}};
+   const name=o.querySelector('.iv-full-name'),cap=o.querySelector('.iv-full-cap'),btns=[...o.querySelectorAll('button')].filter(b=>b.getClientRects().length),art=o.querySelector('.iv-image, .cine-overlay__art, img'),img=o.querySelector('img');const chain=e=>{const a=[];for(let x=e;x&&x!==o.parentElement;x=x.parentElement){const c=cs(x);a.push({cls:(x.className||x.tagName).toString().slice(0,60),display:c.display,gap:c.rowGap,rect:r(x)})}return a};
+   return {variant:o.dataset.cineVariant||o.dataset.variant||'',pattern:o.dataset.cinePattern||'',cls:o.className,rect:r(o),bg:cs(o).backgroundColor,backdrop:cs(o,'::backdrop').backgroundColor,backdropFilter:cs(o).backdropFilter+' / '+cs(o,'::backdrop').backdropFilter,
+    name:name&&{text:name.textContent,font:cs(name).fontSize+'/'+cs(name).lineHeight+' '+cs(name).fontWeight+' '+cs(name).fontFamily.split(',')[0],color:cs(name).color,rect:r(name)},cap:cap&&{text:cap.textContent,font:cs(cap).fontSize+'/'+cs(cap).lineHeight+' '+cs(cap).fontWeight,color:cs(cap).color,rect:r(cap)},
+    art:art&&{cls:(art.className||art.tagName).toString().slice(0,60),rect:r(art)},img:img&&{rect:r(img),natural:img.naturalWidth+'x'+img.naturalHeight,fit:cs(img).objectFit},
+    buttons:btns.map(b=>({text:b.textContent.trim()||b.getAttribute('aria-label'),rect:r(b),cls:b.className.slice(0,50),style:b.dataset.style||'',size:b.dataset.size||'',shape:b.dataset.shape||'',bg:cs(b).backgroundColor,border:cs(b).borderTopWidth+' '+cs(b).borderTopColor,radius:cs(b).borderTopLeftRadius,font:cs(b).fontSize+'/'+cs(b).lineHeight+' '+cs(b).fontWeight,color:cs(b).color})),
+    stack:name?chain(name.parentElement).slice(0,3):null,order:[...(name?.parentElement?.children||[])].map(c=>(c.className||c.tagName).toString().slice(0,40)),viewport:[innerWidth,innerHeight],overflowX:document.documentElement.scrollWidth>innerWidth,inView:(()=>{const b=btns.at(-1)?.getBoundingClientRect();return !b||(b.bottom<=innerHeight+0.5&&b.top>=0)})()}});
+  await p.screenshot({path:path.join(OUT,`${rf}-detail-${w}.png`)});
+  let dlFile=null;if(m&&m.buttons.some(b=>b.text==='다운받기')){const dl=p.waitForEvent('download',{timeout:6000}).then(d=>d.suggestedFilename()).catch(()=>null);await p.evaluate(()=>{const o=[...document.querySelectorAll('dialog.cine-overlay[open], dialog.iv-full-view[open]')].pop();[...o.querySelectorAll('button')].find(b=>b.textContent.trim()==='다운받기')?.click()});dlFile=await dl}
+  const afterDl=await p.evaluate(()=>({overlayOpen:!!document.querySelector('dialog.cine-overlay[open], dialog.iv-full-view[open]'),focus:(document.activeElement?.getAttribute?.('aria-label')||document.activeElement?.textContent||'').trim().slice(0,20)}));
+  if(!afterDl.overlayOpen){await p.evaluate(()=>{const b=document.querySelector('dialog.vc-modal[open] .cine-slot button.iv-card, dialog.vc-modal[open] button.iv-card');b&&b.click()});await p.waitForTimeout(1200)}
+  await p.keyboard.press('Tab');const tabIn=await p.evaluate(()=>{const a=document.activeElement;return a===document.body?'(body)':(a.closest('dialog.cine-overlay, dialog.iv-full-view')?'':'(창 밖)')+(a.textContent.trim().slice(0,8)||a.getAttribute('aria-label'))});
+  const closed=await p.evaluate(()=>{const o=[...document.querySelectorAll('dialog.cine-overlay[open], dialog.iv-full-view[open]')].pop();const b=o&&[...o.querySelectorAll('button')].find(b=>b.textContent.trim()==='닫기');if(!b)return 'no button';b.click();return true});await p.waitForTimeout(900);
+  const after=await p.evaluate(()=>({overlayOpen:!!document.querySelector('dialog.cine-overlay[open], dialog.iv-full-view[open]'),inventoryOpen:!!document.querySelector('dialog.vc-modal[open][data-cine-pattern="inventory"]'),focus:(document.activeElement?.getAttribute?.('aria-label')||document.activeElement?.textContent||'').trim().slice(0,20)}));
+  log(rf,{node,trigger:trig,samples:n,measure:m,download:dlFile,afterDownload:afterDl,tabFocus:tabIn,close:closed,after});}
+}catch(e){log('오류',e.message.slice(0,300));try{await p.screenshot({path:path.join(OUT,`error-${w}.png`)})}catch(_){} }
+log('pageErrors',errs);await close()}
+fs.writeFileSync(path.join(OUT,'detail-measure.json'),JSON.stringify(all,null,1))})();

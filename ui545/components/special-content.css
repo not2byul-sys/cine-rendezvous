@@ -19,7 +19,12 @@
 .cine-film-info__metadata{display:flex;flex-direction:column;gap:var(--spacing-6)}
 .cine-film-info__title{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-semibold);letter-spacing:-.36px;color:var(--cine-modal-ink)}
 .cine-film-info__synopsis{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--type-family-ui);color:var(--cine-modal-ink);overflow-wrap:anywhere}
-.cine-film-photo{gap:var(--ds-rsp-modal-body-gap-tight)}
+.cine-film-photo{gap:var(--ds-rsp-modal-body-gap-tight);width:100%}
+/* Content / Photo 1545:14267 · case 531:6563: media slot fixed by responsive Figma mode, image itself contains. */
+.cine-film-photo[data-photo-state="captured"]>.cine-film-photo__art{height:calc(var(--ds-dim-primitive-number-220) * 1px);aspect-ratio:auto}
+@media(max-width:480px){.cine-film-photo[data-photo-state="captured"]>.cine-film-photo__art{height:calc(var(--ds-dim-primitive-number-160) * 1px)}}
+/* Existing download action occupies the caption slot rather than creating a third outlined CTA. */
+html.ui545 .vc-modal .cine-film-photo>button.cine-film-photo__caption{align-self:flex-start;margin:var(--spacing-0);padding:var(--spacing-0);font-family:var(--type-family-ui);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted);text-align:left;text-decoration:underline;text-underline-offset:var(--spacing-2)}
 .cine-ticket-booth{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-28);padding:var(--spacing-20) var(--spacing-0);width:min(100%,430px)}
 /* Figma 1580:14998: responsive artwork frame width and height are independently bound.
    Narrower containers constrain width; contain preserves the ticket image without distortion. */

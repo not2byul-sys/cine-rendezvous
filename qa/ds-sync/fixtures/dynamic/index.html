@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>22-4 dynamic ownership fixture</title>
+<link rel="stylesheet" href="ui545/components/master.css"><link rel="stylesheet" href="app.css">
+<style>.inpage .cine-btn{line-height:31px}</style>
+<div class="cine-dialog-footer clean"><button id="clean" class="cine-btn clean">정상</button></div>
+<div class="legacy-footer"><button class="cine-btn">레거시가 이김</button></div>
+<div class="imp"><button class="cine-btn">important 가 이김</button></div>
+<div><button class="cine-btn" style="gap:7px">inline</button></div>
+<div class="wide"><div class="cine-label-row">media</div></div>
+<div class="inpage"><button class="cine-btn">문서 안 style</button></div>
+<div class="cine-dialog-footer loses"><button class="cine-btn strong">마스터가 이김</button></div>
+<div class="structural"><button class="cine-btn">구조값</button></div>
+<div class="hidden-host"><button class="cine-btn">숨김</button></div>
+<div class="geo"><button class="cine-btn">버튼 규격</button><div class="cine-label-row">행</div></div>
+<div id="host"></div>
+<script>const r=document.getElementById('host').attachShadow({mode:'open'});r.innerHTML='<link rel="stylesheet" href="ui545/components/master.css"><style>.in-shadow .cine-btn{padding:7px}</style><div class="in-shadow"><button class="cine-btn">shadow</button></div>';</script>

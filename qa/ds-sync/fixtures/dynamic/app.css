@@ -1,0 +1,10 @@
+/* 22-4 동적 검사 fixture — 화면(소비자) CSS */
+.legacy-footer button{padding:9px 3px}                    /* 위반: 마스터 클래스 없는 레거시 규칙이 이긴다 */
+.imp button{font-size:13px!important}                     /* 위반: 명시도는 낮지만 !important */
+@media (min-width:100px){.wide .cine-label-row{letter-spacing:1px}} /* 위반: @media */
+.loses button{padding:1px 2px}                            /* 위반 아님: .cine-dialog-footer > .cine-btn.strong 이 이긴다 */
+.structural .cine-btn{margin:0 auto;padding-top:0}        /* 위반 아님: 구조값 */
+.hidden-host{display:none}
+.hidden-host .cine-btn{padding:5px}                       /* 위반 아님: 보이지 않는다 */
+.geo .cine-btn{height:33px;border-radius:3px}             /* 위반: 버튼 규격 */
+.geo .cine-label-row{height:50px}                         /* 위반 아님: 버튼이 아니면 height 는 소유 속성이 아니다 */

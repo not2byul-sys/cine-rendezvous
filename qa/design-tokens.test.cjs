@@ -157,7 +157,13 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   /* 12/07 사용자 결정(607ea78): 모든 퀵바는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8.
      예전의 퀵바 전용 변수(--hud-c-dock-blur)는 없어졌고 퀵바는 공통 변수(--hud-c-blur)를 쓴다. */
   assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
-  assert.match(app, /#ui545 \.vc-hud \.vc-dock\{[^}]*backdrop-filter:var\(--hud-c-blur\)/);
+  // Legacy fallback is not the live master. The shared HUD uses the Figma effect token
+  // (same master value as integration 612d774); do not restore a screen override.
+  assert.match(app, /#ui545 \.vc-hud \.vc-dock:where\(:not\(\.cine-hud-dock\)\)\{[^}]*backdrop-filter:var\(--hud-c-blur\)/);
+  assert.doesNotMatch(app, /#ui545 \.vc-hud \.vc-dock\{[^}]*backdrop-filter:/);
+  const master = fs.readFileSync(path.join(__dirname, '../ui545/components/hud-master.css'), 'utf8');
+  assert.match(master, /#ui545 \.vc-hud\.vc-zone-hud\[data-zone\] \.vc-dock\.cine-hud-dock\[data-playing="true"\][^{}]*\{[^}]*backdrop-filter:blur\(calc\(var\(--effect-blur-18\) \/ 2\)\)/);
+  assert.match(runtime, /E\('nav','vc-dock cine-hud-dock'\)/);
   assert.doesNotMatch(app, /--hud-c-dock-blur/);
   assert.match(app, /svg:not\(\[data-figma-playing-icon\]\)/);
   assert.match(runtime, /qa219stop:'일시 정지'/);

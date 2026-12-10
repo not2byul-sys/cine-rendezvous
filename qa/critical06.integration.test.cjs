@@ -188,11 +188,12 @@ test('quiz attempts are high, medium, then always low, including after reload', 
 });
 
 test('a wrong answer provides a direct retry and stale right-answer timers cannot open an invitation', () => {
-  const { ctx } = quizContext(), tasks = [], calls = [], buttons = [{ classList: { add() {} } }, { classList: { add() {} } }];
+  const { ctx } = quizContext(), tasks = [], calls = [], buttons = Array.from({length:4}, () => {const classes=new Set(['cine-choice-row']);return {disabled:false,dataset:{},classList:{add:(...names)=>names.forEach(n=>classes.add(n)),contains:n=>classes.has(n)}}});
   const pn = { hidden: false, dataset: { k: 'quiz' }, querySelector: () => ({ insertAdjacentHTML: (...args) => calls.push(args) }) };
   Object.assign(ctx, { A: {}, BUFF: null, document: { querySelectorAll: () => buttons }, $: () => pn, toast() {}, sayB() {}, setTimeout: f => tasks.push(f), openPanel: k => calls.push(k) });
   vm.runInContext('Object.assign(A,{' + section(' quizans:d=>', '\n invaccept:') + '});', ctx);
-  let round = ctx.nextQuiz(); ctx.A.quizans({ i: (round.q[2] + 1) % 4 });
+  let round = ctx.nextQuiz(); const wrong=(round.q[2]+1)%4; ctx.A.quizans({ i: wrong });
+  assert(buttons.every(b=>b.disabled)); assert.equal(buttons[round.q[2]].dataset.state,'correct'); assert.equal(buttons[wrong].dataset.state,'wrong'); assert(buttons[round.q[2]].classList.contains('ok')); assert(buttons[wrong].classList.contains('no'));
   assert(calls.some(x => Array.isArray(x) && x[1].includes('quizretry')));
   ctx.A.quizretry(); assert(calls.includes('quiz'));
   round = ctx.nextQuiz(); ctx.A.quizans({ i: round.q[2] }); ctx.nextQuiz(); tasks[0]();

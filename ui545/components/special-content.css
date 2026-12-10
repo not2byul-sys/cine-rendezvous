@@ -10,15 +10,15 @@
 .cine-screening__art>img{display:block;flex:none;width:220px;height:293px;max-width:none;object-fit:cover}
 .cine-screening__art>svg{width:32px;height:32px}
 .cine-screening__label{display:flex;flex-direction:column;gap:var(--ds-dim-size-collection-tab-padding-x);padding:var(--inventory-side-padding) var(--inventory-header-padding-x) var(--inventory-bottom-padding);min-height:69px;box-sizing:border-box}
-.cine-screening__name{font-size:var(--type-size-15);line-height:22.5px;font-weight:var(--type-weight-semibold);color:var(--cine-modal-ink)}
+.cine-screening__name{font-size:var(--type-size-15);line-height:var(--cine-type-overlay-action-primary-line);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-tracking-zero);color:var(--cine-modal-ink)}
 .cine-screening__sub,.cine-film-info__meta,.cine-film-photo__caption{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
 .cine-screening>.cine-btn{width:100%}
 .cine-film-info,.cine-film-photo{display:flex;flex-direction:column;gap:var(--spacing-20);padding:var(--spacing-0);width:min(100%,390px)}
 .cine-film-info__art,.cine-film-photo__art{width:100%;aspect-ratio:390/220;overflow:hidden;background:var(--ds-p-color-f5ebdf1f)}
 .cine-film-info__art>img,.cine-film-photo__art>img{width:100%;height:100%;display:block;object-fit:cover}
 .cine-film-info__metadata{display:flex;flex-direction:column;gap:var(--spacing-6)}
-.cine-film-info__title{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-semibold);letter-spacing:-.36px;color:var(--cine-modal-ink)}
-.cine-film-info__synopsis{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--type-family-ui);color:var(--cine-modal-ink);overflow-wrap:anywhere}
+.cine-film-info__title{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-film-heading-tracking);color:var(--cine-modal-ink)}
+.cine-film-info__synopsis{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--cine-type-artwork-family-pretendard);color:var(--cine-modal-ink);overflow-wrap:anywhere}
 .cine-film-photo{gap:var(--ds-rsp-modal-body-gap-tight)}
 .cine-ticket-booth{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-28);padding:var(--spacing-20) var(--spacing-0);width:min(100%,430px)}
 /* Figma 1580:14998: responsive artwork frame width and height are independently bound.
@@ -33,9 +33,9 @@
 .cine-cinema-end__heading,.cine-cinema-end__credits{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-2);padding:var(--spacing-0)}
 .cine-cinema-end__icon{width:44px;height:44px;display:grid;place-items:center}
 .cine-cinema-end__icon>svg{width:32px;height:32px}
-.cine-cinema-end__title{font-size:var(--type-size-24);line-height:var(--type-line-height-32);font-weight:var(--type-weight-semibold);letter-spacing:-.48px;color:var(--cine-cream)}
+.cine-cinema-end__title{font-size:var(--type-size-24);line-height:var(--type-line-height-32);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-cinema-end-heading-tracking);color:var(--cine-cream)}
 .cine-cinema-end__credits{width:100%;gap:var(--spacing-4);padding:var(--spacing-12) var(--spacing-0);box-sizing:border-box}
-.cine-cinema-end__film{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:-.36px;color:var(--cine-cream)}
+.cine-cinema-end__film{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-film-heading-tracking);color:var(--cine-cream)}
 .cine-cinema-end__author{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-13);color:var(--cine-npc-muted)}
 .cine-editor-options{display:flex;flex-direction:column;gap:var(--editor-controls-gap);padding:var(--spacing-0);width:min(100%,490px);height:474.857px}
 .cine-editor-options__scroll{display:flex;flex-direction:column;gap:var(--spacing-14);padding:var(--spacing-0);min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
@@ -62,3 +62,6 @@
 /* Layout (display, direction, gap) is owned by special-list.css; this content rule only centers the preview. */
 .cine-list-editor__preview{align-items:center}
 .cine-editor-preview__image{display:block;width:min(100%,206px);aspect-ratio:206/408;object-fit:contain}
+
+/* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
+html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid{grid-template-columns:repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr)) var(--spacing-4) repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:var(--spacing-4)!important;margin:0!important;width:100%!important}

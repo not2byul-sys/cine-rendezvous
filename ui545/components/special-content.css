@@ -62,3 +62,6 @@
 /* Layout (display, direction, gap) is owned by special-list.css; this content rule only centers the preview. */
 .cine-list-editor__preview{align-items:center}
 .cine-editor-preview__image{display:block;width:min(100%,206px);aspect-ratio:206/408;object-fit:contain}
+
+/* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
+html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid{grid-template-columns:repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr)) var(--spacing-4) repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:var(--spacing-4)!important;margin:0!important;width:100%!important}

@@ -89,7 +89,7 @@ if (require.main === module) {
   const root = path.resolve(argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--base-ref') || path.join(__dirname, '../..')), fail = m => { console.log('FAIL: ' + m); process.exit(1) };
   const blPath = path.join(root, 'qa/regression/g4-known-failures.json'); if (!fs.existsSync(blPath)) fail('기준선 파일이 없다(미실행은 실패)');
   const baseline = JSON.parse(fs.readFileSync(blPath, 'utf8')), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'g4-gate-'));
-  let rows = [], errs = {}, expected = [];
+  let rows = [], errs = {}, expected = []; const boots = [];
   for (const [i, t] of TABLES.entries()) {
     /* 두 경로표에 같은 화면이 있으면(공통 표가 일부를 다시 싣는다) 앞 표에서 본 것은 건너뛴다 — 한 화면은 폭마다 한 번만 관찰한다 */
     const routes = require(path.join(root, t)).filter(r => !expected.includes(r.id)), ids = routes.map(r => r.id); expected = expected.concat(ids);
@@ -98,7 +98,7 @@ if (require.main === module) {
     if (r.error) fail(t + ' 실행 오류: ' + r.error.message); if (r.signal || r.status == null) fail(t + ' 러너가 신호로 끝났다: ' + r.signal);
     if (r.status !== 0 && !fs.existsSync(out)) fail(t + ' 러너 실패(exit ' + r.status + ')\n' + ((r.stderr || '') + (r.stdout || '')).slice(-1500));
     if (!fs.existsSync(out)) fail(t + ' 결과 파일이 없다');
-    const j = JSON.parse(fs.readFileSync(out, 'utf8')); rows = rows.concat(j.rows || []); for (const [w, e] of Object.entries(j.errs || {})) errs[t.split('/').pop() + ' ' + w] = e;
+    const j = JSON.parse(fs.readFileSync(out, 'utf8')); rows = rows.concat(j.rows || []); for (const [w, ms] of Object.entries((j.timing || {}).boot || {})) boots.push({ table: t.split('/').pop(), w, ms }); for (const [w, e] of Object.entries(j.errs || {})) errs[t.split('/').pop() + ' ' + w] = e;
     console.log(`${t}: 관찰 ${(j.rows || []).length} · 통과 ${(j.rows || []).filter(x => x.pass).length}`);
   }
   if (new Set(expected).size !== expected.length) fail('한 경로표 안에 같은 화면 id가 두 번 있다');
@@ -112,6 +112,11 @@ if (require.main === module) {
     console.log(`base(${baseRef} ${ok.stdout.trim().slice(0, 7)}): 기준선 ${base.failures ? base.failures.length + '건' : '없음(최초 도입 — 증가 비교 건너뜀, 18건은 검수자가 직접 확인)'} · 경로표 화면 ${base.screenIds ? base.screenIds.length + '개' : '없음'}`) }
   else console.log('(--base-ref 없음: base 대비 기준선 증가 · 화면 삭제 비교는 하지 않았다. CI는 반드시 --base-ref를 넘긴다)');
   const res = judge(rows, errs, expected, baseline, base);
+  /* 소요시간 · 병목 기록(판정과 무관, 실패해도 출력): 단계별 합계와 가장 느린 화면 */
+  { const sum = k => rows.reduce((a, r) => a + ((r.ms || {})[k] || 0), 0), sec = ms => (ms / 1000).toFixed(1) + 's', timed = rows.filter(r => r.ms);
+    if (timed.length) { const bootMs = boots.reduce((a, b) => a + b.ms, 0), line = `소요시간: 부팅 ${boots.length}회 ${sec(bootMs)} · 화면 열기 ${sec(sum('open'))} · 구조 관찰 ${sec(sum('inspect'))} · 동적 수집 ${sec(sum('dynamic'))} (화면 ${timed.length}개)`;
+      console.log('\n' + line); console.log('가장 느린 화면 10개(열기/구조/동적 ms):'); for (const r of timed.slice().sort((a, b) => (b.ms.open + b.ms.inspect + b.ms.dynamic) - (a.ms.open + a.ms.inspect + a.ms.dynamic)).slice(0, 10)) console.log(`  ${r.id}@${r.w} ${r.name} — ${r.ms.open}/${r.ms.inspect}/${r.ms.dynamic}`);
+      if (process.env.GITHUB_ACTIONS === 'true') console.log('::notice title=ds-gate-structure 소요시간::' + line + ' · 가장 느린 화면 ' + timed.slice().sort((a, b) => (b.ms.open + b.ms.inspect + b.ms.dynamic) - (a.ms.open + a.ms.inspect + a.ms.dynamic)).slice(0, 3).map(r => `${r.id}@${r.w} ${r.ms.open + r.ms.inspect + r.ms.dynamic}ms`).join(', ')) } }
   console.log(`실제 화면 구조: ${expected.length}화면 × ${WIDTHS.length}폭 = ${expected.length * WIDTHS.length} 중 관찰 ${res.total} · 실패 ${res.failed} (기준선 ${baseline.failures.length}건)`);
   if ((baseline.removedScreens || []).length) { console.log(`\n[수동 확인 필수] 경로표에서 뺀 화면 ${baseline.removedScreens.length}개 — 병합 전 검수자가 아래 댓글을 열어 서인님 승인인지 확인할 것(게이트는 주소 형식만 본다):`); for (const x of baseline.removedScreens) console.log(`  · ${x.id} — ${x.reason} — ${x.approvalRef}`) }
   if (res.problems.length) { for (const p of res.problems) console.log('\nFAIL: ' + p); process.exit(1) }

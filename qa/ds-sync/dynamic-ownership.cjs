@@ -117,7 +117,15 @@ async function attach(page) {
 }
 
 /* 지금 화면에 보이는 마스터 요소를 모아 위반을 낸다. masters = 마스터 클래스 이름 배열. */
+/* 수집하는 동안 게임의 그리기 루프(requestAnimationFrame)를 잠깐 세운다. GPU 없는 환경에서는 3D 한 장 그리는 데 메인 스레드가 오래 묶여
+ * CDP 호출 하나하나가 그 뒤에 줄을 서기 때문이다(요소당 1초 이상). 세우는 동안 DOM · 스타일은 그대로이고, 끝나면 밀린 콜백을 그대로 돌려준다. */
+const PAUSE = `(()=>{if(window.__dsDynRaf)return;const real=window.requestAnimationFrame.bind(window),q=[];window.__dsDynRaf={real,q};window.requestAnimationFrame=cb=>{q.push(cb);return -1}})()`;
+const RESUME = `(()=>{const s=window.__dsDynRaf;if(!s)return;window.requestAnimationFrame=s.real;delete window.__dsDynRaf;for(const cb of s.q)s.real(cb)})()`;
 async function collect(session, masters) {
+  const { cdp } = session; await cdp.send('Runtime.evaluate', { expression: PAUSE });
+  try { return await collectNow(session, masters) } finally { await cdp.send('Runtime.evaluate', { expression: RESUME }).catch(() => { }) }
+}
+async function collectNow(session, masters) {
   const { cdp, sheets } = session, group = 'ds-dyn-' + Date.now();
   const pick = `(()=>{const M=new Set(${JSON.stringify(masters)});const scopes=[document,...[...document.querySelectorAll('*')].map(e=>e.shadowRoot).filter(Boolean)];const seen=new Set(),els=[],desc=[];let total=0;
     for(const d of scopes)for(const e of d.querySelectorAll('[class*="cine-"]')){const ms=[...e.classList].filter(c=>M.has(c)).sort();if(!ms.length||!e.getClientRects().length)continue;total++;
@@ -132,10 +140,10 @@ async function collect(session, masters) {
   const props = (await cdp.send('Runtime.getProperties', { objectId: arr.result.objectId, ownProperties: true })).result.filter(p => /^\d+$/.test(p.name));
   await cdp.send('DOM.getDocument', { depth: 0 });
   const found = new Map(); let inspected = 0;
-  for (const p of props.slice(0, MAX_ELEMENTS)) {
-    const el = desc[+p.name], { nodeId } = await cdp.send('DOM.requestNode', { objectId: p.value.objectId });
-    if (!nodeId) throw new Error('노드를 찾지 못했다: ' + el.tag + '.' + el.masters.join('.'));
-    const matched = await cdp.send('CSS.getMatchedStylesForNode', { nodeId }); inspected++;
+  /* 호출을 한꺼번에 보내 왕복 대기를 줄인다(브라우저는 순서대로 처리한다) */
+  const results = await Promise.all(props.slice(0, MAX_ELEMENTS).map(async p => { const el = desc[+p.name], { nodeId } = await cdp.send('DOM.requestNode', { objectId: p.value.objectId }); if (!nodeId) throw new Error('노드를 찾지 못했다: ' + el.tag + '.' + el.masters.join('.')); return { el, matched: await cdp.send('CSS.getMatchedStylesForNode', { nodeId }) } }));
+  for (const { el, matched } of results) {
+    inspected++;
     for (const v of violationsOf(matched, sheets, el)) { const cur = found.get(v.fp); if (cur) { cur.count++; for (const m of v.masters) if (!cur.masters.includes(m)) cur.masters.push(m); for (const l of v.longhands) if (!cur.longhands.includes(l)) cur.longhands.push(l) } else found.set(v.fp, { ...v, masters: v.masters.slice(), count: 1 }) }
   }
   await cdp.send('Runtime.releaseObjectGroup', { objectGroup: group }).catch(() => { });

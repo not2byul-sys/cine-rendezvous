@@ -16,6 +16,7 @@
   const focus=e=>{try{e?.focus({preventScroll:true})}catch(_){}};
   frame.tabIndex=-1;
   function key(e){
+   if(e.key==='Escape'&&topmost()){/* 22-A 검수 보정: Esc = 기존 취소 버튼(단일 닫기 경로) */const c=[...frame.querySelectorAll('button')].find(b=>!b.disabled&&b.getClientRects().length&&/^(취소|닫기)$/.test(b.textContent.trim()));if(c){e.preventDefault();e.stopPropagation();c.click()}return}
    if(e.key!=='Tab'||!topmost())return;
    const nodes=focusable(frame),first=nodes[0],last=nodes[nodes.length-1],current=document.activeElement;
    if(!first){e.preventDefault();focus(frame);return}

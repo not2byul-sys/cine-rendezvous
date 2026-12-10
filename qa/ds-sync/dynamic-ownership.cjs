@@ -228,7 +228,10 @@ if (require.main === module) (async () => {
   const res = judge(screens, baseline, base, { strict: argv.includes('--strict') }), t = tally(res.merged);
   if (argv.includes('--json')) console.log(JSON.stringify({ screens: screens.length, tally: t, added: res.added.map(v => v.fp), resolved: res.resolved, problems: res.problems }, null, 1));
   else { console.log(`공통 소유권 동적 검사: 화면 ${screens.length}개, 검사한 마스터 요소 ${screens.reduce((a, s) => a + (s.inspected || 0), 0)}개, 위반 ${res.merged.length}건 (화면 규칙 ${t.consumer} · inline ${t.inline}), 기준선 ${(baseline.violations || []).length}건`); for (const [f, n] of Object.entries(t.files).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${f}`) }
-  if (res.problems.length) { for (const p of res.problems) console.log('\nFAIL: ' + p); process.exit(1) }
+  /* GitHub Actions 에서는 결과를 주석(annotation)으로도 남긴다 — 로그를 못 읽는 검수자도 check-run 주석으로 원인을 볼 수 있게. 한 단계에 10개까지만 보이므로 앞의 것만. */
+  const gha = process.env.GITHUB_ACTIONS === 'true', esc = m => String(m).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'), note = (lvl, m) => { if (gha) console.log(`::${lvl} title=ds-gate-dynamic::${esc(m)}`) };
+  note('notice', `화면 ${screens.length} · 요소 ${screens.reduce((a, s) => a + (s.inspected || 0), 0)} · 위반 ${res.merged.length} (기준선 ${(baseline.violations || []).length}) · 새 위반 ${res.added.length} · 사라진 기준선 ${res.resolved.length}`);
+  if (res.problems.length) { for (const p of res.problems) console.log('\nFAIL: ' + p); for (const v of res.added.slice(0, 5)) note('error', '새 위반: ' + v.fp + ' (' + v.seen.slice(0, 2).join(' ') + ')'); for (const fp of res.resolved.slice(0, 3)) note('error', '기준선에 있지만 관찰 안 됨: ' + fp); for (const p of res.problems.filter(x => !/^기준선에 (없는|있지만)/.test(x)).slice(0, 2)) note('error', p.slice(0, 600)); process.exit(1) }
   console.log('\nPASS(기준선 대비): 새 위반 0. 기준선은 남은 빚이지 합격이 아니다.');
 })();
 

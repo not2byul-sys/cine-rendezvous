@@ -15,8 +15,10 @@ for(const [w,h,touch] of [[1280,720,false],[390,844,true],[320,640,true]]){const
  await p.goto(base+'/index.html',{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>document.documentElement.dataset.cinemaReady,null,{timeout:180000});
  await p.evaluate(()=>{document.getElementById('cine-first-load')?.remove();[...document.querySelectorAll('button')].find(b=>/이대로 입장/.test(b.textContent))?.click()});
  for(let i=0;i<30&&!(await p.evaluate(()=>typeof me!=='undefined'&&!!me));i++)await p.waitForTimeout(1000);await p.waitForTimeout(2500);
+ /* 22: 구역 이동 케이스가 남긴 위치가 다음 케이스를 오염시키지 않게, 입장 직후 위치(로비)를 기억했다가 매 케이스 전에 되돌린다 */
+ await p.evaluate(()=>{window.__g4home={x:me.position.x,y:me.position.y,z:me.position.z,lvl:me.userData.lvl}});
  for(const rt of ROUTES){const c=contract.cases.find(x=>x.id===rt.id);if(!rt.contractRoute)c.runtimeRoute={rootSelector:rt.rootSelector,identity:rt.identity,counts:rt.counts,resolvedInstances:false};
-  await p.evaluate(s=>{eval(s)},CLOSE);await p.waitForTimeout(400);let openErr=null;try{await p.evaluate(s=>Promise.resolve(eval(s)).then(()=>0),rt.open)}catch(e){openErr=e.message.slice(0,80)}await p.waitForTimeout(1000);
+  await p.evaluate(s=>{eval(s)},CLOSE);await p.waitForTimeout(400);const moved=await p.evaluate(()=>{const h=window.__g4home;if(!h)return false;const d=Math.hypot(me.position.x-h.x,me.position.z-h.z);if(d<1&&me.userData.lvl===h.lvl)return false;me.position.set(h.x,h.y,h.z);me.userData.lvl=h.lvl;return true});if(moved)await p.waitForTimeout(2600);let openErr=null;try{await p.evaluate(s=>Promise.resolve(eval(s)).then(()=>0),rt.open)}catch(e){openErr=e.message.slice(0,80)}await p.waitForTimeout(1000);
   let o,errors;try{o=await M.inspectScreen(p,rt.id,contract);errors=M.validate(o,c,contract)}catch(e){errors=[e.message]}
   const info=await p.evaluate(sel=>{const r=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length);const t=r[0]&&(r[0].querySelector('.cine-dialog-title, .vc-modal-title, h2, h3')?.textContent||'').trim().slice(0,30);return {roots:r.length,title:t}},c.runtimeRoute.rootSelector);
   const structural=errors.filter(e=>e!=='unmapped Figma roles');

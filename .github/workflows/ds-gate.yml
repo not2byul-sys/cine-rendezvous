@@ -1,0 +1,93 @@
+# 22-4: 디자인 시스템 통합 게이트 (DESIGN_SYSTEM.md 6절 · CLAUDE.md 12절)
+# 통합 브랜치로 들어오는 PR과 푸시에서 돈다.
+#
+# ds-gate-static (필수 체크로 지정하는 job)
+#  - 단위 테스트: 기존 실패 기준선과 병합 대상(base) 트리 양쪽에 비교 — 새 실패 · 테스트 삭제 · skip/todo · 미실행 · 기준선 증가는 실패
+#  - 공통 소유권(정적): 마스터 밖 CSS가 마스터의 간격 · 타이포 · 버튼 규격을 재정의하지 않는지 — base 트리에 없던 위반 · 값/!important/@media가 바뀐 위반 · 분류 안 된 CSS는 실패
+#  - 각 검사의 자체 검사(위반 fixture가 실제로 실패하는지)
+# ds-gate-structure
+#  - 실제 게임을 1280 · 390 · 320에서 열어 Figma 04 Screens 구조 계약과 대조(g4-screen-run). 기준선에 없는 실패 · 미관찰 · 페이지 오류,
+#    base 대비 기준선 증가 · 경로표 화면 삭제는 실패
+#
+# 이 워크플로가 빨갛다고 병합이 자동으로 막히지는 않는다. 저장소 Settings → Rules의 규칙 세트가 켜져 있어야 막힌다(저장소 주인만 설정).
+# 초록불은 "늘지 않았다"는 뜻이지 합격이 아니다. inline style · 실제 계산값 · Figma 타이포 바인딩 · 디자인 판정은 별도 검증이다.
+name: DS gate
+
+on:
+  pull_request:
+    branches: [ui-v545-integrate-20261201]
+  push:
+    branches: [ui-v545-integrate-20261201]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ds-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: ds-gate-static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 병합 대상(base) 정하기
+        id: base
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="${{ github.event.before }}"; fi
+          git rev-parse --verify "$BASE^{commit}"
+          echo "ref=$BASE" >> "$GITHUB_OUTPUT"
+      - name: 게이트 자체 검사 — 위반 fixture는 실패하고 정상 fixture는 통과
+        run: |
+          node qa/ds-sync/run-unit-gate.cjs --self-test
+          node qa/ds-sync/ownership-check.cjs --self-test
+          node qa/ds-sync/run-structure-gate.cjs --self-test
+          node qa/ds-sync/g4-screen-structure-check.cjs --self-test
+      - name: 단위 테스트 — 기준선 · base 대비 새 실패 0 · 삭제 0 · skip/todo 0
+        run: node qa/ds-sync/run-unit-gate.cjs --base-ref "${{ steps.base.outputs.ref }}"
+      - name: 공통 소유권(정적) — base 트리 대비 새 위반 0
+        run: node qa/ds-sync/ownership-check.cjs --base-ref "${{ steps.base.outputs.ref }}"
+
+  structure:
+    name: ds-gate-structure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 병합 대상(base) 정하기
+        id: base
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="${{ github.event.before }}"; fi
+          git rev-parse --verify "$BASE^{commit}"
+          echo "ref=$BASE" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright 준비
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ds-gate-deps" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/ds-gate-deps/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/ds-gate-deps/node_modules" >> "$GITHUB_ENV"
+      - name: 실제 화면 구조 — 기준선 대비 새 실패 0 · 미관찰 0 · 페이지 오류 0
+        shell: bash
+        run: node qa/ds-sync/run-structure-gate.cjs --base-ref "${{ steps.base.outputs.ref }}" | tee "$RUNNER_TEMP/ds-gate-structure.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds-gate-structure-log
+          path: ${{ runner.temp }}/ds-gate-structure.log
+          retention-days: 7

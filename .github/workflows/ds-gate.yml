@@ -82,12 +82,27 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ds-gate-deps" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/ds-gate-deps/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/ds-gate-deps/node_modules" >> "$GITHUB_ENV"
-      - name: 실제 화면 구조 — 기준선 대비 새 실패 0 · 미관찰 0 · 페이지 오류 0
+      - name: 공통 소유권 동적 검사 — 자체 검사(위반 fixture 는 실패 · 정상 fixture 는 통과)
         shell: bash
-        run: node qa/ds-sync/run-structure-gate.cjs --base-ref "${{ steps.base.outputs.ref }}" | tee "$RUNNER_TEMP/ds-gate-structure.log"
+        run: node qa/ds-sync/dynamic-ownership.cjs --self-test
+      - name: 실제 화면 구조 — 기준선 대비 새 실패 0 · 미관찰 0 · 페이지 오류 0 (같은 실행에서 동적 소유권 관찰도 수집)
+        shell: bash
+        env:
+          DS_DYNAMIC_DIR: ${{ runner.temp }}/ds-dynamic
+        run: |
+          set -o pipefail
+          node qa/ds-sync/run-structure-gate.cjs --base-ref "${{ steps.base.outputs.ref }}" | tee "$RUNNER_TEMP/ds-gate-structure.log"
+      - name: 공통 소유권 동적 검사 — 실제 캐스케이드 승자 기준, 기준선 대비 새 위반 0
+        if: always()
+        shell: bash
+        run: |
+          set -o pipefail
+          node qa/ds-sync/dynamic-ownership.cjs --from "$RUNNER_TEMP/ds-dynamic" --base-ref "${{ steps.base.outputs.ref }}" | tee "$RUNNER_TEMP/ds-gate-dynamic.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ds-gate-structure-log
-          path: ${{ runner.temp }}/ds-gate-structure.log
+          path: |
+            ${{ runner.temp }}/ds-gate-structure.log
+            ${{ runner.temp }}/ds-gate-dynamic.log
           retention-days: 7

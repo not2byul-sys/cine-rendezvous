@@ -2,7 +2,7 @@
 상태: 22-3 독립 검수 전 후보. 기준: 서인님 2026-12-10 지시, 이슈 #9 7581533294 / 7581597335. CLAUDE.md 9~11절 및 사용자 승인 절차를 함께 따른다.
 
 ## 1. 단일 기준과 계층
-Figma 승인본이 TO-BE이며 기존 화면은 AS-IS다. 작업 전 #9, 노션 작업번호/선행 조건, 최신 LATEST.json과 Figma 변경을 확인한다. 최신 노드/변수 증거가 없으면 추정하지 않고 재추출을 요청한다.
+Figma 승인본이 TO-BE이며 기존 화면은 AS-IS다. 작업 전 #9, 노션 작업번호/선행 조건, 최신 LATEST.json(브랜치 `design-handoff-20261203`, CLAUDE.md 9절)과 Figma 변경을 확인한다. 최신 노드/변수 증거가 없으면 추정하지 않고 재추출을 요청한다.
 Screen → Pattern → Master → Basic → Token. 화면은 콘텐츠·데이터·이벤트·상태를 전달하고 패턴은 승인된 variant와 공통 컴포넌트를 조합한다. Master는 Basic을 재사용하며 Basic과 Master의 고유 속성은 승인된 의미 토큰에 바인딩한다. 값이 같다는 이유로 다른 토큰을 사용하지 않는다. 토큰의 변경은 참조 경로를 따라 전 사용처에 전달되어야 한다.
 
 ## 2. 필수 공통 마스터
@@ -36,6 +36,7 @@ Screen → Pattern → Master → Basic → Token. 화면은 콘텐츠·데이�
 - Overlay: ui545/overlay-pattern.js, ui545/components/world-feedback.css, media-master.css
 - Dock/HUD: ui545/components/hud-master.css, world-feedback.css
 - Basic: ui545/components/button.css, icon-button.css, input.css, selection.css, media-master.css
+- Special content(상영작·티켓·사진·좌석표·편집기 내용물): ui545/components/special-content.css
 - app.css/proto.css/index.html 등은 기존 연결 및 레거시가 남아 있어 위 경로 목록만으로 구조 합격을 의미하지 않는다. 실제 활성 경로를 확인하며 공통 소유권을 침해하는 선언을 제거/격리한다.
 
 ## 6. 완료 게이트

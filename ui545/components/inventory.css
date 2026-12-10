@@ -41,7 +41,10 @@
 @media(hover:hover){.cine-slot:hover>.cine-slot__delete,.cine-slot[data-state="hover"]>.cine-slot__delete{visibility:visible}}
 .cine-slot:focus-within>.cine-slot__delete{visibility:visible}
 @media(hover:none),(pointer:coarse){.cine-slot__delete{visibility:visible}}
-.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border);z-index:1}
+.cine-slot::after{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border);z-index:1}
+.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after{content:""}
+/* Use the existing Figma Hover outline for actual mouse hover; touch keeps its current behavior. */
+@media(hover:hover){.cine-slot:hover::after{content:""}}
 .cine-slot[data-state="selected"]::after{box-shadow:inset 0 0 0 2px var(--ds-p-color-f5ebdf)}
 /* Figma hover/delete is a measured overlay. Actual consumers must expose
    independent delete and select actions, reserve accessible touch targets,

@@ -31,6 +31,8 @@ function judge(rows, errs, expectedIds, baseline, base) {
   if (!rows.length) problems.push('관찰된 화면이 0건이다 — 미실행은 통과가 아니다');
   if (base) {
     if (base.failures) { const BF = new Set(base.failures), grown = [...known.keys()].filter(k => !BF.has(k)); if (grown.length) problems.push(`기준선이 base보다 ${grown.length}건 늘었다(기준선은 줄어드는 방향으로만):\n` + grown.map(k => '  ^ ' + k).join('\n')) }
+    /* 같은 화면의 실패 유형(errors)을 슬쩍 넓히는 것도 막는다 — 넓히면 '악화' 검사가 무력해진다(ChatGPT 7592345976). base 에 유형이 적힌 항목만 비교한다. */
+    if (base.errors) { const widened = []; for (const [k, f] of known) { const be = base.errors[k]; if (!be || !Array.isArray(f.errors)) continue; const extra = f.errors.filter(e => !be.includes(e)); if (extra.length) widened.push(`  ^ ${k} — base 에 없던 실패 유형: ${extra.join(' / ')}`) } if (widened.length) problems.push(`기준선의 실패 유형(errors)이 base보다 넓어졌다 ${widened.length}건(유형도 줄어드는 방향으로만):\n` + widened.join('\n')) }
     if (base.screenIds) { const removed = new Map((baseline.removedScreens || []).map(x => [x.id, x])), gone = base.screenIds.filter(id => !expectedIds.includes(id));
       const unapproved = gone.filter(id => !removed.has(id)), bad = gone.filter(id => removed.has(id) && !(typeof removed.get(id).reason === 'string' && removed.get(id).reason.trim().length >= 10 && APPROVAL_REF.test(removed.get(id).approvalRef || '')));
       if (unapproved.length) problems.push(`base 경로표에 있던 화면 ${unapproved.length}개가 사라졌다(삭제는 removedScreens에 사유 · 승인 근거와 함께 기록):\n` + unapproved.map(k => '  x ' + k).join('\n'));
@@ -72,6 +74,8 @@ function selfTest() {
   check('삭제를 사유 · 이슈 #9 댓글 주소와 함께 적으면 통과(실제 승인 여부는 검수자 확인)', rm('레거시 — 서인님 확인으로 화면 폐기', REF).length === 0);
   check('승인 근거가 임의 문자열이면 실패', rm('레거시 — 서인님 확인으로 화면 폐기', '승인됨').some(p => /형식/.test(p)) && rm('레거시 — 서인님 확인으로 화면 폐기', 'https://example.com/x').some(p => /형식/.test(p)));
   check('사유가 너무 짧으면 실패', rm('삭제', REF).some(p => /형식/.test(p)));
+  check('기준선의 실패 유형을 base 보다 넓히면 실패', judge(all(false).map(r => r.id === 'b' ? row('b', r.w, false, ['x', 'z']) : r), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음', errors: ['x', 'z'] })) }, { failures: WIDTHS.map(w => 'b@' + w), errors: Object.fromEntries(WIDTHS.map(w => ['b@' + w, ['x']])), screenIds: ['a', 'b'] }).problems.some(p => /넓어졌다/.test(p)));
+  check('실패 유형을 base 보다 줄이는 것은 통과', judge(all(false), {}, ['a', 'b'], bl, { failures: WIDTHS.map(w => 'b@' + w), errors: Object.fromEntries(WIDTHS.map(w => ['b@' + w, ['x', 'y']])), screenIds: ['a', 'b'] }).problems.length === 0);
   check('같은 화면의 실패 유형이 바뀌면(악화) 실패', judge(all(false).map(r => r.id === 'b' && r.w === 390 ? row('b', 390, false, ['x', 'route open error: TypeError']) : r), {}, ['a', 'b'], bl, B).problems.some(p => /악화/.test(p)));
   check('실패 유형이 줄어든 것은 악화가 아니다', judge(all(false), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음', errors: ['x', 'y'] })) }, B).problems.length === 0);
   check('기준선 항목에 실패 유형이 없으면 실패', judge(all(false), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음' })) }, B).problems.some(p => /실패 유형\(errors\)이 없다/.test(p)));
@@ -108,7 +112,7 @@ if (require.main === module) {
     const show = p => { const r = git(['show', baseRef + ':' + p]); if (r.error || r.status == null) fail('git show 실행 실패: ' + p); return r.status === 0 ? r.stdout : null };
     const bl = show('qa/regression/g4-known-failures.json'); let ids = [], any = false;
     for (const [i, t] of TABLES.entries()) { const src = show(t); if (src == null) continue; any = true; const f = path.join(tmp, 'base' + i + '.cjs'); fs.writeFileSync(f, src); let mod; try { mod = require(f) } catch (e) { fail('base 경로표를 읽지 못했다: ' + t + ' — ' + e.message) } for (const r of mod) if (!ids.includes(r.id)) ids.push(r.id) }
-    base = { failures: bl == null ? null : (JSON.parse(bl).failures || []).map(f => f.key), screenIds: any ? ids : null };
+    base = { failures: bl == null ? null : (JSON.parse(bl).failures || []).map(f => f.key), errors: bl == null ? null : Object.fromEntries((JSON.parse(bl).failures || []).filter(f => Array.isArray(f.errors)).map(f => [f.key, f.errors])), screenIds: any ? ids : null };
     console.log(`base(${baseRef} ${ok.stdout.trim().slice(0, 7)}): 기준선 ${base.failures ? base.failures.length + '건' : '없음(최초 도입 — 증가 비교 건너뜀, 18건은 검수자가 직접 확인)'} · 경로표 화면 ${base.screenIds ? base.screenIds.length + '개' : '없음'}`) }
   else console.log('(--base-ref 없음: base 대비 기준선 증가 · 화면 삭제 비교는 하지 않았다. CI는 반드시 --base-ref를 넘긴다)');
   const res = judge(rows, errs, expected, baseline, base);

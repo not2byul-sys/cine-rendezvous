@@ -55,15 +55,17 @@ if (require.main === module) {
   const baseline = JSON.parse(fs.readFileSync(blPath, 'utf8')), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'g4-gate-'));
   let rows = [], errs = {}, expected = [];
   for (const [i, t] of TABLES.entries()) {
-    const ids = require(path.join(root, t)).map(r => r.id); expected = expected.concat(ids);
-    const out = path.join(tmp, i + '.json'), r = spawnSync(process.execPath, [path.join(root, 'qa/regression/g4-screen-run.cjs'), root, path.join(root, t), out], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 25 * 60 * 1000, env: process.env });
+    /* 두 경로표에 같은 화면이 있으면(공통 표가 일부를 다시 싣는다) 앞 표에서 본 것은 건너뛴다 — 한 화면은 폭마다 한 번만 관찰한다 */
+    const routes = require(path.join(root, t)).filter(r => !expected.includes(r.id)), ids = routes.map(r => r.id); expected = expected.concat(ids);
+    const table = path.join(tmp, i + '.routes.cjs'); fs.writeFileSync(table, 'module.exports=' + JSON.stringify(routes) + ';');
+    const out = path.join(tmp, i + '.json'), r = spawnSync(process.execPath, [path.join(root, 'qa/regression/g4-screen-run.cjs'), root, table, out], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 25 * 60 * 1000, env: process.env });
     if (r.error) fail(t + ' 실행 오류: ' + r.error.message); if (r.signal || r.status == null) fail(t + ' 러너가 신호로 끝났다: ' + r.signal);
     if (r.status !== 0 && !fs.existsSync(out)) fail(t + ' 러너 실패(exit ' + r.status + ')\n' + ((r.stderr || '') + (r.stdout || '')).slice(-1500));
     if (!fs.existsSync(out)) fail(t + ' 결과 파일이 없다');
     const j = JSON.parse(fs.readFileSync(out, 'utf8')); rows = rows.concat(j.rows || []); for (const [w, e] of Object.entries(j.errs || {})) errs[t.split('/').pop() + ' ' + w] = e;
     console.log(`${t}: 관찰 ${(j.rows || []).length} · 통과 ${(j.rows || []).filter(x => x.pass).length}`);
   }
-  if (new Set(expected).size !== expected.length) fail('두 경로표에 같은 화면 id가 있다');
+  if (new Set(expected).size !== expected.length) fail('한 경로표 안에 같은 화면 id가 두 번 있다');
   const res = judge(rows, errs, expected, baseline);
   console.log(`실제 화면 구조: ${expected.length}화면 × ${WIDTHS.length}폭 = ${expected.length * WIDTHS.length} 중 관찰 ${res.total} · 실패 ${res.failed} (기준선 ${baseline.failures.length}건)`);
   if (res.problems.length) { for (const p of res.problems) console.log('\nFAIL: ' + p); process.exit(1) }

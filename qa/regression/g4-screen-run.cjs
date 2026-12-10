@@ -20,8 +20,11 @@ for(const [w,h,touch] of [[1280,720,false],[390,844,true],[320,640,true]]){const
   let o,errors;try{o=await M.inspectScreen(p,rt.id,contract);errors=M.validate(o,c,contract)}catch(e){errors=[e.message]}
   const info=await p.evaluate(sel=>{const r=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length);const t=r[0]&&(r[0].querySelector('.cine-dialog-title, .vc-modal-title, h2, h3')?.textContent||'').trim().slice(0,30);return {roots:r.length,title:t}},c.runtimeRoute.rootSelector);
   const structural=errors.filter(e=>e!=='unmapped Figma roles');
+  if(openErr)structural.push('route open error: '+openErr);
+  if(!info.roots)structural.push('no visible runtime root');
+  if(!o)structural.push('screen inspection missing');
   rows.push({obs:o?.roles,w,id:rt.id,name:c.name,roles:c.knownRoles.join('+'),unmapped:c.unmappedInstanceNames.length,openErr,title:info.title,pass:structural.length===0,errors:structural,roleObs:(o?.roles||[]).map(x=>x.name+':'+x.master.count+(x.master.source?'✓':'✗')+(x.variant?'':'(variant✗)')).join(' ')});
  }
  errsAll[w]=errs.slice(0,5);await ctx.close()}
 await b.close();srv.close();if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({rows,errs:errsAll},null,1));
-for(const r of rows)console.log([r.w,r.id,r.name,r.pass?'PASS':'FAIL',r.title,r.roleObs,r.errors.join(' / '),r.openErr||''].join(' | '));console.log('errs',JSON.stringify(errsAll))})();
+for(const r of rows)console.log([r.w,r.id,r.name,r.pass?'PASS':'FAIL',r.title,r.roleObs,r.errors.join(' / '),r.openErr||''].join(' | '));console.log('errs',JSON.stringify(errsAll));if(process.argv.includes('--strict')&&(rows.some(r=>!r.pass||r.unmapped>0)||Object.values(errsAll).some(e=>e.length)))process.exitCode=1})();

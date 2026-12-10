@@ -159,7 +159,9 @@ test('QA102 first concept batch: tests, boards, free seating, light rhythm, inst
  assert(source.includes("document.fonts.load(FS+'px Damion',DATE)"));
  /* 12/10 18:10 서인님 지시: 위 여백 = 좌우 여백(IY=IX) */
  assert(/const PW=1080,K=PW\/391\.5,IX=Math\.round\(18\*K\),IS=PW-IX\*2,IY=IX\b/.test(source));
- assert(source.includes("TY=IY+IS+38*K,LH=23*K,FS=Math.round(16.568*K),PH=Math.round(TY+LH*2+13.582932*K)"));
+ /* 12/10 18:21 서인님 지시: 한글 줄만 15px(KS), 날짜는 16.568(FS) */
+ assert(source.includes("TY=IY+IS+38*K,LH=23*K,FS=Math.round(16.568*K),KS=Math.round(15*K)")&&source.includes("PH=Math.round(TY+LH*2+13.582932*K)"));
+ assert(source.includes("let fs=KS;g.font=fs+'px '+FF;"));
  assert(source.includes("let line='씨네랑데부 '+place+'에서';if(nm){"));
  assert(source.includes("g.fillText(line,PW/2,TY+LH/2)"));
  assert(!source.includes("nmY()"));

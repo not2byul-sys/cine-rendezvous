@@ -460,11 +460,11 @@ html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline-color:rgba(245,
   font:500 13px/1.5 'Noto Sans KR',sans-serif;pointer-events:auto;
 }
 #vc-first-gift:not(.cine-gift)::after{content:'';position:absolute;left:var(--gift-arrow,36px);transform:translateX(-50%) rotate(45deg);background:#f0d5d6;border-radius:2px;pointer-events:none}
-#vc-first-gift:not(.cine-gift) .vc-gift-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+#vc-first-gift:not(.cine-gift) .vc-gift-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
 #vc-first-gift:not(.cine-gift) .vc-gift-copy b{font:500 14px/20px 'Noto Sans KR',sans-serif;color:var(--cine-wine,#542932)}
 #vc-first-gift:not(.cine-gift) .vc-gift-copy span{font:400 13px/19px 'Noto Sans KR',sans-serif;color:#80535b}
 #vc-first-gift:not(.cine-gift) button{display:flex;align-items:center;justify-content:center;flex:none;border:0;background:none;color:var(--cine-wine,#542932);border-radius:8px;padding:0;min-width:0;cursor:pointer;font:600 13px/1.5 'Noto Sans KR',sans-serif}
-#vc-first-gift:not(.cine-gift) .vc-gift-open{height:32px;padding:0 6px}
+#vc-first-gift:not(.cine-gift) .vc-gift-open{height:32px}
 #vc-first-gift:not(.cine-gift) .vc-gift-close{width:28px;height:32px}
 #vc-first-gift:not(.cine-gift) svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 #vc-first-gift:not(.cine-gift) button:hover{background:rgba(84,41,50,.08)}
@@ -479,14 +479,14 @@ html.ui545{--vc-hud-surface:rgba(51,38,31,.82);--vc-hud-line:rgba(245,235,223,.2
 #ui545 .vc-hud button:focus-visible{outline-color:rgba(245,235,223,.5)}
 #ui545 .vc-hud .vc-dock button:focus-visible{outline-color:rgba(245,235,223,.5)}
 #ui545 .vc-hud .vc-channel:focus-visible,#ui545 .vc-hud .vc-channel-menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px rgba(245,235,223,.5)}
-#ui545 .vc-hud .vc-dock button{color:var(--vc-hud-ink);border-radius:23px}
+
 
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{width:18px;height:18px;fill:none;stroke:currentColor;}
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 #ui545 .vc-hud .vc-glass,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]),#ui545 .vc-hud .vc-channel-menu{border-color:var(--vc-hud-line)}
 @media(hover:hover){#ui545 .vc-hud .vc-dock button:not(:disabled):hover,#ui545 .vc-hud .vc-channel-menu button:not(:disabled):hover{background:var(--vc-hud-hover)}#ui545 .vc-hud .vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]):not(:disabled):hover{background:var(--vc-hud-hover-surface)}}
 html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 13px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{content:"";position:absolute;inset:4px 0;background:var(--vc-hud-surface);border:1px solid var(--vc-hud-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{content:"";position:absolute;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none;box-sizing:border-box}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)[data-mission=true]::before{border-color:var(--cine-cream,#f5ebdf)}
 @media(hover:hover){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):not([data-mission=true]):not(:disabled):hover::before{background:var(--vc-hud-hover-surface)}html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) span{font:inherit!important;color:inherit!important}
@@ -513,8 +513,8 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{position:relative!important;flex:0 0
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset:auto!important;z-index:1!important;order:1!important;flex:none!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:var(--cine-cream,#f5ebdf)!important}
 
 /* 2026-12-01: reconcile approved HUD geometry and state colors with integration overrides. */
-#ui545 .vc-hud .vc-dock button{font-size:10px;line-height:13px;font-weight:600;border-radius:23px}
-#ui545 .vc-hud .vc-dock button>span{font-size:10px;line-height:13px;font-weight:600}
+
+
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-dock svg.src{stroke-width:1px}
 
 
@@ -523,13 +523,13 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 
 /* 2026-12-01: mobile QA action geometry; same sizing on PC. */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){font-size:14px!important;}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{inset:3px 0}
+
 html.ui545 body #qa338cam[id] .cb button{font-size:14px!important;padding:1px 13px!important;min-height:46px!important}
 #qa110pre,#qa110pre video,#qa110pre iframe,#qa110pre canvas{border-radius:0!important;clip-path:none!important}
 .vc-hall-snacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vc-hall-snack{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;border:1px solid rgba(245,235,223,.22);border-radius:12px;padding:12px;background:transparent;color:inherit;text-align:center;font:500 13px/1.4 'Noto Sans KR',sans-serif}.vc-hall-snack .iv-image{width:100%;height:84px;display:grid;place-items:center}.vc-hall-snack .iv-image img{max-height:84px;max-width:100%;object-fit:contain}.vc-hall-snack button{width:100%;min-height:36px;border-radius:10px;border:1px solid rgba(245,235,223,.5);background:transparent;color:inherit;font:500 13px 'Noto Sans KR',sans-serif}.vc-hall-snack button:disabled{opacity:.45}.vc-hall-snack small{color:#b8a5a9}
 
 /* 12/01: action button alignment and outline-free touch controls */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){height:46px!important;min-height:46px!important;align-items:center!important;justify-content:center!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){align-items:center!important;justify-content:center!important}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)::before{border:0!important}
 html.ui545 body #qa338cam[id] .cb button{border:0!important}
 html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
@@ -554,9 +554,9 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 /* 12/01: Toss tab bar proportions, scaled from supplied mobile reference.
    Retain the existing zone palette, menu count, order and behavior. */
 #ui545 .vc-hud .vc-dock{}
-#ui545 .vc-hud .vc-dock button{flex:1 1 0;min-width:0;border-radius:27px;font:500 11px/14px 'Noto Sans KR',sans-serif}
-#ui545 .vc-hud .vc-dock button>span{font-size:11px;line-height:14px;font-weight:500}
-#ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-hud .vc-dock button>img,#ui545 .vc-hud .vc-dock svg.src{width:24px;height:24px;}
+#ui545 .vc-hud .vc-dock button{min-width:0}
+
+
 #ui545 .vc-hud .vc-dock button>svg,#ui545 .vc-hud .vc-dock svg.src{stroke-width:1.5px}
 @media(max-width:699px){
  #ui545 .vc-hud .vc-dock{width:min(440px,90%);max-width:calc(100% - 24px)}

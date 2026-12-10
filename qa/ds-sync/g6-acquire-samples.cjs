@@ -41,17 +41,18 @@ async function acquirePhoto(page,build,{timeout=30000,save=true}={}){
  const camera=page.locator('#qa338cam');
  await camera.waitFor({state:'visible',timeout});
  await camera.locator('button[data-k="s"]').click();
- const root=page.locator('dialog[open] .ui545-photo[data-photo-state="captured"]');
+ // 12/10: 촬영 결과는 Figma 1780:8360 「03 사진 결과」 Overlay(ui545/more.js · data-photo-result="captured")
+ const root=page.locator('dialog.iv-full-view[open][data-photo-result="captured"]');
  await root.waitFor({state:'visible',timeout});
- const image=root.locator('img.photo');
+ const image=root.locator('img');
  await image.waitFor({state:'visible',timeout});
- await page.waitForFunction(()=>{const im=document.querySelector('dialog[open] .ui545-photo[data-photo-state="captured"] img.photo');return !!(im?.complete&&im.naturalWidth>0&&im.naturalHeight>0)},null,{timeout});
+ await page.waitForFunction(()=>{const im=document.querySelector('dialog.iv-full-view[open][data-photo-result="captured"] img');return !!(im?.complete&&im.naturalWidth>0&&im.naturalHeight>0)},null,{timeout});
  const dimensions=await image.evaluate(im=>({width:im.naturalWidth,height:im.naturalHeight}));
  if(!save)return {status:'observed',route:'A.camshot > real capture',saved:false,dimensions};
  // Preserve the exact captured image for comparison, never include the raw image in the report.
  const captured=await page.evaluate(()=>QA68.cur?.small);
  if(typeof captured!=='string'||!captured.startsWith('data:image/'))return {status:'failed',reason:'captured source unavailable'};
- await page.locator('dialog[open]').filter({has:root}).getByRole('button',{name:'수집함에 넣기',exact:true}).click();
+ await root.getByRole('button',{name:'가방에 넣기',exact:true}).click();
  await page.waitForFunction(({before,captured})=>qa68List().length===before+1&&qa68List().at(-1)?.src===captured,{before,captured},{timeout});
  const persisted=await page.evaluate(({before,captured})=>{try{const a=JSON.parse(localStorage.getItem('aic.photos')||'[]');return a.length===before+1&&a.at(-1)?.src===captured}catch{return false}},{before,captured});
  if(!persisted)return {status:'failed',reason:'capture not persisted',dimensions};

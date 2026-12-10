@@ -6,7 +6,8 @@
 #  - 공통 소유권(정적): 마스터 밖 CSS가 마스터의 간격 · 타이포 · 버튼 규격을 재정의하지 않는지 — base 트리에 없던 위반 · 값/!important/@media가 바뀐 위반 · 분류 안 된 CSS는 실패
 #  - 각 검사의 자체 검사(위반 fixture가 실제로 실패하는지)
 # ds-gate-structure
-#  - 실제 게임을 1280 · 390 · 320에서 열어 Figma 04 Screens 구조 계약과 대조(g4-screen-run). 기준선에 없는 실패 · 미관찰 · 페이지 오류는 실패
+#  - 실제 게임을 1280 · 390 · 320에서 열어 Figma 04 Screens 구조 계약과 대조(g4-screen-run). 기준선에 없는 실패 · 미관찰 · 페이지 오류,
+#    base 대비 기준선 증가 · 경로표 화면 삭제는 실패
 #
 # 이 워크플로가 빨갛다고 병합이 자동으로 막히지는 않는다. 저장소 Settings → Rules의 규칙 세트가 켜져 있어야 막힌다(저장소 주인만 설정).
 # 초록불은 "늘지 않았다"는 뜻이지 합격이 아니다. inline style · 실제 계산값 · Figma 타이포 바인딩 · 디자인 판정은 별도 검증이다.
@@ -63,7 +64,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: 병합 대상(base) 정하기
+        id: base
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="${{ github.event.before }}"; fi
+          git rev-parse --verify "$BASE^{commit}"
+          echo "ref=$BASE" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -75,7 +84,7 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/ds-gate-deps/node_modules" >> "$GITHUB_ENV"
       - name: 실제 화면 구조 — 기준선 대비 새 실패 0 · 미관찰 0 · 페이지 오류 0
         shell: bash
-        run: node qa/ds-sync/run-structure-gate.cjs | tee "$RUNNER_TEMP/ds-gate-structure.log"
+        run: node qa/ds-sync/run-structure-gate.cjs --base-ref "${{ steps.base.outputs.ref }}" | tee "$RUNNER_TEMP/ds-gate-structure.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

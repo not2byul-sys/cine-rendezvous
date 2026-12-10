@@ -12,22 +12,23 @@
  background:var(--ds-color-semantic-burgundy);color:var(--cine-modal-ink);
 }
 .cine-dialog-header{
- display:flex;align-items:flex-start;gap:var(--ds-rsp-modal-header-close-gap);
+ display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--ds-rsp-modal-header-close-gap);
  padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap);
 }
 .cine-dialog-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--ds-rsp-modal-title-gap);padding:var(--spacing-0)}
 .cine-dialog-title{margin:0;color:var(--cine-modal-ink);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-value-neg-0-5)}
-.cine-dialog-description{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:0}
+.cine-dialog-description{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-dialog-title,.cine-dialog-description{overflow-wrap:anywhere}
 /* Shared header has a 44×44 actual Plain instance, not the 32px standalone
    specimen. It uses the same Icon button CSS with a measured size override. */
 .cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-size)}
-.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight)}
+.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .cine-dialog-footer{
- display:flex;gap:var(--ds-rsp-modal-button-gap);
+ display:flex;flex:none;gap:var(--ds-rsp-modal-button-gap);
  padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);
 }
-.cine-dialog-footer>.cine-btn{flex:1 1 0;min-width:0}
+/* Legacy footer hosts share only the layout contract; Basic Button owns appearance. */
+.cine-dialog-footer>.cine-btn,.vc-modal-footer>.cine-btn{flex:1 1 0;min-width:0}
 .cine-dialog-frame[data-kind="notice"]{gap:var(--size-alert-body-button-gap);padding:var(--spacing-24) var(--cine-modal-padding) var(--cine-modal-padding)}
 .cine-dialog-frame[data-kind="notice"] .cine-dialog-header{gap:var(--spacing-12);padding-bottom:var(--spacing-8)}
 .cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{gap:var(--spacing-6)}

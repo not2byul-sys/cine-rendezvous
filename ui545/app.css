@@ -578,8 +578,8 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 
 .vc-modal .vc-modal-body:where(:not(.cine-dialog-body):not(.cine-list-frame__body)){padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x)}
 .vc-modal .vc-modal-footer:where(:not(.cine-dialog-footer)){padding-left:var(--modal-padding-x);padding-right:var(--modal-padding-x);column-gap:var(--cine-modal-button-gap)}
-.vc-modal .vc-modal-footer button{height:var(--cine-modal-button-height);min-height:var(--cine-modal-button-height);border-radius:var(--cine-modal-button-radius);font-size:var(--cine-modal-button-font);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);font-weight:var(--type-weight-semibold)}
-.vc-modal .vc-modal-footer button:disabled{opacity:.45}
+.vc-modal .vc-modal-footer button:where(:not(.cine-btn)){height:var(--cine-modal-button-height);min-height:var(--cine-modal-button-height);border-radius:var(--cine-modal-button-radius);font-size:var(--cine-modal-button-font);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);font-weight:var(--type-weight-semibold)}
+.vc-modal .vc-modal-footer button:where(:not(.cine-btn)):disabled{opacity:.45}
 .vc-modal :is(input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]),select){height:var(--cine-size-field-height);padding-left:var(--cine-size-field-padding-x);border-radius:var(--cine-size-modal-control-radius);letter-spacing:var(--type-tracking-14)}
 .vc-modal :is(input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]),textarea){padding-inline:var(--cine-size-field-padding-x)}
 .vc-modal textarea{padding-left:var(--cine-size-field-padding-x);border-radius:var(--cine-size-modal-control-radius);letter-spacing:var(--type-tracking-14)}
@@ -670,10 +670,10 @@ html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine
 
 /* Figma 12/04: Shared footer 566:5795/5798; Order 603:6772/6775. Keep special film-end and ticket actions independent. */
 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer:where(:not(.cine-dialog-footer)){column-gap:12px}
-.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button{height:42px;min-height:42px}
+.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button:where(:not(.cine-btn)){height:42px;min-height:42px}
 .vc-modal:has(.vc-order){--modal-bg:var(--cine-burgundy,#28171d);--modal-ink:var(--cine-modal-ink,#f6f0ea);--modal-muted:var(--cine-modal-muted,#c6b6b8);--modal-primary:var(--cine-cream,#f5ebdf);--modal-primary-ink:var(--cine-modal-primary-ink,#211317);--modal-secondary:var(--cine-modal-secondary,#39252c);--modal-border:rgba(245,235,223,.3)}
-.vc-modal:has(.vc-order) .vc-modal-footer .primary:not(:disabled){background:var(--modal-primary);color:var(--modal-primary-ink)}
-.vc-modal:has(.vc-order) .vc-modal-footer .secondary{background:var(--modal-secondary);color:var(--modal-ink)}
+.vc-modal:has(.vc-order) .vc-modal-footer .primary:where(:not(.cine-btn)):not(:disabled){background:var(--modal-primary);color:var(--modal-primary-ink)}
+.vc-modal:has(.vc-order) .vc-modal-footer .secondary:where(:not(.cine-btn)){background:var(--modal-secondary);color:var(--modal-ink)}
 /* Figma ticket detail 534:5015 / 534:5034: 38px artwork-to-label gap on both devices. */
 .iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=ticket]+.iv-full-cap:where(:not(.cine-overlay *)){margin-top:26px}
 
@@ -698,7 +698,7 @@ html.ui545{
  --cine-live-inventory-label-pad:8px;--cine-live-inventory-grid-gap:8px;
 }}
 html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer:where(:not(.cine-dialog-footer)){column-gap:var(--cine-live-footer-gap)}
-html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button{height:var(--cine-live-footer-height);min-height:var(--cine-live-footer-height)}
+html.ui545 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button:where(:not(.cine-btn)){height:var(--cine-live-footer-height);min-height:var(--cine-live-footer-height)}
 html.ui545 .vc-modal .vc-order-grid{gap:var(--cine-live-order-grid-gap)}
 html.ui545 .vc-modal .vc-order-card{padding:var(--cine-live-order-pad);gap:var(--cine-live-order-gap)}
 html.ui545 .vc-modal .vc-order-visual{height:var(--cine-live-order-image-height)}
@@ -814,11 +814,7 @@ html.ui545 .vc-modal .ui545-don .en-option small{font:400 12px/16px 'Noto Sans K
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:max(12px,env(safe-area-inset-left));right:auto}
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:auto;right:max(12px,env(safe-area-inset-right))}
 }
-/* ── G2 14-C 2단계: 공용 모달 footer 버튼 = 공통 Button XLarge (Figma Modal / Shared footer 566:5794 · Button 506:862) ──
-   값의 원천은 ui545/components/button.css 하나다. 기존 footer 버튼 규칙(높이 42 · 글자 15 · 패딩 14 · hover 밝기 · 비활성 투명도)이
-   우선순위로 이기지 않도록, 같은 부품 변수를 footer 안에서 다시 지정한다(새 값 없음). 기존 규칙은 G5에서 정리한다.
-   영화 종료(.vc-film-end)는 Figma에서도 공용 footer가 아니므로 제외. */
-.vc-modal:not(:has(.vc-film-end)) .vc-modal-footer button.cine-btn[data-size][data-style]{flex:1 1 0;height:auto;min-height:var(--cine-btn-h);padding:0 var(--cine-btn-px);border:var(--cine-btn-border) solid var(--cine-btn-line-color);border-radius:var(--cine-btn-radius);background:linear-gradient(var(--cine-btn-overlay),var(--cine-btn-overlay)),var(--cine-btn-bg);color:var(--cine-btn-ink);font-size:var(--cine-btn-font);font-weight:var(--cine-btn-weight);line-height:var(--cine-btn-line);letter-spacing:var(--cine-btn-spacing);filter:none;opacity:1}
+/* Shared footer buttons consume the Basic Button master; legacy styles are excluded above. */
 
 /* 14-C-3 · 카드 칸의 버리기 버튼 = 공통 Icon button Danger 32(모양 · 색 · 크기 · Hover 표현은 components/icon-button.css).
    여기에는 칸 안의 자리와 보이는 조건만 둔다. Figma Slot(568:6345): 오른쪽 위 8 · 8(constraints MAX/MIN), Hover 상태에서만 보임.

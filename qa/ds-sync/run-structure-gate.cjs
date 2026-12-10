@@ -19,6 +19,9 @@
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const WIDTHS = [1280, 390, 320], TABLES = ['qa/regression/g4-screen-routes.cjs', 'qa/regression/g4-screen-routes-common.cjs'];
 const keyOf = r => r.id + '@' + r.w;
+const normErr = e => String(e).replace(/\s+/g, ' ').replace(/ at .*$/, '').slice(0, 140);
+/* 화면 삭제 승인 근거는 이슈 #9의 댓글 주소여야 한다. 형식만 기계로 막고, 그 댓글이 실제로 서인님 승인인지는 병합 전 검수자가 열어서 확인한다(필수 검수 항목 — 게이트가 매번 목록을 출력한다). */
+const APPROVAL_REF = /^https:\/\/github\.com\/not2byul-sys\/cine-rendezvous\/issues\/9#issuecomment-\d+$/;
 
 /* base = { failures:[key…] | null(기준선 최초 도입), screenIds:[…] | null(경로표 최초 도입) } — 병합 대상의 기준선 · 경로표.
  * head의 기준선과 경로표만 믿으면 "새 실패를 기준선에 추가"하거나 "화면을 경로표에서 삭제"해서 통과할 수 있다. */
@@ -29,9 +32,9 @@ function judge(rows, errs, expectedIds, baseline, base) {
   if (base) {
     if (base.failures) { const BF = new Set(base.failures), grown = [...known.keys()].filter(k => !BF.has(k)); if (grown.length) problems.push(`기준선이 base보다 ${grown.length}건 늘었다(기준선은 줄어드는 방향으로만):\n` + grown.map(k => '  ^ ' + k).join('\n')) }
     if (base.screenIds) { const removed = new Map((baseline.removedScreens || []).map(x => [x.id, x])), gone = base.screenIds.filter(id => !expectedIds.includes(id));
-      const unapproved = gone.filter(id => !removed.has(id)), bad = gone.filter(id => removed.has(id) && !(removed.get(id).reason && removed.get(id).approvalRef));
+      const unapproved = gone.filter(id => !removed.has(id)), bad = gone.filter(id => removed.has(id) && !(typeof removed.get(id).reason === 'string' && removed.get(id).reason.trim().length >= 10 && APPROVAL_REF.test(removed.get(id).approvalRef || '')));
       if (unapproved.length) problems.push(`base 경로표에 있던 화면 ${unapproved.length}개가 사라졌다(삭제는 removedScreens에 사유 · 승인 근거와 함께 기록):\n` + unapproved.map(k => '  x ' + k).join('\n'));
-      if (bad.length) problems.push('removedScreens에 사유(reason) 또는 승인 근거(approvalRef)가 없다: ' + bad.join(', ')) }
+      if (bad.length) problems.push('removedScreens에 사유(reason, 10자 이상) 또는 승인 근거(approvalRef = 이슈 #9 댓글 주소)가 없거나 형식이 틀리다: ' + bad.join(', ')) }
   }
   for (const r of rows) { if (seen.has(keyOf(r))) problems.push('같은 화면 · 폭이 두 번 관찰됐다: ' + keyOf(r)); seen.set(keyOf(r), r) }
   const missing = []; for (const id of expectedIds) for (const w of WIDTHS) if (!seen.has(id + '@' + w)) missing.push(id + '@' + w);
@@ -40,6 +43,9 @@ function judge(rows, errs, expectedIds, baseline, base) {
   if (added.length) problems.push(`기준선에 없는 구조 실패 ${added.length}건:\n` + added.map(r => `  + ${keyOf(r)} ${r.name} — ${(r.errors || []).join(' / ')}`).join('\n'));
   if (fixed.length) problems.push(`기준선의 ${fixed.length}건이 이제 통과한다 — g4-known-failures.json에서 지워 커밋할 것:\n` + fixed.map(k => '  - ' + k).join('\n'));
   for (const f of known.values()) if (!f.reason) problems.push('기준선 항목에 사유가 없다: ' + f.key);
+  /* 같은 화면이 계속 실패하더라도 실패 유형이 기준선에 적힌 것 밖으로 바뀌면 악화로 본다(id@폭만으로는 구별되지 않으므로). */
+  const worse = []; for (const r of failed) { const f = known.get(keyOf(r)); if (!f) continue; if (!Array.isArray(f.errors) || !f.errors.length) { problems.push('기준선 항목에 실패 유형(errors)이 없다: ' + f.key); continue } const extra = [...new Set((r.errors || []).map(normErr))].filter(e => !f.errors.includes(e)); if (extra.length) worse.push(`  ! ${keyOf(r)} — 새 실패 유형: ${extra.join(' / ')}`) }
+  if (worse.length) problems.push(`기준선에 있는 화면의 실패 유형이 바뀌었다(악화) ${worse.length}건:\n` + worse.join('\n'));
   const pageErrs = Object.entries(errs || {}).filter(([, e]) => e && e.length);
   if (pageErrs.length) problems.push('페이지 오류:\n' + pageErrs.map(([w, e]) => `  ! ${w}: ${e.join(' | ')}`).join('\n'));
   return { problems, failed: failed.length, total: rows.length };
@@ -47,28 +53,34 @@ function judge(rows, errs, expectedIds, baseline, base) {
 
 function selfTest() {
   const res = [], check = (n, p) => { res.push(p); console.log((p ? 'PASS ' : 'FAIL ') + n) };
-  const row = (id, w, pass) => ({ id, w, name: id, pass, errors: pass ? [] : ['x'] }), all = pass => WIDTHS.flatMap(w => [row('a', w, true), row('b', w, pass)]);
-  const bl = { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음' })) };
+  const row = (id, w, pass, errs) => ({ id, w, name: id, pass, errors: pass ? [] : (errs || ['x']) }), all = pass => WIDTHS.flatMap(w => [row('a', w, true), row('b', w, pass)]);
+  const bl = { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음', errors: ['x'] })) };
   check('기준선과 같으면 통과', judge(all(false), {}, ['a', 'b'], bl).problems.length === 0);
   check('새 실패는 실패', judge(all(false).map(r => r.id === 'a' && r.w === 390 ? row('a', 390, false) : r), {}, ['a', 'b'], bl).problems.some(p => /기준선에 없는/.test(p)));
   check('기준선 실패가 통과하는데 안 지우면 실패', judge(all(true), {}, ['a', 'b'], bl).problems.some(p => /이제 통과/.test(p)));
   check('관찰 안 된 화면은 실패', judge(all(false).filter(r => !(r.id === 'a' && r.w === 320)), {}, ['a', 'b'], bl).problems.some(p => /관찰되지 않은/.test(p)));
   check('페이지 오류는 실패', judge(all(false), { 1280: ['TypeError'] }, ['a', 'b'], bl).problems.some(p => /페이지 오류/.test(p)));
-  check('사유 없는 기준선은 실패', judge(all(false), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w })) }).problems.some(p => /사유가 없다/.test(p)));
+  check('사유 없는 기준선은 실패', judge(all(false), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w, errors: ['x'] })) }).problems.some(p => /사유가 없다/.test(p)));
   check('중복 관찰은 실패', judge(all(false).concat([row('a', 1280, true)]), {}, ['a', 'b'], bl).problems.some(p => /두 번/.test(p)));
   check('관찰 0건은 실패', judge([], {}, ['a', 'b'], bl).problems.some(p => /0건/.test(p)));
   check('경로표가 비면 실패', judge([], {}, [], { failures: [] }).problems.some(p => /비어 있다/.test(p)));
   const B = { failures: bl.failures.map(f => f.key), screenIds: ['a', 'b'] };
   check('base와 같으면 통과', judge(all(false), {}, ['a', 'b'], bl, B).problems.length === 0);
-  check('새 실패를 기준선에 추가해도 실패(base 대비 증가)', judge(all(false).map(r => r.id === 'a' && r.w === 390 ? row('a', 390, false) : r), {}, ['a', 'b'], { failures: bl.failures.concat([{ key: 'a@390', reason: '끼워 넣기' }]) }, B).problems.some(p => /base보다/.test(p)));
+  check('새 실패를 기준선에 추가해도 실패(base 대비 증가)', judge(all(false).map(r => r.id === 'a' && r.w === 390 ? row('a', 390, false) : r), {}, ['a', 'b'], { failures: bl.failures.concat([{ key: 'a@390', reason: '끼워 넣기', errors: ['x'] }]) }, B).problems.some(p => /base보다/.test(p)));
   check('경로표에서 화면을 지우면 실패', judge(WIDTHS.map(w => row('a', w, true)), {}, ['a'], { failures: [] }, B).problems.some(p => /사라졌다/.test(p)));
-  check('삭제를 사유 · 승인 근거와 함께 적으면 통과', judge(WIDTHS.map(w => row('a', w, true)), {}, ['a'], { failures: [], removedScreens: [{ id: 'b', reason: '레거시', approvalRef: 'https://github.com/…#issuecomment-1' }] }, B).problems.length === 0);
-  check('삭제 기록에 승인 근거가 없으면 실패', judge(WIDTHS.map(w => row('a', w, true)), {}, ['a'], { failures: [], removedScreens: [{ id: 'b', reason: '레거시' }] }, B).problems.some(p => /승인 근거/.test(p)));
+  const REF = 'https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7581411880', rm = (reason, approvalRef) => judge(WIDTHS.map(w => row('a', w, true)), {}, ['a'], { failures: [], removedScreens: [{ id: 'b', reason, approvalRef }] }, B).problems;
+  check('삭제를 사유 · 이슈 #9 댓글 주소와 함께 적으면 통과(실제 승인 여부는 검수자 확인)', rm('레거시 — 서인님 확인으로 화면 폐기', REF).length === 0);
+  check('승인 근거가 임의 문자열이면 실패', rm('레거시 — 서인님 확인으로 화면 폐기', '승인됨').some(p => /형식/.test(p)) && rm('레거시 — 서인님 확인으로 화면 폐기', 'https://example.com/x').some(p => /형식/.test(p)));
+  check('사유가 너무 짧으면 실패', rm('삭제', REF).some(p => /형식/.test(p)));
+  check('같은 화면의 실패 유형이 바뀌면(악화) 실패', judge(all(false).map(r => r.id === 'b' && r.w === 390 ? row('b', 390, false, ['x', 'route open error: TypeError']) : r), {}, ['a', 'b'], bl, B).problems.some(p => /악화/.test(p)));
+  check('실패 유형이 줄어든 것은 악화가 아니다', judge(all(false), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음', errors: ['x', 'y'] })) }, B).problems.length === 0);
+  check('기준선 항목에 실패 유형이 없으면 실패', judge(all(false), {}, ['a', 'b'], { failures: WIDTHS.map(w => ({ key: 'b@' + w, reason: '표본 없음' })) }, B).problems.some(p => /실패 유형\(errors\)이 없다/.test(p)));
+  check('삭제 기록에 승인 근거가 없으면 실패', rm('레거시 — 서인님 확인으로 화면 폐기', undefined).some(p => /승인 근거/.test(p)));
   check('기준선 최초 도입(base에 기준선 없음)은 증가 비교를 건너뛴다', judge(all(false), {}, ['a', 'b'], bl, { failures: null, screenIds: ['a', 'b'] }).problems.length === 0);
   return res.every(Boolean);
 }
 
-module.exports = { judge, selfTest };
+module.exports = { judge, selfTest, normErr, APPROVAL_REF };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
@@ -101,6 +113,7 @@ if (require.main === module) {
   else console.log('(--base-ref 없음: base 대비 기준선 증가 · 화면 삭제 비교는 하지 않았다. CI는 반드시 --base-ref를 넘긴다)');
   const res = judge(rows, errs, expected, baseline, base);
   console.log(`실제 화면 구조: ${expected.length}화면 × ${WIDTHS.length}폭 = ${expected.length * WIDTHS.length} 중 관찰 ${res.total} · 실패 ${res.failed} (기준선 ${baseline.failures.length}건)`);
+  if ((baseline.removedScreens || []).length) { console.log(`\n[수동 확인 필수] 경로표에서 뺀 화면 ${baseline.removedScreens.length}개 — 병합 전 검수자가 아래 댓글을 열어 서인님 승인인지 확인할 것(게이트는 주소 형식만 본다):`); for (const x of baseline.removedScreens) console.log(`  · ${x.id} — ${x.reason} — ${x.approvalRef}`) }
   if (res.problems.length) { for (const p of res.problems) console.log('\nFAIL: ' + p); process.exit(1) }
   console.log(`\nPASS(기준선 대비): 새 구조 실패 0 · 미관찰 0 · 페이지 오류 0 — 남은 실패 ${baseline.failures.length}건은 사유와 함께 남아 있다(합격 아님). 디자인 판정은 별도.`);
 }

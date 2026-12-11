@@ -5103,10 +5103,10 @@ function qa52Corridor(fromClub){if(!me)return;qa52Fade();me.userData.path=[];me.
 function qa52Go(){qa52Corridor()/* 12/11 18:18 서인님: 들어갈 때도 나갈 때도 항상 복도를 거친다 */}
 function qa52Direct(){if(!me||!hasInv()||!store.get('aic.clubDoor'))return false;if(me.userData.seat)standUp(me,true);me.userData.path=[];me.userData.after=null;qa52Corridor();return true/* 문 앞 연출만 건너뛰고 복도로 */}
 (function qa52Build(){const n0=S.children.length,X=KCX,Z=KCZ,WALLC=0x8c4a4e,WAIN=0x5e3a20,FLOOR=0x7a5a44,CEILC=0xd8c3a0,DOORC=0x6e4526,BRS=0xc9a24a;[WALLC,WAIN,FLOOR,CEILC,DOORC,0x6b1d2b,0x7d2636,0x5a3824,0x8a3a40].forEach(c=>{const m=mat(c);if(m.emissive&&!m.userData.k52){m.userData.k52=1;m.emissive=new THREE.Color(c).multiplyScalar(.3)}});
- B(KW*2,.1,KD*2,FLOOR,X,-.05,Z);B(KW*2-1.5,.02,KD*2,0x8a3a40,X,.011,Z)/* 러너 카펫 */;B(KW*2,.1,KD*2,CEILC,X,KH+.05,Z);
+ {const fl=B(KW*2,.1,KD*2,FLOOR,X,-.05,Z);fl.userData.zone='K';floors.push(fl)/* 12/12 02:53 서인님: 복도 바닥을 눌러 이동 */}B(KW*2-1.5,.02,KD*2,0x8a3a40,X,.011,Z)/* 러너 카펫 */;B(KW*2,.1,KD*2,CEILC,X,KH+.05,Z);
  [-1,1].forEach(s=>{B(.2,KH,KD*2,WALLC,X+s*(KW+.1),KH/2,Z);B(.04,1.0,KD*2,WAIN,X+s*(KW-.02),.5,Z);B(.06,.07,KD*2,BRS,X+s*(KW-.03),1.03,Z)});
  B(KW*2,KH,.2,WALLC,X,KH/2,Z-KD-.1);B(KW*2,KH,.2,WALLC,X,KH/2,Z+KD+.1);
- /* 내려온 계단 자국(뒤쪽 벽) */B(1.5,2.4,.06,0x140c0a,X,1.2,Z+KD-.02);for(let k=0;k<4;k++)B(1.5,.16,.3,WAIN,X,.08+k*.16,Z+KD-.2-(3-k)*.3);
+ /* 내려온 계단 자국(뒤쪽 벽) */B(1.5,2.4,.06,0x140c0a,X,1.2,Z+KD-.02);{/* 12/12 02:53 서인님: 입구(계단)를 누르면 아지트 출구처럼 바로 나감 */const eh=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.6,.9),new THREE.MeshBasicMaterial({visible:false}));eh.position.set(X,1.3,Z+KD-.45);S.add(eh);eh.userData.prio=1;eh.userData.act={now:1,fn:()=>{try{A.qa52out()}catch(e){}}};INTER.push(eh)}for(let k=0;k<4;k++)B(1.5,.16,.3,WAIN,X,.08+k*.16,Z+KD-.2-(3-k)*.3);
  const label=(txt,sub)=>art(512,128,(c,W,H)=>{c.fillStyle='#1c120d';c.fillRect(0,0,W,H);c.strokeStyle='#c9a24a';c.lineWidth=6;c.strokeRect(8,8,W-16,H-16);c.fillStyle='#ecdcb4';c.textAlign='center';c.textBaseline='middle';c.font='700 '+(sub?46:54)+'px "Noto Serif KR",serif';c.fillText(txt,W/2,sub?H*.42:H/2);if(sub){c.font='500 22px "Noto Serif KR",serif';c.fillStyle='#c9a24a';c.fillText(sub,W/2,H*.76)}});
  const ZS=[4.2,1.4,-1.4,-4.2];let n=100;window.QA52DOORS=[];
  [-1,1].forEach(s=>ZS.forEach((dz,i)=>{const club=s<0&&i===0,x=X+s*(KW-.04),z=Z+dz,ry=s<0?Math.PI/2:-Math.PI/2;

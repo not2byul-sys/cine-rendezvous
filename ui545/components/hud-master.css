@@ -9,8 +9,8 @@
 #ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"],#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown{
  background-color:var(--ds-color-semantic-liquid-surface);border:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);
  box-shadow:inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--effect-color-ffffff-22),var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28);
- /* Figma background blur radius R maps to CSS standard deviation R/2 (Basic gate). */
- backdrop-filter:blur(calc(var(--effect-blur-18) / 2));-webkit-backdrop-filter:blur(calc(var(--effect-blur-18) / 2));
+ /* 12/07 approved live glass (607ea78): preserve the actual 18px blur and 1.8 saturation, not generic Figma blur conversion. */
+ backdrop-filter:blur(var(--effect-blur-18)) saturate(1.8);-webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(1.8);
 }
 .cine-hud-dock,#ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]{display:flex;width:min(var(--cine-dock-limit,100%),var(--cine-dock-width,376px));height:var(--cine-hud-height);min-height:var(--cine-hud-height);gap:var(--cine-hud-gap);padding:var(--cine-hud-padding);border-radius:var(--cine-hud-radius);align-items:center;justify-content:center}
 .cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action{appearance:none;margin:0;cursor:pointer}

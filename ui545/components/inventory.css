@@ -68,6 +68,12 @@
 /* 12/11 서인님 지시: 터치 기기에는 hover 가 없으므로 같은 선을 누르는 동안(pressed) 보여 준다 */
 @media(hover:none),(pointer:coarse){.cine-slot:not([data-state="selected"]):not([data-limit="true"]):active::after{content:"";box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) var(--ds-p-color-f5ebdf)}}
 .cine-slot[data-state="selected"]::after{box-shadow:inset 0 0 0 2px var(--ds-p-color-f5ebdf)}
+/* LU: item media is one tone lighter on Hover/Selected; artwork pixels and limited slots stay unchanged. */
+.cine-slot__media[data-fit="contain"]{background:var(--ds-p-color-39252c)}
+.cine-slot[data-state="selected"]:not([data-limit="true"]) .cine-slot__label{background:var(--ds-p-color-542932)}
+.cine-slot:is([data-state="hover"],[data-state="selected"]):not([data-limit="true"]) .cine-slot__media:is([data-fit="item"],[data-fit="contain"]){background:var(--color-inventory-label)}
+@media(hover:hover){.cine-slot:not([data-limit="true"]):hover .cine-slot__media:is([data-fit="item"],[data-fit="contain"]){background:var(--color-inventory-label)}}
+
 /* 슬롯 전체가 하나의 선택 버튼일 때(주문 등): 버튼은 외형을 갖지 않고 슬롯 마스터의 배경 · 테두리 · 상태를 그대로 쓴다. */
 .cine-slot__action{display:flex;flex-direction:column;align-items:stretch;flex:1;min-width:0;width:100%;padding:var(--spacing-0);border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;overflow:hidden}
 .cine-slot__action:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}

@@ -108,7 +108,7 @@ function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('
 
 function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe(()=>me?String(curZone(me)):'','');
  const live=!!zone&&shown(bar)&&getComputedStyle(bar).opacity!=='0'&&!!act&&act.querySelector('button[data-a]');
- /* 미션 액션(퀴즈 풀기)만 채움 버튼 */D.querySelectorAll('#actorMenu button,#ctxbar button').forEach(b=>{const m=String(/^퀴즈 풀기$/.test(b.textContent.trim()));if(b.dataset.mission!==m)b.dataset.mission=m});
+ /* 미션 액션(퀴즈 풀기)만 채움 버튼 */D.querySelectorAll('#actorMenu button,#ctxbar button').forEach(b=>{const m=String(/^퀴즈 풀기$/.test(b.textContent.trim()));if(b.dataset.mission!==m)b.dataset.mission=m;if(!b.classList.contains('cine-npc-choice')){b.classList.add('cine-hud-action');b.dataset.style=m==='true'?'emphasis':'liquid';b.dataset.size='medium'}else if(b.classList.contains('cine-hud-action')){b.classList.remove('cine-hud-action');delete b.dataset.style;delete b.dataset.size}});
  {const hv=String(!live);if(root.dataset.hide!==hv)root.dataset.hide=hv}if(!live)return;
  const kind=D.body.classList.contains('inhall')||zone[0]==='H'?'hall':(zone==='B'||zone==='P')?'club':'lobby';
  setH(base,kind!=='lobby');setH(layer,kind==='lobby');

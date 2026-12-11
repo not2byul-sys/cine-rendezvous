@@ -315,3 +315,14 @@ test('TO-BE 전환 목록은 적힌 파일 · 선택자 · 속성 · 값에서�
   // 필수 칸이 빠지면 형식 오류
   assert.ok(drift.run({ adopted: entries.map(e => ({ ...e, approvedBy: '' })) }).adoptProblems.length > 0);
 });
+
+test('Live context actions consume the approved liquid HUD master, not opaque pseudo-elements', () => {
+  const app=fs.readFileSync(path.join(__dirname,'../ui545/app.css'),'utf8');
+  const js=fs.readFileSync(path.join(__dirname,'../ui545/app.js'),'utf8');
+  const master=fs.readFileSync(path.join(__dirname,'../ui545/components/hud-master.css'),'utf8');
+  assert.ok(js.includes("b.classList.add('cine-hud-action')"));
+  assert.ok(js.includes("b.dataset.style=m==='true'?'emphasis':'liquid'"));
+  assert.ok(master.includes('--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(1.8)'));
+  assert.ok(app.includes('background:var(--cine-action-glass-background)!important'));
+  assert.doesNotMatch(app,/button:not\(\.cine-npc-choice\).*::before\{[^}]*background:rgba\(46,26,32,\.(82|92)\)/);
+});

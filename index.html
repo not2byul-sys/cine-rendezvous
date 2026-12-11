@@ -7896,7 +7896,7 @@ html body #pn[id] .pin>div:last-child:has(>button.p):not(:has(>:not(button))){ba
  for(const {mesh,original} of active.scarves){const a=mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){const j=i*3,y=original[j+1],weight=Math.max(0,Math.min(1,(1.15-y)/.5));a.setXYZ(i,original[j]+Math.sin(t*7+weight*4)*.035*weight*gust,y,original[j+2]+.065*weight*gust)}a.needsUpdate=true;mesh.geometry.computeVertexNormals()}
  raf=requestAnimationFrame(tick)}
  window.entryDoorPlay=()=>{if(active||!me||curZone(me)!=='L0')return;const scarves=[];[me,...NPCS.filter(n=>n!==me&&!n.userData.remote)].forEach(n=>{if(!n.visible||Math.hypot(n.position.x,n.position.z-LD)>5)return;n.traverse(o=>{if(o.userData.entryScarf&&o.geometry?.attributes.position)scarves.push({mesh:o,original:o.geometry.attributes.position.array.slice()})})});active={start:performance.now(),scarves};
- if(!CinemaAudio.muted){CinemaAudio.unlock();CinemaAudio.tone(1530,1500,.55,.075,.28,'entry-door');CinemaAudio.tone(2180,2110,.38,.035,.31,'entry-door');CinemaAudio.noise(3.7,620,.13,.38,'entry-door');CinemaAudio.noise(3.1,190,.085,.55,'entry-door');CinemaAudio.tone(98,72,2.6,.025,.8,'entry-door');CinemaAudio.noise(.15,420,.08,4.85,'entry-door')}
+ if(!CinemaAudio.muted){CinemaAudio.unlock();/* 12/12 00:35 서인님: 문 열 때 바람 소리(잡음 2 · 낮은 울림 · 닫힘 쿵) 삭제, 연말 종소리만 은은하게 */CinemaAudio.tone(1530,1500,.9,.045,.28,'entry-door');CinemaAudio.tone(2180,2110,.6,.02,.31,'entry-door');CinemaAudio.tone(1760,1730,.9,.03,.78,'entry-door');CinemaAudio.tone(2350,2300,.6,.014,.8,'entry-door')}
  raf=requestAnimationFrame(tick)};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)restore()});
 })();

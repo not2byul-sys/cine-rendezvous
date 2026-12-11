@@ -1141,7 +1141,7 @@ const LP_FLOORT=[];{const mk_=(rx,ry)=>{const t=LOBBYT.clone();LP_FLOORT.push(t)
 /* 뒷벽 */
 wseg(-1.7,LW,0,4.3,LB-.2,MU2)/* 12/11 칸반 47: 살롱(x<-1.9)이 뒤로 이어지므로 1층 뒷벽은 그 오른쪽만 */;wseg(-LW,LW,4.3,8.8,LB-.2,MU2);B(2*LW,.22,.06,FRAME,0,4.42,LB+.03);
 /* 왼쪽 벽: 회반죽 + 마호가니 걸레받이 */
-wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);B(.1,.2,LD,FRAME,-LW+.24,.1,LD/2);B(.1,.25,BF-LB,FRAME,-LW+.24,4.32,(BF+LB)/2);
+wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);B(.1,.2,LD-BF,FRAME,-LW+.24,.1,(LD+BF)/2)/* 12/11 18:51 서인님 제보: 살롱이 열리면서 로비 서쪽 걸레받이 끝(z 0~2)이 살롱 바닥에 막대기처럼 드러남 → 로비 구간만 */;B(.1,.25,BF-LB,FRAME,-LW+.24,4.32,(BF+LB)/2);
 /* 오른쪽 벽: 오렌지 + 매점 알코브 (z 10~20) */
 wsegX(LB,LD,0,4.3,LW,MU2);wsegX(LB,LD,4.3,8.8,LW,MU2);B(.1,.2,LD,FRAME,LW-.24,.1,LD/2);B(.1,.25,BF-LB,FRAME,LW-.24,4.32,(BF+LB)/2);
 /* 앞벽 */
@@ -2937,7 +2937,7 @@ function sayB(c,t,dur=5){dur=Math.max(1,Math.min(dur,20));if(!String(noEmo(txT(t
 function sayX(c,t,dur=5){/* QA240: 이모지 그대로 보이는 말풍선 */const u=c.userData;qa481One(c);if(u.b)c.remove(u.b);const s=bubble(String(t));qa78Bubble(c,s);c.add(s);u.b=s;u.bt=dur;setTimeout(()=>{if(u.b===s){c.remove(s);u.b=null}},dur*1000+400)}
 const TRIVIA=['최초의 유료 영화 상영은 1895년 파리, 뤼미에르 형제였어요','「열차의 도착」을 보고 관객이 놀라 피했다는 전설, 들어봤어요?','유성영화 시대는 1927년 「재즈 싱어」로 열렸죠','「오즈의 마법사」에서 흑백이 컬러로 바뀌는 순간, 기억나요?','「시민 케인」의 마지막 말 \'로즈버드\'… 뭔지 아세요?','히치콕 감독은 자기 영화에 늘 잠깐씩 얼굴을 비췄어요. 찾아보는 재미가 있죠','칸 최고상은 황금종려상, 베를린은 황금곰상, 베니스는 황금사자상!','「기생충」은 아카데미 작품상을 받은 첫 비영어 영화예요','필름 영화는 1초에 24프레임으로 돌아가요','누벨바그 하면 고다르와 트뤼포죠. 「네 멋대로 해라」 봤어요?','부산국제영화제는 1996년에 처음 열렸어요','「하녀」(1960), 김기영 감독의 걸작이에요. 지금 봐도 서늘하죠','「8월의 크리스마스」(1998), 한국 멜로의 교과서 같은 작품이에요','시네마스코프 와이드스크린은 1953년 「성의」로 처음 선보였어요','미국에선 팝콘을 먹으면서 영화를 본다더라고요'/* QA463 */,'아카데미 시상식은 1929년에 처음 열렸어요','「메트로폴리스」(1927)는 SF 영화의 출발점 같은 작품이에요','「라라랜드」 오프닝은 실제 고속도로 램프에서 찍었어요','「시네마 천국」 마지막 키스 장면 몽타주… 볼 때마다 울컥해요','이런 단관 극장, 요즘은 정말 귀하답니다','질문! 극장에서 처음 본 영화가 뭐였어요?','질문! 인생 영화를 딱 한 편만 꼽는다면?','질문! 엔딩 크레딧은 끝까지 보는 편이에요?','질문! 혼자 보는 영화, 좋아해요?','질문! 흑백 영화도 즐겨 보나요?'].sort(()=>Math.random()-.5);
 const BUFF=mk('알프레도 할아버지',0x5b3a2a,{ch:'C01',critic:true,coat:0x776653,pat:['hound',0x776653,0x635644],vest:0x665e4b,shirt:0xe6dcc7,tie:null,pants:0x4a4540,hat:'beret',hatc:0x4b443d,scarf:0x754b43,camera:false,bag:null,glasses:0x594b38,stache:null,hair:0xb2aaa0,hs:'short'});BUFF.userData.buff=1;NPCS.push(BUFF);
-{const sp=SPOTS.filter(q=>q.kind==='sofa'&&q.zone==='L0'&&!q.taken&&q.x>-7&&q.z<9).sort((a,b)=>a.x-b.x)[0];if(sp){sp.taken=BUFF;BUFF.userData.home=sp;setTimeout(()=>{sp.taken=null;sit(BUFF,sp)},0)}}
+{const sp=SPOTS.filter(q=>q.kind==='sofa'&&q.zone==='L0'&&!q.taken&&q.x>-7&&q.z<9&&q.z>BF+.3/* 12/11 18:52 서인님: 살롱 소파가 생기면서 알프레도 할아버지가 살롱으로 옮겨 앉던 것 → 원래 로비 의자 자리 */).sort((a,b)=>a.x-b.x)[0];if(sp){sp.taken=BUFF;BUFF.userData.home=sp;setTimeout(()=>{sp.taken=null;sit(BUFF,sp)},0)}}
 /* QA239: 로비 상주 인물 3명 — 알프레도 맞은편에서 책 읽는 감독, 계단 앞 원형 소파에서 전화하는 시네필, 테이블에서 에스프레소 마시는 할머니 */
 setTimeout(function(){/* 원형 소파·테이블이 다 만들어진 뒤 */const near=(x,z,k)=>SPOTS.filter(q=>q.zone==='L0'&&q.kind===k&&!q.taken).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
  const seat=(name,sp,after)=>{const c=mk(name,0,LOOK[name]);c.userData.npc=1;c.userData.resident=1;NPCS.push(c);if(!sp)return c;sp.taken=c;c.userData.home=sp;setTimeout(()=>{sp.taken=null;sit(c,sp);c.userData.static=1;try{after&&after(c)}catch(e){}},0);return c};

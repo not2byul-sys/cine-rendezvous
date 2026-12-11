@@ -34,6 +34,9 @@
 .cine-slot{position:relative;display:flex;flex-direction:column;gap:var(--spacing-0);padding:var(--spacing-0);border-radius:var(--size-inventory-slot-radius);overflow:hidden;background:var(--color-inventory-label);width:100%}
 .cine-slot__media{display:block;width:100%;aspect-ratio:1;overflow:hidden}
 .cine-slot__media>img{display:block;width:100%;height:100%;object-fit:cover}
+/* 1:1 아이템 그림(가방 슬롯 기준 · 12/11 서인님 지시): 어두운 매체 배경 위에 68% 크기로 가운데 · contain. 가방 · 선물 · 주문이 같은 규칙을 쓴다. */
+.cine-slot__media[data-fit="item"]{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);aspect-ratio:1;background:var(--ds-p-color-39252c)}
+.cine-slot__media[data-fit="item"]>img{width:68%;height:68%;object-fit:contain;object-position:center}
 .cine-slot__label{display:flex;flex-direction:column;gap:var(--size-inventory-label-gap);padding:var(--inventory-top-padding) var(--inventory-side-padding) var(--inventory-bottom-padding);min-width:0;background:var(--color-inventory-label)}
 .cine-slot__name{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-13);color:var(--cine-modal-ink)}
 .cine-slot__subtitle{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}

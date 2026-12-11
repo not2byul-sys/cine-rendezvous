@@ -17,6 +17,10 @@
 .cine-film-info__art,.cine-film-photo__art{width:100%;aspect-ratio:390/220;overflow:hidden;background:var(--ds-p-color-f5ebdf1f)}
 .cine-film-info__art>img,.cine-film-photo__art>img{width:100%;height:100%;display:block;object-fit:cover}
 .cine-film-info__metadata{display:flex;flex-direction:column;gap:var(--spacing-6)}
+.cine-film-info__title,.cine-film-info__meta,.cine-film-info__synopsis{margin:var(--spacing-0)}
+/* Pattern / 영화 정보(Figma 531:5614): 모달 높이 토큰 580, 헤더 · 본문 · 하단 사이 24 */
+.vc-modal.cine-dialog-frame:has(>.cine-dialog-body>.cine-film-info){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-24)));height:var(--ds-rsp-modal-media-info-height);max-height:calc(100dvh - var(--spacing-24))}
+.vc-modal.cine-dialog-frame:has(>.cine-dialog-body>.cine-film-info)>.cine-dialog-body{flex:1 1 auto;margin-block:var(--spacing-24)}
 .cine-film-info__title{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-film-heading-tracking);color:var(--cine-modal-ink)}
 .cine-film-info__synopsis{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--cine-type-artwork-family-pretendard);color:var(--cine-modal-ink);overflow-wrap:anywhere}
 .cine-film-photo{gap:var(--ds-rsp-modal-body-gap-tight)}

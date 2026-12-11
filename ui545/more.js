@@ -57,7 +57,7 @@ if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295O
    const slot=E('article','cine-slot');slot.dataset.state='default';
    const button=B('',()=>{if(used||!modal.isOpen()||!root.isConnected||!modal.element.contains(root))return;used=true;if(modal.close('gift-select'))choose(i);else used=false},'cine-gift-choice');
    button.setAttribute('aria-label',x.nm+' 선물하기');
-   const media=E('div','cine-slot__media cine-media');media.dataset.kind=x.t==='card'?'gift-card':'gift-object';
+   const media=E('div','cine-slot__media cine-media');media.dataset.kind=x.t==='card'?'gift-card':'gift-object';if(x.t!=='card')media.dataset.fit='item';
    const fallback=()=>{media.replaceChildren(E('span','cine-media__unavailable',x.em||'이미지 없음'))};
    if(x.img){const img=E('img');img.alt='';img.src=x.img;img.onerror=fallback;media.append(img)}else fallback();
    const label=E('div','cine-slot__label');label.append(E('strong','cine-slot__name',x.nm));

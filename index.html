@@ -3341,6 +3341,7 @@ function qa19TapMark(p,zone){let m=QA19_TM;if(!m.g){const g=new THREE.Group();g.
  const y=me?targetY({position:{x:p.x,z:p.z},userData:me.userData}):p.y;m.g.position.set(p.x,(isFinite(y)?y:p.y)+.035,p.z);m.g.visible=true;m.t=0;m.zone=zone;m.r1.scale.setScalar(.35);m.r1.material.opacity=.95}
 function qa19TapTick(dt){const m=QA19_TM;if(!m.g||m.t<0)return;m.t+=dt;const k=Math.min(1,m.t/.6),e=1-Math.pow(1-k,3);m.r1.scale.setScalar(.35+e*.85);m.r1.material.opacity=.95*(1-k);if(k>=1){m.g.visible=false;m.t=-1}}
 R.domElement.addEventListener('pointerup',e=>{if(!me||!pd||Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8||performance.now()-pd.t>500)return;
+ if(qaNpcTalkLock())return/* 12/11: NPC 대화 중에는 '다음에 봐요' 전까지 바닥 · 다른 대상 누르기를 받지 않음 */;
  QA20.obj=null;QA20.follow=null;if(window.QA255&&QA255.sel){QA255.sel=null;hudUpd()}mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mv,C);if(EAT&&!EAT.cancel&&me){const mh=AVATAR_HITS.find(h=>h.userData.giftAvatar===me);if(mh&&rc.intersectObject(mh,false).length){qa365Stop(true);return}}/* QA365: 먹는 중에 내 캐릭터를 누르면 왼쪽에 그만 먹기 */
  const az=curZone(me),objs=[...(window.QA255HIT||[]).filter(h=>h.visible!==false&&!h.userData.qa255?.it?.del&&(!h.userData.qa255?.it||(h.userData.qa255.it.lvl||0)===(az==='L1'?1:0))),...AVATAR_HITS.filter(h=>h.userData.giftAvatar!==me&&h.userData.giftAvatar.visible&&curZone(h.userData.giftAvatar)===az),...INTER.filter(o=>!o.userData.questZone||(o.userData.questZone===az&&o.visible!==false)),...spotMeshes,...floors.filter(f=>!f.userData.zone||f.userData.zone[0]!=='H'||f.userData.zone===az),...CFG.HALLS.filter(h=>'H'+h.id===az).flatMap(h=>[HALLN[h.id].IC,HALLN[h.id].IB])];
  const hs=rc.intersectObjects(objs.filter(o=>!(o.userData.exitH&&C.position.z>-.7)),false);if(!hs.length)return;if(!$('sitbox').hidden&&!(hs[0].object.isInstancedMesh))hideSit();window.__qaLastHit=null;const h=hs.find(q=>q.object.userData.prio)||(()=>{const f=hs[0];if(f&&f.object.material&&f.object.material.visible===false&&!f.object.userData.spot){const sp=hs.find(q=>q.object.userData.spot&&q.distance-f.distance<3.2);if(sp)return sp}return f})()/* QA260: 투명 클릭 영역(트리 등) 안에 있는 의자·소파를 누르면 앉기 우선 */,o=h.object,ud=o.userData;window.__qaLastHit={point:h.point.clone(),normal:h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):null,obj:h.object};
@@ -3598,7 +3599,9 @@ let GIFT_TARGET=null;const GIFT_EATERS=new Set();
 let GIVE_OFFER=null;
 /* QA06: one selection lifecycle for NPCs, the flower seller and peers. */
 let ACTOR_SESSION=null;
+function qaNpcTalkLock(){try{return !!(ACTOR_SESSION&&ACTOR_SESSION.phase==='menu'&&$('actorMenu')?.dataset.dialogue==='npc')}catch(e){return false}}
 function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;const el=$('actorMenu');if(el)el.remove();GIFT_TARGET=null;if(!session)return;
+ if(session.cam){try{camPitchT=session.cam.pitch;camDistT=session.cam.dist}catch(e){}}
  const u=session.target.userData;u.interactionPause=false;
  if(me&&me.userData.after===session.finish){me.userData.path=[];me.userData.after=null;me.userData.spot=null;me.userData.navRequest=null}
  if(!u.giftEating&&!u.flowerPurchase){u.path=session.saved.path;u.spot=session.saved.spot;u.after=session.saved.after;u.roamActive=session.saved.roamActive}
@@ -3642,6 +3645,7 @@ function selectAvatar(target,opt={}){if(!me||!target||target===me||!target.visib
  session.gift=!!opt.gift;const seatNear=!!me.userData.seat&&Math.hypot(target.position.x-me.position.x,target.position.z-me.position.z)<3.2;/* QA94: 앉은 채 가까운 상대는 일어나지 않고 바로 메뉴 */if(me.userData.seat&&!seatNear)standUp(me,true);const point=seatNear?null:qaNpcReachablePoint(target);if(!seatNear&&!point){dismissActor();toast('다가갈 수 있는 자리가 없어요');return}
  session.finish=()=>{if(ACTOR_SESSION!==session)return;if(!target.visible||curZone(target)!==curZone(me)){dismissActor();return}
   if(!me.userData.seat)me.rotation.y=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);if(typeof qa317Face==='function')qa317Face(target)/* QA317: 서 있으면 몸을, 앉아 있으면 고개를 내 쪽으로 */;else if(!u.seat)target.rotation.y=Math.atan2(me.position.x-target.position.x,me.position.z-target.position.z);GIFT_TARGET=target;
+  if(!u.remote&&!me.userData.seat&&typeof camYaw!=='undefined'){/* 12/11 서인님 지시: NPC 를 누르면 늘 같은 구도 — 내 캐릭터 어깨 너머로 NPC 가 오른쪽에 오게 카메라를 돌리고 대화가 끝나면 원래대로 */try{session.cam={yaw:camYaw,pitch:camPitchT,dist:camDistT};const th=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);let want=th+.62;while(want-camYaw>Math.PI)want-=Math.PI*2;while(want-camYaw<-Math.PI)want+=Math.PI*2;camYaw=want;yawV=0;camPitchT=.2;camDistT=4.2}catch(e){}}
   if(u.remote){session.phase='menu';showActorMenu(target)}
   else if(HELD.length&&(session.gift||!(u.counterStaff&&!u.trayVendor)&&!(typeof STAFF!=='undefined'&&Object.values(STAFF).includes(target)))){/* QA94: 직원·검표원은 들고 있어도 첫 반응 동일(선물은 하단 '선물하기') · QA15: 꽃 포함 들고 있는 모든 물건을 NPC·직원 누구에게나 선물 · QA271: 누르면 늘 자기소개 */npcCard(target,u.displayName);session.phase='menu';showActorMenu(target,true)}
   else if(typeof STAFF!=='undefined'&&Object.keys(STAFF).some(h=>STAFF[h]===target)&&(()=>{const hid=+Object.keys(STAFF).find(h=>STAFF[h]===target),t=nowS();return !CLOSEDH.has(hid)&&!TK.some(k=>k.hall===hid&&k.end>t)})()){/* QA16·17: 티켓 없이 검표원 선택 시 말풍선 안내 */session.phase='greeting';qa17NoTicket(target)}
@@ -3671,19 +3675,12 @@ function cinePlaceNpcPopover(){
  const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0;
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
- const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
- const speech=[target.userData.b,me?.userData.b].map(sprite=>cineSpeechRect(sprite,C,innerWidth,innerHeight)).filter(Boolean);
- // Reserve projected avatar silhouettes as well as dialogue bubbles; prefer side placement.
- for(const avatar of [target,me]){
-  if(!avatar?.visible)continue;
-  const pts=[];
-  for(const xx of [-.55,.55])for(const yy of [0,3.05])for(const zz of [-.55,.55]){
-   const p=avatar.localToWorld(new THREE.Vector3(xx,yy,zz)).project(C);
-   if(p.z>=-1&&p.z<=1)pts.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2});
-  }
-  if(pts.length)speech.push({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))});
- }
- const q=cineNpcPopoverPlacement({x,y,w,h,left:vx,top:vy,right:vx+vw,bottom,mobile:vw<=699,speech});
+ /* 12/11 서인님 지시(칸반 19 · 27): 말풍선 · 아바타를 피해 다니던 배치를 없애고, 항상 NPC 오른쪽 옆 · 머리 높이에서 시작하도록 고정. 오른쪽에 자리가 없을 때만 왼쪽. */
+ const pts=[];for(const xx of [-.45,.45])for(const yy of [0,2.15])for(const zz of [-.45,.45]){const q_=target.localToWorld(new THREE.Vector3(xx,yy,zz)).project(C);if(q_.z>=-1&&q_.z<=1)pts.push({x:(q_.x+1)*innerWidth/2,y:(1-q_.y)*innerHeight/2})}
+ if(!pts.length)return;
+ const npcL=Math.min(...pts.map(q_=>q_.x)),npcR=Math.max(...pts.map(q_=>q_.x)),headY=Math.min(...pts.map(q_=>q_.y)),GAP=12/* cineNpcPopoverPlacement 의 gap */,NEAR=4/* 캐릭터 옆 간격(px) */;
+ let q=cineNpcPopoverPlacement({x:npcR-GAP+NEAR,y:headY,w,h,left:vx,top:vy,right:vx+vw,bottom,mobile:vw<=699,speech:[]});
+ if(q&&q.side==='left')q=Object.assign({},q,{x:Math.max(vx+12,npcL-NEAR-w)});
  // Keep a blocked menu measurable so it can return as soon as room opens up.
  el.dataset.placement=q?.side||'blocked';
  if(!q)return;
@@ -3747,7 +3744,7 @@ function actorGift(){if(!ACTOR_SESSION)return;ACTOR_SESSION.phase='panel';const 
 function openGift(target){selectAvatar(target)}
 function actorClub(){dismissActor();trapShow(true);if(BUFF)sayB(BUFF,'저 책장 뒤 비밀문으로 가보게나',5);if(!me)return;if(me.userData.seat)standUp(me,true);walkTo(me,TRAP.x+.8,TRAP.z,'L0',{avoidFurniture:true,after:()=>{me.rotation.y=-Math.PI/2;toast('비밀문을 눌러 들어가세요');hudUpd()}})}
 Object.assign(A,{actorGift,actorUse,actorClub,actorBye:()=>{const g=ACTOR_SESSION?.target;if(g?.userData.b){g.remove(g.userData.b);g.userData.b=null}if(me?.userData.b){me.remove(me.userData.b);me.userData.b=null}dismissActor()}});/* QA75: 말걸기(채팅창 자동 열기) 액션 제거 */
-document.addEventListener('pointerdown',e=>{if(ACTOR_SESSION&&!e.target.closest('#actorMenu,#pn,#mpchat,[data-a="mpchat"],[data-a="camshot"],[data-src="camshot"]'))dismissActor()});
+document.addEventListener('pointerdown',e=>{if(ACTOR_SESSION&&!e.target.closest('#actorMenu,#pn,#mpchat,[data-a="mpchat"],[data-a="camshot"],[data-src="camshot"]')){/* 12/11 서인님 지시: NPC 대화는 '다음에 봐요'를 누를 때까지 유지 — 바깥을 눌러도 닫지 않는다(다른 유저 메뉴 · 다가가는 중은 예전처럼 닫힘) */if(qaNpcTalkLock())return;dismissActor()}});
 function giftMenu(){const target=GIFT_TARGET;if(!target)return;if(!HELD.length){toast('선물할 물건이 없어요');return}if(target.userData.giftEating){toast('지금 선물을 받고 있어요');return}const ok=i=>i!==eatingI()&&!HELD[i].slow;if(!HELD.some((_,i)=>ok(i))){toast('먹는 중인 건 선물할 수 없어요');return}if(HELD.length===1){confirmGift(0);return}panel('<h3>'+esc(target.userData.displayName)+'에게 주기</h3><p class="sub">건네줄 선물을 골라주세요.</p>'+HELD.map((it,i)=>'<div class="rw"><b>'+esc(IT[it.k][1])+''+'</b><button data-a="giftchoose" data-i="'+i+'"'+(ok(i)?'':' disabled')+'>'+(ok(i)?'선택':'먹는 중')+'</button></div>').join(''))}/* QA94: 먹는 중인 건 제외 · 손에 든 것 표시 */
 function confirmGift(index){const target=GIFT_TARGET,it=HELD[index];if(!target||!it)return;if(index===eatingI()||it.slow){toast('먹는 중인 건 선물할 수 없어요');return}GIVE_OFFER=null;closePanel();giveItem(index)}/* QA94: 대상·물건을 고른 뒤 다시 묻지 않고 바로 건넴 */
 function acceptGift(){const offer=GIVE_OFFER;GIVE_OFFER=null;if(!offer)return;const index=HELD.indexOf(offer.item);if(index<0){closePanel();toast('이미 전달한 선물이에요');return}GIFT_TARGET=offer.target;giveItem(index)}
@@ -4151,7 +4148,7 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.1),t=clk.elapsedTime;if(window.__wx)__wx(dt,t);if(space>0)idleScreen(space,t);
  if(me){const u=me.userData;u.manualMoving=false;
   if(!u.seat&&!u.flowerPurchase){{if(K.q)camYaw+=dt*1.8;if(K.e)camYaw-=dt*1.8}const fw=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),sd=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),cfx=Math.sin(camYaw),cfz=Math.cos(camYaw),dx=cfx*fw-cfz*sd,dz=cfz*fw+cfx*sd;
-   if((dx||dz)&&ACTOR_SESSION)dismissActor();qaManualMove(me,dx,dz,dt);}
+   if((dx||dz)&&qaNpcTalkLock()){dx=0;dz=0}/* 12/11: NPC 대화 중에는 걷지 않고 구도 유지 */if((dx||dz)&&ACTOR_SESSION)dismissActor();qaManualMove(me,dx,dz,dt);}
   const p=me.position,s=u.seat,zn=curZone(me);if(window.__lzn&&window.__lzn!==zn&&!s)alignSpaceCamera(me);window.__lzn=zn;
   if(zn[0]==='H'){
   if(!s||(s.kind==='cine'&&!CWIDE)){const H=HALLN[s?s.hall:+zn[1]];/* QA219: 상영관에선 걸을 때도 상영 뷰 그대로 *//* 관람 시점: 스크린 정중앙 높이에서 정면(직사각형). live = 뒤로 물러나 앞줄 관객이 함께 보임 */{/* QA127: 모든 좌석이 같은 정면 시점 — 스크린은 늘 정면 직사각형, 내 자리가 보일 만큼만 같은 축으로 줌아웃 */const hv=new THREE.Vector3(),u_=me&&me.userData;if(u_&&u_.head)u_.head.getWorldPosition(hv);else hv.set(H.cx,H.base+1.2,0);qa127Cam(H,hv,cp,lk)}H.dw.forEach(m=>m.visible=cp.z<-.7);}

@@ -6,7 +6,7 @@ test('QA484: 새 UI 레이어는 운영 스크립트 뒤에, 정해진 순서로
  const i=n=>html.indexOf(n);for(const n of ['ui545/proto.css','ui545/app.css','ui545/proto.js','ui545/app.js','ui545/inv.js','ui545/panels.js'])assert.ok(i(n)>0,n);
  assert.ok(i('ui545/proto.js')<i('ui545/app.js')&&i('ui545/app.js')<i('ui545/inv.js')&&i('ui545/inv.js')<i('ui545/panels.js'));
  assert.ok(i('ui545/proto.js')>html.lastIndexOf('<script id="'),'운영 스크립트가 모두 끝난 뒤에 실려야 한다')});
-test('QA484: 핸드오프 컴포넌트가 그대로 들어 있다',()=>{for(const n of ['window.createCinemaHUD=','window.createCinemaModal=','window.openCinemaOrder=','window.cinemaTicketPreview=','433.97265625'])assert.ok(proto.includes(n),n);
+test('QA484: 핸드오프 컴포넌트가 그대로 들어 있다',()=>{for(const n of ['window.createCinemaHUD=','window.createCinemaModal=','window.openCinemaOrder=','window.cinemaTicketPreview=','const TICKET_ART=','192.756'/* 12/11: 티켓 = Figma 1580:14998 · 1694:27729 공통 cine-ticket */])assert.ok(proto.includes(n),n);
  assert.ok(pcss.includes('.vc-modal{')&&pcss.includes('.vc-hud .vc-dock')&&!/(^|\})\s*(html|body)\s*\{/.test(pcss),'데모용 html·body 규칙은 빼야 한다')});
 test('QA484: 끄는 스위치(?ui545=0)가 있다',()=>{assert.ok(app.includes('ui545=0'))});
 test('QA484: 데모의 가짜 데이터·테스트 문구·localStorage 시뮬레이션은 들여오지 않는다',()=>{const mine=app+inv+pan;

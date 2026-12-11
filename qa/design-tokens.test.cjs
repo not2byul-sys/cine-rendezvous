@@ -157,12 +157,12 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   /* 12/07 사용자 결정(607ea78): 모든 퀵바는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8.
      예전의 퀵바 전용 변수(--hud-c-dock-blur)는 없어졌고 퀵바는 공통 변수(--hud-c-blur)를 쓴다. */
   assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
-  // Legacy fallback is not the live master. The shared HUD uses the Figma effect token
-  // (same master value as integration 612d774); do not restore a screen override.
+  // Legacy fallback is not the live master. Preserve the user-approved live glass
+  // in the shared master (607ea78), not a screen override.
   assert.match(app, /#ui545 \.vc-hud \.vc-dock:where\(:not\(\.cine-hud-dock\)\)\{[^}]*backdrop-filter:var\(--hud-c-blur\)/);
   assert.doesNotMatch(app, /#ui545 \.vc-hud \.vc-dock\{[^}]*backdrop-filter:/);
   const master = fs.readFileSync(path.join(__dirname, '../ui545/components/hud-master.css'), 'utf8');
-  assert.match(master, /#ui545 \.vc-hud\.vc-zone-hud\[data-zone\] \.vc-dock\.cine-hud-dock\[data-playing="true"\][^{}]*\{[^}]*backdrop-filter:blur\(calc\(var\(--effect-blur-18\) \/ 2\)\)/);
+  assert.match(master, /#ui545 \.vc-hud\.vc-zone-hud\[data-zone\] \.vc-dock\.cine-hud-dock\[data-playing="true"\][^{}]*\{[^}]*backdrop-filter:blur\(var\(--effect-blur-18\)\) saturate\(1\.8\)/);
   assert.match(runtime, /E\('nav','vc-dock cine-hud-dock'\)/);
   assert.doesNotMatch(app, /--hud-c-dock-blur/);
   assert.match(app, /svg:not\(\[data-figma-playing-icon\]\)/);
@@ -328,3 +328,26 @@ test('TO-BE 전환 목록은 적힌 파일 · 선택자 · 속성 · 값에서�
   // 필수 칸이 빠지면 형식 오류
   assert.ok(drift.run({ adopted: entries.map(e => ({ ...e, approvedBy: '' })) }).adoptProblems.length > 0);
 });
+
+test('Live context actions consume the approved liquid HUD master, not opaque pseudo-elements', () => {
+  const app=fs.readFileSync(path.join(__dirname,'../ui545/app.css'),'utf8');
+  const js=fs.readFileSync(path.join(__dirname,'../ui545/app.js'),'utf8');
+  const master=fs.readFileSync(path.join(__dirname,'../ui545/components/hud-master.css'),'utf8');
+  assert.ok(js.includes("b.classList.add('cine-hud-action')"));
+  assert.ok(js.includes("const style=m==='true'?'emphasis':'liquid'"));
+  assert.ok(js.includes("if(b.dataset.style!==style)b.dataset.style=style"));
+  assert.ok(master.includes('--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(1.8)'));
+  assert.ok(master.includes('.cine-hud-glass-control.vc-glass'));
+  assert.ok(js.includes("b.classList.add('cine-hud-glass-control')"));
+  assert.ok(app.includes('background:var(--cine-action-glass-background)!important'));
+  assert.doesNotMatch(app,/button:not\(\.cine-npc-choice\).*::before\{[^}]*background:rgba\(46,26,32,\.(82|92)\)/);
+});
+
+ test('Selected object context actions are composed once before rendering and bound synchronously', () => {
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const app=fs.readFileSync(path.join(__dirname,'../ui545/app.js'),'utf8');
+ assert.ok(html.includes('window.qa255ContextActions(X)'));
+ assert.ok(html.includes('window.UI545?.bindContextActions?.(cb)'));
+ assert.ok(app.includes('U.bindContextActions=bindContextActions'));
+ assert.ok(!html.split('\n').some(line=>line.includes("hudUpd=function")&&line.includes('QA255.sel')&&line.includes('cb._h=null')));
+ });

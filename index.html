@@ -931,7 +931,7 @@ const CinemaAudio={muted:store.get('aic.audio.muted')===true,ctx:null,master:nul
  stop(tag){for(const item of [...this.nodes])if(!tag||item.tag===tag){try{item.node.stop()}catch{}this.nodes.delete(item)}},
  prep(order){if(this.prepOrder===order)return;this.stop('prep');this.prepOrder=order;if(order)this.effect('prep',Math.max(.4,order.readyAt-nowS()))},
  speak(text,lang='fr-FR'){if(this.muted||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{const u=new window.SpeechSynthesisUtterance(text),voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.split('-')[0].toLowerCase()));u.lang=lang;if(voice)u.voice=voice;u.rate=.94;u.volume=.85;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch{}},
- setMuted(value){this.muted=!!value;store.set('aic.audio.muted',this.muted);if(this.master&&this.ctx)this.master.gain.setTargetAtTime(this.muted?0:.65,this.ctx.currentTime,.01);if(this.muted){try{window.speechSynthesis?.cancel()}catch{}if(BGM.ctx&&BGM.g){BGM.g.gain.cancelScheduledValues(BGM.ctx.currentTime);BGM.g.gain.setValueAtTime(0,BGM.ctx.currentTime)}}else{this.unlock();this.prepOrder=null}BGM.vol();this.updateButton()},
+ setMuted(value){this.muted=!!value;store.set('aic.audio.muted',this.muted);if(this.master&&this.ctx)this.master.gain.setTargetAtTime(this.muted?0:.65,this.ctx.currentTime,.01);if(this.muted){try{window.speechSynthesis?.cancel()}catch{}}else{this.unlock();this.prepOrder=null}BGM.vol();this.updateButton()},
  updateButton(){const b=$('lobbyMute');if(!b)return;b.hidden=!me||!['L0','L1','B'].includes(curZone(me));b.setAttribute('aria-label',this.muted?'소리 켜기':'소리 끄기');b.setAttribute('aria-pressed',String(this.muted));b.title=this.muted?'소리 켜기':'소리 끄기';b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/>'+(this.muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')+'</svg>'}
 };
 addEventListener('pointerdown',()=>CinemaAudio.unlock(),{passive:true});
@@ -3030,7 +3030,7 @@ const BGM={on:store.get('aic.bgm')!==0,ctx:null,g:null,t:0,bar:0,timer:null,
   for(let k=0;k<4;k++){this.ride(t+k*B,k%2?.018:.012);if(k%2)this.ride(t+k*B+SW,.008)}
   if(Math.random()<.7){const pool=ch.slice(2).map(n=>n+12);let bt=Math.random()<.5?0:.66;for(let q=0;q<3;q++){if(Math.random()<.65)this.note(pool[(Math.random()*pool.length)|0],t+(q+bt)*B,B*.8,.03);bt=Math.random()<.5?0:.66}}
   this.t+=4*B;this.bar++}},
- vol(){if(!this.ctx)return;const sp=me&&me.userData.seat,cine=sp&&sp.kind==='cine',z=me?curZone(me):'L0',target=CinemaAudio.muted||!this.on||cine||z==='B'||z[0]==='H'||(typeof space==='number'&&space>0)?0:.22;/* 지하 아지트(B)에서는 로비 음악 끔 */if(z==='B'||z[0]==='H'||(typeof space==='number'&&space>0)){this.g.gain.cancelScheduledValues(this.ctx.currentTime);this.g.gain.setValueAtTime(0,this.ctx.currentTime)}else this.g.gain.setTargetAtTime(target,this.ctx.currentTime,.8)},
+ vol(){if(!this.ctx)return;const sp=me&&me.userData.seat,cine=sp&&sp.kind==='cine',z=me?curZone(me):'L0',target=!this.on||cine||z==='B'||z[0]==='H'||(typeof space==='number'&&space>0)?0:.22;/* 지하 아지트(B)에서는 로비 음악 끔 */if(z==='B'||z[0]==='H'||(typeof space==='number'&&space>0)){this.g.gain.cancelScheduledValues(this.ctx.currentTime);this.g.gain.setValueAtTime(0,this.ctx.currentTime)}else this.g.gain.setTargetAtTime(target,this.ctx.currentTime,.8)},
  start(){this.init();if(!this.ctx)return;if(this.ctx.state==='suspended')this.ctx.resume();if(!this.timer)this.timer=setInterval(()=>{this.sched();this.vol()},400);this.sched();this.vol()},
  btn(){const b=$('bgmb');if(b){b.innerHTML=lucide(this.on?'music':'musicoff',18);b.title=this.on?'배경음악 끄기':'배경음악 켜기';b.classList.toggle('off',!this.on)}}};
 /* 이모지 최소화: 화면 문구에서 그림문자 제거 */const EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{2604}\u{2606}-\u{2714}\u{2716}-\u{27BF}\u{2B50}\u{2B06}\u{1F1E6}-\u{1F1FF}][️‍\u{1F3FB}-\u{1F3FF}]*(?:‍[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]️?)*\s?/gu,noEmo=t=>String(t).replace(EMO,'').replace(/\s{2,}/g,' ').trim();
@@ -3259,8 +3259,11 @@ function qa20Ctx(zc,inH,sp,cine){const X=[],add=(a,t,x)=>X.push(`<button type="b
    /* QA413: 아지트 영상 멈춤·재생은 화면·영사기 터치로(버튼 없음) */
    if(window.QA306)add('qa306shot','같이 사진 찍기');/* QA338: 사진 찍기는 퀵바 카메라로 *//* QA94: 앉아서도 */;
    if(QA20.follow)add('ctxunfollow','따라가기 멈추기')}}
+ /* QA255: compose selected-object actions before rendering so the same live buttons survive subsequent HUD ticks. */
+ if(window.qa255ContextActions)window.qa255ContextActions(X);
  let cb=$('ctxbar');if(!cb){cb=document.createElement('div');cb.id='ctxbar';cb.setAttribute('role','toolbar');cb.setAttribute('aria-label','지금 할 수 있는 일');document.body.appendChild(cb)}
- const html=X.join('');if(cb._h!==html){cb.innerHTML=html;cb._h=html}cb.hidden=!X.length||!!$('actorMenu')||(typeof LAYED!=='undefined'&&LAYED)}
+ const html=X.join('');if(cb._h!==html){cb.innerHTML=html;cb._h=html;window.UI545?.bindContextActions?.(cb)}
+ const hide=!X.length||!!$('actorMenu')||(typeof LAYED!=='undefined'&&LAYED);if(cb.hidden!==hide)cb.hidden=hide}
 function goSpot(sp){if(sp.kind==='cine'){pickSeat(sp.hall,sp);return}if(me.userData.seat===sp)return;if(sp.taken&&sp.taken!==me){toast('이미 누가 앉아 있어요');return}if(curZone(me)!==sp.zone)return;if(me.userData.seat)standUp(me,true);if(Math.hypot(me.position.x-(sp.x+Math.sin(sp.rot)*.95),me.position.z-(sp.z+Math.cos(sp.rot)*.95))<=.6/* QA70: 이미 의자 앞에 서 있을 때만 바로 앉고, 아니면 의자 앞까지 걸어감 */){NEARSP=null;sit(me,sp);hudUpd();return}me.userData.pendingSeat=sp;NEARSP=sp;let px=sp.x+Math.sin(sp.rot)*.95,pz=sp.z+Math.cos(sp.rot)*.95;{const L=sp.zone==='L1'?1:0;if(blocked(px,pz,L)){let best=null;for(const r of [1.0,1.25,1.5])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=sp.x+Math.sin(a)*r,z=sp.z+Math.cos(a)*r;if(!blocked(x,z,L)&&zoneOf(x,z,L)===sp.zone){const dd=Math.abs(Math.atan2(Math.sin(a-sp.rot),Math.cos(a-sp.rot)));if(!best||dd+r*.3<best[2])best=[x,z,dd+r*.3]}}if(best){px=best[0];pz=best[1]}}}walkTo(me,px,pz,sp.zone,{after:()=>{me.userData.pendingSeat=null;NEARSP=null;sit(me,sp);hudUpd()}});me.userData.pendingSeat=sp;return}/* QA255: 의자 앞까지 걸어가 앉기(아이템 메뉴의 '앉기'에서도 사용) */
 function qa20Obj(act,o,az){const show=()=>{QA20.obj=null;act.fn();hudUpd()};approachObject({...act,fn:show},o)}
 function qa20Tick(dt){if(!me)return;const O=QA20.obj;if(O&&O.pt&&Math.hypot(me.position.x-O.pt.x,me.position.z-O.pt.z)>3.6){QA20.obj=null;hudUpd()}
@@ -3571,8 +3574,8 @@ function hudUpd(){let h='';const zc=me?curZone(me):'L0',inH=zc&&zc[0]==='H',sp=m
    h+=`<button class="fx" data-a="exithall" data-k="${zc[1]}" aria-label="로비로 나가기">${lucide('hallDoor')}<span>${inH?'나가기':'로비로 나가기'}</span></button>`/* QA227: 상영관에선 '나가기' */.replace('data-a="exithall"',zc==='B'?'data-a="goup"':'data-a="exithall"');
  }
  const el=$('act');if(h!==hudLast){el.innerHTML=h;hudLast=h}HUD.style.display='none';CinemaAudio.updateButton();qa384Exit(zc)}
-function qa413Snd(on){let b=document.getElementById('qa413snd');if(!on){if(b)b.hidden=true;return}if(!b){const bar=document.getElementById('mpbar');if(!bar)return;b=document.createElement('button');b.id='qa413snd';b.type='button';b.onclick=e=>{e.stopPropagation();if(typeof CLV!=='undefined'&&CLV&&!CLVFAILED){CLV.muted=!CLV.muted;window.__clubMutedByUser=CLV.muted;if(!CLV.muted){CLV.volume=.75;const r=CLV.play();if(r&&r.catch)r.catch(()=>{})}}else window.__clubMutedByUser=!window.__clubMutedByUser;qa413Snd(true)};bar.appendChild(b)}
- const off=typeof CLV!=='undefined'&&CLV&&!CLVFAILED?CLV.muted:!!window.__clubMutedByUser,k=off?'voloff':'volon';b.hidden=false;b.setAttribute('aria-pressed',String(!off));b.setAttribute('aria-label',off?'아지트 영상 소리 켜기':'아지트 영상 소리 끄기');b.title=b.getAttribute('aria-label');if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=lucide(k,16)}}
+function qa413Snd(on){let b=document.getElementById('qa413snd');if(!on){if(b)b.hidden=true;return}if(!b){const bar=document.getElementById('mpbar');if(!bar)return;b=document.createElement('button');b.id='qa413snd';b.type='button';b.onclick=e=>{e.stopPropagation();CinemaAudio.setMuted(!CinemaAudio.muted);qa413Snd(true)};bar.appendChild(b)}
+ const off=CinemaAudio.muted,k=off?'voloff':'volon';b.hidden=false;b.setAttribute('aria-pressed',String(!off));b.setAttribute('aria-label',off?'소리 켜기':'소리 끄기');b.title=b.getAttribute('aria-label');if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=lucide(k,16)}}
 function qa384Exit(zc){/* QA384: 아지트(B)·영사실(P) 나가기 버튼 — 위치 칩 오른쪽 · QA413: 아지트는 채널 대신 「나가기」, 공유 대신 영상 소리 */document.body.classList.toggle('qa413club',zc==='B');qa413Snd(zc==='B');let b=document.getElementById('qa384x');const t=zc==='B'?['goup','나가기']:zc==='P'?['qa199out','아지트로 나가기']:null;if(!t){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='qa384x';b.type='button';document.body.appendChild(b)}if(b.dataset.a!==t[0]){b.dataset.a=t[0];b.setAttribute('aria-label',t[1]);b.innerHTML=lucide('hallDoor',16)+'<span>'+t[1]+'</span>'}b.hidden=false;try{const ch=document.getElementById('chip'),r=ch&&getComputedStyle(ch).display!=='none'?ch.getBoundingClientRect():null;b.style.left=r&&r.width?(r.right+8)+'px':''/* QA416: 칩 너비가 글자에 맞춰 바뀌므로 칩 바로 오른쪽에 */}catch(e){}}
 function toLobby(){const u=me.userData;u.path=[];u.spot=null;u.after=null;me.position.set(0,0,17.3);u.lvl=0;me.rotation.y=Math.PI;camYaw=camYawS=Math.PI;snapCam=true;closePanel()}
 function exitHall(k){if(!me)return;closePanel();const e=EXIT[k];walkTo(me,e.x,e.z+(k===1?1.6:.8),k===1?'L0':'L1')}
@@ -3658,6 +3661,16 @@ function cinePlaceNpcPopover(){
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
  const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
  const speech=[target.userData.b,me?.userData.b].map(sprite=>cineSpeechRect(sprite,C,innerWidth,innerHeight)).filter(Boolean);
+ // Reserve projected avatar silhouettes as well as dialogue bubbles; prefer side placement.
+ for(const avatar of [target,me]){
+  if(!avatar?.visible)continue;
+  const pts=[];
+  for(const xx of [-.55,.55])for(const yy of [0,3.05])for(const zz of [-.55,.55]){
+   const p=avatar.localToWorld(new THREE.Vector3(xx,yy,zz)).project(C);
+   if(p.z>=-1&&p.z<=1)pts.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2});
+  }
+  if(pts.length)speech.push({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))});
+ }
  const q=cineNpcPopoverPlacement({x,y,w,h,left:vx,top:vy,right:vx+vw,bottom,mobile:vw<=699,speech});
  // Keep a blocked menu measurable so it can return as soon as room opens up.
  el.dataset.placement=q?.side||'blocked';
@@ -3689,7 +3702,10 @@ function cineNpcPopoverPlacement({x,y,w,h,left,top,right,bottom,mobile,speech=[]
  if(px<minX||px>maxX){if(mobile){px=(left+right-w)/2;py=maxY;side='bottom'}else{side='clamped'}}
  px=clamp(px,minX,maxX);
  const fits=(a,b)=>speech.every(r=>a+w+gap<=r.left||a>=r.right+gap||b+h+gap<=r.top||b>=r.bottom+gap);
+ // Try the opposite side before moving vertically, preserving character visibility.
  if(fits(px,py))return {x:px,y:py,side};
+ const opposite=clamp(side==='left'?x+gap:x-gap-w,minX,maxX);
+ if(fits(opposite,py))return {x:opposite,y:py,side:side==='left'?'right':'left'};
 
  const xs=[px,minX,maxX,x+gap,x-gap-w],ys=[py,minY,maxY,y];
  for(const r of speech){
@@ -6109,7 +6125,12 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
  window.qa255Spot=(sp,o)=>{if(curZone(me)!==sp.zone||sp.zone[0]==='H')return false;const it=LAYI.find(i=>i.spots.some(e=>e.s===sp)),k=it&&BY[it.id];if(!k)return false;let tp=topOf(o);{const gs=it.objs.map(e=>e.o).filter(x=>x.isGroup&&x.parent===S);if(gs.length&&!gs.includes(tp))tp=gs.sort((a,b)=>Math.hypot(a.position.x-sp.x,a.position.z-sp.z)-Math.hypot(b.position.x-sp.x,b.position.z-sp.z))[0]}/* QA278: 카드 사진은 앉는 의자 */QA255.sel={k,sp,top:tp,it,d0:Math.hypot(me.position.x-tp.position.x,me.position.z-tp.position.z)};hudUpd();return true};
  window.qa353Front=w=>{const dx=me.position.x-w.x,dz=me.position.z-w.z,l=Math.hypot(dx,dz)||1,r=Math.min(1.1,l);return {x:w.x+dx/l*r,z:w.z+dz/l*r}};/* QA353: 물건 쪽으로 1.1m 앞 */
  window.qa255Pick=(d,o)=>{const w=d.top.getWorldPosition(new THREE.Vector3()),f=qa353Front(w);approachObject({pt:{x:f.x,z:f.z,zone:curZone(me)},fn:()=>{QA255.sel={k:d.k,sp:null,top:d.top,it:d.it,d0:Math.hypot(me.position.x-w.x,me.position.z-w.z)};hudUpd()}},d.top)};/* QA338: 누르면 그 앞까지 감 */
- const _h=hudUpd;hudUpd=function(){const r=_h.apply(this,arguments);try{const cb=$('ctxbar'),s_=QA255.sel;if(cb&&s_){if(Math.hypot(me.position.x-s_.top.position.x,me.position.z-s_.top.position.z)>Math.max(s_.d0||0,4)+3){QA255.sel=null}else{const h='<button type="button" data-a="qa255info">'+(P[s_.k]&&(P[s_.k].kind||P[s_.k].name)?esc(P[s_.k].kind||P[s_.k].name)+' ':'')+'살펴보기</button>'/* QA338 · QA353 · QA364: 제품명 대신 종류(소파·의자·화분) */;let own=false;try{own=!!(P[s_.k]&&qa255Cards.list().some(x=>x.n===P[s_.k].name))}catch(e){}/* QA384: 이미 얻은 아이템은 살펴보기 없음 */if(s_.sp&&own&&!me.userData.seat&&!s_.sp.taken&&curZone(me)===s_.sp.zone){if(!cb.querySelector('[data-a="sitnear"],[data-a="qa255sit"]')){cb.insertAdjacentHTML('afterbegin','<button type="button" data-a="qa255sit">앉기</button>');cb._h=null}if(HELD.some(x=>!isFlower(x.k))&&!cb.querySelector('[data-a="siteat"],[data-a="qa263siteat"]')){cb.insertAdjacentHTML('beforeend','<button type="button" data-a="qa263siteat">앉아서 먹기</button>');cb._h=null}}if(!cb.innerHTML.includes('qa255info'))cb.innerHTML=h+cb.innerHTML,cb._h=null;if(cb.innerHTML.trim())cb.hidden=false}}}catch(e){}return r};
+ /* QA255: produce the complete context action list without replacing or invalidating the DOM after qa20Ctx. */
+ window.qa255ContextActions=X=>{try{const s_=QA255.sel;if(!s_||!me)return;if(Math.hypot(me.position.x-s_.top.position.x,me.position.z-s_.top.position.z)>Math.max(s_.d0||0,4)+3){QA255.sel=null;return}
+ const has=(...keys)=>X.some(h=>keys.some(k=>h.includes('data-a="'+k+'"')));
+ let own=false;try{own=!!(P[s_.k]&&qa255Cards.list().some(x=>x.n===P[s_.k].name))}catch(e){}
+ if(s_.sp&&own&&!me.userData.seat&&!s_.sp.taken&&curZone(me)===s_.sp.zone){if(!has('sitnear','qa255sit'))X.unshift('<button type="button" data-a="qa255sit">앉기</button>');if(HELD.some(x=>!isFlower(x.k))&&!has('siteat','qa263siteat'))X.push('<button type="button" data-a="qa263siteat">앉아서 먹기</button>')}
+ if(!has('qa255info'))X.unshift('<button type="button" data-a="qa255info">'+(P[s_.k]&&(P[s_.k].kind||P[s_.k].name)?esc(P[s_.k].kind||P[s_.k].name)+' ':'')+'살펴보기</button>')}catch(e){}};
  A.qa255sit=()=>{const s_=QA255.sel;QA255.sel=null;if(s_&&s_.sp)goSpot(s_.sp);hudUpd()};
  /* 아이템 3D 컷(투명 배경) */let PR=null;function shot(top){if(!PR){PR=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});PR.setPixelRatio(1)}PR.setSize(480,502,false);
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a6a,1.0));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(2,3,4);sc.add(dl);

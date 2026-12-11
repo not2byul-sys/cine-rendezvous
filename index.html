@@ -5524,7 +5524,7 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
  async function run(){const hall=typeof curSp!=='undefined'&&curSp?curSp.hall:1;if(SHOWN===hall)return;/* 같은 관에서 자리만 옮기면 다시 틀지 않음 */const cine=$('cine');if(!cine)return;const my=++RUN;SHOWN=hall;let box=$('qa110pre');if(box)box.remove();
   const P=get();if(!P.intros.length)return;box=document.createElement('div');box.id='qa110pre';cine.appendChild(box);window.__qa171fade=true;
   holdFilm();const hold=setInterval(()=>{if(my!==RUN){clearInterval(hold);return}holdFilm();if(CUR&&CUR.tagName==='VIDEO'){CUR.muted=MUTED();if(!CUR.__fading)CUR.volume=VOL()}},200);
-  /* QA173: 간식 고르는 창이 떠 있는 동안은 아무것도 시작하지 않음 */while(my===RUN&&document.querySelector('.qa134'))await wait(150);if(my!==RUN)return;
+  /* QA173: 간식 고르는 창이 떠 있는 동안은 아무것도 시작하지 않음 */while(my===RUN&&document.querySelector('.qa134[data-kind="snack"]'))await wait(150)/* 12/12 칸반 26: 자리 옮기기 같은 다른 확인 창(.qa134)이 떠 있으면 상영 전 순서가 영영 멈춰 본편이 시작되지 않던 것 */;if(my!==RUN)return;
   await snow(box,1800,my)/* QA176·186: 뉴스 전에 영사기 필름 노이즈 */;if(my!==RUN)return;
   let last=null,ix=0;for(const f of P.intros){if(my!==RUN)return;if(last)rm(last);MORE=++ix<P.intros.length;last=await clip(box,f.src)}
   clearInterval(hold);if(my!==RUN)return;
@@ -6441,7 +6441,7 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
 })();
 /* QA421: 일시정지 — 영상만 멈추고 자리·화면은 그대로. 이어보기는 멈춘 곳부터(상영 시간표도 멈춘 만큼 뒤로) */
 (function(){const _st=A.qa219stop,_pl=A.qa219play,_cs=A.cstand,_sy=window.syncCine;
- const vid=on=>{/* QA474: 상영 전 영상(뉴스릴 등)도 함께 멈춤·이어 재생 */try{document.querySelectorAll('#qa110pre video').forEach(v=>{on?v.play().catch(()=>{}):v.pause()})}catch(e){}try{document.querySelectorAll('#qa110pre iframe').forEach(f=>{f.__ytPause&&f.__ytPause(!on)})}catch(e){}try{if(curSc&&curSc.film&&curSc.film.src){on?vf.play().catch(()=>{}):vf.pause()}else if(typeof yt!=='undefined'&&yt){on?yt.playVideo():yt.pauseVideo()}}catch(e){}};
+ const vid=on=>{/* QA474: 상영 전 영상(뉴스릴 등)도 함께 멈춤·이어 재생 */try{document.querySelectorAll('#qa110pre video').forEach(v=>{on?v.play().catch(()=>{/* 12/12 칸반 26: 이어보기 때 소리 있는 재생이 막히면 소리 없이라도 멈춘 곳부터 이어 재생(상영 전 영상이 멈춘 채 본편으로 못 넘어가던 것) */v.muted=true;v.play().catch(()=>{})}):v.pause()})}catch(e){}try{document.querySelectorAll('#qa110pre iframe').forEach(f=>{f.__ytPause&&f.__ytPause(!on)})}catch(e){}try{if(curSc&&curSc.film&&curSc.film.src){on?vf.play().catch(()=>{vf.muted=true;vf.play().catch(()=>{})}):vf.pause()}else if(typeof yt!=='undefined'&&yt){on?yt.playVideo():yt.pauseVideo()}}catch(e){}};
  A.qa219stop=(...a)=>{if(curSp&&curSc&&!CINE_DONE&&!window.QA234SEQ){if(!window.QA421P){window.QA421P={t:nowS()};vid(false)}hudUpd();return}return _st(...a)};
  A.qa219play=(...a)=>{const P=window.QA421P;if(P&&curSp){window.QA421P=null;const dp=Math.max(0,nowS()-P.t);[ODS[curSp.hall],curSc].forEach(o=>{if(o&&!o.__qa421){o.__qa421=1;o.start+=dp;o.end+=dp;setTimeout(()=>{delete o.__qa421},0)}});try{if(dp>0&&ytWant&&ytWant.start!=null)ytWant.start+=dp}catch(e){}/* 12/11 칸반 26 */vid(true);hudUpd();return}return _pl(...a)};
  A.cstand=(...a)=>{window.QA421P=null;return _cs(...a)};
@@ -6558,7 +6558,7 @@ function qa263Met(n){try{return (JSON.parse(localStorage.getItem('aic.greeted'))
    if(seat!==sp){clear();return}/* 일어나면 그만 */
    if(EAT)return;if(job.next&&performance.now()<job.next)return;
    const it=job.items.shift();if(!it){clear();return}const i=HELD.indexOf(it);const m=job.ms.find(x=>x.userData.item===it);if(m){m.parent&&m.parent.remove(m);job.ms.splice(job.ms.indexOf(m),1)}if(i<0){job.next=0;return}startEat(i);job.next=performance.now()+400},200)};
- const ask=(sp,ed)=>{(window.__qa134||[]).forEach(x=>x.remove());const sel=new Set(ed);const bg=document.createElement('div');bg.className='qa134-bg';const el=document.createElement('div');el.className='qa134';el.setAttribute('role','dialog');
+ const ask=(sp,ed)=>{(window.__qa134||[]).forEach(x=>x.remove());const sel=new Set(ed);const bg=document.createElement('div');bg.className='qa134-bg';const el=document.createElement('div');el.className='qa134';el.dataset.kind='snack'/* 12/12 칸반 26: 상영 전 순서가 기다리는 창은 간식 고르기뿐 */;el.setAttribute('role','dialog');
   el.innerHTML=`<p>앉아서 먹을\n간식을 골라 주세요.</p><span class="d">선택하지 않은 간식은 가방에 보관됩니다.</span><div class="ck">${ed.map(i=>`<label><input type="checkbox" data-k="${i}" checked><i></i><span>${IT[HELD[i].k][1]}</span></label>`).join('')}</div><div class="r"><button type="button" data-a="no">취소</button><button type="button" class="pri" data-a="go">앉아서 먹기</button></div>`;
   const stop=e=>e.stopPropagation();['pointerdown','pointerup','click','touchstart','touchend'].forEach(t=>{el.addEventListener(t,stop);bg.addEventListener(t,stop)});
   el.addEventListener('change',e=>{const c=e.target;if(c.dataset.k==null)return;const k=+c.dataset.k;c.checked?sel.add(k):sel.delete(k)});

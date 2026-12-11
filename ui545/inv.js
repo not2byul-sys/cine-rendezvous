@@ -54,7 +54,25 @@ function onBagClose(reason){
  W(giftAskKey,'shown');safe(()=>localStorage.setItem('aic.saveAsked','1'));
  modal.open({title:'가방의 아이템이 사라질 수 있어요',description:'아이디를 등록하고 수집한 아이템을 안전하게 보관하세요.',buttons:[{label:'괜찮아요',cancel:true},{label:'아이디 등록하기',primary:true,onClick:()=>{modal.close('register');safe(()=>A.qa341new());return false}}]});
 }
-function show(k,chosen){safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
+/* 12/11: 선물하기 = 가방 모달을 그대로 쓰는 선택 모드. 별도 선물 모달 없음.
+   줄 수 있는 것(운영 qa295Items 스냅샷)을 가방 Slot 으로 보여 주고, 하나 고르면 하단 「선물하기」가 켜진다. 건네는 처리는 운영 콜백(choose) 그대로. */
+let gift=null;
+function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());gift={target,L,choose,sel:null};kind='bag';renderGift()}
+function renderGift(){const g=gift;if(!g)return;
+ const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind='bag';root.dataset.tab='gift';
+ const content=E('div','iv-content');root.append(content);
+ const meta=E('div','iv-meta');meta.append(E('span','','보관 중'),E('span','',g.L.length+'종'));content.append(meta);
+ const grid=E('div','iv-grid cine-list-module__grid');
+ g.L.forEach((x,i)=>{const item=x.t==='held'?{t:'held',kind:'snack',k:x.k,title:x.nm,src:x.img||snackSrc(x.k)}:x.t==='card'?{t:'card',kind:'card',title:x.nm,src:x.img}:x.t==='wrap'?{t:'wrap',kind:'wrap',title:x.nm,sub:'패키지',src:x.img}:{t:'keep',kind:'keep',title:x.nm,src:x.img};
+  const a=card(item),b=a.querySelector('.iv-card');a.querySelectorAll('.iv-delete').forEach(n=>n.remove());
+  if(a.classList.contains('cine-slot'))a.dataset.state=g.sel===i?'selected':'default';
+  b.setAttribute('aria-label',x.nm+' 선택');b.setAttribute('aria-pressed',String(g.sel===i));
+  b.onclick=()=>{if(gift!==g)return;g.sel=g.sel===i?null:i;renderGift()};grid.append(a)});
+ content.append(grid);
+ modal.open({reuse:true,listPattern:'inventory',title:(safe(()=>g.target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,
+  buttons:[{label:'선물하기',primary:true,disabled:g.sel==null,onClick:()=>{if(gift!==g||g.sel==null)return false;const i=g.sel;gift=null;if(modal.close('gift-select'))g.choose(i);return false}}],
+  onClose:()=>{if(gift===g)gift=null}})}
+function show(k,chosen){gift=null;safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
 function render(focusTab){
  if(kind==='film'){const content=E('div','vc-inventory iv-film-list cine-screenings');renderFilms(content);modal.open({reuse:true,contentPattern:true,title:'상영작 정보',description:'현재 극장에서 상영 중인 작품을 만나보세요',content,buttons:[]});return}
  const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind=kind;root.dataset.tab=tab||'';
@@ -106,7 +124,7 @@ function detail(item){
 /* 상영작 안내 — 운영 편성(CFG.HALLS · filmBoardInfo)에서 읽는다 */
 function films(){return safe(()=>CFG.HALLS.map(hl=>CLOSEDH.has(hl.id)?[{hall:hl.name,closed:true}]:hl.films.map(f=>{const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,kind:'film',poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),sat:safe(()=>f.id?QA21.sat(f.id):null,null),info:i,raw:f}})).flat(),[])}
 function renderFilms(root){for(const f of films()){const card=E('article','cine-screening');card.dataset.kind=f.closed?'unavailable':'available';const art=f.closed?E('div','cine-screening__art'):picture(f,f.poster?'poster':'film');art.classList.add('cine-screening__art');if(f.closed)art.append(E('span','','준비중'));const label=E('div','cine-screening__label');label.append(E('strong','cine-screening__name',f.closed?'준비중':f.title),E('small','cine-screening__sub',[f.hall,f.credit].filter(Boolean).join(' · ')));const b=B(f.closed?'상영작 모집':'자세히 보기',()=>{if(f.closed){modal.close();safe(()=>A.recruit({}))}else safe(()=>U.openFilmInfo(f,()=>show('film')))},'cine-btn');Object.assign(b.dataset,{size:'medium',style:'outline'});card.append(art,label,b);root.append(card)}}
-U.inv={open:show,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
+U.inv={open:show,openGift,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */
 safe(()=>{U._prodBag=window.qa270.openBag;U._prodBook=window.qa270.openBook;
  window.qa270.openBag=t=>{if(t==='photo')show('notebook','photo');else show('bag',t&&t!=='etc'?t:null)};

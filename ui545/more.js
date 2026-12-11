@@ -47,24 +47,10 @@ if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSna
  if(blocked)body.append(E('p','muted','상영 중에는 간식을 구매할 수 없어요'));
  modal.open({listPattern:'gift',title:'내 간식',content:body,buttons})}}
  
-/* G3-3: single List_1 / gift instance (531:2506 -> 1354:21282 -> 1341:25475).
+/* 12/11: 선물 전용 모달 삭제 — 가방 모달의 선택 모드(U.inv.openGift)로 연다.
    Legacy callback owns item mutation, reply reward and confirmation. */
 if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295Open=function(target){
- return _g.call(this,target,(L,choose)=>{
-  const root=E('div','cine-list-module cine-gift-picker'),grid=E('div','cine-list-module__grid');
-  root.append(grid);let used=false;
-  for(const [i,x] of L.entries()){
-   const slot=E('article','cine-slot');slot.dataset.state='default';
-   const button=B('',()=>{if(used||!modal.isOpen()||!root.isConnected||!modal.element.contains(root))return;used=true;if(modal.close('gift-select'))choose(i);else used=false},'cine-gift-choice');
-   button.setAttribute('aria-label',x.nm+' 선물하기');
-   const media=E('div','cine-slot__media cine-media');media.dataset.kind=x.t==='card'?'gift-card':'gift-object';if(x.t!=='card')media.dataset.fit='item';
-   const fallback=()=>{media.replaceChildren(E('span','cine-media__unavailable',x.em||'이미지 없음'))};
-   if(x.img){const img=E('img');img.alt='';img.src=x.img;img.onerror=fallback;media.append(img)}else fallback();
-   const label=E('div','cine-slot__label');label.append(E('strong','cine-slot__name',x.nm));
-   button.append(media,label);slot.append(button);grid.append(slot);
-  }
-  return modal.open({title:(safe(()=>target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,buttons:[],listPattern:'gift'});
- });
+ return _g.call(this,target,(L,choose)=>U.inv.openGift(target,L,choose));
 }}
 
 /* ── 안내창(notice) → 공통 모달 ─────────────────────── */

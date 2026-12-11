@@ -54,7 +54,6 @@ html.ui545 .vc-modal.cine-dialog-frame:has(.cine-screenings){width:min(var(--mod
 .cine-cinema-end__author{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-13);color:var(--cine-npc-muted)}
 /* 12/12 서인님: 목록 영역은 왼쪽 미리보기 높이만큼(같은 그리드 줄을 채움) */
 .cine-editor-options{display:flex;flex-direction:column;gap:var(--editor-controls-gap);padding:var(--spacing-0);width:min(100%,490px);height:auto;align-self:stretch;min-height:0}
-.cine-editor-options__slots .cine-slot__name{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .vc-avatar-demo>.editor-name-tip{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:calc(100% - var(--spacing-16));white-space:nowrap}
 .vc-avatar-demo>.editor-name-tip[hidden]{display:none}
 .cine-editor-options__scroll{display:flex;flex-direction:column;gap:var(--spacing-14);padding:var(--spacing-0);min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
@@ -66,13 +65,22 @@ html.ui545 .vc-modal.cine-dialog-frame:has(.cine-screenings){width:min(var(--mod
 .cine-editor-options__reset>svg{width:16px;height:16px}
 .cine-editor-options__parts{display:flex;flex-wrap:wrap;gap:var(--editor-chip-gap);padding:var(--spacing-0)}
 .cine-editor-options__parts>.cine-chip{width:var(--ds-rsp-editor-part-chip-width)}
-.cine-editor-options__slots{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--spacing-12);padding:var(--spacing-0);flex:none}
-.cine-editor-options__slots .cine-slot{flex:0 1 var(--ds-rsp-editor-slot-width);width:var(--ds-rsp-editor-slot-width);max-width:100%;border:0;border-color:var(--cine-hud-line);text-align:left;appearance:none;padding:var(--spacing-0);cursor:pointer;color:inherit}
-.cine-editor-options__slots .cine-slot__media{aspect-ratio:4/5}
-.cine-editor-options[data-tab="accessory"] .cine-slot__media{aspect-ratio:1}
-.cine-editor-options__slots .cine-slot__label{min-height:41px;box-sizing:border-box}
 .cine-editor-options__scroll>.cine-editor-palette{flex:none}
-.cine-editor-options__reset:focus-visible,.cine-editor-options__slots>.cine-slot:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* 79(12/12 서인님 · 운영 editor/editor.css 이식): 편집 슬롯 = 공통 슬롯과 분리. PC 4열 gap 10, 캐릭터 147(그림 116) · 모바일 112(96), 액세서리 96(그림 64). 색 · 글자는 토큰, radius = 공통 슬롯 반경. 운영처럼 hover 효과 없음(73 공통 8% hover 대상 아님) */
+.cine-editor-options__slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:var(--spacing-0);flex:none}
+.cine-editor-slot{appearance:none;box-sizing:border-box;min-width:0;height:96px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) auto;align-content:center;justify-items:center;gap:var(--spacing-4);padding:var(--spacing-4);border:var(--stroke-width-1) solid var(--ds-rsp-modal-border);border-radius:var(--size-inventory-slot-radius);background:var(--color-inventory-label);color:var(--cine-modal-ink);font-family:var(--type-family-ui);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero);cursor:pointer;overflow:hidden}
+.cine-editor-slot__img{display:grid;place-items:center;width:64px;height:64px;max-width:100%;min-height:0;object-fit:contain}
+.cine-editor-slot__empty{color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-24)}
+.cine-editor-slot__name{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cine-editor-options__slots.chars>.cine-editor-slot{height:147px}
+.cine-editor-options__slots.chars .cine-editor-slot__img{width:100%;height:116px;max-height:100%}/* 이름 한 줄(18)이 늘 보이도록 그림이 남은 높이 안에서 줄어든다 */
+.cine-editor-slot[aria-pressed="true"]{outline:2px solid var(--cine-cream);outline-offset:-2px}
+.cine-editor-slot:focus-visible{outline:2px solid var(--cine-cream);outline-offset:-2px}
+@media(max-width:760px){.cine-editor-options__slots.chars>.cine-editor-slot{height:112px}.cine-editor-options__slots.chars .cine-editor-slot__img{height:96px}}
+.cine-editor-options[data-tab="accessory"] .cine-editor-options__parts{position:sticky;top:0;z-index:1;padding-block-end:var(--spacing-8);background:var(--cine-burgundy)}
+.cine-editor-options__group{display:flex;flex-direction:column;gap:var(--spacing-8);padding-block-end:var(--spacing-16)}
+.cine-editor-options__reset:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
 /* Slot count follows the available container width and existing responsive slot width token. */
 /* Responsive wrapping is fixture-only; preserve live palette row policy,
    avatar material and selection events, booking occupancy, ticket IDs,

@@ -62,10 +62,12 @@ dialog.cine-overlay[data-cine-overlay="runtime"]:not([open]){display:none}
 dialog.cine-overlay[data-cine-overlay="runtime"]::before{content:none}
 dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine-overlay-dim);backdrop-filter:blur(var(--cine-overlay-dim-blur));-webkit-backdrop-filter:blur(var(--cine-overlay-dim-blur))}
 .cine-overlay[data-cine-overlay="runtime"]::before{pointer-events:none}
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="card"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-card-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-card-area-height)}
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="card-back"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-card-back-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-card-back-area-height)}
+/* 78(12/12 서인님 · 운영 #qa270 .zoom · #qa338v 이식): 카드 앞 · 뒷면 같은 크기, 370:520. 상세 = 폭 min(88vw,432px) · 높이 80dvh 이하, 획득 = 높이 min(66dvh,100dvh-220px) 이하 */
+.cine-overlay[data-cine-overlay="runtime"]:is([data-cine-media="card"],[data-cine-media="card-back"]){--cine-card-max-h:80dvh;--cine-overlay-media-h:min(var(--cine-card-max-h),calc(min(88vw,432px) * 520 / 370));--cine-overlay-media-w:calc(var(--cine-overlay-media-h) * 370 / 520)}
+.cine-overlay[data-cine-overlay="runtime"][data-mode="reward-card"]:is([data-cine-media="card"],[data-cine-media="card-back"]){--cine-card-max-h:min(66dvh,calc(100dvh - 220px))}
+.cine-overlay[data-cine-overlay="runtime"]:is([data-cine-media="card"],[data-cine-media="card-back"]) .cine-overlay__art>*{width:100%;height:100%}
 /* 카드 앞면(합성 이미지)의 외곽 radius — Special Media card-front 마스터와 같은 비율(카드 폭의 6.489%). Figma 534:5255 */
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="card"] .cine-overlay__art img{width:auto;height:100%;max-width:100%;border-radius:calc(var(--ds-rsp-detail-media-artwork-card-width) * .06489)}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="card"] .cine-overlay__art img{width:100%;height:100%;object-fit:contain;border-radius:calc(var(--cine-overlay-media-w) * .06489)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="photo"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-photo-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-photo-area-height)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="ticket"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-ticket-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-ticket-area-height)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="invitation"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-invitation-open-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-invitation-open-area-height)}

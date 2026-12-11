@@ -242,3 +242,15 @@ test('club corridor door unlock (aic.clubDoor) is saved and swapped per account'
   assert(src.includes("KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})"), 'load replaces every account key');
   assert(src.includes("localStorage.removeItem('aic.club');localStorage.removeItem('aic.clubDoor');"), 'admin reset clears both');
 });
+
+/* 12/11 칸반 50(서인님 지시): 선물 자체에는 카드 · 소품 보상이 없고, 관계 단계(10 · 20점) 도달 때만 한 번씩 준다. 점수는 계정 저장 대상(aic.meet)에 둔다 */
+test('NPC affinity: rewards come only from relationship stages, never directly from a gift', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert(!src.includes("qa194Award(t_,n_,'gift')"), 'gift no longer awards a card directly');
+  assert(!/ret\(target,1800\);try\{dismissActor/.test(src) && !src.includes("if(t&&!t.userData.remote)ret(t,4200)"), 'gift no longer gives the reply prop directly');
+  assert(src.includes("const TALK=1,GIFT=3,S1=10,S2=20,LAB=['지인','친한 사이','친구']"));
+  assert(src.includes("qa194Award(g,n,'affinity')") && src.includes("if(why!=='affinity'"));
+  assert(src.includes("' 친한 사이가 되어 받았어요'") && src.includes("' 친구가 되어 받았어요'") && src.includes("toast('호감도가 상승했어요')"));
+  const keys = src.match(/const KEYS=\[([\s\S]*?)\]\n?/)[1];
+  assert(keys.includes("'aic.meet'") && keys.includes("'aic.cards'") && keys.includes("'aic.keeps'"));
+});

@@ -62,3 +62,20 @@
 /* Live system controls and channel retain the shared glass through interaction states. */
 @media(hover:hover){#ui545 .vc-hud :is(.vc-system,.vc-zone-left)>.cine-hud-glass-control.vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-channel.cine-hud-channel:not(:disabled):hover,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel:not(:disabled):hover{background:linear-gradient(var(--ds-color-semantic-liquid-hover),var(--ds-color-semantic-liquid-hover)),var(--ds-color-semantic-liquid-surface)}}
 #ui545 .vc-hud :is(.vc-system,.vc-zone-left)>.cine-hud-glass-control.vc-glass:not(:disabled):active,#ui545 .vc-hud .vc-channel.cine-hud-channel:not(:disabled):active,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel:not(:disabled):active{background:linear-gradient(var(--ds-color-semantic-liquid-pressed),var(--ds-color-semantic-liquid-pressed)),var(--ds-color-semantic-liquid-surface)}
+/* 12/11 칸반 50: NPC 친분도 HUD — 상단 중앙, 상단 버튼과 같은 높이(size/hud-control-height), 공통 Liquid 표면. 핸드오프 d035843(qa/ds-sync/handoff/50-npc-affinity-hud.html). Figma 컴포넌트는 미등록(ChatGPT) */
+.cine-affinity{position:fixed;z-index:31;top:var(--spacing-16);left:50%;transform:translateX(-50%);display:inline-flex;justify-content:center;max-width:calc(100% - var(--spacing-24));font-family:var(--type-family-ui)}
+.cine-affinity[hidden]{display:none}
+.cine-affinity__hud{appearance:none;display:flex;align-items:center;gap:var(--spacing-8);height:var(--size-hud-control-height);max-width:100%;padding:var(--spacing-0) var(--spacing-12);border:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);border-radius:var(--cine-pill-radius);background:var(--ds-color-semantic-liquid-surface);color:var(--ds-color-semantic-liquid-ink);font-family:inherit;font-size:var(--type-size-13);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);white-space:nowrap;cursor:help;box-shadow:var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28);backdrop-filter:blur(var(--effect-blur-18)) saturate(1.8);-webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(1.8)}
+.cine-affinity__hud:focus-visible{outline:calc(var(--stroke-width-1)*2) solid var(--ds-p-color-f5ebdf);outline-offset:var(--size-inventory-label-gap)}
+.cine-affinity__face{flex:none;width:var(--type-line-height-18);height:var(--type-line-height-18);fill:none;stroke:currentColor;stroke-width:calc(var(--ds-dim-primitive-number-1-33) * 1px);stroke-linecap:round;stroke-linejoin:round}
+.cine-affinity__eye{stroke-width:calc(var(--stroke-width-1)*2)}
+.cine-affinity__name{overflow:hidden;text-overflow:ellipsis;max-width:var(--size-hud-channel-width-112)}
+.cine-affinity__gauge{flex:0 1 var(--size-hud-channel-width-112);width:var(--size-hud-channel-width-112);min-width:var(--spacing-32);height:var(--spacing-8);border-radius:var(--cine-pill-radius);background:var(--ds-p-color-f5ebdf33);overflow:hidden}
+.cine-affinity__fill{display:block;height:100%;border-radius:inherit;background:var(--ds-p-color-f5ebdf);transition:width .25s ease}
+.cine-affinity__stage{font-size:var(--type-size-12)}
+.cine-affinity__tip{display:none;position:absolute;top:calc(100% + var(--spacing-8));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - var(--spacing-32));height:auto;padding:var(--spacing-8) var(--spacing-12);font-size:var(--type-size-12);white-space:normal;text-align:center}
+@media(hover:hover){.cine-affinity:hover .cine-affinity__tip{display:inline-flex}}
+.cine-affinity__hud:focus-visible+.cine-affinity__tip,.cine-affinity[data-open="true"] .cine-affinity__tip{display:inline-flex}
+/* 모바일: 채널 · 설정 버튼과 겹치지 않게 상단 줄 바로 아래 가운데 */
+@media(max-width:700px){.cine-affinity{top:calc(var(--spacing-12) + var(--size-hud-control-height) + var(--spacing-8))}.cine-affinity__name{max-width:var(--size-modal-item-slot-width-144)}}
+@media(prefers-reduced-motion:reduce){.cine-affinity__fill{transition:none}}

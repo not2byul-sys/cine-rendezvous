@@ -44,7 +44,9 @@ test('Art Pass 03: saved Madeleine table is moved off the café round table only
   assert(source.includes('if(Math.abs(oldX-4.61)>.25||Math.abs(oldZ-11.40)>.25)return false;'));
   assert(source.includes('const nx=2.35,nz=11.40;'));
   assert(/layDup\(src,d\.id,d\);[^}]*\}\}\);art03FixCafeOverlap\(\)\}/.test(source));
-  assert(source.includes("mt=LAYI.find(it=>it.id==='lobby-table-2'&&!it.del&&it.lvl===0)"));
+  /* 12/11 서인님 지시(칸반 47): 로비 테이블 세트를 기본 배치에서 삭제 → 카페 원탁(cafe-table-1)에 먼저 앉고, 테이블이 남아 있는 옛 배치에서는 자기 테이블 */
+  assert(source.includes("mt=LAYI.find(it=>it.id==='cafe-table-1'&&!it.del&&it.lvl===0)"));
+  assert(source.includes("||LAYI.find(it=>it.id==='lobby-table-2'&&!it.del&&it.lvl===0),ms="));
   assert(source.includes("seat('마들렌 할머니',ms||near(T.x,T.z-.85,'chair')"));
 });
 

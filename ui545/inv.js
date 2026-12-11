@@ -60,13 +60,17 @@ let gift=null;
 function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());const of=x=>x.t==='held'?'snack':x.t==='keep'?'etc':x.t==='card'?'people':'wrap';const first=(giftTabs.find(([id])=>L.some(x=>of(x)===id))||giftTabs[0])[0];gift={target,L,choose,sel:null,tab:first,of};kind='bag';renderGift()}
 /* 선물 모드 탭 = 줄 수 있는 종류(간식 · 소품 · 카드 · 패키지). 가방과 같은 Tab(pill) 부품. */
 const giftTabs=[['snack','간식'],['etc','소품'],['people','카드'],['wrap','패키지']];
+const giftEmpty={snack:'선물할 간식이 없어요.',etc:'선물할 소품이 없어요.',people:'선물할 카드가 없어요.',wrap:'선물할 패키지가 없어요.'};
 function renderGift(focusTab){const g=gift;if(!g)return;
  const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind='bag';root.dataset.tab=g.tab;
  const tabs=E('div','iv-tabs cine-tabs');tabs.setAttribute('role','tablist');
  for(const [id,name] of giftTabs){const b=B(name,e=>{if(gift!==g)return;g.tab=id;g.sel=null;renderGift(e.detail===0)});b.classList.add('cine-tab');b.dataset.type='pill';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(g.tab===id));tabs.append(b)}root.append(tabs);
  const content=E('div','iv-content');root.append(content);
  const rows=g.L.map((x,i)=>[x,i]).filter(([x])=>g.of(x)===g.tab);
- if(!rows.length)content.append(emptyState(g.tab));
+ if(!rows.length){/* 12/11 22:02 서인님: 줄 것이 없으면 안내 + 공통 Button(outline) 으로 구매 진입 */const box=E('div','iv-empty cine-empty');box.append(E('p','',giftEmpty[g.tab]));
+  if(g.tab==='snack'){const cta=(label,fn)=>{const b=B('',()=>{if(gift!==g)return;gift=null;modal.close('gift-buy');safe(()=>dismissActor());safe(fn)},'cine-btn');Object.assign(b.dataset,{size:'medium',style:'outline'});b.append(E('span','cine-btn__label',label));return b};
+   box.append(cta('간식 사서 선물하기',()=>openPanel('shop')),cta('꽃 사서 선물하기',()=>{const v=NPCS.find(n=>n.userData&&n.userData.trayVendor);if(v)VSTAFF.vendor=v;opanel('vendor')}))}
+  content.append(box)}
  else{const meta=E('div','iv-meta');meta.append(E('span','',g.tab==='people'?'획득한 카드':'보관 중'),E('span','',rows.length+'종'));content.append(meta);
   const grid=E('div','iv-grid cine-list-module__grid');
   for(const [x,i] of rows){const item=x.t==='held'?{t:'held',kind:'snack',k:x.k,title:x.nm,src:x.img||snackSrc(x.k)}:x.t==='card'?{t:'card',kind:'card',title:x.nm,src:x.img}:x.t==='wrap'?{t:'wrap',kind:'wrap',title:x.nm,sub:'패키지',src:x.img}:{t:'keep',kind:'keep',title:x.nm,src:x.img};

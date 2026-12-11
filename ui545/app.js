@@ -103,6 +103,7 @@ function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('
   if(kind==='hall'){if(shown(yt))zLeft.append(glassBtn('유튜브에서 보기',pathIcon('external'),()=>press($('cyt')),'vc-glass'));
    if(shown(full))zSys.append(glassBtn('관람 모드',pathIcon('full'),()=>{if(U.openViewMode)U.openViewMode();else press($('qa133full'));syncSoon()},'vc-glass',false));zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   else{if(shown(ex))zLeft.append(glassBtn(ex.textContent.trim()||'나가기',pathIcon('exit'),()=>press($('qa384x')),'vc-glass'));
+   if(kind==='club'&&shown(csnd)){const sound=glassBtn(csndOn?'소리 끄기':'소리 켜기',sysIcon('mute'),()=>{press($('qa413snd'));syncSoon()},'vc-glass',false);sound.setAttribute('aria-pressed',String(csndOn));sound.dataset.action='mute';if(!csndOn)sound.classList.add('off');zSys.append(sound)}
    zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   setH(zLeft,!zLeft.childElementCount);setH(zSys,!zSys.childElementCount)}
  mirrorDock(zDock,kind==='hall',kind==='club')}
@@ -153,7 +154,7 @@ function openSettings(){activeKey='settings';const content=E('div','vc-settings 
  const zone=safe(()=>me?String(curZone(me)):'',''),hall=D.body.classList.contains('inhall')||zone[0]==='H';
  if(hall){const snd=$('qa133snd'),vol=D.querySelector('#qa157vol input');if(snd)audio.append(toggle('영화 소리',()=>!safe(()=>ytMuted,true),()=>press(snd)));
   if(vol){const line=E('label','','영화 소리 크기'),out=E('output','',vol.value+'%'),r=E('input');r.type='range';r.min=0;r.max=100;r.value=vol.value;r.style.width='100%';r.style.accentColor='var(--modal-ink)';r.setAttribute('aria-label','영화 소리 크기');line.style.display='flex';line.style.justifyContent='space-between';line.append(out);r.oninput=()=>{vol.value=r.value;vol.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=r.value+'%'};audio.append(line,r)}}
- else if(zone==='B'||zone==='P'){const cs=$('qa413snd');if(cs&&!cs.hidden)audio.append(toggle('영상 소리',()=>cs.getAttribute('aria-pressed')==='true',()=>press(cs)))}
+ else if(zone==='B'||zone==='P'){const cs=$('qa413snd');if(cs&&!cs.hidden)audio.append(toggle('전체 소리',()=>cs.getAttribute('aria-pressed')==='true',()=>press(cs)))}
  for(const section of [audio,qbox,menu]){const heading=section.querySelector('h3');heading.classList.add('cine-content-section__title');const fields=E('div','cine-content-section__body');for(const node of [...section.childNodes])if(node!==heading)fields.append(node);section.append(fields)}const address=E('div','cine-content-description vc-theatre-address');address.append(E('p','cine-content-description__body','Ciné Rendez-vous'),E('p','cine-content-description__caption','17, rue des Deux-Lanternes\n75008 Paris, France'));content.append(audio,qbox,menu,address);modal.open({listPattern:'content',title:'설정',content,buttons:[]})}
 function openAccount(){const body=E('div','vc-settings cine-content-stack'),info=E('div','vc-settings-account cine-content-description');
  const acct=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null'),null),id=acct&&(acct.id||acct.name||acct.n);

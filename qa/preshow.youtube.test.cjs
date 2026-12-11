@@ -15,7 +15,10 @@ test('pre-show YouTube embed uses documented parameters and starts hidden and no
 test('pre-show YouTube player is shown only while playing and hidden otherwise',()=>{
   assert(source.includes("if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents='none'}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}"));
   assert(source.includes("else if(s===0)end(1);"));
-  assert(source.includes("else{show(0);if(s===2&&!held&&seen)recover()}"));
+  /* 12/11 서인님 지시(칸반 26): 관객이 직접 일시정지한 동안(held)만 보던 화면을 남긴다. 그 밖의 비재생 상태는 그대로 숨김 */
+  assert(source.includes("else{if(!(held&&seen&&s===2))show(0)"));
+  assert(source.includes("if(s===2&&!held&&seen)recover()}"));
+  assert(source.includes("if(p){pl.pauseVideo();if(!seen)show(0)}"));
 });
 
 /* 12/05: 예외 — 아이폰·아이패드에서 자동 재생이 막혀 한 번도 시작하지 못하면(저전력 모드 등) 플레이어를 드러내 직접 누르게 한다. 그 밖의 기기·재생이 시작된 뒤에는 위 규칙 그대로 */

@@ -3661,6 +3661,16 @@ function cinePlaceNpcPopover(){
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
  const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
  const speech=[target.userData.b,me?.userData.b].map(sprite=>cineSpeechRect(sprite,C,innerWidth,innerHeight)).filter(Boolean);
+ // Reserve projected avatar silhouettes as well as dialogue bubbles; prefer side placement.
+ for(const avatar of [target,me]){
+  if(!avatar?.visible)continue;
+  const pts=[];
+  for(const xx of [-.55,.55])for(const yy of [0,3.05])for(const zz of [-.55,.55]){
+   const p=avatar.localToWorld(new THREE.Vector3(xx,yy,zz)).project(C);
+   if(p.z>=-1&&p.z<=1)pts.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2});
+  }
+  if(pts.length)speech.push({left:Math.min(...pts.map(p=>p.x)),right:Math.max(...pts.map(p=>p.x)),top:Math.min(...pts.map(p=>p.y)),bottom:Math.max(...pts.map(p=>p.y))});
+ }
  const q=cineNpcPopoverPlacement({x,y,w,h,left:vx,top:vy,right:vx+vw,bottom,mobile:vw<=699,speech});
  // Keep a blocked menu measurable so it can return as soon as room opens up.
  el.dataset.placement=q?.side||'blocked';
@@ -3692,7 +3702,10 @@ function cineNpcPopoverPlacement({x,y,w,h,left,top,right,bottom,mobile,speech=[]
  if(px<minX||px>maxX){if(mobile){px=(left+right-w)/2;py=maxY;side='bottom'}else{side='clamped'}}
  px=clamp(px,minX,maxX);
  const fits=(a,b)=>speech.every(r=>a+w+gap<=r.left||a>=r.right+gap||b+h+gap<=r.top||b>=r.bottom+gap);
+ // Try the opposite side before moving vertically, preserving character visibility.
  if(fits(px,py))return {x:px,y:py,side};
+ const opposite=clamp(side==='left'?x+gap:x-gap-w,minX,maxX);
+ if(fits(opposite,py))return {x:opposite,y:py,side:side==='left'?'right':'left'};
 
  const xs=[px,minX,maxX,x+gap,x-gap-w],ys=[py,minY,maxY,y];
  for(const r of speech){

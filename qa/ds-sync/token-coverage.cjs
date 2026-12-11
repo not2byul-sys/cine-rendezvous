@@ -28,7 +28,12 @@ const LONG=Object.values(PROPS).flat(),CAT={};for(const [c,l] of Object.entries(
 const STRUCT=/^(0|0px|0%|auto|100%|inherit|initial|unset|revert|normal|none|transparent|currentcolor|medium|solid|dashed|inset)$/i;
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
 const TOKENS=new Set((fs.readFileSync(path.join(ROOT,'ui545/tokens/tokens.css'),'utf8').match(/--[a-z0-9-]+(?=\s*:)/gi)||[]));
-function classify(v){
+/* 43-1(12/11): 부품 내부 변수(--cine-btn-font 등)는 정의를 끝까지 따라가 tokens.css 변수로만 이뤄지면 token(via) 로 센다. 정의 중 하나라도 숫자·색을 직접 적으면 local 로 남긴다. inherit 등 구조값은 세지 않는다(상속 원 선언이 조상 요소에서 따로 세어진다). */
+const LOCALDEF=new Map();(function(){const files=[];const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const q=path.join(d,f.name);if(f.isDirectory())walk(q);else if(/\.css$/.test(f.name)&&!/tokens\.css$/.test(f.name))files.push(q)}};walk(path.join(ROOT,'ui545'));files.push(path.join(ROOT,'index.html'));
+ for(const f of files){const t=fs.readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');const re=/(--[a-z0-9-]+)\s*:\s*([^;{}]+)[;}]/gi;let m;while((m=re.exec(t))){if(TOKENS.has(m[1]))continue;(LOCALDEF.get(m[1])||LOCALDEF.set(m[1],[]).get(m[1])).push(m[2].trim())}}})();
+function resolveLocal(name,depth=0,seen=new Set()){if(TOKENS.has(name))return true;if(depth>8||seen.has(name))return false;seen.add(name);const defs=LOCALDEF.get(name);if(!defs||!defs.length)return false;return defs.every(v=>{const c=classify0(v);if(c==='token'||c==='struct')return true;if(c!=='local')return false;return (v.match(/var\(\s*--[a-z0-9-]+/gi)||[]).map(x=>x.replace(/var\(\s*/,'')).every(n=>resolveLocal(n,depth+1,seen))})}
+function classify(v){if(STRUCT.test(v.trim()))return 'struct';const c=classify0(v);if(c!=='local')return c;const names=(v.match(/var\(\s*--[a-z0-9-]+/gi)||[]).map(x=>x.replace(/var\(\s*/,''));return names.every(n=>resolveLocal(n))?'token':'local'}
+function classify0(v){
  const vars=v.match(/var\(\s*--[a-z0-9-]+/gi)||[];
  let rest=v.replace(/var\(\s*(--[a-z0-9-]+)\s*(,[^()]*(\([^()]*\))?[^()]*)?\)/gi,' ');
  for(let i=0;i<4;i++)rest=rest.replace(/var\(\s*--[a-z0-9-]+\s*,?\s*\)/gi,' ');

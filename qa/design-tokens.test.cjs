@@ -334,12 +334,15 @@ test('Live context actions consume the approved liquid HUD master, not opaque ps
   const js=fs.readFileSync(path.join(__dirname,'../ui545/app.js'),'utf8');
   const master=fs.readFileSync(path.join(__dirname,'../ui545/components/hud-master.css'),'utf8');
   assert.ok(js.includes("b.classList.add('cine-hud-action')"));
-  assert.ok(js.includes("const style=m==='true'?'emphasis':'liquid'"));
+  /* 12/11: 켜짐(.on)도 공통 부품의 강조 스타일로 */assert.ok(js.includes("const style=(m==='true'||b.classList.contains('on'))?'emphasis':'liquid'"));
   assert.ok(js.includes("if(b.dataset.style!==style)b.dataset.style=style"));
   assert.ok(master.includes('--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(1.8)'));
   assert.ok(master.includes('.cine-hud-glass-control.vc-glass'));
   assert.ok(js.includes("b.classList.add('cine-hud-glass-control')"));
-  assert.ok(app.includes('background:var(--cine-action-glass-background)!important'));
+  /* 12/11: 액션 버튼 배경은 공통 부품만 정한다 — 화면용 스타일에 덧댄 규칙이 있으면 실패 */
+  assert.ok(master.includes('background:var(--cine-action-glass-background)'));
+  assert.ok(!app.includes('background:var(--cine-action-glass-background)!important'));
+  assert.doesNotMatch(app,/#(ctxbar|actorMenu)[^{}]*button[^{}]*\{[^}]*(padding|border-radius|background|font)[^}]*\}/);
   assert.doesNotMatch(app,/button:not\(\.cine-npc-choice\).*::before\{[^}]*background:rgba\(46,26,32,\.(82|92)\)/);
 });
 

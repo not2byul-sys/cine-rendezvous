@@ -85,7 +85,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x::after{content:none!important;dis
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x svg{width:22px!important;height:22px!important;stroke:currentColor!important;stroke-width:1.33!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin>p,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin>.rcn p,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .sub{margin:0 0 16px!important;padding:0!important;color:var(--modal-ink)!important;text-align:left!important;opacity:1!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .sub{color:var(--modal-muted)!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin label{display:block!important;margin:0 0 8px!important;font:var(--type-weight-medium) var(--type-size-13)/19.5px var(--type-family-ui);letter-spacing:0;color:var(--modal-ink)!important;text-align:left!important;opacity:1!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin label{display:block!important;margin:0 0 8px!important;font:var(--type-weight-medium) var(--type-size-13)/19.5px var(--type-family-ui);letter-spacing:var(--type-tracking-13);color:var(--modal-ink)!important;text-align:left!important;opacity:1!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),html.ui545 body #pn#pn#pn#pn:not(.leg) .pin textarea{width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;margin:0 0 16px!important;padding:12px!important;border:1px solid var(--modal-border)!important;border-radius:12px!important;background:transparent!important;color:var(--modal-ink)!important;box-shadow:none!important;resize:vertical}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input::placeholder,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin textarea::placeholder{color:var(--modal-muted)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:focus,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin textarea:focus{outline:1px solid var(--modal-ink)!important;outline-offset:1px}
@@ -725,7 +725,7 @@ html.ui545 .vc-modal :is(.vc-modal-row,.vc-settings-row){
 html.ui545 .vc-modal .vc-settings-row:has(.vc-settings-label small){padding-block:calc(var(--ds-p-number-8) * 1px)}
 html.ui545 .vc-modal .vc-settings-row .vc-settings-label{min-width:0;gap:calc(var(--ds-p-number-4) * 1px);overflow-wrap:anywhere}
 html.ui545 .vc-modal .vc-settings-row .vc-settings-label strong{line-height:var(--type-line-height-20)}
-html.ui545 .vc-modal .vc-settings-row .vc-settings-label small{line-height:16px}
+html.ui545 .vc-modal .vc-settings-row .vc-settings-label small{line-height:var(--ds-type-semantic-line-height-16)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw{
  box-sizing:border-box;min-height:var(--cine-live-list-row-height)!important;
  gap:var(--cine-size-list-row-gap)!important;
@@ -749,8 +749,8 @@ html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%
 /* Figma 526:641 exact Playing layout; narrow devices shrink equally, never overflow.
    The palette stays on the same shared dock tokens as every other HUD. */
 #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true]{width:min(352px,calc(100% - 24px));max-width:calc(100% - 24px);justify-content:flex-start}
-#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true] button{flex:1 1 0;min-width:0;max-width:none;font:var(--type-weight-regular) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui);letter-spacing:-.1px}
-#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true] button>span{font:var(--type-weight-regular) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui);letter-spacing:-.1px}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true] button{flex:1 1 0;min-width:0;max-width:none;font:var(--type-weight-regular) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)}
+#ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock))[data-playing=true] button>span{font:var(--type-weight-regular) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)}
 #ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon]{stroke:none;stroke-width:0!important;fill:none}
 #ui545 .vc-hud .vc-dock button>svg[data-figma-playing-icon] mask path{stroke:none;fill:white}
 

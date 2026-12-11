@@ -3347,6 +3347,8 @@ const QA19_TM={g:null,t:-1,dot:null};
 function qa19TapMark(p,zone){let m=QA19_TM;if(!m.g){const g=new THREE.Group();g.name='qa19-tap-mark';const mat=(o,c)=>new THREE.MeshBasicMaterial({color:c||0xffc94a,transparent:true,opacity:o,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
   /* QA28: 원 하나가 작게 퍼지는 파동 */const r1=new THREE.Mesh(new THREE.RingGeometry(.2,.26,40),mat(.95));r1.rotation.x=-Math.PI/2;g.add(r1);g.renderOrder=3;S.add(g);m.g=g;m.r1=r1;HSET.add(g)}
  const y=me?targetY({position:{x:p.x,z:p.z},userData:me.userData}):p.y;m.g.position.set(p.x,(isFinite(y)?y:p.y)+.035,p.z);m.g.visible=true;m.t=0;m.zone=zone;m.r1.scale.setScalar(.35);m.r1.material.opacity=.95}
+/* 12/11 칸반 50: 2.6m 안에서 가장 가까운 NPC 를 0.3초마다 고른다(직원 · 걷는 NPC 포함, 다른 유저 제외) */
+window.QA50NPC=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||typeof NPCS==='undefined')return;const z=curZone(me);let best=null,bd=2.6;if(!ACTOR_SESSION&&z&&z[0]!=='H')NPCS.concat(typeof STAFF!=='undefined'?Object.values(STAFF):[]).forEach(c=>{if(!c||!c.visible||c===me||c.userData.remote||!c.userData.displayName||curZone(c)!==z)return;const d=Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z);if(d<bd){bd=d;best=c}});if(best!==window.QA50NPC){window.QA50NPC=best;if(typeof hudUpd==='function')hudUpd()}}catch(e){}},300);
 function qa19TapTick(dt){const m=QA19_TM;if(!m.g||m.t<0)return;m.t+=dt;const k=Math.min(1,m.t/.6),e=1-Math.pow(1-k,3);m.r1.scale.setScalar(.35+e*.85);m.r1.material.opacity=.95*(1-k);if(k>=1){m.g.visible=false;m.t=-1}}
 R.domElement.addEventListener('pointerup',e=>{if(!me||!pd||Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8||performance.now()-pd.t>500)return;
  if(qaNpcTalkLock())return/* 12/11: NPC 대화 중에는 '다음에 봐요' 전까지 바닥 · 다른 대상 누르기를 받지 않음 */;
@@ -3607,8 +3609,6 @@ let GIFT_TARGET=null;const GIFT_EATERS=new Set();
 let GIVE_OFFER=null;
 /* QA06: one selection lifecycle for NPCs, the flower seller and peers. */
 let ACTOR_SESSION=null;
-/* 12/11 칸반 50: 2.6m 안에서 가장 가까운 NPC 를 0.3초마다 고른다(직원 · 걷는 NPC 포함, 다른 유저 제외) */
-window.QA50NPC=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||typeof NPCS==='undefined')return;const z=curZone(me);let best=null,bd=2.6;if(!ACTOR_SESSION&&z&&z[0]!=='H')NPCS.concat(typeof STAFF!=='undefined'?Object.values(STAFF):[]).forEach(c=>{if(!c||!c.visible||c===me||c.userData.remote||!c.userData.displayName||curZone(c)!==z)return;const d=Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z);if(d<bd){bd=d;best=c}});if(best!==window.QA50NPC){window.QA50NPC=best;if(typeof hudUpd==='function')hudUpd()}}catch(e){}},300);
 function qaNpcTalkLock(){try{return !!(ACTOR_SESSION&&ACTOR_SESSION.phase==='menu'&&$('actorMenu')?.dataset.dialogue==='npc')}catch(e){return false}}
 function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;const el=$('actorMenu');if(el)el.remove();GIFT_TARGET=null;if(!session)return;
  if(session.cam){try{camPitchT=session.cam.pitch;camDistT=session.cam.dist}catch(e){}}

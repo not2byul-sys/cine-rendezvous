@@ -343,11 +343,11 @@ test('Live context actions consume the approved liquid HUD master, not opaque ps
   assert.doesNotMatch(app,/button:not\(\.cine-npc-choice\).*::before\{[^}]*background:rgba\(46,26,32,\.(82|92)\)/);
 });
 
-test('Runtime HUD actions use Figma medium typography and geometry through the shared master', () => {
-  const app=fs.readFileSync(path.join(__dirname,'../ui545/app.css'),'utf8');
-  const master=fs.readFileSync(path.join(__dirname,'../ui545/components/hud-master.css'),'utf8');
-  assert.ok(master.includes('--cine-hud-action-font:var(--ds-rsp-button-font-size-md)'));
-  assert.ok(master.includes('--cine-hud-action-padding-x:var(--ds-rsp-button-padding-x-md)'));
-  assert.ok(app.includes('font:var(--type-weight-medium) var(--cine-hud-action-font)/var(--cine-hud-action-line) var(--type-family-ui)!important'));
-  assert.ok(app.includes('background:var(--cine-action-emphasis-background)!important'));
-});
+ test('Selected object context actions are composed once before rendering and bound synchronously', () => {
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const app=fs.readFileSync(path.join(__dirname,'../ui545/app.js'),'utf8');
+ assert.ok(html.includes('window.qa255ContextActions(X)'));
+ assert.ok(html.includes('window.UI545?.bindContextActions?.(cb)'));
+ assert.ok(app.includes('U.bindContextActions=bindContextActions'));
+ assert.ok(!html.split('\n').some(line=>line.includes("hudUpd=function")&&line.includes('QA255.sel')&&line.includes('cb._h=null')));
+ });

@@ -12,10 +12,10 @@
  function open(o){
   close();
   const root=E('div','cine-pov-quiz');root.id='cine-pov-quiz';root.dataset.key=o.key||'';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',o.title||'퀴즈');
-  const art=E('div','cine-pov-quiz__media');
-  if(o.src){const im=E('img','cine-pov-quiz__image');im.src=o.src;im.alt=o.alt||'';art.append(im)}
-  else art.append(E('span','cine-pov-quiz__placeholder',o.label||'IMAGE'));
-  const q=E('div','cine-pov-quiz__question');(o.lines||[]).filter(Boolean).forEach(t=>q.append(E('p','',t)));art.append(q);
+  const art=E('div'),media=E('div','cine-pov-quiz__media')/* 공통 art 칸 안의 내용물 — 칸 자체 스타일은 공통 그대로 */;art.append(media);
+  if(o.src){const im=E('img','cine-pov-quiz__image');im.src=o.src;im.alt=o.alt||'';media.append(im)}
+  else media.append(E('span','cine-pov-quiz__placeholder',o.label||'IMAGE'));
+  const q=E('div','cine-pov-quiz__question');(o.lines||[]).filter(Boolean).forEach(t=>q.append(E('p','',t)));media.append(q);
   const stack=E('div','cine-overlay__stack cine-pov-quiz__stack');
   const body=E('div','cine-pov-quiz__body');
   if(o.crossword){

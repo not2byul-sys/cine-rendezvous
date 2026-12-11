@@ -3075,6 +3075,7 @@ const PANELS={
 /* 상영표 확대: 리뷰 진입점 없음 */function showBoard(cv,hall){if(!cv)return;closePanel();let o=$('boardz');if(!o){o=document.createElement('div');o.id='boardz';o.style.cssText='position:fixed;inset:0;z-index:55;background:rgba(20,10,8,.82);display:flex;align-items:center;justify-content:center;cursor:zoom-out';document.body.appendChild(o);o.onclick=()=>{o.hidden=true}}if(cv.dataset&&window.boardDraw&&cv===window.__BC)boardDraw();const im=document.createElement('img');im.src=cv.toDataURL?cv.toDataURL():cv.src;im.alt='상영표';im.style.cssText='max-width:min(92vw,560px);max-height:88vh;object-fit:contain';o.replaceChildren(im);o.hidden=false;}
 const A={
  bgm:()=>{BGM.on=!BGM.on;store.set('aic.bgm',BGM.on?1:0);BGM.start();BGM.vol();BGM.btn();toast(BGM.on?'배경음악을 켰어요':'배경음악을 껐어요')},
+ qa50talk:()=>{const n=window.QA50NPC;if(n&&me&&n.visible&&curZone(n)===curZone(me))selectAvatar(n)},
  sitnear:()=>{const sp=NEARSP;if(!sp||!me)return;if(sp.taken&&sp.taken!==me){toast('이미 누가 앉아 있어요');return}NEARSP=null;sit(me,sp);hudUpd()},
  standme:()=>{if(!me||!me.userData.seat)return;standUp(me);hudUpd()},cineup:()=>{if(!me||!me.userData.seat)return;CWIDE=false;standUp(me);hudUpd()},
  close:closePanel,
@@ -3275,6 +3276,7 @@ function qa20Ctx(zc,inH,sp,cine){const X=[],add=(a,t,x)=>X.push(`<button type="b
    if(inH&&!sp){const sd=qa20Side(zc);if(sd)add('ctxside',sd.name+' 옆자리 앉기')/* QA135: 하단 퀵바와 겹치던 상영작 칩 삭제 */}
    if(zc==='P'&&window.QA421ROB&&typeof qa305Open==='function'&&!qa305Won())add('qa305open','퍼즐 풀기')/* QA305 · QA421: 영사기사와 이야기한 뒤에만 */
    /* QA413: 아지트 영상 멈춤·재생은 화면·영사기 터치로(버튼 없음) */
+   {/* 12/11 칸반 50: 가까운 NPC — 「OO와 대화하기」. 가장 가까운 한 명만, 거리가 바뀌면 이름도 바뀜 */const n50=window.QA50NPC;if(n50&&!ACTOR_SESSION&&!inH&&!(me.userData.path&&me.userData.path.length>3)){const nm=n50.userData.displayName||'',last=nm.charCodeAt(nm.length-1),jong=last>=0xAC00&&last<=0xD7A3?(last-0xAC00)%28!==0:false;add('qa50talk',nm+(jong?'과':'와')+' 대화하기')}}
    if(window.QA306)add('qa306shot','같이 사진 찍기');/* QA338: 사진 찍기는 퀵바 카메라로 *//* QA94: 앉아서도 */;
    if(QA20.follow)add('ctxunfollow','따라가기 멈추기')}}
  /* QA255: compose selected-object actions before rendering so the same live buttons survive subsequent HUD ticks. */
@@ -3605,6 +3607,8 @@ let GIFT_TARGET=null;const GIFT_EATERS=new Set();
 let GIVE_OFFER=null;
 /* QA06: one selection lifecycle for NPCs, the flower seller and peers. */
 let ACTOR_SESSION=null;
+/* 12/11 칸반 50: 2.6m 안에서 가장 가까운 NPC 를 0.3초마다 고른다(직원 · 걷는 NPC 포함, 다른 유저 제외) */
+window.QA50NPC=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||typeof NPCS==='undefined')return;const z=curZone(me);let best=null,bd=2.6;if(!ACTOR_SESSION&&z&&z[0]!=='H')NPCS.concat(typeof STAFF!=='undefined'?Object.values(STAFF):[]).forEach(c=>{if(!c||!c.visible||c===me||c.userData.remote||!c.userData.displayName||curZone(c)!==z)return;const d=Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z);if(d<bd){bd=d;best=c}});if(best!==window.QA50NPC){window.QA50NPC=best;if(typeof hudUpd==='function')hudUpd()}}catch(e){}},300);
 function qaNpcTalkLock(){try{return !!(ACTOR_SESSION&&ACTOR_SESSION.phase==='menu'&&$('actorMenu')?.dataset.dialogue==='npc')}catch(e){return false}}
 function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;const el=$('actorMenu');if(el)el.remove();GIFT_TARGET=null;if(!session)return;
  if(session.cam){try{camPitchT=session.cam.pitch;camDistT=session.cam.dist}catch(e){}}

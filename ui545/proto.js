@@ -67,10 +67,10 @@ window.CINEMA_HUD_ASSETS={"chevron": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0i
  };
 })();
 (()=>{const E=(t,c,s)=>{const n=document.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};const B=(s,f,c)=>{const b=E('button',c,s);b.type='button';b.onclick=f;return b};
-window.openCinemaOrder=({modal,title,items,onSubmit,onReset,intro='원하는 메뉴를 선택해 주세요.',maxSelection=Infinity,onLimit})=>{
+window.openCinemaOrder=({modal,title,items,onSubmit,onReset,intro='원하는 메뉴를 선택해 주세요.',maxSelection=Infinity,onLimit,submitLabel='주문하기'})=>{
  const selected=new Set(),root=E('div','vc-order'),grid=E('div','vc-order-grid'),meta=E('div','vc-order-meta'),count=E('span','',Number.isFinite(maxSelection)?'0/5개':'0개 선택');
- /* Figma Pattern / Order 603:6772: 안내 문구는 공통 헤더 Description, 선택 수는 주문 버튼 라벨 */root.append(grid,meta);count.hidden=true;meta.append(count);let submit;const submitSpec={label:'주문하기',primary:true,disabled:true,onClick:()=>{if(!selected.size)return false;return onSubmit([...selected])}};
- const sync=()=>{count.textContent=Number.isFinite(maxSelection)?selected.size+'/5개':selected.size+'개 선택';submitSpec.disabled=!selected.size;if(submit){submit.disabled=submitSpec.disabled;if(Number.isFinite(maxSelection))submit.textContent='주문하기 ('+selected.size+'/'+maxSelection+')'}};
+ /* Figma Pattern / Order 603:6772: 안내 문구는 공통 헤더 Description, 선택 수는 주문 버튼 라벨 */root.append(grid,meta);count.hidden=true;meta.append(count);let submit;const submitSpec={label:submitLabel,primary:true,disabled:true,onClick:()=>{if(!selected.size)return false;return onSubmit([...selected])}};
+ const sync=()=>{count.textContent=Number.isFinite(maxSelection)?selected.size+'/5개':selected.size+'개 선택';submitSpec.disabled=!selected.size;if(submit){submit.disabled=submitSpec.disabled;if(Number.isFinite(maxSelection))submit.textContent=submitLabel+' ('+selected.size+'/'+maxSelection+')'}};
  const draw=()=>{grid.replaceChildren();for(const item of items){
   /* Figma Pattern / Order 603:6772 — 슬롯은 공통 Inventory Slot(cine-slot) 마스터가 소유. 선택 상태는 data-state=selected. */
   const tile=E('div','vc-order-tile cine-slot'),mark=()=>{const on=selected.has(item.id);card.setAttribute('aria-pressed',String(on));if(on)tile.dataset.state='selected';else delete tile.dataset.state},card=B('',()=>{if(item.disabled)return;if(selected.has(item.id))selected.delete(item.id);else{if(selected.size>=maxSelection){onLimit?.();return}selected.add(item.id);if(Number.isFinite(maxSelection)&&selected.size===maxSelection)onLimit?.()}mark();sync()},'vc-order-card cine-slot__action');

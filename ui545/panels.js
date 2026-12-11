@@ -88,12 +88,8 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
   const items=MENU[v].map(k=>{const held=HELD.some(x=>x.k===k);return {id:k,name:IT[k][1],desc:safe(()=>(window.QA177&&QA177.desc(k))||window.QA115_DESC[k],'')||'',disabled:held,src:safe(()=>window.qa115Thumb(k),'')}});
   U.setActive(null);
   const submit=ids=>{if(!safe(()=>snackPurchaseGuard(v,ids),false))return false;ORD={v,q:{},ad:false,st:'compose'};ids.forEach(k=>{ORD.q[k]=1});setTimeout(()=>safe(()=>A.obuy()),0);return true};
-  if(['vendor','cbcafe','cbwine','cbsnack'].includes(v)){/* 핸드오프: 꽃 · 아지트 카페/와인/스낵 바는 카드 격자 + 'n개 선택' */
-   const r=E('div','vc-extra'),grid=E('div','cards'),sel=new Set(),status=E('div','capacity','0개 선택');r.append(E('p','muted',room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.'),grid,status);let sb=null;
-   for(const it of items){const b=B('',()=>{if(it.disabled)return;if(sel.has(it.id))sel.delete(it.id);else{if(sel.size>=room){notify('간식은 5개까지만 구매할 수 있어요');return}sel.add(it.id)}b.setAttribute('aria-pressed',String(sel.has(it.id)));status.textContent=sel.size+'개 선택';if(sb)sb.disabled=!sel.size},'gift-slot'),frame=E('div','gift-image');frame.dataset.kind='snack';
-    if(it.src){const im=E('img');im.alt='';im.onerror=()=>{im.remove();frame.append(E('span','noimg','이미지 준비 중'))};im.src=it.src;frame.append(im)}else frame.append(E('span','noimg','이미지 준비 중'));b.append(frame,E('span','',it.name+(it.disabled?' · 가방에 있어요':'')));b.setAttribute('aria-pressed','false');b.disabled=!!it.disabled;if(it.desc)b.title=it.desc;grid.append(b)}
-   const dlg=modal.open({listPattern:'order',title:ORDER_TITLE[v]||'주문',content:r,buttons:[cancel,{label:v==='vendor'?'꽃 주문하기':'주문하기',primary:true,disabled:true,onClick:()=>{if(!sel.size)return false;return submit([...sel])}}]});sb=dlg.querySelector('.vc-modal-footer .primary');return dlg}
-  const d=openCinemaOrder({modal,title:ORDER_TITLE[v]||safe(()=>VEN[v].name+' 주문','주문'),items,intro:room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.',onSubmit:submit,maxSelection:room,onLimit:()=>notify('간식은 5개까지만 구매할 수 있어요')});
+  /* 12/11 서인님 지시: 꽃 · 아지트 카페/와인/스낵 바 주문도 매점과 같은 공통 Order(헤더 Description · cine-slot 슬롯)를 쓴다. 옛 .vc-extra 카드 격자 분기 제거 */
+  const d=openCinemaOrder({modal,title:ORDER_TITLE[v]||safe(()=>VEN[v].name+' 주문','주문'),items,intro:room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.',onSubmit:submit,maxSelection:room,submitLabel:v==='vendor'?'꽃 주문하기':'주문하기',onLimit:()=>notify('간식은 5개까지만 구매할 수 있어요')});
   /* 이미 가방에 있는 품목 안내 문구는 운영과 같게 */
   return d}}
 })();

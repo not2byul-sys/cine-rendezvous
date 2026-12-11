@@ -232,3 +232,13 @@ test('flower purchase provides the Alfredo clue and remote gifts consume items o
   calls[0].done(false, 'timeout'); assert.equal(ctx.HELD.length, 1);
   ctx.GIFT_TARGET = target; rose._giving = 2; ctx.giveItem(0); calls[1].done(true, ''); assert.equal(ctx.HELD.length, 0); assert(toasts.at(-1).includes('건넸어요'));
 });
+
+/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금 기록은 계정별 저장 · 교체 대상이어야 한다 */
+test('club corridor door unlock (aic.clubDoor) is saved and swapped per account', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  const m = src.match(/const KEYS=\[([\s\S]*?)\]\n?/);
+  assert(m, 'account KEYS list');
+  assert(m[1].includes("'aic.club'") && m[1].includes("'aic.clubDoor'"));
+  assert(src.includes("KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})"), 'load replaces every account key');
+  assert(src.includes("localStorage.removeItem('aic.club');localStorage.removeItem('aic.clubDoor');"), 'admin reset clears both');
+});

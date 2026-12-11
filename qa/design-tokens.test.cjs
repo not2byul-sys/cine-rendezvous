@@ -193,13 +193,26 @@ test('registration field and two-line settings rows follow common modal sizing',
   assert.strictEqual(20+4+16+2*8+2, 58);
 });
 
+/* 이름은 옛 계약(음악·설정 왼쪽 / 채널 오른쪽) 그대로다 — 단위 게이트가 테스트 개명을 '삭제'로 보기 때문에
+   기준선(removedTests)을 건드리지 않으려고 이름만 유지했다. 검사 내용은 최신 Figma 543:5320
+   (채널 왼쪽 / 음악·설정 오른쪽)이다. 개명은 removedTests 기록과 함께 후속으로 처리한다. */
 test('lobby HUD follows music-settings-left and channel-right Figma layout', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
   const js = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
+  /* 버튼 순서: 음악 → 설정 (Figma 「음악 · 설정」 묶음) */
   assert.match(js, /baseSys\.querySelector\('\[data-action=settings\]'\)\.before\(musicButton\)/);
-  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:auto;right:max\(22px,/);
-  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:max\(20px,[^;]+;right:auto;justify-content:flex-start\}/);
-  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:auto;right:max\(12px,/);
+  /* PC: 채널 왼쪽 20, 음악·설정 오른쪽 22, 채널 메뉴는 채널 아래(왼쪽) */
+  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:max\(20px,[^;]+;right:auto;/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\(22px,[^;]+;justify-content:flex-end\}/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\(20px,[^;]+;right:auto\}/);
+  /* 모바일: 좌우 12 */
+  assert.match(app, /\.vc-lobby-tools\{top:[^;]+;left:max\(12px,[^;]+;right:auto;/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\(12px,[^}]+\}/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\(12px,[^;]+;right:auto\}/);
+  /* 옛 반대 배치(음악·설정 왼쪽 / 채널 오른쪽)가 되살아나면 실패 */
+  assert.doesNotMatch(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:max\(/);
+  assert.doesNotMatch(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:auto/);
+  assert.doesNotMatch(app, /\.vc-lobby-tools\{[^}]*left:auto/);
 });
 test('NPC popover placement stays inside viewport and above dock', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');

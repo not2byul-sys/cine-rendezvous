@@ -15,9 +15,9 @@
 .cine-special-media__facts{display:flex;flex-direction:column;gap:0;margin:0;font:var(--type-weight-medium) var(--cine-type-artwork-facts-size)/var(--cine-type-artwork-auto-line) var(--cine-type-artwork-family-pretendard);color:#161616;border-bottom:.27037cqw solid #484848}
 .cine-special-media__fact{display:flex;align-items:center;justify-content:space-between;min-height:7.19174cqw;gap:0}
 .cine-special-media__facts dd{margin:0;text-align:right;overflow-wrap:anywhere}
-.cine-special-media__card-back{box-sizing:border-box;display:flex;flex-direction:column;gap:3.704cqw;height:100%;padding:8.642cqw 7.407cqw 7.407cqw;border-radius:7.407cqw;background:var(--cine-bubble-bg);color:var(--color-foundation-141414-100);font-family:var(--type-family-ui)}
+.cine-special-media__card-back{box-sizing:border-box;display:flex;flex-direction:column;gap:3.704cqw;height:100%;padding:8.642cqw 7.407cqw 7.407cqw;border-radius:7.407cqw;background:var(--cine-bubble-bg);color:var(--color-foundation-141414-100);font-family:var(--type-family-ui);text-align:start;overflow:auto}
 .cine-special-media__back-title{margin:0;font-size:var(--cine-type-artwork-back-heading-size);line-height:var(--cine-type-artwork-back-heading-line);font-weight:var(--type-weight-bold)}
-.cine-special-media__back-story{margin:0;color:var(--color-foundation-141414-100);font-size:var(--cine-type-artwork-back-story-size);line-height:var(--cine-type-artwork-back-story-line);font-weight:var(--type-weight-regular);overflow-wrap:anywhere}
+.cine-special-media__back-story{margin:0;white-space:pre-line;color:var(--color-foundation-141414-100);font-size:var(--cine-type-artwork-back-story-size);line-height:var(--cine-type-artwork-back-story-line);font-weight:var(--type-weight-regular);overflow-wrap:anywhere}
 .cine-special-media[data-kind="invitation"]{aspect-ratio:1;display:grid;place-items:center}
 .cine-special-media[data-kind="invitation"]>img{width:100%;height:100%;object-fit:contain}
 .cine-special-media[data-kind="photo"]{aspect-ratio:189/221.078537}
@@ -63,8 +63,8 @@
 .cine-gift-picker .cine-slot__media{display:grid;place-items:center}
 .cine-gift-picker .cine-slot__media>img{object-fit:contain}
 .cine-gift-picker .cine-slot__label{width:100%}
-/* Order 슬롯 그림은 Gift 와 같은 방식(가운데 · contain) */
-.vc-order-grid .cine-slot__media{display:grid;place-items:center}
+/* Order 슬롯 그림: 아래 글자 필드와 같은 가로 폭(좌우 inventory side padding)에 맞추고 contain — 좌우가 잘리지 않는다(12/11 서인님 지시) */
+.vc-order-grid .cine-slot__media{display:grid;place-items:center;box-sizing:border-box;padding:var(--inventory-side-padding) var(--inventory-side-padding) var(--spacing-0)}
 .vc-order-grid .cine-slot__media>img{object-fit:contain}
 .vc-order-grid .cine-slot__label{flex:1}
 .cine-gift-picker .cine-gift-choice:focus-visible{outline:var(--stroke-width-1) solid var(--cine-cream);outline-offset:calc(-1 * var(--stroke-width-1))}

@@ -22,7 +22,7 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 #ui545 .vc-dock button[hidden]{display:none}
 #ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 #ui545 .vc-zone-hud .vc-zone-left[hidden],#ui545 .vc-zone-hud .vc-system[hidden]{display:none}
-#ui545 .vc-zone-vol input{pointer-events:auto}
+
 
 /* Stabilization: prevent the lobby controls from competing for the same mobile width.
    Keep the original dock and action dimensions; only shrink the channel on narrow devices. */
@@ -124,7 +124,7 @@ html.ui545 body .qa134:where(:not([data-cine-pattern])) .ck{display:grid!importa
 html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:16px!important;background:var(--cine-burgundy,#28171d)!important;color:var(--cine-cream,#f5ebdf)!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;font:500 13px/16.9px 'Noto Sans KR',sans-serif;letter-spacing:0}
 
 /* ── 8. 가방·수집함 창 크기(핸드오프: PC 최대 640px, 모바일 좌우 16px) ── */
-#ui545-none{display:none}
+
 
 /* 운영의 초대장 카드(.iv-card)와 이름이 겹쳐 생기는 간섭을 창 안에서만 되돌림 */
 .vc-modal .iv-card{position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;background:none;box-shadow:none}
@@ -141,11 +141,11 @@ html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice) span{font:in
 /* V5.45 NPC action sizing: desktop 13px / 14px padding; narrow mobile 12px / 10px. */
 @media(max-width:480px){html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){padding:8px 10px!important;font-size:var(--ds-rsp-button-font-size-md)}}
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
-.ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
-@media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-between{color:var(--cine-wine,#542932)!important;font:400 14px/21px 'Noto Sans KR',sans-serif}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-meta .en-tag{color:var(--modal-muted)!important;font:400 12px/18px 'Noto Sans KR',sans-serif}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-booth-note p{margin:0!important;color:var(--modal-muted)!important}
+
+@media(max-width:600px){}
+
+
+
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:44px!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:10px 14px!important;border:0!important;border-radius:999px!important;background:var(--cine-wine,#542932)!important;color:var(--cine-cream,#f5ebdf)!important;font:400 14px/21px 'Noto Sans KR',sans-serif}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy:disabled{background:var(--cine-wine,#542932)!important;color:var(--cine-cream,#f5ebdf)!important;opacity:.45!important}
 /* 운영의 '#pn .pbox *{font-weight:500}'이 티켓 SVG 글자 굵기(700·400)를 덮어쓰지 않게 */
@@ -184,7 +184,7 @@ html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .qa371t{position:static!i
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x{position:static!important;inset:auto!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--cine-cream,#f5ebdf)!important;opacity:1!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x::before{width:18px!important;height:18px!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat!important}
 html.ui545 body.inhall #qa127map[id][id] .scr{width:auto!important;height:3px!important;background:var(--cine-modal-muted,#c6b6b8)!important;border-radius:2px!important;margin:12px 6px 5px!important;box-shadow:none!important}
-html.ui545 body.inhall #qa127map[id][id] .vc-zone-screen-label{text-align:center;font:400 10px/13px 'Noto Sans KR',sans-serif;letter-spacing:0;color:var(--cine-modal-muted,#c6b6b8);margin:0 0 12px}
+
 html.ui545 body.inhall #qa127map[id][id] .g{display:grid!important;grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)!important;grid-auto-rows:auto!important;gap:5px 4px!important;align-items:center!important;width:auto!important;margin:0!important;padding:0!important}
 html.ui545 body.inhall.qa386m #qa127map[id][id] .g{grid-template-columns:repeat(3,1fr) 9px repeat(3,1fr)!important}
 html.ui545 body.inhall #qa127map[id][id] .g button{all:unset;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;aspect-ratio:1.15!important;/* 값은 공통 Seat cell 마스터(selection.css .cine-seat-cell)와 같은 토큰 */border-radius:var(--radius-4)!important;background:var(--ds-p-color-493238)!important;border:var(--stroke-width-1) solid var(--ds-color-color-f5ebdf4d)!important;color:var(--cine-cream)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui);letter-spacing:var(--type-tracking-10);text-align:center!important;cursor:pointer!important}
@@ -243,10 +243,10 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote b,html.ui545 body #pn#pn#pn#p
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote button{justify-self:start;min-height:36px!important;padding:6px 14px!important;border:1px solid rgba(84,41,50,.4)!important;border-radius:999px!important;background:none!important;color:var(--cine-wine,#542932)!important}
 .ui545-notice{font:400 14px/1.55 'Noto Sans KR',sans-serif;color:var(--modal-muted)}
 #ui545 .vc-zone-hud .vc-zone-caption[hidden]{display:none}
-.ui545-don-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 16px;text-align:left}
-.ui545-don-head strong{font:500 20px/29px 'Noto Sans KR',sans-serif;color:var(--cine-modal-ink,#f6f0ea);padding-top:5px}
-html.ui545 body #qa266[id][id] .ui545-don-x{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--cine-cream,#f5ebdf);flex:none}
-.ui545-don-heart{display:block;margin:4px auto 10px;width:32px;height:32px}.ui545-don-heart svg{width:32px;height:32px;fill:none;stroke:#f5ebdf;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+
+
+
 html.ui545 body #qa266[id][id]>p[hidden]{display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button.p{width:auto!important;flex:1 1 0!important;min-width:0!important;display:block!important}
 /* 전체 덮개가 떠 있는 동안: 아래 깔린 안내 말풍선·액션 바·힌트는 숨김 */
@@ -452,9 +452,9 @@ html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
   font:500 13px/1.5 'Noto Sans KR',sans-serif;pointer-events:auto;
 }
 #vc-first-gift:not(.cine-gift)::after{content:'';position:absolute;left:var(--gift-arrow,36px);transform:translateX(-50%) rotate(45deg);background:#f0d5d6;border-radius:2px;pointer-events:none}
-#vc-first-gift:not(.cine-gift) .vc-gift-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-#vc-first-gift:not(.cine-gift) .vc-gift-copy b{font:500 14px/20px 'Noto Sans KR',sans-serif;color:var(--cine-wine,#542932)}
-#vc-first-gift:not(.cine-gift) .vc-gift-copy span{font:400 13px/19px 'Noto Sans KR',sans-serif;color:#80535b}
+
+
+
 #vc-first-gift:not(.cine-gift) button{display:flex;align-items:center;justify-content:center;flex:none;border:0;background:none;color:var(--cine-wine,#542932);border-radius:8px;padding:0;min-width:0;cursor:pointer;font:500 13px/1.5 'Noto Sans KR',sans-serif}
 #vc-first-gift:not(.cine-gift) .vc-gift-open{height:32px}
 #vc-first-gift:not(.cine-gift) .vc-gift-close{width:28px;height:32px}
@@ -522,7 +522,7 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 /* 12/01 mobile QA: gift tooltip, detail overlay and immersive phone POV */
 /* Toss reference proportions; retain Ciné Rendez-vous notification palette and bag anchor. */
 
-#vc-first-gift:not(.cine-gift) .vc-gift-copy b{font-size:15px;line-height:22px}
+
 #vc-first-gift:not(.cine-gift) .vc-gift-open,#vc-first-gift:not(.cine-gift) .vc-gift-close{height:36px!important}
 #vc-first-gift:not(.cine-gift)::after{width:14px;height:14px;bottom:-7px}
 .iv-full-view:where(:not(.cine-overlay))::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -759,8 +759,8 @@ html.ui545 .vc-modal .vc-order-visual[data-shape=square] .vc-order-img{width:68%
 
 /* Notification / Gift body 521:1118 — 내용 맞춤 폭(260), 높이 42, 여백 10/14, 간격 0, r24. 확인 36·닫기 28×36. */
 #vc-first-gift:not(.cine-gift){width:max-content!important;max-width:calc(100vw - 24px);height:42px;min-height:42px!important;padding:10px 14px!important;gap:0!important;border-radius:24px!important;box-shadow:none}
-#vc-first-gift:not(.cine-gift) .vc-gift-copy{flex:none}
-#vc-first-gift:not(.cine-gift) .vc-gift-copy b{white-space:nowrap;min-width:168px}
+
+
 #vc-first-gift:not(.cine-gift) .vc-gift-open{min-width:36px;padding:0 6px!important}
 /* Modal / 극장 후원 531:4117 — 닫기 없음, 본문 15/22 + 보조 12/18(간격 8), 왼쪽 정렬, 구역 간격 PC 24 / 모바일 16. */
 html.ui545 .vc-modal:has(.ui545-don .en-support-head) .vc-modal-close{display:none}

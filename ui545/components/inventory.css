@@ -52,7 +52,7 @@
 @media(hover:none),(pointer:coarse){.cine-slot__delete{visibility:visible}}
 /* Slot state: hover is a subtle surface overlay; only selection has the strong cream ring.
    Keep art pixels, layout, focus, delete affordance and selection-limit behavior intact. */
-.cine-slot::after{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) transparent;z-index:1;transition:box-shadow .15s ease}
+.cine-slot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) transparent;z-index:1;transition:box-shadow .15s ease}
 .cine-slot__media[data-fit="contain"]{background:var(--ds-p-color-39252c)}
 .cine-slot:not([data-state="selected"]):not([data-limit="true"])[data-state="hover"]{--slot-hover-surface:var(--ds-color-semantic-action-hover)}
 .cine-slot:not([data-state="selected"]):not([data-limit="true"])[data-state="hover"]::after{content:"";box-shadow:inset 0 0 0 var(--stroke-width-1) var(--color-border-cream-30)}

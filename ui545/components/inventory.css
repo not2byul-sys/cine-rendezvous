@@ -6,6 +6,10 @@
  display:flex;align-items:center;justify-content:center;min-height:200px;padding:50px var(--spacing-12);
  color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-regular);text-align:center;
 }
+/* Empty state with purchase actions: keep message on its own row; shared Button owns appearance. */
+.cine-empty:has(>.cine-btn){display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;align-content:center;gap:var(--spacing-8)}
+.cine-empty:has(>.cine-btn)>p{grid-column:1/-1;margin:0 0 var(--spacing-4)}
+@media(max-width:480px){.cine-empty:has(>.cine-btn){grid-template-columns:minmax(0,max-content)}}
 .cine-label-row,.cine-list-row {
  display:flex;align-items:center;gap:var(--cine-size-list-row-gap);padding:var(--ds-dim-size-list-row-padding-y) var(--cine-size-list-row-padding-x);border-radius:var(--cine-size-modal-control-radius);
  background:transparent;border:var(--stroke-width-1) solid var(--color-border-cream-30);width:100%;

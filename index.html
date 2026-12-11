@@ -2170,15 +2170,8 @@ const _lB=layBeg();/* 02 매표소: 둥근 마호가니 유리 부스 (TICKETS �
   const cr=new THREE.Mesh(new THREE.TorusGeometry(.05,.008,6,14),BRS);cr.position.set(.24,.22,0);cr.rotation.y=Math.PI/2;g.add(cr)}
 
  /* QA11: retain the original open curved ticket booth. */
- /* QA10_REFERENCE_3_POSTERS: original reference crops, embedded to avoid missing asset paths. */
- {const images={"truffaut": "qa95_assets/img-97427e5d02.jpg", "godard": "qa95_assets/img-8c9c6d3826.jpg", "rohmer": "qa95_assets/img-e00664a013.jpg"};const loader=new THREE.TextureLoader();const posters=['truffaut','godard','rohmer'];
-  posters.forEach((name,k)=>{
-   const tx=loader.load(images[name]);tx.encoding=THREE.sRGBEncoding;
-   const x=-LW+.195,y=3.1,z=cz-4.1+k*.85;
-   B(.06,.74,.68,WD,x-.02,y,z);const pm=plane(.62,.69,tx,x+.025,y,z,Math.PI/2);try{regP(pm,'boothp'+k,'매표소 옆 포스터 '+(k+1),.62,.69)}catch(e){}/* QA252: 관리자에서 교체 */
-  });
- }
- globalThis.QA17_BOOTH=hitbox(cx+.7,1.5,cz,1.8,3,3.2,{fn:()=>openPanel('booth'),pt:{x:-5.9,z:cz,zone:'L0'}})}
+ /* 12/11 22:46 서인님: 매표소 옆 포스터 액자 3개(트뤼포 · 고다르 · 로메르) 삭제 */
+  globalThis.QA17_BOOTH=hitbox(cx+.7,1.5,cz,1.8,3,3.2,{fn:()=>openPanel('booth'),pt:{x:-5.9,z:cz,zone:'L0'}})}
 /* Staff sits behind a small internal desk on a tall wooden chair. */
 const stT=mk('미시즈 퍼재컬리',SGD,{staff:true,ch:'S01'});stT.userData.counterStaff=true;stT.userData.static=1;
 {const x=-7.59,z=11.20,wood=new THREE.MeshPhongMaterial({color:0x493023,shininess:35});

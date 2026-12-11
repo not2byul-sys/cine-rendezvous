@@ -70,7 +70,7 @@ const layer=E('div','vc-hud vc-zone-hud');layer.dataset.theme='cream';layer.hidd
 const zLeft=E('div','vc-zone-left'),zSys=E('div','vc-system'),zDock=E('nav','vc-dock cine-hud-dock');zDock.setAttribute('aria-label','퀵메뉴');layer.append(zLeft,zSys,zDock);
 for(const t of ['pointerdown','pointerup','pointermove','click','dblclick','wheel','touchstart','touchend'])layer.addEventListener(t,e=>{if(e.target.closest('button,.vc-dock,.vc-zone-vol'))e.stopPropagation()});
 
-const ICON={bag:'bag',book:'notebook',tt:'film',avatar:'character',camshot:'camera',qa371map:'seat',qa219play:'play',qa219stop:'pause',qa219eat:'snack',qa230buy:'snack',exithall:'exit',goup:'exit',qa199out:'exit',qa52out:'exit'};
+const ICON={bag:'bag',book:'notebook',tt:'film',avatar:'character',camshot:'camera',qa371map:'seat',qa219play:'reel'/* 12/11 칸반 45: Figma Icon / HUD / film reel 507:903(phosphor/film-reel · 18px · 1.33px) — 착석 독바 1425:29504 */,qa219stop:'pause',qa219eat:'snack',qa230buy:'snack',exithall:'exit',goup:'exit',qa199out:'exit',qa52out:'exit'};
 const LABEL={book:'수집함',qa219stop:'일시 정지'};
 const PATHS={external:'<path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/>',sound:'<path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',full:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',exit:'<path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>'};
 const pathIcon=k=>{const s=E('span');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATHS[k]+'</svg>';return s.firstChild};

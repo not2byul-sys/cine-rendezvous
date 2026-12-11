@@ -3626,7 +3626,7 @@ let GIVE_OFFER=null;
 /* QA06: one selection lifecycle for NPCs, the flower seller and peers. */
 let ACTOR_SESSION=null;
 function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;const el=$('actorMenu');if(el)el.remove();GIFT_TARGET=null;if(!session)return;
- if(session.cam){try{camPitchT=session.cam.pitch;camDistT=session.cam.dist}catch(e){}}
+ if(session.cam){try{if(session.cam.cut){(session.cam.hid||[]).forEach(o=>{o.visible=true});qa49Fade();camYaw=camYawS=session.cam.yaw;yawV=0;camPitch=camPitchT=session.cam.pitch;camDist=camDistT=session.cam.dist;window.QA49CAM=null;snapCam=true}else{camPitchT=session.cam.pitch;camDistT=session.cam.dist}}catch(e){}}
  const u=session.target.userData;u.interactionPause=false;
  if(me&&me.userData.after===session.finish){me.userData.path=[];me.userData.after=null;me.userData.spot=null;me.userData.navRequest=null}
  if(!u.giftEating&&!u.flowerPurchase){u.path=session.saved.path;u.spot=session.saved.spot;u.after=session.saved.after;u.roamActive=session.saved.roamActive}
@@ -3671,6 +3671,11 @@ function selectAvatar(target,opt={}){if(!me||!target||target===me||!target.visib
  session.finish=()=>{if(ACTOR_SESSION!==session)return;if(!target.visible||curZone(target)!==curZone(me)){dismissActor();return}
   if(!me.userData.seat)me.rotation.y=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);if(typeof qa317Face==='function')qa317Face(target)/* QA317: 서 있으면 몸을, 앉아 있으면 고개를 내 쪽으로 */;else if(!u.seat)target.rotation.y=Math.atan2(me.position.x-target.position.x,me.position.z-target.position.z);GIFT_TARGET=target;
   /* 12/11 18:47 서인님 제보(캐릭터를 고르자 화면이 크게 돌고 구도가 어색해짐): NPC 를 눌러도 카메라는 전혀 움직이지 않는다. 팝오버만 NPC 옆(오른쪽 우선, 자리가 없으면 왼쪽) 머리 높이에 붙인다 */
+  /* 12/11 19:45 서인님 승인 — 미리보기(주소 끝 ?npcdlg=1 일 때만): 대화가 시작되면 화면을 짧게 끊어 두 사람이 나란히 보이는 대화 구도로 바꾸고(회전 없음), 선택지는 화면 아래 가운데에 고정. 끝나면 같은 방식으로 원래 화면. 기본 화면에는 영향 없음 */
+  if(typeof window!=='undefined'&&window.QA49P&&!u.remote&&!me.userData.seat&&typeof camYaw!=='undefined'){try{const T0=window.QA49T,sep=Math.hypot(target.position.x-me.position.x,target.position.z-me.position.z),asp=innerWidth/innerHeight,T={pitch:T0.pitch,vp:T0.vp,dist:Math.min(9,Math.max(T0.dist,(sep*1.25+1.9)/Math.min(1,asp*1.15)))}/* 세로 화면은 폭이 좁아 두 사람이 다 들어오게 더 물러남 */,th=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z),dx=(target.position.x-me.position.x)/2,dz=(target.position.z-me.position.z)/2,zn=curZone(me),lvl=me.userData.lvl||0;
+   const ok=y=>{let n=0;for(let k=1;k<=6;k++){const f=k/6,x=me.position.x+dx-Math.sin(y)*T.dist*f,z=me.position.z+dz-Math.cos(y)*T.dist*f;if(zoneOf(x,z,lvl)!==zn)n+=3;else if(typeof blocked==='function'&&blocked(x,z,lvl))n+=1}return n};
+   const near=y=>{let d=y-camYaw;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))},A=th+Math.PI/2,B=th-Math.PI/2,sa=ok(A),sb=ok(B),yaw=sa<sb?A:sb<sa?B:(near(A)<=near(B)?A:B);
+   /* 카메라와 두 사람 사이에 끼어 화면을 가리는 다른 인물은 대화 동안만 숨김 */const mx=me.position.x+dx,mz=me.position.z+dz,cx=mx-Math.sin(yaw)*T.dist,cz=mz-Math.cos(yaw)*T.dist,hid=[];NPCS.forEach(o=>{if(o===me||o===target||!o.visible||(o.userData.lvl||0)!==lvl)return;const px=o.position.x-cx,pz=o.position.z-cz,vx=mx-cx,vz=mz-cz,t=Math.max(0,Math.min(.8,(px*vx+pz*vz)/(vx*vx+vz*vz))),d=Math.hypot(px-vx*t,pz-vz*t);if(d<1.15){o.visible=false;hid.push(o)}});session.cam={yaw:camYaw,pitch:camPitchT,dist:camDistT,cut:1,hid};qa49Fade();camYaw=camYawS=yaw;yawV=0;camPitch=camPitchT=T.pitch;camDist=camDistT=T.dist;window.QA49CAM={dx,dz,vp:T.vp};snapCam=true}catch(e){}}
   if(u.remote){session.phase='menu';showActorMenu(target)}
   else if(HELD.length&&(session.gift||!(u.counterStaff&&!u.trayVendor)&&!(typeof STAFF!=='undefined'&&Object.values(STAFF).includes(target)))){/* QA94: 직원·검표원은 들고 있어도 첫 반응 동일(선물은 하단 '선물하기') · QA15: 꽃 포함 들고 있는 모든 물건을 NPC·직원 누구에게나 선물 · QA271: 누르면 늘 자기소개 */npcCard(target,u.displayName);session.phase='menu';showActorMenu(target,true)}
   else if(typeof STAFF!=='undefined'&&Object.keys(STAFF).some(h=>STAFF[h]===target)&&(()=>{const hid=+Object.keys(STAFF).find(h=>STAFF[h]===target),t=nowS();return !CLOSEDH.has(hid)&&!TK.some(k=>k.hall===hid&&k.end>t)})()){/* QA16·17: 티켓 없이 검표원 선택 시 말풍선 안내 */session.phase='greeting';qa17NoTicket(target)}
@@ -3688,6 +3693,7 @@ function actorMenuTick(){const session=ACTOR_SESSION;if(!session)return;const ta
  if(session.phase==='chat'&&!$('mpchat')?.classList.contains('open')){dismissActor();return}
  const el=$('actorMenu');if(el&&el.dataset.dialogue!=='npc')el.hidden=false;
 }
+window.QA49P=/[?&]npcdlg=1(&|$)/.test(location.search);window.QA49T={dist:3.6,pitch:.24,vp:.14};function qa49Fade(){const f=$('fade');if(!f)return;f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .22s';f.style.opacity=0}))}
 function cinePlaceNpcPopover(){
  const target=ACTOR_SESSION?.target,el=$('actorMenu');
  if(!target||el?.dataset.dialogue!=='npc')return;
@@ -3701,7 +3707,7 @@ function cinePlaceNpcPopover(){
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
  /* 12/11 18:59 서인님 결정(칸반 3 · 19 · 27 · 49 대체): NPC 선택지 메뉴는 캐릭터를 따라다니지 않고 화면의 정해진 자리에 둔다 — PC 는 오른쪽 가운데, 모바일(699px 이하)은 하단 독바 바로 위 가운데. 말풍선 · 이름표는 그대로 캐릭터 위 */
- const mobile=vw<=699,q=mobile?{x:vx+Math.max(12,(vw-w)/2),y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom'}:{x:vx+Math.min(vw-w-24,Math.round(vw*.66)),y:vy+Math.max(12,Math.round((vh-h)/2)),side:'fixed-right'};
+ const mobile=vw<=699||window.QA49P/* 미리보기: PC 도 아래 가운데 */,q=mobile?{x:vx+Math.max(12,(vw-w)/2),y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom'}:{x:vx+Math.min(vw-w-24,Math.round(vw*.66)),y:vy+Math.max(12,Math.round((vh-h)/2)),side:'fixed-right'};
  el.dataset.placement=q.side;
  el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');
 }
@@ -4190,8 +4196,8 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
-   const VP=touchViewMode?clampN(camPitch*.85,-.45,.78):(inH?(s?-.015:.0)+Math.max(0,camPitch-.15)*.6:.05+Math.max(0,camPitch-.15)*.6);let vc=Math.cos(VP),vs=Math.sin(VP);
-   cp.set(p.x+ox*tt,hy+oy*tt,p.z+oz*tt);if(hz)cp.y=Math.max(cp.y,hy+1.25);if(hz&&(!s||CWIDE)){/* User-controlled orbit is also available while walking in the auditorium. */}/* 상영관: 뒤쪽 통로에서 높게 → 좌석 전체와 스크린이 한눈에 */if(hz&&!s){/* QA39: 걸을 때는 스크린 가운데를 정면으로 — 스크린 전체와 좌석이 함께 보이게 */const dz=Math.max(4,cp.z-SCZ),ty=(hz.base+SCY*.97)-cp.y,off=Math.tan(clampN((camPitch-.2)*.85,-.6,.6));lk.set(cp.x+fx*20,cp.y+20*(ty/dz-off),cp.z+fz*20)}else lk.set(cp.x+fx*vc*20,cp.y-vs*20,cp.z+fz*vc*20);CDIR.set(fx*vc*20,-vs*20,fz*vc*20);CUSE=true;if(!LAYED&&zn!=='B')cutApply(cp,p,inH?+zn[1]:0,zn);
+   const VP=touchViewMode?clampN(camPitch*.85,-.45,.78):(inH?(s?-.015:.0)+Math.max(0,camPitch-.15)*.6:.05+Math.max(0,camPitch-.15)*.6);let vc=Math.cos(VP+(window.QA49CAM?QA49CAM.vp:0)),vs=Math.sin(VP+(window.QA49CAM?QA49CAM.vp:0));
+   cp.set(p.x+ox*tt,hy+oy*tt,p.z+oz*tt);if(window.QA49CAM){cp.x+=QA49CAM.dx;cp.z+=QA49CAM.dz}/* 12/11 미리보기: 대화 구도 — 두 사람 가운데를 보고, 조금 내려다봐 인물이 화면 위쪽에 오게 */if(hz)cp.y=Math.max(cp.y,hy+1.25);if(hz&&(!s||CWIDE)){/* User-controlled orbit is also available while walking in the auditorium. */}/* 상영관: 뒤쪽 통로에서 높게 → 좌석 전체와 스크린이 한눈에 */if(hz&&!s){/* QA39: 걸을 때는 스크린 가운데를 정면으로 — 스크린 전체와 좌석이 함께 보이게 */const dz=Math.max(4,cp.z-SCZ),ty=(hz.base+SCY*.97)-cp.y,off=Math.tan(clampN((camPitch-.2)*.85,-.6,.6));lk.set(cp.x+fx*20,cp.y+20*(ty/dz-off),cp.z+fz*20)}else lk.set(cp.x+fx*vc*20,cp.y-vs*20,cp.z+fz*vc*20);CDIR.set(fx*vc*20,-vs*20,fz*vc*20);CUSE=true;if(!LAYED&&zn!=='B')cutApply(cp,p,inH?+zn[1]:0,zn);
    if(!s||CWIDE){/* 상영관: 망원 시점(먼 거리 + 좁은 화각) → 투시 왜곡이 적은 정면 구도 */const tf=inH&&(!s||CWIDE)?(C.aspect<1?86:64):(C.aspect<1?74:65)+(inH?10:0);if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix()}}}
   }else{
   if(s&&s.kind==='cine'&&!CWIDE){const H=HALLN[s.hall];/* 관람 시점: 스크린 정중앙 높이에서 정면(직사각형). live = 뒤로 물러나 앞줄 관객이 함께 보임 */{/* QA127: 모든 좌석이 같은 정면 시점 — 스크린은 늘 정면 직사각형, 내 자리가 보일 만큼만 같은 축으로 줌아웃 */const hv=new THREE.Vector3(),u_=me&&me.userData;if(u_&&u_.head)u_.head.getWorldPosition(hv);else hv.set(H.cx,H.base+1.2,0);qa127Cam(H,hv,cp,lk)}H.dw.forEach(m=>m.visible=cp.z<-.7);}
@@ -4214,8 +4220,8 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);if(typeof qa279Arm==='function')tt=qa279Arm(p,hy,ox,oy,oz,tt);/* QA279: 캐릭터와 카메라 사이에 벽·사물이 끼면 그 앞으로 당김 */
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
-   const VP=touchViewMode?clampN(camPitch*.85,-.45,.78):(inH?(s?-.015:.0)+Math.max(0,camPitch-.15)*.6:.05+Math.max(0,camPitch-.15)*.6);let vc=Math.cos(VP),vs=Math.sin(VP);
-   cp.set(p.x+ox*tt,hy+oy*tt,p.z+oz*tt);if(hz)cp.y=Math.max(cp.y,hy+1.25);lk.set(cp.x+fx*vc*20,cp.y-vs*20,cp.z+fz*vc*20);CDIR.set(fx*vc*20,-vs*20,fz*vc*20);CUSE=true;if(!LAYED&&zn!=='B')cutApply(cp,p,inH?+zn[1]:0,zn);
+   const VP=touchViewMode?clampN(camPitch*.85,-.45,.78):(inH?(s?-.015:.0)+Math.max(0,camPitch-.15)*.6:.05+Math.max(0,camPitch-.15)*.6);let vc=Math.cos(VP+(window.QA49CAM?QA49CAM.vp:0)),vs=Math.sin(VP+(window.QA49CAM?QA49CAM.vp:0));
+   cp.set(p.x+ox*tt,hy+oy*tt,p.z+oz*tt);if(window.QA49CAM){cp.x+=QA49CAM.dx;cp.z+=QA49CAM.dz}/* 12/11 미리보기: 대화 구도 — 두 사람 가운데를 보고, 조금 내려다봐 인물이 화면 위쪽에 오게 */if(hz)cp.y=Math.max(cp.y,hy+1.25);lk.set(cp.x+fx*vc*20,cp.y-vs*20,cp.z+fz*vc*20);CDIR.set(fx*vc*20,-vs*20,fz*vc*20);CUSE=true;if(!LAYED&&zn!=='B')cutApply(cp,p,inH?+zn[1]:0,zn);
    if(!s||CWIDE){/* 상영관: 망원 시점(먼 거리 + 좁은 화각) → 투시 왜곡이 적은 정면 구도 */const tf=inH&&(!s||CWIDE)?(C.aspect<1?86:64):(C.aspect<1?74:65)+(inH?10:0);if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix()}}}
   }
   const _cs=me&&zn[0]==='H'&&!CWIDE;/* QA171: 관람석 시점은 천천히(약 2초) 옮겨감 */if(_cs&&window.FOVT&&Math.abs(C.fov-FOVT)>.02){C.fov=FOVT/* QA231: 상영관 고정 시점 — 화각은 항상 즉시 고정(일어서거나 나갈 때 넓어졌다 줄어드는 현상 제거) */;C.updateProjectionMatrix()}const a=snapCam?1:_cs?1-Math.pow(.22,dt):1-Math.pow(.02,dt),al=a;snapCam=false;if(window.QA171BL>0&&CUSE){QA171BL-=dt;const k_=1-Math.pow(.04,dt);C.position.lerp(cp,k_);look.lerp(V171.copy(cp).add(CDIR),k_);CUSE=false}if(CUSE){C.position.copy(cp);look.copy(cp).add(CDIR);CUSE=false}else{C.position.lerp(cp,a);look.lerp(lk,al)}C.up.set(0,1,0);C.lookAt(look);if(seatCamera&&zn[0]!=='H'){C.position.copy(seatCamera.position);C.quaternion.copy(seatCamera.quaternion);if(C.fov!==seatCamera.fov){C.fov=seatCamera.fov;C.updateProjectionMatrix()}}if(window.FREE){C.position.set(FREE.p.x,FREE.p.y,FREE.p.z);C.lookAt(FREE.l.x,FREE.l.y,FREE.l.z)}if(LAYED)layCam();

@@ -3701,7 +3701,7 @@ function cinePlaceNpcPopover(){
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
  /* 12/11 19:58 서인님 최종 결정(칸반 3 · 19 · 27 · 49): NPC 선택지 메뉴는 동물의 숲처럼 화면 오른쪽 아래에 고정 — PC 는 오른쪽 아래 모서리(하단 메뉴와 같은 바닥선), 모바일(699px 이하)은 하단 메뉴 바로 위 오른쪽. 알림 토스트와 같은 밝은 면(data-cine-surface=light)으로 표시 */
- const mobile=vw<=699,M=mobile?12:24,q=mobile?{x:vx+vw-w-M,y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom-right'}:{x:vx+vw-w-M,y:Math.max(vy+12,(dr&&dr.height?dr.bottom:vy+vh-M)-h),side:'fixed-bottom-right'};
+ /* 12/11 21:46 서인님: PC · 모바일 공통 — 하단 메뉴보다 위, 오른쪽 */const mobile=vw<=699,M=mobile?12:24,q={x:vx+vw-w-M,y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom-right'};
  if(el.dataset.cineSurface!=='light')el.dataset.cineSurface='light';
  el.dataset.placement=q.side;
  el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');

@@ -55,6 +55,7 @@ const hud=createCinemaHUD(root,{channels:Array.from({length:chN()},(_,i)=>String
 }});U.hud=hud;
 const base=hud.element,baseDock=base.querySelector('.vc-dock'),baseSys=base.querySelector('.vc-system'),baseChan=base.querySelector('.vc-channel');
 baseSys.querySelector('[data-action=help]')?.remove();
+baseSys.querySelectorAll('button').forEach(b=>b.classList.add('cine-hud-glass-control'));
 const musicButton=baseSys.querySelector('[data-action=music]');
 const lobbyTools=E('div','vc-lobby-tools');
 baseChan.before(lobbyTools);
@@ -93,7 +94,7 @@ function mirrorDock(dock,inHall,club){const act=$('act');const src=(act?[...act.
  [...dock.children].forEach((n,i)=>{const s=src[i];const seatMap=n.dataset.src==='qa371map'&&shown($('qa127map'))&&!$('qa127map').classList.contains('min');const on=seatMap||(!/^qa(219play|219stop|371map)$/.test(n.dataset.src)&&((s&&s.classList.contains('qa373on'))||(!!activeKey&&n.dataset.src===activeKey)));{const v=String(!!on);if(n.getAttribute('aria-pressed')!==v)n.setAttribute('aria-pressed',v)}});
  if(inHall)dock.dataset.playing=String(playing);else delete dock.dataset.playing}
 
-const glassBtn=(label,icon,fn,cls,text)=>{const b=E('button',cls);b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.append(icon);if(text!==false)b.append(E('span','',label));b.onclick=fn;return b};
+const glassBtn=(label,icon,fn,cls,text)=>{const b=E('button',cls+' cine-hud-glass-control');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(icon)b.append(icon);if(text!==false)b.append(E('span','',label));b.onclick=fn;return b};
 let zoneSig='';
 function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('#qa157vol input'),snd=$('qa133snd'),full=$('qa133full'),csnd=$('qa413snd'),mus=$('lobbyMusic');
  const sndOn=!!snd&&/끄기/.test(snd.getAttribute('aria-label')||snd.title||''),csndOn=!!csnd&&csnd.getAttribute('aria-pressed')==='true',musOn=!!mus&&mus.getAttribute('aria-pressed')==='true';
@@ -108,7 +109,7 @@ function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('
 
 function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe(()=>me?String(curZone(me)):'','');
  const live=!!zone&&shown(bar)&&getComputedStyle(bar).opacity!=='0'&&!!act&&act.querySelector('button[data-a]');
- /* 미션 액션(퀴즈 풀기)만 채움 버튼 */D.querySelectorAll('#actorMenu button,#ctxbar button').forEach(b=>{const m=String(/^퀴즈 풀기$/.test(b.textContent.trim()));if(b.dataset.mission!==m)b.dataset.mission=m;if(!b.classList.contains('cine-npc-choice')){b.classList.add('cine-hud-action');b.dataset.style=m==='true'?'emphasis':'liquid';b.dataset.size='medium'}else if(b.classList.contains('cine-hud-action')){b.classList.remove('cine-hud-action');delete b.dataset.style;delete b.dataset.size}});
+ /* 미션 액션(퀴즈 풀기)만 채움 버튼 */D.querySelectorAll('#actorMenu button,#ctxbar button').forEach(b=>{const m=String(/^퀴즈 풀기$/.test(b.textContent.trim()));if(b.dataset.mission!==m)b.dataset.mission=m;if(!b.classList.contains('cine-npc-choice')){if(!b.classList.contains('cine-hud-action'))b.classList.add('cine-hud-action');const style=m==='true'?'emphasis':'liquid';if(b.dataset.style!==style)b.dataset.style=style;if(b.dataset.size!=='medium')b.dataset.size='medium'}else if(b.classList.contains('cine-hud-action')){b.classList.remove('cine-hud-action');delete b.dataset.style;delete b.dataset.size}});
  {const hv=String(!live);if(root.dataset.hide!==hv)root.dataset.hide=hv}if(!live)return;
  const kind=D.body.classList.contains('inhall')||zone[0]==='H'?'hall':(zone==='B'||zone==='P')?'club':'lobby';
  setH(base,kind!=='lobby');setH(layer,kind==='lobby');

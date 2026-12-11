@@ -5,9 +5,10 @@
 .cine-screenings{display:flex;gap:var(--spacing-12);padding:var(--spacing-0);width:min(100%,390px);overflow-x:auto;align-items:stretch;scrollbar-width:thin}
 .cine-screening{flex:0 0 217px;display:flex;flex-direction:column;gap:var(--spacing-0);padding:var(--spacing-14);border-radius:var(--size-inventory-slot-radius);background:var(--color-inventory-label)}
 .cine-screening__art{width:100%;height:293px;display:flex;align-items:center;justify-content:center;padding:var(--spacing-0);overflow:hidden}
-.cine-screening[data-kind="available"] .cine-screening__art{justify-content:flex-start}
+.cine-screening[data-kind="available"] .cine-screening__art{justify-content:flex-start;background:none}
 .cine-screening[data-kind="unavailable"] .cine-screening__art{background:var(--ds-pal-support-600)}
-.cine-screening__art>img{display:block;flex:none;width:220px;height:293px;max-width:none;object-fit:cover}
+/* Figma 1476:42549 Media 189×293 안에 Thumbnail 220×293 이 여백 없이 채움 — 옛 .iv-image img 의 padding(12/8px)·밝은 바탕이 슬롯에 끼어들지 않게 마스터가 0 으로 소유(12/11 칸반 36) */
+.cine-screening__art>img{display:block;flex:none;width:220px;height:293px;max-width:none;padding:var(--spacing-0);object-fit:cover}
 .cine-screening__art>svg{width:32px;height:32px}
 .cine-screening__label{display:flex;flex-direction:column;gap:var(--ds-dim-size-collection-tab-padding-x);padding:var(--inventory-side-padding) var(--inventory-header-padding-x) var(--inventory-bottom-padding);min-height:69px;box-sizing:border-box}
 .cine-screening__name{font-size:var(--type-size-15);line-height:var(--cine-type-overlay-action-primary-line);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-tracking-zero);color:var(--cine-modal-ink)}

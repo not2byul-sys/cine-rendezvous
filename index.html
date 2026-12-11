@@ -14,7 +14,7 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:Jost,Futura,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .chip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;background:var(--pn);padding:7px 12px;border-radius:99px;z-index:5;cursor:pointer}
-#pn .og{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#pn .og .rw{padding:6px 0;gap:4px}#pn .og .rw .m{min-width:0}#pn .og .rw .m b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#pn .og .rw>b{font-size:var(--type-size-13);min-width:16px!important}#pn .og button{padding:3px 8px;min-width:0}
+#pn .og{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#pn .og .rw{padding:6px 0;gap:4px}#pn .og .rw .m{min-width:0}#pn .og .rw .m b{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#pn .og .rw>b{font-size:var(--type-size-13);min-width:16px!important}#pn .og button{padding:3px 8px;min-width:0}
 .jt-wrap{transform-origin:50% 50%;position:relative;filter:drop-shadow(0 18px 20px #0006)}
 /* 입장 티켓 — Figma 「AI CINEMA 관객 액션 플로우」 node 7:48 (JoinTicket/jt) */
 .jt{--jt-ink:var(--tk-ink);--jt-paper:var(--tk-paper);position:relative;display:flex;align-items:stretch;width:350px;background:var(--jt-paper);color:var(--jt-ink);overflow:hidden;font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;/* 점선 위·아래 반원 펀칭 홈 */-webkit-mask:radial-gradient(circle 7px at calc(100% - 51px) 0,#0000 97%,#000 100%) top/100% 51% no-repeat,radial-gradient(circle 7px at calc(100% - 51px) 100%,#0000 97%,#000 100%) bottom/100% 51% no-repeat;mask:radial-gradient(circle 7px at calc(100% - 51px) 0,#0000 97%,#000 100%) top/100% 51% no-repeat,radial-gradient(circle 7px at calc(100% - 51px) 100%,#0000 97%,#000 100%) bottom/100% 51% no-repeat}
@@ -466,7 +466,7 @@ button.tc3{cursor:pointer;transition:transform .15s,filter .15s;padding:4.8% 8.1
 #ad .ab.nt .nt-s{color:#5d211c!important;padding:14px 28px 4px!important}
 #ad .ab.nt button{margin:0 28px 8px!important;width:calc(100% - 56px)!important;border-radius:2px!important;padding:12px!important}
 #ad .ab.nt button.p{background:#5d211c!important;color:#f6e7cc!important;border:1px solid #983e49!important}#ad .ab.nt button:not(.p){background:#e8bfc2!important;color:#5d211c!important;border:1px solid #983e49!important}#ad .ab.nt button:last-child{margin-bottom:28px!important}
-@media(max-width:600px){#pn:not(.leg) .pin{padding:18px 16px 20px}#pn:not(.leg) .phd h3{font-size:21px}#pn:not(.leg) .phd .x{top:0}}
+@media(max-width:600px){#pn:not(.leg) .pin{padding:18px 16px 20px}#pn:not(.leg) .phd h3{}#pn:not(.leg) .phd .x{top:0}}
 
 
 /* FIGMA_ENTRY_TICKET_1_35_EXACT_V1 */

@@ -275,7 +275,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head img{width:68px!imp
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head .group{display:grid!important;gap:8px!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-head strong{font:var(--type-weight-semibold) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui);color:var(--cine-modal-ink,#f6f0ea)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .muted{margin:0!important;padding:0!important;font:var(--type-weight-regular) var(--type-size-12)/19.2px var(--type-family-ui);color:var(--cine-modal-muted,#c6b6b8)!important;text-align:left!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{margin:0!important;font:var(--type-weight-medium) var(--type-size-18)/27.9px var(--type-family-ui);color:var(--cine-modal-ink,#f6f0ea)!important;word-break:keep-all}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{margin:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;word-break:keep-all;font-size:var(--type-size-16);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-16)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz{display:grid!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer{position:static!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;height:auto!important;min-height:48px!important;margin:0!important;padding:10px 14px!important;border:1px solid rgba(245,235,223,.3)!important;border-radius:12px!important;background:transparent!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;box-shadow:none!important;opacity:1!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer:where(:not(.cine-choice-row)){font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui);letter-spacing:0;}
@@ -283,7 +283,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer .le
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer.ok{background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .qz button.qo.quiz-answer.no{border-color:#c98e8e!important;color:#f1b6b6!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz>button.p{width:100%!important;min-height:44px!important;height:auto!important;padding:10px 14px!important;border-radius:999px!important;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important;border:1px solid transparent!important;font:var(--type-weight-medium) var(--type-size-13)/1.4 var(--type-family-ui);letter-spacing:var(--type-tracking-15)}
-@media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz{gap:12px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{font-size:var(--type-size-16);line-height:24.8px}}
+@media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz{gap:12px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz .quiz-question{}}
 /* 사진 결과: 운영 창은 숨기고 원본 모달로 비춘다(more.js) */
 html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}
 
@@ -624,8 +624,8 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)){box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur)}
 /* 12/07 사용자 결정: 모든 퀵바(로비·상영관·아지트)는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8. */
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-dock:where(:not(.cine-hud-dock)){width:min(346px,calc(100% - 24px))}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;font:var(--type-weight-regular) var(--type-size-10)/13px var(--type-family-ui);color:var(--hud-c-ink);background:transparent;letter-spacing:var(--type-tracking-15)}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>span{font:var(--type-weight-regular) var(--type-size-10)/13px var(--type-family-ui)}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;color:var(--hud-c-ink);background:transparent}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>span{}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>img,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:20px;height:20px;flex:none}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 
@@ -841,7 +841,7 @@ html.ui545 body.inhall #qa127map.cine-dialog-frame .scr[hidden]{display:none!imp
 /* G6 RF06-26: preserve legacy quiz event delegation, consume shared Choice rows. */
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{gap:var(--spacing-28)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-intro .cine-content-section__title{white-space:pre-line}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-question{font:var(--type-weight-medium) var(--type-size-18)/normal var(--type-family-ui);letter-spacing:var(--type-tracking-18)}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .quiz-question{}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.ui545-quiz[data-quiz-pattern="alfredo"]) .phd h3{}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"]{font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui);letter-spacing:var(--type-tracking-14)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .ui545-quiz[data-quiz-pattern="alfredo"] .qz button.qo.cine-choice-row .letter{font:var(--type-weight-regular) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui);letter-spacing:var(--type-tracking-12)}

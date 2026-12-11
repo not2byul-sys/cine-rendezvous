@@ -3365,6 +3365,7 @@ function qa19TapMark(p,zone){let m=QA19_TM;if(!m.g){const g=new THREE.Group();g.
  const y=me?targetY({position:{x:p.x,z:p.z},userData:me.userData}):p.y;m.g.position.set(p.x,(isFinite(y)?y:p.y)+.035,p.z);m.g.visible=true;m.t=0;m.zone=zone;m.r1.scale.setScalar(.35);m.r1.material.opacity=.95}
 /* 12/11 칸반 50: 2.6m 안에서 가장 가까운 NPC 를 0.3초마다 고른다(직원 · 걷는 NPC 포함, 다른 유저 제외) */
 window.QA50NPC=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||typeof NPCS==='undefined')return;const z=curZone(me);let best=null,bd=2.6;if(!ACTOR_SESSION&&z&&z[0]!=='H')NPCS.concat(typeof STAFF!=='undefined'?Object.values(STAFF):[]).forEach(c=>{if(!c||!c.visible||c===me||c.userData.remote||!c.userData.displayName||curZone(c)!==z)return;const d=Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z);if(d<bd){bd=d;best=c}});if(best!==window.QA50NPC){window.QA50NPC=best;if(typeof hudUpd==='function')hudUpd()}}catch(e){}},300);
+window.QA49P=/[?&]npcdlg=1(&|$)/.test(location.search);window.QA49T={dist:3.6,pitch:.24,vp:.14};function qa49Fade(){const f=$('fade');if(!f)return;f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .22s';f.style.opacity=0}))}
 function qa19TapTick(dt){const m=QA19_TM;if(!m.g||m.t<0)return;m.t+=dt;const k=Math.min(1,m.t/.6),e=1-Math.pow(1-k,3);m.r1.scale.setScalar(.35+e*.85);m.r1.material.opacity=.95*(1-k);if(k>=1){m.g.visible=false;m.t=-1}}
 R.domElement.addEventListener('pointerup',e=>{if(!me||!pd||Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8||performance.now()-pd.t>500)return;
  QA20.obj=null;QA20.follow=null;if(window.QA255&&QA255.sel){QA255.sel=null;hudUpd()}mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mv,C);if(EAT&&!EAT.cancel&&me){const mh=AVATAR_HITS.find(h=>h.userData.giftAvatar===me);if(mh&&rc.intersectObject(mh,false).length){qa365Stop(true);return}}/* QA365: 먹는 중에 내 캐릭터를 누르면 왼쪽에 그만 먹기 */
@@ -3693,7 +3694,6 @@ function actorMenuTick(){const session=ACTOR_SESSION;if(!session)return;const ta
  if(session.phase==='chat'&&!$('mpchat')?.classList.contains('open')){dismissActor();return}
  const el=$('actorMenu');if(el&&el.dataset.dialogue!=='npc')el.hidden=false;
 }
-window.QA49P=/[?&]npcdlg=1(&|$)/.test(location.search);window.QA49T={dist:3.6,pitch:.24,vp:.14};function qa49Fade(){const f=$('fade');if(!f)return;f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .22s';f.style.opacity=0}))}
 function cinePlaceNpcPopover(){
  const target=ACTOR_SESSION?.target,el=$('actorMenu');
  if(!target||el?.dataset.dialogue!=='npc')return;
@@ -3707,7 +3707,7 @@ function cinePlaceNpcPopover(){
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
  /* 12/11 18:59 서인님 결정(칸반 3 · 19 · 27 · 49 대체): NPC 선택지 메뉴는 캐릭터를 따라다니지 않고 화면의 정해진 자리에 둔다 — PC 는 오른쪽 가운데, 모바일(699px 이하)은 하단 독바 바로 위 가운데. 말풍선 · 이름표는 그대로 캐릭터 위 */
- const mobile=vw<=699||window.QA49P/* 미리보기: PC 도 아래 가운데 */,q=mobile?{x:vx+Math.max(12,(vw-w)/2),y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom'}:{x:vx+Math.min(vw-w-24,Math.round(vw*.66)),y:vy+Math.max(12,Math.round((vh-h)/2)),side:'fixed-right'};
+ const mobile=vw<=699||(typeof window!=='undefined'&&window.QA49P)/* 미리보기: PC 도 아래 가운데 */,q=mobile?{x:vx+Math.max(12,(vw-w)/2),y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom'}:{x:vx+Math.min(vw-w-24,Math.round(vw*.66)),y:vy+Math.max(12,Math.round((vh-h)/2)),side:'fixed-right'};
  el.dataset.placement=q.side;
  el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');
 }

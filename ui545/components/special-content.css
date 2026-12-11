@@ -10,6 +10,14 @@
 /* Figma 1476:42549 Media 189×293 안에 Thumbnail 220×293 이 여백 없이 채움 — 옛 .iv-image img 의 padding(12/8px)·밝은 바탕이 슬롯에 끼어들지 않게 마스터가 0 으로 소유(12/11 칸반 36) */
 .cine-screening__art>img{display:block;flex:none;width:220px;height:293px;max-width:none;padding:var(--spacing-0);object-fit:cover}
 .cine-screening__art>svg{width:32px;height:32px}
+/* 12/11 칸반 42: PC 에서는 상영작 정보도 List 모달 공통 크기(640 × 754). 카드와 포스터는 넓어진 콘텐츠 폭에 비례해 종횡비(189:293 · 220:293)를 지킨 채 커지고, 글자 · 버튼은 공통 규격 그대로. 모바일은 현행 유지 */
+@media(min-width:801px){
+html.ui545 .vc-modal.cine-dialog-frame:has(.cine-screenings){width:min(var(--modal-width-640-358),calc(100% - var(--spacing-32)));max-width:none;height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32))}
+.cine-screenings{width:100%}
+.cine-screening{flex:0 0 calc((100% - var(--spacing-12)) / 2)}
+.cine-screening__art{height:auto;aspect-ratio:189/293}
+.cine-screening__art>img{width:auto;height:100%;aspect-ratio:220/293}
+}
 .cine-screening__label{display:flex;flex-direction:column;gap:var(--ds-dim-size-collection-tab-padding-x);padding:var(--inventory-side-padding) var(--inventory-header-padding-x) var(--inventory-bottom-padding);min-height:69px;box-sizing:border-box}
 .cine-screening__name{font-size:var(--type-size-15);line-height:var(--cine-type-overlay-action-primary-line);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-tracking-zero);color:var(--cine-modal-ink)}
 .cine-screening__sub,.cine-film-info__meta,.cine-film-photo__caption{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}

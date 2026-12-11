@@ -58,11 +58,13 @@
 /* List_1 gift case 1354:21282: 440px instance, same common header and slots;
    no footer in Figma. Old order and snack actions are unaffected. */
 .cine-dialog-frame[data-list-width="440"]{max-width:var(--modal-width-440-358)}
-.vc-modal.cine-dialog-frame[data-cine-pattern="gift"]{width:min(var(--modal-width-440-358),calc(100% - var(--spacing-32)));background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border)}
+/* 12/11 칸반 44: 선물 선택도 List 모달 공통 크기(640/358 × 754) */
+.vc-modal.cine-dialog-frame[data-cine-pattern="gift"]{width:min(var(--modal-width-640-358),calc(100% - var(--spacing-32)));max-width:none;height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32));background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border)}
 .vc-modal[data-cine-pattern="gift"] .cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
 .vc-modal[data-cine-pattern="gift"] .cine-dialog-heading{padding:var(--spacing-0)}
-.vc-modal[data-cine-pattern="gift"] .cine-list-frame__body{padding:var(--spacing-0);overflow:auto}
-.cine-gift-picker .cine-list-module__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vc-modal[data-cine-pattern="gift"] .cine-list-frame__body{padding:var(--spacing-0);overflow:auto;flex:1 1 auto;min-height:0}
+.cine-gift-picker .cine-list-module__grid{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+@media(max-width:480px){.cine-gift-picker .cine-list-module__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vc-modal[data-cine-pattern="gift"] .cine-gift-choice{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:var(--spacing-0);border:0;border-radius:inherit;background:transparent;text-align:start;overflow:hidden}
 .cine-gift-picker .cine-slot__media{display:grid;place-items:center}
 .cine-gift-picker .cine-slot__media>img{object-fit:contain}
@@ -70,7 +72,7 @@
 .vc-order-grid .cine-slot__label{flex:1}
 /* 포커스 선은 슬롯 공통(2px cream, 안쪽)과 같게 */
 .cine-gift-picker .cine-gift-choice:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}
-@media(hover:hover){.cine-gift-picker .cine-gift-choice:hover{box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border)}}
+/* 12/11 칸반 31: hover 선은 슬롯 마스터(2px)가 그린다 — 선물 전용 1px 선 삭제 */
 
 /* Order 는 품목 수와 관계없이 List 모달 공통 크기(640/358 × 754)를 쓴다 — 12/11 서인님 지시 · Figma Pattern / Order 603:6772 */
 html.ui545 .vc-modal.cine-dialog-frame[data-cine-pattern="order"]{height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32))}

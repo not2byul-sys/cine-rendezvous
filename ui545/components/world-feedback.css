@@ -7,7 +7,7 @@
  box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);
 }
 /* 12/11 서인님 지시(Figma 역반영 대기 — Figma 값은 dim 64% · blur 5): 딤드 색 5%p 더 어둡게(64 → 69%), 블러 +5(5 → 10, CSS 는 반값). Figma 변수가 바뀌면 이 두 줄을 토큰 참조로 되돌린다. */
-.cine-overlay,dialog.cine-overlay::backdrop{--cine-overlay-dim:rgba(16,8,12,.69);--cine-overlay-dim-blur:calc((var(--cine-detail-blur) + 5px) / 2)}
+.cine-overlay,dialog.cine-overlay::backdrop{--cine-overlay-dim:var(--cine-detail-backdrop);--cine-overlay-dim-blur:var(--cine-detail-blur)}/* 29: 공통 딤드 80% · 6px(tokens-compat.css) */
 .cine-overlay{position:relative;display:flex;align-items:center;justify-content:center;padding:var(--ds-ovg-viewport-padding-top) var(--ds-ovg-viewport-padding-x) var(--ds-ovg-viewport-padding-bottom);width:100%;min-height:0;color:var(--ds-color-semantic-text-on-dark);isolation:isolate}
 .cine-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cine-overlay-dim);backdrop-filter:blur(var(--cine-overlay-dim-blur));-webkit-backdrop-filter:blur(var(--cine-overlay-dim-blur))}
 .cine-overlay__stack{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-24);padding-top:var(--ds-ovg-content-padding-top);width:min(100%,var(--ds-rsp-detail-media-ratio-1-1-width));container-type:inline-size;text-align:center}

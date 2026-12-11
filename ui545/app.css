@@ -107,7 +107,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button.sec{min-height
 
 
 /* ── 6. 확인 시트(.qa134:where(:not([data-cine-pattern]))) → 공통 확인 모달 ───────────────── */
-html.ui545 body .qa134-bg:where(:not([data-cine-pattern])){position:fixed!important;inset:0!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html.ui545 body .qa134-bg:where(:not([data-cine-pattern])){position:fixed!important;inset:0!important;background:var(--cine-detail-backdrop)!important;backdrop-filter:blur(var(--cine-detail-blur))!important;-webkit-backdrop-filter:blur(var(--cine-detail-blur))!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern])){position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100% - 32px))!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;border:1px solid rgba(245,235,223,.3)!important;background:var(--cine-burgundy)!important;color:var(--cine-modal-ink,#f6f0ea)!important;box-shadow:0 16px 60px #130b0b42!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-align:left!important;display:block!important;gap:0!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern]))>p{margin:0 0 16px!important;padding:0!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important;white-space:normal!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern]))>p b{display:block}
@@ -196,8 +196,8 @@ html.ui545 body.inhall #qa127map[id][id].min{display:none!important}
 /* ── 13. 획득 · 크게 보기(운영 #qa338v:where(:not([data-cine-pattern])) · #qa336v) → 원본 전체 덮개 수치 ──
    원본: 배경 rgba(16,8,12,.94)+blur(4px), 안쪽 여백 20px, 제목 18/600, 이름 17/500, 설명 14 #c6b6b8,
    버튼 48px·좌우 20px·알약형(보조=테두리, 주=크림 채움) */
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id],html.ui545 body #qa336v:where(:not(.cine-overlay))[id]{background:rgba(16,8,12,.94)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:var(--cine-modal-ink,#f6f0ea)!important}
-html.ui545 body #qa336v:where(:not(.cine-overlay))[id]{gap:12px!important;background:rgba(16,8,12,.64)!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important}
+html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id],html.ui545 body #qa336v:where(:not(.cine-overlay))[id]{background:var(--cine-detail-backdrop)!important;backdrop-filter:blur(var(--cine-detail-blur))!important;-webkit-backdrop-filter:blur(var(--cine-detail-blur))!important;gap:14px!important;padding:20px!important;box-sizing:border-box!important;color:var(--cine-modal-ink,#f6f0ea)!important}
+html.ui545 body #qa336v:where(:not(.cine-overlay))[id]{gap:12px!important;background:var(--cine-detail-backdrop)!important;backdrop-filter:blur(var(--cine-detail-blur))!important;-webkit-backdrop-filter:blur(var(--cine-detail-blur))!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .tt{white-space:pre-line!important;text-align:center!important;color:var(--cine-modal-ink,#f6f0ea)!important;margin:0!important;padding:0!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id]>p,html.ui545 body #qa336v:where(:not(.cine-overlay))[id]>p{color:var(--cine-modal-muted,#c6b6b8)!important;text-align:center!important;margin:0!important}
 html.ui545 body #qa336v:where(:not(.cine-overlay))[id]>b{color:var(--cine-modal-ink,#f6f0ea)!important;text-align:center!important;margin:0!important}
@@ -524,7 +524,7 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 
 #vc-first-gift:not(.cine-gift) .vc-gift-open,#vc-first-gift:not(.cine-gift) .vc-gift-close{height:36px!important}
 #vc-first-gift:not(.cine-gift)::after{width:14px;height:14px;bottom:-7px}
-.iv-full-view:where(:not(.cine-overlay))::backdrop{background:rgba(16,8,12,.64)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+
 @media(max-width:699px){.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]{width:min(72vw,300px);min-height:0;max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image{max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-mode=detail] .iv-full-art:where(:not(.cine-overlay *))[data-fit=snack]>.iv-image img{max-width:100%;max-height:36dvh;width:auto;height:auto;object-fit:contain}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)){width:min(72vw,300px);max-height:45dvh}.iv-full-view:where(:not(.cine-overlay))[data-welcome=true] .iv-full-art:where(:not(.cine-overlay *)) img{max-height:42dvh!important;width:auto!important;max-width:100%!important}}
 #cine-phone-pov:where(:not(.cine-overlay)){position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:64px 16px 24px;box-sizing:border-box}
 #cine-phone-pov:where(:not(.cine-overlay)) img{display:block;max-width:min(94vw,550px);max-height:65dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px #0005}

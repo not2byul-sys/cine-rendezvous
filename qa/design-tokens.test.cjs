@@ -342,3 +342,12 @@ test('Live context actions consume the approved liquid HUD master, not opaque ps
   assert.ok(app.includes('background:var(--cine-action-glass-background)!important'));
   assert.doesNotMatch(app,/button:not\(\.cine-npc-choice\).*::before\{[^}]*background:rgba\(46,26,32,\.(82|92)\)/);
 });
+
+test('Runtime HUD actions use Figma medium typography and geometry through the shared master', () => {
+  const app=fs.readFileSync(path.join(__dirname,'../ui545/app.css'),'utf8');
+  const master=fs.readFileSync(path.join(__dirname,'../ui545/components/hud-master.css'),'utf8');
+  assert.ok(master.includes('--cine-hud-action-font:var(--ds-rsp-button-font-size-md)'));
+  assert.ok(master.includes('--cine-hud-action-padding-x:var(--ds-rsp-button-padding-x-md)'));
+  assert.ok(app.includes('font:var(--type-weight-medium) var(--cine-hud-action-font)/var(--cine-hud-action-line) var(--type-family-ui)!important'));
+  assert.ok(app.includes('background:var(--cine-action-emphasis-background)!important'));
+});

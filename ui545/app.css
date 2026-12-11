@@ -6,7 +6,7 @@
    운영의 button{padding:10px 14px;border-radius:99px} 가 새 화면 안으로 새지 않게 브라우저 기본값으로 되돌린다.
    :where 로 우선순위를 태그 하나 수준에 두어, 핸드오프(proto.css)의 모든 규칙이 이 위에 그대로 적용된다. */
 :where(html.ui545) button:where(.vc-modal *,.vc-hud *,.iv-full-view *,.vc-self-pop *){padding:1px 6px;border-radius:0}
-#ui545 .vc-hud{font-size:13px}
+#ui545 .vc-hud{font-family:var(--type-family-ui);font-size:var(--type-size-13);font-weight:var(--type-weight-medium)}
 /* ── 1. HUD 자리 ─────────────────────────────────────────── */
 #ui545{position:fixed;inset:0;z-index:9;pointer-events:none;min-width:0;max-width:100%}
 @media(max-width:699px){#ui545{top:var(--vc-vv-top,0px);right:var(--vc-vv-right,0px);bottom:var(--vc-vv-bottom,0px);left:var(--vc-vv-left,0px)}}
@@ -45,7 +45,6 @@ html.ui545 body #toast[hidden]{display:none!important}
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
 html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
 html.ui545 body #ctxbar[id][id][id][hidden]{display:none!important}
-html.ui545 body #ctxbar[id][id][id] button{box-sizing:border-box!important;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border-radius:22px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:#fce8c7!important;font:600 14px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 html.ui545 body #ctxbar[id][id][id] button:focus-visible{outline:2px solid var(--cine-cream,#f5ebdf);outline-offset:3px}
 /* 미션(퀴즈 풀기)만 크림색으로 채움 — 나머지는 테두리형 */
 
@@ -139,11 +138,9 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
 html.ui545 body #actorMenu[id][id][id]:not(.cine-npc-menu){position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
-html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){box-sizing:border-box!important;height:auto!important;min-height:44px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid rgba(245,235,223,.5)!important;background:rgba(51,38,31,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:none!important;color:var(--cine-cream,#f5ebdf)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
 
 html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice) span{font:inherit!important;color:inherit!important}
 /* V5.45 NPC action sizing: desktop 13px / 14px padding; narrow mobile 12px / 10px. */
-@media(max-width:480px){html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){padding:8px 10px!important;font-size:12px!important}}
 /* 매표소 — 원본 .vc-entry(크림) 실측값: 간격 PC 16 · 모바일 12, 입장하기 44px #542932, 글자 400 */
 .ui545-booth-meta{margin:0 0 16px}.ui545-booth-note{margin:16px 0 0}
 @media(max-width:600px){.ui545-booth-meta{margin:0 0 12px}.ui545-booth-note{margin:12px 0 0}}
@@ -486,17 +483,15 @@ html.ui545{--vc-hud-surface:var(--ds-color-semantic-liquid-surface);--vc-hud-lin
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 
 @media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):hover{background:var(--vc-hud-hover)}}
-html.ui545 body #ctxbar[id][id][id] button,html.ui545 body #actorMenu[id][id][id] button:not(.cine-npc-choice){box-sizing:border-box!important;appearance:none;cursor:pointer;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:6px!important;position:relative!important;isolation:isolate;height:44px!important;min-height:44px!important;max-width:100%;margin:0!important;padding:0 13px!important;border-radius:999px!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;letter-spacing:0!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+/* Runtime action bridge: the master owns all design values; important is required by preserved index.html rules. */
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button.cine-hud-action{box-sizing:border-box!important;appearance:none;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto;gap:var(--ds-rsp-button-gap)!important;position:relative!important;max-width:100%;margin:0!important;height:var(--cine-hud-action-height)!important;min-height:var(--cine-hud-action-height)!important;padding:var(--spacing-0) var(--cine-hud-action-padding-x)!important;border-radius:var(--ds-rsp-button-radius-pill)!important;border:0!important;color:var(--cine-hud-action-ink)!important;font:var(--type-weight-medium) var(--cine-hud-action-font)/var(--cine-hud-action-line) var(--type-family-ui)!important;letter-spacing:var(--cine-type-tracking-zero)!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 
 
 @media(hover:hover){html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) span{font:inherit!important;color:inherit!important}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) svg.lucide{width:18px!important;height:18px!important;stroke-width:1px!important;flex:none}
-@media(max-width:480px){html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){padding:0 13px!important;font-size:13px!important}}
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice):focus-visible{outline:2px solid rgba(245,235,223,.5);outline-offset:3px}
-html.ui545 body #ctxbar[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;margin:0!important;border-radius:22px!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;backdrop-filter:var(--hud-c-blur)!important;color:var(--vc-hud-ink)!important;font:500 13px/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap}
-html.ui545 body #actorMenu[id][id][id] button[data-mission=true]{background:transparent!important;border-color:transparent!important;color:var(--cine-wine,#542932)!important;font-weight:600!important}
 /* Override the earlier 36px physical height: keep a 44px hit area with a 36px visual pill. */
 
 
@@ -523,7 +518,6 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 @media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}}
 
 /* 2026-12-01: mobile QA action geometry; same sizing on PC. */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){font-size:14px!important;}
 
 html.ui545 body #qa338cam[id] .cb button{font-size:14px!important;padding:1px 13px!important;min-height:46px!important}
 #qa110pre,#qa110pre video,#qa110pre iframe,#qa110pre canvas{border-radius:0!important;clip-path:none!important}
@@ -648,23 +642,21 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 
 @media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--hud-c-hover)}}
 /* Context action geometry retained; material is owned by the shared HUD Action. */
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice){height:42px!important;min-height:42px!important;padding:1px 13px!important;border-radius:999px!important;font:500 14px/1.3 'Noto Sans KR',sans-serif!important}
 
 
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice)[data-mission=true]{font-weight:500!important}
 
 /* HUD icon stroke — Figma 507:876, 2026-12-04 */
-#ui545 .vc-hud{--vc-hud-stroke:1.33px}
+#ui545 .vc-hud{--vc-hud-stroke:var(--cine-hud-icon-stroke)}
 #ui545 .vc-hud svg{stroke-width:var(--vc-hud-stroke)!important}
 #ui545 .vc-hud svg:not([data-figma-playing-icon]) :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:var(--vc-hud-stroke)!important;vector-effect:non-scaling-stroke}
-#ui545 .vc-hud .vc-system img{width:18px;height:18px}
-#ui545 .vc-hud .vc-channel>img{width:14px;height:14px}
+#ui545 .vc-hud .vc-system img{width:var(--cine-hud-icon);height:var(--cine-hud-icon)}
+#ui545 .vc-hud .vc-channel>img{width:var(--type-size-14);height:var(--type-size-14)}
 #ui545 .vc-hud .vc-system button .vc-music-slash{height:var(--vc-hud-stroke)}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:1.33px!important;vector-effect:non-scaling-stroke}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button:not(.cine-npc-choice) svg :is(path,circle,ellipse,rect,line,polyline,polygon){stroke-width:var(--cine-hud-icon-stroke)!important;vector-effect:non-scaling-stroke}
 
 /* Runtime bridge: consume shared HUD Action material, overriding existing legacy important declarations only. */
 html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button.cine-hud-action[data-style="liquid"]{background:var(--cine-action-glass-background)!important;box-shadow:var(--cine-action-glass-shadow)!important;backdrop-filter:var(--cine-action-glass-filter)!important;-webkit-backdrop-filter:var(--cine-action-glass-filter)!important}
-html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button.cine-hud-action[data-style="emphasis"]{background:var(--cine-cream)!important;color:var(--ds-color-semantic-burgundy)!important}
+html.ui545 body :is(#ctxbar[id][id][id],#actorMenu[id][id][id]) button.cine-hud-action[data-style="emphasis"]{background:var(--cine-action-emphasis-background)!important;color:var(--cine-hud-action-ink)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* Figma 12/04: Shared footer 566:5795/5798; Order 603:6772/6775. Keep special film-end and ticket actions independent. */
 .vc-modal:not(:has(.vc-film-end)) .vc-modal-footer:where(:not(.cine-dialog-footer)){column-gap:12px}

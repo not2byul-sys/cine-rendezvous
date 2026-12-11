@@ -72,16 +72,17 @@ window.openCinemaOrder=({modal,title,items,onSubmit,onReset,intro='원하는 메
  root.append(E('p','vc-order-intro',intro),grid,meta);meta.append(count);let submit;const submitSpec={label:'주문하기',primary:true,disabled:true,onClick:()=>{if(!selected.size)return false;return onSubmit([...selected])}};
  const sync=()=>{count.textContent=Number.isFinite(maxSelection)?selected.size+'/5개':selected.size+'개 선택';submitSpec.disabled=!selected.size;if(submit)submit.disabled=submitSpec.disabled};
  const draw=()=>{grid.replaceChildren();for(const item of items){
-  const tile=E('div','vc-order-tile'),card=B('',()=>{if(item.disabled)return;if(selected.has(item.id))selected.delete(item.id);else{if(selected.size>=maxSelection){onLimit?.();return}selected.add(item.id);if(Number.isFinite(maxSelection)&&selected.size===maxSelection)onLimit?.()}card.setAttribute('aria-pressed',String(selected.has(item.id)));sync()},'vc-order-card');
-  card.setAttribute('aria-label',item.name);card.setAttribute('aria-pressed',String(selected.has(item.id)));card.disabled=!!item.disabled;
-  const visual=E('div','vc-order-visual'),name=E('span','vc-order-name',item.name);
+  /* Figma Pattern / Order 603:6772 — 슬롯은 공통 Inventory Slot(cine-slot) 마스터가 소유. 선택 상태는 data-state=selected. */
+  const tile=E('div','vc-order-tile cine-slot'),mark=()=>{const on=selected.has(item.id);card.setAttribute('aria-pressed',String(on));if(on)tile.dataset.state='selected';else delete tile.dataset.state},card=B('',()=>{if(item.disabled)return;if(selected.has(item.id))selected.delete(item.id);else{if(selected.size>=maxSelection){onLimit?.();return}selected.add(item.id);if(Number.isFinite(maxSelection)&&selected.size===maxSelection)onLimit?.()}mark();sync()},'vc-order-card cine-slot__action');
+  card.setAttribute('aria-label',item.name);mark();card.disabled=!!item.disabled;if(item.disabled)tile.dataset.disabled='true';
+  const visual=E('span','vc-order-visual cine-slot__media'),label=E('span','cine-slot__label'),name=E('span','vc-order-name cine-slot__name',item.name);
   if(item.artworkShape==='square')visual.dataset.shape='square';
   const placeholder=()=>visual.prepend(E('span','vc-order-placeholder','이미지 준비 중'));
   if(item.src){const im=E('img','vc-order-img');im.alt='';im.onerror=()=>{if(item.fallback&&im.src!==item.fallback){im.src=item.fallback}else{im.remove();placeholder()}};im.src=item.src;visual.append(im)}else placeholder();
   const description=item.disabled?'이미 가방에 있어요.':item.desc;
-  const detail=E('span','vc-order-description',description||'');
+  const detail=E('span','vc-order-description cine-slot__subtitle',description||'');
   detail.id='order-desc-'+item.id;if(description)card.setAttribute('aria-describedby',detail.id);else detail.hidden=true;
-  card.append(visual,name,detail);tile.append(card);grid.append(tile)
+  label.append(name,detail);card.append(visual,label);tile.append(card);grid.append(tile)
  }};
  if(onReset){const reset=B('테스트 보유 상태 초기화',()=>{onReset();selected.clear();draw();sync()},'vc-order-reset');meta.append(reset)}
  draw();const d=modal.open({title,content:root,buttons:[{label:'취소',cancel:true},submitSpec],listPattern:'order'});submit=d.querySelector('.vc-modal-footer .primary');sync();return d

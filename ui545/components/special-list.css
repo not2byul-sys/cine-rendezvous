@@ -3,10 +3,13 @@
    1301:11623, 1432:29713/29715/29716, 1341:25475, 1305:45466. */
 .cine-special-media,.cine-list-module,.cine-list-module__grid,.cine-list-placeholder,.cine-list-ticket,.cine-notebook,.cine-list-editor,.cine-list-editor__preview{box-sizing:border-box;min-width:0}
 .cine-special-media{position:relative;display:flex;flex-direction:column;width:100%;overflow:hidden;container-type:inline-size}
-.cine-special-media[data-kind="card-front"],.cine-special-media[data-kind="card-back"]{aspect-ratio:189/256}
+.cine-special-media[data-kind="card-back"]{aspect-ratio:189/256}
+/* 12/12 서인님: 목록의 카드 칸 = 원본 카드(370×520)의 축소형. 빈 칸(?)도 같은 비율 · 같은 모서리(슬롯 토큰) */
+.cine-special-media[data-kind="card-front"]{aspect-ratio:370/520}
+.cine-special-media[data-kind="card-front"]>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cine-special-media[data-kind="card-front"]{justify-content:center}
 /* 12/11 칸반 56(서인님 제보): 수집함의 카드 그림(740×1040)은 슬롯(189:256)보다 조금 길쭉해 양옆에 매체 바탕색 띠가 생기고, 그 위로 슬롯 모서리가 한 번 더 잘려 이중 테두리 · 찌글거림으로 보였다 → 그림 카드는 그림 비율 그대로, 바탕 없음 */
-.cine-special-media[data-kind="card-front"]:has(>img){aspect-ratio:740/1040;background:transparent}
+.cine-special-media[data-kind="card-front"]:has(>img){background:transparent}
 .cine-special-media__card-front{box-sizing:border-box;display:flex;flex-direction:column;gap:4.142cqw;width:100%;min-height:138.08cqw;padding:5.407cqw 5.678cqw 6.489cqw;border-radius:6.489cqw;background:var(--cine-bubble-bg);color:var(--color-foundation-141414-100)}
 .cine-special-media__card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:0;min-height:7.407cqw}
 .cine-special-media__card-heading{display:flex;align-items:flex-start;gap:2.7037cqw;min-width:0}
@@ -83,13 +86,6 @@ html.ui545 .vc-modal.cine-dialog-frame[data-cine-pattern="order"]>.cine-list-fra
 html.ui545 .cine-dialog-frame[data-list-layout="fixed-scroll"]{width:min(var(--modal-width-640-358),calc(100% - var(--spacing-32)));height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32));padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)}
 html.ui545 .cine-dialog-frame[data-list-layout="fixed-scroll"]>.cine-list-frame__body{display:flex;flex:1;max-height:none;min-height:0;overflow:hidden}
 html.ui545 .cine-dialog-frame[data-list-layout="fixed-scroll"] .cine-list-module{max-width:none;gap:var(--spacing-0)}
-/* 78(12/12 서인님 · 운영 #qa270 이식): 수집함 「카드」 탭만 운영 규격 — 창 min(800px,96vw) × min(761px,94dvh), 탭 아래 16, 카드 4열 gap 10(≤760px 3열), 카드 비율 370:520. 헤더 · 탭 · 버튼 · 글자 · 색은 공통 그대로 */
-html.ui545 .cine-dialog-frame[data-list-layout="fixed-scroll"]:has(.iv-list[data-tab="people"]){width:min(800px,96vw);max-width:min(800px,96vw);height:min(761px,94dvh);max-height:94dvh}
-.vc-modal .iv-list[data-tab="people"]>.cine-tabs{margin-block-end:var(--spacing-16)}
-.vc-modal .iv-list[data-tab="people"] .iv-grid.cine-list-module__grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.vc-modal .iv-list[data-tab="people"] .iv-item[data-item-kind="card"],.vc-modal .iv-list[data-tab="people"] .iv-item.iv-locked{aspect-ratio:370/520;min-width:0}
-.vc-modal .iv-list[data-tab="people"] .cine-special-media[data-kind="card-front"]{aspect-ratio:370/520;width:100%;height:100%}
-@media(max-width:760px){.vc-modal .iv-list[data-tab="people"] .iv-grid.cine-list-module__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* List tabs layout: shared List owns spacing before its content. */
 .vc-modal .iv-list .cine-tabs{flex:none;margin-block-end:var(--spacing-24)}

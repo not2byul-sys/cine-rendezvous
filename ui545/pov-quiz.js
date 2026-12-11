@@ -1,0 +1,47 @@
+/* 71(12/12): 퀴즈 3종 공통 POV — Figma 2018:15437(알프레도) · 2025:15448(아지트 입구) · 2025:15464(십자말풀이).
+   공통 Overlay(CineOverlay.mount, media=pov)를 그대로 쓰고, 퀴즈는 내용(사진 칸 · 질문 · 보기/칸)만 넘긴다.
+   사진 칸 480×360(반경 12) 아래쪽 흰 띠 80 에 질문. 실제 사진은 아직 없어 이름표만 둔 자리(원본 대체 금지).
+   채점 · 보상은 기존 게임 함수(A.quizans · A.qa52ans …)가 그대로 맡는다. */
+(function(){
+ 'use strict';
+ const D=document;
+ const E=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ let cur=null;
+ function close(){if(!cur)return;const c=cur;cur=null;D.removeEventListener('keydown',c.esc);c.root.remove();try{c.onClose&&c.onClose()}catch(e){}}
+ /* o: {key,title,label,alt,src,lines:[..],choices:[{text,act,i}] | crossword:{given:[..],len,onSubmit}, onClose} */
+ function open(o){
+  close();
+  const root=E('div','cine-pov-quiz');root.id='cine-pov-quiz';root.dataset.key=o.key||'';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',o.title||'퀴즈');
+  const art=E('div','cine-pov-quiz__media');
+  if(o.src){const im=E('img','cine-pov-quiz__image');im.src=o.src;im.alt=o.alt||'';art.append(im)}
+  else art.append(E('span','cine-pov-quiz__placeholder',o.label||'IMAGE'));
+  const q=E('div','cine-pov-quiz__question');(o.lines||[]).filter(Boolean).forEach(t=>q.append(E('p','',t)));art.append(q);
+  const stack=E('div','cine-overlay__stack cine-pov-quiz__stack');
+  const body=E('div','cine-pov-quiz__body');
+  if(o.crossword){
+   const row=E('div','cine-pov-quiz__cross');
+   o.crossword.given.forEach(ch=>{const g=E('span','cine-pov-quiz__cell',ch);g.dataset.kind='given';row.append(g)});
+   const inputs=[];for(let k=0;k<(o.crossword.len||1);k++){const inp=E('input','cine-pov-quiz__cell');inp.dataset.kind='input';inp.maxLength=1;inp.setAttribute('aria-label','빈칸 '+(k+1));inp.autocomplete='off';inp.spellcheck=false;inputs.push(inp);row.append(inp)}
+   const ok=E('button','cine-btn','확인');ok.type='button';Object.assign(ok.dataset,{size:'medium',shape:'pill',style:'outline'});
+   const submit=()=>{const v=inputs.map(x=>x.value.trim()).join('');if(v.length<inputs.length){inputs.find(x=>!x.value.trim())?.focus();return}o.crossword.onSubmit(v,{inputs,button:ok,row})};
+   ok.onclick=submit;inputs.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)submit()}));row.append(ok);body.append(row);
+   cur={root,inputs};
+  }else{
+   const list=E('div','cine-pov-quiz__choices');
+   (o.choices||[]).forEach((c,i)=>{const b=E('button','cine-choice-row');b.type='button';b.dataset.i=String(i)/* 전역 data-a 위임을 타지 않고 아래 onclick 한 번만 */;if(c.adm)b.classList.add('adm-ans');b.append(E('span','letter cine-choice-row__letter',String.fromCharCode(65+i)),E('span','cine-choice-row__label',c.text));b.onclick=()=>{try{const G=typeof A!=='undefined'?A:null;G&&G[c.act]&&G[c.act](b.dataset)}catch(e){console.warn('[pov quiz]',e)}};list.append(b)});
+   body.append(list);cur={root};
+  }
+  const actions=E('div');const x=E('button','','닫기');x.type='button';x.onclick=close;actions.append(x);
+  CineOverlay.mount(root,{stack,art,title:E('h2','',o.title||''),actions,media:'pov',variant:o.variant||'2018:15437'});
+  actions.before(body);root.append(stack);
+  root.dataset.povKind=o.crossword?'crossword':'choice';
+  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>root.addEventListener(t,e=>e.stopPropagation()));
+  cur.esc=e=>{if(e.key==='Escape')close()};cur.onClose=o.onClose;cur.key=o.key;D.addEventListener('keydown',cur.esc);
+  D.body.append(root);
+  if(cur.inputs)setTimeout(()=>cur&&cur.inputs[0].focus(),50);
+  return root;
+ }
+ /* 보기 아래에 다시 풀기 같은 다음 동작을 공통 버튼으로 넣는다 */
+ function action(label,fn){if(!cur)return;const acts=cur.root.querySelector('.cine-overlay__actions');if(!acts||acts.querySelector('[data-pov-next]'))return;const b=E('button','cine-btn',label);b.type='button';b.dataset.povNext='1';Object.assign(b.dataset,{size:'large',shape:'pill',style:'primary'});b.onclick=fn;acts.append(b)}
+ window.CinePovQuiz={open,close,action,isOpen:k=>!!cur&&(!k||cur.key===k),root:()=>cur&&cur.root};
+})();

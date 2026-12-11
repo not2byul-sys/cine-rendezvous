@@ -121,7 +121,7 @@
 .iv-image{display:block;position:relative;aspect-ratio:1;background:#e7d8c9;overflow:hidden;display:grid;place-items:center}
 .iv-image img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;padding:12px;min-width:0;min-height:0}
 .iv-image[data-fit=cover] img{object-fit:cover;padding:0}
-.iv-image[data-fit=card]{aspect-ratio:3/4;background:#c4a68e}.iv-image[data-fit=card] img{object-fit:cover;padding:0}
+
 .iv-image[data-fit=photo]{aspect-ratio:4/3}.iv-image[data-fit=photo] img{object-fit:cover;padding:0}
 .iv-image[data-fit=film]{aspect-ratio:16/9;background:#3b4440}.iv-image[data-fit=film] img{object-fit:contain;padding:0}
 .iv-qty{position:absolute;right:8px;top:8px;min-width:26px;height:24px;padding:0 7px;display:grid;place-items:center;border-radius:8px;color:#f5ebdf;background:#28171ddc;font-size:var(--type-size-12);font-weight:var(--type-weight-regular);z-index:1}
@@ -140,7 +140,7 @@
 @media(prefers-reduced-motion:reduce){.iv-card{transition:none}}
 .vc-inventory [hidden]{display:none!important}
 /* Preserve collectible artwork and photo frames without trimming. */
-.iv-image[data-fit=card] img,.iv-image[data-fit=photo] img{object-fit:contain}
+.iv-image[data-fit=photo] img{object-fit:contain}
 .vc-modal:has(.vc-inventory) .vc-modal-description,.iv-film-content p{word-break:keep-all;overflow-wrap:break-word}
 
 /* V5.2: stable collection panel, fixed header/tabs, scroll content only. */
@@ -152,7 +152,7 @@
 .iv-content:has(>.iv-empty:only-child){display:flex;align-items:center;justify-content:center}.iv-content>.iv-empty{width:100%}
 .iv-list .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(4,minmax(0,1fr))}.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(3,minmax(0,1fr))}
 .iv-list .iv-ticket{grid-template-columns:repeat(2,minmax(0,1fr))}
-.iv-image[data-fit=card],.iv-locked .iv-image{aspect-ratio:370/520}
+
 @media(max-width:699px){.vc-modal:has(.iv-list){width:calc(100% - 32px);height:min(640px,calc(100dvh - 32px))}.vc-modal:has(.iv-list) .vc-modal-body:where(:not(.cine-list-frame__body)){padding:0 16px 20px}.iv-list .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(2,minmax(0,1fr))}.iv-list .iv-ticket,.iv-list .iv-film-grid{grid-template-columns:1fr}.iv-content{scrollbar-gutter:auto}}
 
 /* Film layout restored to V5.1: single column, natural modal height. */

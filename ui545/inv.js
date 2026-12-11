@@ -57,21 +57,27 @@ function onBagClose(reason){
 /* 12/11: 선물하기 = 가방 모달을 그대로 쓰는 선택 모드. 별도 선물 모달 없음.
    줄 수 있는 것(운영 qa295Items 스냅샷)을 가방 Slot 으로 보여 주고, 하나 고르면 하단 「선물하기」가 켜진다. 건네는 처리는 운영 콜백(choose) 그대로. */
 let gift=null;
-function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());gift={target,L,choose,sel:null};kind='bag';renderGift()}
-function renderGift(){const g=gift;if(!g)return;
- const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind='bag';root.dataset.tab='gift';
+function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());const of=x=>x.t==='held'?'snack':x.t==='keep'?'etc':x.t==='card'?'people':'wrap';const first=(giftTabs.find(([id])=>L.some(x=>of(x)===id))||giftTabs[0])[0];gift={target,L,choose,sel:null,tab:first,of};kind='bag';renderGift()}
+/* 선물 모드 탭 = 줄 수 있는 종류(간식 · 소품 · 카드 · 패키지). 가방과 같은 Tab(pill) 부품. */
+const giftTabs=[['snack','간식'],['etc','소품'],['people','카드'],['wrap','패키지']];
+function renderGift(focusTab){const g=gift;if(!g)return;
+ const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind='bag';root.dataset.tab=g.tab;
+ const tabs=E('div','iv-tabs cine-tabs');tabs.setAttribute('role','tablist');
+ for(const [id,name] of giftTabs){const b=B(name,e=>{if(gift!==g)return;g.tab=id;g.sel=null;renderGift(e.detail===0)});b.classList.add('cine-tab');b.dataset.type='pill';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(g.tab===id));tabs.append(b)}root.append(tabs);
  const content=E('div','iv-content');root.append(content);
- const meta=E('div','iv-meta');meta.append(E('span','','보관 중'),E('span','',g.L.length+'종'));content.append(meta);
- const grid=E('div','iv-grid cine-list-module__grid');
- g.L.forEach((x,i)=>{const item=x.t==='held'?{t:'held',kind:'snack',k:x.k,title:x.nm,src:x.img||snackSrc(x.k)}:x.t==='card'?{t:'card',kind:'card',title:x.nm,src:x.img}:x.t==='wrap'?{t:'wrap',kind:'wrap',title:x.nm,sub:'패키지',src:x.img}:{t:'keep',kind:'keep',title:x.nm,src:x.img};
-  const a=card(item),b=a.querySelector('.iv-card');a.querySelectorAll('.iv-delete').forEach(n=>n.remove());
-  if(a.classList.contains('cine-slot'))a.dataset.state=g.sel===i?'selected':'default';
-  b.setAttribute('aria-label',x.nm+' 선택');b.setAttribute('aria-pressed',String(g.sel===i));
-  b.onclick=()=>{if(gift!==g)return;g.sel=g.sel===i?null:i;renderGift()};grid.append(a)});
- content.append(grid);
+ const rows=g.L.map((x,i)=>[x,i]).filter(([x])=>g.of(x)===g.tab);
+ if(!rows.length)content.append(emptyState(g.tab));
+ else{const meta=E('div','iv-meta');meta.append(E('span','',g.tab==='people'?'획득한 카드':'보관 중'),E('span','',rows.length+'종'));content.append(meta);
+  const grid=E('div','iv-grid cine-list-module__grid');
+  for(const [x,i] of rows){const item=x.t==='held'?{t:'held',kind:'snack',k:x.k,title:x.nm,src:x.img||snackSrc(x.k)}:x.t==='card'?{t:'card',kind:'card',title:x.nm,src:x.img}:x.t==='wrap'?{t:'wrap',kind:'wrap',title:x.nm,sub:'패키지',src:x.img}:{t:'keep',kind:'keep',title:x.nm,src:x.img};
+   const a=card(item),b=a.querySelector('.iv-card');a.querySelectorAll('.iv-delete').forEach(n=>n.remove());
+   if(a.classList.contains('cine-slot'))a.dataset.state=g.sel===i?'selected':'default';
+   b.setAttribute('aria-label',x.nm+' 선택');b.setAttribute('aria-pressed',String(g.sel===i));
+   b.onclick=()=>{if(gift!==g)return;g.sel=g.sel===i?null:i;renderGift()};grid.append(a)}
+  content.append(grid)}
  modal.open({reuse:true,listPattern:'inventory',title:(safe(()=>g.target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,
   buttons:[{label:'선물하기',primary:true,disabled:g.sel==null,onClick:()=>{if(gift!==g||g.sel==null)return false;const i=g.sel;gift=null;if(modal.close('gift-select'))g.choose(i);return false}}],
-  onClose:()=>{if(gift===g)gift=null}})}
+  onClose:()=>{if(gift===g)gift=null}});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
 function show(k,chosen){gift=null;safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
 function render(focusTab){
  if(kind==='film'){const content=E('div','vc-inventory iv-film-list cine-screenings');renderFilms(content);modal.open({reuse:true,contentPattern:true,title:'상영작 정보',description:'현재 극장에서 상영 중인 작품을 만나보세요',content,buttons:[]});return}

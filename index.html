@@ -1036,7 +1036,7 @@ const stairY=z=>Math.max(0,Math.min(4.2,4.2*(ST.z1-z)/(ST.z1-ST.z0)));
 const BCX=500,BCZ=0,CBW=9,CBD=7.5,CBH=6.4;const PCX=700,PCZ=0,PW=4.2,PD=3.4,PH=3.6/* QA199: 영사실을 넓혀 카메라가 머리에 붙지 않게 */;/* QA166: 1관 영사실(별도 좌표 공간, 아지트에서 문으로) *//* 지하 영화클럽 아지트(별도 좌표 공간) */
 function zoneOf(x,z,l){if(l===0&&Math.abs(x-PCX)<PW-.1&&Math.abs(z-PCZ)<PD-.1)return'P';if(l===0&&Math.abs(x-BCX)<CBW-.1&&Math.abs(z-BCZ)<CBD-.1)return'B';if(inStair(x,z))return'S';
  for(const k of[1,2])if(Math.abs(x-HCX[k])<HX-.2&&z<0&&z>-18.5&&l===HL[k])return'H'+k;
- if(l===0)return(Math.abs(x)<LW-.2&&(z>=0||(x<-3.75&&z>LB))&&z<LD)?'L0':null/* 12/11 칸반 47: 살롱(x<-3.75, z -4~0)도 로비 구역 */;return(z>=LB-.2&&Math.abs(x)<LW-.2&&(z<BF+.05||(Math.abs(x)<ST.x2-.15&&z<BW+.05)))?'L1':null}
+ if(l===0)return(Math.abs(x)<LW-.2&&(z>=0||(x<-1.9&&z>-7.8))&&z<LD)?'L0':null/* 12/11 칸반 47: 살롱(x<-1.9, z -7.8~0)도 로비 구역 */;return(z>=LB-.2&&Math.abs(x)<LW-.2&&(z<BF+.05||(Math.abs(x)<ST.x2-.15&&z<BW+.05)))?'L1':null}
 const ZB={L0:[-LW+.6,LW-.6,.3,LD-.6],L1:[-LW+.5,LW-.5,LB+.35,BF-.25],H1:[HCX[1]-HX+.4,HCX[1]+HX-.4,-15.3,-.3],H2:[HCX[2]-HX+.4,HCX[2]+HX-.4,-15.3,-.3],B:[BCX-CBW+.5,BCX+CBW-.5,BCZ-CBD+.5,BCZ+CBD-.5],P:[PCX-PW+.45,PCX+PW-.45,PCZ-PD+1.75,PCZ+PD-.45]};
 const ZL={L0:0,H1:0,L1:1,H2:1,B:0,P:0};
 const HRZ=.32/* QA228: 상영관 바닥을 좌석 높이로 올림(단 없이 바닥 자체가 높아짐) */,SZ0=-14.2/* QA284: 줄 간격을 넓히면서 앞줄을 0.2m 스크린 쪽으로 */,SP=QA386M?1.2:1.872/* QA284: 앞뒤 줄 간격 20% 더 넓힘 · QA386: 휴대폰 10줄은 1.2 *//* QA135: 첫 줄을 스크린에서 1.6m 더 멀리, 줄 간격 1.12→1.3 */,SCW=2*HX-1.3/* QA153: 스크린 12.6→13.6m */,SCH=SCW*9/16,SCY=1.9+SCW*9/32/* QA148·153: 스크린 아래끝 무대 위 1.9m — 이름표와 안 겹치고 천장 안에 들어오게 */,SCZ=-17.55,SEAT_Z=i=>SZ0+i*SP,HSC=.9;
@@ -1139,7 +1139,7 @@ const LOBBYT=TXR(512,512,LP_DRAW.floor=(c,W,H)=>{const r=rng(31),A=LPFL.cream,Bc
  /* QA76: 타일 사이 줄눈 선 제거 */});
 const LP_FLOORT=[];{const mk_=(rx,ry)=>{const t=LOBBYT.clone();LP_FLOORT.push(t);t.needsUpdate=true;t.repeat.set(rx,ry);const m=LP_mat(t,0,LPFL,.3,1)/* QA73: 새 크림색이 하얗게 뜨지 않게 보정값 1 */;m.userData.tile=0;return m};fL0.material=mk_(21,LD/.857);fL0b.material=mk_(91,91)}
 /* 뒷벽 */
-wseg(-LW,LW,0,4.3,LB-.2,MU2);wseg(-LW,LW,4.3,8.8,LB-.2,MU2);B(2*LW,.22,.06,FRAME,0,4.42,LB+.03);
+wseg(-1.7,LW,0,4.3,LB-.2,MU2)/* 12/11 칸반 47: 살롱(x<-1.9)이 뒤로 이어지므로 1층 뒷벽은 그 오른쪽만 */;wseg(-LW,LW,4.3,8.8,LB-.2,MU2);B(2*LW,.22,.06,FRAME,0,4.42,LB+.03);
 /* 왼쪽 벽: 회반죽 + 마호가니 걸레받이 */
 wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);B(.1,.2,LD,FRAME,-LW+.24,.1,LD/2);B(.1,.25,BF-LB,FRAME,-LW+.24,4.32,(BF+LB)/2);
 /* 오른쪽 벽: 오렌지 + 매점 알코브 (z 10~20) */
@@ -1416,10 +1416,25 @@ const CHD=[];function chandelier(x,y,z){const g=new THREE.Group();g.position.set
 /* ---------- CINEMA 입구 구조물 + 쌍계단 + 2층 발코니 ---------- */
 /* 12/11 칸반 47(서인님 Figma 배치도 · 살롱): 왼쪽 벽 덩어리(x -8.8~-1.8)를 문 옆 기둥(x -3.75~-1.8)만 남기고 열어, 2층 복도 아래(z -3.9~2)를 살롱 공간으로. 로비와 살롱 사이는 벽 없이 열림(위쪽 보만). 가구는 넣지 않고 공간만. */
 B(1.95,3.88,BF,MU2,-2.775,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);
-{const SX0=-LW+.2,SX1=-3.75,SZ0=LB,SW=SX1-SX0,SD=BF-SZ0,scx=(SX0+SX1)/2,scz=(SZ0+BF)/2;
- B(SW,.03,SD,0xb98a8a,scx,.012,scz)/* 카펫 */;B(SW,.1,SD,MU2,scx,3.93,scz)/* 천장(2층 복도 바닥 아래) */;B(.2,3.88,-SZ0,MU2,SX1+.1,1.94,SZ0/2)/* 오른쪽 칸막이 벽(z -4~0) */;B(SW,.2,.1,FRAME,scx,.1,SZ0+.05);B(.1,.2,-SZ0,FRAME,SX1-.02,.1,SZ0/2)/* 걸레받이 */;
- B(.28,3.7,.3,FRAME,SX0+.14,1.85,BF-.15);B(.28,3.7,.3,FRAME,SX1-.14,1.85,BF-.15)/* 열린 면 양쪽 기둥 */;
- [[scx-1.3,scz-.4],[scx+1.3,scz-.4]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffe2b8,.34,7.5,2);l.position.set(x,3.3,z);S.add(l);const d=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.03,20),new THREE.MeshBasicMaterial({color:0xfff0d0}));d.position.set(x,3.86,z);S.add(d)})/* 매립등 */}
+{/* 12/11 15:20 서인님: 살롱을 2배로 넓히고(약 30㎡ → 64㎡) 참고 이미지대로 — 분홍 카펫, 아래 분홍 징두리 + 위 크림 벽 + 원목 몰딩, 스크린 벽은 원목, 스크린을 향한 초록 소파 2열, 스탠드 협탁, 포스터 액자, 벽등, 매립등. 로비 쪽(입구 x -8.8~-3.75, z 2)은 벽 없이 열림 */
+ const X0=-LW+.2,XM=-3.75,X1=-1.9,ZN=-7.8,H=3.88,PINK=0xdfa0a6,CREAMW=0xefe2bd,WOOD=0x8a5a34,WOODD=0x5e3a20,CARPET=0xc79a9c;
+ const iw=X1-X0,icx=(X0+X1)/2;
+ /* 바닥 · 천장 */B(iw,.03,-ZN,CARPET,icx,.012,ZN/2);B(XM-X0,.03,BF,CARPET,(X0+XM)/2,.012,BF/2);B(iw,.1,-ZN,CREAMW,icx,H+.05,ZN/2);B(XM-X0,.1,BF,CREAMW,(X0+XM)/2,H+.05,BF/2);
+ /* 구조 벽(2층 복도 밖으로 나간 부분 포함) */B(iw+.4,H,.2,MU2,icx,H/2,ZN-.1);B(.2,H,LB-ZN,MU2,X0-.1,H/2,(LB+ZN)/2);B(.2,H,-ZN,MU2,X1+.1,H/2,ZN/2);
+ /* 벽 마감: 징두리(분홍) · 허리 몰딩 · 윗벽(크림) · 걸레받이 · 천장 몰딩 — axis 'x' 는 x 고정 벽, 'z' 는 z 고정 벽 */
+ const wall=(axis,at,a,b,face,upper=CREAMW)=>{const len=b-a,mid=(a+b)/2,t=.03,o=at+face*t/2,box=(h,y,c,th=t)=>axis==='x'?B(th,h,len,c,at+face*th/2,y,mid):B(len,h,th,c,mid,y,at+face*th/2);
+  box(1.05,.525+.14,PINK);box(H-1.33,1.33+(H-1.33)/2,upper);box(.14,.07,WOODD,.06);box(.09,1.24,WOOD,.07);box(.12,H-.06,WOOD,.07)};
+ wall('x',X0,ZN,BF,1);wall('z',ZN,X0,X1,1);wall('x',X1,ZN,0,-1,WOOD)/* 스크린 벽은 원목 */;wall('z',0,XM,X1,-1);wall('x',XM,0,BF,-1);
+ /* 열린 면 양쪽 기둥 */B(.28,3.7,.3,FRAME,X0+.14,1.85,BF-.15);B(.28,3.7,.3,FRAME,XM-.14,1.85,BF-.15);
+ /* 스크린(동쪽 벽) + 양옆 벽등 */{const sz=ZN/2;B(.06,2.1,3.7,0x24160d,X1-.06,2.05,sz);plane(3.5,1.9,art(700,380,(c,W,Hh)=>{const g=c.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#8d8d8d');g.addColorStop(1,'#3c3c3c');c.fillStyle=g;c.fillRect(0,0,W,Hh);c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(150,Hh);c.lineTo(520,40);c.lineTo(600,70);c.closePath();c.fill();c.fillStyle='#1c1c1c';[[40,150],[90,200],[150,120],[210,180],[270,90],[330,230],[390,140],[470,190],[540,110],[610,170],[660,130]].forEach(([x,h])=>c.fillRect(x-28,Hh-h,56,h));c.fillRect(322,60,16,90);c.beginPath();c.moveTo(322,60);c.lineTo(330,20);c.lineTo(338,60);c.fill()}),X1-.1,2.05,sz,-Math.PI/2);
+  [sz-2.4,sz+2.4].forEach(z=>{sconce(X1-.05,2.3,z,-Math.PI/2,1);const l=new THREE.PointLight(0xffe2b8,.22,4,2);l.position.set(X1-.5,2.4,z);S.add(l)})}
+ /* 포스터 액자 4점(북쪽 벽) */[['#d9c39a','#3f6b4a'],['#e8d3b0','#b33a3a'],['#e3c56a','#2b2b2b'],['#cfd6dc','#39506b']].forEach(([bg,fg],k)=>{const x=X0+1.2+k*1.45;B(.92,1.3,.05,WOODD,x,2.25,ZN+.06);plane(.8,1.18,art(200,295,(c,W,Hh)=>{c.fillStyle=bg;c.fillRect(0,0,W,Hh);c.fillStyle=fg;if(k===0){c.fillRect(0,Hh*.62,W,Hh*.38);c.fillRect(20,Hh*.5,W-60,26)}else if(k===1){c.beginPath();c.ellipse(W/2,Hh*.42,52,66,0,0,7);c.fill();c.fillRect(W/2-70,Hh*.7,140,Hh*.3)}else if(k===2){c.beginPath();c.arc(W/2,Hh*.45,46,0,7);c.fill();c.fillRect(W/2-8,Hh*.45,16,90)}else{[30,70,110,150].forEach((x_,q)=>c.fillRect(x_,Hh-90-q*28,28,90+q*28))}}),x,2.25,ZN+.09,0)});
+ /* 서쪽 벽 벽등 2 */[ZN/2-1.8,ZN/2+1.8].forEach(z=>sconce(X0+.05,2.5,z,Math.PI/2,1));
+ /* 매립등 */for(const x of [X0+1.6,icx,X1-1.6])for(const z of [ZN+1.6,ZN/2,-1.2]){const d=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.03,20),new THREE.MeshBasicMaterial({color:0xfff0d0}));d.position.set(x,H-.02,z);S.add(d)}
+ [[icx-1.6,ZN/2-1.6],[icx+1.6,ZN/2+1.6],[(X0+XM)/2,.9]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffe2b8,.4,8.5,2);l.position.set(x,3.2,z);S.add(l)});
+ /* 초록 소파 2열 × 3줄(스크린을 향해 +x) + 협탁 · 스탠드 — 로비 가구와 같은 배율 */
+ {const GREEN=0x8fb08a,was=sofa3.leather;sofa3.leather=false;for(const x of [-4.5,-6.1,-7.7])for(const z of [-2.4,-5.9]){const m=shMark();sofa3(x,z,Math.PI/2,GREEN,0,'L0');const b=new THREE.Box3();for(let q=m[0];q<S.children.length;q++)b.expandByObject(S.children[q]);const c=b.getCenter(new THREE.Vector3());shScale(m,LOBBY_K,c.x,0,c.z)}sofa3.leather=was;
+  for(const x of [-4.5,-7.7]){const z=-4.15,brass=0xc9a24a;const top=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.04,24),mat(WOOD));top.position.set(x,.5,z);S.add(top);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.5,10),mat(WOODD));leg.position.set(x,.25,z);S.add(leg);const st=new THREE.Mesh(new THREE.CylinderGeometry(.015,.02,.22,8),mat(brass));st.position.set(x,.63,z);S.add(st);const sh=new THREE.Mesh(new THREE.SphereGeometry(.15,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xfff1cf}));sh.position.set(x,.72,z);S.add(sh);const l=new THREE.PointLight(0xffdca8,.18,2.6,2);l.position.set(x,.95,z);S.add(l)}}}
 B(17.6,.28,.12,FRAME,0,4.04,BF+.06);B(3.6,3.88,BF-1.1,FRAME,0,1.94,(BF-1.1)/2);B(3.6,.38,1.1,FRAME,0,3.69,BF-.55);B(3.6,3.5,.2,0x0e0709,0,1.75,BF-1.0);
 B(4.4,.32,.3,FRAME,0,3.72,BF+.1);[-1,1].forEach(s=>{B(.28,3.7,.3,FRAME,s*2.0,1.85,BF+.1);(s<0?B(1.95,.2,.08,FRAME,-2.775,.1,BF+.04)/* 12/11: 살롱 개구부에는 걸레받이 없음 */:B(4.8,.2,.08,FRAME,s*4.2,.1,BF+.04));
  /* 열린 마호가니 문짝 (벽에 붙어 열림) */B(1.7,3.35,.07,FRAME,s*2.98,1.72,BF+.08);B(1.3,1.1,.03,FRAME,s*2.98,.9,BF+.13);B(1.3,1.5,.03,FRAME,s*2.98,2.45,BF+.13);B(.04,.45,.05,BR,s*2.3,1.4,BF+.15);
@@ -2763,7 +2778,7 @@ function walkTo(c,x,z,zone,opt={}){if(c===me){releaseSeatCamera();c.userData.pen
  u.after=u.path.length?(opt.after||null):null;u.spot=u.path.length?(opt.spot||null):null}
 function walkToSpot(c,sp){if(sp.taken&&sp.taken!==c){if(c===me)say(c,'이미 앉은 자리예요');return}if(sp.kind==='cine'&&c===me){/* QA171: 좌석 사이를 통과하지 않게 — (내 줄 통로 →) 가운데 복도 → 그 줄 통로 → 자리 */const cx=HCX[sp.hall],lane=sp.z+.67,z0=c.position.z,inRow=Math.abs(c.position.x-cx)>.9&&z0<SEAT_Z(ROWS.length-1)+1.1;const toSeat=()=>walkTo(c,sp.x,lane,sp.zone,{after:()=>{if(!sp.taken||sp.taken===c)sit(c,sp)}}),toAisle=()=>walkTo(c,cx,lane,sp.zone,{after:toSeat});if(inRow){const myLane=SEAT_Z(Math.max(0,Math.min(ROWS.length-1,Math.round((z0-.67-SEAT_Z(0))/SP))))+.67;walkTo(c,c.position.x,myLane,sp.zone,{after:()=>walkTo(c,cx,myLane,sp.zone,{after:toAisle})})}else if(Math.abs(c.position.x-cx)>.9&&Math.abs(c.position.z-lane)<.2)toSeat();else toAisle();return}walkTo(c,sp.x,sp.z,sp.zone,{spot:sp})}
 function bounds(zn,x,z){let b=ZB[zn];if(!b)return null;let [x0,x1,z0,z1]=b;const hid=zn[0]==='H'?+zn[1]:0;
- if(zn==='L0'){z0=Math.abs(x)<1.3?BF-.3:(Math.abs(x)<ST.x2-.25||x<0)?BF+.25:ST.z1-.1;/* 12/11 칸반 47: 살롱 — 열린 면(x -8.35~-4.2)으로 드나들고, 안에서는 칸막이 벽 왼쪽에 머문다 */if(x<-4.2&&x>-LW+.5)z0=LB+.55;if(z<BF+.2&&x<-3.75)x1=Math.min(x1,-4.2)}if(zn==='L1'){if(Math.abs(x)<1.5)z0=LB-.05;if(Math.abs(x)>ST.x2-.05)z1=ST.z0+.3;const xe=ST.x2-.4;if(z>BF+.05){x0=Math.max(x0,-xe);x1=Math.min(x1,xe);z1=BW-.3}else if(Math.abs(x)<xe)z1=BW-.3;if(x<-xe)z1=Math.min(z1,BF-.35)}
+ if(zn==='L0'){z0=Math.abs(x)<1.3?BF-.3:(Math.abs(x)<ST.x2-.25||x<0)?BF+.25:ST.z1-.1;/* 12/11 칸반 47: 살롱 — 열린 면(x -8.35~-4.2)으로 드나들고, 안에서는 칸막이 벽 왼쪽에 머문다 */if(x<-4.2&&x>-LW+.5)z0=-7.35;if(z<-.35&&x<-1.9){z0=-7.35;x1=Math.min(x1,-2.35)}else if(z<BF+.2&&x<-3.75)x1=Math.min(x1,-4.2)}if(zn==='L1'){if(Math.abs(x)<1.5)z0=LB-.05;if(Math.abs(x)>ST.x2-.05)z1=ST.z0+.3;const xe=ST.x2-.4;if(z>BF+.05){x0=Math.max(x0,-xe);x1=Math.min(x1,xe);z1=BW-.3}else if(Math.abs(x)<xe)z1=BW-.3;if(x<-xe)z1=Math.min(z1,BF-.35)}
  if(hid){if(Math.abs(x-HCX[hid])<1.5)z1=-.0001}return[x0,x1,z0,z1]}
 function portalCheck(c,nx,nz){if(c!==me)return false;const u=c.userData,zo=zoneOf(c.position.x,c.position.z,u.lvl);const tp=(k,x,z,l)=>{c.position.x=x;c.position.z=z;u.lvl=l;const i=(u.path||[]).findIndex(w=>w.tp);u.path=i>=0?u.path.slice(i+1):[];alignSpaceCamera(c);return true};
  if(zo==='L0'&&nz<BF-.05&&Math.abs(nx)<1.6&&hasPass(1))return tp(1,HCX[1],-2.8,0);if(zo==='L1'&&nz<LB+.08&&Math.abs(nx)<1.6&&hasPass(2))return tp(2,HCX[2],-2.8,1);
@@ -3351,7 +3366,6 @@ function qa19TapMark(p,zone){let m=QA19_TM;if(!m.g){const g=new THREE.Group();g.
 window.QA50NPC=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||typeof NPCS==='undefined')return;const z=curZone(me);let best=null,bd=2.6;if(!ACTOR_SESSION&&z&&z[0]!=='H')NPCS.concat(typeof STAFF!=='undefined'?Object.values(STAFF):[]).forEach(c=>{if(!c||!c.visible||c===me||c.userData.remote||!c.userData.displayName||curZone(c)!==z)return;const d=Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z);if(d<bd){bd=d;best=c}});if(best!==window.QA50NPC){window.QA50NPC=best;if(typeof hudUpd==='function')hudUpd()}}catch(e){}},300);
 function qa19TapTick(dt){const m=QA19_TM;if(!m.g||m.t<0)return;m.t+=dt;const k=Math.min(1,m.t/.6),e=1-Math.pow(1-k,3);m.r1.scale.setScalar(.35+e*.85);m.r1.material.opacity=.95*(1-k);if(k>=1){m.g.visible=false;m.t=-1}}
 R.domElement.addEventListener('pointerup',e=>{if(!me||!pd||Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8||performance.now()-pd.t>500)return;
- if(qaNpcTalkLock())return/* 12/11: NPC 대화 중에는 '다음에 봐요' 전까지 바닥 · 다른 대상 누르기를 받지 않음 */;
  QA20.obj=null;QA20.follow=null;if(window.QA255&&QA255.sel){QA255.sel=null;hudUpd()}mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mv,C);if(EAT&&!EAT.cancel&&me){const mh=AVATAR_HITS.find(h=>h.userData.giftAvatar===me);if(mh&&rc.intersectObject(mh,false).length){qa365Stop(true);return}}/* QA365: 먹는 중에 내 캐릭터를 누르면 왼쪽에 그만 먹기 */
  const az=curZone(me),objs=[...(window.QA255HIT||[]).filter(h=>h.visible!==false&&!h.userData.qa255?.it?.del&&(!h.userData.qa255?.it||(h.userData.qa255.it.lvl||0)===(az==='L1'?1:0))),...AVATAR_HITS.filter(h=>h.userData.giftAvatar!==me&&h.userData.giftAvatar.visible&&curZone(h.userData.giftAvatar)===az),...INTER.filter(o=>!o.userData.questZone||(o.userData.questZone===az&&o.visible!==false)),...spotMeshes,...floors.filter(f=>!f.userData.zone||f.userData.zone[0]!=='H'||f.userData.zone===az),...CFG.HALLS.filter(h=>'H'+h.id===az).flatMap(h=>[HALLN[h.id].IC,HALLN[h.id].IB])];
  const hs=rc.intersectObjects(objs.filter(o=>!(o.userData.exitH&&C.position.z>-.7)),false);if(!hs.length)return;if(!$('sitbox').hidden&&!(hs[0].object.isInstancedMesh))hideSit();window.__qaLastHit=null;const h=hs.find(q=>q.object.userData.prio)||(()=>{const f=hs[0];if(f&&f.object.material&&f.object.material.visible===false&&!f.object.userData.spot){const sp=hs.find(q=>q.object.userData.spot&&q.distance-f.distance<3.2);if(sp)return sp}return f})()/* QA260: 투명 클릭 영역(트리 등) 안에 있는 의자·소파를 누르면 앉기 우선 */,o=h.object,ud=o.userData;window.__qaLastHit={point:h.point.clone(),normal:h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):null,obj:h.object};
@@ -3609,7 +3623,6 @@ let GIFT_TARGET=null;const GIFT_EATERS=new Set();
 let GIVE_OFFER=null;
 /* QA06: one selection lifecycle for NPCs, the flower seller and peers. */
 let ACTOR_SESSION=null;
-function qaNpcTalkLock(){try{return !!(ACTOR_SESSION&&ACTOR_SESSION.phase==='menu'&&$('actorMenu')?.dataset.dialogue==='npc')}catch(e){return false}}
 function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;const el=$('actorMenu');if(el)el.remove();GIFT_TARGET=null;if(!session)return;
  if(session.cam){try{camPitchT=session.cam.pitch;camDistT=session.cam.dist}catch(e){}}
  const u=session.target.userData;u.interactionPause=false;
@@ -3754,7 +3767,7 @@ function actorGift(){if(!ACTOR_SESSION)return;ACTOR_SESSION.phase='panel';const 
 function openGift(target){selectAvatar(target)}
 function actorClub(){dismissActor();trapShow(true);if(BUFF)sayB(BUFF,'저 책장 뒤 비밀문으로 가보게나',5);if(!me)return;if(me.userData.seat)standUp(me,true);walkTo(me,TRAP.x+.8,TRAP.z,'L0',{avoidFurniture:true,after:()=>{me.rotation.y=-Math.PI/2;toast('비밀문을 눌러 들어가세요');hudUpd()}})}
 Object.assign(A,{actorGift,actorUse,actorClub,actorBye:()=>{const g=ACTOR_SESSION?.target;if(g?.userData.b){g.remove(g.userData.b);g.userData.b=null}if(me?.userData.b){me.remove(me.userData.b);me.userData.b=null}dismissActor()}});/* QA75: 말걸기(채팅창 자동 열기) 액션 제거 */
-document.addEventListener('pointerdown',e=>{if(ACTOR_SESSION&&!e.target.closest('#actorMenu,#pn,#mpchat,[data-a="mpchat"],[data-a="camshot"],[data-src="camshot"]')){/* 12/11 서인님 지시: NPC 대화는 '다음에 봐요'를 누를 때까지 유지 — 바깥을 눌러도 닫지 않는다(다른 유저 메뉴 · 다가가는 중은 예전처럼 닫힘) */if(qaNpcTalkLock())return;dismissActor()}});
+document.addEventListener('pointerdown',e=>{if(ACTOR_SESSION&&!e.target.closest('#actorMenu,#pn,#mpchat,[data-a="mpchat"],[data-a="camshot"],[data-src="camshot"]'))dismissActor()});
 function giftMenu(){const target=GIFT_TARGET;if(!target)return;if(!HELD.length){toast('선물할 물건이 없어요');return}if(target.userData.giftEating){toast('지금 선물을 받고 있어요');return}const ok=i=>i!==eatingI()&&!HELD[i].slow;if(!HELD.some((_,i)=>ok(i))){toast('먹는 중인 건 선물할 수 없어요');return}if(HELD.length===1){confirmGift(0);return}panel('<h3>'+esc(target.userData.displayName)+'에게 주기</h3><p class="sub">건네줄 선물을 골라주세요.</p>'+HELD.map((it,i)=>'<div class="rw"><b>'+esc(IT[it.k][1])+''+'</b><button data-a="giftchoose" data-i="'+i+'"'+(ok(i)?'':' disabled')+'>'+(ok(i)?'선택':'먹는 중')+'</button></div>').join(''))}/* QA94: 먹는 중인 건 제외 · 손에 든 것 표시 */
 function confirmGift(index){const target=GIFT_TARGET,it=HELD[index];if(!target||!it)return;if(index===eatingI()||it.slow){toast('먹는 중인 건 선물할 수 없어요');return}GIVE_OFFER=null;closePanel();giveItem(index)}/* QA94: 대상·물건을 고른 뒤 다시 묻지 않고 바로 건넴 */
 function acceptGift(){const offer=GIVE_OFFER;GIVE_OFFER=null;if(!offer)return;const index=HELD.indexOf(offer.item);if(index<0){closePanel();toast('이미 전달한 선물이에요');return}GIFT_TARGET=offer.target;giveItem(index)}
@@ -4158,7 +4171,7 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.1),t=clk.elapsedTime;if(window.__wx)__wx(dt,t);if(space>0)idleScreen(space,t);
  if(me){const u=me.userData;u.manualMoving=false;
   if(!u.seat&&!u.flowerPurchase){{if(K.q)camYaw+=dt*1.8;if(K.e)camYaw-=dt*1.8}const fw=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),sd=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),cfx=Math.sin(camYaw),cfz=Math.cos(camYaw),dx=cfx*fw-cfz*sd,dz=cfz*fw+cfx*sd;
-   if((dx||dz)&&qaNpcTalkLock()){dx=0;dz=0}/* 12/11: NPC 대화 중에는 걷지 않고 구도 유지 */if((dx||dz)&&ACTOR_SESSION)dismissActor();qaManualMove(me,dx,dz,dt);}
+   if((dx||dz)&&ACTOR_SESSION)dismissActor();qaManualMove(me,dx,dz,dt);}
   const p=me.position,s=u.seat,zn=curZone(me);if(window.__lzn&&window.__lzn!==zn&&!s)alignSpaceCamera(me);window.__lzn=zn;
   if(zn[0]==='H'){
   if(!s||(s.kind==='cine'&&!CWIDE)){const H=HALLN[s?s.hall:+zn[1]];/* QA219: 상영관에선 걸을 때도 상영 뷰 그대로 *//* 관람 시점: 스크린 정중앙 높이에서 정면(직사각형). live = 뒤로 물러나 앞줄 관객이 함께 보임 */{/* QA127: 모든 좌석이 같은 정면 시점 — 스크린은 늘 정면 직사각형, 내 자리가 보일 만큼만 같은 축으로 줌아웃 */const hv=new THREE.Vector3(),u_=me&&me.userData;if(u_&&u_.head)u_.head.getWorldPosition(hv);else hv.set(H.cx,H.base+1.2,0);qa127Cam(H,hv,cp,lk)}H.dw.forEach(m=>m.visible=cp.z<-.7);}
@@ -4177,7 +4190,7 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    const lim=(v,o,lo,hi)=>{if(o>0&&v+o>hi)tt=Math.min(tt,(hi-v)/o);if(o<0&&v+o<lo)tt=Math.min(tt,(lo-v)/o)};
    if(hz){lim(p.x,ox,hz.cx-HX+.6,hz.cx+HX-.6);lim(p.z,oz,-17,-.35)/* QA216: 뒷벽 밖으로 안 나가게 */}
    else if(zn==='B'){lim(p.x,ox,BCX-CBW+.45,BCX+CBW-.45);lim(p.z,oz,BCZ-CBD+.45,BCZ+CBD-.45);lim(hy,oy,-99,CBH-.4)}else if(zn==='P'){/* QA199: 영사실 — 로비 경계로 계산돼 카메라가 머리에 붙거나 방 밖(3D 상자처럼)으로 나가던 문제 */lim(p.x,ox,PCX-PW+.3,PCX+PW-.3);lim(p.z,oz,PCZ-PD+.3,PCZ+PD-.3);lim(hy,oy,-99,PH-.25)}
-   else if(zn==='L0'&&p.x<-3.75&&p.z<BF+.3){/* 12/11 칸반 47: 살롱 안 — 카메라를 살롱 벽 · 천장 안에(열린 면 쪽으로는 로비까지) */lim(p.x,ox,-LW+.5,-4.05);lim(p.z,oz,LB+.45,LD-.35);lim(hy,oy,-99,3.88-.3)}
+   else if(zn==='L0'&&((p.x<-3.75&&p.z<BF+.3)||(p.x<-1.9&&p.z<0))){/* 12/11 칸반 47: 살롱 안 — 카메라를 살롱 벽 · 천장 안에(열린 면 쪽으로는 로비까지) */lim(p.x,ox,-LW+.5,p.z<-.2?-2.3:-4.05);lim(p.z,oz,-7.4,LD-.35);lim(hy,oy,-99,3.88-.3)}
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
@@ -4201,7 +4214,7 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    const lim=(v,o,lo,hi)=>{if(o>0&&v+o>hi)tt=Math.min(tt,(hi-v)/o);if(o<0&&v+o<lo)tt=Math.min(tt,(lo-v)/o)};
    if(hz){lim(p.x,ox,hz.cx-HX+.6,hz.cx+HX-.6);lim(p.z,oz,-17,-.35)/* QA216: 뒷벽 밖으로 안 나가게 */}
    else if(zn==='B'){lim(p.x,ox,BCX-CBW+.45,BCX+CBW-.45);lim(p.z,oz,BCZ-CBD+.45,BCZ+CBD-.45);lim(hy,oy,-99,CBH-.4)}else if(zn==='P'){/* QA199: 영사실 — 로비 경계로 계산돼 카메라가 머리에 붙거나 방 밖(3D 상자처럼)으로 나가던 문제 */lim(p.x,ox,PCX-PW+.3,PCX+PW-.3);lim(p.z,oz,PCZ-PD+.3,PCZ+PD-.3);lim(hy,oy,-99,PH-.25)}
-   else if(zn==='L0'&&p.x<-3.75&&p.z<BF+.3){/* 12/11 칸반 47: 살롱 안 — 카메라를 살롱 벽 · 천장 안에(열린 면 쪽으로는 로비까지) */lim(p.x,ox,-LW+.5,-4.05);lim(p.z,oz,LB+.45,LD-.35);lim(hy,oy,-99,3.88-.3)}
+   else if(zn==='L0'&&((p.x<-3.75&&p.z<BF+.3)||(p.x<-1.9&&p.z<0))){/* 12/11 칸반 47: 살롱 안 — 카메라를 살롱 벽 · 천장 안에(열린 면 쪽으로는 로비까지) */lim(p.x,ox,-LW+.5,p.z<-.2?-2.3:-4.05);lim(p.z,oz,-7.4,LD-.35);lim(hy,oy,-99,3.88-.3)}
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);if(typeof qa279Arm==='function')tt=qa279Arm(p,hy,ox,oy,oz,tt);/* QA279: 캐릭터와 카메라 사이에 벽·사물이 끼면 그 앞으로 당김 */
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
@@ -4893,9 +4906,9 @@ function art03FixCafeOverlap(){
 function laySet(o){o=o||{};const items=o.v?o.items||{}:o,dups=o.v?o.dups||[]:[];LAYI.filter(it=>it.dup).forEach(layKill);
  LAYI.forEach(it=>{const v=it.id==='gallery'?null:items[it.id];it.dx=v?+v.dx||0:0;it.dz=v?+v.dz||0:0;it.dr=v?+v.dr||0:0;it.dl=v?+v.dl||0:0;it.del=!!(v&&v.del);layApply(it)});
  dups.filter(d=>d.src!=='gallery').forEach(d=>{const src=LAYI.find(i=>i.id===d.src&&!i.dup);if(src){layDup(src,d.id,d);const n=+String(d.id).split('#')[1];if(n>=LDN)LDN=n+1}});art03FixCafeOverlap()}
-/* 기본 배치(관리자가 내보낸 배치 파일을 여기에 넣으면 모든 방문자의 기본값이 됨) */const DEF_LAYOUT={v:2,wallStyleRev:1,layoutRev47:2,items:{/* 12/11 칸반 47(서인님 Figma 배치도 7tkQUh1qM97EwyPTPrTEYe): 로비 테이블 세트 · 카페 왼쪽 세트 삭제, 남은 테이블은 각 점포 오른쪽 끝 선으로 */'lobby-table-2':{dx:0,dz:0,dr:0,del:1},'cafe-table-0':{dx:0,dz:0,dr:0,del:1},'cafe-table-1':{dx:0,dz:.12,dr:0},'ticket-side-table':{dx:.34,dz:.55,dr:0}/* 원래 자리(4.4,16.6) 기준 → 중심 (4.74,17.15) */,/* 살롱: 간이 책꽂이는 살롱 안 뒷벽으로, 열린 면에 걸리는 협탁은 살롱 안으로, 사라진 벽의 벽등은 삭제 */'bookstand':{dx:0,dz:-5.7,dr:0},'side-1':{dx:-3.1,dz:-5.6,dr:0},'scf-1':{dx:0,dz:0,dr:0,del:1}},dups:[]};
+/* 기본 배치(관리자가 내보낸 배치 파일을 여기에 넣으면 모든 방문자의 기본값이 됨) */const DEF_LAYOUT={v:2,wallStyleRev:1,layoutRev47:3,items:{/* 12/11 칸반 47(서인님 Figma 배치도 7tkQUh1qM97EwyPTPrTEYe): 로비 테이블 세트 · 카페 왼쪽 세트 삭제, 남은 테이블은 각 점포 오른쪽 끝 선으로 */'lobby-table-2':{dx:0,dz:0,dr:0,del:1},'cafe-table-0':{dx:0,dz:0,dr:0,del:1},'cafe-table-1':{dx:0,dz:.12,dr:0},'ticket-side-table':{dx:.34,dz:.55,dr:0}/* 원래 자리(4.4,16.6) 기준 → 중심 (4.74,17.15) */,/* 살롱: 간이 책꽂이는 살롱 안 뒷벽으로, 열린 면에 걸리는 협탁은 살롱 안으로, 사라진 벽의 벽등은 삭제 */'bookstand':{dx:4.45,dz:-9.72,dr:0},'side-1':{dx:-3.35,dz:-10,dr:0},'scf-1':{dx:0,dz:0,dr:0,del:1}},dups:[]};
 /* 저장된 옛 배치가 있어도 47번에서 정한 네 항목은 한 번 새 기본값으로 맞춘다(그 밖의 가구 · 복제본은 보존). */
-function migrateLayout47(saved){if(!saved||saved.layoutRev47===2)return saved;const next=saved.v?Object.assign({},saved,{items:Object.assign({},saved.items||{})}):{v:2,items:Object.assign({},saved),dups:[]};Object.keys(DEF_LAYOUT.items).forEach(id=>{next.items[id]=Object.assign({},DEF_LAYOUT.items[id])});next.layoutRev47=2;store.set(LAYK,next);return next}
+function migrateLayout47(saved){if(!saved||saved.layoutRev47===3)return saved;const next=saved.v?Object.assign({},saved,{items:Object.assign({},saved.items||{})}):{v:2,items:Object.assign({},saved),dups:[]};Object.keys(DEF_LAYOUT.items).forEach(id=>{next.items[id]=Object.assign({},DEF_LAYOUT.items[id])});next.layoutRev47=3;store.set(LAYK,next);return next}
 /* 이전 브라우저 저장값 중 두 벽면의 이동값만 초기화한다. 그 외 가구 배치와 복제본은 보존한다. */
 function migrateWallLayout(saved){if(!saved||saved.wallStyleRev===1)return saved;
  const next=saved.v?Object.assign({},saved,{items:Object.assign({},saved.items||{})}):{v:2,items:Object.assign({},saved),dups:[]};
@@ -4976,7 +4989,8 @@ function cutBuild(){S.updateMatrixWorld(true);const keep=o=>o&&o!==fL0b&&!o.isIn
 function cutSet(o,h){if(h){if(o.visible)o.visible=false;o._cut=true}else if(o._cut){o.visible=true;o._cut=false}}
 function cutApply(cam,p,hid,zn){if(!CUTL)return;const out={};
  if(hid){const cx=HCX[hid];out['x+']=cam.x-cx>HX-.2;out['x-']=cam.x-cx<-HX+.2;out['z-']=cam.z<-17.6;out['z+']=cam.z>-.7}
- else{out['x+']=cam.x>LW-.2;out['x-']=cam.x<-LW+.2;out['z+']=cam.z>LD-.2;out['z-']=cam.z<LB+.2;out.f=zn!=='L1'&&cam.z<BF+.3&&!(p.x<-3.75&&p.z<BF+.3&&cam.x<-3.9)/* 12/11 칸반 47: 살롱 안에 있을 때는 앞쪽 구조물을 잘라내지 않음 */}
+ else{out['x+']=cam.x>LW-.2;out['x-']=cam.x<-LW+.2;out['z+']=cam.z>LD-.2;out['z-']=cam.z<LB+.2;out.f=zn!=='L1'&&cam.z<BF+.3}
+ if(!hid&&zn==='L0'&&((p.x<-3.75&&p.z<BF+.3)||(p.x<-1.9&&p.z<0))&&cam.x<-2&&cam.z<BF+.3)Object.keys(out).forEach(k=>out[k]=false)/* 12/11 칸반 47: 살롱 안에서 살롱 안을 볼 때는 아무것도 잘라내지 않음 */;
  (hid?CUTL.hall[hid]:CUTL.lobby).forEach(([o,w])=>cutSet(o,w.some(k=>out[k])));{const big=Object.values(out).some(Boolean);if(hid){const H=HALLN[hid];if(H&&H.flb){H.flb.visible=big;H.fl.visible=!big}}else{fL0b.visible=big;fL0.visible=!big}}
  if(!hid){const ext=out['x+']||out['x-']||out['z+']||out['z-'];CUTL.street.forEach(o=>cutSet(o,ext));const up=!!out.f;NPCS.concat(Object.values(STAFF)).forEach(c=>{if(c&&c.userData.lvl===1)cutSet(c,up)})}}
 function cutClear(){fL0b.visible=false;fL0.visible=true;if(!CUTL)return;CUTL.lobby.concat(...Object.values(CUTL.hall)).forEach(([o])=>cutSet(o,false));CUTL.street.forEach(o=>cutSet(o,false))}

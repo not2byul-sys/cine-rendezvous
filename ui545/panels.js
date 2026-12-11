@@ -75,9 +75,9 @@ function showFilmEnd(f){const i=f.info||{};
  buttons.push({label:'로비로 돌아가기',onClick:()=>{safe(()=>{const z=String(curZone(me));A.exithall({k:z[1]||String(f.hallId||1)})})}});
  const dlg=modal.open({reuse:true,contentPattern:true,title:'영화가 끝났습니다.',content,dismissible:true/* 원본은 닫을 수 없지만, 운영에서는 닫고 상영관에 남을 수 있어야 한다 */,buttons});const pb=yt&&dlg&&dlg.querySelector('.vc-modal-footer .primary');if(pb&&!pb.querySelector('svg')){const sp=E('span');sp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/></svg>';pb.append(sp.firstChild)}}
 U.showFilmEnd=showFilmEnd;
-setInterval(()=>{const done=safe(()=>!!CINE_DONE&&!!curSp&&curSp.kind==='cine',false);if(!done){endShown=null;return}
- const hall=safe(()=>curSp.hall,0),raw=safe(()=>curSp._last||(curSc&&curSc.film),null);if(!raw||!raw.id)return;const key=hall+':'+raw.id;if(endShown===key||D.querySelector('dialog[open]'))return;endShown=key;
- const f=safe(()=>{const hl=hallCfg(hall),i=filmBoardInfo(hl,raw);return {hall:hl.name,hallId:hl.id,id:raw.id,title:i.title,credit:i.credit,info:i,raw}},null);if(f)showFilmEnd(f)},700);
+/* 12/11 서인님 직접 지시(#9 7606692253): 상영 종료 자동 모달은 활성 UI에서 제외. 끝나면 FIN · 조명 · 착석 유지 그대로이고,
+   로비로는 퀵바 「나가기」로 나간다. showFilmEnd 정의와 U.showFilmEnd 는 이력 보존용으로 남긴다(자동 호출 없음). */
+void endShown;
 
 /* ── 매점 · 카페 · 꽃 · 아지트 바: 같은 주문 화면. 품목 · 광고 · 받기 흐름은 운영(opanel → A.obuy) 그대로 ── */
 const ORDER_TITLE={shop:'매점 주문',cafe:'카페 주문',vendor:'꽃 주문',ouv:'간식 주문',cbcafe:'아지트 카페 주문',cbwine:'와인 바 주문',cbsnack:'스낵 바 주문'};

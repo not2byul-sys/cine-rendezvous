@@ -54,7 +54,7 @@ button:disabled{opacity:.45;cursor:default}
 .pbox h3{margin:0 0 4px;}.pbox .sub{font-size:12px;opacity:.65;margin:0 0 12px}
 .pbox .x{right:10px;top:10px;padding:5px 10px;font-size:13px}
 .rw{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #fff2;font-size:13px}.rw .m{flex:1;}.rw .m b{display:block;font-size:14px}.rw .m i{}
-.rw button{padding:7px 11px;font-size:12px;white-space:nowrap}
+.rw:where(:not(.cine-overlay)) button{padding:7px 11px;font-size:12px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid .it{background:#fff1;border-radius:10px;padding:10px 6px;text-align:center;font-size:12px;cursor:pointer;border:2px solid transparent}.grid .it.on{}.grid .it span{display:block;font-size:26px}
 .pbox input,.pbox select,.pbox textarea{width:100%;box-sizing:border-box;background:#0006;color:var(--fg);border:1px solid #fff3;border-radius:8px;padding:8px 10px;font-size:14px;margin:3px 0 8px;font-family:inherit}
 .pbox label{font-size:12px;opacity:.8}.tag{display:inline-block;font-size:11px;background:#fff2;border-radius:99px;padding:2px 8px;margin-left:4px}
@@ -109,7 +109,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes hp{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes pcf{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(16px,120px) rotate(260deg)}}
 #vf{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
-.adh{border:1px solid #fff2;padding:10px;margin:12px 0;background:#fff1}.adh .rw button{padding:5px 9px}.adr{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.pv{font-size:11px;opacity:.7;margin-top:6px;line-height:1.5}
+.adh{border:1px solid #fff2;padding:10px;margin:12px 0;background:#fff1}.adh .rw:where(:not(.cine-overlay)) button{padding:5px 9px}.adr{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.pv{font-size:11px;opacity:.7;margin-top:6px;line-height:1.5}
 
 /* QA74: 로비 컬러·조명 편집 — 로비가 보이도록 오른쪽에 붙는 좁은 패널(shadcn 폼 규칙, 브랜드 색 유지) */
 #pn:has(.pbox.lpa){background:transparent!important;justify-content:flex-end!important;pointer-events:none}html body #pn .pbox.lpa{pointer-events:auto;width:min(92vw,360px)!important;max-height:min(86vh,720px)!important;margin-right:16px!important}
@@ -184,7 +184,7 @@ button{font-family:inherit;font-weight:500;line-height:1}
 .pbox button.p:disabled,button.p:disabled{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);opacity:.45}
 .rw{border-bottom:1px solid var(--soft);padding:14px 0;gap:8px;color:var(--ink)}
 .rw .m b{font-size:16px;font-weight:700}.rw .m i{font-size:12px;opacity:.65;font-style:normal}
-.rw button{padding:10px 14px;font-size:14px}
+.rw:where(:not(.cine-overlay)) button{padding:10px 14px;font-size:14px}
 #pn .og .rw{padding:14px 0}#pn .og .rw .m b{font-size:16px}#pn .og button{padding:0 14px;height:34px;min-width:44px;font-size:16px}#pn .og .rw>b{font-size:16px;font-weight:700;min-width:24px!important;text-align:center}
 .pbox input,.pbox select,.pbox textarea{background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .pbox input::placeholder,.pbox textarea::placeholder{color:var(--ink);opacity:.4}
@@ -245,7 +245,7 @@ button{font-family:inherit;font-weight:500;line-height:1}
 #pn[data-k=booth] .sub,#pn[data-k=tt] .sub,#pn[data-k=shop] .sub,#pn[data-k=tix] .sub,#pn[data-k=bag] .sub{display:none}
 .pbox .hall{padding-top:8px;color:var(--hall);font-size:14px;font-weight:700}
 .pbox button.p{background:var(--acc);color:var(--acc-fg);border:1px solid var(--acc);padding:14px;font-size:15px}
-.rw button{background:var(--pn);color:var(--ink);border:1px solid var(--line);padding:10px 14px;font-size:14px}.rw button.p{background:var(--acc);color:var(--acc-fg);border:1px solid var(--line);padding:10px 14px;font-size:14px}
+.rw:where(:not(.cine-overlay)) button{background:var(--pn);color:var(--ink);border:1px solid var(--line);padding:10px 14px;font-size:14px}.rw button.p{background:var(--acc);color:var(--acc-fg);border:1px solid var(--line);padding:10px 14px;font-size:14px}
 #pn[data-k=vend] button.p,#pn[data-k=shop] button.p{width:100%}
 #pn[data-k=vend] button.p{background:var(--pn);border-color:var(--line);color:var(--ink)}#pn[data-k=vend] .pbox h3+.sub{margin-bottom:20px}
 
@@ -270,7 +270,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .pbox .x{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 24px)!important;right:24px!important;z-index:6}
  .pbox h3{padding-right:44px}
  .admtab{position:sticky;top:-20px;z-index:5;background:var(--pn);margin:-20px -18px 12px!important;padding:14px 62px 10px 18px;display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.admtab button{width:100%;padding:9px 6px!important;font-size:13px!important;white-space:nowrap}
- .rw{gap:8px 10px}.rw .m b{font-size:15px}.rw button{padding:9px 13px;font-size:13px}
+ .rw{gap:8px 10px}.rw .m b{font-size:15px}.rw:where(:not(.cine-overlay)) button{padding:9px 13px;font-size:13px}
  body:has(#act:not(:empty)) .hint{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
 }
 @media (max-width:360px){.rw>button{flex:1 0 100%;margin-left:0}#hb button{padding:5px 8px;font-size:12px}}
@@ -6963,7 +6963,7 @@ html body.cineseat #hb button#qa133full{display:inline-flex!important;width:36px
   try{say(target,THX[Math.random()*THX.length|0])}catch(e){}
   ret(target,1800);try{dismissActor()}catch(e){}
   toast('「'+x.nm+'」을 건넸어요');try{hudUpd()}catch(e){}}
- /* QA338: 선물을 건네면 NPC가 자기 소지품을 답례로 줌(인물마다 한 번) */function ret(g,ms){try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||g===me)return;const n=u.displayName,M=J('aic.meet',{}),r=M[n]||(M[n]={days:[],first:Date.now()});if(r.gift)return;/* 12/09: 받았다는 표시(gift)는 수집·버리기를 고른 때에 기록한다. 먼저 기록하면 화면이 뜨기 전에 닫거나 새로고침했을 때 답례품 없이 표시만 남았음. 같은 인물의 답례가 진행 중이면 다시 시작하지 않는다 */const BUSY=window.QA338RET||(window.QA338RET=new Map());if(BUSY.get(n)>Date.now()-60000)return/* 진행 표시는 60초만 유효 — 답례 화면이 다른 화면에 밀려 선택 없이 닫혀도 다음 선물 때 다시 받을 수 있게 */;BUSY.set(n,Date.now());/* 선물한 때의 계정과 지금 계정이 같을 때만 보여 주고 기록한다 — 그 사이 다른 탭에서 계정이 바뀌면 낡은 답례가 다른 계정에 들어가지 않게 */const OWN=()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}},own0=OWN(),same=()=>OWN()===own0;const pr=qa270Prop(n);const mark=()=>{if(!same()){BUSY.delete(n);return}try{const M2=J('aic.meet',{}),r2=M2[n]||(M2[n]={days:[],first:Date.now()});r2.gift=1;W('aic.meet',M2)}catch(e){}BUSY.delete(n)};setTimeout(()=>{if(!same()){BUSY.delete(n);return}try{sayB(g,'이건 제 답례예요 — '+pr,6)}catch(e){}const keep=()=>{/* 저장 직전에 다시 확인: 계정이 바뀌었거나, 그 사이(다른 탭 등) 이미 받은 것으로 기록됐으면 넣지 않는다. false 를 돌려주면 '넣었어요' 토스트도 띄우지 않는다 */if(!same()){BUSY.delete(n);return false}const M1=J('aic.meet',{});if(M1[n]&&M1[n].gift){BUSY.delete(n);return false}const K=J('aic.keeps',[]);K.push({nm:pr,from:n,t:Date.now()});W('aic.keeps',K);mark()};/* QA421: 카드와 같은 획득 화면(가방에 넣기 · 버리기) */const jo=c=>{const k=c.charCodeAt(c.length-1)-0xac00;return k>=0&&k<11172&&k%28?'을':'를'};let src='';try{src=window.QA336&&QA336.img(pr)||''}catch(e){}if(window.QA338&&QA338.item)QA338.item(src,n+'에게 선물을 줘서\n‘'+pr+'’'+jo(pr)+' 받았어요.',{nm:pr,text:(window.QA396STORY||{})[pr]||n+'에게서 받은 '+pr+'.'},keep,mark);else{keep();try{toast(pr+'을(를) 받았어요')}catch(e){}}},ms||0)}catch(e){}}
+ /* QA338: 선물을 건네면 NPC가 자기 소지품을 답례로 줌(인물마다 한 번) */function ret(g,ms){try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||g===me)return;const n=u.displayName,M=J('aic.meet',{}),r=M[n]||(M[n]={days:[],first:Date.now()});if(r.gift)return;/* 12/09: 받았다는 표시(gift)는 수집·버리기를 고른 때에 기록한다. 먼저 기록하면 화면이 뜨기 전에 닫거나 새로고침했을 때 답례품 없이 표시만 남았음. 같은 인물의 답례가 진행 중이면 다시 시작하지 않는다 */const BUSY=window.QA338RET||(window.QA338RET=new Map());if(BUSY.get(n)>Date.now()-60000)return/* 진행 표시는 60초만 유효 — 답례 화면이 다른 화면에 밀려 선택 없이 닫혀도 다음 선물 때 다시 받을 수 있게 */;BUSY.set(n,Date.now());/* 선물한 때의 계정과 지금 계정이 같을 때만 보여 주고 기록한다 — 그 사이 다른 탭에서 계정이 바뀌면 낡은 답례가 다른 계정에 들어가지 않게 */const OWN=()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}},own0=OWN(),same=()=>OWN()===own0;const pr=qa270Prop(n);const mark=()=>{if(!same()){BUSY.delete(n);return}try{const M2=J('aic.meet',{}),r2=M2[n]||(M2[n]={days:[],first:Date.now()});r2.gift=1;W('aic.meet',M2)}catch(e){}BUSY.delete(n)};setTimeout(()=>{if(!same()){BUSY.delete(n);return}try{sayB(g,'이건 제 답례예요 — '+pr,6)}catch(e){}const keep=()=>{/* 저장 직전에 다시 확인: 계정이 바뀌었거나, 그 사이(다른 탭 등) 이미 받은 것으로 기록됐으면 넣지 않는다. false 를 돌려주면 '넣었어요' 토스트도 띄우지 않는다 */if(!same()){BUSY.delete(n);return false}const M1=J('aic.meet',{});if(M1[n]&&M1[n].gift){BUSY.delete(n);return false}const K=J('aic.keeps',[]);K.push({nm:pr,from:n,t:Date.now()});W('aic.keeps',K);mark()};/* QA421: 카드와 같은 획득 화면(가방에 넣기 · 버리기) */const jo=c=>{const k=c.charCodeAt(c.length-1)-0xac00;return k>=0&&k<11172&&k%28?'을':'를'};let src='';try{src=window.QA336&&QA336.img(pr)||''}catch(e){}if(window.QA338&&QA338.item)QA338.item(src,'‘'+pr+'’'+jo(pr)+' 획득했어요',{nm:pr,text:(window.QA396STORY||{})[pr]||n+'에게서 받은 '+pr+'.'},keep,mark,n+'에게 선물을 주고 답례로 받았어요');else{keep();try{toast(pr+'을(를) 받았어요')}catch(e){}}},ms||0)}catch(e){}}
  {const _gi=giveItem;giveItem=function(i){const t=GIFT_TARGET,n=HELD.length;const r=_gi.apply(this,arguments);if(t&&!t.userData.remote)ret(t,4200);return r}}
  /* 선물 메뉴를 새 고르기 창으로 · 가방/수첩에서 미리 고른 것이 있으면 바로 건넴 */
  const _gm=window.giftMenu;window.giftMenu=function(){try{const t=(typeof GIFT_TARGET!=='undefined'&&GIFT_TARGET)||null;if(t&&t.userData.giftEating){toast('지금 선물을 받고 있어요');return}
@@ -7116,7 +7116,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   document.body.appendChild(w);V=w;/* QA486: 획득 화면 이미지 자리에서 3D로 돌려 보기(화면 구성은 그대로, 3D를 못 쓰면 기존 이미지 그대로) */if(o.spin&&window.QA336&&QA336.spin){try{QA336.spin(w.querySelector('.in img'),o.spin)}catch(e){}}return w}
  const ask=(msg,label,fn)=>view({pattern:'notice',html:`<div class="tx">${esc(msg)}</div>`,modal:1,btns:[['취소'],[label,fn,1]]});
  /* 12/09: 다른 획득 화면(답례 소품 등)이 떠 있으면 밀어내지 않고 닫힌 뒤에 — 밀려난 소품은 저장되지 않은 채 사라졌음 */const card=(src,onTake,onClose,back,why)=>{const go=()=>{if(V&&V.classList&&V.classList.contains('rw')){setTimeout(go,500);return}view({rw:1,img:src,card:1,title:why||'카드를 획득했습니다.'/* QA396: 왜 받았는지 */,back:back&&back.text?back:null,modal:1,btns:[['수집하기',()=>{window.QA421LAST=why||'';try{onTake&&onTake()}catch(e){}try{toast('수첩에 넣었어요.')}catch(e){}},1],['버리기',()=>{try{onClose&&onClose()}catch(e){}}]]})};go()}/* QA421: 순서 = 뒷면 · 넣기 · 버리기 */;
-  /* QA421: 아이템도 카드와 같은 획득 화면 — 다른 획득 화면이 떠 있으면 닫힌 뒤에 */const item=(src,title,back,onTake,onDrop)=>{const go=()=>{if(V){setTimeout(go,500);return}view({rw:1,img:src,spin:back&&back.nm,title,back:back&&back.text?Object.assign({item:1},back):null,modal:1,btns:[['수집하기',()=>{window.QA421LAST=title||'';let ok;try{ok=onTake&&onTake()}catch(e){}/* 저장하지 않은 경우(onTake 가 false)에는 넣었다고 알리지 않는다 */if(ok!==false)try{toast('수첩에 넣었어요.')}catch(e){}},1],['버리기',()=>{try{onDrop&&onDrop()}catch(e){}}]]})};go()};
+  /* QA421: 아이템도 카드와 같은 획득 화면 — 다른 획득 화면이 떠 있으면 닫힌 뒤에 */const item=(src,title,back,onTake,onDrop,cap)=>{const go=()=>{if(V){setTimeout(go,500);return}view({rw:1,img:src,spin:back&&back.nm,title,cap:cap||'',back:back&&back.text?Object.assign({item:1},back):null,modal:1,btns:[['수집하기',()=>{window.QA421LAST=title||'';let ok;try{ok=onTake&&onTake()}catch(e){}/* 저장하지 않은 경우(onTake 가 false)에는 넣었다고 알리지 않는다 */if(ok!==false)try{toast('수첩에 넣었어요.')}catch(e){}},1]/* 12/11 서인님 지시 · Figma 534:5381 「아이템 획득」: 제목 + 그림 + 설명 + 「수집하기」(Outline) 하나. 버리기는 수집함에서 */]})};go()};
  window.QA338={view,ask,card,item,cut,close};
  /* ---- 가방·수첩 슬롯 ---- */
  const root=()=>{const r=document.getElementById('qa270');return r&&!r.classList.contains('qa338tt')?r:null};

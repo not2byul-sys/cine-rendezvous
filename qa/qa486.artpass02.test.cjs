@@ -54,7 +54,8 @@ test('Art Pass 03: saved Madeleine table is moved off the café round table only
 test('FrontendFix: lobby walls, ceiling and entrance blocks are back to the production code (Art Pass 04 wall bands removed)', () => {
   assert(source.includes('wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);'));
   assert(source.includes('wsegX(LB,LD,0,4.3,LW,MU2);wsegX(LB,LD,4.3,8.8,LW,MU2);'));
-  assert(source.includes('B(7.0,3.88,BF,MU2,-5.3,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);'));
+  /* 12/11 서인님 지시(칸반 47 · 살롱): 왼쪽 덩어리는 문 옆 기둥만 남기고 살롱으로 열림. 오른쪽은 그대로 */
+  assert(source.includes('B(1.95,3.88,BF,MU2,-2.775,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);'));
   assert(!source.includes('AP04_IVORY') && !source.includes('AP04_TRIM') && !source.includes('AP04_PLASTER'));
 });
 

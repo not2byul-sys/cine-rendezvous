@@ -496,16 +496,16 @@ dialog:has(>main>.preview>.avatar) .nm-modal:not([open]){display:none!important}
 .iv-note-tabs:not(.cine-notebook__tabs){display:flex;flex:none;gap:20px;margin:-4px 0 14px;border-bottom:1px solid #f5ebdf24}.iv-note-tabs button:not(.cine-tab){background:none;border:0;border-bottom:2px solid transparent;color:#c6b6b8;padding:8px 2px 10px;font-size:13px;font-weight:600;cursor:pointer}.iv-note-tabs button:not(.cine-tab)[aria-selected=true]{color:#f5ebdf;border-color:#f5ebdf}.iv-note-tabs button:not(.cine-tab):focus-visible{outline:2px solid #f5ebdf;outline-offset:2px}
 
 /* Cafe / shop: shared card; description always below the title. */
-.vc-modal:has(.vc-order){width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+.vc-modal:has(.vc-order){width:min(var(--modal-width-640-358),calc(100vw - 24px));max-height:calc(100dvh - 24px)}
 .vc-modal:has(.vc-order) .vc-modal-body{padding-bottom:14px;min-height:0;overflow:auto;overscroll-behavior:contain}
-.vc-order{display:grid;gap:14px;min-width:0}.vc-order-intro{font-size:13px;line-height:1.5;margin:0;color:var(--modal-muted)}
+.vc-order{display:grid;gap:14px;min-width:0}
 .vc-order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
 /* 주문 슬롯 외형 · 상태는 공통 Inventory Slot 마스터(components/inventory.css .cine-slot / .cine-slot__action)가 소유 — Figma Pattern / Order 603:6772 */
 .vc-order-tile{min-width:0}
 .vc-modal .vc-order-card:disabled{opacity:.55;cursor:default}
 .vc-order-placeholder{font-size:11px;color:var(--modal-muted);padding:3px;text-align:center}.vc-order-name{word-break:keep-all}
 .vc-order-description{word-break:keep-all}.vc-order-description[hidden]{display:none}
-.vc-order-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--modal-muted)}.vc-modal .vc-order-reset{font-size:11px;text-decoration:underline;color:var(--modal-muted)}
+.vc-order-meta:not(:has(>:not([hidden]))){display:none}.vc-order-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--modal-muted)}.vc-modal .vc-order-reset{font-size:11px;text-decoration:underline;color:var(--modal-muted)}
 
 @media(max-width:480px){.vc-order{gap:12px}.vc-order-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 

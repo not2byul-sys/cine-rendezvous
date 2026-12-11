@@ -90,3 +90,7 @@
 .cine-affinity[data-cine-surface="light"] .cine-affinity__hud:focus-visible{outline-color:var(--ds-color-semantic-burgundy)}
 @media(max-width:699px){.cine-affinity[data-cine-surface="light"]{top:var(--spacing-8)}}
 @media(max-width:519px){.cine-affinity[data-cine-surface="light"]{top:calc(var(--spacing-12) + var(--size-hud-control-height) + var(--spacing-8))}}
+/* 12/11 22:56 서인님: 친분도 HUD 가 떠 있는 동안 알림 토스트는 그 아래 6px 에 뜬다 — 위 top 값들 + 최소 높이 44 + 6 */
+body:has(.cine-affinity[data-cine-surface="light"]:not([hidden])){--cine-toast-top:calc(var(--spacing-12) + calc(var(--ds-dim-primitive-number-44) * 1px) + var(--spacing-6))}
+@media(max-width:699px){body:has(.cine-affinity[data-cine-surface="light"]:not([hidden])){--cine-toast-top:calc(var(--spacing-8) + calc(var(--ds-dim-primitive-number-44) * 1px) + var(--spacing-6))}}
+@media(max-width:519px){body:has(.cine-affinity[data-cine-surface="light"]:not([hidden])){--cine-toast-top:calc(var(--spacing-12) + var(--size-hud-control-height) + var(--spacing-8) + calc(var(--ds-dim-primitive-number-44) * 1px) + var(--spacing-6))}}

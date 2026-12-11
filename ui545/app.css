@@ -37,10 +37,10 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
 /* Live toast shares Notification master; keep runtime placement and viewport cap only. */
-html.ui545 body #toast[id]{position:fixed!important;top:max(20px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;z-index:120!important;white-space:normal;word-break:keep-all;pointer-events:none;margin:0!important}
+html.ui545 body #toast[id]{position:fixed!important;top:var(--cine-toast-top,max(20px,env(safe-area-inset-top)))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;z-index:120!important;white-space:normal;word-break:keep-all;pointer-events:none;margin:0!important}
 html.ui545 body #toast[hidden]{display:none!important}
-@media(max-width:900px){html.ui545 body #toast[id]{top:calc(max(16px,env(safe-area-inset-top)) + 48px)!important;max-width:min(416px,calc(100% - 32px))!important}}
-@media(max-width:699px){html.ui545 body #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}}
+@media(max-width:900px){html.ui545 body #toast[id]{top:var(--cine-toast-top,calc(max(16px,env(safe-area-inset-top)) + 48px))!important;max-width:min(416px,calc(100% - 32px))!important}}
+@media(max-width:699px){html.ui545 body #toast[id]{top:var(--cine-toast-top,calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px)))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}}
 
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
 html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}

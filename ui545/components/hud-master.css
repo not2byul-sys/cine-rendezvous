@@ -27,7 +27,7 @@
 .cine-hud-dropdown,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown{display:flex;flex-direction:column;width:var(--size-hud-channel-dropdown-width-144);padding:var(--spacing-4);border-radius:var(--radius-16);gap:var(--spacing-0)}
 .cine-hud-action{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;white-space:nowrap;font-family:var(--type-family-ui);gap:var(--ds-rsp-button-gap);height:var(--ds-rsp-button-height-md);padding:var(--spacing-0) var(--ds-rsp-button-padding-x-md);border-radius:var(--ds-rsp-button-radius-pill);font-size:var(--ds-rsp-button-font-size-md);line-height:var(--ds-rsp-button-line-height-md);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-tracking-zero);--hud-overlay:transparent;background-image:linear-gradient(var(--hud-overlay),var(--hud-overlay))}
 
-.cine-hud-action[data-style="emphasis"]{border:0;background-color:var(--cine-cream);color:var(--ds-color-semantic-burgundy);opacity:calc(var(--opacity-action-emphasis) / 100);--hud-hover:var(--color-action-emphasis-hover);--hud-pressed:var(--color-action-emphasis-pressed)}
+.cine-hud-action[data-style="emphasis"]{border:0;background-color:var(--cine-cream);color:var(--cine-burgundy);opacity:calc(var(--opacity-action-emphasis) / 100);--hud-hover:var(--color-action-emphasis-hover);--hud-pressed:var(--color-action-emphasis-pressed)}
 .cine-hud-action[data-style="liquid"]{color:var(--ds-color-semantic-liquid-ink);--hud-hover:var(--ds-color-semantic-liquid-hover);--hud-pressed:var(--ds-color-semantic-liquid-pressed);--cine-action-glass-background:linear-gradient(var(--hud-overlay),var(--hud-overlay)),var(--ds-color-semantic-liquid-surface);--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(1.8);--cine-action-glass-shadow:inset var(--effect-offset-0) var(--effect-offset-0) var(--effect-blur-0) var(--stroke-width-1) var(--ds-color-semantic-liquid-line),var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28)}
 /* Figma stroke is inside the button bounds; preserve the measured content
    width without counting border twice in an auto-width action. */
@@ -86,8 +86,8 @@
 .cine-affinity[data-cine-surface="light"]{top:var(--spacing-12)}
 .cine-affinity[data-cine-surface="light"] .cine-affinity__hud{height:auto;min-height:calc(var(--ds-dim-primitive-number-44) * 1px);padding:var(--spacing-10) var(--spacing-20);border-color:transparent;background:var(--cine-bubble-bg);color:var(--ds-color-semantic-bubble-ink);box-shadow:var(--effect-offset-0) var(--effect-offset-2) var(--effect-blur-20) var(--effect-spread-0) var(--effect-color-000000-8);backdrop-filter:none;-webkit-backdrop-filter:none}
 .cine-affinity[data-cine-surface="light"] .cine-affinity__gauge{background:var(--ds-pal-exact-281219-1200)}
-.cine-affinity[data-cine-surface="light"] .cine-affinity__fill{background:var(--ds-color-semantic-burgundy)}
-.cine-affinity[data-cine-surface="light"] .cine-affinity__hud:focus-visible{outline-color:var(--ds-color-semantic-burgundy)}
+.cine-affinity[data-cine-surface="light"] .cine-affinity__fill{background:var(--cine-burgundy)}
+.cine-affinity[data-cine-surface="light"] .cine-affinity__hud:focus-visible{outline-color:var(--cine-burgundy)}
 @media(max-width:699px){.cine-affinity[data-cine-surface="light"]{top:var(--spacing-8)}}
 @media(max-width:519px){.cine-affinity[data-cine-surface="light"]{top:calc(var(--spacing-12) + var(--size-hud-control-height) + var(--spacing-8))}}
 /* 12/11 22:56 서인님: 친분도 HUD 가 떠 있는 동안 알림 토스트는 그 아래 6px 에 뜬다 — 위 top 값들 + 최소 높이 44 + 6 */

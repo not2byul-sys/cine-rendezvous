@@ -152,7 +152,7 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   const runtime = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
   const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.js'), 'utf8');
   assert.match(app, /width:min\(352px,calc\(100% - 24px\)\);max-width:calc\(100% - 24px\);justify-content:flex-start/);
-  assert.match(app, /flex:1 1 0;min-width:0;max-width:none;font:500 10px\/14px/);
+  assert.match(app, /flex:1 1 0;min-width:0;max-width:none;font:400 10px\/14px/ /* 12/11 칸반 55(서인님 지시): 12px 이하 UI 글자는 Regular 400 — 예전 기대값 500 */);
   assert.match(app, /letter-spacing:-\.1px/);
   /* 12/07 사용자 결정(607ea78): 모든 퀵바는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8.
      예전의 퀵바 전용 변수(--hud-c-dock-blur)는 없어졌고 퀵바는 공통 변수(--hud-c-blur)를 쓴다. */

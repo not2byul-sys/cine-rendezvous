@@ -3692,23 +3692,17 @@ function cinePlaceNpcPopover(){
  const target=ACTOR_SESSION?.target,el=$('actorMenu');
  if(!target||el?.dataset.dialogue!=='npc')return;
  const p=target.localToWorld(new THREE.Vector3(0,2.5,0)).project(C);
- el.hidden=p.z< -1||p.z>1||Math.abs(p.x)>1.1||Math.abs(p.y)>1.1;
- if(el.hidden||el.dataset.awaiting==='true')return;
+ el.hidden=false/* 12/11 18:59 서인님: 메뉴가 캐릭터를 따라다니며 자꾸 가려서 — 화면 고정 위치로(아래 참고). NPC 가 화면 밖이어도 메뉴는 유지 */;
+ if(el.dataset.awaiting==='true')return;
  const w=el.offsetWidth,h=el.offsetHeight;
  if(!w||!h)return;
 
  const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0;
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
- /* 12/11 서인님 지시(칸반 19 · 27): 말풍선 · 아바타를 피해 다니던 배치를 없애고, 항상 NPC 오른쪽 옆 · 머리 높이에서 시작하도록 고정. 오른쪽에 자리가 없을 때만 왼쪽. */
- const pts=[];for(const xx of [-.45,.45])for(const yy of [0,2.15])for(const zz of [-.45,.45]){const q_=target.localToWorld(new THREE.Vector3(xx,yy,zz)).project(C);if(q_.z>=-1&&q_.z<=1)pts.push({x:(q_.x+1)*innerWidth/2,y:(1-q_.y)*innerHeight/2})}
- if(!pts.length)return;
- const npcL=Math.min(...pts.map(q_=>q_.x)),npcR=Math.max(...pts.map(q_=>q_.x)),headY=Math.min(...pts.map(q_=>q_.y)),GAP=12/* cineNpcPopoverPlacement 의 gap */,NEAR=4/* 캐릭터 옆 간격(px) */;
- let q=cineNpcPopoverPlacement({x:npcR-GAP+NEAR,y:headY,w,h,left:vx,top:vy,right:vx+vw,bottom,mobile:vw<=699,speech:[]});
- if(q&&q.side==='left')q=Object.assign({},q,{x:Math.max(vx+12,npcL-NEAR-w)});
- // Keep a blocked menu measurable so it can return as soon as room opens up.
- el.dataset.placement=q?.side||'blocked';
- if(!q)return;
+ /* 12/11 18:59 서인님 결정(칸반 3 · 19 · 27 · 49 대체): NPC 선택지 메뉴는 캐릭터를 따라다니지 않고 화면의 정해진 자리에 둔다 — PC 는 오른쪽 가운데, 모바일(699px 이하)은 하단 독바 바로 위 가운데. 말풍선 · 이름표는 그대로 캐릭터 위 */
+ const mobile=vw<=699,q=mobile?{x:vx+Math.max(12,(vw-w)/2),y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom'}:{x:vx+Math.min(vw-w-24,Math.round(vw*.66)),y:vy+Math.max(12,Math.round((vh-h)/2)),side:'fixed-right'};
+ el.dataset.placement=q.side;
  el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');
 }
 function cineSpeechRect(sprite,camera,width,height){

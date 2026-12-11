@@ -5,6 +5,8 @@
 .cine-special-media{position:relative;display:flex;flex-direction:column;width:100%;overflow:hidden;container-type:inline-size}
 .cine-special-media[data-kind="card-front"],.cine-special-media[data-kind="card-back"]{aspect-ratio:189/256}
 .cine-special-media[data-kind="card-front"]{justify-content:center}
+/* 12/11 칸반 56(서인님 제보): 수집함의 카드 그림(740×1040)은 슬롯(189:256)보다 조금 길쭉해 양옆에 매체 바탕색 띠가 생기고, 그 위로 슬롯 모서리가 한 번 더 잘려 이중 테두리 · 찌글거림으로 보였다 → 그림 카드는 그림 비율 그대로, 바탕 없음 */
+.cine-special-media[data-kind="card-front"]:has(>img){aspect-ratio:740/1040;background:transparent}
 .cine-special-media__card-front{box-sizing:border-box;display:flex;flex-direction:column;gap:4.142cqw;width:100%;min-height:138.08cqw;padding:5.407cqw 5.678cqw 6.489cqw;border-radius:6.489cqw;background:var(--cine-bubble-bg);color:var(--color-foundation-141414-100)}
 .cine-special-media__card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:0;min-height:7.407cqw}
 .cine-special-media__card-heading{display:flex;align-items:flex-start;gap:2.7037cqw;min-width:0}

@@ -6,8 +6,10 @@
 .cine-gift,.cine-gift-body,.cine-gift-control,.cine-editor-chip,.cine-editor-palette{
  box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);
 }
+/* 12/11 서인님 지시(Figma 역반영 대기 — Figma 값은 dim 64% · blur 5): 딤드 색 5%p 더 어둡게(64 → 69%), 블러 +5(5 → 10, CSS 는 반값). Figma 변수가 바뀌면 이 두 줄을 토큰 참조로 되돌린다. */
+.cine-overlay,dialog.cine-overlay::backdrop{--cine-overlay-dim:rgba(16,8,12,.69);--cine-overlay-dim-blur:calc((var(--cine-detail-blur) + 5px) / 2)}
 .cine-overlay{position:relative;display:flex;align-items:center;justify-content:center;padding:var(--ds-ovg-viewport-padding-top) var(--ds-ovg-viewport-padding-x) var(--ds-ovg-viewport-padding-bottom);width:100%;min-height:0;color:var(--ds-color-semantic-text-on-dark);isolation:isolate}
-.cine-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cine-detail-backdrop);backdrop-filter:blur(calc(var(--cine-detail-blur) / 2));-webkit-backdrop-filter:blur(calc(var(--cine-detail-blur) / 2))}
+.cine-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cine-overlay-dim);backdrop-filter:blur(var(--cine-overlay-dim-blur));-webkit-backdrop-filter:blur(var(--cine-overlay-dim-blur))}
 .cine-overlay__stack{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-24);padding-top:var(--ds-ovg-content-padding-top);width:min(100%,var(--ds-rsp-detail-media-ratio-1-1-width));container-type:inline-size;text-align:center}
 .cine-overlay__title{margin:0;font-size:var(--type-size-20);line-height:calc(var(--ds-dim-primitive-number-30) * 1px);font-weight:var(--type-weight-semibold);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-overlay__art{display:grid;place-items:center;width:var(--ds-rsp-detail-media-ratio-1-1-width);height:var(--ds-rsp-detail-media-ratio-1-1-height);max-width:100%;max-height:100cqw;aspect-ratio:1;padding-block:var(--avatar-gap-0);background:rgba(245,235,223,.1)}
@@ -56,7 +58,7 @@
 .cine-overlay[data-cine-overlay="runtime"]{position:fixed;inset:0;z-index:96;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;outline:none;background:transparent;overflow:auto;align-items:safe center;justify-content:center;--cine-overlay-media-w:var(--ds-rsp-detail-media-ratio-1-1-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-ratio-1-1-height)}
 dialog.cine-overlay[data-cine-overlay="runtime"]:not([open]){display:none}
 dialog.cine-overlay[data-cine-overlay="runtime"]::before{content:none}
-dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine-detail-backdrop);backdrop-filter:blur(calc(var(--cine-detail-blur) / 2));-webkit-backdrop-filter:blur(calc(var(--cine-detail-blur) / 2))}
+dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine-overlay-dim);backdrop-filter:blur(var(--cine-overlay-dim-blur));-webkit-backdrop-filter:blur(var(--cine-overlay-dim-blur))}
 .cine-overlay[data-cine-overlay="runtime"]::before{pointer-events:none}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="card"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-card-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-card-area-height)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="card-back"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-card-back-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-card-back-area-height)}
@@ -78,6 +80,8 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art>.shared-ticket-art,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art>.invite-art{height:auto;max-height:100%}
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__title,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__caption,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__item{white-space:pre-line;overflow-wrap:anywhere;text-align:center}
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__actions{max-width:100%;align-items:center}
+/* 12/11 서인님 지시: 획득 · 상세 Overlay 에서는 포커스 표시를 그리지 않는다 */
+.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__actions .cine-btn:focus-visible,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art:focus-visible,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art:focus{outline:none}
 
 /* Item acquisition 534:5381 · same shared overlay, acquisition-specific top inset and Outline action. Keep existing callbacks and explicit discard available pending UX approval. */
 .cine-overlay[data-cine-variant="1484:13699"] .cine-overlay__stack{padding-top:calc(var(--ds-dim-primitive-number-15) * 1px)}

@@ -72,6 +72,9 @@
 .cine-gift-picker .cine-gift-choice:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}
 @media(hover:hover){.cine-gift-picker .cine-gift-choice:hover{box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border)}}
 
+/* Order 는 품목 수와 관계없이 List 모달 공통 크기(640/358 × 754)를 쓴다 — 12/11 서인님 지시 · Figma Pattern / Order 603:6772 */
+html.ui545 .vc-modal.cine-dialog-frame[data-cine-pattern="order"]{height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32))}
+html.ui545 .vc-modal.cine-dialog-frame[data-cine-pattern="order"]>.cine-list-frame__body{flex:1 1 auto;min-height:0}
 /* Fixed-scroll List variant, used by bag / collection / notebook. Shared component owns its geometry. */
 html.ui545 .cine-dialog-frame[data-list-layout="fixed-scroll"]{width:min(var(--modal-width-640-358),calc(100% - var(--spacing-32)));height:min(var(--size-inventory-height),calc(100dvh - var(--spacing-32)));max-height:calc(100dvh - var(--spacing-32));padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)}
 html.ui545 .cine-dialog-frame[data-list-layout="fixed-scroll"]>.cine-list-frame__body{display:flex;flex:1;max-height:none;min-height:0;overflow:hidden}

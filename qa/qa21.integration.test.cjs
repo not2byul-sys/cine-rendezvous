@@ -94,7 +94,7 @@ test('QA84 lobby: chandelier bulbs glow, Champs-Elysees street outside, NPC spot
  const q=source.match(/const QUIET=(\[\[[^;]*?\]\]),cafes=/);assert(q);const spots=eval(q[1].replace(/\/\*.*?\*\//g,''));spots.forEach(([x,z])=>assert(!(x<-4.9&&z>12.6&&z<16.9),'spot near tree '+x+','+z));
  assert(source.includes("if(zn==='L0'&&x< -4.9&&z>12.6&&z<16.9)continue"));});
 test('QA86 ticket issue walks into the hall with a notice, club board says not ready, bubbles back to world size',()=>{
- assert(source.includes('<button type="button" class="qa88-buy" data-a="buy" data-s="${sc.id}">입장하기</button>'));
+ assert(source.includes('<button type="button" class="qa88-buy" data-a="buy" data-s="${sc.id}">구매하기</button>'))/* 12/11 서인님 지시(칸반 24): 입장하기 → 구매하기 */;
  const buy=source.slice(source.indexOf('buy:async d=>{const s=SC[d.s]'),source.indexOf(' fl:d=>PANELS._sel(d.i),'));assert(buy.includes('await punchHere(r.ok);API.punch(r.ok.id);'));assert(buy.includes("toast(`${s.hall.name}으로 입장합니다`)"));assert(buy.includes("walkTo(me,HCX[hid],-1.7,'H'+hid,{after:qa142View})"));assert(!buy.includes('me.position.set('));
  assert(source.includes("const fresh=QA86_JUST===tk.id;"));
  /* 12/04: 아지트 한줄평 보드 철거(리뷰 비노출) — 보드 hitbox가 남아 있으면 안 됨 */assert(!source.includes("hitbox(X+x-.05,1.95,Z-1.6,.3,1.75,2.95,"),'아지트 한줄평 보드 hitbox는 철거됨');assert(source.includes('/* 12/04: 리뷰 게시판 비노출'));

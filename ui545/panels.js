@@ -98,8 +98,11 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
  const _b=PANELS.booth;U._prodBooth=_b;PANELS.booth=function(){closePanel();const root=E('div','vc-entry vc-booth cine-ticket-booth'),row=E('div','en-between');row.append(E('span','en-tag','상영 중인 작품'),E('span','en-tag','보유 '+TK.length+'/'+CFG.MAX_TICKETS+'장'));root.append(row);
  for(const hl of CFG.HALLS){if(CLOSEDH.has(hl.id))continue;const sc=hallSC(hl);SC[sc.id]=sc;root.insertAdjacentHTML('beforeend',bkHTML(hl,sc))}
  {/* Figma Content / Description 1514:13975: 본문 15/22 */const desc=E('div','cine-content-description');desc.append(E('p','cine-content-description__body','상영 시간이 따로 없어요\n티켓을 받고 좌석에 앉으면 바로 시작돼요'));root.append(desc)}
- for(const b of root.querySelectorAll('button[data-a]')){b.classList.add('en-btn','primary');b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;try{const fn=A[b.dataset.a];if(typeof fn==='function')await fn(b.dataset)}finally{if(b.isConnected)b.disabled=false}}}
- return U.modal.open({contentPattern:true,title:'매표소',description:'관람할 영화의 티켓을 받아 보세요',content:root,buttons:[]})}})();
+ /* 12/11 칸반 24 · Figma 531:5908: 주 버튼은 본문 안 알약 버튼이 아니라 공통 모달 Footer(XLarge 54 · Primary) 하나. 상영관이 하나일 때 그대로 따르고, 둘 이상이면 티켓마다 버튼을 둔다 */
+ const acts=[...root.querySelectorAll('button[data-a]')],buttons=[];
+ if(acts.length===1){const b=acts[0],ds={...b.dataset},label=b.textContent.trim();b.remove();buttons.push({label,primary:true,onClick:async()=>{const fn=A[ds.a];if(typeof fn==='function')await fn(ds);return false}})}
+ else for(const b of acts){b.classList.add('en-btn','primary');b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;try{const fn=A[b.dataset.a];if(typeof fn==='function')await fn(b.dataset)}finally{if(b.isConnected)b.disabled=false}}}
+ return U.modal.open({contentPattern:true,title:'매표소',description:'관람할 영화의 티켓을 받아 보세요',content:root,buttons})}})();
 /* 영화클럽 초대장: 운영 초대장 그림·수락 처리(A.invaccept, 중복 지급 없음)는 그대로, 문구만 획득 화면에 맞춤 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.invite!=='function')return;const D=document;
  const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin'),art=pin&&pin.querySelector('.iv2');

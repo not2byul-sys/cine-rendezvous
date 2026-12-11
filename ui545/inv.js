@@ -68,7 +68,7 @@ function renderGift(focusTab){const g=gift;if(!g)return;
  const content=E('div','iv-content');root.append(content);
  const rows=g.L.map((x,i)=>[x,i]).filter(([x])=>g.of(x)===g.tab);
  if(!rows.length){/* 12/11 22:02 서인님: 줄 것이 없으면 안내 + 공통 Button(outline) 으로 구매 진입 */const box=E('div','iv-empty cine-empty');box.append(E('p','',giftEmpty[g.tab]));
-  if(g.tab==='snack'){const cta=(label,fn)=>{const b=B('',()=>{if(gift!==g)return;gift=null;modal.close('gift-buy');safe(()=>dismissActor());safe(fn)},'cine-btn');Object.assign(b.dataset,{size:'medium',style:'outline'});b.append(E('span','cine-btn__label',label));return b};
+  if(g.tab==='snack'){const cta=(label,fn)=>{const b=B('',()=>{if(gift!==g)return;gift=null;modal.close('gift-buy');safe(()=>dismissActor());safe(fn)},'cine-btn');Object.assign(b.dataset,{size:'small',style:'outline'});b.append(E('span','cine-btn__label',label));return b};
    box.append(cta('간식 사서 선물하기',()=>openPanel('shop')),cta('꽃 사서 선물하기',()=>{const v=NPCS.find(n=>n.userData&&n.userData.trayVendor);if(v)VSTAFF.vendor=v;opanel('vendor')}))}
   content.append(box)}
  else{const meta=E('div','iv-meta');meta.append(E('span','',g.tab==='people'?'획득한 카드':'보관 중'),E('span','',rows.length+'종'));content.append(meta);

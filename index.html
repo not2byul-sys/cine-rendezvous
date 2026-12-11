@@ -674,7 +674,7 @@ svg.lucide, #act button svg { stroke-width:1.6!important; width:22px!important; 
 /* QA78: 상영관 안에서는 우측 접속 수 칩 숨김 */body.inhall #mpbar,body.cineseat #mpbar{display:none!important}
 /* QA78: 스크린 위 버튼(영화 보기·다시 보기)은 HUD 칩과 같은 모양 */html body #watch{height:42px;padding:0 13px;border-radius:999px;background:rgba(28,20,22,.72);color:rgba(250,245,240,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px -10px rgba(0,0,0,.6);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);white-space:nowrap;font:var(--type-weight-medium) var(--type-size-14)/1 var(--type-family-ui)}html body #watch:hover,html body #watch:focus-visible{background:rgba(48,36,38,.82)}html body #watch[hidden]{display:none}
 
-/* QA78: 유튜브 제목·로고는 영상 위아래 밖으로 밀어 가림. 마우스를 올리면 다시 보임 */#cine iframe{position:absolute;left:0;top:-60px;height:calc(100% + 120px)!important}@media(hover:hover){#cine:hover iframe{top:0;height:100%!important}#cine:hover #shield{pointer-events:none}}
+/* QA78: 유튜브 제목·로고는 영상 위아래 밖으로 밀어 가림. 마우스를 올리면 다시 보임 */#cine iframe:not(#qa110pre iframe){position:absolute;left:0;top:-60px;height:calc(100% + 120px)!important}@media(hover:hover){#cine:hover iframe:not(#qa110pre iframe){top:0;height:100%!important}/* 12/12 03:04 서인님: 상영 전 뉴스(유튜브)는 이 위아래 밀어내기 · 마우스 올림 전환에서 제외 — 마우스가 스크린을 오갈 때마다 뉴스 화면이 위아래로 움직이던 것. 뉴스는 스크린 틀(#qa110pre) 안에 꼭 맞게(유튜브 화면 가림 없음) */#cine:hover #shield{pointer-events:none}}
 
 
 /* QA09 club writing and reading views. */

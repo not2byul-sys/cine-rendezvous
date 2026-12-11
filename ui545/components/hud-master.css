@@ -52,6 +52,8 @@
  * Existing exact SVG paths and callbacks are intentionally reused. */
 #ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-dock-limit:calc(100% - 2 * var(--spacing-12));--cine-dock-width:376px;max-width:var(--cine-dock-limit);min-width:0;color:var(--cine-cream)}
 #ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock{--cine-dock-width:302px}
+/* 12/11 20:00 서인님 제보: 상영관용 독바 폭(302 = 항목 4개 기준)에 아지트 · 복도는 항목이 5개라 「로비로 나가기」 글자가 칸을 넘쳐 바깥 여백을 먹었다 → 항목이 5개인 독바는 로비 독바(항목 5개)와 같은 폭 376 을 쓴다 */
+#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock:has(>.cine-hud-item:nth-child(5)){--cine-dock-width:376px}
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>span,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item>span{display:block;font:inherit;letter-spacing:inherit;white-space:nowrap}
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg:not([data-figma-playing-icon]){stroke-width:var(--cine-hud-icon-stroke)}
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[hidden],#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown[hidden]{display:none}
@@ -79,3 +81,10 @@
 /* 모바일: 채널 · 설정 버튼과 겹치지 않게 상단 줄 바로 아래 가운데 */
 @media(max-width:700px){.cine-affinity{top:calc(var(--spacing-12) + var(--size-hud-control-height) + var(--spacing-8))}.cine-affinity__name{max-width:var(--size-modal-item-slot-width-144)}}
 @media(prefers-reduced-motion:reduce){.cine-affinity__fill{transition:none}}
+/* 12/11 19:58 서인님 결정(시험 적용): 친분도 HUD 도 알림 토스트와 같은 밝은 면 · 같은 바깥 여백(10 / 20, 최소 높이 44) */
+.cine-affinity[data-cine-surface="light"]{top:var(--spacing-12)}
+.cine-affinity[data-cine-surface="light"] .cine-affinity__hud{height:auto;min-height:calc(var(--ds-dim-primitive-number-44) * 1px);padding:var(--spacing-10) var(--spacing-20);border-color:transparent;background:var(--cine-bubble-bg);color:var(--ds-color-semantic-burgundy);box-shadow:var(--effect-offset-0) var(--effect-offset-2) var(--effect-blur-20) var(--effect-spread-0) var(--effect-color-000000-8);backdrop-filter:none;-webkit-backdrop-filter:none}
+.cine-affinity[data-cine-surface="light"] .cine-affinity__gauge{background:var(--ds-pal-exact-281219-1200)}
+.cine-affinity[data-cine-surface="light"] .cine-affinity__fill{background:var(--ds-color-semantic-burgundy)}
+.cine-affinity[data-cine-surface="light"] .cine-affinity__hud:focus-visible{outline-color:var(--ds-color-semantic-burgundy)}
+@media(max-width:700px){.cine-affinity[data-cine-surface="light"]{top:calc(var(--spacing-12) + var(--size-hud-control-height) + var(--spacing-8))}}

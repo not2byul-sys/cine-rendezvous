@@ -3706,8 +3706,9 @@ function cinePlaceNpcPopover(){
  const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0;
  const dock=document.querySelector('#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock'),dr=dock?.getBoundingClientRect();
  const bottom=dr&&dr.height&&dr.top>vy?Math.min(vy+vh,dr.top):vy+vh-76;
- /* 12/11 18:59 서인님 결정(칸반 3 · 19 · 27 · 49 대체): NPC 선택지 메뉴는 캐릭터를 따라다니지 않고 화면의 정해진 자리에 둔다 — PC 는 오른쪽 가운데, 모바일(699px 이하)은 하단 독바 바로 위 가운데. 말풍선 · 이름표는 그대로 캐릭터 위 */
- const mobile=vw<=699||(typeof window!=='undefined'&&window.QA49P)/* 미리보기: PC 도 아래 가운데 */,q=mobile?{x:vx+Math.max(12,(vw-w)/2),y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom'}:{x:vx+Math.min(vw-w-24,Math.round(vw*.66)),y:vy+Math.max(12,Math.round((vh-h)/2)),side:'fixed-right'};
+ /* 12/11 19:58 서인님 최종 결정(칸반 3 · 19 · 27 · 49): NPC 선택지 메뉴는 동물의 숲처럼 화면 오른쪽 아래에 고정 — PC 는 오른쪽 아래 모서리(하단 메뉴와 같은 바닥선), 모바일(699px 이하)은 하단 메뉴 바로 위 오른쪽. 알림 토스트와 같은 밝은 면(data-cine-surface=light)으로 표시 */
+ const mobile=vw<=699,M=mobile?12:24,q=mobile?{x:vx+vw-w-M,y:Math.max(vy+12,bottom-h-12),side:'fixed-bottom-right'}:{x:vx+vw-w-M,y:Math.max(vy+12,(dr&&dr.height?dr.bottom:vy+vh-M)-h),side:'fixed-bottom-right'};
+ if(el.dataset.cineSurface!=='light')el.dataset.cineSurface='light';
  el.dataset.placement=q.side;
  el.style.setProperty('--cine-npc-left',q.x+'px');el.style.setProperty('--cine-npc-top',q.y+'px');
 }
@@ -7075,7 +7076,7 @@ html body.cineseat #hb button#qa133full{display:inline-flex!important;width:36px
   const face=s=>'<svg class="cine-affinity__face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/>'+(s===2?'<path d="M7 10q1.5-2.5 3 0M14 10q1.5-2.5 3 0M7.5 13.5q4.5 6.5 9 0Z"/>':'<path class="cine-affinity__eye" d="M8.5 9.5h.01M15.5 9.5h.01"/><path d="'+(s===0?'M9 14h6':'M8 13q4 5 8 0')+'"/>')+'</svg>';
   function render(){const g=(ACTOR_SESSION&&ok(ACTOR_SESSION.target)&&ACTOR_SESSION.target)||(hold&&performance.now()<holdT&&hold.visible?hold:null);
    if(!g){if(el&&!el.hidden){el.hidden=true;el.dataset.open='false'}cur=null;sig='';return}
-   if(!el){el=document.createElement('div');el.id='qa50hud';el.className='cine-affinity';el.dataset.open='false';el.innerHTML='<button type="button" class="cine-affinity__hud" aria-describedby="qa50tip"></button><span class="cine-affinity__tip cine-tooltip" id="qa50tip" role="tooltip">'+TIP+'</span>';document.body.appendChild(el);el.firstChild.addEventListener('click',e=>{e.stopPropagation();el.dataset.open=el.dataset.open==='true'?'false':'true'});addEventListener('pointerdown',e=>{if(el&&!el.contains(e.target))el.dataset.open='false'},true)}
+   if(!el){el=document.createElement('div');el.id='qa50hud';el.className='cine-affinity';el.dataset.cineSurface='light'/* 12/11 19:58: 알림 토스트와 같은 밝은 면 */;el.dataset.open='false';el.innerHTML='<button type="button" class="cine-affinity__hud" aria-describedby="qa50tip"></button><span class="cine-affinity__tip cine-tooltip" id="qa50tip" role="tooltip">'+TIP+'</span>';document.body.appendChild(el);el.firstChild.addEventListener('click',e=>{e.stopPropagation();el.dataset.open=el.dataset.open==='true'?'false':'true'});addEventListener('pointerdown',e=>{if(el&&!el.contains(e.target))el.dataset.open='false'},true)}
    const n=g.userData.displayName,p=pts(n),s=stage(p),k=s===2?1:(p-(s?S1:0))/S1,sg=n+'|'+p;cur=g;el.hidden=false;if(sg===sig)return;sig=sg;const b=el.firstChild;b.setAttribute('aria-label',n+', '+LAB[s]+' 호감도 안내');
    b.innerHTML=face(s)+'<span class="cine-affinity__name"></span><span class="cine-affinity__gauge" role="progressbar" aria-label="호감도" aria-valuemin="0" aria-valuemax="'+S2+'" aria-valuenow="'+Math.min(S2,p)+'"><span class="cine-affinity__fill"></span></span><span class="cine-affinity__stage">'+LAB[s]+'</span>';b.querySelector('.cine-affinity__name').textContent=n;b.querySelector('.cine-affinity__fill').style.width=Math.round(Math.max(0,Math.min(1,k))*100)+'%'}
   setInterval(()=>{try{render()}catch(e){}},300);

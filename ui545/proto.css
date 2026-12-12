@@ -9,9 +9,9 @@
 .vc-hud button:focus-visible{outline:2px solid var(--vc-gold);outline-offset:3px}
 .vc-hud button:disabled{opacity:.38;cursor:default}
 .vc-hud img{display:block;flex:none;object-fit:contain;max-width:none;pointer-events:none}
-.vc-hud .vc-glass{background:var(--vc-glass);border:1px solid rgba(245,235,223,.5);border-radius:999px}
+.vc-hud .vc-glass{background:var(--vc-glass);border:1px solid rgba(245,235,223,.5);border-radius:var(--ds-dim-control-radius-pill)}
 .vc-hud .vc-channel{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));font-size:var(--type-size-13);white-space:nowrap;}
-.vc-hud .vc-system{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));display:flex;gap:8px}
+.vc-hud .vc-system{position:absolute;top:max(var(--spacing-16),env(safe-area-inset-top));right:max(var(--spacing-22),env(safe-area-inset-right));display:flex;gap:var(--spacing-8)}
 .vc-hud .vc-system button{width:36px;height:36px}
 .vc-hud .vc-system button[aria-pressed=true]{background:rgba(114,80,54,.88)}
 .vc-hud .vc-minimap{position:absolute;right:max(20px,env(safe-area-inset-right));top:70px;width:100px;height:100px;background:rgba(51,38,31,.7);border:1.5px solid rgba(245,235,223,.5);border-radius:50%;display:grid;place-items:center;overflow:hidden}
@@ -60,9 +60,9 @@
 .vc-hud .vc-channel-menu button{min-height:40px;border-radius:11px;color:#f5ebdf;font-size:var(--type-size-13);font-weight:var(--type-weight-medium);white-space:nowrap}
 .vc-hud .vc-channel-menu button img{width:20px;height:20px}
 .vc-hud .vc-channel-menu button[aria-selected=true]{background:rgba(245,235,223,.12)}
-.vc-hud .vc-system [data-action=music]{position:relative}.vc-hud .vc-system [data-action=music][aria-pressed=true]{background:#f5ebdf;border-color:rgba(245,235,223,.5);color:#542932}
+.vc-hud .vc-system [data-action=music]{position:relative}.vc-hud .vc-system [data-action=music][aria-pressed=true]{background:var(--cine-cream);border-color:rgba(245,235,223,.5);color:#542932}
 .vc-hud .vc-system [data-action=music][aria-pressed=true] img{filter:brightness(0) saturate(100%) invert(19%) sepia(22%) saturate(1554%) hue-rotate(300deg) brightness(92%) contrast(92%)}
-.vc-hud .vc-system [data-action=music][aria-pressed=false]{background:var(--vc-glass);color:#f5ebdf}
+.vc-hud .vc-system [data-action=music][aria-pressed=false]{background:var(--vc-glass);color:var(--cine-cream)}
 .vc-music-slash{display:none;position:absolute;width:22px;height:1.5px;transform:rotate(-45deg);background:currentColor;box-shadow:0 0 0 1px #33261f;border-radius:2px;pointer-events:none}
 .vc-hud [data-action=music][aria-pressed=false] .vc-music-slash{display:block}
 @media(max-width:699px){.vc-hud .vc-channel-menu{top:calc(max(12px,env(safe-area-inset-top)) + 44px)}}
@@ -71,8 +71,8 @@
 @media(max-width:699px){.vc-hud:has(.vc-channel[aria-expanded=true]) .vc-toast{top:calc(max(12px,env(safe-area-inset-top)) + 178px)}}
 
 /* V5.3: both audio toggles keep the same shell and icon; OFF adds only a slash. */
-.vc-hud .vc-system button:is([data-action=music],[data-action=mute]){position:relative;background:var(--vc-glass);border:1px solid rgba(245,235,223,.5);color:#f5ebdf}
-.vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=true]{background:var(--vc-glass);color:#f5ebdf}
+.vc-hud .vc-system button:is([data-action=music],[data-action=mute]){position:relative;background:var(--vc-glass);border:1px solid rgba(245,235,223,.5);color:var(--cine-cream)}
+.vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=true]{background:var(--vc-glass);color:var(--cine-cream)}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]) img{filter:none!important}
 .vc-hud .vc-system button .vc-music-slash{display:none;width:21px;height:1.5px;background:#f5ebdf;box-shadow:0 0 0 1px #33261f;transform:rotate(45deg)}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=false] .vc-music-slash{display:block}
@@ -349,7 +349,7 @@ dialog:has(>main>.preview>.avatar) .nm-modal::backdrop{background:var(--cine-det
 
 #ui545 .vc-zone-scene[hidden],#ui545 .vc-zone-hud[hidden]{display:none!important}.vc-zone-hud .vc-zone-left{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px}.vc-zone-hud .vc-zone-left button,.vc-zone-hud .vc-place{height:38px;padding:0 14px;gap:7px;font-size:var(--type-size-13);white-space:nowrap;display:flex;align-items:center}.vc-zone-hud svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}.vc-zone-hud[data-zone=hall] .vc-dock button{flex:0 1 82px}.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock)){width:max-content;max-width:calc(100% - 24px);min-width:min(320px,calc(100% - 24px));gap:8px;padding:5px 12px}.vc-zone-hud .vc-zone-caption{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#28171dcc;color:#f5ebdf;font-size:var(--type-size-12);white-space:nowrap}.vc-zone-hud .vc-zone-caption[hidden]{display:none}.vc-zone-hud.is-idle .vc-zone-left,.vc-zone-hud.is-idle .vc-system,.vc-zone-hud.is-idle .vc-dock,.vc-zone-hud.is-idle .vc-zone-caption{opacity:0;pointer-events:none;transition:opacity .4s}
 @media(max-width:699px){.vc-zone-hud .vc-zone-left{left:12px;top:12px;gap:4px}.vc-zone-hud .vc-zone-left button,.vc-zone-hud .vc-place{padding:0 10px;font-size:var(--type-size-12)}.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock)){gap:4px}.vc-zone-hud[data-zone=hall] .vc-dock button{flex:0 1 72px}}
-.vc-zone-hud .vc-zone-left .vc-glass,.vc-zone-hud .vc-system .vc-glass{color:#f5ebdf}.vc-zone-hud .vc-zone-left .vc-glass{gap:7px}@media(max-width:699px){}
+.vc-zone-hud .vc-zone-left .vc-glass,.vc-zone-hud .vc-system .vc-glass{color:var(--cine-cream)}.vc-zone-hud .vc-zone-left .vc-glass{gap:7px}@media(max-width:699px){}
 
 /* ---- block 10 ---- */
 /* V5.18 shared secondary tabs and reliable nickname dismissal */

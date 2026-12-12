@@ -581,8 +581,8 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(245,235,223,.1215686275);--hud-c-bd:1px solid rgba(255,255,255,.18);--hud-c-blur:blur(18px) saturate(1.8);--hud-c-sh:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28)}
 /* The live HUD material is owned by hud-master.css for every zone. */
 #ui545 .vc-lobby-tools{
-  position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));right:auto;
-  display:flex;align-items:center;gap:8px;
+  position:absolute;top:max(var(--spacing-16),env(safe-area-inset-top));left:max(var(--spacing-20),env(safe-area-inset-left));right:auto;
+  display:flex;align-items:center;gap:var(--spacing-8);
 }
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel{position:static;max-width:none}
 #ui545 .vc-system > [data-action=music]{position:relative;width:36px;height:36px}

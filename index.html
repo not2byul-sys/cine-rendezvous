@@ -2,7 +2,7 @@
 <html lang="ko" class="ui545"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin"><title>오래된 극장에서 만나요</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&family=Cinzel:wght@700&family=Damion&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- QA97: 폰트 CSS는 첫 화면을 막지 않음 · Pretendard·Roboto·Courier Prime 로드 제거 · Damion은 woff2 -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&family=Cinzel:wght@700&family=Damion&family=Courier+Prime:wght@400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- QA97: 폰트 CSS는 첫 화면을 막지 않음 · Pretendard·Roboto·Courier Prime 로드 제거 · Damion은 woff2 -->
 
 <style>
 /* 초대장 전용 웹폰트(외부 차단 환경에서도 보이도록 내장) */
@@ -955,15 +955,24 @@ const QA386C={R:8,S:4,x:fa=>1.3+fa*1.45,z:r=>-14.2+r*1.872};
 function qa386Map(idx,toCanon){const sR=toCanon?ROWS.length:8,sS=toCanon?SEATS_PER_SIDE:4,tR=toCanon?8:ROWS.length,tS=toCanon?4:SEATS_PER_SIDE,sN=sS*2,tN=tS*2,r=Math.floor(idx/sN),c=idx%sN,right=c>=sS,fa=right?c-sS:sS-1-c,r2=Math.round(r*(tR-1)/(sR-1)),fa2=Math.round(fa*(tS-1)/(sS-1));return r2*tN+(right?tS+fa2:tS-1-fa2)}
 /* 칸반 97: 방문객 고유번호 — 한 번 발급해 이 브라우저(aic.visitorNo)와 계정 저장(KEYS)에 보관, 다시 발급하지 않는다.
    서버 발급원이 아직 없어 계정이 있으면 계정 이름에서 고정 6자리, 없으면 처음 한 번 무작위 6자리(전체 순번은 아님 — #9 보고). */
-function cineVisitorNo(){try{let v=localStorage.getItem('aic.visitorNo');if(v&&/^\d{1,6}$/.test(v))return v;let a='';try{const o=JSON.parse(localStorage.getItem('aic.acct')||'null');a=o&&(o.id||o.name||o.nick)||''}catch(e){}let h=0;if(a){for(const c of String(a))h=(h*31+c.charCodeAt(0))>>>0;v=String(h%999999+1)}else v=String(1+Math.floor(Math.random()*999999));localStorage.setItem('aic.visitorNo',v);return v}catch(e){return null}}
+/* 칸반 98(12/13 서인님 결정): 방문객 번호는 서버(/api/visit)가 000001부터 순서대로 발급해 영구 유지, 구매 시각·월일은 서버 시각 기준(서비스 날짜 Asia/Seoul). 서버 응답 전·실패 시 번호는 비워 두고(임의 생성 금지) 받는 즉시 티켓에 채움 */
+const CINE_VISIT={off:0,at:0,busy:null,tz:'Asia/Seoul'};
+function cineVisitUid(){try{const o=JSON.parse(localStorage.getItem('aic.acct')||'null'),a=o&&(o.id||o.name||o.nick);if(a)return 'a:'+String(a).replace(/[^\w.@-]/g,'_').slice(0,60)}catch(e){}try{let u=JSON.parse(localStorage.getItem('aic.uid')||'null');if(!u||String(u).length<8){u='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('aic.uid',JSON.stringify(u))}return String(u)}catch(e){return null}}
+function cineServerNow(){return Date.now()+CINE_VISIT.off}
+function cineServiceDay(ms){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:CINE_VISIT.tz,month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));return{month:p.find(x=>x.type==='month').value,day:p.find(x=>x.type==='day').value}}catch(e){const d=new Date(ms);return{month:String(d.getMonth()+1).padStart(2,'0'),day:String(d.getDate()).padStart(2,'0')}}}
+function cineVisitorNo(){try{const v=localStorage.getItem('aic.visitorNo');return v&&localStorage.getItem('aic.visitorNoUid')===cineVisitUid()&&/^\d{6}$/.test(v)?v:null}catch(e){return null}}
+function cineVisitSync(){if(CINE_VISIT.busy)return CINE_VISIT.busy;const uid=cineVisitUid();if(!uid||typeof fetch!=='function')return Promise.resolve(null);const t0=Date.now();
+ return CINE_VISIT.busy=fetch('/api/visit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({uid})}).then(r=>r.json()).then(j=>{if(j&&Number.isFinite(j.now)){CINE_VISIT.off=j.now-Math.round((t0+Date.now())/2);CINE_VISIT.at=Date.now()}
+  if(j&&j.ok&&/^\d{6}$/.test(j.no)){localStorage.setItem('aic.visitorNo',j.no);localStorage.setItem('aic.visitorNoUid',uid);try{const a=JSON.parse(localStorage.getItem('aic.tickets')||'[]');let ch=0;a.forEach(t=>{if(t.visitorNo!==j.no&&!t.visitorNoServer){t.visitorNo=j.no;t.visitorNoServer=1;ch=1}});if(ch){localStorage.setItem('aic.tickets',JSON.stringify(a));try{window.dispatchEvent(new Event('cine-tickets'))}catch(e){}}}catch(e){}}return j}).catch(()=>null).finally(()=>{CINE_VISIT.busy=null})}
+try{if(typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:/.test(location.protocol))setTimeout(cineVisitSync,0)}catch(e){}
 const API={
  tickets(){const t=nowS(),d0=dayStart(),a=(store.get('aic.tickets')||[]).filter(x=>(x.end>t||x.punched||x.punchX!=null||x.punch)/* QA284: 펀칭한 티켓은 그날 하루 가방에 남김 */&&(x.start||0)>=d0&&x.end<=d0+86400+60);store.set('aic.tickets',a);return a},
  othersTaken(){return false},
  left(sid){return 100-this.tickets().filter(t=>t.sid===sid).length},
  buyTicket(sc){const a=this.tickets();/* 티켓 무제한 */;
-  /* 칸반 97: 발권 순간의 시각(purchasedAt)과 그 월일(서비스 달력 = dayStart 와 같은 이 기기의 현지 날짜)을 한 번 저장 — 다시 볼 때 오늘 날짜로 계산하지 않는다. 방문객 번호는 내부 티켓 번호(no)와 따로 */const now_=Date.now(),pd_=new Date(now_),pad_=n=>String(n).padStart(2,'0');
+  /* 칸반 97·98: 발권 순간의 서버 시각(purchasedAt)과 그 서비스 날짜(Asia/Seoul) 월일을 한 번 저장 — 다시 볼 때 오늘 날짜로 계산하지 않는다. 방문객 번호는 서버 발급(내부 티켓 번호 no와 따로) */const now_=cineServerNow(),sd_=cineServiceDay(now_);
   if(a.some(t=>t.sid===sc.id))return{err:'이미 이 관 티켓이 있어요'};
-  const tk={id:'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),sid:sc.id,hall:sc.hall.id,hn:sc.hall.name,title:sc.film.title,color:sc.film.color||'#9fd8c9',start:sc.start,end:sc.end,seat:null,label:'자유석',no:String(100000+hash(sc.id+Math.random()+Date.now())%900000),punched:false,purchasedAt:now_,month:pad_(pd_.getMonth()+1),day:pad_(pd_.getDate()),visitorNo:cineVisitorNo()};
+  const tk={id:'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),sid:sc.id,hall:sc.hall.id,hn:sc.hall.name,title:sc.film.title,color:sc.film.color||'#9fd8c9',start:sc.start,end:sc.end,seat:null,label:'자유석',no:String(100000+hash(sc.id+Math.random()+Date.now())%900000),punched:false,purchasedAt:now_,month:sd_.month,day:sd_.day,visitorNo:cineVisitorNo(),visitorNoServer:cineVisitorNo()?1:0};if(!tk.visitorNo)cineVisitSync();
   a.push(tk);store.set('aic.tickets',a);return{ok:tk}},
  punch(id,pt){const a=this.tickets(),t=a.find(x=>x.id===id);if(t){t.punched=true;if(!(t.punch&&t.punch.version===2))t.punch=pt&&pt.version===2?pt:(window.CineTicket1965?CineTicket1965.newPunch():{version:2,x:400,y:85})/* 칸반 97: 펀칭 자리(520×260 기준 v2)는 처음 한 번 정해 저장 */;store.set('aic.tickets',a);return t.punch}},
  items(){return store.get('aic.items')||[]},
@@ -5432,14 +5441,18 @@ function qa39ClubLoading(){try{if(typeof CLV!=='undefined'&&CLV&&CLV.readyState>
  function obstacles(){const out=[],c=me.position,skip=o=>o.userData&&(o.userData.legs||o.userData.giftAvatar);S.children.forEach(r=>{if(!r.visible||skip(r)||r.isSprite||r.isLight||r.isPoints)return;r.traverse(o=>{if(!o.isMesh||!o.visible||o.isInstancedMesh||o.isSprite||(o.material&&(o.material.transparent||o.material.visible===false)))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;F.copy(bs.center).applyMatrix4(o.matrixWorld);const far=Math.hypot(F.x-c.x,F.z-c.z)-bs.radius*Math.max(o.scale.x,o.scale.y,o.scale.z);if(far<9&&bs.radius<30)out.push(o)})});return out}
  /* 초점(사람 가슴 높이)에서 카메라 쪽으로 광선을 쏴 가장 가까운 장애물까지의 거리(카메라 거리 단위)를 구함 */
  function clipDist(target,want){const now=performance.now();if(!Q.obs||now-Q.obsAt>2500){Q.obs=obstacles();Q.obsAt=now}let best=want;[me,target].forEach(a=>{F.set(a.position.x,a.position.y+1.25,a.position.z);D.copy(C.position).sub(F);const len=D.length();if(len<.5||camDist<.5)return;const ratio=len/camDist;D.multiplyScalar(1/len);RC.set(F,D);RC.near=.35;RC.far=want*ratio+.2;const h=RC.intersectObjects(Q.obs,false)[0];if(h)best=Math.min(best,Math.max(1.9,(h.distance-.35)/ratio))});return best}
- function stop(restore){clearInterval(Q.iv);Q.iv=0;const s=Q.saved;Q.saved=null;Q.target=null;Q.obs=null;Q.pend=null;if(restore&&s&&!camDrag){Q.pend=s/* 되돌아가는 중인 목표값(카메라 화면이 이 값을 '원래 시점'으로 쓴다) */;const L={t:performance.now()};Q.iv=setInterval(()=>{if(camDrag||Q.target){Q.pend=null;clearInterval(Q.iv);if(!Q.target)Q.iv=0;return}const k=ease(L,5);camPitchT+=(s.pitch-camPitchT)*k;camDistT+=(s.dist-camDistT)*k;if(Math.abs(s.pitch-camPitchT)<.005&&Math.abs(s.dist-camDistT)<.02){camPitchT=s.pitch;camDistT=s.dist;Q.pend=null;clearInterval(Q.iv);Q.iv=0}},33)}}
- function start(target,ms){if(!me||!target||target===me||me.userData.seat)return;Q.until=ms?performance.now()+ms:0;if(Q.target===target)return;const keep=Q.saved;clearInterval(Q.iv);Q.saved=keep||{pitch:camPitchT,dist:camDistT};Q.target=target;Q.obs=null;Q.clip=99;Q.frameYaw=null;const L={t:performance.now()};let n=0;
-  Q.iv=setInterval(()=>{if(!me||!Q.target||camDrag||me.userData.seat||!target.visible){const dragged=camDrag;clearInterval(Q.iv);Q.iv=0;Q.target=null;if(dragged)Q.saved=null;return}
+ /* 칸반 96(#9 7655136265 · 12/13 서인님 결정): 대화 시작 시 0.55초 이징으로 두 사람이 함께 보이게 프레이밍(회전 없음, 가운데로 이동·거리·높이만). 대화 중 드래그·이동은 그대로 허용(시점을 다시 붙잡지 않음), 끝나면 1.2초 동안 원래 구도로 복귀 */
+ const IN_MS=550,OUT_MS=1200,cub=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}},off=()=>window.QA49CAM||{dx:0,dz:0,vp:0},setOff=(dx,dz)=>{window.QA49CAM=(Math.abs(dx)<.002&&Math.abs(dz)<.002)?null:{dx,dz,vp:0}};
+ function stop(restore){clearInterval(Q.iv);Q.iv=0;const s=Q.saved;Q.saved=null;Q.target=null;Q.obs=null;Q.pend=null;const o0=off(),p0=camPitchT,d0=camDistT,t0=performance.now(),dur=reduce()?1:OUT_MS,back=restore&&s&&!Q.dragged;Q.dragged=false;if(back)Q.pend=s/* 되돌아가는 중인 목표값(카메라 화면이 이 값을 '원래 시점'으로 쓴다) */;
+  Q.iv=setInterval(()=>{if(Q.target){Q.pend=null;clearInterval(Q.iv);return}const k=cub(Math.min(1,(performance.now()-t0)/dur));setOff(o0.dx*(1-k),o0.dz*(1-k));if(back&&!camDrag){camPitchT=p0+(s.pitch-p0)*k;camDistT=d0+(s.dist-d0)*k}if(k>=1){Q.pend=null;window.QA49CAM=null;clearInterval(Q.iv);Q.iv=0}},16)}
+ function start(target,ms){if(!me||!target||target===me||me.userData.seat)return;Q.until=ms?performance.now()+ms:0;if(Q.target===target)return;const keep=Q.saved;clearInterval(Q.iv);Q.saved=keep||{pitch:camPitchT,dist:camDistT};Q.target=target;Q.obs=null;Q.clip=99;Q.dragged=false;const t0=performance.now(),o0=off(),p0=camPitchT,d0=camDistT,dur=reduce()?1:IN_MS,L={t:t0};let n=0;
+  Q.iv=setInterval(()=>{if(!me||!Q.target||me.userData.seat||!target.visible){clearInterval(Q.iv);Q.iv=0;Q.target=null;setOff(0,0);return}
    if(Q.until&&performance.now()>Q.until){stop(true);return}
-   const dx=target.position.x-me.position.x,dz=target.position.z-me.position.z,d=Math.hypot(dx,dz);if(d>6){L.t=performance.now();return}
-   const k=ease(L,3.2),want=clampN(3.3+d*.55,3.7,5.2);if(n++%6===0)try{Q.clip=clipDist(target,want)}catch(e){Q.clip=99}
-   /* 서 있을 때는 내 캐릭터가 상대를 바라봄(카메라는 돌지 않음) */if(!(me.userData.path||[]).length&&d<3.2)me.rotation.y+=wrap(Math.atan2(dx,dz)-me.rotation.y)*k;
-   camPitchT+=(.2-camPitchT)*k;camDistT+=(Math.min(want,Q.clip)-camDistT)*k},33)}
+   if(camDrag)Q.dragged=true/* 드래그로 바꾼 시점은 존중 — 거리·높이를 다시 끌어오지 않음 */;
+   const dx=target.position.x-me.position.x,dz=target.position.z-me.position.z,d=Math.hypot(dx,dz),k=cub(Math.min(1,(performance.now()-t0)/dur)),want=clampN(3.3+d*.55,3.7,5.2);if(n++%6===0)try{Q.clip=clipDist(target,want)}catch(e){Q.clip=99}
+   /* 가운데 맞춤: 두 사람 사이를 화면 중심으로(멀어지면 다시 내 캐릭터 중심) */const f=d>6?0:1,tx=dx/2*f,tz=dz/2*f;if(k<1)setOff(o0.dx+(tx-o0.dx)*k,o0.dz+(tz-o0.dz)*k);else{const o=off(),e=ease(L,6);setOff(o.dx+(tx-o.dx)*e,o.dz+(tz-o.dz)*e)}L.t=performance.now();
+   /* 서 있을 때는 내 캐릭터가 상대를 바라봄(카메라는 돌지 않음) */if(!(me.userData.path||[]).length&&d<3.2)me.rotation.y+=wrap(Math.atan2(dx,dz)-me.rotation.y)*Math.min(1,k+.1);
+   if(!Q.dragged&&f){const dw=Math.min(want,Q.clip);if(k<1){camPitchT=p0+(.2-p0)*k;camDistT=d0+(dw-d0)*k}else{camPitchT=.2;camDistT+=(dw-camDistT)*.2}}},16)}
  window.qa49TalkCam={start,stop,pending:()=>Q.pend};
  const sm=showActorMenu,da=dismissActor;showActorMenu=function(target){const r=sm.apply(this,arguments);try{start(target)}catch(e){}return r};dismissActor=function(){const r=da.apply(this,arguments);try{if(!Q.until)stop(true)}catch(e){}return r};
  /* 선물 건네기도 같은 방식(회전 없음), 7초 뒤 원래 거리·높이로 복귀 */

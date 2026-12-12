@@ -93,7 +93,7 @@ let ticketArtworkSerial=0;
 /* 칸반 97(12/13 서인님 최종 승인): 영화 관람권은 단일 렌더러(ui545/ticket1965.js) 하나로 그린다. 옛 Figma 1580:14998 · 1694:27729 그림(TICKET_ART · 고정 펀칭)은 삭제.
    f = {title, hall(관 이름) | hallId}, ticket = 저장된 티켓 데이터(visitorNo · purchasedAt 의 월일 · punched · punch v2). 오늘 날짜로 계산하지 않는다. */
 function ticketPreview(f,ticket=null){
- const t=ticket||{},hall=Number(f.hallId??t.hall)||Number(String(f.hall||'').replace(/\D/g,''))||null,md=t.month!=null?{month:t.month,day:t.day}:(window.CineTicket1965&&CineTicket1965.purchaseDate(t.purchasedAt))||{};
+ const t=ticket||{},hall=Number(f.hallId??t.hall)||Number(String(f.hall||'').replace(/\D/g,''))||null,md=t.month!=null?{month:t.month,day:t.day}:(window.CineTicket1965&&CineTicket1965.purchaseDate(t.purchasedAt,'Asia/Seoul'))||{};
  return window.CineTicket1965.render({title:f.title||'',hall,visitorNo:t.visitorNo,month:md.month,day:md.day,punched:!!t.punched,punch:t.punch})
 }
 window.cinemaTicketPreview=ticketPreview;})();

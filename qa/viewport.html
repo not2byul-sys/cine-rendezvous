@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>씨네 랑데부 · 화면 크기별 입장 검수</title>
+<style>
+  body{background:#211317;color:#f6e7cc;margin:0;font:14px/1.5 system-ui,sans-serif}
+  nav{display:flex;gap:8px;align-items:center;justify-content:center;min-height:56px;flex-wrap:wrap}
+  button{background:none;border:1px solid currentColor;color:inherit;border-radius:18px;padding:7px 13px;cursor:pointer}
+  button[aria-pressed=true]{background:#f6e7cc;color:#211317}
+  iframe{display:block;margin:auto;border:0}
+</style>
+<nav aria-label="검수 화면 크기">
+  <button aria-pressed="false" value="1280,720">1280 × 720</button>
+  <button aria-pressed="true" value="390,844">390 × 844</button>
+  <button aria-pressed="false" value="320,640">320 × 640</button>
+</nav>
+<iframe title="영화관" width="390" height="844" src="../index.html"></iframe>
+<script>
+  const frame=document.querySelector('iframe');
+  const buttons=document.querySelectorAll('button');
+  for(const button of buttons) button.onclick=()=>{
+    [frame.width, frame.height]=button.value.split(',');
+    for(const b of buttons) b.setAttribute('aria-pressed',String(b===button));
+  };
+</script>
+</html>

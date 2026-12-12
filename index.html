@@ -4343,7 +4343,7 @@ Object.assign(PANELS,{
 <button class="p iv-ok" data-a="invaccept">초대장 수락</button>
 <p class="iv2-cap">초대장을 수락하면 영화클럽으로 가는 문이 열려요</p>`)},
  quiz(){const vm=window.QSRC==='vend';window.QSRC=null;const round=nextQuiz(),q=round.q,label={high:'상',medium:'중',low:'하'}[round.level];
-  /* 71(12/12): 공통 POV 퀴즈(Figma 2018:15437) — 사진 칸 · 흰 띠 질문 · 보기 2열 · 닫기. 채점은 A.quizans 그대로 */closePanel();CinePovQuiz.open({key:'quiz',title:vm?'COFFEE 자판기':'알프레도',label:vm?'COFFEE / NOTE':'ALFREDO / PHOTO',lines:[vm?'컵 대신 쪽지 한 장이 나왔다.':'허허, 영화 퀴즈 하나 풀어보겠나?',q[0]],choices:q[1].map((o,i)=>({text:o,act:'quizans',adm:ADM&&i===q[2]})),variant:'2018:15437'});if(BUFF)sayB(BUFF,'천천히 생각해 보게나',5)},
+  /* 71(12/12): 공통 POV 퀴즈(Figma 2018:15437) — 사진 칸 · 흰 띠 질문 · 보기 2열 · 닫기. 채점은 A.quizans 그대로 */closePanel();CinePovQuiz.open({key:'quiz',title:vm?'COFFEE 자판기':'알프레도',...(vm?{label:'COFFEE / NOTE'}:{src:'media/alfredo.webp',alt:'알프레도'}),lines:[vm?'컵 대신 쪽지 한 장이 나왔다.':'허허, 영화 퀴즈 하나 풀어보겠나?',q[0]],choices:q[1].map((o,i)=>({text:o,act:'quizans',adm:ADM&&i===q[2]})),variant:'2018:15437'});if(BUFF)sayB(BUFF,'천천히 생각해 보게나',5)},
  club(){if(!window.CINE_REVIEWS_VISIBLE)return null;const N=clubNotes();panel(`<h3>영화 단상·엽서</h3><p class="sub">기억하고 싶은 영화 이야기를 남겨요. 이 브라우저에 보관하고 링크로 나눌 수 있어요.</p><div class="cform"><input id="clbf" aria-label="영화 제목" placeholder="영화 제목" maxlength="40"><textarea id="clbt" aria-label="영화 단상" placeholder="영화 단상 (300자)" maxlength="300" rows="3"></textarea><button class="p" data-a="clubpost">보드에 붙이기</button></div>${N.map((n,i)=>`<div class="cnote"><b>「${esc(n.f)}」</b><small>${esc(n.n)}</small><p>${esc(n.t)}</p><button data-a="clubview" data-i="${i}">엽서 크게 보기</button></div>`).join('')}`)}
 });
 /* 클럽 회원 전용: 퀴즈 대회 예선 테스트 10문제 → 12월 10일 대회 안내 + 이메일 남기기(현재는 이 브라우저에만 저장) */

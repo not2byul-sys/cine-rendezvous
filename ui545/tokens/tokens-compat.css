@@ -2,3 +2,8 @@
    공통 딤드 = #10080C 불투명도 80% · 배경 흐림 6px. Figma 정식 export(primitive 1987:33807 · detail-blur 6)가
    생성기 원본에 들어오면 이 파일의 두 줄을 지우고 tokens.css 값으로 대체한다. 다른 값은 여기 두지 않는다. */
 :root{--ds-color-semantic-overlay-detail:rgba(16,8,12,.8);--cine-detail-blur:calc(var(--ds-dim-primitive-number-6) * 1px)}
+/* 12/12 #9 7652468138 · 칸반 89(서인님 지시): 플로팅 UI 바깥 그림자 시멘틱 조합 — 기존 생성 토큰만 묶는다(값 새로 만들지 않음).
+   생성기에 시멘틱 그림자가 들어오면 이 두 줄을 지우고 그 이름으로 바꾼다. */
+:root{--shadow-floating-soft:var(--effect-offset-0) var(--effect-offset-2) var(--effect-blur-20) var(--effect-spread-0) var(--effect-color-000000-8);--shadow-floating-soft-drop:drop-shadow(var(--effect-offset-0) var(--effect-offset-2) calc(var(--effect-blur-20) / 2) var(--effect-color-000000-8))/* 꼬리가 있는 모양(가이드 · 선물 알림)용: drop-shadow 의 흐림 값은 표준편차라 box-shadow 흐림의 절반 */;--shadow-floating-strong:var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28)}
+/* 12/12 #9 7652609684 · 칸반 92(서인님 확정): 말풍선 등장 · 퇴장 모션. 공통 모션 토큰이 생성기에 생기면 그 이름으로 옮긴다. */
+:root{--motion-bubble-in-duration:200ms;--motion-bubble-in-easing:cubic-bezier(0,0,.2,1);--motion-bubble-in-scale:.96;--motion-bubble-out-duration:150ms;--motion-bubble-out-easing:cubic-bezier(.4,0,1,1);--motion-bubble-out-scale:.98}

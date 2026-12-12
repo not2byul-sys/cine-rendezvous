@@ -209,7 +209,6 @@ html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id].rw .zb button:not(.
 /* 확인 문구(버릴까요? 등)와 아이디 등록·불러오기 양식은 모달 카드 모양으로 */
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .tx,html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm{box-sizing:border-box!important;width:min(440px,calc(100vw - 32px))!important;padding:22px 24px!important;border:var(--stroke-width-1) solid var(--color-border-cream-30)!important;border-radius:24px!important;background:var(--cine-burgundy)!important;color:var(--cine-modal-ink,#f6f0ea)!important;text-align:left!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm{display:grid!important;gap:12px!important;font-weight:var(--type-weight-regular);font-size:var(--type-size-14)}
-html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm b{}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm p{margin:0!important;color:var(--cine-modal-muted,#c6b6b8)!important;text-align:left!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm input:not(.cine-input){width:100%!important;box-sizing:border-box!important;min-height:var(--cine-size-field-height)!important;padding:12px var(--cine-size-field-padding-x)!important;border:var(--stroke-width-1) solid var(--color-border-cream-30)!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--cine-modal-ink,#f6f0ea)!important}
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .fm input:not(.cine-input)::placeholder{color:var(--cine-modal-muted,#c6b6b8)!important}
@@ -486,7 +485,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 
 
 
-@media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--vc-hud-hover)}}
+@media(hover:hover){}
 
 /* 2026-12-01: mobile QA action geometry; same sizing on PC. */
 
@@ -516,10 +515,6 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 #cine-phone-pov:where(:not(.cine-overlay)) .cine-pov-token{height:44px;padding:0 22px}
 /* 12/11: Overlay 버튼 비활성은 투명도가 아니라 공통 버튼의 비활성 색 톤으로 */#cine-phone-pov .cine-pov-token:disabled{cursor:default}
 #actorMenu button[hidden]{display:none!important}
-
-/* 12/01: Toss tab bar proportions, scaled from supplied mobile reference.
-   Retain the existing zone palette, menu count, order and behavior. */
-#ui545 .vc-hud .vc-dock{}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{min-width:0}
 
 
@@ -600,7 +595,6 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 /* 12/07 사용자 결정: 모든 퀵바(로비·상영관·아지트)는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8. */
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-dock:where(:not(.cine-hud-dock)){width:min(346px,calc(100% - 24px))}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;color:var(--hud-c-ink);background:transparent}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>span{}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>img,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:20px;height:20px;flex:none}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 
@@ -669,7 +663,6 @@ html.ui545 body :is([data-a="rvlike"],[data-a="rvno"],[data-a="rvsent"],[data-a=
 /* Legacy common-panel adapter: consume the same Figma header / field / footer tokens.
    Admin (.leg), ticket-specific actions and multiline fields retain their own rules. */
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{width:var(--size-modal-close)!important;height:var(--size-modal-close)!important;box-sizing:border-box!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .phd h3{}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]){height:var(--cine-size-field-height)!important;min-height:var(--cine-size-field-height)!important;padding-inline:var(--cine-size-field-padding-x)!important;border-radius:var(--cine-size-modal-control-radius)!important;letter-spacing:var(--type-tracking-14);min-width:0!important;max-width:100%!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot{gap:var(--cine-live-footer-gap,12px)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important}
@@ -678,8 +671,6 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){he
    Pure text alerts keep 28px before their action row; content-rich dialogs keep their own body layout. */
 html.ui545 .vc-modal:has(.vc-modal-body:empty):has(.vc-modal-footer:not(:empty)) .vc-modal-header:where(:not(.cine-dialog-header)){padding-bottom:var(--size-alert-body-button-gap)}
 html.ui545 body .qa134:where(:not([data-cine-pattern])){padding:var(--modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom)!important;border-radius:var(--cine-modal-radius)!important}
-html.ui545 body .qa134:where(:not([data-cine-pattern]))>p{}
-html.ui545 body .qa134:where(:not([data-cine-pattern]))>p small,html.ui545 body .qa134:where(:not([data-cine-pattern]))>.d{}
 html.ui545 body .qa134:where(:not([data-cine-pattern])):has(>.d)>.d{margin-bottom:var(--size-alert-body-button-gap)!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern])):not(:has(>.d)):has(>.r)>p{margin-bottom:var(--size-alert-body-button-gap)!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern])) .r{gap:var(--cine-live-footer-gap,12px)!important}

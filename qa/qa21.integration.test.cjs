@@ -158,7 +158,7 @@ test('QA102 first concept batch: tests, boards, free seating, light rhythm, inst
  assert(source.includes("TY=407.082764*K,L1=22*K,LH=23*K,FS=Math.round(16.568*K),KS=Math.round(15*K)"));
  assert(source.includes("let line='씨네랑데부 '+place+'에서';if(nm){"));
  assert(source.includes("let fs=KS;g.font=fs+'px '+FF;"));
- assert(source.includes("g.fillText(line,PW/2,TY+L1/2)")&&source.includes("DATE='Paris · déc. 1979'")&&source.includes("g.fillText(DATE,PW/2,TY+L1+LH/2)"));
+ assert(source.includes("g.fillText(line,PW/2,TY+L1/2)")&&source.includes("DATE='Paris · déc. 1965'")&&source.includes("g.fillText(DATE,PW/2,TY+L1+LH/2)"));
  assert(source.includes("document.fonts.load(FS+'px Damion',DATE)"));
  assert(!source.includes("nmY()"));
  assert(source.includes("const RUMORS=")&&source.includes("'qa102arch'")&&source.includes("fillText('CABINE'"));

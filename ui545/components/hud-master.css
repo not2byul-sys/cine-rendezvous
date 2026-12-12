@@ -1,6 +1,8 @@
 /* HUD master specimens, measured Figma 1425:29388, 507:918,
   521:981, 521:990, 521:1000, 507:960. Isolated opt-in. */
 /* 70px is the existing measured dock item width (G4 Figma 543:5337); exact Figma token binding pending. */
+/* 칸반 118 · #9 7660185924: HUD Liquid Glass 중간 유리 — HUD 공통 liquid 표면(독바 · 채널 칩/드롭다운 · 우측 버튼 · 액션 팝오버)이 이 두 묶음만 참조. 값은 r3 semantic/liquid/* · size/liquid-* */
+:root{--cine-liquid-glass-filter:blur(var(--ds-dim-size-liquid-blur)) saturate(var(--ds-dim-size-liquid-saturate));--cine-liquid-glass-shadow:var(--effect-offset-0) var(--ds-dim-size-liquid-shadow-offset-y) var(--ds-dim-size-liquid-shadow-blur) var(--effect-spread-0) var(--ds-color-semantic-liquid-shadow),inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--ds-color-semantic-liquid-highlight)}
 .cine-hud-item{--cine-dock-item-width:70px}
 .cine-hud-dock,.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-dropdown,.cine-hud-action{
  box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);color:var(--cine-cream);

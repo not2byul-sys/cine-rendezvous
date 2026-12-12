@@ -7,7 +7,7 @@ const tokenMap = JSON.parse(fs.readFileSync(path.join(__dirname, '../ui545/token
 const asisCss = fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-r2.css'), 'utf8');
 const drift = require('./ds-sync/tokens-asis-drift.cjs');
 const now = drift.parse(css), px = n => drift.resolve(now, n, false);
-test('r3 구조: Figma 변수 1,286개(8 컬렉션 · 칸반 93 +36 · 오버레이 +3) + AS-IS 호환층, 이름 중복 없음', () => {
+test('r3 구조: Figma 변수 1,293개(8 컬렉션 · 칸반 93 +36 · 오버레이 +3 · 118 +6 · 119 +1) + AS-IS 호환층, 이름 중복 없음', () => {
   const names = rootDecls.map(m => m[1]);
   // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반
   const total = [...css.matchAll(/^\/\* \d\d · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
@@ -21,7 +21,7 @@ test('r3 구조: Figma 변수 1,286개(8 컬렉션 · 칸반 93 +36 · 오버레
   assert.strictEqual(rootNames.size, new Set(names).size, '모든 이름은 :root(기본 모드)에 정의');
   // Responsive(PC/Mobile): 211개 전부 Mobile 모드 정의
   const rsp = Object.values(tokenMap.variables).filter(v => v.collection === '04 · Responsive');
-  assert.strictEqual(rsp.length, 211);
+  assert.strictEqual(rsp.length, 212);/* 칸반 119 button/font-size-xl +1 */
   for (const v of rsp) assert.ok(now.mobile.has(v.name), v.name + ' Mobile 모드 없음');
   // 모드 스코프: Surface 2, Overlay Geometry 10, Media type 6
   assert.deepStrictEqual((css.match(/^\[data-cine-surface="[a-z-]+"\]\{$/gm) || []).sort(), ['[data-cine-surface="dark"]{', '[data-cine-surface="light"]{']);
@@ -51,7 +51,7 @@ test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(T
     assert.notDeepStrictEqual(tobe, asis, f.name + ' 은 Figma 값과 같아졌으므로 고정 목록에서 빼야 함');
   }
 });
-test('원본 잠금: 8 컬렉션 · 1,286개 · 원본 커밋이 tokens.map.json 과 일치', () => {
+test('원본 잠금: 8 컬렉션 · 1,293개 · 원본 커밋이 tokens.map.json 과 일치', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
   assert.strictEqual(Object.keys(lock.files).length, 8);
   assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1293);
@@ -110,9 +110,10 @@ test('2단계: app.css 공통 모달 셸·버튼·필드가 정의된 토큰만 
 test('game and showcase consume the same approved HUD glass aliases', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
   const showcase = fs.readFileSync(path.join(__dirname, '../design-system/index.html'), 'utf8');
-  assert.match(app, /--hud-c-bg:rgba\(46,26,32,\.42\)/);
-  assert.match(app, /--hud-c-bd:1px solid rgba\(255,255,255,\.18\)/);
-  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
+  /* 칸반 118 · #9 7660185924: 옛 다리 변수는 고정값 대신 공통 liquid 토큰 단일 참조 */
+  assert.match(app, /--hud-c-bg:var\(--ds-color-semantic-liquid-surface\)/);
+  assert.match(app, /--hud-c-bd:var\(--stroke-width-1\) solid var\(--ds-color-semantic-liquid-line\)/);
+  assert.match(app, /--hud-c-blur:var\(--cine-liquid-glass-filter\)/);
   assert.ok(!/--hud-c-bg:\s*var\(--cine-npc-bg\)/.test(showcase), 'NPC cream token must not override the HUD glass');
 });
 
@@ -136,9 +137,9 @@ test('current reusable component masters share runtime styles', () => {
 test('playback HUD uses the shared dock colors in every zone and state', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
   const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.css'), 'utf8');
-  assert.match(app, /--hud-c-bg:rgba\(46,26,32,\.42\)/);
-  assert.match(app, /--hud-c-ink:#f5ebdf/);
-  assert.match(app, /--hud-c-hover:rgba\(245,235,223,\.1215686275\)/);
+  assert.match(app, /--hud-c-bg:var\(--ds-color-semantic-liquid-surface\)/);
+  assert.match(app, /--hud-c-ink:var\(--ds-color-semantic-liquid-ink\)/);
+  assert.match(app, /--hud-c-hover:var\(--ds-color-semantic-liquid-hover\)/);
   assert.match(app, /background:var\(--hud-c-bg\);color:var\(--hud-c-ink\)/);
   assert.match(app, /color:var\(--hud-c-ink\);background:transparent/);
   for (const css of [app, proto]) {

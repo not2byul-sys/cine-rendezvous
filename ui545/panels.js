@@ -84,7 +84,7 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
  opanel=function(v){if(!safe(()=>MENU[v],null))return _op.apply(this,arguments);if(v==='ouv'&&safe(()=>snackPurchaseBlocked(),true)){notify('상영 중에는 간식을 구매할 수 없어요');return}
   if(ORD&&ORD.st!=='compose')return _op.apply(this,arguments);/* 진행 중 주문 안내 · 바로 받기는 운영 처리 */
   safe(()=>closePanel());if(!ORD||ORD.v!==v)ORD={v,q:{},ad:false,st:'compose'};const room=v==='vendor'?Infinity:safe(()=>snackRoom(),0);if(room<=0){notify('간식은 5개까지만 구매할 수 있어요');return}
-  const items=MENU[v].map(k=>{const held=HELD.some(x=>x.k===k);return {id:k,name:IT[k][1],desc:safe(()=>(window.QA177&&QA177.desc(k))||window.QA115_DESC[k],'')||'',disabled:held,src:safe(()=>window.qa115Thumb(k),'')}});
+  const items=MENU[v].map(k=>{const held=HELD.some(x=>x.k===k),onCounter=!held&&safe(()=>window.cineOrderHas&&cineOrderHas(k),false);return {id:k,name:IT[k][1],desc:safe(()=>(window.QA177&&QA177.desc(k))||window.QA115_DESC[k],'')||'',disabled:held||onCounter,disabledReason:held?'owned':onCounter?'ordered':'',disabledText:onCounter?'주문해 둔 메뉴예요.':'',src:safe(()=>window.qa115Thumb(k),'')}});/* 칸반 114: 매대에 받아 가지 않은 같은 메뉴도 이미 보유와 같게 */
   U.setActive(null);
   const submit=ids=>{if(!safe(()=>snackPurchaseGuard(v,ids),false))return false;ORD={v,q:{},ad:false,st:'compose'};ids.forEach(k=>{ORD.q[k]=1});setTimeout(()=>safe(()=>A.obuy()),0);return true};
   /* 12/11 서인님 지시: 꽃 · 아지트 카페/와인/스낵 바 주문도 매점과 같은 공통 Order(헤더 Description · cine-slot 슬롯)를 쓴다. 옛 .vc-extra 카드 격자 분기 제거 */

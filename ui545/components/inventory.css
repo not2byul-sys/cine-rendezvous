@@ -4,8 +4,12 @@
 }
 .cine-empty {
  display:flex;align-items:center;justify-content:center;min-height:200px;padding:50px var(--spacing-12);
- color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-regular);text-align:center;
+ color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-15);line-height:var(--type-line-height-22);font-weight:var(--type-weight-regular);text-align:center;
 }
+/* Empty state with purchase actions: keep message on its own row; shared Button owns appearance. */
+.cine-empty:has(>.cine-btn){display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;align-content:center;gap:var(--spacing-8)}
+.cine-empty:has(>.cine-btn)>p{grid-column:1/-1;margin:0 0 var(--spacing-4)}
+@media(max-width:480px){.cine-empty:has(>.cine-btn){grid-template-columns:minmax(0,max-content)}}
 .cine-label-row,.cine-list-row {
  display:flex;align-items:center;gap:var(--cine-size-list-row-gap);padding:var(--ds-dim-size-list-row-padding-y) var(--cine-size-list-row-padding-x);border-radius:var(--cine-size-modal-control-radius);
  background:transparent;border:var(--stroke-width-1) solid var(--color-border-cream-30);width:100%;
@@ -22,20 +26,23 @@
 .cine-label-row:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .cine-list-row{border-color:var(--cine-hud-line)}
 .cine-list-row__text{display:flex;flex-direction:column;gap:var(--spacing-6);flex:1;min-width:0;overflow-wrap:anywhere}
-.cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-14);color:var(--cine-cream)}
+.cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-14);color:var(--cine-cream)}
 .cine-list-row__description{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
 .cine-list-row>.cine-btn,.cine-list-row>.cine-icon-btn{flex:none}
 .cine-list-row[data-style="bubble"]{border:0;border-radius:18px;padding-right:var(--review-form-padding);background:var(--cine-bubble-bg)}
 .cine-list-row[data-style="bubble"] .cine-list-row__text{gap:var(--spacing-4)}
-.cine-list-row[data-style="bubble"] .cine-list-row__title{color:var(--ds-pal-secondary-600);font-size:var(--type-size-12);line-height:var(--type-line-height-14);font-weight:var(--type-weight-bold);letter-spacing:0}
-.cine-list-row[data-style="bubble"] .cine-list-row__description{color:var(--ds-color-semantic-burgundy);font-size:var(--type-size-14);line-height:var(--type-line-height-22);letter-spacing:0}
+.cine-list-row[data-style="bubble"] .cine-list-row__title{color:var(--ds-pal-secondary-600);font-size:var(--type-size-12);line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:0}
+.cine-list-row[data-style="bubble"] .cine-list-row__description{color:var(--cine-burgundy);font-size:var(--type-size-14);line-height:var(--type-line-height-22);letter-spacing:0}
 /* Bubble's Figma Surface=Light uses data-cine-surface="light" on the row.
    Basic Button owns its size, colors and state rules; no duplicated button declarations. */
 .cine-slot{position:relative;display:flex;flex-direction:column;gap:var(--spacing-0);padding:var(--spacing-0);border-radius:var(--size-inventory-slot-radius);overflow:hidden;background:var(--color-inventory-label);width:100%}
 .cine-slot__media{display:block;width:100%;aspect-ratio:1;overflow:hidden}
 .cine-slot__media>img{display:block;width:100%;height:100%;object-fit:cover}
+/* 1:1 아이템 그림(가방 슬롯 기준 · 12/11 서인님 지시): 어두운 매체 배경 위에 68% 크기로 가운데 · contain. 가방 · 선물 · 주문이 같은 규칙을 쓴다. */
+.cine-slot__media[data-fit="item"]{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);aspect-ratio:1;background:var(--ds-p-color-39252c)}
+.cine-slot__media[data-fit="item"]>img{width:68%;height:68%;max-width:68%;max-height:68%;padding:var(--spacing-0);object-fit:contain;object-position:center}
 .cine-slot__label{display:flex;flex-direction:column;gap:var(--size-inventory-label-gap);padding:var(--inventory-top-padding) var(--inventory-side-padding) var(--inventory-bottom-padding);min-width:0;background:var(--color-inventory-label)}
-.cine-slot__name{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-13);color:var(--cine-modal-ink)}
+.cine-slot__name{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-13);color:var(--cine-modal-ink)}
 .cine-slot__subtitle{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
 .cine-slot__name,.cine-slot__subtitle{overflow-wrap:anywhere}
 .cine-slot__delete{position:absolute;top:var(--spacing-8);right:8.332px;display:inline-grid;visibility:hidden;z-index:2}
@@ -43,11 +50,44 @@
 @media(hover:hover){.cine-slot:hover>.cine-slot__delete,.cine-slot[data-state="hover"]>.cine-slot__delete{visibility:visible}}
 .cine-slot:focus-within>.cine-slot__delete{visibility:visible}
 @media(hover:none),(pointer:coarse){.cine-slot__delete{visibility:visible}}
-.cine-slot::after{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border);z-index:1}
-.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after{content:""}
-/* Use the existing Figma Hover outline for actual mouse hover; touch keeps its current behavior. */
-@media(hover:hover){.cine-slot:hover::after{content:""}}
-.cine-slot[data-state="selected"]::after{box-shadow:inset 0 0 0 2px var(--ds-p-color-f5ebdf)}
+/* Slot state: hover is a subtle surface overlay; only selection has the strong cream ring.
+   Keep art pixels, layout, focus, delete affordance and selection-limit behavior intact. */
+.cine-slot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) transparent;z-index:1;transition:box-shadow .15s ease}
+.cine-slot__media[data-fit="contain"]{background:var(--ds-p-color-39252c)}
+/* 73(서인님 확정 시안): Hover = 크림 8% 혼합(테두리 없음, 배경색 180ms ease) · Selected = 기존 배경 + 크림 2px 테두리만. 신규 토큰 없이 기존 크림 토큰 */
+@property --slot-hover-surface{syntax:"<color>";inherits:true;initial-value:transparent}
+.cine-slot{transition:--slot-hover-surface .18s ease}
+.cine-slot:not([data-state="selected"]):not([data-limit="true"])[data-state="hover"]{--slot-hover-surface:color-mix(in srgb,var(--ds-p-color-f5ebdf) 8%,transparent)}
+@media(hover:hover) and (pointer:fine){
+ .cine-slot:not([data-state="selected"]):not([data-limit="true"]):hover{--slot-hover-surface:color-mix(in srgb,var(--ds-p-color-f5ebdf) 8%,transparent)}
+}
+.cine-slot,.cine-slot__label,.cine-slot__media:is([data-fit="item"],[data-fit="contain"]){background-image:linear-gradient(var(--slot-hover-surface,transparent),var(--slot-hover-surface,transparent))}
+.cine-slot[data-limit="true"],.cine-slot[data-limit="true"] .cine-slot__label{background:var(--ds-p-color-39252c)}
+.cine-slot[data-limit="true"] .cine-slot__name,.cine-slot[data-limit="true"] .cine-slot__subtitle{color:var(--ds-p-color-817068)}
+.cine-slot[data-limit="true"] .cine-slot__media>img{filter:grayscale(1) brightness(.6)}
+.cine-slot[data-limit="true"] .cine-slot__action{cursor:default}
+@media(hover:none),(pointer:coarse){
+ .cine-slot:not([data-state="selected"]):not([data-limit="true"]):active{--slot-hover-surface:color-mix(in srgb,var(--ds-p-color-f5ebdf) 8%,transparent)}
+}
+.cine-slot[data-state="selected"]::after{content:"";box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) var(--ds-p-color-f5ebdf)}
+@media(prefers-reduced-motion:reduce){.cine-slot,.cine-slot::after{transition:none}}
+
+/* 슬롯 전체가 하나의 선택 버튼일 때(주문 등): 버튼은 외형을 갖지 않고 슬롯 마스터의 배경 · 테두리 · 상태를 그대로 쓴다. */
+.cine-slot__action{display:flex;flex-direction:column;align-items:stretch;flex:1;min-width:0;width:100%;padding:var(--spacing-0);border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;overflow:hidden}
+.cine-slot__action:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}
+.cine-slot__action:disabled{cursor:default}
 /* Figma hover/delete is a measured overlay. Actual consumers must expose
    independent delete and select actions, reserve accessible touch targets,
    and preserve data. No nested interactive elements; no live deletion. */
+
+/* 79(12/12 서인님 · 운영 편집 슬롯 이식): 캐릭터 꾸미기 슬롯 = 공통 슬롯의 편집 변형(그림 + 이름 한 줄, 테두리 칸). 크기·모양은 여기(마스터)에서만 */
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]){appearance:none;box-sizing:border-box;height:96px;align-items:center;justify-content:center;gap:var(--spacing-4);padding:var(--spacing-4);border:var(--stroke-width-1) solid var(--ds-rsp-modal-border);color:var(--cine-modal-ink);font:inherit;cursor:pointer}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__media{display:flex;align-items:center;justify-content:center;width:64px;height:64px;max-width:100%;min-height:0;aspect-ratio:auto;flex:0 1 auto;background:none}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__media>img{width:100%;height:100%;object-fit:contain}
+.cine-slot[data-variant="editor-character"]{height:147px}
+.cine-slot[data-variant="editor-character"] .cine-slot__media{width:100%;height:116px;max-height:100%}/* 이름 한 줄(18)이 늘 보이도록 그림이 남은 높이 안에서 줄어든다 */
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__label{width:100%;padding:var(--spacing-0);align-items:center;background:none}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;word-break:keep-all;text-align:center;/* 사용성 158: 이름은 두 줄까지(「마리니에르 · 나팔바지」가 한 줄 말줄임으로 잘리던 문제) — 그림이 남은 높이 안에서 줄어듦 */font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-slot__empty{color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-24)}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]):is([aria-pressed="true"],:focus-visible){outline:2px solid var(--cine-cream);outline-offset:-2px}
+@media(max-width:760px){.cine-slot[data-variant="editor-character"]{height:112px}.cine-slot[data-variant="editor-character"] .cine-slot__media{height:96px}}

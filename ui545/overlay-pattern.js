@@ -12,7 +12,7 @@
   if(item){item.classList.add('cine-overlay__item');copy.append(item)}
   for(const cap of captions.filter(Boolean)){cap.classList.add('cine-overlay__caption');copy.append(cap)}
   if(copy.childElementCount){wrap.append(copy);content.append(wrap)}
-  actions.querySelectorAll('button').forEach(b=>{const primary=b.classList.contains('primary')||b.classList.contains('pri');b.classList.add('cine-btn');b.dataset.size=primary?primarySize:'medium';b.dataset.shape='pill';b.dataset.style=primary&&variant!=='1484:13699'?'primary':'outline'});
+  actions.querySelectorAll('button').forEach(b=>{const primary=b.classList.contains('primary')||b.classList.contains('pri');b.classList.add('cine-btn');/* 12/11 서인님 지시(Figma 역반영 대기): Overlay 하단 버튼은 일괄 Large */b.dataset.size='large';b.dataset.shape='pill';b.dataset.style=primary&&variant!=='1484:13699'?'primary':'outline'});
   content.append(actions);if(!stack)root.append(content);return root;
  }
  window.CineOverlay={mount};

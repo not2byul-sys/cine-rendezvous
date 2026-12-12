@@ -58,7 +58,7 @@ test('채널 목록과 안내 문구도 「로비」로 부른다(방 이름 CH0
 
 function tagContext() {
   const drawn = [];
-  const canvas = () => ({ width: 0, height: 0, getContext: () => ({ font: '', measureText: t => ({ width: t.length * 30, actualBoundingBoxAscent: 24, actualBoundingBoxDescent: 4 }), beginPath() {}, roundRect() {}, rect() {}, fill() {}, arc(x, y, r) { drawn.push(['arc', x, y, r]); }, fillText(t, x) { drawn.push(['text', t, x, this.font]); } }) });
+  const canvas = () => ({ width: 0, height: 0, getContext: () => ({ font: '', measureText: t => ({ width: t.length * 30, actualBoundingBoxAscent: 24, actualBoundingBoxDescent: 4 }), beginPath() {}, translate() {}/* 칸반 89: 그림자 여백 */, roundRect() {}, rect() {}, fill() {}, arc(x, y, r) { drawn.push(['arc', x, y, r]); }, fillText(t, x) { drawn.push(['text', t, x, this.font]); } }) });
   class Sprite { constructor(m) { this.material = m; this.scale = { set: (x, y) => { this.sx = x; this.sy = y; } }; this.userData = {}; } }
   const ctx = { drawn, document: { createElement: canvas }, THREE: { Sprite, SpriteMaterial: class { constructor(o) { Object.assign(this, o); } }, CanvasTexture: class { constructor(c) { this.image = c; } } },
     emoW: (x, t) => t.length * 30, emoDraw: (x, t, tx) => drawn.push(['name', t, tx]), Math };

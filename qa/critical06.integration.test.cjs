@@ -190,11 +190,12 @@ test('quiz attempts are high, medium, then always low, including after reload', 
 test('a wrong answer provides a direct retry and stale right-answer timers cannot open an invitation', () => {
   const { ctx } = quizContext(), tasks = [], calls = [], buttons = Array.from({length:4}, () => {const classes=new Set(['cine-choice-row']);return {disabled:false,dataset:{},classList:{add:(...names)=>names.forEach(n=>classes.add(n)),contains:n=>classes.has(n)}}});
   const pn = { hidden: false, dataset: { k: 'quiz' }, querySelector: () => ({ insertAdjacentHTML: (...args) => calls.push(args) }) };
-  Object.assign(ctx, { A: {}, BUFF: null, document: { querySelectorAll: () => buttons }, $: () => pn, toast() {}, sayB() {}, setTimeout: f => tasks.push(f), openPanel: k => calls.push(k) });
+  /* 12/12 칸반 71: 퀴즈는 공통 POV — 다시 풀기는 CinePovQuiz.action, 초대는 POV 가 열려 있을 때만 */let povOpen=true;const CinePovQuiz={isOpen:k=>povOpen&&k==='quiz',close:()=>{povOpen=false},action:(label,fn)=>calls.push(['action',label,fn])};
+  Object.assign(ctx, { A: {}, BUFF: null, CinePovQuiz, document: { querySelectorAll: () => buttons }, $: () => pn, toast() {}, sayB() {}, setTimeout: f => tasks.push(f), openPanel: k => calls.push(k) });
   vm.runInContext('Object.assign(A,{' + section(' quizans:d=>', '\n invaccept:') + '});', ctx);
   let round = ctx.nextQuiz(); const wrong=(round.q[2]+1)%4; ctx.A.quizans({ i: wrong });
   assert(buttons.every(b=>b.disabled)); assert.equal(buttons[round.q[2]].dataset.state,'correct'); assert.equal(buttons[wrong].dataset.state,'wrong'); assert(buttons[round.q[2]].classList.contains('ok')); assert(buttons[wrong].classList.contains('no'));
-  assert(calls.some(x => Array.isArray(x) && x[1].includes('quizretry')));
+  assert(calls.some(x => Array.isArray(x) && x[0]==='action' && x[1]==='다시 풀기'));
   ctx.A.quizretry(); assert(calls.includes('quiz'));
   round = ctx.nextQuiz(); ctx.A.quizans({ i: round.q[2] }); ctx.nextQuiz(); tasks[0]();
   assert(!calls.includes('invite'));
@@ -231,4 +232,26 @@ test('flower purchase provides the Alfredo clue and remote gifts consume items o
   ctx.giveItem(0); assert.equal(ctx.HELD.length, 1); assert.equal(calls.length, 1); assert.equal(calls[0].peer, 'p2'); assert.equal(calls[0].key, 'rose1');
   calls[0].done(false, 'timeout'); assert.equal(ctx.HELD.length, 1);
   ctx.GIFT_TARGET = target; rose._giving = 2; ctx.giveItem(0); calls[1].done(true, ''); assert.equal(ctx.HELD.length, 0); assert(toasts.at(-1).includes('건넸어요'));
+});
+
+/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금 기록은 계정별 저장 · 교체 대상이어야 한다 */
+test('club corridor door unlock (aic.clubDoor) is saved and swapped per account', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  const m = src.match(/const KEYS=\[([\s\S]*?)\]\n?/);
+  assert(m, 'account KEYS list');
+  assert(m[1].includes("'aic.club'") && m[1].includes("'aic.clubDoor'"));
+  assert(src.includes("KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})"), 'load replaces every account key');
+  assert(src.includes("localStorage.removeItem('aic.club');localStorage.removeItem('aic.clubDoor');"), 'admin reset clears both');
+});
+
+/* 12/11 칸반 50(서인님 지시): 선물 자체에는 카드 · 소품 보상이 없고, 관계 단계(10 · 20점) 도달 때만 한 번씩 준다. 점수는 계정 저장 대상(aic.meet)에 둔다 */
+test('NPC affinity: rewards come only from relationship stages, never directly from a gift', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert(!src.includes("qa194Award(t_,n_,'gift')"), 'gift no longer awards a card directly');
+  assert(!/ret\(target,1800\);try\{dismissActor/.test(src) && !src.includes("if(t&&!t.userData.remote)ret(t,4200)"), 'gift no longer gives the reply prop directly');
+  assert(src.includes("const TALK=1,GIFT=3,S1=10,S2=20,LAB=['지인','친한 사이','친구']"));
+  assert(src.includes("qa194Award(g,n,'affinity')") && src.includes("if(why!=='affinity'"));
+  assert(src.includes("' 친한 사이가 되어 받았어요'") && src.includes("' 친구가 되어 받았어요'") && src.includes("toast('호감도가 상승했어요')"));
+  const keys = src.match(/const KEYS=\[([\s\S]*?)\]\n?/)[1];
+  assert(keys.includes("'aic.meet'") && keys.includes("'aic.cards'") && keys.includes("'aic.keeps'"));
 });

@@ -16,13 +16,13 @@
   background:transparent;color:var(--cine-npc-muted);
   font-size:var(--type-size-12);
   line-height:var(--type-line-height-18);
-  font-weight:var(--type-weight-medium);
+  font-weight:var(--type-weight-regular);
   letter-spacing:var(--type-tracking-12);
 }
 .cine-chip[aria-pressed="true"] {
   border-color:var(--cine-cream);
   color:var(--cine-cream);
-  font-weight:var(--type-weight-semibold);
+  font-weight:var(--type-weight-medium);
 }
 /* Hover outline is represented in Figma as a hidden reference layer.
    Do not introduce it as a visible Figma variant without approval. */
@@ -35,12 +35,12 @@
   background:transparent;color:var(--cine-modal-ink);
   font-size:var(--type-size-13);
   line-height:var(--ds-type-semantic-line-height-19);
-  font-weight:var(--type-weight-semibold);
+  font-weight:var(--type-weight-medium);
   letter-spacing:var(--type-tracking-13);
   overflow-wrap:anywhere;
 }
 .cine-tab[data-tone="muted"]{color:var(--ds-color-semantic-modal-muted)}
-.cine-tab[aria-selected="true"]{background:var(--cine-cream);color:var(--ds-color-semantic-burgundy)}
+.cine-tab[aria-selected="true"]{background:var(--cine-cream);color:var(--cine-burgundy)}
 .cine-tab[data-type="underline"]{
   /* Standard tab label wrapper preserves the source zero outer padding and label insets. */
   height:calc(var(--ds-type-semantic-line-height-19) + var(--size-note-tab-padding-top) + var(--size-note-tab-padding-bottom) + var(--size-note-tab-underline));border-radius:0;border-bottom:var(--size-note-tab-underline) solid transparent;justify-content:flex-start;
@@ -69,7 +69,7 @@
   font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);
   letter-spacing:var(--type-tracking-14);
 }
-.cine-choice-row__letter{flex:0 0 22px;color:var(--choice-ink);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-12)}
+.cine-choice-row__letter{flex:0 0 22px;color:var(--choice-ink);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}
 .cine-choice-row__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--choice-ink);line-height:var(--type-line-height-21)}
 .cine-choice-row[data-state="wrong"]{border-color:var(--ds-color-semantic-feedback-error);--choice-ink:var(--ds-color-semantic-feedback-error)}
 .cine-choice-row[data-state="correct"]{background:var(--ds-color-semantic-feedback-quiz-correct-bg);--choice-ink:var(--ds-color-semantic-feedback-quiz-correct-ink)}
@@ -79,7 +79,7 @@
   background:var(--ds-p-color-493238);
   color:var(--cine-cream);
   font-size:var(--type-size-10);line-height:var(--type-line-height-14);
-  font-weight:var(--type-weight-medium);
+  font-weight:var(--type-weight-regular);
   letter-spacing:var(--type-tracking-10);
 }
 .cine-seat-cell[data-state="taken"]{background:var(--ds-color-semantic-seat-taken);border-color:transparent}
@@ -91,5 +91,5 @@
    Seat occupancy and quiz results are data, not inferred from CSS. */
 
 /* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important;color:var(--cine-cream)!important;text-align:center!important}
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--ds-color-semantic-burgundy)!important}
+html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui);color:var(--cine-cream)!important;text-align:center!important}
+html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--cine-burgundy)!important}

@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 test('QA486: 선물 답례는 소품 이름을 spin으로 넘기고, 기존 획득 화면 구성(제목·수집하기)을 바꾸지 않는다',()=>{
   assert.ok(html.includes('view({rw:1,img:src,spin:back&&back.nm,title,'));
-  assert.ok(html.includes("['수집하기',()=>{window.QA421LAST=title||''"));
+  /* 12/11 서인님 지시: 버튼 문구 「닫기」 + 보관 토스트 */assert.ok(html.includes("['닫기',()=>{window.QA421LAST=title||''"));
 });
 test('QA486: view()는 spin이 있으면 이미지 위에 3D를 얹고, 못 얹으면 기존 이미지 그대로 둔다',()=>{
   assert.ok(html.includes("QA336.spin(w.querySelector('.in img'),o.spin)"));

@@ -44,7 +44,9 @@ test('Art Pass 03: saved Madeleine table is moved off the café round table only
   assert(source.includes('if(Math.abs(oldX-4.61)>.25||Math.abs(oldZ-11.40)>.25)return false;'));
   assert(source.includes('const nx=2.35,nz=11.40;'));
   assert(/layDup\(src,d\.id,d\);[^}]*\}\}\);art03FixCafeOverlap\(\)\}/.test(source));
-  assert(source.includes("mt=LAYI.find(it=>it.id==='lobby-table-2'&&!it.del&&it.lvl===0)"));
+  /* 12/11 서인님 지시(칸반 47): 로비 테이블 세트를 기본 배치에서 삭제 → 카페 원탁(cafe-table-1)에 먼저 앉고, 테이블이 남아 있는 옛 배치에서는 자기 테이블 */
+  assert(source.includes("mt=LAYI.find(it=>it.id==='cafe-table-1'&&!it.del&&it.lvl===0)"));
+  assert(source.includes("||LAYI.find(it=>it.id==='lobby-table-2'&&!it.del&&it.lvl===0),ms="));
   assert(source.includes("seat('마들렌 할머니',ms||near(T.x,T.z-.85,'chair')"));
 });
 
@@ -52,7 +54,9 @@ test('Art Pass 03: saved Madeleine table is moved off the café round table only
 test('FrontendFix: lobby walls, ceiling and entrance blocks are back to the production code (Art Pass 04 wall bands removed)', () => {
   assert(source.includes('wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);'));
   assert(source.includes('wsegX(LB,LD,0,4.3,LW,MU2);wsegX(LB,LD,4.3,8.8,LW,MU2);'));
-  assert(source.includes('B(7.0,3.88,BF,MU2,-5.3,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);'));
+  /* 12/11 서인님 지시(칸반 47 · 살롱): 왼쪽 덩어리는 문 옆 기둥만 남기고 살롱으로 열림. 오른쪽은 그대로 */
+  /* 12/11 15:35 서인님 참고 이미지: 입구를 줄이고 살롱 개구부를 넓힘 → 기둥 1.2 */
+  assert(source.includes('B(1.2,3.88,BF,MU2,-2.4,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);'));
   assert(!source.includes('AP04_IVORY') && !source.includes('AP04_TRIM') && !source.includes('AP04_PLASTER'));
 });
 

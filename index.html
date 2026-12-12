@@ -2915,7 +2915,7 @@ function bubble(t){
  if(cur||!lines.length)lines.push(cur);
  const onlyE=lines.every(l=>!l.replace(/\s/g,'')||emoSplit(l.replace(/\s/g,'')).every(p=>p.e))/* QA252: 박수처럼 이모지만 있으면 좌우 여백 없이 딱 맞게 */;
  const tw=Math.max(...lines.map(l=>emoW(x,onlyE?l.trim():l,f,ef))),w=Math.ceil(onlyE?tw:S?tw:Math.max(tw,60))+2*px,h=Math.ceil(Math.max(lines.length*lh+2*py,minH)),top=(h-lines.length*lh)/2;
- const Q=Math.min(2,Math.max(1,window.devicePixelRatio||1))/* 12/12 서인님(말풍선 글자가 팝오버보다 흐림): 고해상도 화면 배율만큼 선명하게 그림 */;c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);x.scale(Q,Q);x.font=f;setLS()/* 캔버스 크기를 다시 정하면 상태가 지워지므로 다시 적용 */;x.fillStyle=S?S.bg:'#FFFFFF';x.beginPath();x.roundRect?x.roundRect(0,0,w,h,rad):x.rect(0,0,w,h);x.fill();
+ const Q=Math.min(2,Math.max(1,(typeof window!=='undefined'&&window.devicePixelRatio)||1))/* 12/12 서인님(말풍선 글자가 팝오버보다 흐림): 고해상도 화면 배율만큼 선명하게 그림 */;c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);x.scale(Q,Q);x.font=f;setLS()/* 캔버스 크기를 다시 정하면 상태가 지워지므로 다시 적용 */;x.fillStyle=S?S.bg:'#FFFFFF';x.beginPath();x.roundRect?x.roundRect(0,0,w,h,rad):x.rect(0,0,w,h);x.fill();
  x.fillStyle=S?S.ink:'#2a1418';x.textBaseline='middle';lines.forEach((l,i)=>emoDraw(x,onlyE?l.trim():l,px,top+lh*i+lh/2,f,ef));
  const tx=new THREE.CanvasTexture(c);tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter/* 12/12: 축소용 흐림 단계(밉맵) 끔 — 글자가 뭉개져 얇아 보이던 원인 */;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));
  sprite.scale.set(w/96,h/96,1)/* QA86 · 12/12: 캔버스 1px 의 월드 크기는 고정(= 예전 기준 글자 24px 에서의 .8/(24×3.2)). 글자 크기를 fs 로 나누던 방식은 토큰 글자 크기를 바꿔도 화면 글자 크기가 그대로였음 */;sprite.renderOrder=11;return sprite;

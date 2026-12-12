@@ -111,7 +111,7 @@ test('the ticket side table registers two facing usable seats in the same layout
   assert.equal(items[0][1], 'ticket-side-table'); assert(seats.every(p => p[1] > 13.3));
 });
 test('long NPC speech keeps every character across wrapped lines with no generated ellipsis', () => {
-  const printed = [], drawing = { measureText: s => ({ width: Array.from(s).length * 24 }), beginPath() {}, roundRect() {}, fill() {}, fillText: t => printed.push(t) },
+  const printed = [], drawing = { measureText: s => ({ width: Array.from(s).length * 24 }), scale() {}/* 12/12: 고해상도 배율 */, beginPath() {}, roundRect() {}, fill() {}, fillText: t => printed.push(t) },
     ctx = { qa78Fix: s => s, Math, document: { createElement: () => ({ getContext: () => drawing }) }, THREE: { CanvasTexture: class {}, SpriteMaterial: class {}, Sprite: class { constructor() { this.scale = { set() {} }; } } } };
   vm.createContext(ctx); vm.runInContext(part('function bubble(t)', 'function sayB('), ctx);
   const text = '안녕하세요. 저는 영화관에서 여러분을 기다리고 있었어요. 이 긴 자기소개는 끝까지 보이며 마침표까지 모두 남아 있어야 합니다.';

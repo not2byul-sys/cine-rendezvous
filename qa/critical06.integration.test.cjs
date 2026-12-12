@@ -190,11 +190,12 @@ test('quiz attempts are high, medium, then always low, including after reload', 
 test('a wrong answer provides a direct retry and stale right-answer timers cannot open an invitation', () => {
   const { ctx } = quizContext(), tasks = [], calls = [], buttons = Array.from({length:4}, () => {const classes=new Set(['cine-choice-row']);return {disabled:false,dataset:{},classList:{add:(...names)=>names.forEach(n=>classes.add(n)),contains:n=>classes.has(n)}}});
   const pn = { hidden: false, dataset: { k: 'quiz' }, querySelector: () => ({ insertAdjacentHTML: (...args) => calls.push(args) }) };
-  Object.assign(ctx, { A: {}, BUFF: null, document: { querySelectorAll: () => buttons }, $: () => pn, toast() {}, sayB() {}, setTimeout: f => tasks.push(f), openPanel: k => calls.push(k) });
+  /* 12/12 칸반 71: 퀴즈는 공통 POV — 다시 풀기는 CinePovQuiz.action, 초대는 POV 가 열려 있을 때만 */let povOpen=true;const CinePovQuiz={isOpen:k=>povOpen&&k==='quiz',close:()=>{povOpen=false},action:(label,fn)=>calls.push(['action',label,fn])};
+  Object.assign(ctx, { A: {}, BUFF: null, CinePovQuiz, document: { querySelectorAll: () => buttons }, $: () => pn, toast() {}, sayB() {}, setTimeout: f => tasks.push(f), openPanel: k => calls.push(k) });
   vm.runInContext('Object.assign(A,{' + section(' quizans:d=>', '\n invaccept:') + '});', ctx);
   let round = ctx.nextQuiz(); const wrong=(round.q[2]+1)%4; ctx.A.quizans({ i: wrong });
   assert(buttons.every(b=>b.disabled)); assert.equal(buttons[round.q[2]].dataset.state,'correct'); assert.equal(buttons[wrong].dataset.state,'wrong'); assert(buttons[round.q[2]].classList.contains('ok')); assert(buttons[wrong].classList.contains('no'));
-  assert(calls.some(x => Array.isArray(x) && x[1].includes('quizretry')));
+  assert(calls.some(x => Array.isArray(x) && x[0]==='action' && x[1]==='다시 풀기'));
   ctx.A.quizretry(); assert(calls.includes('quiz'));
   round = ctx.nextQuiz(); ctx.A.quizans({ i: round.q[2] }); ctx.nextQuiz(); tasks[0]();
   assert(!calls.includes('invite'));

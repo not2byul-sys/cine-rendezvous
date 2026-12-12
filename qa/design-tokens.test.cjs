@@ -202,7 +202,7 @@ test('lobby HUD follows music-settings-left and channel-right Figma layout', () 
   /* 버튼 순서: 음악 → 설정 (Figma 「음악 · 설정」 묶음) */
   assert.match(js, /baseSys\.querySelector\('\[data-action=settings\]'\)\.before\(musicButton\)/);
   /* PC: 채널 왼쪽 20, 음악·설정 오른쪽 22, 채널 메뉴는 채널 아래(왼쪽) */
-  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:max\(20px,[^;]+;right:auto;/);
+  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:max\((?:20px|var\(--spacing-20\)),[^;]+;right:auto;/);
   assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\(22px,[^;]+;justify-content:flex-end\}/);
   assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\(20px,[^;]+;right:auto\}/);
   /* 모바일: 좌우 12 */

@@ -14,7 +14,7 @@ test('QA484: 데모의 가짜 데이터·테스트 문구·localStorage 시뮬�
  assert.ok(!proto.includes('cinema-demo-reviews')&&!proto.includes('sample-polaroid'))});
 test('QA484: 가방 = 간식·티켓·수첩(소문/감상기록), 수집함 = 소품·카드·패키지·사진첩',()=>{
  assert.ok(inv.includes("bag:[['snack','간식'],['ticket','티켓'],['notebook','수첩']]"));assert.ok(inv.includes("notebook:[['etc','소품'],['people','카드'],['wrap','패키지'],['photo','사진첩']]"));
- /* 12/04: 리뷰 비노출 — 수첩 메뉴는 소문만, 감상기록 탭 없음 */assert.ok(inv.includes("of [['things','소문']]"));assert.ok(!inv.includes("['reviews','감상기록']"),'수첩에 감상기록 탭이 남아 있으면 안 됨');
+ /* 12/04: 리뷰 비노출 · 12/12 서인님: 수첩의 「소문」 하위 탭 제목도 삭제 */assert.ok(!inv.includes("of [['things','소문']]"),'수첩 하위 탭(소문) 없음');assert.ok(!inv.includes("['reviews','감상기록']"),'수첩에 감상기록 탭이 남아 있으면 안 됨');
  for(const k of ['aic.keeps','aic.memos','aic.wraps','aic.tickets','qa68List','qa255Cards','HELD'])assert.ok(inv.includes(k),'기존 저장 위치를 그대로 읽어야 한다: '+k)});
 test('QA484: 운영 진입점은 그대로 두고 화면만 바꿔 끼운다',()=>{
  assert.ok(html.includes('A.book=()=>window.qa270.openBook();A.bag=()=>window.qa270.openBag();'));assert.ok(inv.includes('window.qa270.openBag=')&&inv.includes('PANELS.tt=function'));
@@ -59,7 +59,7 @@ test('QA484: 미리보기 얼굴색 — 로비 조명 상쇄값을 미리보기�
  assert.strictEqual(html.split('qa484PV(').length-1,3,'꾸미기 미리보기 2곳 + 첫 입장 1곳');assert.ok(html.includes('try{clayObject(a);charTone(a)}catch(e){}'));
  assert.ok(html.includes('m.userData.keep||m.userData.clay'),'복제한 재질에 색 보정을 두 번 하지 않는다')});
 test('QA484: 추가 화면 — 편집 창·화질·채널·상영관·선물·안내창',()=>{const more=rd('ui545/more.js'),ed=rd('ui545/editor.js');
- for(const n of ['캐릭터 꾸미기','액세서리','part-picker part-picker-inline accessory-picker','vc-name-field','renderPreview','save(value)'])assert.ok(ed.includes(n),n);
+ for(const n of ['캐릭터 꾸미기','액세서리','part-picker part-picker-inline cine-editor-options__parts'/* 12/12 칸반 79: 액세서리 = 바로가기 칩 + 부위별 묶음 */,'vc-name-field','renderPreview','save(value)'])assert.ok(ed.includes(n),n);
  assert.ok(html.includes("await import(window.UI545?'./ui545/editor.js':'./editor/editor.js')"));
  assert.ok(html.includes("const q=window.QA484Q;if(q&&q!=='auto')")&&app.includes("['auto','자동'],['high','높음'],['mid','보통'],['low','낮음']"),'화질 설정은 실제 해상도 배율에 연결');
  assert.ok(app.includes('CFG.CHANNELS.length')&&app.includes('hud.setOccupancy({[cur]:n})'),'채널 5개 · 실제 접속 인원만 표시');
@@ -75,9 +75,10 @@ test('QA484 디자인 동기화: 초대장은 전체 획득 덮개, 덮개 중�
  assert.ok(pan.includes('invite:true')&&pan.includes('A.invaccept({})')&&pan.includes("'수락하고 입장하기'"));
  /* 12/05(0eee1b5): 말풍선은 그리지 않는 층(31)으로 옮기고, 0번 층으로 덮어쓰지 않고 원래 레이어 마스크를 기억했다가 그대로 되돌린다(동작 검증은 qa/full-cover-ui.cjs) */assert.ok(more.includes('coverBubbleMasks.set(o,o.layers.mask);o.layers.set(31)')&&more.includes('o.layers.mask=mask'),'말풍선은 그리지 않는 층으로 옮겼다가 원래 마스크로 되돌린다');assert.ok(!more.includes('layers.set(0)'),'되돌릴 때 0번 층으로 덮어쓰면 다른 층에 있던 물체가 바뀐다');
  assert.ok(css.includes('html.ui545-cover body #ctxbar[id][id][id][id]'))});
-test('QA484 디자인 동기화: 퀴즈는 원본 구조, 채점은 운영 버튼 그대로',()=>{const more=rd('ui545/more.js');
- for(const n of ['quiz-head','quiz-question','quiz-answer',"'영화 퀴즈'",'qa194Portrait'])assert.ok(more.includes(n),n);
- assert.ok(!more.includes('sample-alfredo'));assert.ok(html.includes('data-a="quizans"'))});
+test('QA484 디자인 동기화: 퀴즈는 공통 POV(71), 채점은 운영 함수 그대로',()=>{const more=rd('ui545/more.js'),pov=rd('ui545/pov-quiz.js');
+ /* 12/12 칸반 71: 알프레도 · 자판기 · 아지트 입구 퀴즈는 공통 POV(ui545/pov-quiz.js)로 옮김 — 운영 #pn 재배치 코드는 삭제 */assert.ok(!more.includes('quiz-head'),'운영 #pn 퀴즈 재배치 코드 없음');
+ for(const n of ['cine-pov-quiz__media','cine-pov-quiz__question','cine-pov-quiz__choices','cine-choice-row',"media:'pov'"])assert.ok(pov.includes(n),n);
+ assert.ok(!more.includes('sample-alfredo'));assert.ok(html.includes("act:'quizans'")&&html.includes("CinePovQuiz.open({key:'quiz'"))});
 test('QA484 디자인 동기화: 좌석표는 4+4 규격, 매표소는 공통 버건디 모달',()=>{
  assert.ok(css.includes('grid-template-columns:repeat(4,1fr) 9px repeat(4,1fr)')&&css.includes('width:270px!important'));
  /* 12/04: 매표소는 크림 테마가 아니라 공통 버건디 모달(.vc-booth) — 크림 전용 규칙은 없어야 함 */assert.ok(/background:(?:#542932|var\(--cine-wine,#542932\))!important/.test(css)/* G1: 같은 값의 토큰 연결(var(--cine-wine,#542932))도 인정 */&&css.includes('.vc-booth .tcw{display:grid;gap:12px;'));assert.ok(!css.includes(':has(.tcw){--modal-bg:#f5ebdf')&&!css.includes(':has(.tcw) .phd .x{color:#28171d!important}'),'매표소 크림 테마 규칙이 남아 있으면 안 됨');

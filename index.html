@@ -2902,7 +2902,7 @@ const NPCS=[],NPCF={};
   if(i<2&&cafes[i]){const pick=cafes[i];c.position.set(pick.x,pick.y||0,pick.z);c.userData.home=pick;pick.taken=c;setTimeout(()=>{pick.taken=null;sit(c,pick)},0)}
   else{const q=QUIET[(i-2)%QUIET.length];c.position.set(q[0],0,q[1]);c.rotation.y=q[2];c.userData.roamHome=c.position.clone()}})}
 /* 홍보물존 상주 NPC 「알프레도」: 대기석 한 자리에 늘 앉아 있음(비켜주지 않음). 유저가 대기석에 앉으면 영화 상식·질문을 들려줌 */
-function bubble(t){
+function bubble(t,more){
  /* 14-C-5: 크기 · 여백 · 색은 마스터 .cine-speech(516:965) 계산값 × 1.6(캔버스 배율, 기존 화면 크기 유지) */const m=typeof cineMaster==='function'?cineMaster():null,S=m&&m.sp,M=1.6;
  /* 12/12 칸반(말풍선 폰트 토큰): 글꼴 · 자간도 마스터 계산값을 그대로 쓰고, 측정 · 그리기 모두 같은 자간 */const fam=S&&S.family?S.family:'"Noto Sans KR",sans-serif',LS=S?S.ls*M:0;
  const fs=S?S.fs*M:24,lh=S?S.lh*M:32,px=S?S.px*M:18,py=S?S.pt*M:12,rad=S?S.r*M:18,minH=S?S.minH*M:0,fw=S?S.fw:400,maxW=fs*16,c=document.createElement('canvas'),x=c.getContext('2d'),f=`${fw} ${fs}px ${fam}`/* QA294: 말풍선 글자 한 단계 얇게 */;const ef=`${fw} ${Math.round(fs*1.15)}px ${fam}`;
@@ -2913,17 +2913,28 @@ function bubble(t){
  }
  if(cur||!lines.length)lines.push(cur);
  const onlyE=lines.every(l=>!l.replace(/\s/g,'')||emoSplit(l.replace(/\s/g,'')).every(p=>p.e))/* QA252: 박수처럼 이모지만 있으면 좌우 여백 없이 딱 맞게 */;
- const tw=Math.max(...lines.map(l=>emoW(x,onlyE?l.trim():l,f,ef))),w=Math.ceil(onlyE?tw:S?tw:Math.max(tw,60))+2*px,h=Math.ceil(Math.max(lines.length*lh+2*py,minH)),top=(h-lines.length*lh)/2;
+ const IC=more?Math.round(fs*1.15):0,IG=more?Math.round(4*M):0/* 12/12: 이어서 읽기 화살표(글자 크기 정도) */;const tw=Math.max(...lines.map(l=>emoW(x,onlyE?l.trim():l,f,ef))),lastW=emoW(x,lines[lines.length-1],f,ef),tw2=more?Math.max(tw,lastW+IG+IC):tw,w=Math.ceil(onlyE?tw2:S?tw2:Math.max(tw2,60))+2*px,h=Math.ceil(Math.max(lines.length*lh+2*py,minH)),top=(h-lines.length*lh)/2;
  const Q=Math.min(2,Math.max(1,window.devicePixelRatio||1))/* 12/12 서인님(말풍선 글자가 팝오버보다 흐림): 고해상도 화면 배율만큼 선명하게 그림 */;c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);x.scale(Q,Q);x.font=f;setLS()/* 캔버스 크기를 다시 정하면 상태가 지워지므로 다시 적용 */;x.fillStyle=S?S.bg:'#FFFFFF';x.beginPath();x.roundRect?x.roundRect(0,0,w,h,rad):x.rect(0,0,w,h);x.fill();
  x.fillStyle=S?S.ink:'#2a1418';x.textBaseline='middle';lines.forEach((l,i)=>emoDraw(x,onlyE?l.trim():l,px,top+lh*i+lh/2,f,ef));
+ if(more){/* lucide chevron-right(24 격자)를 마지막 줄 오른쪽 끝에 */const cy=top+lh*(lines.length-1)+lh/2,cx=w-px-IC,k=IC/24;x.save();x.strokeStyle=S?S.ink:'#2a1418';x.lineWidth=2*k*1.1;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(cx+9*k,cy-6*k);x.lineTo(cx+15*k,cy);x.lineTo(cx+9*k,cy+6*k);x.stroke();x.restore()}
  const tx=new THREE.CanvasTexture(c);tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter/* 12/12: 축소용 흐림 단계(밉맵) 끔 — 글자가 뭉개져 얇아 보이던 원인 */;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));
  sprite.scale.set(w/96,h/96,1)/* QA86 · 12/12: 캔버스 1px 의 월드 크기는 고정(= 예전 기준 글자 24px 에서의 .8/(24×3.2)). 글자 크기를 fs 로 나누던 방식은 토큰 글자 크기를 바꿔도 화면 글자 크기가 그대로였음 */;sprite.renderOrder=11;return sprite;
 }
 /* QA252: 이모지는 글자보다 약 2px 크게 — 말풍선·이름표 공통 */function emoSplit(s){const r=[];for(const ch of String(s)){const e=/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200D\uFE0F]/u.test(ch);const L=r[r.length-1];if(L&&L.e===e)L.t+=ch;else r.push({t:ch,e})}return r}
 function emoW(x,s,f,ef){let w=0;emoSplit(s).forEach(p=>{x.font=p.e?ef:f;w+=x.measureText(p.t).width});x.font=f;return w}
 function emoDraw(x,s,X,Y,f,ef){emoSplit(s).forEach(p=>{x.font=p.e?ef:f;x.fillText(p.t,X,Y);X+=x.measureText(p.t).width});x.font=f}
-function sayB(c,t,dur=5){dur=Math.max(1,Math.min(dur,20));if(!String(noEmo(txT(t))||'').trim())return;const u=c.userData;qa481One(c);if(u.b)c.remove(u.b);const s=bubble(noEmo(txT(t)));qa78Bubble(c,s);c.add(s);u.b=s;u.bt=dur;setTimeout(()=>{if(u.b===s){c.remove(s);u.b=null}},dur*1000+400)}
-function sayX(c,t,dur=5){/* QA240: 이모지 그대로 보이는 말풍선 */const u=c.userData;qa481One(c);if(u.b)c.remove(u.b);const s=bubble(String(t));qa78Bubble(c,s);c.add(s);u.b=s;u.bt=dur;setTimeout(()=>{if(u.b===s){c.remove(s);u.b=null}},dur*1000+400)}
+/* 12/12 서인님: 말풍선 한 장은 100자까지. 넘으면 문장 끝에서 나눠 다음 장으로 — 오른쪽 아래 화살표(이어서 읽기), 말풍선을 누르면 다음 장, 그냥 두면 읽을 시간이 지난 뒤 넘어감 */
+const BUB_MAX=100,BPAGED=new Set();
+function qaPages(t){t=String(t||'').trim();if(t.length<=BUB_MAX)return [t];const sen=t.match(/[^.!?…。]+[.!?…。]*["”’」』)\]]*\s*|[.!?…。]+\s*/g)||[t],out=[];let cur='';const push=()=>{if(cur.trim())out.push(cur.trim());cur=''};
+ sen.forEach(x=>{if((cur+x).length<=BUB_MAX){cur+=x;return}push();while(x.length>BUB_MAX){let k=x.lastIndexOf(' ',BUB_MAX);if(k<BUB_MAX*.5)k=BUB_MAX;out.push(x.slice(0,k).trim());x=x.slice(k)}cur=x});push();return out}
+function qaSayPages(c,pages,dur,i=0){const u=c.userData;qa481One(c);if(u.b){BPAGED.delete(u.b);c.remove(u.b)}const more=i<pages.length-1,total=pages.join('').length||1,d=pages.length>1?Math.max(4,dur*pages[i].length/total):dur;const s=bubble(pages[i],more);qa78Bubble(c,s);c.add(s);u.b=s;u.bt=d;
+ const next=()=>{if(u.b!==s)return;BPAGED.delete(s);qaSayPages(c,pages,dur,i+1)};if(more){s.userData.next=next;BPAGED.add(s)}
+ setTimeout(()=>{if(u.b!==s)return;if(more)next();else{c.remove(s);u.b=null}},d*1000+400)}
+/* 이어서 읽기: 말풍선을 탭하면 다음 장(걷기 · 선택보다 먼저 받아 그 탭은 소비) */
+{let bd=null;const BRC=new THREE.Raycaster(),BV=new THREE.Vector2();addEventListener('pointerdown',e=>{bd=BPAGED.size?{x:e.clientX,y:e.clientY,t:performance.now()}:null},true);
+ addEventListener('pointerup',e=>{if(!bd||!BPAGED.size||typeof C==='undefined'||Math.hypot(e.clientX-bd.x,e.clientY-bd.y)>8||performance.now()-bd.t>700)return;const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el.tagName!=='CANVAS')return;const bs=[...BPAGED].filter(b=>b.parent&&b.visible);if(!bs.length)return;BV.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);BRC.setFromCamera(BV,C);const h=BRC.intersectObjects(bs,false);if(!h.length)return;e.stopImmediatePropagation();e.preventDefault();bd=null;h[0].object.userData.next()},true)}
+function sayB(c,t,dur=5){dur=Math.max(1,Math.min(dur,20));if(!String(noEmo(txT(t))||'').trim())return;qaSayPages(c,qaPages(noEmo(txT(t))),dur)}
+function sayX(c,t,dur=5){/* QA240: 이모지 그대로 보이는 말풍선 · 12/12: 100자 넘으면 이어서 읽기 */qaSayPages(c,qaPages(String(t)),dur)}
 const TRIVIA=['최초의 유료 영화 상영은 1895년 파리, 뤼미에르 형제였어요','「열차의 도착」을 보고 관객이 놀라 피했다는 전설, 들어봤어요?','유성영화 시대는 1927년 「재즈 싱어」로 열렸죠','「오즈의 마법사」에서 흑백이 컬러로 바뀌는 순간, 기억나요?','「시민 케인」의 마지막 말 \'로즈버드\'… 뭔지 아세요?','히치콕 감독은 자기 영화에 늘 잠깐씩 얼굴을 비췄어요. 찾아보는 재미가 있죠','칸 최고상은 황금종려상, 베를린은 황금곰상, 베니스는 황금사자상!','「기생충」은 아카데미 작품상을 받은 첫 비영어 영화예요','필름 영화는 1초에 24프레임으로 돌아가요','누벨바그 하면 고다르와 트뤼포죠. 「네 멋대로 해라」 봤어요?','부산국제영화제는 1996년에 처음 열렸어요','「하녀」(1960), 김기영 감독의 걸작이에요. 지금 봐도 서늘하죠','「8월의 크리스마스」(1998), 한국 멜로의 교과서 같은 작품이에요','시네마스코프 와이드스크린은 1953년 「성의」로 처음 선보였어요','미국에선 팝콘을 먹으면서 영화를 본다더라고요'/* QA463 */,'아카데미 시상식은 1929년에 처음 열렸어요','「메트로폴리스」(1927)는 SF 영화의 출발점 같은 작품이에요','「라라랜드」 오프닝은 실제 고속도로 램프에서 찍었어요','「시네마 천국」 마지막 키스 장면 몽타주… 볼 때마다 울컥해요','이런 단관 극장, 요즘은 정말 귀하답니다','질문! 극장에서 처음 본 영화가 뭐였어요?','질문! 인생 영화를 딱 한 편만 꼽는다면?','질문! 엔딩 크레딧은 끝까지 보는 편이에요?','질문! 혼자 보는 영화, 좋아해요?','질문! 흑백 영화도 즐겨 보나요?'].sort(()=>Math.random()-.5);
 const BUFF=mk('알프레도 할아버지',0x5b3a2a,{ch:'C01',critic:true,coat:0x776653,pat:['hound',0x776653,0x635644],vest:0x665e4b,shirt:0xe6dcc7,tie:null,pants:0x4a4540,hat:'beret',hatc:0x4b443d,scarf:0x754b43,camera:false,bag:null,glasses:0x594b38,stache:null,hair:0xb2aaa0,hs:'short'});BUFF.userData.buff=1;NPCS.push(BUFF);
 {const sp=SPOTS.filter(q=>q.kind==='sofa'&&q.zone==='L0'&&!q.taken&&q.x>-7&&q.z<9&&q.z>BF+.3/* 12/11 18:52 서인님: 살롱 소파가 생기면서 알프레도 할아버지가 살롱으로 옮겨 앉던 것 → 원래 로비 의자 자리 */).sort((a,b)=>a.x-b.x)[0];if(sp){sp.taken=BUFF;BUFF.userData.home=sp;setTimeout(()=>{sp.taken=null;sit(BUFF,sp)},0)}}
@@ -6298,7 +6309,7 @@ body:not(.cineseat):has(#ctxbar:not([hidden])) #qa127map{bottom:calc(env(safe-ar
 <script id="qa194-js">/* QA194: 말풍선 정리(내 앞을 지나는 큰 말풍선 숨김·화면 크기 상한·겹치면 위로 비켜 쌓기) · 입구 분홍 발판 · 창가 사진 찍기+캐릭터 클로즈업 · NPC 대화 시 영화 카드 획득 */
 (function(){
  /* 1) 말풍선 */
- const BUBS=new Set(),_bub=window.bubble;if(typeof _bub==='function')window.bubble=function(t){const s=_bub(t);try{if(false){/* QA343 모바일 1px 축소 → QA364에서 되돌림 */const k=13/14;s.scale.x*=k;s.scale.y*=k;if(s.userData.px){s.userData.px[0]*=k;s.userData.px[1]*=k}}BUBS.add(s);if(!s.userData.px)s.visible=false/* QA260: 크기 맞추기 전 첫 프레임에 크게 번쩍 보이지 않게 */}catch(e){}return s};
+ const BUBS=new Set(),_bub=window.bubble;if(typeof _bub==='function')window.bubble=function(t,more){const s=_bub(t,more)/* 12/12: 이어서 읽기 표시 전달 */;try{if(false){/* QA343 모바일 1px 축소 → QA364에서 되돌림 */const k=13/14;s.scale.x*=k;s.scale.y*=k;if(s.userData.px){s.userData.px[0]*=k;s.userData.px[1]*=k}}BUBS.add(s);if(!s.userData.px)s.visible=false/* QA260: 크기 맞추기 전 첫 프레임에 크게 번쩍 보이지 않게 */}catch(e){}return s};
  const V1=new THREE.Vector3(),V2=new THREE.Vector3(),V3=new THREE.Vector3(),WS=new THREE.Vector3();
  function tick(){try{if(typeof C==='undefined'||!C)return;const H=innerHeight,W=innerWidth,tf=2*Math.tan(C.fov*Math.PI/360),cam=C.position,dMe=me?cam.distanceTo(me.getWorldPosition(V3)):1e9,L=[];
   BUBS.forEach(s=>{if(!s.parent){BUBS.delete(s);return}const o=s.parent,u=s.userData;if(u.s0==null){u.s0=[s.scale.x,s.scale.y];u.cy0=s.center.y}

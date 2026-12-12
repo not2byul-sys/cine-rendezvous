@@ -3228,12 +3228,12 @@ function showPunch(tk){/* QA16·17: 펀칭 소리만 남기고 서랍·음성 �
 /* 12/11 칸반 24: 지금 입장하기 — 공통 Overlay(Figma 1683:26811 티켓 상세) 위에서 티켓에 구멍을 뚫고, 닫힌 뒤 상영관으로 걸어 들어간다. 사용한 티켓만 펀칭 상태로 저장 */
 let QA24_BUSY=false;
 async function qa24Enter(tk){if(!tk||QA24_BUSY)return;QA24_BUSY=true;try{closePanel();try{const m=window.UI545.modal;if(m.element&&m.element.querySelector('.vc-booth'))m.close('close',true)}catch(e){}if(me&&me.userData.seat)standUp(me,true);
-  if(!tk.punched){let ov=null;try{ov=window.UI545.inv.overlay({kind:'ticket',title:tk.title,ticket:tk},{})}catch(e){}
+  if(!tk.punched){let ov=null,go=null;const chose=new Promise(r=>go=r);/* 사용성 m14: 펀칭 뒤 저절로 닫지 않고 「입장하기」를 눌러 들어감 · 닫으면 입장하지 않음(펀칭은 저장) */try{ov=window.UI545.inv.overlay({kind:'ticket',title:tk.title,ticket:tk},{buttons:[['입장하기',()=>go(true),true,true]],onClose:()=>go(false)})}catch(e){}
    if(ov&&ov.element){await new Promise(r=>setTimeout(r,450));const point={x:Math.round(70+Math.random()*13),y:Math.round(11+Math.random()*6)};tk.punchX=point.x;tk.punchY=point.y;
     try{const old=ov.element.querySelector('.cine-ticket'),nu=window.cinemaTicketPreview({hall:tk.hn||'',title:tk.title||''},{punched:true,punchX:point.x,punchY:point.y,no:tcNo(tk.no)});if(old&&nu){old.replaceWith(nu);if(nu.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)nu.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:220})}}catch(e){}try{beep()}catch(e){}
-    await new Promise(r=>setTimeout(r,1300));try{ov.close()}catch(e){}}
+    var enter=await chose;try{ov.close()}catch(e){}}
    else await showPunch(tk);
-   const all=API.tickets(),saved=all.find(t=>t.id===tk.id);if(saved){saved.punchX=tk.punchX;saved.punchY=tk.punchY;store.set('aic.tickets',all)}API.punch(tk.id);refTK();QA86_JUST=tk.id}
+   const all=API.tickets(),saved=all.find(t=>t.id===tk.id);if(saved){saved.punchX=tk.punchX;saved.punchY=tk.punchY;store.set('aic.tickets',all)}API.punch(tk.id);refTK();QA86_JUST=tk.id;if(typeof enter!=='undefined'&&enter===false)return}
   enterHall(tk.id)}finally{QA24_BUSY=false}}
 let ENTER_TK=null;
 /* QA17: 티켓 없이 검표원 → 말풍선 안내 + 하단 네비 위 '매표소 가기' 버튼 */let QA17_NOTK=false;/* QA260: 다른 곳을 누르거나 움직이면 '매표소 가기' 칩 사라짐 */{const off=()=>{if(QA17_NOTK){QA17_NOTK=false;try{hudUpd()}catch(e){}}};addEventListener('pointerdown',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#ctxbar')))off()},true);addEventListener('keydown',e=>{if(/^(Arrow|Key[WASD])/.test(e.code))off()},true)}

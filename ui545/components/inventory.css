@@ -87,7 +87,7 @@
 .cine-slot[data-variant="editor-character"]{height:147px}
 .cine-slot[data-variant="editor-character"] .cine-slot__media{width:100%;height:116px;max-height:100%}/* 이름 한 줄(18)이 늘 보이도록 그림이 남은 높이 안에서 줄어든다 */
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__label{width:100%;padding:var(--spacing-0);align-items:center;background:none}
-.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__name{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;word-break:keep-all;text-align:center;/* 사용성 158: 이름은 두 줄까지(「마리니에르 · 나팔바지」가 한 줄 말줄임으로 잘리던 문제) — 그림이 남은 높이 안에서 줄어듦 */font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-slot__empty{color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-24)}
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"]):is([aria-pressed="true"],:focus-visible){outline:2px solid var(--cine-cream);outline-offset:-2px}
 @media(max-width:760px){.cine-slot[data-variant="editor-character"]{height:112px}.cine-slot[data-variant="editor-character"] .cine-slot__media{height:96px}}

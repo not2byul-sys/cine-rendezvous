@@ -63,7 +63,7 @@
 .vc-hud .vc-system [data-action=music]{position:relative}.vc-hud .vc-system [data-action=music][aria-pressed=true]{background:var(--cine-cream);border-color:rgba(245,235,223,.5);color:#542932}
 .vc-hud .vc-system [data-action=music][aria-pressed=true] img{filter:brightness(0) saturate(100%) invert(19%) sepia(22%) saturate(1554%) hue-rotate(300deg) brightness(92%) contrast(92%)}
 .vc-hud .vc-system [data-action=music][aria-pressed=false]{background:var(--vc-glass);color:var(--cine-cream)}
-.vc-music-slash{display:none;position:absolute;width:22px;height:1.5px;transform:rotate(-45deg);background:currentColor;box-shadow:0 0 0 1px #33261f;border-radius:2px;pointer-events:none}
+.vc-music-slash{display:none;position:absolute;width:calc(var(--cine-hud-icon) + var(--spacing-3));height:var(--cine-hud-icon-stroke);transform:rotate(45deg);background:currentColor;border-radius:var(--radius-2);pointer-events:none}/* 칸반 88: 삭선 = 본체 아이콘과 같은 색(currentColor) · 굵기(--cine-hud-icon-stroke). 외곽 그림자 없음 */
 .vc-hud [data-action=music][aria-pressed=false] .vc-music-slash{display:block}
 @media(max-width:699px){.vc-hud .vc-channel-menu{top:calc(max(12px,env(safe-area-inset-top)) + 44px)}}
 /* Preserve a small inset around option highlight and avoid overlap on compact screens. */
@@ -74,7 +74,6 @@
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]){position:relative;background:var(--vc-glass);border:1px solid rgba(245,235,223,.5);color:var(--cine-cream)}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=true]{background:var(--vc-glass);color:var(--cine-cream)}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]) img{filter:none!important}
-.vc-hud .vc-system button .vc-music-slash{display:none;width:21px;height:1.5px;background:#f5ebdf;box-shadow:0 0 0 1px #33261f;transform:rotate(45deg)}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=false] .vc-music-slash{display:block}
 
 /* V5.7 server-channel occupancy */

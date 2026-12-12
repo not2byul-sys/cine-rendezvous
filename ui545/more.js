@@ -21,8 +21,8 @@ U.openViewMode=()=>{const cur=safe(()=>FULL,0)?'video':viewMode,r=E('div','vc-ex
  modal.open({listPattern:'content',title:'관람 모드',content:r,buttons:[]})};
 
 /* ── 상영관: 좌석 · 상태 자막, 관람 중 4초 뒤 HUD 숨김 ── */
-const cap=E('div','vc-zone-caption');cap.hidden=true;layer.append(cap);let idleT=0;
-const arm=()=>{clearTimeout(idleT);layer.classList.remove('is-idle');const dock=layer.querySelector('.vc-dock');if(!layer.hidden&&dock&&dock.dataset.playing==='true')idleT=setTimeout(()=>{if(!D.querySelector('dialog[open]')&&$('pn').hidden)layer.classList.add('is-idle')},4000)};
+const cap=E('div','vc-zone-caption');cap.hidden=true;layer.append(cap);let idleT=0,revealAt=0;/* 사용성 141: 숨은 HUD 자리를 누른 첫 탭은 HUD 를 보여 주기만 하고 버튼을 누르지 않음 */addEventListener('click',e=>{if(revealAt&&performance.now()-revealAt<600&&e.target&&e.target.closest&&layer.contains(e.target)&&e.target.closest('button,a,[role=button]')){e.preventDefault();e.stopPropagation()}revealAt=0},true);
+const arm=e=>{clearTimeout(idleT);if(layer.classList.contains('is-idle')&&e&&(e.type==='pointerdown'||e.type==='touchstart'))revealAt=performance.now();layer.classList.remove('is-idle');const dock=layer.querySelector('.vc-dock');if(!layer.hidden&&dock&&dock.dataset.playing==='true')idleT=setTimeout(()=>{if(!D.querySelector('dialog[open]')&&$('pn').hidden)layer.classList.add('is-idle')},4000)};
 for(const t of ['pointermove','pointerdown','keydown','touchstart'])addEventListener(t,arm,{passive:true,capture:true});
 setInterval(()=>{safe(()=>{const inHall=!layer.hidden&&layer.dataset.zone==='hall',sp=me&&me.userData.seat,seated=inHall&&sp&&sp.kind==='cine';
   if(!seated){cap.hidden=true;return}const dock=layer.querySelector('.vc-dock'),playing=dock&&dock.dataset.playing==='true',paused=!playing&&!!(window.QA421P&&curSp),done=!!CINE_DONE;

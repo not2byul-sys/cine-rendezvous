@@ -94,7 +94,7 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
 })();
 /* 매표소: 공통 모달의 헤더·본문·버튼 사용. 티켓 그림·발권·펀칭 로직 유지. */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document,E=(t,c,s)=>{const n=D.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};
- const _b=PANELS.booth;U._prodBooth=_b;PANELS.booth=function(){closePanel();const root=E('div','vc-entry vc-booth cine-ticket-booth'),row=E('div','en-between');row.append(E('span','en-tag','상영 중인 작품'),E('span','en-tag','보유 '+TK.length+'/'+CFG.MAX_TICKETS+'장'));root.append(row);
+ const _b=PANELS.booth;U._prodBooth=_b;PANELS.booth=function(){closePanel();const root=E('div','vc-entry vc-booth cine-ticket-booth')/* 12/13 서인님: 「상영 중인 작품 · 보유 n/3장」 줄 삭제 */;
  for(const hl of CFG.HALLS){if(CLOSEDH.has(hl.id))continue;const sc=hallSC(hl);SC[sc.id]=sc;root.insertAdjacentHTML('beforeend',bkHTML(hl,sc))}
  {/* Figma Content / Description 1514:13975: 본문 15/22 */const desc=E('div','cine-content-description');desc.append(E('p','cine-content-description__body','상영 시간이 따로 없어요\n티켓을 받고 좌석에 앉으면 바로 시작돼요'));root.append(desc)}
  /* 12/11 칸반 24 · Figma 531:5908: 주 버튼은 본문 안 알약 버튼이 아니라 공통 모달 Footer(XLarge 54 · Primary) 하나. 상영관이 하나일 때 그대로 따르고, 둘 이상이면 티켓마다 버튼을 둔다 */
@@ -107,7 +107,7 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
  const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin'),art=pin&&pin.querySelector('.iv2');
    /* 원본: 전체 획득 오버레이(제목 · 운영 초대장 그림 · '수락하고 입장하기'). 그림은 운영이 만든 것을 그대로 옮기고, 수락은 운영 처리(A.invaccept) */
    if(art&&U.inv&&U.inv.overlay&&typeof A.invaccept==='function'){art.style.animation='none';art.style.width='100%';closePanel();
-    U.inv.overlay({kind:'keep',title:'영화클럽 초대장'},{reward:true,invite:true,title:'영화클럽 초대장을 받았어요.',art,buttons:[['수락하고 입장하기',()=>A.invaccept({}),true]]})}
+    U.inv.overlay({kind:'keep',title:'영화클럽 초대장'},{reward:true,invite:true,title:'영화클럽 초대장이 도착했어요.',art,buttons:[['수락하고 입장하기',()=>A.invaccept({}),true]]})}
    else if(pin&&pin.querySelector('.iv2-card')){const h=pin.querySelector('.phd h3'),b=pin.querySelector('button.iv-ok');if(h)h.textContent='영화클럽 초대장을 받았어요.';if(b&&/수락/.test(b.textContent))b.textContent='수락하고 입장하기'}}catch(e){}return r}})();
 /* 운영 공용 창의 주 버튼을 핸드오프 바닥줄([취소][주 버튼])로 — 주 버튼의 동작은 운영 그대로 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document;

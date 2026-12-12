@@ -98,12 +98,14 @@ const glassBtn=(label,icon,fn,cls,text)=>{const b=E('button',cls+' cine-hud-glas
 let zoneSig='';
 function renderZone(kind){const yt=$('cyt'),ex=$('qa384x'),vol=D.querySelector('#qa157vol input'),snd=$('qa133snd'),full=$('qa133full'),csnd=$('qa413snd'),mus=$('lobbyMusic');
  const sndOn=!!snd&&/끄기/.test(snd.getAttribute('aria-label')||snd.title||''),csndOn=!!csnd&&csnd.getAttribute('aria-pressed')==='true',musOn=!!mus&&mus.getAttribute('aria-pressed')==='true';
- const sig=[kind,shown(yt),shown(ex)&&ex.textContent,shown(vol),shown(snd),sndOn,shown(full),shown(csnd),csndOn,shown(mus),musOn,innerWidth<700].join('|');
+ /* 12/13 서인님: 상영관 · 아지트 상단에 영상 소리 켜기/끄기 버튼(HUD 수정 건) — 상영관 = 영화 소리(ytMuted · 운영 #snd), 아지트 = 스크린 영상 소리(운영 #qa413snd, 없으면 영상 자체) */const filmOn=!safe(()=>ytMuted,true),clubV=safe(()=>CLV,null),clubOn=csnd?csndOn:!!clubV&&!clubV.muted;
+ const sig=[kind,shown(yt),shown(ex)&&ex.textContent,shown(vol),shown(snd),sndOn,filmOn,shown(full),shown(csnd),csndOn,clubOn,shown(mus),musOn,innerWidth<700].join('|');
  if(sig!==zoneSig){zoneSig=sig;layer.dataset.zone=kind==='hall'?'hall':'club';zLeft.replaceChildren();zSys.replaceChildren();
   if(kind==='hall'){if(shown(yt))zLeft.append(glassBtn('유튜브에서 보기',pathIcon('external'),()=>press($('cyt')),'vc-glass'));
+   {const sound=glassBtn(filmOn?'영화 소리 끄기':'영화 소리 켜기',sysIcon('mute'),()=>{const vf_=safe(()=>vf,null);safe(()=>{if(snd)press(snd);else $('snd').onclick()});safe(()=>{if(!ytMuted){const V=safe(()=>VOL(),1);if(vf_&&!vf_.hidden){vf_.muted=false;vf_.play().catch(()=>{})}else if(yt){yt.unMute();if(yt.getPlayerState&&yt.getPlayerState()!==1&&D.body.classList.contains('qa135play'))yt.playVideo()}$('qa175snd')?.remove()}});syncSoon()},'vc-glass',false);sound.setAttribute('aria-pressed',String(filmOn));sound.dataset.action='mute';if(!filmOn)sound.classList.add('off');zSys.append(sound)}
    if(shown(full))zSys.append(glassBtn('관람 모드',pathIcon('full'),()=>{if(U.openViewMode)U.openViewMode();else press($('qa133full'));syncSoon()},'vc-glass',false));zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   else{if(shown(ex))zLeft.append(glassBtn(ex.textContent.trim()||'나가기',pathIcon('exit'),()=>press($('qa384x')),'vc-glass'));
-   if(kind==='club'&&shown(csnd)){const sound=glassBtn(csndOn?'소리 끄기':'소리 켜기',sysIcon('mute'),()=>{press($('qa413snd'));syncSoon()},'vc-glass',false);sound.setAttribute('aria-pressed',String(csndOn));sound.dataset.action='mute';if(!csndOn)sound.classList.add('off');zSys.append(sound)}
+   if(kind==='club'&&(shown(csnd)||clubV)){const sound=glassBtn(clubOn?'소리 끄기':'소리 켜기',sysIcon('mute'),()=>{if(csnd)press(csnd);else safe(()=>{CLV.muted=!CLV.muted;window.__clubMutedByUser=CLV.muted;if(!CLV.muted){CLV.volume=1;CLV.play().catch(()=>{})}});syncSoon()},'vc-glass',false);sound.setAttribute('aria-pressed',String(clubOn));sound.dataset.action='mute';if(!clubOn)sound.classList.add('off');zSys.append(sound)}
    zSys.append(glassBtn('설정',sysIcon('settings'),()=>openSettings(),'vc-glass',false))}
   setH(zLeft,!zLeft.childElementCount);setH(zSys,!zSys.childElementCount)}
  mirrorDock(zDock,kind==='hall',kind==='club')}
@@ -130,13 +132,12 @@ new MutationObserver(syncSoon).observe(D.body,{subtree:true,childList:true,attri
 setInterval(()=>safe(sync),600);addEventListener('resize',syncSoon);
 
 /* ── 도움말 · 설정 ─────────────────────────────────────── */
-/* 칸반 96 P1: 조작 안내를 입력 방식(터치·마우스)에 맞춰 나눈다 — 공통 섹션·라벨 행 구조 재사용 */
+/* 칸반 96 P1 · 12/13 #9 7657832803: 조작 안내 — 입력 방식(터치·마우스)별, 눌리는 행처럼 보이지 않는 안내 카드(키캡 + 설명) */
 function openHelp(){activeKey='help';const touch=safe(()=>matchMedia('(pointer:coarse)').matches,false)||('ontouchstart' in window&&!safe(()=>matchMedia('(pointer:fine)').matches,false));
- const rows=touch?[['이동','바닥이나 오브젝트를 탭하세요'],['둘러보기','화면을 한 손가락으로 끌어요'],['확대·축소','두 손가락으로 벌리거나 모아요'],['대화','인물을 탭하면 다가가 말을 걸어요']]:[['이동','바닥이나 오브젝트를 클릭하세요'],['둘러보기','화면을 누른 채 끌어요'],['확대·축소','마우스 휠을 굴려요'],['대화','인물을 클릭하면 다가가 말을 걸어요'],['닫기','Esc 키로 열린 창을 닫아요']];
- const sec=E('div','vc-settings-group cine-content-section'),body=E('div','cine-content-section__body');sec.append(E('h3','cine-content-section__title',touch?'터치 조작':'마우스·키보드 조작'),body);
- for(const [k,v] of rows){const r=E('div','vc-settings-row cine-label-row'),t=E('div','vc-settings-label cine-label-row__text');t.append(E('strong','',k),E('small','',v));r.append(t);body.append(r)}
- const content=E('div','vc-settings cine-content-stack');content.append(sec);
- modal.open({notice:true,title:'조작 방법',description:touch?'멀리 있는 곳도 탭하면 알아서 걸어가요.':'멀리 있는 곳도 클릭하면 알아서 걸어가요.',content,buttons:[ok()]})}
+ const rows=touch?[['탭','이동','바닥이나 오브젝트를 탭하세요'],['끌기','둘러보기','화면을 한 손가락으로 끌어요'],['두 손가락','확대·축소','벌리거나 모아요'],['탭','대화','인물을 탭하면 다가가요']]:[['클릭','이동','바닥이나 오브젝트를 클릭하세요'],['드래그','둘러보기','화면을 누른 채 끌어요'],['휠','확대·축소','마우스 휠을 굴려요'],['클릭','대화','인물을 클릭하면 다가가요'],['Esc','닫기','열린 창을 닫아요']];
+ const list=E('ul','cine-help-list');list.setAttribute('aria-label',touch?'터치 조작':'마우스·키보드 조작');
+ for(const [key,k,v] of rows){const li=E('li','cine-help-item'),kc=E('kbd','cine-help-item__key',key),t=E('div','cine-help-item__text');t.append(E('strong','',k),E('span','',v));li.append(kc,t);list.append(li)}
+ modal.open({notice:true,title:'조작 방법',description:touch?'멀리 있는 곳도 탭하면 알아서 걸어가요.':'멀리 있는 곳도 클릭하면 알아서 걸어가요.',content:list,buttons:[ok()]})}
 LUC['chevron-right']='<path d="m9 18 6-6-6-6"/>';
 U.chevronRight=()=>{
   const icon=E('span','vc-settings-chevron');

@@ -10,12 +10,14 @@
 .cine-overlay,dialog.cine-overlay::backdrop{--cine-overlay-dim:var(--cine-detail-backdrop);--cine-overlay-dim-blur:var(--cine-detail-blur)}/* 29: 공통 딤드 80% · 6px(tokens-compat.css) */
 .cine-overlay{position:relative;display:flex;align-items:center;justify-content:center;padding:var(--ds-ovg-viewport-padding-top) var(--ds-ovg-viewport-padding-x) var(--ds-ovg-viewport-padding-bottom);width:100%;min-height:0;color:var(--ds-color-semantic-text-on-dark);isolation:isolate}
 .cine-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cine-overlay-dim);backdrop-filter:blur(var(--cine-overlay-dim-blur));-webkit-backdrop-filter:blur(var(--cine-overlay-dim-blur))}
-.cine-overlay__stack{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-24);padding-top:var(--ds-ovg-content-padding-top);width:min(100%,var(--ds-rsp-detail-media-ratio-1-1-width));container-type:inline-size;text-align:center}
+.cine-overlay__stack{display:flex;flex-direction:column;align-items:center;gap:var(--ds-dim-size-overlay-media-to-copy-gap)/* 12/13 #9 7658824757: Media → Copy 60 (Figma 2067:15465 → size/overlay-reward-gap) */;padding-top:var(--ds-dim-primitive-number-0)/* Stack paddingTop 0 (Figma 1659:907) */;width:min(100%,var(--ds-rsp-detail-media-ratio-1-1-width));container-type:inline-size;text-align:center}
 .cine-overlay__title{margin:0;font-size:var(--type-size-20);line-height:calc(var(--ds-dim-primitive-number-30) * 1px);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-overlay__art{display:grid;place-items:center;width:var(--ds-rsp-detail-media-ratio-1-1-width);height:var(--ds-rsp-detail-media-ratio-1-1-height);max-width:100%;max-height:100cqw;aspect-ratio:1;padding-block:var(--avatar-gap-0);background:rgba(245,235,223,.1)}
 .cine-overlay__art>img{display:block;width:100%;height:100%;object-fit:contain}
 .cine-overlay__copy-wrap{display:flex;justify-content:center;width:100%;min-width:0}
-.cine-overlay__copy{display:flex;flex-direction:column;flex:0 1 auto;min-width:0;gap:var(--spacing-4);width:var(--ds-rsp-overlay-caption-max-width);max-width:var(--ds-rsp-overlay-caption-max-width)}
+.cine-overlay__copy{display:flex;flex-direction:column;flex:0 1 auto;min-width:0;gap:var(--ds-dim-size-overlay-copy-gap)/* 12/13: 제목 → 설명 4 (2067:15467) */;width:var(--ds-rsp-overlay-caption-max-width);max-width:var(--ds-rsp-overlay-caption-max-width)}
+/* 12/13 #9 7658645100: 오브제형 하단 묶음 = Copy → Actions 24 (2067:15466), 버튼 사이 8(기존 944:8758) */
+.cine-overlay__foot{display:flex;flex-direction:column;align-items:center;gap:var(--ds-dim-size-overlay-copy-to-actions-gap);width:100%;min-width:0}
 .cine-overlay__item{margin:0;font-size:var(--type-size-17);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-overlay__caption{margin:0;font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-overlay__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-dim-size-overlay-actions-gap)}
@@ -35,7 +37,7 @@
 .cine-bubble-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;contain:layout style}
 .cine-speech--world{position:absolute;left:0;top:0;width:max-content;max-width:16em;white-space:pre-wrap;word-break:keep-all;transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none}
 .cine-tooltip{display:inline-flex;align-items:center;justify-content:center;padding:var(--ds-dim-size-tooltip-padding-y) var(--ds-dim-size-tooltip-padding-x)/* 칸반 93 시멘틱(6/10), 높이 Hug */;gap:var(--ds-dim-size-tooltip-gap);border-radius:var(--cine-pill-radius);background:var(--color-foundation-141414-100);color:var(--ds-p-color-ffffff);font-family:var(--ds-type-semantic-tooltip-font-family);font-size:var(--ds-type-semantic-tooltip-font-size);line-height:var(--ds-type-semantic-tooltip-line-height);font-weight:var(--ds-type-semantic-tooltip-font-weight);letter-spacing:var(--ds-type-semantic-tooltip-letter-spacing)/* 칸반 93 시멘틱 12/16/500 */;box-shadow:var(--shadow-floating-soft)}
-.cine-notice-toast{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:var(--ds-dim-size-notice-toast-min-height);gap:var(--ds-dim-size-notice-toast-gap);padding:var(--ds-dim-size-notice-toast-padding-y) var(--ds-dim-size-notice-toast-padding-x)/* 칸반 93 시멘틱(10/16 · 최소 44) */;border-radius:var(--cine-pill-radius);background:var(--cine-bubble-bg);color:var(--cine-burgundy);font-family:var(--ds-type-semantic-notice-toast-font-family);font-size:var(--ds-type-semantic-notice-toast-font-size);line-height:var(--ds-type-semantic-notice-toast-line-height);font-weight:var(--ds-type-semantic-notice-toast-font-weight);letter-spacing:var(--ds-type-semantic-notice-toast-letter-spacing)/* 칸반 93 시멘틱 14/20/500 */;text-align:center;box-shadow:var(--shadow-floating-soft);overflow-wrap:anywhere}
+.cine-notice-toast{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-width:min(100%,calc(var(--ds-dim-primitive-number-160) * 1px))/* 12/13 서인님: 「잠겨 있어요」처럼 짧은 문구도 알약이 너무 작아지지 않게 최소 폭 160(실무 토스트 기준) */;min-height:var(--ds-dim-size-notice-toast-min-height);gap:var(--ds-dim-size-notice-toast-gap);padding:var(--ds-dim-size-notice-toast-padding-y) var(--ds-dim-size-notice-toast-padding-x)/* 칸반 93 시멘틱(10/16 · 최소 44) */;border-radius:var(--cine-pill-radius);background:var(--cine-bubble-bg);color:var(--cine-burgundy);font-family:var(--ds-type-semantic-notice-toast-font-family);font-size:var(--ds-type-semantic-notice-toast-font-size);line-height:var(--ds-type-semantic-notice-toast-line-height);font-weight:var(--ds-type-semantic-notice-toast-font-weight);letter-spacing:var(--ds-type-semantic-notice-toast-letter-spacing)/* 칸반 93 시멘틱 14/20/500 */;text-align:center;box-shadow:var(--shadow-floating-soft);overflow-wrap:anywhere}
 .cine-guide{filter:var(--shadow-floating-soft-drop)/* 칸반 89: 꼬리 포함 외곽에 한 번 */;position:relative;display:grid;place-items:start center;width:190px;max-width:100%;height:47px;padding-top:var(--spacing-10);color:var(--cine-nameplate-ink);font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-13);isolation:isolate}
 .cine-guide>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .cine-gift{filter:var(--shadow-floating-soft-drop)/* 칸반 89: 꼬리 포함 외곽에 한 번 */;position:relative;width:var(--size-notification-gift-body-width-260);max-width:100%;min-height:calc(var(--cine-modal-button-height) + 9.8px);padding:var(--spacing-0)}
@@ -60,7 +62,7 @@
    not a replacement for real textures; preserve actual asset IDs on wiring. */
 
 /* G3-2 runtime host for Common Overlay 993:8466. Native dialogs use one backdrop. */
-.cine-overlay[data-cine-overlay="runtime"]{position:fixed;inset:0;z-index:96;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;outline:none;background:transparent;overflow:auto;align-items:safe center;justify-content:center;--cine-overlay-media-w:var(--ds-rsp-detail-media-ratio-1-1-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-ratio-1-1-height)}
+.cine-overlay[data-cine-overlay="runtime"]{position:fixed;inset:0;z-index:96;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;outline:none;background:transparent;overflow:auto;align-items:safe center;justify-content:center;--cine-overlay-media-w:var(--ds-rsp-detail-media-ratio-1-1-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-ratio-1-1-height);--cine-overlay-media-ratio:auto}
 dialog.cine-overlay[data-cine-overlay="runtime"]:not([open]){display:none}
 dialog.cine-overlay[data-cine-overlay="runtime"]::before{content:none}
 dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine-overlay-dim);backdrop-filter:blur(var(--cine-overlay-dim-blur));-webkit-backdrop-filter:blur(var(--cine-overlay-dim-blur))}
@@ -72,11 +74,11 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 /* 카드 앞면(합성 이미지)의 외곽 radius — Special Media card-front 마스터와 같은 비율(카드 폭의 6.489%). Figma 534:5255 */
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="card"] .cine-overlay__art img{width:100%;height:100%;object-fit:contain;border-radius:calc(var(--cine-overlay-media-w) * .06489)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="photo"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-photo-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-photo-area-height)}
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="ticket"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-ticket-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-ticket-area-height)}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="ticket"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-ticket-area-width);--cine-overlay-media-h:auto;--cine-overlay-media-ratio:2/1/* 12/13 #9: 티켓은 실제 2:1 그림 높이에 Hug(PC 400×200 · 모바일 350×175) — 고정 영역 높이 330 해제 */}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="invitation"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-artwork-invitation-open-area-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-artwork-invitation-open-area-height)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="flexible"]{--cine-overlay-media-w:var(--ds-rsp-detail-media-reward-sample-width);--cine-overlay-media-h:var(--ds-rsp-detail-media-reward-min-height)}
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__stack{width:min(100%,max(var(--cine-overlay-media-w),var(--ds-rsp-overlay-caption-max-width)));flex:none;max-width:100%}
-.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art{width:min(100%,var(--cine-overlay-media-w));height:var(--cine-overlay-media-h);max-height:none;aspect-ratio:auto;min-height:0;min-width:0;position:relative;background:transparent;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art{width:min(100%,var(--cine-overlay-media-w));height:var(--cine-overlay-media-h);max-height:none;aspect-ratio:var(--cine-overlay-media-ratio);min-height:0;min-width:0;position:relative;background:transparent;grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="square"] .cine-overlay__art{height:min(var(--cine-overlay-media-h),100cqw);aspect-ratio:1}
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art>.iv-image{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;max-height:none;aspect-ratio:auto;background:transparent;padding:0;overflow:visible}
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;padding:0}
@@ -90,22 +92,22 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 /* 12/11 서인님 지시: 획득 · 상세 Overlay 에서는 포커스 표시를 그리지 않는다 */
 .cine-overlay[data-cine-overlay="runtime"] .cine-overlay__actions .cine-btn:focus-visible,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art:focus-visible,.cine-overlay[data-cine-overlay="runtime"] .cine-overlay__art:focus{outline:none}
 
-/* Item acquisition 534:5381 · same shared overlay, acquisition-specific top inset and Outline action. Keep existing callbacks and explicit discard available pending UX approval. */
-.cine-overlay[data-cine-variant="1484:13699"] .cine-overlay__stack{padding-top:calc(var(--ds-dim-primitive-number-15) * 1px)}
 
 /* Common Overlay POV variant (Figma 1484:13702); size and spacing remain token-bound. */
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"]{flex-direction:row;gap:0/* 71 · 29: POV 도 공통 딤드(80% · 6px) */;padding:var(--spacing-24) var(--spacing-16);box-sizing:border-box}
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--ds-rsp-detail-media-phone-pov-width));max-height:100%;padding-top:0;gap:var(--cine-pov-gap,var(--spacing-24));overflow-y:auto}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--cine-pov-stack-w,var(--ds-rsp-detail-media-phone-pov-width)))/* 퀴즈 POV 는 카드 폭(640)까지 */;max-height:100%;padding-top:0;gap:var(--cine-pov-gap,var(--spacing-24));overflow-y:auto}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art{width:var(--cine-pov-art-w,100%);height:auto;max-height:none;aspect-ratio:4/3;flex-shrink:0}
 /* 71(12/12): 퀴즈 공통 POV — Figma 2018:15437 · 2025:15448 · 2025:15464. 같은 POV 오버레이에 사진 칸 폭만 매개값으로(480), 간격 20 */
-.cine-pov-quiz{--cine-pov-art-w:min(100%,480px);--cine-pov-gap:var(--spacing-20)}
-.cine-pov-quiz__media{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:var(--radius-12);overflow:hidden;background:var(--cine-modal-secondary)}
-.cine-pov-quiz__image{width:100%;height:100%;object-fit:cover}
+.cine-pov-quiz{--cine-pov-art-w:min(100%,var(--ds-rsp-layout-modal-width-xl))/* 12/13 서인님: 카드 폭 = 가방 모달 폭(640), 높이는 4:3 그대로(480) */;--cine-pov-stack-w:var(--ds-rsp-layout-modal-width-xl);--cine-pov-gap:var(--spacing-20)}
+.cine-pov-quiz__media{position:relative;display:flex;flex-direction:column;width:100%;height:100%;border-radius:var(--radius-12);overflow:hidden;background:var(--cine-modal-secondary)}
+.cine-pov-quiz__image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32}/* 12/13: 사진은 카드 바탕(보기 · 칸이 위에 놓임) */
 .cine-pov-quiz__placeholder-icon{width:var(--spacing-32);height:var(--spacing-32)}
 .cine-pov-quiz__placeholder{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-8);padding:var(--spacing-24) var(--spacing-32);border:1px dashed var(--color-border-cream-30);border-radius:var(--radius-12);color:var(--cine-cream);font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui);letter-spacing:var(--type-tracking-12)}
-.cine-pov-quiz__question{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:calc(var(--ds-dim-primitive-number-80) * 1px);padding:var(--spacing-8) var(--spacing-16);box-sizing:border-box;background:var(--ds-pal-white);color:var(--cine-burgundy);text-align:center;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--type-tracking-15)}
+.cine-pov-quiz__question{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:calc(var(--ds-dim-primitive-number-80) * 1px);padding:var(--spacing-8) var(--spacing-16);box-sizing:border-box;background:var(--ds-pal-white);color:var(--cine-burgundy);text-align:center;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--type-tracking-15)}
 .cine-pov-quiz__question p{margin:0;overflow-wrap:anywhere}
-.cine-pov-quiz__body{width:100%}
+/* 12/13 서인님: 질문 띠 아래 카드 안 영역 — 보기 · 십자말 칸 · 확인 버튼 */
+.cine-pov-quiz__panel{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--spacing-12);padding:var(--spacing-24);box-sizing:border-box;overflow:auto}
+.cine-pov-quiz__panel>.cine-pov-quiz__choices{width:100%}
 .cine-pov-quiz__choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spacing-8)}
 .cine-pov-quiz__cross{display:flex;align-items:center;justify-content:center;gap:var(--spacing-8);flex-wrap:wrap}
 .cine-pov-quiz__cell{box-sizing:border-box;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:var(--radius-12);background:var(--color-ticket-paper);color:var(--cine-burgundy);text-align:center;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--type-tracking-15)}
@@ -113,6 +115,16 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 .cine-pov-quiz__cell[data-kind="input"]:focus-visible{outline:2px solid var(--cine-cream);outline-offset:2px}
 .cine-pov-quiz__cell[data-state="wrong"]{box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-color-semantic-feedback-error);color:var(--ds-color-semantic-feedback-error)}
 .cine-pov-quiz__cell[data-state="correct"]{background:var(--ds-color-semantic-feedback-quiz-correct-bg);color:var(--ds-color-semantic-feedback-quiz-correct-ink)}
+/* 12/13 서인님: 십자말 — POV 칸(흰 질문 띠 위) 안에 십자 모양 칸 + 확인 버튼. 칸 크기 · 색 · 상태는 위 .cine-pov-quiz__cell 그대로 */
+.cine-pov-quiz__board{display:flex;align-items:center;justify-content:center}
+.cine-pov-quiz__grid{display:grid;grid-template-columns:repeat(var(--cols),48px) auto;align-items:center;grid-template-rows:repeat(var(--rows),48px);gap:var(--spacing-6)}
+.cine-pov-quiz__cellwrap{position:relative;display:grid}
+.cine-pov-quiz__num{position:absolute;top:var(--spacing-2);left:var(--spacing-4);color:var(--cine-burgundy);font:var(--type-weight-medium) var(--type-size-10)/1 var(--type-family-ui);pointer-events:none;opacity:.7}
+.cine-pov-quiz__cell[data-kind="input"]:not([data-filled="true"]):not([data-state]){animation:cine-pov-blink 1s steps(1,end) infinite}
+@keyframes cine-pov-blink{0%{box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) var(--cine-burgundy)}50%{box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) transparent}}
+@media(prefers-reduced-motion:reduce){.cine-pov-quiz__cell[data-kind="input"]{animation:none;box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) var(--cine-burgundy)}}
+.cine-pov-quiz__submit{margin-left:var(--spacing-8)}
+@media(max-width:520px){.cine-pov-quiz__grid{grid-template-columns:repeat(var(--cols),40px) auto;grid-template-rows:repeat(var(--rows),40px)}.cine-pov-quiz__grid .cine-pov-quiz__cell{width:40px;height:40px}}
 @media(max-width:520px){.cine-pov-quiz__choices{grid-template-columns:minmax(0,1fr)}}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__actions .cine-btn{height:var(--cine-btn-h)}

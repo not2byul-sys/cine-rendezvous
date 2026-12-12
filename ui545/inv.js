@@ -13,11 +13,12 @@ const ymd=ts=>{if(!ts)return '';const d=new Date(ts);return d.getFullYear()+'.'+
 /* ── 운영 데이터 읽기 ───────────────────────────────── */
 const snackSrc=k=>safe(()=>(window.QA287SNACK||{})[k],'')||safe(()=>qa270.thumb(k),'');
 const data={
- snack(){const g=new Map();safe(()=>HELD.forEach(x=>{if(!g.has(x.k))g.set(x.k,0);g.set(x.k,g.get(x.k)+1)}));return [...g].map(([k,qty])=>({t:'held',kind:'snack',k,title:safe(()=>IT[k][1],k),qty,src:snackSrc(k),flower:safe(()=>isFlower(k),false)}))},
+ snack(){const g=new Map();safe(()=>HELD.forEach(x=>{if(!g.has(x.k))g.set(x.k,0);g.set(x.k,g.get(x.k)+1)}));return [...g].map(([k,qty])=>({t:'held',kind:'snack',k,title:safe(()=>IT[k][1],k),qty,src:snackSrc(k),flower:safe(()=>isFlower(k),false)})).filter(x=>!x.flower)/* 사용성 170: 꽃은 간식이 아니라 소품 */},
+ heldFlowers(){const g=new Map();safe(()=>HELD.forEach(x=>{if(safe(()=>isFlower(x.k),false))g.set(x.k,(g.get(x.k)||0)+1)}));return [...g].map(([k,qty])=>({t:'held',kind:'snack',k,title:safe(()=>IT[k][1],k),qty,src:snackSrc(k),flower:true}))},
  ticket(){safe(()=>refTK());return safe(()=>TK,[]).map(t=>({t:'ticket',kind:'ticket',id:t.id,title:(t.hn||'')+' · 입장 티켓',ticket:t}))},
  things(){const a=J('aic.memos',[]),seen=new Set(),o=a.filter(m=>{const k=String(m.t||'').replace(/[\s.,!?…“”"']/g,'');if(seen.has(k))return false;seen.add(k);return true});if(o.length!==a.length)W('aic.memos',o);return o.map((m,i)=>({t:'memo',i,kind:m.kind||'소문',text:m.t})).reverse()},
  reviews(){return safe(()=>U.myReviews(),[])||[]},
- etc(){return J('aic.keeps',[]).map((k,i)=>({t:'keep',kind:'keep',i,title:k.nm,sub:k.from,date:ymd(k.t||k.ts),src:safe(()=>QA336.img(k.nm),''),raw:k}))},
+ etc(){return data.heldFlowers().concat(J('aic.keeps',[]).map((k,i)=>({t:'keep',kind:'keep',i,title:k.nm,sub:k.from,date:ymd(k.t||k.ts),src:safe(()=>QA336.img(k.nm),''),raw:k})))},
  people(){return safe(()=>qa255Cards.list(),[]).map((c,i)=>({t:'card',kind:'card',i,title:c.n||'카드',src:c.src,n:c.n,item:!!c.item}))},
  wrap(){const A_=window.qa121Api,o=A_?A_.get():{};return Object.keys(o).filter(id=>o[id]>0&&A_.D[id.split(':')[0]]).map(id=>{const [k,vi]=id.split(':'),v=A_.D[k].v[+vi]||{};return {t:'wrap',kind:'wrap',id,title:A_.D[k].nm,sub:'패키지',caption:[v.t,v.s].filter(Boolean).join(' — '),qty:o[id],src:safe(()=>QA338.cut(A_.draw(k,+vi)),'')}})},
  photo(){return safe(()=>qa68List(),[]).map((p,i)=>({t:'photo',kind:'photo',i,title:'사진 '+(i+1),src:p.src}))},
@@ -57,7 +58,7 @@ function onBagClose(reason){
 /* 12/11: 선물하기 = 가방 모달을 그대로 쓰는 선택 모드. 별도 선물 모달 없음.
    줄 수 있는 것(운영 qa295Items 스냅샷)을 가방 Slot 으로 보여 주고, 하나 고르면 하단 「선물하기」가 켜진다. 건네는 처리는 운영 콜백(choose) 그대로. */
 let gift=null;
-function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());const of=x=>x.t==='held'?'snack':x.t==='keep'?'etc':x.t==='card'?'people':'wrap';const first=(giftTabs.find(([id])=>L.some(x=>of(x)===id))||giftTabs[0])[0];gift={target,L,choose,sel:null,tab:first,of};kind='bag';renderGift()}
+function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());const of=x=>x.t==='held'?(safe(()=>isFlower(x.k),false)?'etc':'snack'):x.t==='keep'?'etc':x.t==='card'?'people':'wrap';const first=(giftTabs.find(([id])=>L.some(x=>of(x)===id))||giftTabs[0])[0];gift={target,L,choose,sel:null,tab:first,of};kind='bag';renderGift()}
 /* 선물 모드 탭 = 줄 수 있는 종류(간식 · 소품 · 카드 · 패키지). 가방과 같은 Tab(pill) 부품. */
 const giftTabs=[['snack','간식'],['etc','소품'],['people','카드'],['wrap','패키지']];
 const giftEmpty={snack:'선물할 간식이 없어요.',etc:'선물할 소품이 없어요.',people:'선물할 카드가 없어요.',wrap:'선물할 패키지가 없어요.'};

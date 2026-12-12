@@ -14,7 +14,7 @@
   const root=E('div','cine-pov-quiz');root.id='cine-pov-quiz';root.dataset.key=o.key||'';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',o.title||'퀴즈');
   const art=E('div'),media=E('div','cine-pov-quiz__media')/* 공통 art 칸 안의 내용물 — 칸 자체 스타일은 공통 그대로 */;art.append(media);
   if(o.src){const im=E('img','cine-pov-quiz__image');im.src=o.src;im.alt=o.alt||'';media.append(im)}
-  else media.append(E('span','cine-pov-quiz__placeholder',o.label||'IMAGE'));
+  else{/* 사용성 171: 사진이 아직 없는 칸 — 빈 검은 칸으로 보이지 않게 이미지 아이콘 + 이름표 */const ph=E('span','cine-pov-quiz__placeholder');ph.innerHTML='<svg class="cine-pov-quiz__placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';ph.append(E('span','cine-pov-quiz__placeholder-label',o.label||'IMAGE'));media.append(ph)}
   const q=E('div','cine-pov-quiz__question');(o.lines||[]).filter(Boolean).forEach(t=>q.append(E('p','',t)));media.append(q);
   const stack=E('div','cine-overlay__stack cine-pov-quiz__stack');
   const body=E('div','cine-pov-quiz__body');

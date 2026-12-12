@@ -1,0 +1,110 @@
+/* QA97 – APPROVED 1965 ticket artwork, integration reference.
+ * Authoritative visual values from user's final preview. Register/reuse DS tokens
+ * before integration; pass resolved token values via style (not literal production CSS).
+ * Static shape/print/texture and live data are separate layers. Keep one renderer.
+ * This file is an isolated handoff, not loaded by the game until Claude integrates it.
+ */
+export const TICKET_1965_REFERENCE = Object.freeze({
+  paper:'#ECC1B2', ink:'#713337', numericFont:'Courier New,monospace',
+  serifFont:'Georgia,serif', titleFont:'sans-serif',
+  frameStroke:1.4, serialSize:35, serialTracking:2, dateSize:30, dateTracking:1,
+  markSize:12, markTracking:2, titleSize:40, titleWeight:500, titleTracking:-1.5,
+  hallSize:15, hallNumberSize:17, hallTracking:3, regularWeight:400,
+  punchRadius:14, grainOpacity:.09, cloudOpacity:.048, fiberOpacity:.052,
+  printDisplacement:.25, agingLight:'#F8D5C8', agingDark:'#A5694B',
+  fiberDark:'#8B5C47', fiberLight:'#FCE1D0',
+  agingLightOpacity:.13, agingMiddleOpacity:.02, agingDarkOpacity:.056,
+  printSpeckDark:'#DADADA', printSpeckLight:'#EBEBEB'
+});
+const NS='http://www.w3.org/2000/svg';
+const OUTLINE='M40 0H480Q480 30 520 37'+'l-5 5l5 5'.repeat(18)+'V223Q480 230 480 260H40Q40 230 0 223V217'+'l5 -5l-5 -5'.repeat(18)+'Q40 30 40 0Z';
+let serial=0;
+const pad2=n=>String(n).padStart(2,'0');
+export function purchaseDate(purchasedAt, timeZone){
+  // use the authoritative service's calendar. Existing dayStart() uses local dates.
+  // Use explicit configured timeZone if service has one; snapshot MM/DD on purchase.
+  if(purchasedAt==null || !Number.isFinite(Number(purchasedAt)))return null;
+  const d=new Date(Number(purchasedAt));if(!Number.isFinite(d.getTime()))return null;
+  if(!timeZone)return {month:pad2(d.getMonth()+1),day:pad2(d.getDate())};
+  const p=new Intl.DateTimeFormat('en-US',{timeZone,month:'2-digit',day:'2-digit'}).formatToParts(d);
+  return {month:p.find(x=>x.type==='month').value,day:p.find(x=>x.type==='day').value};
+}
+export function newPunch(random=Math.random){
+  // Actual SVG units, stored with version. Narrow variation around approved point.
+  return {version:2,x:Math.round(394+random()*12),y:Math.round(80+random()*10)};
+}
+function punchPoint(p){
+  if(p?.version!==2||!Number.isFinite(p.x)||!Number.isFinite(p.y))return {x:400,y:85};
+  return {x:Math.min(406,Math.max(394,p.x)),y:Math.min(90,Math.max(80,p.y))};
+}
+function two(n,min,max){
+  if(n==null||!/^\d{1,2}$/.test(String(n)))return '––';
+  const x=Number(n);return x>=min&&x<=max?pad2(x):'––';
+}
+function visitorText(v){
+  const s=v==null?'':String(v);return /^\d+$/.test(s)?s.padStart(6,'0'):'––––––';
+}
+export function renderTicket1965(data, style, doc=document){
+  if(!style)throw new Error('Pass registered ticket design tokens; reference values are preview only');
+  const s=style, id='cine-ticket-1965-'+(++serial), root=doc.createElement('div');
+  root.className='cine-ticket';root.dataset.punched=String(!!data.punched);
+  const svg=doc.createElementNS(NS,'svg');root.append(svg);
+  svg.setAttribute('viewBox','0 0 520 260');svg.setAttribute('role','img');
+  const no=visitorText(data.visitorNo), mm=two(data.month,1,12),dd=two(data.day,1,31);
+  const hall=two(data.hall,1,99), title=String(data.title??'');
+  svg.setAttribute('aria-label',[title,'SALLE '+hall,no,'65.'+mm+'.'+dd,data.punched?'검표 완료':'입장 티켓'].join(' '));
+  const add=(tag,attrs={},txt=null,parent=svg)=>{
+    const el=doc.createElementNS(NS,tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(txt!==null)el.textContent=txt;parent.append(el);return el;
+  };
+  const ref=k=>'url(#'+id+'-'+k+')';
+  const defs=add('defs');
+  const clip=add('clipPath',{id:id+'-clip'},null,defs);add('path',{d:OUTLINE},null,clip);
+  const mask=add('mask',{id:id+'-punch',maskUnits:'userSpaceOnUse',x:0,y:0,width:520,height:260},null,defs);
+  add('rect',{width:520,height:260,fill:'white'},null,mask);
+  if(data.punched){const p=punchPoint(data.punch);add('circle',{cx:p.x,cy:p.y,r:s.punchRadius,fill:'black'},null,mask)}
+  const grain=add('filter',{id:id+'-grain'},null,defs);
+  add('feTurbulence',{type:'fractalNoise',baseFrequency:'.245 .425',numOctaves:4,seed:65,stitchTiles:'stitch'},null,grain);
+  add('feColorMatrix',{type:'saturate',values:0},null,grain);
+  const ct=add('feComponentTransfer',{},null,grain);
+  for(const k of ['R','G','B'])add('feFunc'+k,{type:'linear',slope:1.5,intercept:-.25},null,ct);
+  const cloud=add('filter',{id:id+'-cloud'},null,defs);
+  add('feTurbulence',{type:'fractalNoise',baseFrequency:'.018',numOctaves:4,seed:12},null,cloud);
+  add('feColorMatrix',{type:'saturate',values:0},null,cloud);
+  const aging=add('radialGradient',{id:id+'-aging'},null,defs);
+  for(const [offset,color,opacity] of [[.2,s.agingLight,s.agingLightOpacity],[.78,s.paper,s.agingMiddleOpacity],[1,s.agingDark,s.agingDarkOpacity]])add('stop',{offset,'stop-color':color,'stop-opacity':opacity},null,aging);
+  const pattern=add('pattern',{id:id+'-specks',width:41,height:37,patternUnits:'userSpaceOnUse'},null,defs);
+  add('rect',{width:41,height:37,fill:'white'},null,pattern);
+  for(let i=0;i<135;i++){const r=.25+(i%7)*.13;add('circle',{cx:i*17.371%41,cy:i*13.927%37,r,fill:r>.8?s.printSpeckDark:s.printSpeckLight},null,pattern)}
+  const printMask=add('mask',{id:id+'-print',maskUnits:'userSpaceOnUse',x:0,y:0,width:520,height:260},null,defs);
+  add('rect',{width:520,height:260,fill:ref('specks')},null,printMask);
+  const uneven=add('filter',{id:id+'-uneven',x:'-5%',y:'-10%',width:'110%',height:'120%'},null,defs);
+  add('feTurbulence',{type:'fractalNoise',baseFrequency:'.14',numOctaves:3,seed:9,result:'noise'},null,uneven);
+  add('feDisplacementMap',{in:'SourceGraphic',in2:'noise',scale:s.printDisplacement,xChannelSelector:'R',yChannelSelector:'G'},null,uneven);
+  const body=add('g',{'clip-path':ref('clip'),mask:ref('punch')});
+  const staticArt=add('g',{'data-ticket-layer':'static'},null,body);
+  add('path',{d:OUTLINE,fill:s.paper},null,staticArt);
+  add('rect',{width:520,height:260,fill:ref('aging')},null,staticArt);
+  for(const [k,o] of [['cloud',s.cloudOpacity],['grain',s.grainOpacity]])add('rect',{width:520,height:260,filter:ref(k),opacity:o,style:'mix-blend-mode:multiply'},null,staticArt);
+  for(let i=0;i<80;i++){const x=i*71.173%520,y=i*39.317%260,l=1.2+(i%7)*.62;add('path',{d:'M'+x+' '+y+'l'+l+' -1.2',stroke:l>3.6?s.fiberDark:s.fiberLight,opacity:s.fiberOpacity,'stroke-width':1.2},null,staticArt)}
+  const print=add('g',{filter:ref('uneven'),mask:ref('print'),fill:s.ink,'text-anchor':'middle'},null,staticArt);
+  add('rect',{x:34,y:32,width:452,height:196,fill:'none',stroke:s.ink,'stroke-width':s.frameStroke},null,print);
+  add('path',{d:'M86 32V228M434 32V228',stroke:s.ink,'stroke-width':s.frameStroke},null,print);
+  add('text',{class:'cine-ticket__mark',x:260,y:85,'font-family':s.serifFont,'font-size':s.markSize,'letter-spacing':s.markTracking},'CINÉ RENDEZ-VOUS',print);
+  // Reserve two lining-digit advances; static SALLE and dynamic number remain optically centered together.
+  const hAttrs={x:260,y:190,'font-family':s.serifFont,'font-size':s.hallSize,'letter-spacing':s.hallTracking,style:'font-variant-numeric:lining-nums'};
+  const hs=add('text',hAttrs,'SALLE ',print);add('tspan',{'font-size':s.hallNumberSize,'fill-opacity':0},hall,hs);
+  const live=add('g',{'data-ticket-layer':'dynamic',fill:s.ink,'text-anchor':'middle'},null,body);
+  add('text',{class:'cine-ticket__serial',transform:'translate(60 130) rotate(-90)','dominant-baseline':'central','font-family':s.numericFont,'font-size':s.serialSize,'font-weight':s.regularWeight,'letter-spacing':s.serialTracking},no,live);
+  const dt=add('g',{class:'cine-ticket__date',transform:'translate(460 130) rotate(-90)','font-family':s.numericFont,'font-size':s.dateSize,'font-weight':s.regularWeight,'letter-spacing':s.dateTracking},null,live);
+  for(const [x,t] of [[-46,'65'],[0,mm],[46,dd]])add('text',{x,y:0,'dominant-baseline':'central'},t,dt);
+  for(const x of [-23,23])add('circle',{cx:x,cy:8,r:1.8},null,dt);
+  // Long title: fit actual text width after fonts load; preserve 40px for short title.
+  const tt=add('text',{class:'cine-ticket__title',x:260,y:148,'font-family':s.titleFont,'font-size':s.titleSize,'font-weight':s.titleWeight,'letter-spacing':s.titleTracking},title,live);
+  const fit=()=>{if(typeof tt.getComputedTextLength!=='function'||!tt.isConnected)return;tt.setAttribute('font-size',s.titleSize);const w=tt.getComputedTextLength();if(w>320)tt.setAttribute('font-size',s.titleSize*320/w)};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(fit);
+  doc.fonts?.ready?.then(fit);
+  const hd=add('text',{...hAttrs,class:'cine-ticket__hall'},null,live);add('tspan',{'fill-opacity':0},'SALLE ',hd);add('tspan',{'font-size':s.hallNumberSize},hall,hd);
+  return root;
+}

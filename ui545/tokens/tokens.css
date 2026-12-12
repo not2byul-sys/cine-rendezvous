@@ -1,4 +1,4 @@
-/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1299개) + AS-IS 호환층 193 · 고정 5 */
+/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1309개) + AS-IS 호환층 193 · 고정 5 */
 @import url("typography-styles.css");
 /* 00 · Palette (76) */
 :root{
@@ -79,7 +79,7 @@
   --ds-pal-exact-f4e4d3-3608:#f4e4d35c;
   --ds-pal-exact-140c0f-5000:#140c0f80;
 }
-/* 01 · Color (435) */
+/* 01 · Color (439) */
 :root{
   --ds-p-color-f5ebdf:var(--ds-pal-secondary-200);
   --ds-p-color-28171d:var(--ds-pal-primary-900);
@@ -516,6 +516,10 @@
   --ds-color-semantic-mission-cell-input:#fff8dd;
   --ds-color-semantic-mission-ink:#594839;
   --ds-color-semantic-mission-line:#716151;
+  --ds-color-semantic-interaction-hover:var(--ds-pal-exact-f5ebdf-600);
+  --ds-color-semantic-interaction-pressed:var(--ds-color-color-f5ebdf1f-exact);
+  --ds-color-semantic-interaction-primary-hover:#5429320d;
+  --ds-color-semantic-interaction-primary-pressed:#5429321a;
 }
 /* 02 · Typography (78) */
 :root{
@@ -598,7 +602,7 @@
   --ds-type-semantic-button-font-weight-lg:var(--ds-dim-primitive-number-450);
   --ds-type-semantic-button-font-weight-xl:var(--ds-dim-primitive-number-550);
 }
-/* 03 · Dimension (466) */
+/* 03 · Dimension (472) */
 :root{
   --cine-hud-height:calc(var(--ds-dim-primitive-number-64) * 1px);
   --cine-hud-item-height:calc(var(--ds-dim-primitive-number-54) * 1px);
@@ -1066,6 +1070,12 @@
   --ds-dim-primitive-number-450:450;
   --ds-dim-primitive-number-550:550;
   --ds-dim-primitive-number-650:650;
+  --ds-dim-interaction-duration-hover:150;
+  --ds-dim-interaction-duration-press:100;
+  --ds-dim-interaction-duration-release:150;
+  --ds-dim-interaction-scale-button:0.97;
+  --ds-dim-interaction-scale-slot:0.98;
+  --ds-dim-interaction-scale-chip:0.97;
 }
 /* 04 · Responsive (212) · 모드 PC / Mobile */
 :root{
@@ -1500,16 +1510,16 @@
 :root{
   --ds-surface-button-primary-bg:var(--ds-color-semantic-action-primary-bg);
   --ds-surface-button-primary-ink:var(--ds-color-semantic-action-primary-ink);
-  --ds-surface-button-primary-hover:var(--ds-color-semantic-action-primary-hover);
-  --ds-surface-button-primary-pressed:var(--ds-color-semantic-action-primary-pressed);
+  --ds-surface-button-primary-hover:var(--ds-color-semantic-interaction-primary-hover);
+  --ds-surface-button-primary-pressed:var(--ds-color-semantic-interaction-primary-pressed);
   --ds-surface-button-secondary-bg:var(--ds-color-semantic-action-secondary-bg);
   --ds-surface-button-secondary-ink:var(--ds-color-semantic-action-secondary-ink);
   --ds-surface-button-outline-line:var(--ds-color-semantic-border-default);
   --ds-surface-button-outline-ink:var(--ds-color-semantic-border-strong);
-  --ds-surface-button-state-hover:var(--ds-color-semantic-action-hover);
-  --ds-surface-button-state-pressed:var(--ds-color-semantic-action-pressed);
-  --ds-surface-button-secondary-hover:var(--ds-color-semantic-action-secondary-hover);
-  --ds-surface-button-secondary-pressed:var(--ds-color-semantic-action-secondary-pressed);
+  --ds-surface-button-state-hover:var(--ds-color-semantic-interaction-hover);
+  --ds-surface-button-state-pressed:var(--ds-color-semantic-interaction-pressed);
+  --ds-surface-button-secondary-hover:var(--ds-color-semantic-interaction-hover);
+  --ds-surface-button-secondary-pressed:var(--ds-color-semantic-interaction-pressed);
   --ds-surface-button-primary-disabled-bg:var(--ds-color-semantic-action-disabled-primary-bg-on-dark);
   --ds-surface-button-primary-disabled-ink:var(--ds-color-semantic-action-disabled-primary-ink-on-dark);
   --ds-surface-button-secondary-disabled-bg:var(--ds-color-semantic-action-disabled-secondary-bg-on-dark);
@@ -1520,16 +1530,16 @@
 [data-cine-surface="dark"]{
   --ds-surface-button-primary-bg:var(--ds-color-semantic-action-primary-bg);
   --ds-surface-button-primary-ink:var(--ds-color-semantic-action-primary-ink);
-  --ds-surface-button-primary-hover:var(--ds-color-semantic-action-primary-hover);
-  --ds-surface-button-primary-pressed:var(--ds-color-semantic-action-primary-pressed);
+  --ds-surface-button-primary-hover:var(--ds-color-semantic-interaction-primary-hover);
+  --ds-surface-button-primary-pressed:var(--ds-color-semantic-interaction-primary-pressed);
   --ds-surface-button-secondary-bg:var(--ds-color-semantic-action-secondary-bg);
   --ds-surface-button-secondary-ink:var(--ds-color-semantic-action-secondary-ink);
   --ds-surface-button-outline-line:var(--ds-color-semantic-border-default);
   --ds-surface-button-outline-ink:var(--ds-color-semantic-border-strong);
-  --ds-surface-button-state-hover:var(--ds-color-semantic-action-hover);
-  --ds-surface-button-state-pressed:var(--ds-color-semantic-action-pressed);
-  --ds-surface-button-secondary-hover:var(--ds-color-semantic-action-secondary-hover);
-  --ds-surface-button-secondary-pressed:var(--ds-color-semantic-action-secondary-pressed);
+  --ds-surface-button-state-hover:var(--ds-color-semantic-interaction-hover);
+  --ds-surface-button-state-pressed:var(--ds-color-semantic-interaction-pressed);
+  --ds-surface-button-secondary-hover:var(--ds-color-semantic-interaction-hover);
+  --ds-surface-button-secondary-pressed:var(--ds-color-semantic-interaction-pressed);
   --ds-surface-button-primary-disabled-bg:var(--ds-color-semantic-action-disabled-primary-bg-on-dark);
   --ds-surface-button-primary-disabled-ink:var(--ds-color-semantic-action-disabled-primary-ink-on-dark);
   --ds-surface-button-secondary-disabled-bg:var(--ds-color-semantic-action-disabled-secondary-bg-on-dark);

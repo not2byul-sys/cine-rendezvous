@@ -86,6 +86,13 @@
 .cine-seat-cell[data-state="mine"]{background:var(--cinema-cream);color:var(--ds-color-semantic-text-on-light);border-color:var(--ds-pal-primary-950)}
 .cine-seat-cell:disabled{cursor:default}
 :is(.cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell):focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:2px}
+/* 칸반 122 · #9 7661167574: Chip(·보기 줄) 공통 Interaction — hover 6% · pressed 12% 크림 겹침 · 눌림 .97 · 150/100ms ease-out. 선택 표시는 그대로, 비활성은 반응 없음 */
+@property --cine-ix-overlay{syntax:"<color>";inherits:false;initial-value:transparent}
+:is(.cine-chip,.cine-choice-row){--cine-ix-hover:var(--ds-color-semantic-interaction-hover);--cine-ix-pressed:var(--ds-color-semantic-interaction-pressed);background-image:linear-gradient(var(--cine-ix-overlay),var(--cine-ix-overlay));transition:--cine-ix-overlay calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+@media(hover:hover){:is(.cine-chip,.cine-choice-row):not(:disabled):not([aria-disabled="true"]):hover{--cine-ix-overlay:var(--cine-ix-hover);transition-duration:calc(var(--ds-dim-interaction-duration-hover) * 1ms)}}
+:is(.cine-chip,.cine-choice-row):not(:disabled):not([aria-disabled="true"]):active{--cine-ix-overlay:var(--cine-ix-pressed);transform:scale(var(--ds-dim-interaction-scale-chip));transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms)}
+/* 밝은 미션 종이 위 보기 = 기존 밝은 면 상태 토큰(대비) */.cine-pov-quiz__media .cine-choice-row{--cine-ix-hover:var(--ds-color-semantic-action-state-hover-on-light);--cine-ix-pressed:var(--ds-color-semantic-action-state-pressed-on-light)}
+@media(prefers-reduced-motion:reduce){:is(.cine-chip,.cine-choice-row){transition:none}:is(.cine-chip,.cine-choice-row):active{transform:none}}
 /* Figma hidden 44px hit-area guide is not rendered as a visual layer.
    Integrating containers must reserve a nonoverlapping target separately.
    Seat occupancy and quiz results are data, not inferred from CSS. */

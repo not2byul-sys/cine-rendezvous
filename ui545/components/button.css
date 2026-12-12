@@ -91,10 +91,14 @@
   --cine-btn-off-bg:transparent;
   --cine-btn-off-ink:var(--ds-surface-button-outline-disabled-ink);
 }
+/* 칸반 122 · #9 7660326491: 공통 Interaction — hover/release 150ms · press 100ms · ease-out · 눌림 .97(시각만, 레이아웃 · 터치 영역 그대로). hover 는 hover:hover 에서만 */
+@property --cine-btn-overlay { syntax:"<color>"; inherits:false; initial-value:transparent; }
+.cine-btn { transition:--cine-btn-overlay calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing); }
 @media (hover:hover) {
-  .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); }
+  .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); transition-duration:calc(var(--ds-dim-interaction-duration-hover) * 1ms); }
 }
-.cine-btn:not(:disabled):not([aria-disabled="true"]):active { --cine-btn-overlay:var(--cine-btn-pressed); }
+.cine-btn:not(:disabled):not([aria-disabled="true"]):active { --cine-btn-overlay:var(--cine-btn-pressed); transform:scale(var(--ds-dim-interaction-scale-button)); transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms); }
+@media (prefers-reduced-motion:reduce) { .cine-btn { transition:none; } .cine-btn:active { transform:none; } }
 /* Forced states for the isolated fixture only. */
 [data-cine-preview] .cine-btn[data-preview-state="default"] { --cine-btn-overlay:transparent; }
 [data-cine-preview] .cine-btn[data-preview-state="hover"] { --cine-btn-overlay:var(--cine-btn-hover); }

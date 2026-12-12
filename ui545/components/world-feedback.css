@@ -120,3 +120,8 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 .cine-npc-menu .cine-hud-action[data-style="liquid"]{--cine-action-glass-shadow:inset var(--effect-offset-0) var(--effect-offset-0) var(--effect-blur-0) var(--stroke-width-1) var(--ds-color-semantic-liquid-line),inset var(--effect-offset-0) var(--effect-offset-1) var(--effect-blur-0) var(--effect-spread-0) var(--effect-color-ffffff-22),var(--shadow-floating-strong)}
 /* 12/11 19:58 서인님 결정(시험 적용): NPC 선택지 메뉴를 알림 토스트(.cine-notice-toast)와 같은 밝은 면으로 — 흰 바탕 · 버건디 글자 · 토스트 그림자. 줄 hover 는 밝은 면용 상태 토큰 */
 .cine-npc-menu[data-cine-surface="light"]{background:var(--cine-bubble-bg);border-color:transparent;box-shadow:var(--shadow-floating-soft);backdrop-filter:none;-webkit-backdrop-filter:none;--cine-npc-ink:var(--ds-color-semantic-bubble-ink);--cine-npc-muted:var(--ds-p-color-817068);--cine-npc-hover:var(--ds-p-color-f6f0ea)/* 12/12 00:29 서인님: hover 는 은은한 아이보리(secondary-100) */}
+/* 12/13 #9 벤치마크: 유휴 일시정지 · 화면 정지 안내 — 공통 딤 · 토스트 마스터를 그대로 씀 */
+.cine-idle{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--ds-color-semantic-overlay-detail);backdrop-filter:blur(var(--cine-detail-blur));-webkit-backdrop-filter:blur(var(--cine-detail-blur))}
+.cine-idle__card{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-16)}
+.cine-idle__title{margin:0;color:var(--cine-cream);font-size:var(--type-size-16);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-16)}
+.cine-stall{position:fixed;left:50%;top:var(--spacing-64);z-index:199;transform:translateX(-50%);gap:var(--spacing-12)}

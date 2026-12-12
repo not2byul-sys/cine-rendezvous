@@ -83,6 +83,21 @@ function renderGift(focusTab){const g=gift;if(!g)return;
  modal.open({reuse:true,listPattern:'inventory',title:(safe(()=>g.target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,
   buttons:[{label:'선물하기',primary:true,disabled:g.sel==null,onClick:()=>{if(gift!==g||g.sel==null)return false;const i=g.sel;gift=null;if(modal.close('gift-select'))g.choose(i);return false}}],
   onClose:()=>{if(gift===g)gift=null}});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
+/* 칸반 123 · #9 7660735524: 아지트 입구 「초대장 주기」 = 가방 모달 선택 모드(중첩 없음). 보이는 건 가방 그대로, 고를 수 있는 건 초대장 하나.
+   나머지 슬롯은 공통 Slot Disabled(38%). 고르기 전 「건네기」 비활성. 취소 · 닫기 = onCancel(입구 POV 로 돌아감). */
+let pick=null;
+function openPick(o){gift=null;safe(()=>closePanel());safe(()=>qa270.close());pick={...o,sel:false};kind='bag';renderPick()}
+function renderPick(){const p=pick;if(!p)return;
+ const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind='bag';root.dataset.tab='pick';
+ const content=E('div','iv-content'),grid=E('div','iv-grid cine-list-module__grid');root.append(content);
+ const items=[...safe(()=>data.etc(),[]),...safe(()=>data.snack(),[])];
+ for(const x of items){const a=card(x),b=a.querySelector('.iv-card');a.querySelectorAll('.iv-delete').forEach(n=>n.remove());const ok=x.t==='keep'&&x.title===p.item;
+  const slot=a.classList.contains('cine-slot')?a:(a.querySelector('.cine-slot')||a);slot.dataset.disabled=String(!ok);if(!ok)slot.dataset.disabledReason='other';if(b){b.disabled=!ok;b.setAttribute('aria-label',(x.title||'')+(ok?' 선택':''));if(ok){b.setAttribute('aria-pressed',String(p.sel));b.onclick=()=>{if(pick!==p)return;p.sel=!p.sel;renderPick()}}}
+  if(ok)slot.dataset.state=p.sel?'selected':'default';grid.append(a)}
+ content.append(grid);
+ modal.open({reuse:true,listPattern:'inventory',title:p.title||'초대장 건네기',description:p.description||'보여 줄 초대장을 골라 주세요.',content:root,
+  buttons:[{label:'취소',cancel:true},{label:'건네기',primary:true,disabled:!p.sel,onClick:()=>{if(pick!==p||!p.sel)return false;pick=null;if(modal.close('pick-give'))safe(()=>p.onGive());return false}}],
+  onClose:r=>{if(pick===p){pick=null;if(r!=='pick-give')safe(()=>p.onCancel&&p.onCancel())}}})}
 function show(k,chosen){gift=null;safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
 function render(focusTab){
  if(kind==='film'){const content=E('div','vc-inventory iv-film-list cine-screenings');renderFilms(content);modal.open({reuse:true,contentPattern:true,title:'상영작 정보',description:'현재 극장에서 상영 중인 작품을 만나보세요',content,buttons:[]});return}
@@ -135,7 +150,7 @@ function detail(item){
 /* 상영작 안내 — 운영 편성(CFG.HALLS · filmBoardInfo)에서 읽는다 */
 function films(){return safe(()=>CFG.HALLS.map(hl=>CLOSEDH.has(hl.id)?[{hall:hl.name,closed:true}]:hl.films.map(f=>{const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,kind:'film',poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),sat:safe(()=>f.id?QA21.sat(f.id):null,null),info:i,raw:f}})).flat(),[])}
 function renderFilms(root){for(const f of films()){const card=E('article','cine-screening');card.dataset.kind=f.closed?'unavailable':'available';const art=f.closed?E('div','cine-screening__art'):picture(f,f.poster?'poster':'film');art.classList.add('cine-screening__art');if(f.closed)art.append(E('span','','준비중'));const label=E('div','cine-screening__label');label.append(E('strong','cine-screening__name',f.closed?'준비중':f.title),E('small','cine-screening__sub',[f.hall,f.credit].filter(Boolean).join(' · ')));const b=B(f.closed?'상영작 모집':'자세히 보기',()=>{if(f.closed){modal.close();safe(()=>A.recruit({}))}else safe(()=>U.openFilmInfo(f,()=>show('film')))},'cine-btn');Object.assign(b.dataset,{size:'medium',style:'outline'});card.append(art,label,b);root.append(card)}}
-U.inv={open:show,openGift,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
+U.inv={open:show,openGift,openPick,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */
 safe(()=>{U._prodBag=window.qa270.openBag;U._prodBook=window.qa270.openBook;
  window.qa270.openBag=t=>{if(t==='photo')show('notebook','photo');else show('bag',t&&t!=='etc'?t:null)};

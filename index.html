@@ -4379,7 +4379,7 @@ Object.assign(PANELS,{
 <button class="p iv-ok" data-a="invaccept">초대장 수락</button>
 <p class="iv2-cap">초대장을 수락하면 영화클럽으로 가는 문이 열려요</p>`)},
  quiz(){const vm=window.QSRC==='vend';window.QSRC=null;const round=nextQuiz(),q=round.q,label={high:'상',medium:'중',low:'하'}[round.level];
-  /* 71(12/12): 공통 POV 퀴즈(Figma 2018:15437) — 사진 칸 · 흰 띠 질문 · 보기 2열 · 닫기. 채점은 A.quizans 그대로 */closePanel();CinePovQuiz.open({key:'quiz',title:vm?'COFFEE 자판기':'알프레도',label:vm?'COFFEE / NOTE':'ALFREDO / PHOTO',lines:[vm?'컵 대신 쪽지 한 장이 나왔다.':'허허, 영화 퀴즈 하나 풀어보겠나?',q[0]],choices:q[1].map((o,i)=>({text:o,act:'quizans',adm:ADM&&i===q[2]})),variant:'2018:15437'});if(BUFF)sayB(BUFF,'천천히 생각해 보게나',5)},
+  /* 71(12/12): 공통 POV 퀴즈(Figma 2018:15437) — 사진 칸 · 흰 띠 질문 · 보기 2열 · 닫기. 채점은 A.quizans 그대로 */closePanel();CinePovQuiz.open({key:'quiz',title:vm?'COFFEE 자판기':'알프레도',...(vm?{label:'COFFEE / NOTE'}:{src:'media/alfredo.webp',alt:'알프레도'})/* #9 7660735524: 71번 승인 원본(41d11d1) 복구 */,lines:[vm?'컵 대신 쪽지 한 장이 나왔다.':'허허, 영화 퀴즈 하나 풀어보겠나?',q[0]],choices:q[1].map((o,i)=>({text:o,act:'quizans',adm:ADM&&i===q[2]})),variant:'2018:15437'});if(BUFF)sayB(BUFF,'천천히 생각해 보게나',5)},
  club(){if(!window.CINE_REVIEWS_VISIBLE)return null;const N=clubNotes();panel(`<h3>영화 단상·엽서</h3><p class="sub">기억하고 싶은 영화 이야기를 남겨요. 이 브라우저에 보관하고 링크로 나눌 수 있어요.</p><div class="cform"><input id="clbf" aria-label="영화 제목" placeholder="영화 제목" maxlength="40"><textarea id="clbt" aria-label="영화 단상" placeholder="영화 단상 (300자)" maxlength="300" rows="3"></textarea><button class="p" data-a="clubpost">보드에 붙이기</button></div>${N.map((n,i)=>`<div class="cnote"><b>「${esc(n.f)}」</b><small>${esc(n.n)}</small><p>${esc(n.t)}</p><button data-a="clubview" data-i="${i}">엽서 크게 보기</button></div>`).join('')}`)}
 });
 /* 클럽 회원 전용: 퀴즈 대회 예선 테스트 10문제 → 12월 10일 대회 안내 + 이메일 남기기(현재는 이 브라우저에만 저장) */
@@ -5163,8 +5163,17 @@ function qa52Direct(){if(!me||!hasInv()||!store.get('aic.clubDoor'))return false
  S.children.slice(n0).forEach(o=>{if(!CLUBG.includes(o))CLUBG.push(o);HSET.add(o);o.visible=false;if(o.isLight){if(o.userData.i==null)o.userData.i=o.intensity;o.intensity=0}});
  let QR=null;
  A.qa52out=()=>{try{closePanel()}catch(e){}clubExit()};
- A.qa52door=()=>{if(!me||curZone(me)!=='K'||!hasInv())return;if(store.get('aic.clubDoor')){qa52Fade();clubEnter();return}const pool=[].concat(QUIZ_LEVELS.medium||[],QUIZ_LEVELS.low||[]),q=pool[Math.random()*pool.length|0];QR={q,answered:false};
-  /* 71(12/12): 아지트 입구 공통 POV 퀴즈(Figma 2025:15448). 채점은 A.qa52ans 그대로 */closePanel();CinePovQuiz.open({key:'door',title:'비밀 영화클럽',label:'DOOR NOTE / IMAGE',lines:['문에 쪽지가 붙어 있다.',q[0]],choices:q[1].map((o,i)=>({text:o,act:'qa52ans',adm:ADM&&i===q[2]})),variant:'2025:15448'})};
+ A.qa52door=()=>{if(!me||curZone(me)!=='K')return;if(store.get('aic.clubDoor')){qa52Fade();clubEnter();return}/* 한 번 들어간 뒤로는 자유 출입 */
+  /* 칸반 123 · #9 7660735524 서인님: 입구 퀴즈 삭제 → 문 POV 「초대장을 보여주세요.」 → 「초대장 주기」 → 가방 선택 모드(초대장만 선택 가능) → 「건네기」 → 처음 한 번 해금(영구 저장) · 문 열림. 초대장은 기념품으로 가방에 그대로 */
+  const INV='영화클럽 초대장',keeps=()=>{try{return JSON.parse(localStorage.getItem('aic.keeps')||'[]')}catch(e){return []}};
+  const pov=()=>{try{closePanel()}catch(e){}CinePovQuiz.open({key:'door',title:'비밀 영화클럽',label:'DOOR / IMAGE',lines:['초대장을 보여주세요.'],variant:'2025:15448',primary:{label:'초대장 주기',fn:give}})};
+  const give=()=>{if(!hasInv()){toast('🔒 초대장이 있어야 들어갈 수 있어요');return}
+   /* 초대장을 받았는데 가방 기록만 빠진 옛 저장분은 기념품을 되돌려 놓음(보상 보존) */{const K=keeps();if(!K.some(x=>x&&x.nm===INV)){K.push({nm:INV,from:'알프레도 할아버지',t:Date.now()});try{localStorage.setItem('aic.keeps',JSON.stringify(K))}catch(e){}}}
+   CinePovQuiz.close();const U=window.UI545;if(!U||!U.inv||!U.inv.openPick){store.set('aic.clubDoor',1);qa52Fade();clubEnter();return}
+   const A0=(()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}})();
+   U.inv.openPick({item:INV,title:'초대장 건네기',description:'문 너머로 보여 줄 초대장을 골라 주세요.',onCancel:()=>{if(me&&curZone(me)==='K'&&!store.get('aic.clubDoor'))pov()},
+    onGive:()=>{if(!me||curZone(me)!=='K'||!hasInv()||A0!==(()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}})())return;if(store.get('aic.clubDoor'))return;store.set('aic.clubDoor',1);toast('🔓 초대장을 확인했어요. 문이 열려요');setTimeout(()=>{if(!me||curZone(me)!=='K')return;qa52Fade();clubEnter()},700)}})};
+  pov()};
  A.qa52ans=d=>{if(!QR||QR.answered)return;QR.answered=true;const q=QR.q,i=+d.i,ok=i===q[2];document.querySelectorAll('#cine-pov-quiz .cine-choice-row')/* 71: 공통 POV 보기 */.forEach((b,k)=>{b.disabled=true;if(k===q[2]){b.classList.add('ok');if(b.classList.contains('cine-choice-row'))b.dataset.state='correct'}else if(k===i){b.classList.add('no');if(b.classList.contains('cine-choice-row'))b.dataset.state='wrong'}});
   /* 12/11 P0 보강: 타이머가 도는 사이 공간 · 계정 · 퀴즈가 바뀌면 아무것도 하지 않는다 */const R0=QR,A0=(()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}})(),live=()=>QR===R0&&me&&curZone(me)==='K'&&A0===(()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}})();
   if(ok){store.set('aic.clubDoor',1);toast('정답! 문이 열렸어요');setTimeout(()=>{if(!live()||!store.get('aic.clubDoor')||!hasInv())return;try{closePanel()}catch(e){}qa52Fade();clubEnter()},900)}else{toast('아쉬워요. 문을 다시 눌러 도전해 보세요');setTimeout(()=>{if(!live())return;try{closePanel()}catch(e){}},1200)}}})();

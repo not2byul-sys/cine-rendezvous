@@ -7273,7 +7273,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 </script>
 <script id="qa341-save">/* QA341: 아이디 + 비밀번호 4자리로 진행 저장. 같은 브라우저 저장은 그대로 두고, 등록한 사람만 서버에도 올린다 */
 (function(){
- const KEYS=['aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */,'aic.tickets'/* 12/05 사용자 결정: 티켓도 계정별로 저장·교체 */,'aic.clubDoor'/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금도 계정별 저장·교체 — 빠지면 계정을 바꿔도 이전 계정의 해금이 남고 다른 기기에서 복원되지 않음 */];
+ const KEYS=['aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */,'aic.tickets'/* 12/05 사용자 결정: 티켓도 계정별로 저장·교체 */,'aic.cross'/* 12/12 칸반 71: 아지트 십자말풀이 오늘 푼 기록도 계정별 */,'aic.clubDoor'/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금도 계정별 저장·교체 — 빠지면 계정을 바꿔도 이전 계정의 해금이 남고 다른 기기에서 복원되지 않음 */];
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
  const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left})))}catch(e){}return o};
  const post=async(b,quiet)=>{const vis=!quiet&&b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};

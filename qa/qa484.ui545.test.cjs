@@ -6,7 +6,7 @@ test('QA484: 새 UI 레이어는 운영 스크립트 뒤에, 정해진 순서로
  const i=n=>html.indexOf(n);for(const n of ['ui545/proto.css','ui545/app.css','ui545/proto.js','ui545/app.js','ui545/inv.js','ui545/panels.js'])assert.ok(i(n)>0,n);
  assert.ok(i('ui545/proto.js')<i('ui545/app.js')&&i('ui545/app.js')<i('ui545/inv.js')&&i('ui545/inv.js')<i('ui545/panels.js'));
  assert.ok(i('ui545/proto.js')>html.lastIndexOf('<script id="'),'운영 스크립트가 모두 끝난 뒤에 실려야 한다')});
-test('QA484: 핸드오프 컴포넌트가 그대로 들어 있다',()=>{for(const n of ['window.createCinemaHUD=','window.createCinemaModal=','window.openCinemaOrder=','window.cinemaTicketPreview=','const TICKET_ART=','192.756'/* 12/11: 티켓 = Figma 1580:14998 · 1694:27729 공통 cine-ticket */])assert.ok(proto.includes(n),n);
+test('QA484: 핸드오프 컴포넌트가 그대로 들어 있다',()=>{for(const n of ['window.createCinemaHUD=','window.createCinemaModal=','window.openCinemaOrder=','window.cinemaTicketPreview=','CineTicket1965.render('/* 12/13 칸반 97: 티켓 = 1965 관람권 단일 렌더러 */])assert.ok(proto.includes(n),n);assert.ok(!proto.includes('const TICKET_ART='),'옛 티켓 그림은 지운다');
  assert.ok(pcss.includes('.vc-modal{')&&pcss.includes('.vc-hud .vc-dock')&&!/(^|\})\s*(html|body)\s*\{/.test(pcss),'데모용 html·body 규칙은 빼야 한다')});
 test('QA484: 끄는 스위치(?ui545=0)가 있다',()=>{assert.ok(app.includes('ui545=0'))});
 test('QA484: 데모의 가짜 데이터·테스트 문구·localStorage 시뮬레이션은 들여오지 않는다',()=>{const mine=app+inv+pan;
@@ -20,7 +20,7 @@ test('QA484: 운영 진입점은 그대로 두고 화면만 바꿔 끼운다',()
  assert.ok(html.includes('A.book=()=>window.qa270.openBook();A.bag=()=>window.qa270.openBag();'));assert.ok(inv.includes('window.qa270.openBag=')&&inv.includes('PANELS.tt=function'));
  assert.ok(pan.includes('tc3=function')&&pan.includes('qa13Punch=function')&&pan.includes('opanel=function')&&pan.includes('A.obuy()'),'발권·펀칭·주문은 운영 함수로 이어져야 한다');
  /* 12/05(4197334): 상영 중 멈춤 버튼 표기는 Figma 526:641대로 「일시 정지」 — 이름표만 바꾸고 동작은 운영 버튼(qa219stop)을 그대로 누른다 */assert.ok(app.includes("LABEL={book:'수집함',qa219stop:'일시 정지'}")&&app.includes("b.dataset.a==='tt'"),'퀵메뉴 이름·아지트 구성');assert.ok(app.includes("find(x=>x.dataset.a===a);press(live)"),'퀵메뉴는 운영 버튼을 그대로 누른다')});
-test('QA484: 펀칭 자리는 글자와 겹치지 않는 범위에서 한 번 정해 저장값을 쓴다',()=>{assert.ok(pan.includes('70+Math.random()*13')&&pan.includes('11+Math.random()*6')&&pan.includes('clamp(t.punchX,70,83,76)'))});
+test('QA484: 펀칭 자리는 글자와 겹치지 않는 범위에서 한 번 정해 저장값을 쓴다',()=>{/* 칸반 97: 520×260 기준 v2(x394~406 · y80~90), 저장된 자리가 있으면 그대로 */const tk=rd('ui545/ticket1965.js');assert.ok(tk.includes('version:2,x:Math.round(394+random()*12),y:Math.round(80+random()*10)')&&pan.includes('keep&&keep.version===2?keep:CineTicket1965.newPunch()'))});
 test('QA484: 미션(퀴즈 풀기)만 채움 버튼',()=>{/* 12/11: 액션 버튼은 화면용 덧댐 없이 공통 부품(.cine-hud-action)의 강조 스타일만 쓴다 — 화면별 채움 규칙은 없어야 한다 */assert.ok(app.includes('퀴즈 풀기')&&app.includes("const style=(m==='true'||b.classList.contains('on'))?'emphasis':'liquid'")&&rd('ui545/components/hud-master.css').includes('.cine-hud-action[data-style="emphasis"]')&&!css.includes('button[data-mission=true]'))});
 test('QA484: 감상평 서버 — 별점 1~5, 평균은 실제 집계, 기존 한줄평 보존',async()=>{
  const m=await import('file://'+path.join(R,'functions/api/reviews.js'));const kv={d:{},get:async k=>kv.d[k]?JSON.parse(kv.d[k]):null,put:async(k,v)=>{kv.d[k]=v}},env={REVIEWS:kv};

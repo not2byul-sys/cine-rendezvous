@@ -7,3 +7,11 @@
 :root{--shadow-floating-soft:var(--effect-offset-0) var(--effect-offset-2) var(--effect-blur-20) var(--effect-spread-0) var(--effect-color-000000-8);--shadow-floating-soft-drop:drop-shadow(var(--effect-offset-0) var(--effect-offset-2) calc(var(--effect-blur-20) / 2) var(--effect-color-000000-8))/* 꼬리가 있는 모양(가이드 · 선물 알림)용: drop-shadow 의 흐림 값은 표준편차라 box-shadow 흐림의 절반 */;--shadow-floating-strong:var(--effect-offset-0) var(--effect-offset-8) var(--effect-blur-24) var(--effect-spread-0) var(--effect-color-000000-28)}
 /* 12/12 #9 7652609684 · 칸반 92(서인님 확정): 말풍선 등장 · 퇴장 모션. 공통 모션 토큰이 생성기에 생기면 그 이름으로 옮긴다. */
 :root{--motion-bubble-in-duration:200ms;--motion-bubble-in-easing:cubic-bezier(0,0,.2,1);--motion-bubble-in-scale:.96;--motion-bubble-out-duration:150ms;--motion-bubble-out-easing:cubic-bezier(.4,0,1,1);--motion-bubble-out-scale:.98}
+/* 12/13 칸반 97(서인님 최종 승인 · #9 7655624487 · 7655884850): 1965 영화 관람권. 기존 --color-ticket-paper/ink(#EBB9BD/#703B3C)는 POV 퀴즈 등에서도 쓰는 옛 값이라
+   승인 색이 다른 티켓 전용 역할로 둔다. Figma 마스터 · 변수 등록(ChatGPT) 뒤 생성 파이프라인 이름으로 옮긴다. 기하 좌표는 렌더러(ui545/ticket1965.js) 안. */
+:root{--cine-ticket-paper:#ECC1B2;--cine-ticket-ink:#713337;--cine-ticket-numeric-font:'Courier New',monospace;--cine-ticket-serif-font:Georgia,serif;--cine-ticket-title-font:var(--type-family-ui);
+--cine-ticket-frame-stroke:1.4;--cine-ticket-serial-size:35;--cine-ticket-serial-tracking:2;--cine-ticket-date-size:30;--cine-ticket-date-tracking:1;--cine-ticket-mark-size:12;--cine-ticket-mark-tracking:2;
+--cine-ticket-title-size:40;--cine-ticket-title-weight:500;--cine-ticket-title-tracking:-1.5;--cine-ticket-hall-size:15;--cine-ticket-hall-number-size:17;--cine-ticket-hall-tracking:3;--cine-ticket-regular-weight:400;
+--cine-ticket-punch-radius:14;--cine-ticket-grain-opacity:.09;--cine-ticket-cloud-opacity:.048;--cine-ticket-fiber-opacity:.052;--cine-ticket-print-displacement:.25;
+--cine-ticket-aging-light:#F8D5C8;--cine-ticket-aging-dark:#A5694B;--cine-ticket-fiber-dark:#8B5C47;--cine-ticket-fiber-light:#FCE1D0;--cine-ticket-aging-light-opacity:.13;--cine-ticket-aging-middle-opacity:.02;--cine-ticket-aging-dark-opacity:.056;
+--cine-ticket-print-speck-dark:#DADADA;--cine-ticket-print-speck-light:#EBEBEB}

@@ -1,4 +1,4 @@
-// 디자인 토큰 CSS 정합 검사 (정적): r3(Figma 변수 1,247) + AS-IS 호환층 — 중복 없음·var() 참조 해소·모드 정의·옛 이름 값 보존
+// 디자인 토큰 CSS 정합 검사 (정적): r3(Figma 변수 1,283 = 1,247 + 칸반 93 플로팅 36) + AS-IS 호환층 — 중복 없음·var() 참조 해소·모드 정의·옛 이름 값 보존
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const css = fs.readFileSync(path.join(__dirname, '../ui545/tokens/tokens.css'), 'utf8');
 const NAME = '--[^\\s:;(){},]+';
@@ -7,11 +7,11 @@ const tokenMap = JSON.parse(fs.readFileSync(path.join(__dirname, '../ui545/token
 const asisCss = fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-r2.css'), 'utf8');
 const drift = require('./ds-sync/tokens-asis-drift.cjs');
 const now = drift.parse(css), px = n => drift.resolve(now, n, false);
-test('r3 구조: Figma 변수 1,247개(8 컬렉션) + AS-IS 호환층, 이름 중복 없음', () => {
+test('r3 구조: Figma 변수 1,283개(8 컬렉션 · 칸반 93 +36) + AS-IS 호환층, 이름 중복 없음', () => {
   const names = rootDecls.map(m => m[1]);
   // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반
   const total = [...css.matchAll(/^\/\* \d\d · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
-  assert.strictEqual(total, 1247);
+  assert.strictEqual(total, 1283);
   assert.strictEqual(Object.keys(tokenMap.variables).length, total);
   const mapNames = Object.values(tokenMap.variables).map(v => v.name);
   assert.strictEqual(new Set(mapNames).size, total, 'Figma 변수마다 CSS 이름이 하나씩');
@@ -51,10 +51,10 @@ test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(T
     assert.notDeepStrictEqual(tobe, asis, f.name + ' 은 Figma 값과 같아졌으므로 고정 목록에서 빼야 함');
   }
 });
-test('원본 잠금: 8 컬렉션 · 1,247개 · 원본 커밋이 tokens.map.json 과 일치', () => {
+test('원본 잠금: 8 컬렉션 · 1,283개 · 원본 커밋이 tokens.map.json 과 일치', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
   assert.strictEqual(Object.keys(lock.files).length, 8);
-  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1247);
+  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1283);
   assert.strictEqual(lock.rawSnapshotCommit, tokenMap.rawSnapshotCommit);
   for (const f of Object.values(lock.files)) assert.match(f.sha256, /^[0-9a-f]{64}$/);
 });

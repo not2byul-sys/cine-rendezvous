@@ -7,17 +7,16 @@ const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d
 const ok=(label='확인',onClick)=>({label,primary:true,onClick});const cancel={label:'취소',cancel:true};
 const escA=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ── 티켓: 한 가지 그림(Figma 487:5880)을 매표소·가방·크게 보기에서 함께 쓴다 ── */
-const clamp=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
-/* 펀칭 자리는 티켓마다 한 번 정해 저장한 값(punchX·punchY)을 쓴다. 글자와 겹치지 않는 오른쪽 위 범위로만. */
-U.ticketView=t=>({punched:!!t.punched,punchX:clamp(t.punchX,70,83,76),punchY:clamp(t.punchY,11,17,13),no:safe(()=>tcNo(t.no),String(t.no||'000001'))});
-const ticketEl=o=>window.cinemaTicketPreview({hall:o.hn||'',title:o.title||''},{punched:!!o.punched,punchX:clamp(o.punchX,70,83,76),punchY:clamp(o.punchY,11,17,13),no:o.no||'000001'});
+/* ── 티켓: 칸반 97 단일 렌더러(ui545/ticket1965.js)를 매표소 · 발권 · 검표 · 가방 목록/상세에서 함께 쓴다 ──
+   저장된 데이터(방문객 번호 · 발권 월일 · 펀칭 v2)를 그대로 넘긴다. 내부 티켓 번호(no)를 방문객 번호로 쓰지 않는다. 옛 퍼센트 펀칭(punchX/Y)은 그리지 않고 기준 자리(400,85)로 */
+U.ticketView=t=>({hall:t.hall,punched:!!t.punched,punch:t.punch,visitorNo:t.visitorNo,month:t.month,day:t.day,purchasedAt:t.purchasedAt});
+const ticketEl=o=>window.cinemaTicketPreview({hall:o.hn||'',hallId:o.hall,title:o.title||''},U.ticketView(o));
 if(typeof tc3==='function'){const _tc3=tc3;U._prodTc3=_tc3;
- tc3=function(o){o=o||{};const tag=o.tag||'div',d={hn:o.hn||'',title:o.title||'',no:o.no||'',punched:!!o.punched,punchX:o.punchX,punchY:o.punchY};
+ tc3=function(o){o=o||{};const tag=o.tag||'div',d={hall:o.hall,hn:o.hn||'',title:o.title||'',no:o.no||'',punched:!!o.punched,punch:o.punch,visitorNo:o.visitorNo,month:o.month,day:o.day,purchasedAt:o.purchasedAt};
   return `<${tag} class="tc3 ui545-tc3 vc-entry ${o.cls||''}" data-punched="${!!o.punched}" data-tk="${escA(JSON.stringify(d))}"${o.attrs||''}>${ticketEl(d).outerHTML}${o.act?`<span class="ui545-tk-act">${escA(o.act)}</span>`:''}</${tag}>`}}
 if(typeof qa13Punch==='function'){const _p=qa13Punch;
- qa13Punch=function(w){if(!w||!w.classList||!w.classList.contains('ui545-tc3'))return _p(w);
-  const p={x:Math.round(70+Math.random()*13),y:Math.round(11+Math.random()*6)},d=safe(()=>JSON.parse(w.dataset.tk),{});d.punched=true;d.punchX=p.x;d.punchY=p.y;w.dataset.tk=JSON.stringify(d);w.dataset.punched='true';
+ qa13Punch=function(w,keep){if(!w||!w.classList||!w.classList.contains('ui545-tc3'))return _p(w);
+  const p=keep&&keep.version===2?keep:CineTicket1965.newPunch()/* 칸반 97: 저장된 자리가 있으면 그대로, 없으면 v2 로 한 번 */,d=safe(()=>JSON.parse(w.dataset.tk),{});d.punched=true;d.punch=p;w.dataset.tk=JSON.stringify(d);w.dataset.punched='true';
   const old=w.querySelector('.cine-ticket');if(old)old.replaceWith(ticketEl(d));safe(()=>w.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:220}));safe(()=>beep());return p}}
 
 /* ── 영화 정보 ─────────────────────────────────────────── */

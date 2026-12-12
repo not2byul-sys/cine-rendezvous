@@ -7144,8 +7144,8 @@ body.qa342lock #act [data-a="bag"],body.qa342lock #act [data-a="book"]{position:
 #qa338v:where(:not([data-cine-pattern]):not(.cine-overlay)) .zb button.pri{background:#f6e7cc;border-color:#f6e7cc;color:#211317}
 #qa338v .flip{perspective:1400px;cursor:pointer}#qa338v .fi{position:relative;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}#qa338v .flip.on .fi{transform:rotateY(180deg)}
 #qa338v .fi img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#qa338v .bk{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;color:#141414;border-radius:6.49%/4.62%;padding:28px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:auto}
-#qa338v .bk b{font:var(--type-weight-medium) var(--type-size-20)/var(--type-line-height-29) var(--type-family-ui)}#qa338v .bk span{font-size:var(--type-size-16);line-height:1.65;color:#2a2a2a;white-space:pre-wrap}#qa338v .bk .fit{margin-top:auto;padding-top:12px;border-top:1px solid #e6e0d6;font-size:var(--type-size-13);line-height:1.5;color:#5a4a4e;display:flex;flex-direction:column;gap:2px}#qa338v .bk .fit em{font-style:normal;font-weight:var(--type-weight-medium);font-size:var(--type-size-12);color:#8a7a6e}/* QA408 */
+#qa338v .bk{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}/* 12/13 07:01 서인님(왼쪽 정렬): 카드 뒷면 면 · 글자 · 정렬은 공통 Special Media card-back 마스터가 소유 — 옛 가운데 상속 · 고정 글자 규칙 삭제 */
+#qa338v .bk .fit{margin-top:auto;padding-top:12px;border-top:1px solid #e6e0d6;font-size:var(--type-size-13);line-height:1.5;color:#5a4a4e;display:flex;flex-direction:column;gap:2px}#qa338v .bk .fit em{font-style:normal;font-weight:var(--type-weight-medium);font-size:var(--type-size-12);color:#8a7a6e}/* QA408 */
 /* 카메라: 화면 UI를 걷고 정사각 틀만 */
 body.qa338cam #hb,body.qa338cam #chip,body.qa338cam #mpbar,body.qa338cam div.bar,body.qa338cam #ctxbar,body.qa338cam #hint,body.qa338cam #qa127map,body.qa338cam #qa244tip,body.qa338cam #actorMenu,body.qa338cam #qa17cta{display:none!important}
 #qa338cam{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center}
@@ -7242,7 +7242,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  let V=null;const close=()=>{if(V){V.remove();V=null}};
  /* o={img|html, card, photo, title, cap, back:{nm,text}, modal, btns:[[글자,함수,강조]]} */
  function view(o){close();const btns=(o.btns||[['닫기']]).slice();if(o.back&&!o.rw)btns.unshift(['뒷면','flip'])/* QA425: 획득 화면은 버튼 없이 눌러서 뒤집기 */;const cls=o.card?'cd':o.photo?'ph':'';
-  const im=o.img?`<img class="${cls}" alt="" src="${o.img}">`:'',body=o.html||(o.back?`<div class="flip"><div class="fi">${im}<div class="bk"><b>${esc(o.back.item?(o.back.nm||'')+' 이야기':o.back.nm?o.back.nm+'의 이야기':'이야기')}</b><span>${esc(o.back.text)}</span>${''/* QA460: 카드 뒷면의 「오늘의 차림」 줄을 뺌(옷 이야기는 대화에 그대로) */}</div></div></div>`:im);
+  const im=o.img?`<img class="${cls}" alt="" src="${o.img}">`:'',body=o.html||(o.back?`<div class="flip"><div class="fi">${im}<div class="bk cine-special-media" data-kind="card-back"><div class="cine-special-media__card-back"><h2 class="cine-special-media__back-title">${esc(o.back.item?(o.back.nm||'')+' 이야기':o.back.nm?o.back.nm+'의 이야기':'이야기')}</h2><p class="cine-special-media__back-story">${esc(o.back.text)}</p></div>${''/* QA460: 카드 뒷면의 「오늘의 차림」 줄을 뺌(옷 이야기는 대화에 그대로) */}</div></div></div>`:im);
   const w=document.createElement('div');w.id='qa338v';if(o.rw)w.className='rw'+(o.card?' rwc':'');w.innerHTML=(o.title?`<b class="tt">${esc(o.title)}</b>`:'')+`<div class="in">${body}</div>`+(o.cap?`<p>${esc(o.cap)}</p>`:'')+'<div class="zb">'+btns.map((b,i)=>`<button type="button" data-i="${i}"${b[2]?' class="pri"':''}>${b[0]}</button>`).join('')+'</div>';
   if(window.CinePatternDialog)CinePatternDialog.view(w,o);
   const stop=e=>e.stopPropagation();['pointerdown','pointerup','touchstart','touchend','wheel'].forEach(t=>w.addEventListener(t,stop));
@@ -7838,7 +7838,7 @@ html body:not(.inhall) #ctxbar{position:fixed!important;left:50%!important;right
 <style id="qa384-css">/* QA384: HUD 공통 — 퀵바 규격은 로비 기준으로 로비·상영관·아지트·영사실 모두 같음(메뉴 내용만 다름), 퀵바와 액션 버튼은 12px 아래로(둘 간격 유지),
  색은 QA373 이전 HUD 색(반투명 + 얇은 테두리 + 블러)으로 되돌려 상단 메뉴·액션 버튼까지 공통 토큰으로 */
 html:root body{--q3t:16px;--q3s:16px;--q3b:calc(env(safe-area-inset-bottom,0px) + 12px);
- --hud-c-bg:var(--ds-color-semantic-liquid-surface);--hud-c-bd:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);--hud-c-blur:var(--cine-liquid-glass-filter);--hud-c-sh:var(--cine-liquid-glass-shadow)/* 칸반 118: 공통 liquid 토큰 단일 참조(옛 QA417 고정값 삭제) */;--hud-c-fg:rgba(250,245,240,.92);--hud-c-hv:rgba(255,255,255,.08);--hud-c-on:rgba(255,255,255,.14)}
+ --hud-c-bg:rgba(46,26,32,.42);--hud-c-bd:1px solid rgba(255,255,255,.18);--hud-c-blur:blur(18px) saturate(1.8);--hud-c-sh:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28)/* QA417: 맑은 버건디 — 더 투명하게, 블러·채도 올리고 위쪽 빛 반사선 */;--hud-c-fg:rgba(250,245,240,.92);--hud-c-hv:rgba(255,255,255,.08);--hud-c-on:rgba(255,255,255,.14)}
 @media (min-width:700px){html:root body{--q3t:24px;--q3s:24px;--q3b:8px}}
 /* 공통 표면: 퀵바·상단 메뉴·액션 버튼 */
 html body .bar #act[id],html body #chip[id],html body #mpbar>button[id],html body.inhall #ctitle[id],html body.inhall #hb #qa133snd[id],html body.inhall #hb #qa133full[id],html body.inhall #hb #qa157vol[id],html body #qa373ch,html body:not(.inhall) #hint[id],#qa384x{background:var(--hud-c-bg)!important;border:var(--hud-c-bd)!important;box-shadow:var(--hud-c-sh)!important;backdrop-filter:var(--hud-c-blur)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important}

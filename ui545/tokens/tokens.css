@@ -1,4 +1,4 @@
-/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1286개) + AS-IS 호환층 193 · 고정 5 */
+/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1293개) + AS-IS 호환층 193 · 고정 5 */
 @import url("typography-styles.css");
 /* 00 · Palette (76) */
 :root{
@@ -79,7 +79,7 @@
   --ds-pal-exact-f4e4d3-3608:#f4e4d35c;
   --ds-pal-exact-140c0f-5000:#140c0f80;
 }
-/* 01 · Color (430) */
+/* 01 · Color (432) */
 :root{
   --ds-p-color-f5ebdf:var(--ds-pal-secondary-200);
   --ds-p-color-28171d:var(--ds-pal-primary-900);
@@ -114,7 +114,7 @@
   --ds-color-color-cream-22:#f5ebdf38;
   --ds-color-color-ticket-paper:#ebb9bd;
   --ds-color-color-ticket-ink:#703b3c;
-  --ds-color-color-hud-glass-surface:#2e1a206b;
+  --ds-color-color-hud-glass-surface:#2e1a2040;
   --ds-color-color-glass-white-18:#ffffff2e;
   --ds-color-color-hud-selected-overlay:#f5ebdf24;
   --ds-color-color-hud-dropdown-surface:#33261fe6;
@@ -511,6 +511,8 @@
   --ds-color-semantic-action-disabled-outline-line-on-light:var(--ds-pal-neutral-300);
   --ds-color-semantic-action-disabled-outline-ink-on-dark:var(--ds-pal-primary-200);
   --ds-color-semantic-action-disabled-outline-ink-on-light:var(--ds-pal-neutral-600);
+  --ds-color-semantic-liquid-shadow:#160d1447;
+  --ds-color-semantic-liquid-highlight:var(--ds-color-color-effect-ffffff-22);
 }
 /* 02 · Typography (74) */
 :root{
@@ -589,7 +591,7 @@
   --ds-type-semantic-tooltip-letter-spacing:var(--type-tracking-12);
   --ds-type-semantic-tooltip-font-family:var(--type-family-ui);
 }
-/* 03 · Dimension (463) */
+/* 03 · Dimension (467) */
 :root{
   --cine-hud-height:calc(var(--ds-dim-primitive-number-64) * 1px);
   --cine-hud-item-height:calc(var(--ds-dim-primitive-number-54) * 1px);
@@ -1054,8 +1056,12 @@
   --ds-dim-size-overlay-media-to-copy-gap:var(--size-overlay-reward-gap);
   --ds-dim-size-overlay-copy-to-actions-gap:var(--spacing-24);
   --ds-dim-size-overlay-copy-gap:var(--spacing-4);
+  --ds-dim-size-liquid-blur:calc(var(--ds-dim-primitive-number-10) * 1px);
+  --ds-dim-size-liquid-saturate:1.2;
+  --ds-dim-size-liquid-shadow-offset-y:calc(var(--ds-dim-primitive-number-6) * 1px);
+  --ds-dim-size-liquid-shadow-blur:calc(var(--ds-dim-primitive-number-18) * 1px);
 }
-/* 04 · Responsive (211) · 모드 PC / Mobile */
+/* 04 · Responsive (212) · 모드 PC / Mobile */
 :root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-10) * 1px);
   --order-card-gap:calc(var(--ds-dim-primitive-number-6) * 1px);
@@ -1171,8 +1177,8 @@
   --ds-rsp-modal-button-padding-x:var(--ds-rsp-button-padding-x-lg);
   --ds-rsp-modal-sheet-handle-gap:12px;
   --ds-rsp-button-height-lg:44px;
-  --ds-rsp-button-height-md:42px;
-  --ds-rsp-button-height-sm:36px;
+  --ds-rsp-button-height-md:36px;
+  --ds-rsp-button-height-sm:32px;
   --ds-rsp-button-radius-rounded:12px;
   --ds-rsp-button-radius-pill:999px;
   --ds-rsp-input-height:48px;
@@ -1188,12 +1194,12 @@
   --ds-rsp-editor-color-chip-row-gap:14px;
   --ds-rsp-editor-slot-width:155px;
   --ds-rsp-list-slot-max-width:189px;
-  --ds-rsp-button-padding-x-lg:20px;
-  --ds-rsp-button-padding-x-md:16px;
+  --ds-rsp-button-padding-x-lg:18px;
+  --ds-rsp-button-padding-x-md:14px;
   --ds-rsp-button-padding-x-sm:12px;
-  --ds-rsp-button-font-size-lg:17px;
-  --ds-rsp-button-font-size-md:15px;
-  --ds-rsp-button-font-size-sm:13px;
+  --ds-rsp-button-font-size-lg:15px;
+  --ds-rsp-button-font-size-md:14px;
+  --ds-rsp-button-font-size-sm:12px;
   --ds-rsp-button-line-height-lg:22px;
   --ds-rsp-button-line-height-md:20px;
   --ds-rsp-button-line-height-sm:18px;
@@ -1262,12 +1268,13 @@
   --ds-rsp-detail-media-artwork-invitation-open-source-width:400px;
   --ds-rsp-detail-media-artwork-invitation-open-source-height:434.4828px;
   --ds-rsp-overlay-caption-max-width:400px;
-  --ds-rsp-button-height-xl:54px;
-  --ds-rsp-button-padding-x-xl:24px;
+  --ds-rsp-button-height-xl:48px;
+  --ds-rsp-button-padding-x-xl:20px;
   --ds-rsp-modal-screening-card-fit-height:214.6667px;
   --ds-rsp-editor-show-pc-layout:1;
   --ds-rsp-editor-show-mobile-layout:0;
   --ds-rsp-editor-part-chip-width:66px;
+  --ds-rsp-button-font-size-xl:15px;
 }
 @media (max-width:480px){:root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-8) * 1px);
@@ -1384,8 +1391,8 @@
   --ds-rsp-modal-button-padding-x:var(--ds-rsp-button-padding-x-lg);
   --ds-rsp-modal-sheet-handle-gap:12px;
   --ds-rsp-button-height-lg:44px;
-  --ds-rsp-button-height-md:42px;
-  --ds-rsp-button-height-sm:36px;
+  --ds-rsp-button-height-md:36px;
+  --ds-rsp-button-height-sm:32px;
   --ds-rsp-button-radius-rounded:12px;
   --ds-rsp-button-radius-pill:999px;
   --ds-rsp-input-height:48px;
@@ -1401,12 +1408,12 @@
   --ds-rsp-editor-color-chip-row-gap:14px;
   --ds-rsp-editor-slot-width:168px;
   --ds-rsp-list-slot-max-width:154px;
-  --ds-rsp-button-padding-x-lg:20px;
-  --ds-rsp-button-padding-x-md:16px;
+  --ds-rsp-button-padding-x-lg:18px;
+  --ds-rsp-button-padding-x-md:14px;
   --ds-rsp-button-padding-x-sm:12px;
-  --ds-rsp-button-font-size-lg:17px;
-  --ds-rsp-button-font-size-md:15px;
-  --ds-rsp-button-font-size-sm:13px;
+  --ds-rsp-button-font-size-lg:15px;
+  --ds-rsp-button-font-size-md:14px;
+  --ds-rsp-button-font-size-sm:12px;
   --ds-rsp-button-line-height-lg:22px;
   --ds-rsp-button-line-height-md:20px;
   --ds-rsp-button-line-height-sm:18px;
@@ -1475,12 +1482,13 @@
   --ds-rsp-detail-media-artwork-invitation-open-source-width:300px;
   --ds-rsp-detail-media-artwork-invitation-open-source-height:325.8621px;
   --ds-rsp-overlay-caption-max-width:320px;
-  --ds-rsp-button-height-xl:54px;
-  --ds-rsp-button-padding-x-xl:24px;
+  --ds-rsp-button-height-xl:48px;
+  --ds-rsp-button-padding-x-xl:20px;
   --ds-rsp-modal-screening-card-fit-height:165.3333px;
   --ds-rsp-editor-show-pc-layout:0;
   --ds-rsp-editor-show-mobile-layout:1;
   --ds-rsp-editor-part-chip-width:54.6667px;
+  --ds-rsp-button-font-size-xl:15px;
 }}
 /* 05 · Surface (18) · 모드 On dark / On light */
 :root{

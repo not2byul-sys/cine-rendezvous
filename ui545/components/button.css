@@ -54,6 +54,7 @@
   --cine-btn-px:var(--ds-rsp-button-padding-x-sm);
   --cine-btn-font:var(--ds-rsp-button-font-size-sm);
   --cine-btn-line:var(--ds-rsp-button-line-height-sm);
+  --cine-btn-weight:var(--type-weight-regular); /* 칸반 119: Small 12/400 */
 }
 .cine-btn[data-size="large"] {
   --cine-btn-h:var(--ds-rsp-button-height-lg);
@@ -64,7 +65,7 @@
 .cine-btn[data-size="xlarge"] {
   --cine-btn-h:var(--ds-rsp-button-height-xl);
   --cine-btn-px:var(--ds-rsp-button-padding-x-xl);
-  --cine-btn-font:var(--ds-rsp-modal-button-font-size);
+  --cine-btn-font:var(--ds-rsp-button-font-size-xl); /* 칸반 119: XLarge 15 (modal-button-font-size 공유 끊음) */
   --cine-btn-line:var(--ds-rsp-modal-button-line-height);
   --cine-btn-weight:var(--type-weight-semibold);
   --cine-btn-spacing:var(--cine-type-modal-button-tracking);
@@ -112,3 +113,8 @@
 .cine-btn__icon[hidden] { display:none; }
 /* Caller provides the existing, verified icon asset. Hit-area mapping is
    deferred: do not expand an interactive box into an adjacent control. */
+/* 칸반 119 · #9 7660242860: 터치 기기에선 시각 높이와 별도로 누르는 영역을 최소 44(icon-button/hit-area)로 — 위아래로만 넓혀 옆 버튼과 겹치지 않음 */
+@media (pointer:coarse) {
+  .cine-btn { position:relative; }
+  .cine-btn::before { content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,var(--ds-rsp-icon-button-hit-area));transform:translateY(-50%); }
+}

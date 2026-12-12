@@ -11,7 +11,7 @@ test('r3 구조: Figma 변수 1,286개(8 컬렉션 · 칸반 93 +36 · 오버레
   const names = rootDecls.map(m => m[1]);
   // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반
   const total = [...css.matchAll(/^\/\* \d\d · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
-  assert.strictEqual(total, 1286);
+  assert.strictEqual(total, 1293);
   assert.strictEqual(Object.keys(tokenMap.variables).length, total);
   const mapNames = Object.values(tokenMap.variables).map(v => v.name);
   assert.strictEqual(new Set(mapNames).size, total, 'Figma 변수마다 CSS 이름이 하나씩');
@@ -54,7 +54,7 @@ test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(T
 test('원본 잠금: 8 컬렉션 · 1,286개 · 원본 커밋이 tokens.map.json 과 일치', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
   assert.strictEqual(Object.keys(lock.files).length, 8);
-  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1286);
+  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1293);
   assert.strictEqual(lock.rawSnapshotCommit, tokenMap.rawSnapshotCommit);
   for (const f of Object.values(lock.files)) assert.match(f.sha256, /^[0-9a-f]{64}$/);
 });

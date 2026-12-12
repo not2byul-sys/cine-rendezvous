@@ -1103,7 +1103,7 @@ const LOBBYN=TXR(512,512,(c,W,H)=>{const r=rng(37),img=c.createImageData(W,H),d=
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const hx=hgt[y*W+(x+1)%W]-hgt[y*W+(x-1+W)%W],hy=hgt[((y+1)%H)*W+x]-hgt[((y-1+H)%H)*W+x],nx=-hx*1.6,ny=-hy*1.6,l=Math.hypot(nx,ny,1),i=(y*W+x)*4;d[i]=(nx/l*.5+.5)*255;d[i+1]=(ny/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}c.putImageData(img,0,0)});
 const LOBBYS=TXR(512,512,(c,W,H)=>{c.fillStyle='#5a5a5a';c.fillRect(0,0,W,H);c.strokeStyle='#000';c.lineWidth=5;c.beginPath();c.moveTo(W/2,0);c.lineTo(W,H/2);c.lineTo(W/2,H);c.lineTo(0,H/2);c.closePath();c.stroke()});
 const LP_FLOOR_GAIN=1.067/* 12/13 #9 7661365729: 바닥 밝기 중간 톤 — 기존 177L → 약 195L(+10%) · 실측으로 맞춤 */;
-const LP_FLOORT=[];{const mk_=(rx,ry)=>{const t=LOBBYT.clone();LP_FLOORT.push(t);t.needsUpdate=true;t.repeat.set(rx,ry);const nm=LOBBYN.clone(),sm=LOBBYS.clone();[nm,sm].forEach(x=>{x.needsUpdate=true;x.repeat.set(rx,ry)});const m=LP_mat(t,0,LPFL,.3,LP_FLOOR_GAIN,{shininess:22,specular:0x2a241e,maps:{normalMap:nm,normalScale:new THREE.Vector2(.6,.6),specularMap:sm}})/* QA73: 새 크림색이 하얗게 뜨지 않게 보정값 1 */;m.userData.tile=0;return m};fL0.material=mk_(21,LD/.857);fL0b.material=mk_(91,91)}
+const LP_FLOORT=[];{const mk_=(rx,ry)=>{const t=LOBBYT.clone();LP_FLOORT.push(t);t.needsUpdate=true;t.repeat.set(rx,ry);const nm=LOBBYN.clone(),sm=LOBBYS.clone();[nm,sm].forEach(x=>{x.needsUpdate=true;x.repeat.set(rx,ry)});const m=LP_mat(t,0,LPFL,.3,LP_FLOOR_GAIN,{shininess:22,specular:0x2a241e,maps:{normalMap:nm,normalScale:new THREE.Vector2(.9,.9)/* 12/13 피클 권장: 질감 체감 .6 → .9 */,specularMap:sm}})/* QA73: 새 크림색이 하얗게 뜨지 않게 보정값 1 */;m.userData.tile=0;return m};fL0.material=mk_(21,LD/.857);fL0b.material=mk_(91,91)}
 /* 뒷벽 */
 wseg(-1.7,LW,0,4.3,LB-.2,MU2)/* 12/11 칸반 47: 살롱(x<-1.9)이 뒤로 이어지므로 1층 뒷벽은 그 오른쪽만 */;wseg(-LW,LW,4.3,8.8,LB-.2,MU2);B(2*LW,.22,.06,FRAME,0,4.42,LB+.03);
 /* 왼쪽 벽: 회반죽 + 마호가니 걸레받이 */
@@ -8124,7 +8124,7 @@ html.ui545 body.layed #actorMenu[id][id][id][data-dialogue="npc"],html.ui545 bod
  /* 연기 · 한 모금(6초마다 손을 입으로) · 고개를 살짝 젖힌 거만한 자세 */
  let last=performance.now();
  (function loop(){requestAnimationFrame(loop);if(!c||!c.visible)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;const u=c.userData,cig=u.cig;
-  if(cig){const t=n/1000,puff=(t%6)<1.1&&!u.path?.length&&!u.giftEating;const arm=u.arms[1];if(puff&&arm){arm.rotation.x=-1.45;arm.rotation.z=.3/* 12/13 피클: 손이 입을 덮지 않게 — 손은 얼굴 옆(측면 31cm) 입 높이, 담배가 보이게 */}else if(arm&&!u.path?.length&&!u.giftEating){arm.rotation.x=-.55;arm.rotation.z=-.12}
+  if(cig){const t=n/1000,puff=(t%6)<1.1&&!u.path?.length&&!u.giftEating;const arm=u.arms[1];if(puff&&arm){arm.rotation.x=-1.45;arm.rotation.z=.3/* 12/13 피클: 손이 입을 덮지 않게 — 손은 얼굴 앞 39cm · 옆 6cm 입 높이(피클 실측), 담배 몸통 · 불씨가 보이게 */}else if(arm&&!u.path?.length&&!u.giftEating){arm.rotation.x=-.55;arm.rotation.z=-.12}
    cig.tip.material.color.setHex(puff?0xffa040:0xff4a1c);const w=cig.tip.getWorldPosition(new THREE.Vector3());
    smoke.forEach(s=>{s.visible=c.visible;const p=(s.userData.ph+t*.28)%1;s.position.set(w.x+Math.sin(t*1.7+s.userData.ph*6)*.05*p,w.y+.05+p*.55,w.z+Math.cos(t*1.3+s.userData.ph*5)*.04*p);s.scale.setScalar(.5+p*1.6);s.material.opacity=.32*(1-p)*Math.min(1,p*6)})}
   if(u.head&&!u.giftEating&&!(typeof ACTOR_SESSION!=='undefined'&&ACTOR_SESSION&&ACTOR_SESSION.target===c))u.head.rotation.x=-.12/* 턱을 든 거만한 자세 */})();

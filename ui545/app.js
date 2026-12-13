@@ -33,8 +33,8 @@ let activeKey=null;
 const modal=createCinemaModal({mount:D.body,onChange:open=>{if(!open)activeKey=null;syncSoon()}});U.modal=modal;
 const ok=(label='확인',onClick)=>({label,primary:true,onClick});const cancel={label:'취소',cancel:true};
 const notify=t=>safe(()=>toast(t));
-U.confirm=(title,description,label,fn)=>modal.open({title,description,buttons:[cancel,ok(label,fn)]});
-U.notice=(title,description)=>modal.open({title,description,buttons:[ok()]});
+U.confirm=(title,description,label,fn)=>modal.open({notice:true,title,description,buttons:[cancel,ok(label,fn)]});
+U.notice=(title,description)=>modal.open({notice:true,title,description,buttons:[ok()]});
 
 /* ── HUD: 로비 ─────────────────────────────────────────── */
 const chN=()=>safe(()=>CFG.CHANNELS.length,5)/* 핸드오프: 채널 01~05 */,cap=()=>safe(()=>CFG.CHANNELS[0].cap,30);

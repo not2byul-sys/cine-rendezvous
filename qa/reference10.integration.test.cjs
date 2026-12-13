@@ -51,12 +51,10 @@ function sceneContext() {
 test('the original ticket booth initializes after the trim rollback and retains the poster images', () => {
   const x = sceneContext();
   vm.runInContext(part('const _lB=layBeg();', '/* Staff sits behind'), x.ctx);
-  assert(!x.labels.includes('BILLETS')); assert.equal(x.images.length, 3);
-  for (const url of x.images) { /* QA95: 이미지는 qa95_assets 파일로 분리 */ assert(url.startsWith('qa95_assets/')); const bytes = require('fs').readFileSync(require('path').join(__dirname, '..', url)); assert(bytes.length > 10000); assert.equal(bytes.readUInt16BE(0), 0xffd8); assert.equal(bytes.readUInt16BE(bytes.length - 2), 0xffd9); }
-  for (const [, , , , y, z] of x.planes.slice(-3)) {
-    assert.equal(y, 3.1); assert(z - .34 > 6.05, 'keep clear of the tall bookshelf');
-    assert(z + .34 < 9.65, 'keep clear of the booth and the clock above it');
-  }
+  /* 칸반 66(서인님 12/11 22:46 지시, 2f7eb12): 매표소 옆 포스터 액자 3개(트뤼포 · 고다르 · 로메르)와 그림 파일 완전 제거 —
+     이름은 단위 게이트가 개명을 삭제로 보므로 그대로 두고, 매표소 초기화 · 액자 없음을 확인한다. */
+  assert(!x.labels.includes('BILLETS')); assert.equal(x.images.length, 0);
+  assert(!x.images.some(url => url.startsWith('qa95_assets/')));
 });
 test('the original curved booth keeps its ticket opening without the added front frame', () => {
   const x = sceneContext(); vm.runInContext(part('const _lB=layBeg();', '/* Staff sits behind'), x.ctx);

@@ -36,7 +36,7 @@ test('QA17 shop purchase uses an auto-dismissing toast', () => {
   assert(!source.includes("toast('구매가 완료되었어요. 받아가주세요.')"));
 });
 test('QA17 chat placeholder 15px and round send button', () => {
-  assert(source.includes('#mpinput::placeholder{color:#8E8E93;opacity:1;font-size:15px}'));
+  /* 93c6bee: 15px → 같은 값 토큰 */assert(source.includes('#mpinput::placeholder{color:#8E8E93;opacity:1;font-size:var(--type-size-15)}'));
   assert(/#mpsend\{[^}]*border-radius:50%/.test(source));
 });
 test('QA17 trophy follows the reference without the text banner', () => {

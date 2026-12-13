@@ -35,6 +35,8 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 @media(max-width:699px){html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px + var(--vc-vv-top,0px))!important}}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
+/* 칸반 81: 친분도 HUD(밝은 면)가 떠 있는 동안 알림 토스트는 그 아래 10px — 화면 상태 규칙이라 공통 부품(hud-master)이 아닌 화면 층에 둔다(#9 7670229212 bridge 좁은 수정) */
+body:has(.cine-affinity[data-cine-surface="light"]:not([hidden])){--cine-toast-top:calc(var(--cine-affinity-top) + calc(var(--ds-dim-primitive-number-44) * 1px) + var(--spacing-10))}
 /* Live toast shares Notification master; keep runtime placement and viewport cap only. */
 html.ui545 body #toast[id]{position:fixed!important;top:var(--cine-toast-top,max(20px,env(safe-area-inset-top)))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;z-index:120!important;white-space:normal;word-break:keep-all;pointer-events:none;margin:0!important}
 html.ui545 body #toast[hidden]{display:none!important}

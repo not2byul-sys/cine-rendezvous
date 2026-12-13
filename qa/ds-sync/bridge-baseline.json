@@ -31,7 +31,7 @@
   "ui545/components/modal-master.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame[data-cine-pattern=\"seat-map\"]:not(.min) | width | min(var(--modal-width-440-358),calc(100vw - var(--spacing-32)))!important",
   "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | border-radius | var(--radius-4)!important",
   "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | box-sizing | border-box!important",
-  "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | font | var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important",
+  "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | font | var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)",
   "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | height | 24px!important",
   "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | min-width | 0!important",
   "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | width | 100%!important",
@@ -40,5 +40,12 @@
   "ui545/components/special-content.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid | grid-template-columns | repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr)) var(--spacing-4) repeat(calc(var(--cine-seat-columns,8)/2),minmax(0,1fr))!important",
   "ui545/components/special-content.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid | margin | 0!important",
   "ui545/components/special-content.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid | width | 100%!important"
+ ],
+ "keyMigrations": [
+  {
+   "from": "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | font | var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important",
+   "to": "ui545/components/selection.css | - | html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell | font | var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)",
+   "why": "1a0e07b(12/11): 좌석 칸 글자 !important 제거 — 같은 선택자 · 속성 · 값에서 !important 만 빠짐(줄어드는 방향). 12/13 #9 7668587722 시험 정비 합의"
+  }
  ]
 }

@@ -80,7 +80,7 @@ function renderGift(focusTab){const g=gift;if(!g)return;
    b.setAttribute('aria-label',x.nm+' 선택');b.setAttribute('aria-pressed',String(g.sel===i));
    b.onclick=()=>{if(gift!==g)return;g.sel=g.sel===i?null:i;renderGift()};grid.append(a)}
   content.append(grid)}
- modal.open({reuse:true,listPattern:'inventory',title:(safe(()=>g.target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,
+ modal.open({reuse:true,listPattern:'inventory',mode:'gift',title:(safe(()=>g.target.userData.displayName,'')||'')+'에게 주기',description:'건네줄 선물을 골라 주세요.',content:root,
   buttons:[{label:'선물하기',primary:true,disabled:g.sel==null,onClick:()=>{if(gift!==g||g.sel==null)return false;const i=g.sel;gift=null;if(modal.close('gift-select'))g.choose(i);return false}}],
   onClose:()=>{if(gift===g)gift=null}});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
 /* 칸반 123 · #9 7660735524: 아지트 입구 「초대장 주기」 = 가방 모달 선택 모드(중첩 없음). 보이는 건 가방 그대로, 고를 수 있는 건 초대장 하나.

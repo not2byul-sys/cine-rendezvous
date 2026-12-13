@@ -152,8 +152,10 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   const runtime = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
   const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.js'), 'utf8');
   assert.match(app, /width:min\(352px,calc\(100% - 24px\)\);max-width:calc\(100% - 24px\);justify-content:flex-start/);
-  assert.match(app, /flex:1 1 0;min-width:0;max-width:none;font:400 10px\/14px/ /* 12/11 칸반 55(서인님 지시): 12px 이하 UI 글자는 Regular 400 — 예전 기대값 500 */);
-  assert.match(app, /letter-spacing:-\.1px/);
+  assert.match(app, /flex:1 1 0;min-width:0;max-width:none;font:var\(--type-weight-regular\) var\(--type-size-10\)\/var\(--type-line-height-14\)/ /* 12/11 칸반 55(서인님 지시): 12px 이하 UI 글자는 Regular 400 — 93c6bee 에서 400 10px/14px 를 같은 값 토큰으로 */);
+  /* c08040c(12/11 타이포 체크리스트 0463892): :where(:not(.cine-hud-dock)) 폴백 줄의 자간 -.1px 삭제 — 실제 퀵바(.cine-hud-dock)는 공통 마스터의 같은 값 토큰(-0.1px)을 쓴다 */
+  assert.match(fs.readFileSync(path.join(__dirname, '../ui545/components/hud-master.css'), 'utf8'), /\.vc-dock\.cine-hud-dock\[data-playing="true"\]>\.cine-hud-item\{[^}]*letter-spacing:var\(--type-tracking-10\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../ui545/tokens/tokens.css'), 'utf8'), /--type-tracking-10:calc\(var\(--ds-dim-primitive-number-neg-0-1\) \* 1px\)/);
   /* 12/07 사용자 결정(607ea78): 모든 퀵바는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8.
      예전의 퀵바 전용 변수(--hud-c-dock-blur)는 없어졌고 퀵바는 공통 변수(--hud-c-blur)를 쓴다. */
   assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
@@ -189,7 +191,7 @@ test('registration field and two-line settings rows follow common modal sizing',
   assert.match(app, /\.vc-settings-row:has\(\.vc-settings-label small\)\{padding-block:calc\(var\(--ds-p-number-8\) \* 1px\)\}/);
   assert.match(app, /\.vc-settings-label\{min-width:0;gap:calc\(var\(--ds-p-number-4\) \* 1px\);overflow-wrap:anywhere\}/);
   assert.match(app, /\.vc-settings-label strong\{line-height:var\(--type-line-height-20\)\}/);
-  assert.match(app, /\.vc-settings-label small\{line-height:16px\}/);
+  assert.match(app, /\.vc-settings-label small\{line-height:var\(--ds-type-semantic-line-height-16\)\}/) /* c08040c(12/11 타이포 체크리스트 0463892): 16px → 같은 값 토큰(16) */;
   assert.strictEqual(20+4+16+2*8+2, 58);
 });
 
@@ -340,7 +342,8 @@ test('Live context actions consume the approved liquid HUD master, not opaque ps
   assert.ok(master.includes('.cine-hud-glass-control.vc-glass'));
   assert.ok(js.includes("b.classList.add('cine-hud-glass-control')"));
   /* 12/11: 액션 버튼 배경은 공통 부품만 정한다 — 화면용 스타일에 덧댄 규칙이 있으면 실패 */
-  assert.ok(master.includes('background:var(--cine-action-glass-background)'));
+  /* d91a125(12/11): 화면용 덧댐 제거 후 리퀴드 액션의 배경은 공통 리퀴드 묶음 규칙(.cine-hud-action[data-style="liquid"] 포함)이 정한다 — 12/13 헤드리스 실측 rgba(46,26,32,.42) · blur(18px) saturate(1.8) */
+  assert.match(master, /\.cine-hud-action\[data-style="liquid"\],[^{]*\{\s*background:var\(--ds-color-semantic-liquid-surface\)/);
   assert.ok(!app.includes('background:var(--cine-action-glass-background)!important'));
   assert.doesNotMatch(app,/#(ctxbar|actorMenu)[^{}]*button[^{}]*\{[^}]*(padding|border-radius|background|font)[^}]*\}/);
   assert.doesNotMatch(app,/button:not\(\.cine-npc-choice\).*::before\{[^}]*background:rgba\(46,26,32,\.(82|92)\)/);

@@ -26,6 +26,8 @@ function actorContext() {
     walkTo(c, x, z, zone, opt) { c.userData.path = [{ x, z }]; c.userData.after = opt.after; calls.push(['walk', x, z, zone]); },
     document: { addEventListener() {}, body: { appendChild: el => nodes.set(el.id, el) }, createElement() { return { style: {}, setAttribute(k,v) { this[k]=v; }, remove() { nodes.delete(this.id); } }; } }
   };
+  // 3504bec(12/11): 같은 구간이 window.QA49* 표시와 전역 pointerup 리스너를 쓴다 — 시험 환경에 같은 이름만 둔다.
+  ctx.window = ctx; ctx.addEventListener = () => {};
   vm.createContext(ctx); vm.runInContext(section('let ACTOR_SESSION=null;', 'function giftMenu()'), ctx);
   function arrive() { const p = me.userData.path.at(-1); me.position.x = p.x; me.position.z = p.z; me.userData.path = []; const f = me.userData.after; me.userData.after = null; f(); }
   return { ctx, me, calls, nodes, arrive };

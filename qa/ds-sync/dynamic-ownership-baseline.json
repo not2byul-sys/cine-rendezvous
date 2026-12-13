@@ -50,34 +50,6 @@
    "seen": 9
   },
   {
-   "fp": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head .en-sub | font | var(--type-weight-regular) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)",
-   "type": "consumer",
-   "masters": [
-    "cine-content-description__caption"
-   ],
-   "longhands": [
-    "font-family",
-    "font-size",
-    "font-weight",
-    "line-height"
-   ],
-   "seen": 3
-  },
-  {
-   "fp": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head h3 | font | var(--type-weight-medium) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)",
-   "type": "consumer",
-   "masters": [
-    "cine-content-description__body"
-   ],
-   "longhands": [
-    "font-family",
-    "font-size",
-    "font-weight",
-    "line-height"
-   ],
-   "seen": 3
-  },
-  {
    "fp": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head | gap | var(--spacing-8)",
    "type": "consumer",
    "masters": [
@@ -450,7 +422,7 @@
    "seen": 18
   },
   {
-   "fp": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | var(--spacing-24)",
+   "fp": "ui545/proto.css | - | .vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-body | padding-bottom | var(--spacing-24)",
    "type": "consumer",
    "masters": [
     "cine-dialog-body",
@@ -462,7 +434,7 @@
    "seen": 17
   },
   {
-   "fp": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-header | padding-bottom | var(--spacing-14)",
+   "fp": "ui545/proto.css | - | .vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-header | padding-bottom | var(--spacing-14)",
    "type": "consumer",
    "masters": [
     "cine-dialog-header"
@@ -482,39 +454,6 @@
     "padding-bottom"
    ],
    "seen": 9
-  },
-  {
-   "fp": "ui545/proto.css | - | .vc-settings-group h3 | font-size | var(--type-size-12)",
-   "type": "consumer",
-   "masters": [
-    "cine-content-section__title"
-   ],
-   "longhands": [
-    "font-size"
-   ],
-   "seen": 6
-  },
-  {
-   "fp": "ui545/proto.css | - | .vc-settings-group h3 | font-weight | var(--type-weight-regular)",
-   "type": "consumer",
-   "masters": [
-    "cine-content-section__title"
-   ],
-   "longhands": [
-    "font-weight"
-   ],
-   "seen": 6
-  },
-  {
-   "fp": "ui545/proto.css | - | .vc-settings-group label | font-size | var(--type-size-14)",
-   "type": "consumer",
-   "masters": [
-    "cine-label-row"
-   ],
-   "longhands": [
-    "font-size"
-   ],
-   "seen": 6
   },
   {
    "fp": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .color-section h3 | font-size | var(--type-size-13)",
@@ -650,7 +589,7 @@
    "seen": 4
   },
   {
-   "fp": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | var(--spacing-20)",
+   "fp": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-body | padding-bottom | var(--spacing-20)",
    "type": "consumer",
    "masters": [
     "cine-dialog-body",
@@ -725,19 +664,6 @@
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-option | padding | var(--spacing-8) var(--cine-size-list-row-padding-x,14px)",
    "kind": "same-value",
    "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
-  },
-  {
-   "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head .en-sub | font | 400 12px/18px 'Noto Sans KR',sans-serif",
-   "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head .en-sub | font | var(--type-weight-regular) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)",
-   "kind": "same-value",
-   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
-  },
-  {
-   "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head h3 | font | 400 15px/22px 'Noto Sans KR',sans-serif",
-   "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head h3 | font | var(--type-weight-medium) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)",
-   "kind": "value-change",
-   "why": "굵기 400→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
-   "reason": "굵기 400→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head | gap | 8px",
@@ -852,38 +778,19 @@
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | 24px",
-   "to": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | var(--spacing-24)",
+   "to": "ui545/proto.css | - | .vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-body | padding-bottom | var(--spacing-24)",
    "kind": "same-value",
-   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등) · 150(12/14): 같은 위반, 선택자만 좁힘(상영작 목록 제외 · :where 로 우선순위 그대로)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-header | padding-bottom | 14px",
-   "to": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-header | padding-bottom | var(--spacing-14)",
+   "to": "ui545/proto.css | - | .vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-header | padding-bottom | var(--spacing-14)",
    "kind": "same-value",
-   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등) · 150(12/14): 같은 위반, 선택자만 좁힘(상영작 목록 제외 · :where 로 우선순위 그대로)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-order) .vc-modal-body | padding-bottom | 14px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-order) .vc-modal-body | padding-bottom | var(--spacing-14)",
-   "kind": "same-value",
-   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
-  },
-  {
-   "from": "ui545/proto.css | - | .vc-settings-group h3 | font-size | 12px",
-   "to": "ui545/proto.css | - | .vc-settings-group h3 | font-size | var(--type-size-12)",
-   "kind": "same-value",
-   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
-  },
-  {
-   "from": "ui545/proto.css | - | .vc-settings-group h3 | font-weight | 600",
-   "to": "ui545/proto.css | - | .vc-settings-group h3 | font-weight | var(--type-weight-regular)",
-   "kind": "value-change",
-   "why": "굵기 600→400: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
-   "reason": "굵기 600→400: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
-  },
-  {
-   "from": "ui545/proto.css | - | .vc-settings-group label | font-size | 14px",
-   "to": "ui545/proto.css | - | .vc-settings-group label | font-size | var(--type-size-14)",
    "kind": "same-value",
    "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
@@ -952,9 +859,9 @@
   },
   {
    "from": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | 20px",
-   "to": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | var(--spacing-20)",
+   "to": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-body | padding-bottom | var(--spacing-20)",
    "kind": "same-value",
-   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등) · 150(12/14): 같은 위반, 선택자만 좁힘(상영작 목록 제외 · :where 로 우선순위 그대로)"
   },
   {
    "from": "ui545/proto.css | @media (max-width: 760px) | dialog:has(> main > .preview > .avatar) .controls | gap | 8px",
@@ -1004,7 +911,12 @@
   "ui545/proto.css | - | .vc-film-end h2 | line-height | 1.4",
   "ui545/legacy-inline/01-before-tokens.css | - | button | font-size | var(--type-size-15)",
   "ui545/legacy-inline/01-before-tokens.css | - | button | font-weight | var(--type-weight-medium)",
-  "ui545/legacy-inline/01-before-tokens.css | - | button | line-height | var(--ds-dim-primitive-number-1)"
+  "ui545/legacy-inline/01-before-tokens.css | - | button | line-height | var(--ds-dim-primitive-number-1)",
+  "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head .en-sub | font | var(--type-weight-regular) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)",
+  "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head h3 | font | var(--type-weight-medium) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)",
+  "ui545/proto.css | - | .vc-settings-group h3 | font-size | var(--type-size-12)",
+  "ui545/proto.css | - | .vc-settings-group h3 | font-weight | var(--type-weight-regular)",
+  "ui545/proto.css | - | .vc-settings-group label | font-size | var(--type-size-14)"
  ],
  "keyMigrationsNote": "12/13 #9 7668587722 합의: 같은 선택자·속성에서 literal→같은 값 토큰(93c6bee 등) 또는 위치 이동(index.html<style>→ui545/legacy-inline, 117-3)만 바뀐 키를 이관. 짝 없는 새 위반 8건은 기준선에 넣지 않음(CSS 수정 대상).",
  "approvedAdditions": [

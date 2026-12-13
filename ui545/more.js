@@ -54,9 +54,9 @@ if(typeof window.qa295Open==='function'){const _g=window.qa295Open;window.qa295O
 }}
 
 /* ── 안내창(notice) → 공통 모달 ─────────────────────── */
-if(typeof notice==='function'){const _n=notice;U._prodNotice=_n;notice=function(t,sub,btns){try{const body=E('div','ui545-notice');body.innerHTML=String(sub||'');/* 운영이 만든 문구(이름은 운영에서 이미 escape) */
+if(typeof notice==='function'){const _n=notice;U._prodNotice=_n;notice=function(t,sub,btns){try{const body=E('div');body.innerHTML=String(sub||'');body.querySelectorAll('br').forEach(br=>br.replaceWith(D.createTextNode('\n')));/* 운영이 만든 문구(이름은 운영에서 이미 escape) */
   const bs=(btns&&btns.length?btns:[['확인',null]]).map((b,i,a)=>({label:b[0],primary:i===0,onClick:()=>{const f=b[1];if(f)setTimeout(()=>safe(f),0)}}));if(bs.length===2)bs.reverse();/* 모달은 [보조][주] 순서 */
-  const tt=E('div');tt.innerHTML=String(t||'안내');modal.open({title:tt.textContent,content:body.textContent.trim()?body:null,buttons:bs})}catch(e){return _n.apply(this,arguments)}}}
+  const tt=E('div');tt.innerHTML=String(t||'안내');modal.open({notice:true,title:tt.textContent,description:body.textContent.trim(),buttons:bs})}catch(e){return _n.apply(this,arguments)}}}
 
 /* 71(12/12): 알프레도 · 자판기 퀴즈는 공통 POV(ui545/pov-quiz.js)로 옮겨 운영 #pn 재배치 코드 삭제 */
 /* ── 카메라 구도 잡기 버튼 문구(원본: '사진 찍기') ── */

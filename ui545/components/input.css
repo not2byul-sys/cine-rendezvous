@@ -28,9 +28,9 @@
 }
 .cine-input::placeholder {color:var(--ds-color-semantic-input-placeholder);opacity:1}
 .cine-input:focus {outline:none;border-color:var(--ds-color-semantic-input-focus)}
-.cine-input:focus::placeholder {color:var(--ds-color-semantic-modal-muted)}
+.cine-input:focus::placeholder {color:var(--ds-color-semantic-input-placeholder)}
 .cine-input[aria-invalid="true"] {border-color:var(--ds-color-semantic-input-error)}
-.cine-input[aria-invalid="true"]::placeholder {color:var(--ds-color-semantic-modal-muted)}
+.cine-input[aria-invalid="true"]::placeholder {color:var(--ds-color-semantic-input-placeholder)}
 /* Native textarea has only Default in Figma. Focus feedback is accessibility,
    not a claim that a separate textarea Focus variant exists. */
 textarea.cine-input {
@@ -65,7 +65,7 @@ textarea.cine-input {
 .cine-name-field__edit svg path {stroke:var(--cine-modal-ink);stroke-width:var(--cine-hud-icon-stroke)}
 .cine-name-field__edit:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
 [data-cine-preview] .cine-input[data-preview-state="focus"] {border-color:var(--ds-color-semantic-input-focus)}
-[data-cine-preview] .cine-input[data-preview-state="focus"]::placeholder {color:var(--ds-color-semantic-modal-muted)}
+[data-cine-preview] .cine-input[data-preview-state="focus"]::placeholder {color:var(--ds-color-semantic-input-placeholder)}
 /* Name field is an edit action, not a generic editable text input.
    Caller opens the existing edit UI; no service handler is defined here. */
 

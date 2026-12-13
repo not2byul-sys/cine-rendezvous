@@ -9,23 +9,23 @@
   "collections": [
     {
       "path": "tokens/palette.json",
-      "variables": 76
+      "variables": 91
     },
     {
       "path": "tokens/color.json",
-      "variables": 430
+      "variables": 447
     },
     {
       "path": "tokens/typography.json",
-      "variables": 54
+      "variables": 78
     },
     {
       "path": "tokens/dimension.json",
-      "variables": 444
+      "variables": 475
     },
     {
       "path": "tokens/responsive.json",
-      "variables": 211
+      "variables": 212
     },
     {
       "path": "tokens/surface.json",
@@ -207,5 +207,68 @@
     "Master: flat rows with family/variant IDs and names plus the same node data, rootResolvedModes only for variant root. Master ranges are zero-based half-open [start,next).",
     "BoundVariables is raw Plugin API data, including nested aliases; empty means no direct binding on that node, not automatically a violation. Text/effect/paint style IDs and instance inheritance must be resolved separately. No inferred CSS mapping is included.",
     "LATEST.json remains r2 until independent verification and approval gates. Do not treat this file as an approved runtime snapshot."
-  ]
+  ],
+  "deltas": [
+    {
+      "path": "prep/qa93-floating-ui-variables.json",
+      "sourceCommit": "93ea7f977067c8948f52b2ba95db0da46a6f5ea5",
+      "variables": 36,
+      "note": "12/13 칸반 93 Figma 2062:15465~15500 병합(Claude)"
+    },
+    {
+      "path": "#9 7658824757",
+      "variables": 3,
+      "note": "12/13 공통 오브제 오버레이 간격 3종(2067:15465~15467) 병합(Claude)"
+    },
+    {
+      "path": "#9 7660242860",
+      "variables": 1,
+      "note": "12/13 칸반 119 공통 Button 규격(높이 32/36/44/48 · 좌우 12/14/18/20 · 글자 12/14/15/15) 값 변경 9개 + button/font-size-xl(2067:15476) 신규(Claude)"
+    },
+    {
+      "path": "#9 7660898904",
+      "variables": 7,
+      "note": "12/13 칸반 119 굵기 — primitive 450/550/650 · semantic/button/font-weight-sm/md/lg/xl(2067:15477~15483)(Claude)"
+    },
+    {
+      "path": "#9 7660735524",
+      "variables": 5,
+      "note": "12/13 칸반 123 POV 미션 색 semantic/mission/surface · cell · cell-input · ink · line(2067:15484~15488)(Claude)"
+    },
+    {
+      "path": "#9 7660326491",
+      "variables": 10,
+      "note": "12/13 칸반 122 Interaction — semantic/interaction/* 4 · interaction/duration·scale 6(2067:15489~15498), Surface On dark 버튼 hover/pressed 6개 재연결(Claude)"
+    }
+  ],
+  "partialExport": {
+    "date": "2026-12-14",
+    "figmaReadAt": "2026-12-14T00:05+09:00",
+    "approval": [
+      "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7674806873",
+      "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7674887511",
+      "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7674927586"
+    ],
+    "applied": "palette secondary 11 values · white-alpha 5 · semantic on-dark 8 · C ticket area-height alias · value-neutral additions/ID regeneration/webSyntax",
+    "keptPrevious": {
+      "reason": "A(HUD interaction 전파: 122 승인 범위 Button/Slot/Chip 밖) · B(overlay dim/blur: 모달 공통 명세 별도 인계 예정)",
+      "color": [
+        "semantic/action/primary-hover",
+        "semantic/action/primary-pressed",
+        "semantic/action/hover",
+        "semantic/action/pressed",
+        "semantic/action/secondary-hover",
+        "semantic/action/secondary-pressed",
+        "semantic/overlay/detail",
+        "semantic/overlay/pov",
+        "semantic/overlay/full",
+        "semantic/overlay/detail-backdrop-exact",
+        "semantic/overlay/modal-backdrop"
+      ],
+      "dimension": [
+        "size/detail-blur"
+      ]
+    },
+    "snapshotBoundary": "이후 Figma 신규(모달 토큰 등)는 다음 export 대상"
+  }
 }

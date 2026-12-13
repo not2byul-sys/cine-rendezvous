@@ -4,9 +4,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"><title>오래된 극장에서 만나요</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&family=Noto+Sans+KR:wght@100..900&family=Noto+Serif+KR:wght@400;700&family=Cinzel:wght@700&family=Damion&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- QA97: 폰트 CSS는 첫 화면을 막지 않음 · Pretendard·Roboto·Courier Prime 로드 제거 · Damion은 woff2 -->
 
-<link rel="stylesheet" href="ui545/legacy-inline/01-before-tokens.css"><meta name="cinema-build" content="qa11-winter-layout-20261112">
+<link rel="stylesheet" href="assets/css/b01.82fedfe9c7.css"><meta name="cinema-build" content="qa11-winter-layout-20261112"><meta name="cinema-css-bundle" content="positional">
 
-<link rel="stylesheet" href="ui545/tokens/tokens.css"><link rel="stylesheet" href="ui545/tokens/tokens-compat.css"><link rel="stylesheet" href="ui545/boot.css"><link rel="stylesheet" href="ui545/components/world-feedback.css"><!-- 14-C-5: 3D 이름표 · 말풍선이 첫 그리기부터 마스터 값을 읽도록 먼저 불러 둔다(본문 끝의 같은 파일이 그대로 최종 적용) -->
+<link rel="stylesheet" href="assets/css/b02.6524261846.css"><!-- 14-C-5: 3D 이름표 · 말풍선이 첫 그리기부터 마스터 값을 읽도록 먼저 불러 둔다(본문 끝의 같은 파일이 그대로 최종 적용) -->
 </head>
 <body>
 <div id="chip" data-a="chan"><b id="chtx">로비</b><span id="cnt">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
@@ -4490,7 +4490,7 @@ window.QA21={data,watched,pull,plaques,endFilm,curFilm,sat,rate:(id,yes)=>push(y
 })();
 </script>
 <script id="qa38-chandelier">/* QA38: 중앙 샹들리에 15% 축소 — 천장에 매달린 윗부분 높이는 그대로 */(function(){const f=S.getObjectByName('qa13-crystal-chandelier');if(!f)return;f.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(f),top=b.max.y,k=.85;f.scale.multiplyScalar(k);f.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(f);f.position.y+=top-b2.max.y})();</script>
-<link rel="stylesheet" href="ui545/legacy-inline/02-before-pattern-dialog.css">
+<link rel="stylesheet" href="assets/css/b03.0fd4314051.css">
 <script id="qa40-avatar-picker">
 /* QA40: 캐릭터 10종(피그마 Avatar 50 – Retro Cast 170:649에서 선별) + 닉네임 변경 */
 const LOOK10=[/* QA41: 여 6 · 남 4, 레퍼런스 원단 패턴 적용, 안경 2 · 선글라스 1 */
@@ -4903,8 +4903,8 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
  let lt=performance.now();(function tick(){requestAnimationFrame(tick);const t=performance.now(),dt=Math.min(.1,(t-lt)/1000);lt=t;const u=me&&me.userData;if(!u||!u.qa132F)return;if(!u.path||!u.path.length||u.seat){u.qa132F=0;return}camYaw+=W(me.rotation.y-camYaw)*Math.min(1,dt*2.6);yawV=0})();
  /* QA465: 팝콘 냄새 반응 대사 삭제 */})();
 </script>
-<link rel="stylesheet" href="ui545/pattern-dialog.css"><script src="ui545/pattern-dialog.js"></script>
-<link rel="stylesheet" href="ui545/panel-form.css"><script src="ui545/panel-form.js"></script>
+<link rel="stylesheet" href="assets/css/b04.27a1ed51a6.css"><script src="ui545/pattern-dialog.js"></script>
+<link rel="stylesheet" href="assets/css/b05.393c70dae4.css"><script src="ui545/panel-form.js"></script>
 <script id="qa133-cine-js">
 /* QA133: 관람 하단 = 먹기 | 그만보기. 그만보기(✕ 포함)를 누르면 '이 영화 어땠나요?' — 좋아요 후 로비로. 소리·크게 보기는 위쪽 아이콘 */
 (function(){const ic={on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',small:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
@@ -4935,7 +4935,7 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
  A.cstop=()=>{try{A.cstand()}catch(e){}}/* QA155: 그만보기 = 영화가 꺼지고 불이 켜짐. 자리·상영관에 그대로 남음(나가기는 퀵바 '로비로 나가기') */;
 })();
 </script>
-<link rel="stylesheet" href="ui545/legacy-inline/03-before-seat-script.css">
+<link rel="stylesheet" href="assets/css/b06.bee6c10af6.css">
 <script>setInterval(()=>{try{const z=me?curZone(me):'';document.body.classList.toggle('qa144hall',!!z&&z[0]==='H')}catch(e){}},400)</script>
 <script id="qa145-projector">
 /* QA145: 실제 영사기 소리(4.9초 이음매 없는 루프) — 상영관에 들어서면 조용히, 상영이 시작되면 사라짐. 아지트에서는 더 옅게. 음소거를 따름 */
@@ -5818,7 +5818,7 @@ html body #pn .pbox{--sf:${c.pSf};--ln:${c.pLn};--ik:${c.pIk}}`};
  Object.assign(A,{admdonate:()=>PANELS.admdonate(),savedonate:()=>{if(!ADM)return;const v=id=>{const e=$(id);return e?(e.value||'').trim():''};store.set('aic.donate',{url:v('dn_t_url'),acct:v('dn_t_acct'),yt:v('dn_t_yt'),ad:v('dn_t_ad'),adsClient:v('dn_t_adsc'),adsSlot:v('dn_t_adss')});const data=store.get(FILM_INFO_KEY)||{};CFG.HALLS.forEach(hl=>hl.films.forEach((f,i)=>{const id='dn_'+hl.id+'_'+i,key=filmInfoId(hl,f),o=Object.assign({},data[key]||{});['director','donate','acct','yt'].forEach(k=>o[k]=v(id+'_'+k));data[key]=o}));store.set(FILM_INFO_KEY,data);toast('후원 설정을 저장했어요')}});
 })();
 </script>
-<link rel="stylesheet" href="ui545/legacy-inline/04-before-proto.css">
+<link rel="stylesheet" href="assets/css/b07.43de26e1b6.css">
 <script id="qa276-js">
 (function(){
  /* 관리자 알림(첫 입장 유저 모드 등)도 버건디 얼럿으로 */
@@ -6628,8 +6628,8 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)restore()});
 })();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><!-- G2 공통 부품(14-C 1단계): 전부 .cine-* opt-in 규칙이라 클래스를 붙인 곳에만 적용된다 --><link rel="stylesheet" href="ui545/components/button.css"><link rel="stylesheet" href="ui545/components/input.css"><link rel="stylesheet" href="ui545/components/icon-button.css"><link rel="stylesheet" href="ui545/components/selection.css"><link rel="stylesheet" href="ui545/components/inventory.css"><link rel="stylesheet" href="ui545/components/modal-master.css"><link rel="stylesheet" href="ui545/components/media-master.css"><link rel="stylesheet" href="ui545/components/hud-master.css"><link rel="stylesheet" href="ui545/components/special-list.css"><link rel="stylesheet" href="ui545/components/special-content.css"><script src="ui545/ticket1965.js"></script><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><link rel="stylesheet" href="ui545/onboarding.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->
-<link rel="stylesheet" href="ui545/legacy-inline/05-after-onboarding.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap"><link rel="stylesheet" href="assets/css/b08.fdcc47e8be.css"><!-- G2 공통 부품(14-C 1단계): 전부 .cine-* opt-in 규칙이라 클래스를 붙인 곳에만 적용된다 --><script src="ui545/ticket1965.js"></script><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><link rel="stylesheet" href="assets/css/b09.430daa6c16.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->
+<link rel="stylesheet" href="assets/css/b10.2fa214a9be.css">
 <script id="cine-rooftop-quest">
 (function(){
   'use strict';

@@ -1,6 +1,6 @@
-/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1335개) + AS-IS 호환층 193 · 고정 5 */
+/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1337개) + AS-IS 호환층 193 · 고정 5 */
 @import url("typography-styles.css");
-/* 00 · Palette (91) */
+/* 00 · Palette (92) */
 :root{
   --ds-pal-primary-50:#f8eef0;
   --ds-pal-primary-100:#ebd9de;
@@ -93,6 +93,7 @@
   --ds-pal-white-alpha-40:#ffffff66;
   --ds-pal-white-alpha-30:#ffffff4d;
   --ds-pal-white-alpha-12:#ffffff1f;
+  --ds-pal-exact-000000-8500:#000000d9;
 }
 /* 01 · Color (447) */
 :root{
@@ -469,16 +470,16 @@
   --ds-color-semantic-action-primary-ink:var(--ds-pal-primary-950);
   --ds-color-semantic-action-secondary-bg:var(--ds-pal-primary-700);
   --ds-color-semantic-action-secondary-ink:var(--ds-pal-secondary-100);
-  --ds-color-semantic-action-primary-hover:var(--ds-color-color-emphasis-hover);
-  --ds-color-semantic-action-primary-pressed:var(--ds-color-color-emphasis-pressed);
-  --ds-color-semantic-action-hover:var(--ds-p-color-f5ebdf1f);
-  --ds-color-semantic-action-pressed:var(--ds-p-color-f5ebdf33);
+  --ds-color-semantic-action-primary-hover:var(--ds-color-semantic-interaction-primary-hover);
+  --ds-color-semantic-action-primary-pressed:var(--ds-color-semantic-interaction-primary-pressed);
+  --ds-color-semantic-action-hover:var(--ds-color-semantic-interaction-hover);
+  --ds-color-semantic-action-pressed:var(--ds-color-semantic-interaction-pressed);
   --ds-color-semantic-feedback-error:var(--ds-pal-functional-error-500);
   --ds-color-semantic-feedback-quiz-correct-bg:var(--ds-pal-secondary-200);
   --ds-color-semantic-feedback-quiz-correct-ink:var(--ds-pal-primary-600);
-  --ds-color-semantic-overlay-detail:var(--ds-p-color-10080ca3);
-  --ds-color-semantic-overlay-pov:var(--ds-pal-exact-0e080a-7200);
-  --ds-color-semantic-overlay-full:var(--ds-p-color-10080c-94);
+  --ds-color-semantic-overlay-detail:var(--ds-pal-exact-10080c-8000);
+  --ds-color-semantic-overlay-pov:var(--ds-color-semantic-overlay-detail);
+  --ds-color-semantic-overlay-full:var(--ds-color-semantic-overlay-detail);
   --ds-color-semantic-feedback-success:var(--ds-pal-functional-success-500);
   --ds-color-semantic-feedback-warning:var(--ds-pal-functional-warning-500);
   --ds-color-semantic-feedback-info:var(--ds-pal-functional-info-500);
@@ -509,11 +510,11 @@
   --ds-color-semantic-entry-title-ink:var(--ds-p-color-ffffff);
   --ds-color-semantic-entry-cta-bg:var(--ds-pal-exact-f6e5cb-10000);
   --ds-color-semantic-entry-cta-line:var(--ds-pal-exact-f6e5cb-10000);
-  --ds-color-semantic-overlay-detail-backdrop-exact:var(--ds-pal-exact-10080c-6400);
+  --ds-color-semantic-overlay-detail-backdrop-exact:var(--ds-color-semantic-overlay-detail);
   --ds-color-semantic-postcard-line:var(--ds-pal-exact-f4e4d3-3608);
-  --ds-color-semantic-overlay-modal-backdrop:var(--ds-pal-exact-140c0f-5000);
-  --ds-color-semantic-action-secondary-hover:var(--ds-pal-exact-f5ebdf-600);
-  --ds-color-semantic-action-secondary-pressed:var(--ds-color-color-f5ebdf1f-exact);
+  --ds-color-semantic-overlay-modal-backdrop:var(--ds-pal-exact-000000-8500);
+  --ds-color-semantic-action-secondary-hover:var(--ds-color-semantic-interaction-hover);
+  --ds-color-semantic-action-secondary-pressed:var(--ds-color-semantic-interaction-pressed);
   --ds-color-semantic-action-disabled-primary-bg-on-dark:var(--ds-pal-neutral-600);
   --ds-color-semantic-action-disabled-primary-bg-on-light:var(--ds-pal-neutral-200);
   --ds-color-semantic-action-disabled-primary-ink-on-dark:var(--ds-pal-neutral-200);
@@ -651,7 +652,7 @@
   --cine-modal-button-radius:var(--ds-dim-control-radius-12);
   --cine-modal-button-font:calc(var(--ds-dim-primitive-number-15) * 1px);
   --cine-modal-button-gap:calc(var(--ds-dim-primitive-number-12) * 1px);
-  --cine-detail-blur:calc(var(--ds-dim-primitive-number-5) * 1px);
+  --cine-detail-blur:calc(var(--ds-dim-primitive-number-6) * 1px);
   --cine-hud-blur:calc(var(--ds-dim-primitive-number-8) * 1px);
   --cine-npc-width:calc(var(--ds-dim-primitive-number-192) * 1px);
   --cine-npc-padding:calc(var(--ds-dim-primitive-number-6) * 1px);
@@ -1103,7 +1104,7 @@
   --ds-dim-primitive-number-550:550;
   --ds-dim-primitive-number-650:650;
 }
-/* 04 · Responsive (212) · 모드 PC / Mobile */
+/* 04 · Responsive (213) · 모드 PC / Mobile */
 :root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-10) * 1px);
   --order-card-gap:calc(var(--ds-dim-primitive-number-6) * 1px);
@@ -1317,6 +1318,7 @@
   --ds-rsp-editor-show-mobile-layout:0;
   --ds-rsp-editor-part-chip-width:66px;
   --ds-rsp-button-font-size-xl:15px;
+  --ds-rsp-modal-backdrop-blur:calc(var(--ds-dim-primitive-number-6) * 1px);
 }
 @media (max-width:480px){:root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-8) * 1px);
@@ -1531,6 +1533,7 @@
   --ds-rsp-editor-show-mobile-layout:1;
   --ds-rsp-editor-part-chip-width:54.6667px;
   --ds-rsp-button-font-size-xl:15px;
+  --ds-rsp-modal-backdrop-blur:calc(var(--ds-dim-primitive-number-6) * 1px);
 }}
 /* 05 · Surface (18) · 모드 On dark / On light */
 :root{

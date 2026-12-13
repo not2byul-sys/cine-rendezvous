@@ -189,7 +189,7 @@ test('registration field and two-line settings rows follow common modal sizing',
   assert.match(registration[1], /min-height:var\(--cine-size-field-height\)!important/);
   assert.match(registration[1], /padding:12px var\(--cine-size-field-padding-x\)!important/);
   assert.match(app, /\.vc-settings-row:has\(\.vc-settings-label small\)\{padding-block:calc\(var\(--ds-p-number-8\) \* 1px\)\}/);
-  assert.match(app, /\.vc-settings-label\{min-width:0;gap:calc\(var\(--ds-p-number-4\) \* 1px\);overflow-wrap:anywhere\}/);
+  assert.match(app, /\.vc-settings-label\{min-width:0;gap:calc\(var\(--ds-p-number-4\) \* 1px\);word-break:keep-all;overflow-wrap:break-word\}/);
   assert.match(app, /\.vc-settings-label strong\{line-height:var\(--type-line-height-20\)\}/);
   assert.match(app, /\.vc-settings-label small\{line-height:var\(--ds-type-semantic-line-height-16\)\}/) /* c08040c(12/11 타이포 체크리스트 0463892): 16px → 같은 값 토큰(16) */;
   assert.strictEqual(20+4+16+2*8+2, 58);

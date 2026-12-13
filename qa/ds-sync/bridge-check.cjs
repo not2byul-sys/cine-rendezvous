@@ -77,7 +77,12 @@ function judge(items, baseline, base, opt = {}) {
   const added = now.filter(k => !known.has(k)), resolved = [...known].filter(k => !nowSet.has(k));
   if (added.length) problems.push(`기준선에 없는 새 bridge ${added.length}건(컴포넌트 파일에 화면 ID · body 상태 · !important 규격 선언을 새로 넣지 않는다):\n` + added.map(k => '  + ' + k).join('\n'));
   if (resolved.length) problems.push(`기준선보다 ${resolved.length}건 줄었다 — --update-baseline 으로 기준선을 줄여 커밋할 것:\n` + resolved.map(k => '  - ' + k).join('\n'));
-  if (base) { const B = new Set(base), grown = [...known].filter(k => !B.has(k)); if (grown.length) problems.push(`기준선이 병합 대상(base)보다 ${grown.length}건 늘었다(줄어드는 방향으로만):\n` + grown.map(k => '  ^ ' + k).join('\n')) }
+  if (base) { const B = new Set(base);
+    /* 키 이관: 같은 선언에서 !important 만 뺀 경우만 인정(줄어드는 방향). from 은 base 에 있고 기준선 · 현재 트리에 없어야 하며, to 하나에 하나, 사유 필수 */
+    const mig = new Set(), bad = [];
+    for (const m of baseline.keyMigrations || []) { const why = !m || !m.from || !m.to ? '형식' : !String(m.why || m.reason || '').trim() ? '사유 없음' : !B.has(m.from) ? 'from 이 base 에 없음' : m.to !== String(m.from).replace(/\s*!important$/, '') || m.to === m.from ? '!important 제거 외의 변경' : known.has(m.from) || nowSet.has(m.from) ? 'from 이 아직 남아 있음' : !known.has(m.to) ? 'to 가 기준선에 없음' : mig.has(m.to) ? 'to 중복' : ''; if (why) bad.push(why + ': ' + (m && m.from)); else mig.add(m.to) }
+    if (bad.length) problems.push(`키 이관 기록 오류 ${bad.length}건:\n` + bad.map(x => '  ! ' + x).join('\n'));
+    const grown = [...known].filter(k => !B.has(k) && !mig.has(k)); if (grown.length) problems.push(`기준선이 병합 대상(base)보다 ${grown.length}건 늘었다(줄어드는 방향으로만):\n` + grown.map(k => '  ^ ' + k).join('\n')) }
   if (opt.strict && now.length) problems.push(`--strict: bridge ${now.length}건이 남아 있다`);
   return { problems, added, resolved, now };
 }
@@ -107,6 +112,10 @@ function selfTest() {
   check('새 bridge 가 생기면 실패', judge(bad, { keys: keys.slice(1) }, null).problems.some(p => /새 bridge 1건/.test(p)));
   check('bridge 가 줄었는데 기준선을 안 줄이면 실패', judge(bad.slice(1).filter(v => v.key !== keys[0]), bl, keys).problems.some(p => /줄었다/.test(p)));
   check('기준선이 base 보다 늘면 실패', judge(bad, bl, keys.slice(1)).problems.some(p => /base\)보다 1건 늘었다/.test(p)));
+  { const k0 = keys.find(k => /!important$/.test(k)); if (k0) { const t0 = k0.replace(/\s*!important$/, ''), it0 = bad.map(v => v.key === k0 ? { ...v, key: t0 } : v), bl0 = { keys: keys.map(k => k === k0 ? t0 : k) };
+    check('!important 만 뺀 키 이관(사유)은 base 증가로 세지 않는다', judge(it0, { ...bl0, keyMigrations: [{ from: k0, to: t0, why: '!important 제거' }] }, keys).problems.length === 0);
+    check('키 이관 없이 바뀌면 base 증가로 실패', judge(it0, bl0, keys).problems.some(p => /base\)보다 1건 늘었다/.test(p)));
+    check('!important 제거가 아닌 키 이관은 실패', judge(it0.map(v => v.key === t0 ? { ...v, key: t0 + 'x' } : v), { keys: bl0.keys.map(k => k === t0 ? t0 + 'x' : k), keyMigrations: [{ from: k0, to: t0 + 'x', why: 'x' }] }, keys).problems.some(p => /키 이관 기록 오류/.test(p))); } else check('fixture 에 !important 키가 있다', false); }
   check('base 에 기준선이 없으면(첫 도입) 증가 비교를 건너뛴다', judge(bad, bl, null).problems.length === 0);
   check('--strict 는 bridge 가 남아 있으면 실패', judge(bad, bl, keys, { strict: true }).problems.some(p => /--strict/.test(p)));
   check('소유자 CSS 가 너무 적으면 실패(못 읽은 것은 통과가 아니다)', coverageProblems([read('master-ok.css')]).length > 0);

@@ -8,7 +8,7 @@
  const enabled=()=>document.documentElement.classList.contains('ui545');
  function makeFrame(title,description,footer,body,kind){
   const frame=E('div','cine-dialog-frame');
-  if(kind==='notice')frame.dataset.kind='notice';
+  if(kind==='notice'){frame.dataset.kind='notice';if(footer.querySelectorAll('button').length>2)frame.dataset.alertActions='stack';}
   const header=E('header','cine-dialog-header'),heading=E('div','cine-dialog-heading');
   const h=E('h2','cine-dialog-title',title);heading.append(h);
   if(description)heading.append(E('p','cine-dialog-description',description));
@@ -36,7 +36,7 @@
   const frame=makeFrame(title,description,footer,null,'notice');
   closeIcon(frame,cancel);
   root.dataset.cinePattern='alert';bg.dataset.cinePattern='alert';
-  root.replaceChildren(...frame.children);root.classList.add('cine-dialog-frame');root.dataset.kind='notice';
+  root.replaceChildren(...frame.children);root.classList.add('cine-dialog-frame');root.dataset.kind='notice';if(frame.dataset.alertActions)root.dataset.alertActions=frame.dataset.alertActions;
   root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');
   return true;
  }
@@ -58,7 +58,7 @@
    if(!title)return false;
   }else return false;
   const frame=makeFrame(title,description,footer,body,opts.pattern);
-  const cancel=[...footer.querySelectorAll('button')].find(b=>!b.classList.contains('pri'));
+  const buttons=[...footer.querySelectorAll('button')];const cancel=Number.isInteger(opts.closeIndex)?buttons[opts.closeIndex]:buttons.find(b=>!b.classList.contains('pri'));
   if(!opts.locked&&cancel)closeIcon(frame,()=>cancel.click());
   root.dataset.cinePattern=opts.pattern;root.setAttribute('role','dialog');root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');root.replaceChildren(frame);
   return true;

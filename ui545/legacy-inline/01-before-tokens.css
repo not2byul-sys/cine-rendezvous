@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .bar input{min-width:0;border-radius:99px;}
 button:where(:not(.cine-icon-btn,.cine-icon-hit)){background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font-size:var(--type-size-15);cursor:pointer;}
 button.p:where(:not(.cine-btn)){background:var(--acc);color:var(--acc-fg);border:0;font-weight:var(--type-weight-medium)}
-button:disabled{opacity:.45;cursor:default}
+button:disabled:where(:not(.cine-btn)){opacity:.45;cursor:default}
 #hb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;display:flex;gap:6px;z-index:5}
 
 #cine{position:fixed;background:transparent;z-index:4;overflow:hidden}#cine.full{background:#000;z-index:7}#cine.full #yt,#cine.full #vf,#cine.full iframe{width:100%!important;height:100%!important}body.cfull #ctl{z-index:9}body.cfull #carry,body.cfull .chip{display:none}/* 인트로 막(#qa110pre)이 덮고 있는 동안은 본편을 숨기지 않음 — 폰은 보이지 않는 영상의 자동 재생을 막기 때문 */#cine:not(.live):not(:has(#qa110pre)) #yt,#cine:not(.live):not(:has(#qa110pre)) #vf{visibility:hidden}

@@ -24,7 +24,7 @@ test('QA26 like is a context action bar toggle chip while watching; film end add
   /* 12/04: 리뷰 비노출 — 평가 동작은 CINE_REVIEWS_VISIBLE가 켜졌을 때만 실행, 가드 없는 옛 형태는 없어야 함 */assert(source.includes("qlike:()=>{if(!window.CINE_REVIEWS_VISIBLE)return;const id=QA21.curFilm();if(!id)return;QA21.toggle(id);hudUpd()}"));assert(!source.includes("qlike:()=>{const id=QA21.curFilm();"));assert(source.includes('function endFilm(){'));});
 test('QA24 popups follow the Figma panel structure and quick bar icons are 16px',()=>{
   assert(source.includes('/* QA24: Figma 3. 패널 팝업(1:38) 구조'));assert(source.includes('#pn:not(.leg) .porn{width:189px;height:20px}'));
-  /* d91a125 !important 평탄화 · 93c6bee 같은 값 토큰: 400 16px/1.5 → 토큰, 색은 같은 선택자의 다음 규칙(var(--ik)!important) */assert(source.includes("#pn:not(.leg) .pbox .hall{opacity:1!important;font:var(--type-weight-regular) var(--type-size-16)/1.5 var(--type-family-ui)}"));assert(source.includes("#pn:not(.leg) .pbox .hall{color:var(--ik)!important"));
+  /* d91a125 !important 평탄화 · 93c6bee 같은 값 토큰: 400 16px/1.5 → 토큰, 색은 같은 선택자의 다음 규칙(var(--ik)!important) */assert(source.includes("#pn:not(.leg) .pbox .hall{opacity:1!important;font:var(--type-weight-regular) var(--type-size-16)/var(--ds-dim-primitive-number-1-5) var(--type-family-ui)}"))/* 1903d40 T1: 무단위 1.5 → 같은 값 U1.5 */;assert(source.includes("#pn:not(.leg) .pbox .hall{color:var(--ik)!important"));
   assert(source.includes('#act button svg.lucide,#act button svg,#act .mp-nav-button svg{width:16px!important;height:16px!important}'));});
 test('QA27 top chips align, chat shows X until typing, last nickname always kept',()=>{
   assert(source.includes('#hb #bgmb,#hb [data-a=adm]{display:none!important}'));assert(!source.includes('mpstatus'))/* QA328: 연결 상태 표시 삭제 */;

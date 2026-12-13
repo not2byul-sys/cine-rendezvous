@@ -94,6 +94,6 @@ let ticketArtworkSerial=0;
    f = {title, hall(관 이름) | hallId}, ticket = 저장된 티켓 데이터(visitorNo · purchasedAt 의 월일 · punched · punch v2). 오늘 날짜로 계산하지 않는다. */
 function ticketPreview(f,ticket=null){
  const t=ticket||{},hall=Number(f.hallId??t.hall)||Number(String(f.hall||'').replace(/\D/g,''))||null,md=t.month!=null?{month:t.month,day:t.day}:(window.CineTicket1965&&CineTicket1965.purchaseDate(t.purchasedAt,'Asia/Seoul'))||{};
- return window.CineTicket1965.render({title:f.title||'',hall,visitorNo:t.visitorNo,month:md.month,day:md.day,punched:!!t.punched,punch:t.punch})
+ return window.CineTicket1965.render({title:f.title||'',hall,visitorNo:t.memNo||(typeof cineVisitorNo==='function'?cineVisitorNo():null)/* 칸반 98 최종: uid 기반 8자리(예전 티켓은 같은 uid 로 계산 — 저장된 옛 visitorNo 는 보존만) */,month:md.month,day:md.day,punched:!!t.punched,punch:t.punch})
 }
 window.cinemaTicketPreview=ticketPreview;})();

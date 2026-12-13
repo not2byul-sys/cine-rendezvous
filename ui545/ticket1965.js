@@ -34,8 +34,8 @@ function two(n,min,max){
   if(n==null||!/^\d{1,2}$/.test(String(n)))return '––';
   const x=Number(n);return x>=min&&x<=max?pad2(x):'––';
 }
-function visitorText(v){
-  const s=v==null?'':String(v);return /^\d+$/.test(s)?s.padStart(6,'0'):'––––––';
+function visitorText(v){/* 칸반 98 최종: 8자리 기념번호 */
+  const s=v==null?'':String(v);return /^\d+$/.test(s)?s.padStart(8,'0'):'––––––––';
 }
 function renderTicket1965(data, style, doc=document){
   if(!style)throw new Error('Pass registered ticket design tokens; reference values are preview only');
@@ -45,7 +45,7 @@ function renderTicket1965(data, style, doc=document){
   svg.setAttribute('viewBox','0 0 520 260');svg.setAttribute('role','img');
   const no=visitorText(data.visitorNo), mm=two(data.month,1,12),dd=two(data.day,1,31);
   const hall=two(data.hall,1,99), title=String(data.title??'');
-  svg.setAttribute('aria-label',[title,'SALLE '+hall,no,'65.'+mm+'.'+dd,data.punched?'검표 완료':'입장 티켓'].join(' '));
+  svg.setAttribute('aria-label',[title,'SALLE '+hall,no,'1965.'+mm+'.'+dd,data.punched?'검표 완료':'입장 티켓'].join(' '));
   const add=(tag,attrs={},txt=null,parent=svg)=>{
     const el=doc.createElementNS(NS,tag);
     for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
@@ -91,8 +91,9 @@ function renderTicket1965(data, style, doc=document){
   const live=add('g',{'data-ticket-layer':'dynamic',fill:s.ink,'text-anchor':'middle'},null,body);
   add('text',{class:'cine-ticket__serial',transform:'translate(60 130) rotate(-90)','dominant-baseline':'central','font-family':s.numericFont,'font-size':s.serialSize,'font-weight':s.regularWeight,'letter-spacing':s.serialTracking},no,live);
   const dt=add('g',{class:'cine-ticket__date',transform:'translate(460 130) rotate(-90)','font-family':s.numericFont,'font-size':s.dateSize,'font-weight':s.regularWeight,'letter-spacing':s.dateTracking},null,live);
-  for(const [x,t] of [[-46,'65'],[0,mm],[46,dd]])add('text',{x,y:0,'dominant-baseline':'central'},t,dt);
-  for(const x of [-23,23])add('circle',{cx:x,cy:8,r:1.8},null,dt);
+  /* 칸반 98 최종: 1965.MM.DD — 2자리 칸 폭(35.4)과 칸 사이(10.6)는 그대로, 연도 칸만 4자리(70.8)로 넓혀 전체를 가운데에 */
+  for(const [x,t] of [[-46,'1965'],[17.7,mm],[63.7,dd]])add('text',{x,y:0,'dominant-baseline':'central'},t,dt);
+  for(const x of [-5.3,40.7])add('circle',{cx:x,cy:8,r:1.8},null,dt);
   // Long title: fit actual text width after fonts load; preserve 40px for short title.
   const tt=add('text',{class:'cine-ticket__title',x:260,y:148,'font-family':s.titleFont,'font-size':s.titleSize,'font-weight':s.titleWeight,'letter-spacing':s.titleTracking},title,live);
   const fit=()=>{if(typeof tt.getComputedTextLength!=='function'||!tt.isConnected)return;tt.setAttribute('font-size',s.titleSize);const w=tt.getComputedTextLength();if(w>320)tt.setAttribute('font-size',s.titleSize*320/w)};

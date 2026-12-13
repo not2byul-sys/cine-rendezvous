@@ -95,7 +95,7 @@
 @media(max-width:480px){.vc-modal-header:where(:not(.cine-dialog-header)){padding:var(--spacing-18) var(--spacing-20) var(--spacing-14)}.vc-modal-footer:where(:not(.cine-dialog-footer)){padding:0 var(--spacing-20) var(--spacing-20)}}
 
 /* Settings / account rows use shared burgundy modal tokens. */
-.vc-settings{display:grid;gap:var(--spacing-16)}.vc-settings-group{display:grid;gap:var(--spacing-8)}.vc-settings-group h3{font-size:var(--type-size-12);margin:0;color:var(--modal-muted);font-weight:var(--type-weight-regular)}.vc-settings-group label{font-size:var(--type-size-14)}.vc-settings-row{display:flex;justify-content:space-between;align-items:center;gap:var(--spacing-12);padding:var(--spacing-12) var(--spacing-14);min-height:58px;border:1px solid rgba(245,235,223,.16)!important;border-radius:var(--radius-12);text-align:left}.vc-settings-row:not(:disabled):hover{background:#39252c}.vc-settings-label{display:grid;gap:var(--spacing-4)}.vc-settings-label strong{font-size:var(--type-size-14);font-weight:var(--type-weight-medium)}.vc-settings-label small,.vc-settings-account small{font-size:var(--type-size-12);color:var(--modal-muted)}.vc-settings-chevron{font-size:var(--type-size-22);color:var(--modal-muted);line-height:var(--ds-dim-primitive-number-1)}.vc-settings-account{display:grid;gap:var(--spacing-6);padding:var(--spacing-14);border-radius:var(--radius-12);background:#39252c}
+.vc-settings{display:grid;gap:var(--spacing-16)}.vc-settings-group{display:grid;gap:var(--spacing-8)}.vc-settings-group h3{font-size:var(--type-size-12);margin:0;color:var(--modal-muted);font-weight:var(--type-weight-regular)}.vc-settings-group label{font-size:var(--type-size-14)}.vc-settings-row{display:flex;justify-content:space-between;align-items:center;gap:var(--spacing-12);padding:var(--spacing-12) var(--spacing-14);min-height:58px;border:1px solid rgba(245,235,223,.16)!important;border-radius:var(--radius-12);text-align:left}.vc-settings-row:not(:disabled):where(:not([data-cine-control="toggle"])):hover{background:#39252c}/* 144: 토글 행은 Hover 없음 */.vc-settings-label{display:grid;gap:var(--spacing-4)}.vc-settings-label strong{font-size:var(--type-size-14);font-weight:var(--type-weight-medium)}.vc-settings-label small,.vc-settings-account small{font-size:var(--type-size-12);color:var(--modal-muted)}.vc-settings-chevron{font-size:var(--type-size-22);color:var(--modal-muted);line-height:var(--ds-dim-primitive-number-1)}.vc-settings-account{display:grid;gap:var(--spacing-6);padding:var(--spacing-14);border-radius:var(--radius-12);background:#39252c}
 
 /* ---- block 2 ---- */
 /* Image-first inventories on the existing 440px common dialog. */
@@ -144,9 +144,9 @@
 .iv-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding-right:var(--spacing-2)}
 .iv-content:has(>.iv-empty:only-child){display:flex;align-items:center;justify-content:center}.iv-content>.iv-empty{width:100%}
 .iv-list .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(4,minmax(0,1fr))}.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(3,minmax(0,1fr))}
-.iv-list .iv-ticket{grid-template-columns:repeat(2,minmax(0,1fr))}
+.iv-list .iv-ticket{grid-template-columns:minmax(0,1fr)}/* 144: 가방 티켓 1열 Fill(PC · MO 공통) */
 
-@media(max-width:699px){.vc-modal:has(.iv-list){width:calc(100% - 32px);height:min(640px,calc(100dvh - 32px))}.vc-modal:has(.iv-list) .vc-modal-body:where(:not(.cine-list-frame__body)){padding:0 var(--spacing-16) var(--spacing-20)}.iv-list .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(2,minmax(0,1fr))}.iv-list .iv-ticket,.iv-list .iv-film-grid{grid-template-columns:1fr}.iv-content{scrollbar-gutter:auto}}
+@media(max-width:699px){.vc-modal:has(.iv-list){width:calc(100% - 32px);height:min(640px,calc(100dvh - 32px))}.vc-modal:has(.iv-list) .vc-modal-body:where(:not(.cine-list-frame__body)){padding:0 var(--spacing-16) var(--spacing-20)}.iv-list .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(2,minmax(0,1fr))}.iv-list .iv-film-grid{grid-template-columns:1fr}.iv-content{scrollbar-gutter:auto}}
 
 /* Film layout restored to V5.1: single column, natural modal height. */
 
@@ -458,7 +458,7 @@ dialog:has(>main>.preview>.avatar) .nm-modal:not([open]){display:none!important}
 /* V5.45: final Figma node 487:5880; actual punch is a transparent SVG mask. */
 /* 12/11: 티켓 그림 · 비율 · 그림자는 공통 cine-ticket(components/special-list.css)이 소유. 옛 487:5880(433.97×251.47) 규칙 삭제 */
 
-.iv-image.shared-ticket-art{aspect-ratio:auto!important;padding:0;max-width:100%;overflow:visible;background:transparent!important;}
+.iv-image.shared-ticket-art{aspect-ratio:auto!important;max-width:100%;overflow:visible}.iv-image.shared-ticket-art:where(:not(.cine-list-ticket)){padding:0;background:transparent!important}/* 144: 가방 티켓 슬롯(.cine-list-ticket)은 공통 티켓 슬롯 R16 · 사방 32 · #493238 을 쓴다 */
 .iv-full-art:where(:not(.cine-overlay *))[data-fit=ticket]{width:min(440px,70vw);height:auto;aspect-ratio:auto;}
 .iv-full-art:where(:not(.cine-overlay *))[data-fit=ticket]>.shared-ticket-art{width:100%;height:auto;max-height:none;}
 @media(min-width:700px){.iv-full-art:where(:not(.cine-overlay *))[data-fit=ticket]{width:min(440px,88vw)}}

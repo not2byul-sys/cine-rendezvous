@@ -19,7 +19,14 @@
   font-weight:var(--type-weight-regular);
   letter-spacing:var(--type-tracking-12);
 }
-.cine-chip[data-size="small"] {height:var(--ds-dim-control-height-32)} /* 143: Small Chip H32(서인님 승인 · 기존 variant 위에 크기만) */
+.cine-chip[data-size="small"] {height:var(--ds-dim-control-height-32)}
+/* 144(Modal v1.1 Chip/Toggle): 공통 Toggle — 36×18 · thumb 12 · inset 2 · 선 1 · pill. OFF 외곽 White30% · thumb White55%, ON Oatmeal200.
+   상태는 감싼 버튼의 aria-pressed / aria-checked 를 따른다. Hover 효과 없음(포커스 · 터치 영역은 감싼 버튼 소유) */
+.cine-toggle{position:relative;display:inline-block;flex:none;box-sizing:border-box;width:var(--ds-dim-toggle-width);height:var(--ds-dim-toggle-height);border:var(--stroke-width-1) solid var(--ds-color-semantic-toggle-off-line);border-radius:var(--ds-dim-control-radius-pill);background:transparent;transition:border-color calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+.cine-toggle::before{content:"";position:absolute;top:50%;left:var(--ds-dim-toggle-inset);width:var(--ds-dim-toggle-thumb-size);height:var(--ds-dim-toggle-thumb-size);border-radius:var(--ds-dim-control-radius-pill);background:var(--ds-color-semantic-toggle-off-thumb);transform:translateY(-50%);transition:left calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),background-color calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+:is([aria-pressed="true"],[aria-checked="true"])>.cine-toggle{border-color:var(--ds-color-semantic-toggle-on)}
+:is([aria-pressed="true"],[aria-checked="true"])>.cine-toggle::before{left:calc(100% - var(--ds-dim-toggle-inset) - var(--ds-dim-toggle-thumb-size));background:var(--ds-color-semantic-toggle-on)}
+@media(prefers-reduced-motion:reduce){.cine-toggle,.cine-toggle::before{transition:none}} /* 143: Small Chip H32(서인님 승인 · 기존 variant 위에 크기만) */
 .cine-chip[aria-pressed="true"] {
   border-color:var(--cine-cream);
   color:var(--cine-cream);

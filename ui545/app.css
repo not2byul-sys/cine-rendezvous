@@ -462,7 +462,7 @@ html.ui545{--vc-hud-surface:var(--ds-color-semantic-liquid-surface);--vc-hud-lin
 
 
 @media(hover:hover){html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
-html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;margin:0!important;border-radius:22px!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;backdrop-filter:var(--hud-c-blur)!important;color:var(--vc-hud-ink)!important;white-space:nowrap}
+html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;margin:0!important;border-radius:var(--radius-22)!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;backdrop-filter:var(--hud-c-blur)!important;color:var(--vc-hud-ink)!important;white-space:nowrap}
 
 /* Override the earlier 36px physical height: keep a 44px hit area with a 36px visual pill. */
 
@@ -596,7 +596,7 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)){box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur)}
 /* 12/07 사용자 결정: 모든 퀵바(로비·상영관·아지트)는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8. */
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-dock:where(:not(.cine-hud-dock)){width:min(346px,calc(100% - 24px))}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:54px;min-height:54px;padding:2px 0;gap:4px;border-radius:27px;color:var(--hud-c-ink);background:transparent}
+#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);padding:var(--spacing-2) var(--spacing-0);gap:var(--cine-hud-gap);border-radius:var(--cine-hud-item-radius);color:var(--hud-c-ink);background:transparent}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>img,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:20px;height:20px;flex:none}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:var(--cine-cream,#f5ebdf)!important;color:var(--cine-wine,#542932)!important}
 

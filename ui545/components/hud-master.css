@@ -41,7 +41,7 @@
 [data-cine-preview] .cine-hud-action[data-preview-state="hover"]{--hud-overlay:var(--hud-hover)}
 [data-cine-preview] .cine-hud-action[data-preview-state="pressed"]{--hud-overlay:var(--hud-pressed)}
 .cine-hud-action:disabled{opacity:calc(var(--opacity-action-disabled) / 100);cursor:default;--hud-overlay:transparent}
-:is(.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action):focus-visible{outline:2px solid var(--cine-cream);outline-offset:2px}
+:is(.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action):focus-visible{outline:calc(var(--ds-dim-primitive-number-2) * 1px) solid var(--cine-cream);outline-offset:var(--spacing-2)}
 /* Channel counts, selected states and live actions come from caller data.
    No game controls, navigation, account or network mutations are introduced. */
 

@@ -123,7 +123,8 @@ function coverageProblems(tree) {
   const p = [];
   if (tree.masters.size < 100) p.push('마스터 클래스를 충분히 읽지 못했다: ' + tree.masters.size);
   for (const need of ['ui545/app.css', 'ui545/proto.css', 'ui545/pattern-dialog.css']) if (!tree.consumers.includes(need)) p.push('필수 검사 대상이 없다: ' + need);
-  if (!tree.files.some(f => f.name === 'index.html<style>')) p.push('index.html <style>을 읽지 못했다');
+  /* 117-3(a0de38b): index.html 내부 style 46개는 순서 보존 모듈 ui545/legacy-inline/01~05 로 옮겨 그대로 로드한다 — 둘 중 하나는 반드시 읽어야 한다 */
+  if (!tree.files.some(f => f.name === 'index.html<style>' || f.name.startsWith('ui545/legacy-inline/'))) p.push('index.html <style>(또는 ui545/legacy-inline)을 읽지 못했다');
   if (tree.owners.length < 8) p.push('소유자 CSS가 너무 적다: ' + tree.owners.length);
   for (const f of tree.files) if (f.css.trim() && !parseRules(f.css).length && /\{/.test(f.css)) p.push('규칙을 하나도 파싱하지 못했다: ' + f.name);
   for (const u of tree.unresolved) p.push('로드되는데 분류되지 않은 CSS: ' + u);

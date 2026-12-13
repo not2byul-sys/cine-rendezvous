@@ -743,7 +743,7 @@ body.cfull #chip,body.qa220h #chip svg{display:none}/* 상영관에서는 좌석
 /* ── <style id="qa123-cinehud"> ── */
 /* QA123: 관람 화면 UI 통일 — 같은 높이(36)·같은 재질의 칩, 위 한 줄(제목 · 좋아요 · 닫기), 아래 한 줄(조작) */
 body.cineseat{--hud-bg:rgba(20,12,14,.72);--hud-bd:rgba(255,255,255,.14);--hud-fg:rgba(250,245,240,.94)}
-body.cineseat #ctitle,body.cineseat #cx,body.cineseat #act,html body.cineseat #watch{background:var(--hud-bg)!important;border:1px solid var(--hud-bd)!important;color:var(--hud-fg)!important;box-shadow:0 6px 20px -8px rgba(0,0,0,.6)!important;backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2)}
+body.cineseat #ctitle,body.cineseat #cx,html body.cineseat #watch{background:var(--hud-bg)!important;border:1px solid var(--hud-bd)!important;color:var(--hud-fg)!important;box-shadow:0 6px 20px -8px rgba(0,0,0,.6)!important;backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2)}
 body.cineseat #ctitle{top:var(--hud-top)!important;left:12px!important;height:36px!important;box-sizing:border-box;padding:0 14px!important;display:flex!important;align-items:center;border-radius:999px!important;max-width:calc(100vw - 190px)}
 body.cineseat #ctitle #cyt{font-size:var(--type-size-13);line-height:var(--ds-dim-primitive-number-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
 body.cineseat #ctitle #cyt svg{width:14px;height:14px;flex:none}
@@ -752,15 +752,8 @@ body.cineseat #cx{width:36px!important;height:36px!important;padding:0!important
 body.cineseat #cx svg{width:16px;height:16px}
 body.cineseat #ctxbar{top:var(--hud-top)!important;bottom:auto!important;left:auto!important;right:56px!important;transform:none!important;padding:0!important;animation:none!important}
 
-
 body.cineseat .bar{justify-content:center!important}
-body.cineseat #act{flex:none!important;max-width:calc(100vw - 24px);width:auto!important;height:44px!important;padding:4px!important;border-radius:999px!important;gap:0!important;box-sizing:border-box}
-body.cineseat #act button{height:36px!important;min-height:0!important;padding:0 14px 1px!important;border-radius:999px!important;background:transparent!important;border:0!important;color:var(--hud-fg)!important;flex-direction:row!important;gap:0!important;opacity:1!important}
-body.cineseat #act button svg,body.cineseat #act button i{display:none!important}
 
-body.cineseat #act button span{margin:0!important}
-body.cineseat #act button+button{position:relative}body.cineseat #act button+button::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:1px;background:rgba(255,255,255,.16)}
-body.cineseat #act button:hover{background:rgba(255,255,255,.08)!important}
 html body.cineseat #watch{height:40px!important;padding:0 18px 0 14px!important;border-radius:999px!important;display:inline-flex!important;align-items:center;gap:8px}
 html body.cineseat #watch::before{content:"";width:14px;height:14px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23faf5f0' d='M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z'/%3E%3C/svg%3E") center/14px 14px no-repeat}
 @media (max-width:420px){body.cineseat #act button{padding:0 9px 1px!important;font-size:12.5px}body.cineseat #ctitle{max-width:calc(100vw - 226px)}}

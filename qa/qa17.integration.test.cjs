@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 
 test('QA17 ceremony dims lobby emissives and drops the awe line', () => {
   assert(!source.includes('와아, 정말 아름다워요'));

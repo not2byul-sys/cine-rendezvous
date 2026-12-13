@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
-const source = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 function part(a, b) { const start = source.indexOf(a), end = source.indexOf(b, start + a.length); assert(start >= 0 && end > start); return source.slice(start, end); }
 
 function loaderContext(ready = false) {

@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');
-const source=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA20 context actions are text-only pill chips in the quick bar palette',()=>{
   assert(source.includes("'<button role=\"menuitem\" data-a=\"'+a+'\"><span>'+t+'</span></button>'/* QA20"));
   assert(source.includes('#ctxbar button{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 18px;margin:0;border-radius:999px;background:rgba(28,20,22,.72)'));});

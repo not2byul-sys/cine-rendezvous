@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA476 snack table sync: latte and tea no longer sold, crème coffee / parfait / cone added to their counters',()=>{
   const m=source.match(/const MENU=\{[\s\S]*?\};/)[0].replace(/\/\*[\s\S]*?\*\//g,'');
   assert(!/'latte'|'tea'/.test(m),'latte and tea are off every menu');assert(m.includes("cafe:['espresso','creme','vinchaud','eclair','cake','croi']"));assert(m.includes("ouv:['glacier','cone','bebert','rivoli','cacahuete']"));

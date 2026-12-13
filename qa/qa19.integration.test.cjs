@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');
-const source=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA19 hall follows the reference proportions: narrow room, smaller screen, larger avatars, plush seats',()=>{
   assert(source.includes('HX=8.5/*'));assert(source.includes('SCY=1.9+SCW*9/32'));/* QA127: 상영관·스크린 20% 확장 */assert(source.includes('HSC=.9;'));
   assert(source.includes('QA19: 레퍼런스 좌석'));assert(source.includes("walkTo(me,HCX[id],-3.4,'H'+id)"));});

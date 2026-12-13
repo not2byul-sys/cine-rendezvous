@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs'),path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),fn=fs.readFileSync(path.join(__dirname,'..','functions','api','reviews.js'),'utf8');
+const source=require('./lib/index-source.cjs')(),fn=fs.readFileSync(path.join(__dirname,'..','functions','api','reviews.js'),'utf8');
 test('QA21 likes and one-line reviews live only in the timetable panel, gated by one minute of viewing',()=>{
   assert(source.includes('<script id="qa21-reviews">'));assert(source.includes("const watched=id=>(W[id]||0)>=60;"));
   assert(!source.includes("add('qlike',"));/* QA131: 좋아요 칩 삭제 *//* QA109: 좋아요는 수 없이 토글 */assert(source.includes('maxlength="40"'));assert(source.includes("PANELS.tt=function(keep)"));});

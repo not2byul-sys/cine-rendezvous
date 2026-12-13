@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 
 test('pre-show news defaults to the requested YouTube video',()=>{
   assert(source.includes("NEWS0='https://youtu.be/f0he6rxMKOg'"));

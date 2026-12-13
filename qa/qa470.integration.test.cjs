@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA470 lobby café: counter, staff, menu panel and seats are built',()=>{
   assert(source.includes("const _mCafe=shMark();"));assert(source.includes("VSTAFF.cafe=stC"));
   assert(source.includes("fn:()=>openPanel('cafe')"));assert(source.includes("PANELS.cafe=()=>opanel('cafe')"));

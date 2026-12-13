@@ -1,7 +1,7 @@
 /* QA484: V5.45 UI 이식 — 연결 구조와 '테스트 데이터를 들여오지 않는다'는 약속을 고정 */
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..'),rd=f=>fs.readFileSync(path.join(R,f),'utf8');
-const html=rd('index.html'),proto=rd('ui545/proto.js'),app=rd('ui545/app.js'),inv=rd('ui545/inv.js'),pan=rd('ui545/panels.js'),css=rd('ui545/app.css'),pcss=rd('ui545/proto.css');
+const html=require('./lib/index-source.cjs')(),proto=rd('ui545/proto.js'),app=rd('ui545/app.js'),inv=rd('ui545/inv.js'),pan=rd('ui545/panels.js'),css=rd('ui545/app.css'),pcss=rd('ui545/proto.css');
 test('QA484: 새 UI 레이어는 운영 스크립트 뒤에, 정해진 순서로 실린다',()=>{
  const i=n=>html.indexOf(n);for(const n of ['ui545/proto.css','ui545/app.css','ui545/proto.js','ui545/app.js','ui545/inv.js','ui545/panels.js'])assert.ok(i(n)>0,n);
  assert.ok(i('ui545/proto.js')<i('ui545/app.js')&&i('ui545/app.js')<i('ui545/inv.js')&&i('ui545/inv.js')<i('ui545/panels.js'));

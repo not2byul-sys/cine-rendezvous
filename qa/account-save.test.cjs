@@ -1,7 +1,7 @@
 'use strict';
 /* 12/05 계정 저장·복원 보강 회귀 검사 (사용자 지시 · 운영 배포 전 리뷰 5건) */
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = require('./lib/index-source.cjs')();
 const app = fs.readFileSync(path.join(__dirname, '../ui545/app.js'), 'utf8');
 const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.js'), 'utf8');
 

@@ -1,6 +1,6 @@
 /* QA485: 노션 간식 표(11/29) 동기화 · 첫 방문 기념 초콜릿 */
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./lib/index-source.cjs')();
 const menu=()=>{const m=html.match(/const MENU=(\{vendor:[^;]*?\});/);return Function('return '+m[1].replace(/\/\*[\s\S]*?\*\//g,''))()};
 test('QA485: 판매 장소별 메뉴 = 노션 파는 곳',()=>{const M=menu();
  assert.deepStrictEqual(M.shop,['glacier','rivoli','fruitc','bebert','lemon','reglisse','sucette']);

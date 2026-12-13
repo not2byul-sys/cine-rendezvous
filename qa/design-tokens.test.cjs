@@ -215,7 +215,7 @@ test('lobby HUD follows music-settings-left and channel-right Figma layout', () 
   assert.doesNotMatch(app, /\.vc-lobby-tools\{[^}]*left:auto/);
 });
 test('NPC popover placement stays inside viewport and above dock', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const html = require('./lib/index-source.cjs')();
   const fn = html.match(/function cineNpcPopoverPlacement\([\s\S]*?\n\}/);
   assert.ok(fn);
   const place = new Function(fn[0] + ';return cineNpcPopoverPlacement')();
@@ -230,7 +230,7 @@ test('NPC popover placement stays inside viewport and above dock', () => {
 });
 
 test('NPC popover clears both speech bubbles or hides when there is no room', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const html = require('./lib/index-source.cjs')();
   const match = html.match(/function cineNpcPopoverPlacement\([\s\S]*?\n\}/);
   const place = new Function(match[0] + ';return cineNpcPopoverPlacement')();
   for (const right of [320, 390, 1280]) {
@@ -258,7 +258,7 @@ test('NPC popover clears both speech bubbles or hides when there is no room', ()
 });
 
 test('speech rectangle matches the projected sprite size and anchor', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const html = require('./lib/index-source.cjs')();
   const match = html.match(/function cineSpeechRect\([\s\S]*?\n\}/);
   const THREE = require('../vendor/three.min.js');
   const rect = new Function('THREE', match[0] + ';return cineSpeechRect')(THREE);
@@ -288,7 +288,7 @@ test('speech rectangle matches the projected sprite size and anchor', () => {
 });
 
 test('flower vendor stays at the original stand through idle and customer interaction', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const html = require('./lib/index-source.cjs')();
   const source = html.match(/function vendTick\([\s\S]*?(?=\n\/\* QA06: sliding shelf)/)[0];
   const vendor = {userData:{arms:[{rotation:{}}]}, position:{x:1.6,y:0,z:9}, rotation:{y:0}};
   const target = {};
@@ -347,7 +347,7 @@ test('Live context actions consume the approved liquid HUD master, not opaque ps
 });
 
  test('Selected object context actions are composed once before rendering and bound synchronously', () => {
- const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const html=require('./lib/index-source.cjs')();
  const app=fs.readFileSync(path.join(__dirname,'../ui545/app.js'),'utf8');
  assert.ok(html.includes('window.qa255ContextActions(X)'));
  assert.ok(html.includes('window.UI545?.bindContextActions?.(cb)'));

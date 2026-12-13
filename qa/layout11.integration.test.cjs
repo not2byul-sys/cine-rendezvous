@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
-const source = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 const nav = fs.readFileSync(path.join(__dirname, '../qa11-navigation.js'), 'utf8');
 const winter = fs.readFileSync(path.join(__dirname, '../qa11-winter.js'), 'utf8');
 function part(a, b) { const i = source.indexOf(a), j = source.indexOf(b, i + a.length); assert(i >= 0 && j > i, a); return source.slice(i, j); }

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 
 /* 3D Art Pass 02(ChatGPT lobby-art-pass-02.diff, 11/30) — 디자인 값은 diff 그대로 */
 test('Art Pass 02·03: wall panels, lobby light and lamp glow use the diff values', () => {

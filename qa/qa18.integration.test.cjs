@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 const winter = fs.readFileSync(path.join(__dirname, '..', 'qa11-winter.js'), 'utf8');
 
 test('QA18 empty join ticket shows the enter stub (Figma 3:6)', () => {

@@ -114,6 +114,18 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
  const foot=()=>{try{const pin=D.querySelector('#pn .pin');if(!pin||pin.querySelector('.ui545-pn-foot'))return;const b=pin.querySelector(':scope>button.p');if(!b)return;const f=D.createElement('div');f.className='ui545-pn-foot';const c=D.createElement('button');c.type='button';c.className='sec';c.textContent='취소';c.onclick=e=>{e.stopPropagation();try{closePanel()}catch(x){}};b.before(f);f.append(c,b)}catch(e){}};
  for(const k of ['recruit','quotes']){const _f=PANELS[k];if(typeof _f==='function')PANELS[k]=function(){const r=_f.apply(this,arguments);foot();return r}}})();
 
+/* 127(#9 7675842314 · 119 이관 2·4·5·9 · 48·58·59·60·61·62): 사용자용 운영 공용 창(#pn)의 버튼을 공통 Button 마스터로.
+   주 버튼 = XL Primary · 바닥줄 취소 = XL Secondary · 목록 행 버튼 = M Outline Pill · 초대장 확인 = L Primary Pill.
+   동작 · 순서 · 문구는 운영 그대로. 관리자 창(adm* 등)과 닫기 X · 월드컵 카드(.wcc)는 건드리지 않는다. 옛 화면(?ui545=0)은 이 파일이 꺼져 그대로. */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document;
+ const set=(b,size,style,shape)=>{if(!b||b.classList.contains('cine-btn'))return;b.classList.add('cine-btn');b.dataset.size=size;b.dataset.style=style;if(shape)b.dataset.shape=shape};
+ const deco=()=>{try{const pin=D.querySelector('#pn:not(.leg) .pin');if(!pin)return;
+  pin.querySelectorAll(':scope>button.p,:scope>a.pink-buy,:scope>.qa88-buy,.ui545-pn-foot>button.p').forEach(b=>set(b,'xlarge','primary'));
+  pin.querySelectorAll('.ui545-pn-foot>button.sec').forEach(b=>set(b,'xlarge','secondary'));
+  pin.querySelectorAll('.rw button:not(.x)').forEach(b=>set(b,'medium','outline','pill'));
+  pin.querySelectorAll('button.iv-ok').forEach(b=>set(b,'large','primary','pill'))}catch(e){}};
+ for(const k of ['vend','vchoice','chan','records','quotes','recruit','wcup','archive','invite','books','tix']){const _f=PANELS[k];if(typeof _f==='function')PANELS[k]=function(){const r=_f.apply(this,arguments);deco();Promise.resolve(r).then(deco,()=>{});return r}}})();
+
 /* Film club board: shared native dialog; preserve existing storage and board actions. */
 (()=>{'use strict';
  const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof A==='undefined'||typeof PANELS.club!=='function')return;

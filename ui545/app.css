@@ -91,12 +91,12 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:not([type=checkbox]):not([type
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input::placeholder,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin textarea::placeholder{color:var(--modal-muted)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:focus,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin textarea:focus{outline:1px solid var(--modal-ink)!important;outline-offset:1px}
 /* 주 버튼 / 보조 버튼 */
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin button.p,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .qa88-buy,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin a.pink-buy{position:static!important;display:block!important;width:100%!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;margin:0!important;padding:8px 14px!important;border:0!important;outline:0!important;border-radius:12px!important;background:var(--modal-primary)!important;color:var(--modal-primary-ink)!important;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);text-align:center!important;text-decoration:none!important;box-shadow:none!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin button.p:where(:not(.cine-btn)),html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .qa88-buy:where(:not(.cine-btn)),html.ui545 body #pn#pn#pn#pn:not(.leg) .pin a.pink-buy:where(:not(.cine-btn)){position:static!important;display:block!important;width:100%!important;min-height:48px!important;height:48px!important;box-sizing:border-box!important;margin:0!important;padding:8px 14px!important;border:0!important;outline:0!important;border-radius:12px!important;background:var(--modal-primary)!important;color:var(--modal-primary-ink)!important;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);text-align:center!important;text-decoration:none!important;box-shadow:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin button.p:disabled,html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .qa88-buy:disabled{background:var(--modal-secondary)!important;color:var(--modal-muted)!important;opacity:1!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 8px!important;border:1px solid rgba(189,164,123,.22)!important;background:transparent!important;color:var(--modal-ink)!important;box-shadow:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw b{color:var(--modal-ink)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw i{display:block;color:var(--modal-muted)!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw button{flex:none!important;min-height:36px!important;padding:6px 14px!important;border:1px solid var(--modal-border)!important;border-radius:999px!important;background:none!important;color:var(--modal-ink)!important;box-shadow:none!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw button{flex:none!important}/* 127: 행 버튼 배치(줄바꿈 없이 내용 폭)만 — 모양은 공통 Button */html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .rw button:where(:not(.cine-btn)){min-height:36px!important;padding:6px 14px!important;border:1px solid var(--modal-border)!important;border-radius:999px!important;background:none!important;color:var(--modal-ink)!important;box-shadow:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw+.tcw{margin-top:16px!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figure{margin:0 0 12px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figure img{display:block;width:100%;max-height:240px;object-fit:contain}
@@ -104,7 +104,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin figcaption{margin-top:8px;font-size:
 @media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .pin{padding:0 20px 20px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{margin:0 -20px!important;padding:18px 20px 14px!important}html.ui545 body #pn#pn#pn#pn:not(.leg) .phd h3{font-size:var(--type-size-18)}}
 /* [취소][주 버튼] 줄(핸드오프 모달 바닥줄) */
 .ui545-pn-foot{display:flex;gap:8px;margin:0}.ui545-pn-foot>*{flex:1 1 0;min-width:0}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button.sec{min-height:48px!important;height:48px!important;margin:0!important;padding:8px 14px!important;border:0!important;border-radius:12px!important;background:var(--modal-secondary)!important;color:var(--cine-cream,#f5ebdf)!important;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero)}
+
 
 
 /* ── 6. 확인 시트(.qa134:where(:not([data-cine-pattern]))) → 공통 확인 모달 ───────────────── */
@@ -246,7 +246,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote button{justify-self:start;min
 
 
 html.ui545 body #qa266[id][id]>p[hidden]{display:none!important}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button.p{width:auto!important;flex:1 1 0!important;min-width:0!important;display:block!important}
+
 /* 전체 덮개가 떠 있는 동안: 아래 깔린 안내 말풍선·액션 바·힌트는 숨김 */
 html.ui545-cover #qa244tip,html.ui545-cover #ctxbar,html.ui545-cover #actorMenu,html.ui545-cover #hint,html.ui545-cover #qa17cta{display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){z-index:130!important}
@@ -656,7 +656,7 @@ html.ui545 body :is([data-a="rvlike"],[data-a="rvno"],[data-a="rvsent"],[data-a=
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{width:var(--size-modal-close)!important;height:var(--size-modal-close)!important;box-sizing:border-box!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]){height:var(--cine-size-field-height)!important;min-height:var(--cine-size-field-height)!important;padding-inline:var(--cine-size-field-padding-x)!important;border-radius:var(--cine-size-modal-control-radius)!important;letter-spacing:var(--type-tracking-14);min-width:0!important;max-width:100%!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot{gap:var(--cine-live-footer-gap,12px)}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){height:var(--cine-live-footer-height)!important;min-height:var(--cine-live-footer-height)!important;border-radius:var(--cine-modal-button-radius)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){margin:0!important}/* 127: 바닥줄 버튼은 공통 Button XL(높이 · 모서리 · 색은 마스터). 여기서는 줄 배치(위 여백 0)만 */
 
 /* 12/05: finish shared confirmation adapter with the live Figma tokens.
    Pure text alerts keep 28px before their action row; content-rich dialogs keep their own body layout. */

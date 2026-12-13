@@ -31,7 +31,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);text-align:center;pointer-events:none;z-index:5;padding:0 10px}
 .bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px + var(--qa-keyboard-offset,0px));display:flex;gap:6px;z-index:5;margin:auto;align-items:center}#act{display:flex;gap:6px;align-items:center;flex-shrink:0}#act:empty{display:none}#act button{font-size:var(--type-size-14);white-space:nowrap}#act button.p{border-color:transparent}#act .st{padding:0 4px}body.cfull .bar{z-index:9}@media (max-width:560px){#act button{padding:8px 9px;font-size:var(--type-size-13)}#act .st{display:none}}
 .bar input{min-width:0;border-radius:99px;}
-button{background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font-size:var(--type-size-15);cursor:pointer;}
+button:where(:not(.cine-icon-btn)){background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font-size:var(--type-size-15);cursor:pointer;}
 button.p:where(:not(.cine-btn)){background:var(--acc);color:var(--acc-fg);border:0;font-weight:var(--type-weight-medium)}
 button:disabled{opacity:.45;cursor:default}
 #hb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;display:flex;gap:6px;z-index:5}
@@ -155,7 +155,7 @@ body.layed .bar,body.layed #hint,body.layed #hb,body.layed #chip,body.layed #act
 /* ===== HUD · 팝업 가이드 — Figma 「AI CINEMA · 팝업 · HUD」 node 8:6 ===== */
 :root{--hud:rgba(42,20,28,.92);--hud-bd:rgba(255,255,255,.2);--hud-chip-bd:rgba(255,255,255,.2);--hud-fg:#ffffff;--pn:rgba(42,20,28,.92);--ink:#fbefd9;--sub:#fbefd9;--line:rgba(255,255,255,.2);--soft:rgba(255,255,255,.13);--acc:#f2d9a5;--acc-fg:#2a1600;--cta:#f2d9a5;--cta-fg:#2a1600;--card:#f4ead5;--card-fg:#3a1f33;--hall:#fbefd9;--watch:#f2d9a5;--seat:rgba(42,20,28,.92);--toast:#f2d9a5;--carry:rgba(30,16,22,.82);--dim:rgba(26,11,16,.8);--fg:#fbefd9;--bd:var(--line)}
 html,body{font-family:var(--type-family-ui)}
-button{font-family:inherit;font-weight:var(--type-weight-medium);line-height:var(--ds-dim-primitive-number-1)}
+button:where(:not(.cine-icon-btn)){font-family:inherit;font-weight:var(--type-weight-medium);line-height:var(--ds-dim-primitive-number-1)}
 /* 1. HUD: 채널 칩 · 우상단 버튼 · 채팅바 · 힌트 */
 .chip{background:var(--hud);border:1px solid var(--hud-chip-bd);color:var(--hud-fg);padding:7px 14px;font-size:var(--type-size-13);font-weight:var(--type-weight-regular);line-height:normal}
 #hb button,.bar>button,.bar #send{background:var(--hud);border:1px solid var(--hud-bd);color:var(--hud-fg)}

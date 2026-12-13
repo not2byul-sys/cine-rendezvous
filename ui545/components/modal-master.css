@@ -4,42 +4,54 @@
 .cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-choices {
  box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);
 }
+/* 134 · 141 (12/14 Modal 디자인 가이드 v1.1): 공통 Shell · Header · Bottom 은 이 파일 한 곳에서만 정한다. 값은 모두 토큰.
+   Common: 최대폭 440 · 사방 32 · R32 · 선 1 White12% · Burgundy900 · 그림자 0 16 60 #130B0B26% · 딤드 Black85% + blur 6
+   Header: 최소 28 · 제목 20/28/500/-0.3 Oatmeal200 · 설명 13/18/400 White70% · 제목–설명 4 · 제목–X 12 · Header→Content 24
+   Close: 누르는 칸 44 · 보이는 칸 28 · 아이콘 18 · 선 1.5 · Oatmeal300
+   Bottom: Content→Bottom 32 · 안쪽 0 · 버튼 사이 12 · XL 48/20/R12 · 모달 Primary = Oatmeal300. 없는 영역의 간격은 만들지 않는다. */
 .cine-dialog-frame{
  display:flex;flex-direction:column;gap:var(--spacing-0);width:100%;max-width:var(--cine-modal-width);
- padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);
- border:var(--stroke-width-1) solid var(--color-border-cream-30);
- border-radius:var(--cine-modal-radius);
- background:var(--cine-burgundy);color:var(--cine-modal-ink);
+ padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x);
+ border:var(--ds-rsp-modal-border-width) solid var(--ds-rsp-modal-border);
+ border-radius:var(--ds-rsp-modal-radius);
+ background:var(--ds-rsp-modal-background);color:var(--ds-color-semantic-text-body-on-dark);
+ box-shadow:var(--shadow-modal);
 }
 /* Native dialog lifecycle: a closed dialog must not remain visible. */
 dialog.cine-dialog-frame:not([open]){display:none}
+dialog.cine-dialog-frame::backdrop{background:var(--ds-color-semantic-overlay-modal-backdrop);backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur));-webkit-backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur))}
+/* 일반 · 안내 모달: 화면 여백 16 + safe-area 안에서 최대 440. 리스트 · 폼 · 좌석 등 유형별 승인 폭은 각 유형 규칙이 그대로 정한다. */
+dialog.cine-dialog-frame:is([data-cine-pattern="general"],[data-kind="notice"]){
+ width:min(var(--cine-modal-width),calc(100% - 2 * var(--ds-rsp-modal-viewport-inset) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+ max-height:calc(100dvh - 2 * var(--ds-rsp-modal-viewport-inset) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
 .cine-dialog-header{
  display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--ds-rsp-modal-header-close-gap);
- padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap);
+ min-height:var(--ds-rsp-modal-header-min-height);padding:var(--spacing-0);
 }
 .cine-dialog-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--ds-rsp-modal-title-gap);padding:var(--spacing-0)}
-.cine-dialog-title{margin:0;color:var(--cine-modal-ink);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-value-neg-0-5)}
-.cine-dialog-description{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-dialog-title{margin:0;color:var(--ds-color-semantic-text-title-on-dark);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-15)}
+.cine-dialog-description{margin:0;color:var(--ds-color-semantic-text-description-on-dark);font-size:var(--ds-rsp-modal-description-size);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-dialog-title,.cine-dialog-description{overflow-wrap:anywhere}
 /* 창이 열릴 때 제목에 프로그램 포커스(tabindex=-1)를 주지만, 제목은 조작 대상이 아니므로 포커스 선은 그리지 않는다(12/11 서인님 지시) */
 .cine-dialog-title:focus,.cine-dialog-title:focus-visible{outline:none;box-shadow:none}
-/* Shared header has a 44×44 actual Plain instance, not the 32px standalone
-   specimen. It uses the same Icon button CSS with a measured size override. */
-.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-size)}
+/* 닫기: 누르는 칸 44 는 그대로, 줄 배치는 보이는 칸 28 만 차지(위아래 · 오른쪽으로 8씩 넘침). 아이콘 18 · 선 1.5(화면 기준) · Oatmeal300 */
+.cine-dialog-header>.cine-icon-hit{width:var(--ds-rsp-modal-close-size);height:var(--ds-rsp-modal-close-size);margin:calc((var(--ds-rsp-modal-close-visual-size) - var(--ds-rsp-modal-close-size)) / 2);margin-left:var(--spacing-0)}
+.cine-dialog-header>.cine-icon-hit>.cine-icon-btn[data-style="plain"],.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-visual-size);--ib-icon:var(--ds-rsp-modal-close-icon-size);--ib-stroke:var(--ds-rsp-modal-close-icon-stroke);--ib-ink:var(--ds-color-semantic-modal-close-ink)}
+.cine-dialog-header .cine-icon-btn[data-style="plain"]>svg [stroke]{vector-effect:non-scaling-stroke}
 .cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cine-dialog-header+.cine-dialog-body{margin-top:var(--ds-rsp-modal-header-gap)}
+.cine-dialog-body:empty{display:none}
 .cine-dialog-footer{
  display:flex;flex:none;gap:var(--ds-rsp-modal-button-gap);
- padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);
+ margin-top:var(--ds-rsp-layout-modal-footer-top);padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);
 }
-/* Legacy footer hosts share only the layout contract; Basic Button owns appearance. */
+.cine-dialog-footer:empty{display:none}
+/* Legacy footer hosts share only the layout contract; Basic Button owns appearance. 모달 Primary 배경만 모달 역할(Oatmeal300)로 */
 .cine-dialog-footer>.cine-btn,.vc-modal-footer>.cine-btn{flex:1 1 0;min-width:0}
-.cine-dialog-frame[data-kind="notice"]{gap:var(--size-alert-body-button-gap);padding:var(--spacing-24) var(--cine-modal-padding) var(--cine-modal-padding);max-width:var(--modal-width-440-358)}
-dialog.cine-dialog-frame[data-kind="notice"]{width:calc(100% - 2 * var(--spacing-16))}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-header{gap:var(--spacing-12);padding-bottom:var(--spacing-8)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{gap:var(--spacing-6)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-description{font-size:var(--type-size-15);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);white-space:pre-line}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--size-modal-close)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-footer{gap:var(--cine-modal-button-gap);padding:var(--spacing-0)}
+.cine-dialog-footer>.cine-btn[data-style="primary"],.vc-modal-footer>.cine-btn[data-style="primary"]{--cine-btn-bg:var(--ds-color-semantic-modal-primary-bg)}
+/* Alert(안내): 같은 Shell · Header · Bottom. 주 메시지는 본문 역할 15/22 Oatmeal300(줄바꿈 유지). 버튼 3개는 세로(간격 12). */
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-description{color:var(--ds-color-semantic-text-body-on-dark);font-size:var(--type-size-15);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);white-space:pre-line}
 .cine-dialog-frame[data-kind="notice"][data-alert-actions="stack"] .cine-dialog-footer{flex-direction:column}
 .cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-section__body{display:flex;flex-direction:column;min-width:0}
 .cine-content-description{gap:var(--spacing-4);padding:var(--spacing-0)}
@@ -54,10 +66,7 @@ dialog.cine-dialog-frame[data-kind="notice"]{width:calc(100% - 2 * var(--spacing
    ESC/click-away, data and action bindings must be retained on integration. */
 
 /* Account Form variant: shared frame, header, body and footer own geometry. Existing runtime class bridge retained. */
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--spacing-16));max-width:var(--modal-width-480-366);padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border);border-radius:var(--cine-modal-radius)}
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-body{padding:var(--spacing-0);min-height:0;overflow:auto}
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-footer{padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);flex-shrink:0}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--ds-rsp-modal-viewport-inset));max-width:var(--modal-width-480-366)}
 
 /* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
 html.ui545 body.inhall #qa127map.cine-dialog-frame[data-cine-pattern="seat-map"]:not(.min){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-32)))!important;height:auto!important;max-height:calc(100dvh - var(--spacing-32))!important;top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)!important;border:var(--stroke-width-1) solid var(--color-border-cream-30)!important;border-radius:var(--cine-modal-radius)!important;background:var(--cine-burgundy)!important;overflow:auto!important;zoom:1!important}

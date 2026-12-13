@@ -97,6 +97,8 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"]{flex-direction:row;gap:0/* 71 · 29: POV 도 공통 딤드(80% · 6px) */;padding:var(--spacing-24) var(--spacing-16);box-sizing:border-box}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--cine-pov-stack-w,var(--ds-rsp-detail-media-phone-pov-width)))/* 퀴즈 POV 는 카드 폭(640)까지 */;max-height:100%;padding-top:0;gap:var(--cine-pov-gap,var(--spacing-24));overflow-y:auto}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art{width:var(--cine-pov-art-w,100%);height:auto;max-height:none;aspect-ratio:4/3;flex-shrink:0}
+/* 12/13 피클(390 모바일): 미션 카드(퀴즈 · 십자말 · 입구)는 보기가 1열로 쌓여 4:3 에 넘치므로 높이를 내용에 맞춤, 사진은 고정 높이(144) */
+@media(max-width:520px){.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"].cine-pov-quiz .cine-overlay__art{aspect-ratio:auto}.cine-pov-quiz .cine-pov-quiz__panel{overflow:visible}}
 /* 71(12/12): 퀴즈 공통 POV — Figma 2018:15437 · 2025:15448 · 2025:15464. 같은 POV 오버레이에 사진 칸 폭만 매개값으로(480), 간격 20 */
 .cine-pov-quiz{--cine-pov-art-w:min(100%,var(--ds-rsp-layout-modal-width-xl))/* 12/13 서인님: 카드 폭 = 가방 모달 폭(640), 높이는 4:3 그대로(480) */;--cine-pov-stack-w:var(--ds-rsp-layout-modal-width-xl);--cine-pov-gap:var(--spacing-20)}
 /* 칸반 123 · #9 7660735524: POV 미션 카드(퀴즈 · 십자말 · 초대장) — 흰 질문 띠 아래 카드 전체가 미션 종이(semantic/mission/*). 일반 오브제 · 전화 POV 는 해당 없음 */

@@ -36,6 +36,7 @@
    ok.onclick=submit;inputs.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)submit()}));row.append(ok);panel.append(row);
    cur={root,inputs};
   }else if((o.choices||[]).length){
+   /* 12/13 피클: 사진이 없는 보기 퀴즈(자판기 쪽지 등)는 사진 자리에 자리표 — 빈 종이로 남지 않게 */if(!o.src&&o.label){const ph=E('div','cine-pov-quiz__photo cine-pov-quiz__placeholder');ph.append(E('span','cine-pov-quiz__placeholder-label',o.label));panel.append(ph)}
    const list=E('div','cine-pov-quiz__choices');
    o.choices.forEach((c,i)=>{const b=E('button','cine-choice-row');b.type='button';b.dataset.i=String(i)/* 전역 data-a 위임을 타지 않고 아래 onclick 한 번만 */;if(c.adm)b.classList.add('adm-ans');b.append(E('span','letter cine-choice-row__letter',String.fromCharCode(65+i)),E('span','cine-choice-row__label',c.text));b.onclick=()=>{try{const G=typeof A!=='undefined'?A:null;G&&G[c.act]&&G[c.act](b.dataset)}catch(e){console.warn('[pov quiz]',e)}};list.append(b)});
    panel.append(list);cur={root};

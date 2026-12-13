@@ -168,7 +168,19 @@ function judge(screens, baseline, base, opt = {}) {
   const added = merged.filter(v => !known.has(v.fp)), resolved = [...known].filter(fp => !obs.has(fp));
   if (added.length) problems.push(`기준선에 없는 새 위반 ${added.length}건:\n` + added.map(v => `  + ${v.fp}  (${v.type}, ${v.masters.join(' ')}, ${v.seen.slice(0, 3).join(' ')}${v.seen.length > 3 ? ' 외 ' + (v.seen.length - 3) : ''})`).join('\n'));
   if (resolved.length) problems.push(`기준선에 있지만 더 관찰되지 않는 위반 ${resolved.length}건 — --update-baseline 으로 기준선을 줄여 커밋할 것:\n` + resolved.map(fp => '  - ' + fp).join('\n'));
-  if (base) { const b = new Set((base.violations || []).map(v => v.fp)), grown = [...known].filter(fp => !b.has(fp)); if (grown.length) problems.push(`기준선이 병합 대상(base)보다 늘었다 ${grown.length}건:\n` + grown.map(fp => '  + ' + fp).join('\n')) }
+  if (base) {
+    /* 키 이관(keyMigrations): 같은 위반이 표기만 바뀐 경우(literal→같은 값 토큰 · 파일 위치 이동) 또는 같은 요소 · 속성에서 화면 규칙 승자만 옮겨 간 경우.
+       from 은 base 기준선에 있어야 하고, 같은 속성이어야 하며, 사유가 있어야 한다. from 하나는 to 하나에만 쓴다(1:1) — 개수는 늘 수 없다. */
+    const b = new Set((base.violations || []).map(v => v.fp)), prop = fp => (String(fp).split(' | ')[3] || '').trim(), used = new Set(), mig = new Map(), bad = [];
+    for (const m of baseline.keyMigrations || []) {
+      const why = !m || !m.from || !m.to ? '형식' : !String(m.reason || m.why || '').trim() ? '사유 없음' : !b.has(m.from) ? 'from 이 base 기준선에 없음' : prop(m.from) !== prop(m.to) ? '속성이 다름' : used.has(m.from) ? 'from 중복(1:1 아님)' : b.has(m.to) ? 'to 가 이미 base 에 있음' : '';
+      if (why) { bad.push(`${why}: ${m && m.from} → ${m && m.to}`); continue }
+      used.add(m.from); mig.set(m.to, m.from);
+    }
+    if (bad.length) problems.push(`키 이관 기록 오류 ${bad.length}건:\n` + bad.map(x => '  ! ' + x).join('\n'));
+    const grown = [...known].filter(fp => !b.has(fp) && !(mig.has(fp) && !known.has(mig.get(fp))));
+    if (grown.length) problems.push(`기준선이 병합 대상(base)보다 늘었다 ${grown.length}건:\n` + grown.map(fp => '  + ' + fp).join('\n'));
+  }
   if (opt.strict && merged.length) problems.push(`--strict: 위반 ${merged.length}건이 남아 있다`);
   return { problems, merged, added, resolved };
 }
@@ -205,6 +217,12 @@ async function selfTest() {
     check('새 위반이 생기면 실패', judge(scr, { violations: bl.violations.slice(1) }, null).problems.some(x => /새 위반 1건/.test(x)));
     check('기준선 항목이 더 관찰되지 않으면 실패', judge(scr, { violations: bl.violations.concat([{ fp: 'x | - | .gone | gap | 1px' }]) }, null).problems.some(x => /더 관찰되지 않는/.test(x)));
     check('기준선이 base 보다 늘면 실패', judge(scr, bl, { violations: bl.violations.slice(1) }).problems.some(x => /base\)보다 늘었다/.test(x)));
+    { const f0 = bl.violations[0].fp, t0 = f0.replace(/ \| ([^|]+)$/, ' | var(--x-same)'), b0 = { violations: bl.violations }, m0 = { violations: [{ fp: t0 }].concat(bl.violations.slice(1)) };
+      const scr0 = [{ key: 'fx@1280', ...r, violations: r.violations.map(v => v.fp === f0 ? { ...v, fp: t0 } : v) }];
+      check('키 이관(사유 · base 의 from · 같은 속성)은 기준선 증가로 세지 않는다', judge(scr0, { ...m0, keyMigrations: [{ from: f0, to: t0, reason: '같은 값 토큰' }] }, b0).problems.length === 0);
+      check('사유 없는 키 이관은 실패', judge(scr0, { ...m0, keyMigrations: [{ from: f0, to: t0 }] }, b0).problems.some(x => /키 이관 기록 오류/.test(x)));
+      check('키 이관 없이 이름만 바뀌면 기준선 증가로 실패', judge(scr0, m0, b0).problems.some(x => /base\)보다 늘었다/.test(x)));
+      check('from 하나를 두 번 쓰면(1:1 아님) 실패', judge(scr0, { violations: m0.violations.concat([{ fp: t0 + 'b' }]), keyMigrations: [{ from: f0, to: t0, reason: 'a' }, { from: f0, to: t0 + 'b', reason: 'b' }] }, b0).problems.some(x => /1:1/.test(x))); }
     check('관찰 화면 0개면 실패', judge([], { violations: [] }, null).problems.some(x => /0개/.test(x)));
     check('수집 오류가 있으면 실패', judge([{ key: 'a@1', error: 'boom', violations: [] }], { violations: [] }, null).problems.some(x => /수집 오류/.test(x)));
     check('잘린 화면이 있으면 실패', judge([{ key: 'a@1', inspected: 5, truncated: true, violations: [] }], { violations: [] }, null).problems.some(x => /잘린/.test(x)));

@@ -36,7 +36,7 @@
    "seen": 18
   },
   {
-   "fp": "ui545/legacy-inline/01-before-tokens.css | - | button | line-height | 1",
+   "fp": "ui545/legacy-inline/01-before-tokens.css | - | button | line-height | var(--ds-dim-primitive-number-1)",
    "type": "consumer",
    "masters": [
     "cine-icon-btn",
@@ -200,7 +200,7 @@
    "seen": 9
   },
   {
-   "fp": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | var(--type-weight-medium) var(--type-size-14)/18.2px var(--type-family-ui)",
+   "fp": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-18) var(--type-family-ui)",
    "type": "consumer",
    "masters": [
     "cine-dialog-header"
@@ -252,7 +252,7 @@
    "seen": 21
   },
   {
-   "fp": "ui545/proto.css | - | .vc-entry .en-sub | line-height | 1.6",
+   "fp": "ui545/proto.css | - | .vc-entry .en-sub | line-height | var(--ds-type-semantic-line-height-19)",
    "type": "consumer",
    "masters": [
     "cine-content-description",
@@ -279,7 +279,7 @@
    "seen": 24
   },
   {
-   "fp": "ui545/proto.css | - | .vc-entry | line-height | 1.5",
+   "fp": "ui545/proto.css | - | .vc-entry | line-height | var(--ds-dim-primitive-number-1-5)",
    "type": "consumer",
    "masters": [
     "cine-content-stack",
@@ -305,7 +305,7 @@
    "seen": 9
   },
   {
-   "fp": "ui545/proto.css | - | .vc-extra | line-height | 1.5",
+   "fp": "ui545/proto.css | - | .vc-extra | line-height | var(--ds-dim-primitive-number-1-5)",
    "type": "consumer",
    "masters": [
     "cine-content-stack",
@@ -340,7 +340,7 @@
    "seen": 18
   },
   {
-   "fp": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | line-height | 1.6",
+   "fp": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | line-height | var(--type-line-height-21)",
    "type": "consumer",
    "masters": [
     "cine-cinema-end__author"
@@ -758,235 +758,321 @@
     "padding-top"
    ],
    "seen": 16
+  },
+  {
+   "fp": "ui545/app.css | - | html.ui545 body #qa127map | font | var(--type-weight-medium) var(--type-size-13)/var(--type-line-height-18) var(--type-family-ui)",
+   "type": "consumer",
+   "masters": [
+    "cine-dialog-frame"
+   ],
+   "longhands": [
+    "font"
+   ],
+   "seen": 0
   }
  ],
  "keyMigrations": [
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-option div | gap | 4px",
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-option div | gap | var(--spacing-4)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-option | padding | 8px var(--cine-size-list-row-padding-x,14px)",
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-option | padding | var(--spacing-8) var(--cine-size-list-row-padding-x,14px)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head .en-sub | font | 400 12px/18px 'Noto Sans KR',sans-serif",
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head .en-sub | font | var(--type-weight-regular) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head h3 | font | 400 15px/22px 'Noto Sans KR',sans-serif",
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head h3 | font | var(--type-weight-medium) var(--ds-rsp-modal-title-size)/var(--ds-rsp-modal-title-line-height) var(--type-family-ui)",
    "kind": "value-change",
-   "why": "굵기 400→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 400→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
+   "reason": "굵기 400→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head | gap | 8px",
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-head | gap | var(--spacing-8)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-options | gap | 8px",
    "to": "ui545/app.css | - | html.ui545 .vc-modal .ui545-don .en-support-options | gap | var(--spacing-8)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | 600 14px/18.2px 'Noto Sans KR',sans-serif!important",
-   "to": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | var(--type-weight-medium) var(--type-size-14)/18.2px var(--type-family-ui)",
+   "to": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-18) var(--type-family-ui)",
    "kind": "value-change",
-   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정 → T1 6f67c2b: 18.2→L18(#9 7668824321 매핑)",
+   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정 → T1 6f67c2b: 18.2→L18(#9 7668824321 매핑)"
   },
   {
    "from": "index.html<style> | - | button | font-size | 15px",
    "to": "ui545/legacy-inline/01-before-tokens.css | - | button | font-size | var(--type-size-15)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "위치 이동 index.html<style> → ui545/legacy-inline/01-before-tokens.css(117-3, 내용 동일)"
   },
   {
    "from": "index.html<style> | - | button | font-weight | 500",
    "to": "ui545/legacy-inline/01-before-tokens.css | - | button | font-weight | var(--type-weight-medium)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "위치 이동 index.html<style> → ui545/legacy-inline/01-before-tokens.css(117-3, 내용 동일)"
   },
   {
    "from": "index.html<style> | - | button | line-height | 1",
-   "to": "ui545/legacy-inline/01-before-tokens.css | - | button | line-height | 1",
-   "kind": "same-value"
+   "to": "ui545/legacy-inline/01-before-tokens.css | - | button | line-height | var(--ds-dim-primitive-number-1)",
+   "kind": "same-value",
+   "why": "T1 1903d40/067c78a: 무단위 1 → 같은 값 U1",
+   "reason": "T1 1903d40/067c78a: 무단위 1 → 같은 값 U1"
   },
   {
    "from": "ui545/proto.css | - | .vc-avatar-demo .nm-btns | gap | 8px",
    "to": "ui545/proto.css | - | .vc-avatar-demo .nm-btns | gap | var(--spacing-8)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-entry .en-sub | font-size | 12px",
    "to": "ui545/proto.css | - | .vc-entry .en-sub | font-size | var(--type-size-12)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-entry | font-size | 14px",
    "to": "ui545/proto.css | - | .vc-entry | font-size | var(--type-size-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-extra | font-size | 14px",
    "to": "ui545/proto.css | - | .vc-extra | font-size | var(--type-size-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | font-size | 13px",
    "to": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | font-size | var(--type-size-13)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | font-weight | 400",
    "to": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | font-weight | var(--type-weight-regular)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-film-end .end-credit strong | font-size | 17px",
    "to": "ui545/proto.css | - | .vc-film-end .end-credit strong | font-size | var(--type-size-17)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-film-end .end-credit strong | font-weight | 500",
    "to": "ui545/proto.css | - | .vc-film-end .end-credit strong | font-weight | var(--type-weight-medium)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-film-end h2 | font-size | 22px",
    "to": "ui545/proto.css | - | .vc-film-end h2 | font-size | var(--type-size-22)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-film-end h2 | font-weight | 600",
    "to": "ui545/proto.css | - | .vc-film-end h2 | font-weight | var(--type-weight-medium)",
    "kind": "value-change",
-   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
+   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal | font | 400 14px/1.5 'Noto Sans KR',sans-serif",
    "to": "ui545/proto.css | - | .vc-modal | font | var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-extra) .vc-modal-body | padding-bottom | 20px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-extra) .vc-modal-body | padding-bottom | var(--spacing-20)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-film-end) .vc-modal-body | padding | 32px 24px 24px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-film-end) .vc-modal-body | padding | var(--spacing-32) var(--spacing-24) var(--spacing-24)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-film-end) .vc-modal-footer | gap | 8px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-film-end) .vc-modal-footer | gap | var(--spacing-8)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-film-end) .vc-modal-footer | padding | 0 24px 24px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-film-end) .vc-modal-footer | padding | 0 var(--spacing-24) var(--spacing-24)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | 24px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | var(--spacing-24)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-header | padding-bottom | 14px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-inventory) .vc-modal-header | padding-bottom | var(--spacing-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-modal:has(.vc-order) .vc-modal-body | padding-bottom | 14px",
    "to": "ui545/proto.css | - | .vc-modal:has(.vc-order) .vc-modal-body | padding-bottom | var(--spacing-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-settings-group h3 | font-size | 12px",
    "to": "ui545/proto.css | - | .vc-settings-group h3 | font-size | var(--type-size-12)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | .vc-settings-group h3 | font-weight | 600",
    "to": "ui545/proto.css | - | .vc-settings-group h3 | font-weight | var(--type-weight-regular)",
    "kind": "value-change",
-   "why": "굵기 600→400: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 600→400: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
+   "reason": "굵기 600→400: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/proto.css | - | .vc-settings-group label | font-size | 14px",
    "to": "ui545/proto.css | - | .vc-settings-group label | font-size | var(--type-size-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .color-section h3 | font-size | 13px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .color-section h3 | font-size | var(--type-size-13)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .color-section h3 | font-weight | 600",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .color-section h3 | font-weight | var(--type-weight-medium)",
    "kind": "value-change",
-   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
+   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .controls | gap | 14px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .controls | gap | var(--spacing-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .nm-modal .nm-btns button | border-radius | 12px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .nm-modal .nm-btns button | border-radius | var(--radius-12)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) h3 | font-size | 14px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) h3 | font-size | var(--type-size-14)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) h3 | font-weight | 600",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) h3 | font-weight | var(--type-weight-medium)",
    "kind": "value-change",
-   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
+   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav button | font-size | 13px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav button | font-size | var(--type-size-13)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav button | font-weight | 600",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav button | font-weight | var(--type-weight-medium)",
    "kind": "value-change",
-   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
+   "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정",
+   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav | gap | 4px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav | gap | var(--spacing-4)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav | padding | 4px",
    "to": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) nav | padding | var(--spacing-4)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | @media (max-width: 480px) | .iv-list .iv-grid | gap | 8px",
    "to": "ui545/proto.css | @media (max-width: 480px) | .iv-list .iv-grid | gap | var(--spacing-8)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | 20px",
    "to": "ui545/proto.css | @media (max-width: 480px) | .vc-modal:has(.vc-inventory) .vc-modal-body | padding-bottom | var(--spacing-20)",
-   "kind": "same-value"
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
   },
   {
    "from": "ui545/proto.css | @media (max-width: 760px) | dialog:has(> main > .preview > .avatar) .controls | gap | 8px",
    "to": "ui545/proto.css | @media (max-width: 760px) | dialog:has(> main > .preview > .avatar) .controls | gap | var(--spacing-8)",
+   "kind": "same-value",
+   "reason": "같은 선택자 · 속성에서 literal → 같은 값 토큰(93c6bee 등)"
+  },
+  {
+   "from": "ui545/proto.css | - | .vc-entry .en-sub | line-height | 1.6",
+   "to": "ui545/proto.css | - | .vc-entry .en-sub | line-height | var(--ds-type-semantic-line-height-19)",
+   "reason": "T1 6f67c2b: 19.2→L19",
    "kind": "same-value"
+  },
+  {
+   "from": "ui545/proto.css | - | .vc-entry | line-height | 1.5",
+   "to": "ui545/proto.css | - | .vc-entry | line-height | var(--ds-dim-primitive-number-1-5)",
+   "reason": "T1 1903d40: 무단위 1.5 → 같은 값 U1.5",
+   "kind": "same-value"
+  },
+  {
+   "from": "ui545/proto.css | - | .vc-extra | line-height | 1.5",
+   "to": "ui545/proto.css | - | .vc-extra | line-height | var(--ds-dim-primitive-number-1-5)",
+   "reason": "T1 1903d40: 무단위 1.5 → 같은 값 U1.5",
+   "kind": "same-value"
+  },
+  {
+   "from": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | line-height | 1.6",
+   "to": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | line-height | var(--type-line-height-21)",
+   "reason": "T1 6f67c2b: 20.8→L21",
+   "kind": "same-value"
+  },
+  {
+   "from": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) | font | 600 13px/16.9px 'Noto Sans KR',sans-serif!important",
+   "to": "ui545/app.css | - | html.ui545 body #qa127map | font | var(--type-weight-medium) var(--type-size-13)/var(--type-line-height-18) var(--type-family-ui)",
+   "reason": "같은 요소(좌석표 프레임 cine-dialog-frame) · 같은 속성(font)에서 화면 규칙 승자만 옮겨 감: [id][id]:not(.min) !important 규칙이 굵기 정책(600→500, d91a125)·T1(16.9→L18)로 정리되며 아래 화면 규칙이 승자. 마스터 흡수는 좌석표 단계",
+   "kind": "winner-moved"
   }
  ],
  "resolvedRemoved": [

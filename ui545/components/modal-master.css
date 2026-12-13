@@ -32,14 +32,14 @@ dialog.cine-dialog-frame:is([data-cine-pattern="general"],[data-kind="notice"]){
 .cine-dialog-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--ds-rsp-modal-title-gap);padding:var(--spacing-0)}
 .cine-dialog-title{margin:0;color:var(--ds-color-semantic-text-title-on-dark);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-15)}
 .cine-dialog-description{margin:0;color:var(--ds-color-semantic-text-description-on-dark);font-size:var(--ds-rsp-modal-description-size);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
-.cine-dialog-title,.cine-dialog-description{overflow-wrap:anywhere}
+.cine-dialog-title,.cine-dialog-description{word-break:keep-all;overflow-wrap:break-word} /* 150: 한글 단어 중간 끊김 방지(긴 영문 · 숫자만 끊음) */
 /* 창이 열릴 때 제목에 프로그램 포커스(tabindex=-1)를 주지만, 제목은 조작 대상이 아니므로 포커스 선은 그리지 않는다(12/11 서인님 지시) */
 .cine-dialog-title:focus,.cine-dialog-title:focus-visible{outline:none;box-shadow:none}
 /* 닫기: 누르는 칸 44 는 그대로, 줄 배치는 보이는 칸 28 만 차지(위아래 · 오른쪽으로 8씩 넘침). 아이콘 18 · 선 1.5(화면 기준) · Oatmeal300 */
 .cine-dialog-header>.cine-icon-hit{width:var(--ds-rsp-modal-close-size);height:var(--ds-rsp-modal-close-size);margin:calc((var(--ds-rsp-modal-close-visual-size) - var(--ds-rsp-modal-close-size)) / 2);margin-left:var(--spacing-0)}
 .cine-dialog-header>.cine-icon-hit>.cine-icon-btn[data-style="plain"],.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-visual-size);--ib-icon:var(--ds-rsp-modal-close-icon-size);--ib-stroke:var(--ds-rsp-modal-close-icon-stroke);--ib-ink:var(--ds-color-semantic-modal-close-ink)}
 .cine-dialog-header .cine-icon-btn[data-style="plain"]>svg [stroke]{vector-effect:non-scaling-stroke}
-.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ds-color-semantic-border-alpha-default-on-dark) transparent} /* 150: 어두운 면 스크롤바(White30% · 트랙 투명) */
 .cine-dialog-header+.cine-dialog-body{margin-top:var(--ds-rsp-modal-header-gap)}
 .cine-dialog-body:empty{display:none}
 .cine-dialog-footer{

@@ -99,8 +99,8 @@
 
 /* ---- block 2 ---- */
 /* Image-first inventories on the existing 440px common dialog. */
-.vc-modal:has(.vc-inventory) .vc-modal-header{padding-bottom:var(--spacing-14)}
-.vc-modal:has(.vc-inventory) .vc-modal-body{padding-bottom:var(--spacing-24)}
+.vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-header{padding-bottom:var(--spacing-14)}/* 150: 가방 창 전용 — 상영작 목록은 공통 Header→Content 24 */
+.vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-body{padding-bottom:var(--spacing-24)}
 .vc-modal:has(.vc-inventory) .vc-modal-footer:empty{display:none}
 .vc-inventory{--iv-line:rgba(245,235,223,.16);--iv-surface:#39252c;--iv-cream:#f5ebdf;min-width:0}
 .vc-inventory .iv-tabs:not(.cine-tabs){display:flex;gap:var(--spacing-4);border-radius:var(--radius-12);background:#39252c;padding:var(--spacing-4);margin-bottom:16px;position:sticky;top:0;z-index:1}
@@ -129,7 +129,7 @@
 
 
 .iv-empty:not(.cine-empty){padding:50px var(--spacing-12);text-align:center;color:#c6b6b8;font-size:var(--type-size-14)}.iv-empty svg{display:block;margin:0 auto 12px;opacity:.55}.iv-empty p{margin:0}.iv-note{font-size:var(--type-size-11);color:#c6b6b8;margin:12px 0 0;line-height:var(--ds-dim-primitive-number-1-5)}
-@media(max-width:480px){.iv-grid{gap:var(--spacing-10)}.iv-image img{padding:var(--spacing-8)}.iv-label:not(.cine-slot__label){padding:var(--spacing-8) var(--spacing-10) var(--spacing-10)}.iv-label strong:not(.cine-slot__name){font-size:var(--type-size-12)}.vc-modal:has(.vc-inventory) .vc-modal-body{padding-bottom:var(--spacing-20)}}
+@media(max-width:480px){.iv-grid{gap:var(--spacing-10)}.iv-image img{padding:var(--spacing-8)}.iv-label:not(.cine-slot__label){padding:var(--spacing-8) var(--spacing-10) var(--spacing-10)}.iv-label strong:not(.cine-slot__name){font-size:var(--type-size-12)}.vc-modal:has(.vc-inventory:where(:not(.iv-film-list))) .vc-modal-body{padding-bottom:var(--spacing-20)}}
 @media(prefers-reduced-motion:reduce){.iv-card{transition:none}}
 .vc-inventory [hidden]{display:none!important}
 /* Preserve collectible artwork and photo frames without trimming. */
@@ -141,7 +141,7 @@
 .vc-modal:has(.iv-list) .vc-modal-body:where(:not(.cine-list-frame__body)){display:flex;flex:1;min-height:0;overflow:hidden;padding:0 var(--spacing-24) var(--spacing-24)}
 .iv-list{display:flex;flex:1;min-height:0;flex-direction:column;width:100%}
 .iv-list .iv-tabs:not(.cine-tabs){position:static;flex:none;height:44px;margin:0 0 16px}
-.iv-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding-right:var(--spacing-2)}
+.iv-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ds-color-semantic-border-alpha-default-on-dark) transparent;scrollbar-gutter:stable;padding-right:var(--spacing-2)}
 .iv-content:has(>.iv-empty:only-child){display:flex;align-items:center;justify-content:center}.iv-content>.iv-empty{width:100%}
 .iv-list .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(4,minmax(0,1fr))}.iv-list[data-tab=people] .iv-grid:not(.cine-list-module__grid),.iv-list[data-tab=photo] .iv-grid:not(.cine-list-module__grid){grid-template-columns:repeat(3,minmax(0,1fr))}
 .iv-list .iv-ticket{grid-template-columns:minmax(0,1fr)}/* 144: 가방 티켓 1열 Fill(PC · MO 공통) */

@@ -34,7 +34,8 @@
   const description=desc?.textContent||d?.textContent||'';if(desc)desc.remove();
   const title=copy.textContent.trim();if(!title)return false;
   const frame=makeFrame(title,description,footer,null,'notice');
-  closeIcon(frame,cancel);
+  /* 154: 하단에 보조(취소 등) 버튼이 있으면 X 는 중복 — 넣지 않는다. 진행 버튼만 있으면 X 가 유일한 취소라 유지. 바깥 클릭 취소(bg)는 그대로 */
+  if(![...footer.querySelectorAll('button')].some(b=>!b.classList.contains('pri')))closeIcon(frame,cancel);
   root.dataset.cinePattern='alert';bg.dataset.cinePattern='alert';
   root.replaceChildren(...frame.children);root.classList.add('cine-dialog-frame');root.dataset.kind='notice';if(frame.dataset.alertActions)root.dataset.alertActions=frame.dataset.alertActions;
   root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');
@@ -59,7 +60,7 @@
   }else return false;
   const frame=makeFrame(title,description,footer,body,opts.pattern);
   const buttons=[...footer.querySelectorAll('button')];const cancel=Number.isInteger(opts.closeIndex)?buttons[opts.closeIndex]:buttons.find(b=>!b.classList.contains('pri'));
-  if(!opts.locked&&cancel)closeIcon(frame,()=>cancel.click());
+  if(!opts.locked&&cancel&&!(opts.pattern==='notice'&&!cancel.classList.contains('pri')))closeIcon(frame,()=>cancel.click());/* 154: 안내(notice)는 하단 취소 버튼과 X 중복 금지. Form 은 그대로 */
   root.dataset.cinePattern=opts.pattern;root.setAttribute('role','dialog');root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');root.replaceChildren(frame);
   return true;
  }

@@ -124,7 +124,7 @@
 
 
 .iv-ticket{display:grid;gap:var(--spacing-12)}.iv-ticket .iv-image{aspect-ratio:440/190}.iv-ticket .iv-image img{padding:0;object-fit:contain}.iv-ticket .iv-label{min-height:0}
-.iv-locked .iv-image{aspect-ratio:3/4;background:linear-gradient(145deg,#3e2d33,#302027);border-bottom:1px solid var(--iv-line);color:#b8a5a9}.iv-locked .iv-image span{font-family:serif;font-size:calc(var(--ds-dim-primitive-number-36) * 1px);font-weight:var(--type-weight-regular);opacity:.55}.iv-locked .iv-label{text-align:center;color:#b8a5a9;min-height:44px}
+.iv-locked .iv-image:where(:not(.cine-special-media)){aspect-ratio:3/4;background:linear-gradient(145deg,#3e2d33,#302027);border-bottom:1px solid var(--iv-line);color:#b8a5a9}/* 147: 카드 미획득 슬롯(.cine-special-media)은 special-list.css 마스터 */.iv-locked .iv-image span{font-family:serif;font-size:calc(var(--ds-dim-primitive-number-36) * 1px);font-weight:var(--type-weight-regular)}.iv-locked .iv-image:where(:not(.cine-special-media)) span{opacity:.55}.iv-locked .iv-label{text-align:center;color:#b8a5a9;min-height:44px}
 .iv-memos{display:grid;}.iv-memo:not(.cine-list-row){position:relative}.iv-memo b:not(.cine-list-row__title){font-size:var(--type-size-12);}.iv-memo p:not(.cine-list-row__description){white-space:pre-wrap}
 
 
@@ -160,7 +160,7 @@
 .iv-list[data-tab=people] .iv-item[data-item-kind=card]{border:0;background:transparent}
 .iv-list[data-tab=people] .iv-item:not(.cine-slot) .iv-card,.iv-list[data-tab=people] .iv-image:not(.cine-special-media){width:100%;height:100%;border-radius:var(--radius-12);aspect-ratio:370/520}
 .iv-list[data-tab=people] .iv-image img{padding:0;object-fit:contain}
-.iv-list[data-tab=people] .iv-locked .iv-image{border:0;background:#39252c}
+.iv-list[data-tab=people] .iv-locked .iv-image:where(:not(.cine-special-media)){border:0;background:#39252c}
 
 
 

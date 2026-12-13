@@ -617,8 +617,8 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f5ebdf;--hud-c-hover:rgba(
    user-approved runtime aliases live here until the next Figma token export.
    The 699px order breakpoint and 480px inventory breakpoint remain unchanged. */
 html.ui545{
- --cine-live-footer-height:42px;--cine-live-footer-gap:12px;
- --cine-live-overlay-action-height:42px;--cine-live-ticket-detail-gap:38px;
+ --cine-live-footer-height:var(--ds-rsp-button-height-xl)/* 119(서인님 12/13 22:29): 공통 Button XL 48 */;--cine-live-footer-gap:12px;
+ --cine-live-overlay-action-height:var(--ds-rsp-button-height-xl)/* 119: 공통 Button XL 48 */;--cine-live-ticket-detail-gap:38px;
  --cine-live-order-pad:10px;--cine-live-order-gap:6px;--cine-live-order-grid-gap:10px;
  --cine-live-order-image-height:100px;--cine-live-order-description:12px;
  --cine-live-inventory-label-height:58px;--cine-live-inventory-name:13px;--cine-live-inventory-subtitle:11px;
@@ -656,7 +656,7 @@ html.ui545 body :is([data-a="rvlike"],[data-a="rvno"],[data-a="rvsent"],[data-a=
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{width:var(--size-modal-close)!important;height:var(--size-modal-close)!important;box-sizing:border-box!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number]){height:var(--cine-size-field-height)!important;min-height:var(--cine-size-field-height)!important;padding-inline:var(--cine-size-field-padding-x)!important;border-radius:var(--cine-size-modal-control-radius)!important;letter-spacing:var(--type-tracking-14);min-width:0!important;max-width:100%!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot{gap:var(--cine-live-footer-gap,12px)}
-html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .ui545-pn-foot button:is(.p,.sec){height:var(--cine-live-footer-height)!important;min-height:var(--cine-live-footer-height)!important;border-radius:var(--cine-modal-button-radius)!important}
 
 /* 12/05: finish shared confirmation adapter with the live Figma tokens.
    Pure text alerts keep 28px before their action row; content-rich dialogs keep their own body layout. */
@@ -665,7 +665,7 @@ html.ui545 body .qa134:where(:not([data-cine-pattern])){padding:var(--modal-padd
 html.ui545 body .qa134:where(:not([data-cine-pattern])):has(>.d)>.d{margin-bottom:var(--size-alert-body-button-gap)!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern])):not(:has(>.d)):has(>.r)>p{margin-bottom:var(--size-alert-body-button-gap)!important}
 html.ui545 body .qa134:where(:not([data-cine-pattern])) .r{gap:var(--cine-live-footer-gap,12px)!important}
-html.ui545 body .qa134:where(:not([data-cine-pattern])) .r button{height:var(--cine-live-footer-height,42px)!important;min-height:var(--cine-live-footer-height,42px)!important;border-radius:var(--cine-modal-button-radius)!important}
+html.ui545 body .qa134:where(:not([data-cine-pattern])) .r button{height:var(--cine-live-footer-height)!important;min-height:var(--cine-live-footer-height)!important;border-radius:var(--cine-modal-button-radius)!important}
 html.ui545 .vc-modal .vc-booth .tcw .qa88-buy{margin:0!important;max-width:100%;min-width:0;color:var(--modal-primary-ink);background:var(--modal-primary)}
 
 /* 12/05 final reusable control sync — Figma 531:1824, 568:6251/6273,

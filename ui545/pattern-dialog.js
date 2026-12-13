@@ -22,8 +22,8 @@
  }
  function closeIcon(frame,onCancel){
   if(!onCancel)return;
-  const b=E('button','cine-icon-btn');b.type='button';b.dataset.style='plain';b.setAttribute('aria-label','닫기');
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const b=E('button','cine-icon-hit');b.type='button';b.setAttribute('aria-label','닫기');
+  b.innerHTML='<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onCancel();});
   frame.querySelector('.cine-dialog-header').append(b);
  }

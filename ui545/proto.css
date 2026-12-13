@@ -65,7 +65,7 @@
 
 
 /* V5.3: both audio toggles keep the same shell and icon; OFF adds only a slash. */
-.vc-hud .vc-system button:is([data-action=music],[data-action=mute]){position:relative;background:var(--vc-glass);border:1px solid rgba(245,235,223,.5);color:var(--cine-cream)}
+.vc-hud .vc-system button:is([data-action=music],[data-action=mute]){position:relative}/* 119-24: 배경 · 테두리 · 글자색은 공통 Glass 마스터(cine-hud-glass-control)가 정함 — 이미 마스터가 이기던 덮인 선언 삭제, 소리 삭선 기준 위치만 유지 */
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=true]{background:var(--vc-glass);color:var(--cine-cream)}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute]) img{filter:none!important}
 .vc-hud .vc-system button:is([data-action=music],[data-action=mute])[aria-pressed=false] .vc-music-slash{display:block}

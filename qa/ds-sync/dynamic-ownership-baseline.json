@@ -766,9 +766,12 @@
     "cine-dialog-frame"
    ],
    "longhands": [
-    "font"
+    "font-family",
+    "font-size",
+    "font-weight",
+    "line-height"
    ],
-   "seen": 0
+   "seen": 6
   }
  ],
  "keyMigrations": [
@@ -812,9 +815,10 @@
   {
    "from": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | 600 14px/18.2px 'Noto Sans KR',sans-serif!important",
    "to": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd | font | var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-18) var(--type-family-ui)",
-   "kind": "value-change",
+   "kind": "t1-normalized",
    "why": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정 → T1 6f67c2b: 18.2→L18(#9 7668824321 매핑)",
-   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정 → T1 6f67c2b: 18.2→L18(#9 7668824321 매핑)"
+   "reason": "굵기 600→500: 12/11 굵기 정책(semibold 600 제거 · 12px 이하 Regular, d91a125·칸반 55 서인님) — 계산값 변경은 승인된 결정 → T1 6f67c2b: 18.2→L18(#9 7668824321 매핑)",
+   "computed": "18.2px → 18px (T1 승인 정규화 #9 7668824321 · 6f67c2b 계산값 스냅샷 기록 — 같은 값 아님)"
   },
   {
    "from": "index.html<style> | - | button | font-size | 15px",
@@ -1048,7 +1052,8 @@
    "from": "ui545/proto.css | - | .vc-entry .en-sub | line-height | 1.6",
    "to": "ui545/proto.css | - | .vc-entry .en-sub | line-height | var(--ds-type-semantic-line-height-19)",
    "reason": "T1 6f67c2b: 19.2→L19",
-   "kind": "same-value"
+   "kind": "t1-normalized",
+   "computed": "19.2px → 19px (T1 승인 정규화 #9 7668824321 · 6f67c2b 계산값 스냅샷 기록 — 같은 값 아님)"
   },
   {
    "from": "ui545/proto.css | - | .vc-entry | line-height | 1.5",
@@ -1066,7 +1071,8 @@
    "from": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | line-height | 1.6",
    "to": "ui545/proto.css | - | .vc-film-end .end-credit small, .vc-film-end p | line-height | var(--type-line-height-21)",
    "reason": "T1 6f67c2b: 20.8→L21",
-   "kind": "same-value"
+   "kind": "t1-normalized",
+   "computed": "20.8px → 21px (T1 승인 정규화 #9 7668824321 · 6f67c2b 계산값 스냅샷 기록 — 같은 값 아님)"
   },
   {
    "from": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id]:not(.min) | font | 600 13px/16.9px 'Noto Sans KR',sans-serif!important",
@@ -1083,5 +1089,35 @@
   "ui545/proto.css | - | .vc-entry h3 | font-weight | 600",
   "ui545/proto.css | - | .vc-film-end h2 | line-height | 1.4"
  ],
- "keyMigrationsNote": "12/13 #9 7668587722 합의: 같은 선택자·속성에서 literal→같은 값 토큰(93c6bee 등) 또는 위치 이동(index.html<style>→ui545/legacy-inline, 117-3)만 바뀐 키를 이관. 짝 없는 새 위반 8건은 기준선에 넣지 않음(CSS 수정 대상)."
+ "keyMigrationsNote": "12/13 #9 7668587722 합의: 같은 선택자·속성에서 literal→같은 값 토큰(93c6bee 등) 또는 위치 이동(index.html<style>→ui545/legacy-inline, 117-3)만 바뀐 키를 이관. 짝 없는 새 위반 8건은 기준선에 넣지 않음(CSS 수정 대상).",
+ "approvedAdditions": [
+  {
+   "fp": "ui545/app.css | - | html.ui545 body.inhall #qa127map[id][id] .g button | letter-spacing | var(--type-tracking-10)",
+   "masters": [
+    "cine-seat-cell"
+   ],
+   "longhands": [
+    "letter-spacing"
+   ],
+   "screens": "531:5947 · 529:1525 × 1280/390/320",
+   "computed": "-0.1px(마스터 .cine-seat-cell 과 같은 값)",
+   "reason": "같은 규칙의 all:unset 때문에 선언만 지우면 normal 로 바뀌고, all:unset 정리 실험에서 정렬(align/justify-self)까지 바뀌어 철회(#9 7671535236). 현재 값 · 레이아웃 유지",
+   "approvalRef": "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7671630153",
+   "followUp": "좌석표 마스터 흡수 단계에서 all:unset 과 승자 규칙 정리"
+  },
+  {
+   "fp": "ui545/proto.css | - | dialog:has(> main > .preview > .avatar) .group | padding-bottom | var(--spacing-20)",
+   "masters": [
+    "cine-editor-options__group"
+   ],
+   "longhands": [
+    "padding-bottom"
+   ],
+   "screens": "654:8263 · 654:8441 · 654:8619 · 654:8797 × 1280/390/320",
+   "computed": "20px(마스터 16px)",
+   "reason": "칸반 79 운영 꾸미기 UI 복원 승인값. 마스터 공통값(16)을 바꾸거나 꾸미기 전용 변형 속성을 editor.js 에 새로 붙이는 작업은 범위 밖이라 흡수하지 않음",
+   "approvalRef": "https://github.com/not2byul-sys/cine-rendezvous/issues/9#issuecomment-7671630153",
+   "followUp": "꾸미기 슬롯 공통 통합 검토 때 마스터 변형으로 흡수"
+  }
+ ]
 }

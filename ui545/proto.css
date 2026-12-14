@@ -52,14 +52,14 @@
 .vc-hud .vc-channel{height:38px;min-height:38px;padding:0 14px;gap:8px;justify-content:space-between;background:var(--vc-glass)}
 .vc-hud .vc-channel[aria-expanded=true]{background:var(--vc-glass);border-color:rgba(240,233,220,.5)}
 .vc-hud .vc-channel:focus-visible,.vc-hud .vc-channel-menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px #f0e9dc}
-.vc-hud .vc-channel-menu{top:calc(max(16px,env(safe-area-inset-top)) + 44px);border-radius:16px;background:rgba(51,38,31,.90);box-shadow:0 6px 20px #23150f38}
+.vc-hud .vc-channel-menu{top:calc(max(var(--ds-rsp-hud-top),env(safe-area-inset-top)) + var(--size-hud-control-height) + var(--ds-dim-hud-stack-gap))/* 153 B안: 칩 아래 8 */;border-radius:16px;background:rgba(51,38,31,.90);box-shadow:0 6px 20px #23150f38}
 .vc-hud .vc-channel-menu button{min-height:40px;border-radius:11px;color:#f0e9dc;font-size:var(--type-size-13);font-weight:var(--type-weight-medium);white-space:nowrap}
 .vc-hud .vc-system [data-action=music]{position:relative}.vc-hud .vc-system [data-action=music][aria-pressed=true]{background:var(--ds-color-semantic-surface-light);border-color:rgba(240,233,220,.5);color:#542932}
 .vc-hud .vc-system [data-action=music][aria-pressed=true] img{filter:brightness(0) saturate(100%) invert(19%) sepia(22%) saturate(1554%) hue-rotate(300deg) brightness(92%) contrast(92%)}
 .vc-hud .vc-system [data-action=music][aria-pressed=false]{background:var(--vc-glass);color:var(--ds-color-semantic-text-title-on-dark)}
 .vc-music-slash{display:none;position:absolute;width:calc(var(--cine-hud-icon) + var(--spacing-3));height:var(--cine-hud-icon-stroke);transform:rotate(45deg);background:currentColor;border-radius:var(--radius-2);pointer-events:none}/* 칸반 88: 삭선 = 본체 아이콘과 같은 색(currentColor) · 굵기(--cine-hud-icon-stroke). 외곽 그림자 없음 */
 .vc-hud [data-action=music][aria-pressed=false] .vc-music-slash{display:block}
-@media(max-width:699px){.vc-hud .vc-channel-menu{top:calc(max(12px,env(safe-area-inset-top)) + 44px)}}
+@media(max-width:699px){.vc-hud .vc-channel-menu{top:calc(max(var(--ds-rsp-hud-top),env(safe-area-inset-top)) + var(--size-hud-control-height) + var(--ds-dim-hud-stack-gap))}}
 /* Preserve a small inset around option highlight and avoid overlap on compact screens. */
 .vc-hud .vc-channel-menu{padding:4px;z-index:5}
 

@@ -9,7 +9,7 @@
  'use strict';
  if(typeof THREE==='undefined'||typeof document==='undefined'||window.CINE_DOM_NAMEPLATE===false)return;
  const D=document;window.CINE_DOM_NAMEPLATE=true;
- const MAP=new Map(),V=new THREE.Vector3(),V2=new THREE.Vector3(),ORC=new THREE.Raycaster();
+ const MAP=new Map(),V=new THREE.Vector3(),V2=new THREE.Vector3(),VG=new THREE.Vector3(),BB=new THREE.Box3(),ORC=new THREE.Raycaster();
  let layer=null,shot=false;
  const getLayer=()=>{if(layer&&layer.isConnected)return layer;layer=D.getElementById('cine-nameplate-layer');if(!layer){layer=D.createElement('div');layer.id='cine-nameplate-layer';layer.className='cine-nameplate-layer';layer.setAttribute('aria-hidden','true');const bl=D.getElementById('cine-bubble-layer'),cv=typeof R!=='undefined'&&R&&R.domElement;if(bl)bl.before(layer);else if(cv&&cv.parentNode===D.body)cv.after(layer);else D.body.prepend(layer)}return layer};
  const OCC={list:null,at:0};
@@ -27,7 +27,7 @@
    if(!t.parent){el.remove();MAP.delete(t);return}
    /* 94 · 193(GPT 7699907603 · 서인님 12/14 23:12): 간식을 먹기 시작 · 바꿈 · 끝낼 때 이름표 글자(이름 + 간식 이모지)가 바뀌면 DOM 글자도 맞춤 — 바뀐 때만 */{const nt=String(t.userData.npText||'');if(nt!==r.txt){r.txt=nt;r.tx.textContent=nt;r.hAt=0}}
    if(!visChain(t)||!(t.material.opacity>.01)){hide();return}
-   t.getWorldPosition(V);const dist=cam.distanceTo(V);V2.copy(V).project(C);if(V2.z>1){hide();return}
+   t.getWorldPosition(V);/* 201(12/14 23:51 서인님): 앉으면 머리 꼭대기가 이름표 자리보다 올라가 이름표가 머리에 걸쳐 옆으로 밀려 보였음 → 앉고 설 때(그리고 2초마다) 몸 꼭대기를 다시 재서 그 위에 놓음 */{const par=t.parent,u2=par&&par.userData;if(u2&&u2.legs&&par.children[0]){const sk=u2.seat||null;if(r.sk!==sk||now-(r.dyAt||0)>2000){r.sk=sk;r.dyAt=now;r.dy=0;if(sk&&sk.kind!=='cine'){BB.makeEmpty();par.children[0].traverse(o=>{if(o.isMesh&&o.visible&&!o.isSprite)BB.expandByObject(o)});r.dy=BB.isEmpty()?0:Math.max(0,BB.max.y-V.y+.02)}/* 서 있을 땐 0(손 흔들기 등으로 출렁이지 않게) */}V.y+=r.dy||0}}const dist=cam.distanceTo(V);V2.copy(V).project(C);if(V2.z>1){hide();return}
    const u=t.userData,px=u.px||[0,27],pad=(u.pad||[0,0])[1],th=px[1]*(inH?.926:(u.tk||1))/* 94: 상영관은 .926 만(로비 거리 단계 tk 와 섞지 않음) */,sx=(V2.x+1)/2*W,sy=(1-V2.y)/2*H,bottom=sy+t.center.y*th-pad*th,body=th*(1-2*pad);
    if(sx<-200||sx>W+200||bottom<-80||bottom>H+200){hide();return}
    const mine=typeof me!=='undefined'&&t.parent===me;

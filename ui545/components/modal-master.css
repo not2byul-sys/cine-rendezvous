@@ -19,6 +19,8 @@
 }
 /* Native dialog lifecycle: a closed dialog must not remain visible. */
 dialog.cine-dialog-frame:not([open]){display:none}
+/* 150 M-5/M-8: 유형 폭 규칙이 없는 창(설정·상영작 등)도 화면 여백 16 + safe-area. 유형별 승인 폭 규칙이 있으면 그 규칙이 우선. */
+dialog.cine-dialog-frame{width:min(var(--cine-modal-width),calc(100% - 2 * var(--ds-rsp-modal-viewport-inset) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}
 dialog.cine-dialog-frame::backdrop{background:var(--ds-color-semantic-overlay-modal-backdrop);backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur));-webkit-backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur))}
 /* 일반 · 안내 모달: 화면 여백 16 + safe-area 안에서 최대 440. 리스트 · 폼 · 좌석 등 유형별 승인 폭은 각 유형 규칙이 그대로 정한다. */
 dialog.cine-dialog-frame:is([data-cine-pattern="general"],[data-kind="notice"]){
@@ -40,7 +42,7 @@ dialog.cine-dialog-frame:is([data-cine-pattern="general"],[data-kind="notice"]){
 .cine-dialog-header>.cine-icon-hit>.cine-icon-btn[data-style="plain"],.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-visual-size);--ib-icon:var(--ds-rsp-modal-close-icon-size);--ib-stroke:var(--ds-rsp-modal-close-icon-stroke);--ib-ink:var(--ds-color-semantic-modal-close-ink)}
 .cine-dialog-header .cine-icon-btn[data-style="plain"]>svg [stroke]{vector-effect:non-scaling-stroke}
 .cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ds-color-semantic-border-alpha-default-on-dark) transparent} /* 150: 어두운 면 스크롤바(White30% · 트랙 투명) */
-.cine-dialog-header+.cine-dialog-body{margin-top:var(--ds-rsp-modal-header-gap)}
+.cine-dialog-header+:is(.cine-dialog-body,.cine-list-frame__body){margin-top:var(--ds-rsp-modal-header-gap)} /* 150 M-3/M-6: 리스트 창(주문·가방·선물)도 Header→Content 24 */
 .cine-dialog-body:empty{display:none}
 .cine-dialog-footer{
  display:flex;flex:none;gap:var(--ds-rsp-modal-button-gap);

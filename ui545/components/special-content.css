@@ -21,6 +21,7 @@ html.ui545 .vc-modal.cine-dialog-frame:has(.cine-screenings){width:min(var(--mod
 .cine-screening__label{display:flex;flex-direction:column;gap:var(--ds-dim-size-collection-tab-padding-x);padding:var(--inventory-side-padding) var(--inventory-header-padding-x) var(--inventory-bottom-padding);min-height:69px;box-sizing:border-box}
 .cine-screening__name{font-size:var(--type-size-15);line-height:var(--cine-type-overlay-action-primary-line);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-tracking-zero);color:var(--cine-modal-ink)}
 .cine-screening__sub,.cine-film-info__meta,.cine-film-photo__caption{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
+.cine-film-info__meta{color:var(--ds-color-semantic-text-description-on-dark)} /* 150 L-4: 영화 정보 메타 = 설명 White70 */
 .cine-screening>.cine-btn{width:100%;margin-top:auto} /* 147 · 148: 「자세히 보기」 XL48 Primary 하단 고정 · inset 14(카드 padding) */
 :where(.cine-screening)>.cine-btn:where([data-style="primary"]){--cine-btn-bg:var(--ds-color-semantic-modal-primary-bg)}
 /* 147(Rev04): 상영 중 카드 = 공통 Hover 6% · Pressed 12% · .98 · 150/100ms(슬롯 상태 재사용). 준비 중은 상호작용 없음 */
@@ -34,10 +35,10 @@ html.ui545 .vc-modal.cine-dialog-frame:has(.cine-screenings){width:min(var(--mod
 .cine-film-info__metadata{display:flex;flex-direction:column;gap:var(--spacing-6)}
 .cine-film-info__title,.cine-film-info__meta,.cine-film-info__synopsis{margin:var(--spacing-0)}
 /* Pattern / 영화 정보(Figma 531:5614): 모달 높이 토큰 580, 헤더 · 본문 · 하단 사이 24 */
-.vc-modal.cine-dialog-frame:has(>.cine-dialog-body>.cine-film-info){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-24)));height:var(--ds-rsp-modal-media-info-height);max-height:calc(100dvh - var(--spacing-24))}
+.vc-modal.cine-dialog-frame:has(>.cine-dialog-body>.cine-film-info){width:min(var(--modal-width-440-358),calc(100% - 2 * var(--ds-rsp-modal-viewport-inset)));height:var(--ds-rsp-modal-media-info-height);max-height:calc(100dvh - var(--spacing-24))}
 .vc-modal.cine-dialog-frame:has(>.cine-dialog-body>.cine-film-info)>.cine-dialog-body{flex:1 1 auto} /* 150: 위아래 간격은 공통 Header→Content 24 · Content→Bottom 32 가 정한다(margin-block 24 삭제) */
 .cine-film-info__title{font-size:var(--type-size-18);line-height:var(--ds-type-semantic-line-height-24);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-film-heading-tracking);color:var(--cine-modal-ink)}
-.cine-film-info__synopsis{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--cine-type-artwork-family-pretendard);color:var(--cine-modal-ink);word-break:keep-all;overflow-wrap:break-word}
+.cine-film-info__synopsis{font:var(--type-weight-regular) var(--type-size-15)/var(--type-line-height-22) var(--cine-type-artwork-family-pretendard);color:var(--cine-modal-ink);word-break:keep-all;overflow-wrap:break-word}
 .cine-film-photo{gap:var(--ds-rsp-modal-body-gap-tight)}
 .cine-ticket-booth{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-28);padding:var(--spacing-20) var(--spacing-0);width:min(100%,430px)}
 /* Figma 1580:14998: responsive artwork frame width and height are independently bound.

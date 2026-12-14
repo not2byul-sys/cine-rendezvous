@@ -2505,7 +2505,7 @@ function qa20Ctx(zc,inH,sp,cine){const X=[],add=(a,t,x)=>X.push(`<button type="b
   else if(!cine){
    if(ORD&&ORD.st==='ready'&&!inH)add('oget','간식받기')/* QA94: 상영관에선 숨김 */;
    const nearSeat=!sp&&NEARSP&&Math.hypot(me.position.x-NEARSP.x,me.position.z-NEARSP.z)<1.8&&!(me.userData.path&&me.userData.path.length);
-   if(HELD.length&&!QA115_OFF&&!nearSeat&&!(window.QA255&&QA255.sel)){if(HELD.some(x=>!isFlower(x.k))&&!inH){if(!EAT)add('eatn','먹기')/* QA365: 먹는 중 상태 칩 삭제 — 그만 먹기는 내 캐릭터를 누르면 */}/* QA290: 의자·아이템을 고른 동안에는 손에 든 것 버튼을 숨김 *//* QA219: 상영관에선 퀵바 '간식먹기'로 *//* QA114: 들고 있으면 어디서든 먹기(관람 좌석만 예외 — 앉을 때 묻는 방식) */;/* QA136: 선물하기는 캐릭터를 골랐을 때만(캐릭터 메뉴) */;if(!inH&&!EAT&&!(window.QA342&&QA342.locked()))add('qa286bag','가방에 넣기')/* QA286: 손에 든 것을 가방에 넣기 · QA341: 버리기는 가방에서만 */}
+   if(HELD.length&&!QA115_OFF&&!nearSeat&&!(window.QA255&&QA255.sel)){if(HELD.some(x=>!isFlower(x.k))&&!inH){/* 190(12/14 서인님): 「먹기」 버튼 삭제 — 간식(매대 · 가방)을 누르면 바로 먹음 */}/* QA290: 의자·아이템을 고른 동안에는 손에 든 것 버튼을 숨김 *//* QA219: 상영관에선 퀵바 '간식먹기'로 *//* QA114: 들고 있으면 어디서든 먹기(관람 좌석만 예외 — 앉을 때 묻는 방식) */;/* QA136: 선물하기는 캐릭터를 골랐을 때만(캐릭터 메뉴) */;if(!inH&&!EAT&&!(window.QA342&&QA342.locked()))add('qa286bag','가방에 넣기')/* QA286: 손에 든 것을 가방에 넣기 · QA341: 버리기는 가방에서만 */}
    if(sp&&(sp.kind!=='cine'||!document.body.classList.contains('cineseat'))){/* QA93: 상영 화면을 닫으면 상영관 좌석도 일어나기 *//* QA486: 손 흔들기 삭제 */0/* QA353: 일어나기 버튼 없음 — 다른 곳을 누르면 일어나서 감 */}
    else if(!sp&&NEARSP&&Math.hypot(me.position.x-NEARSP.x,me.position.z-NEARSP.z)<1.8&&!(me.userData.path&&me.userData.path.length)){add('sitnear','앉기');if(HELD.some(x=>!isFlower(x.k)))add('siteat','앉아서 먹기')/* QA263 */}
    if(QA17_NOTK&&(zc==='L0'||zc==='L1'))add('ctxbooth','매표소 가기')/* QA260: 검표원을 눌렀을 때만 — 다른 걸 누르면 사라짐 */
@@ -3149,7 +3149,7 @@ function qa100Tick(){if(!me)return;const sp=me.userData.seat,inSeat=sp&&sp.kind=
  const t=nowS();if(t>=SNACKW.next){const k0=SNACKW.items.shift();try{window.qa121Keep&&qa121Keep(k0)}catch(e){}SNACKW.next+=SNACKW.gap;qa100Tag();if(!SNACKW.items.length)toast('간식을 다 먹었어요')}}
 function eatingI(){return EAT&&EAT.it?HELD.indexOf(EAT.it):-1}
 function startEat(i){/* QA100: 먹기를 눌러야 먹음. 간식이 여러 개면 가방에서 고름. 하나당 약 5초 먹고 사라짐 · 상영관에선 먹지 않음 */if(!me||EAT)return;/* QA133: 관람 좌석에서도 먹기 *//* QA114: 상영관에서도 먹기 · 관람 좌석에선 앉을 때 묻는 방식만 */const ed=HELD.map((x,j)=>isFlower(x.k)?-1:j).filter(j=>j>=0);if(i==null){if(!ed.length)return;if(ed.length>1){PANELS.eatpick();return}i=ed[0]}const it=HELD[i];if(!it||isFlower(it.k)||it.slow)return;closePanel();if(i>0||QA115_OFF){if(i>0){HELD.splice(i,1);HELD.unshift(it)}QA115_OFF=false;QA88_N=HELD.length;refreshMe()}if(me.userData.carry&&me.userData.carry.ms)me.userData.carry.ms.forEach(m=>{if(m.userData.bp){m.position.copy(m.userData.bp);m.rotation.x=m.rotation.z=0}});const n=performance.now()/1000,D=QA341_EAT*eatLeft(it);EAT={t:0,t0:n,until:n+D,it,l0:eatLeft(it),d:D}/* QA341: 하나에 3분 · 남긴 건 이어서 */;try{qa100Tag()}catch(e){}hudUpd()}
-const QA341_EAT=5;
+const QA341_EAT=20/* 190(12/15 서인님): 간식 하나 먹는 시간 20초 */;
 function stopEat(){if(EAT)EAT.until=0;hudUpd()}
 function eatTick(dt,t){if(!me)return;qa100Tick();/* QA114: 관람 좌석에 앉을 때만 멈춤 *//* QA95·100: 상영관에 들어가면 먹기 멈춤(소모 안 함) */;const u=me.userData,cr=u.carry;if(!cr||!HELD.length){EAT=null;return}const walking=u.path&&u.path.length,sp=u.seat,cine=sp&&sp.kind==='cine';
  const two=true/* QA96: 손엔 늘 1개 */;if(two&&!walking&&u.arms){u.arms[1].rotation.x=-1.15;if(HELD.length>1)u.arms[0].rotation.x=-1.15}
@@ -6868,12 +6868,12 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  const now=()=>performance.now()/1000;
  const pending=()=>Q.filter(e=>e.st==='queued'||e.st==='ready');
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pending().map(e=>({id:e.id,k:e.k,v:e.v,left:e.left}))))}catch(e){}};
- const base=v=>{const V=VEN[v],pt=V.pt,ct=V.ct;return ct?{x:ct[0],y:ct[1],z:ct[2],ax:'x',pt}:{x:5.85,y:1.16,z:pt.z,ax:'z',pt}};
+ const base=v=>{if(v==='cafe'){try{cafeCt189()}catch(_){}}/* 189 후속(12/15 서인님 「여전히 허공에 뜸」): 주문 대기열도 카페는 크림 상판 위로 */const V=VEN[v],pt=V.pt,ct=V.ct;return ct?{x:ct[0],y:ct[1],z:ct[2],ax:V.ctAxis==='z'?'z':'x',pt}:{x:5.85,y:1.16,z:pt.z,ax:'z',pt}};
  const slotOf=v=>{const used=new Set(Q.filter(e=>e.v===v&&e.slot!=null&&(e.st==='queued'||e.st==='ready')).map(e=>e.slot));for(let i=0;i<8;i++)if(!used.has(i))return i;return used.size};
  /* 고정 칸: 가운데부터 좌우로(0,+1,-1,+2,-2…) — 추가 주문은 기존 미수령품 옆에 놓이고 이미 놓인 것은 움직이지 않음 */
  const off=i=>(i%2?1:-1)*Math.ceil(i/2)*.3;
  function place(e){if(e.g)return;const b=base(e.v),g=itemMesh(e.k),o=off(e.slot);g.position.set(b.x+(b.ax==='x'?o:0),b.y,b.z+(b.ax==='z'?o:0));S.add(g);
-  const hb=hitbox(g.position.x,b.y+.18,g.position.z,.28,.36,.28,{pt:{x:b.pt.x+(b.ax==='z'?o:0),z:b.pt.z+(b.ax==='x'?o:0),zone:b.pt.zone},fn:()=>{if(e.st!=='ready')return;SEL=e;e.d0=me?Math.hypot(me.position.x-g.position.x,me.position.z-g.position.z):0;hudUpd()}});hb.userData.cineOrder=e.id;hb.userData.prio=1;
+  const hb=hitbox(g.position.x,b.y+.18,g.position.z,.28,.36,.28,{pt:{x:b.pt.x+(b.ax==='z'?o:0),z:b.pt.z+(b.ax==='x'?o:0),zone:b.pt.zone},fn:()=>{if(e.st!=='ready')return;/* 190(12/14 23:06 서인님): 매대 간식을 누르면 손에 쥐고 바로 먹기 시작 · 먹는 중이면 「가방에 넣었어요」 후 가방으로(고르는 칩 없음) */take(e,!(typeof EAT!=='undefined'&&EAT))}});hb.userData.cineOrder=e.id;hb.userData.prio=1;
   if(b.pt.zone==='B'){[g,hb].forEach(x=>{CLUBG.push(x);HSET.add(x)});g.visible=!!(me&&curZone(me)==='B')}e.g=g;e.hb=hb}
  function unplace(e){if(e.g){S.remove(e.g);const i=CLUBG.indexOf(e.g);if(i>=0)CLUBG.splice(i,1);HSET.delete(e.g);e.g=null}if(e.hb){S.remove(e.hb);[INTER,CLUBG].forEach(L=>{const i=L.indexOf(e.hb);if(i>=0)L.splice(i,1)});HSET.delete(e.hb);e.hb=null}if(SEL===e)SEL=null}
  /* 예약량 = 아직 받지 않은(준비 중 · 매대 위) 간식. snackRoom() 이 보유 + 예약을 함께 셈 — 같은 항목 이중 집계 없음(받는 순간 큐에서 빠지고 가방/손으로 옮겨짐) */
@@ -6896,7 +6896,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
    Q.splice(Q.indexOf(e),1);hudUpd()},450)}
  Object.assign(A,{ordEat:()=>take(SEL,true),ordBag:()=>take(SEL,false)});
  window.cineOrderCtx=X=>{try{if(!SEL||SEL.st!=='ready')return;const eating=typeof EAT!=='undefined'&&!!EAT,dr=DRINK.has(SEL.k);
-  X.unshift('<button type="button" data-a="ordBag">가방에 넣기</button>');X.unshift('<button type="button" data-a="ordEat"'+(eating?' disabled aria-disabled="true"':'')+'>'+(dr?'마시기':'먹기')+'</button>')}catch(e){}};
+  /* 190: 먹기 · 가방에 넣기 칩 삭제 — 누르면 바로 먹음 */}catch(e){}};
  /* 재접속: 미수령품은 해당 판매처 매대에 그대로(준비 중이던 것도 바로 준비 완료) */
  const restore=()=>{if(typeof me==='undefined'||!me){setTimeout(restore,600);return}try{const L=JSON.parse(localStorage.getItem(KEY)||'[]');L.forEach(o=>{if(!o||!IT[o.k]||!QV.has(o.v)||Q.some(e=>e.id===o.id))return;const e={id:o.id,k:o.k,v:o.v,st:'ready',slot:slotOf(o.v)};if(o.left!=null)e.left=o.left;Q.push(e);place(e)});hudUpd()}catch(e){}};
  setTimeout(restore,800);

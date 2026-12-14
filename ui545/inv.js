@@ -143,7 +143,7 @@ function overlay(item,o){o=o||{};const reward=!!o.reward,d=E('dialog','iv-full-v
 function detail(item){
  if(item.t==='keep'){/* Shared production 3D viewer opens its own top-layer dialog; never reparent it into the inventory. */const k=item.raw;if(window.QA336&&safe(()=>QA336.open(k,{}),false))return}
  const btns=[['닫기',null,false]];if(U.previewOnly){overlay(item,{buttons:btns});return;}let back='',backTitle='';
- if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{const i=HELD.findIndex(h=>h.k===item.k);modal.close('eat');if(i>=0)safe(()=>startEat(i))},true]);
+ if(item.t==='held'&&!item.flower){/* 190(12/14 서인님): 가방에서 간식을 누르면 바로 먹기 시작(먹기 버튼 없음) */const i=HELD.findIndex(h=>h.k===item.k);if(safe(()=>!!EAT,false)){safe(()=>toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요'));return}modal.close('eat');if(i>=0)safe(()=>startEat(i));return}
  if(item.t==='photo')btns.push(['다운받기',()=>safe(()=>qa68Download(qa68Blob(item.src)))]);
  if(item.t==='card'){back=item.item?safe(()=>(window.QA396STORY||{})[item.n],'')||'':safe(()=>qa277Intro(item.n),'')||'';backTitle=item.n?(item.item?item.n+' 이야기':item.n+'의 이야기'):'이야기'}
  overlay(item,{buttons:btns,back,backTitle})}

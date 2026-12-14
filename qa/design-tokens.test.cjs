@@ -7,11 +7,11 @@ const tokenMap = JSON.parse(fs.readFileSync(path.join(__dirname, '../ui545/token
 const asisCss = fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-r2.css'), 'utf8');
 const drift = require('./ds-sync/tokens-asis-drift.cjs');
 const now = drift.parse(css), px = n => drift.resolve(now, n, false);
-test('r3 구조: Figma 변수 1,377개(8 컬렉션 · 칸반 93 +36 · 오버레이 +3 · 119 +8 · 123 +5 · 122 +10 · 12/14 팔레트 +26 · 142 딤드 +2 · 141 모달 +14 · 143 Content +5 · 144 Toggle·Chip +8 · 147 Rev04 +3 · 151 Oatmeal Alpha +10) + AS-IS 호환층, 이름 중복 없음', () => {
+test('r3 구조: Figma 변수 1,406개(8 컬렉션 · 칸반 93 +36 · 오버레이 +3 · 119 +8 · 123 +5 · 122 +10 · 12/14 팔레트 +26 · 142 딤드 +2 · 141 모달 +14 · 143 Content +5 · 144 Toggle·Chip +8 · 147 Rev04 +3 · 151 Oatmeal Alpha +10 · 152 HUD B안 +29) + AS-IS 호환층, 이름 중복 없음', () => {
   const names = rootDecls.map(m => m[1]);
   // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반
   const total = [...css.matchAll(/^\/\* \d\d · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
-  assert.strictEqual(total, 1377);
+  assert.strictEqual(total, 1406);
   assert.strictEqual(Object.keys(tokenMap.variables).length, total);
   const mapNames = Object.values(tokenMap.variables).map(v => v.name);
   assert.strictEqual(new Set(mapNames).size, total, 'Figma 변수마다 CSS 이름이 하나씩');
@@ -21,7 +21,7 @@ test('r3 구조: Figma 변수 1,377개(8 컬렉션 · 칸반 93 +36 · 오버레
   assert.strictEqual(rootNames.size, new Set(names).size, '모든 이름은 :root(기본 모드)에 정의');
   // Responsive(PC/Mobile): 211개 전부 Mobile 모드 정의
   const rsp = Object.values(tokenMap.variables).filter(v => v.collection === '04 · Responsive');
-  assert.strictEqual(rsp.length, 221);/* 칸반 119 button/font-size-xl +1 · 142 modal/backdrop-blur +1 · 141 모달 v1.1 +8 */
+  assert.strictEqual(rsp.length, 226);/* 칸반 119 button/font-size-xl +1 · 142 modal/backdrop-blur +1 · 141 모달 v1.1 +8 */
   for (const v of rsp) assert.ok(now.mobile.has(v.name), v.name + ' Mobile 모드 없음');
   // 모드 스코프: Surface 2, Overlay Geometry 10, Media type 6
   assert.deepStrictEqual((css.match(/^\[data-cine-surface="[a-z-]+"\]\{$/gm) || []).sort(), ['[data-cine-surface="dark"]{', '[data-cine-surface="light"]{']);
@@ -51,10 +51,10 @@ test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(T
     assert.notDeepStrictEqual(tobe, asis, f.name + ' 은 Figma 값과 같아졌으므로 고정 목록에서 빼야 함');
   }
 });
-test('원본 잠금: 8 컬렉션 · 1,377개 · 원본 커밋이 tokens.map.json 과 일치', () => {
+test('원본 잠금: 8 컬렉션 · 1,406개 · 원본 커밋이 tokens.map.json 과 일치', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
   assert.strictEqual(Object.keys(lock.files).length, 8);
-  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1377);
+  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1406);
   assert.strictEqual(lock.rawSnapshotCommit, tokenMap.rawSnapshotCommit);
   for (const f of Object.values(lock.files)) assert.match(f.sha256, /^[0-9a-f]{64}$/);
 });
@@ -112,7 +112,7 @@ test('game and showcase consume the same approved HUD glass aliases', () => {
   const showcase = fs.readFileSync(path.join(__dirname, '../design-system/index.html'), 'utf8');
   assert.match(app, /--hud-c-bg:rgba\(46,26,32,\.42\)/);
   assert.match(app, /--hud-c-bd:1px solid rgba\(255,255,255,\.18\)/);
-  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
+  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(var\(--ds-dim-effect-liquid-saturation\)\)/);
   assert.ok(!/--hud-c-bg:\s*var\(--cine-npc-bg\)/.test(showcase), 'NPC cream token must not override the HUD glass');
 });
 
@@ -158,13 +158,13 @@ test('Playing HUD matches Figma 526:641 geometry and original SVG assets', () =>
   assert.match(fs.readFileSync(path.join(__dirname, '../ui545/tokens/tokens.css'), 'utf8'), /--type-tracking-10:calc\(var\(--ds-dim-primitive-number-neg-0-1\) \* 1px\)/);
   /* 12/07 사용자 결정(607ea78): 모든 퀵바는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8.
      예전의 퀵바 전용 변수(--hud-c-dock-blur)는 없어졌고 퀵바는 공통 변수(--hud-c-blur)를 쓴다. */
-  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(1\.8\)/);
+  assert.match(app, /--hud-c-blur:blur\(18px\) saturate\(var\(--ds-dim-effect-liquid-saturation\)\)/);
   // Legacy fallback is not the live master. Preserve the user-approved live glass
   // in the shared master (607ea78), not a screen override.
   assert.match(app, /#ui545 \.vc-hud \.vc-dock:where\(:not\(\.cine-hud-dock\)\)\{[^}]*backdrop-filter:var\(--hud-c-blur\)/);
   assert.doesNotMatch(app, /#ui545 \.vc-hud \.vc-dock\{[^}]*backdrop-filter:/);
   const master = fs.readFileSync(path.join(__dirname, '../ui545/components/hud-master.css'), 'utf8');
-  assert.match(master, /#ui545 \.vc-hud\.vc-zone-hud\[data-zone\] \.vc-dock\.cine-hud-dock\[data-playing="true"\][^{}]*\{[^}]*backdrop-filter:blur\(var\(--effect-blur-18\)\) saturate\(1\.8\)/);
+  assert.match(master, /#ui545 \.vc-hud\.vc-zone-hud\[data-zone\] \.vc-dock\.cine-hud-dock\[data-playing="true"\][^{}]*\{[^}]*backdrop-filter:blur\(var\(--effect-blur-18\)\) saturate\(var\(--ds-dim-effect-liquid-saturation\)\)/);
   assert.match(runtime, /E\('nav','vc-dock cine-hud-dock'\)/);
   assert.doesNotMatch(app, /--hud-c-dock-blur/);
   assert.match(app, /svg:not\(\[data-figma-playing-icon\]\)/);
@@ -204,13 +204,13 @@ test('lobby HUD follows music-settings-left and channel-right Figma layout', () 
   /* 버튼 순서: 음악 → 설정 (Figma 「음악 · 설정」 묶음) */
   assert.match(js, /baseSys\.querySelector\('\[data-action=settings\]'\)\.before\(musicButton\)/);
   /* PC: 채널 왼쪽 20, 음악·설정 오른쪽 22, 채널 메뉴는 채널 아래(왼쪽) */
-  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:max\((?:20px|var\(--spacing-20\)),[^;]+;right:auto;/);
-  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\(22px,[^;]+;justify-content:flex-end\}/);
-  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\(20px,[^;]+;right:auto\}/);
+  assert.match(app, /\.vc-lobby-tools\{\s*position:absolute;top:[^;]+;left:max\((?:20px|var\(--spacing-20\)|var\(--ds-rsp-hud-edge\)),[^;]+;right:auto;/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\((?:22px|var\(--ds-rsp-hud-edge\)),[^;]+;justify-content:flex-end\}/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\((?:20px|var\(--ds-rsp-hud-edge\)),[^;]+;right:auto\}/);
   /* 모바일: 좌우 12 */
-  assert.match(app, /\.vc-lobby-tools\{top:[^;]+;left:max\(12px,[^;]+;right:auto;/);
-  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\(12px,[^}]+\}/);
-  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\(12px,[^;]+;right:auto\}/);
+  assert.match(app, /\.vc-lobby-tools\{top:[^;]+;left:max\((?:12px|var\(--ds-rsp-hud-edge\)),[^;]+;right:auto;/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:auto;right:max\((?:12px|var\(--ds-rsp-hud-edge\)),[^}]+\}/);
+  assert.match(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:max\((?:12px|var\(--ds-rsp-hud-edge\)),[^;]+;right:auto\}/);
   /* 옛 반대 배치(음악·설정 왼쪽 / 채널 오른쪽)가 되살아나면 실패 */
   assert.doesNotMatch(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-system\{left:max\(/);
   assert.doesNotMatch(app, /\.vc-hud:not\(\.vc-zone-hud\) \.vc-channel-menu\{left:auto/);
@@ -338,7 +338,7 @@ test('Live context actions consume the approved liquid HUD master, not opaque ps
   assert.ok(js.includes("b.classList.add('cine-hud-action')"));
   /* 12/11: 켜짐(.on)도 공통 부품의 강조 스타일로 */assert.ok(js.includes("const style=(m==='true'||b.classList.contains('on'))?'emphasis':'liquid'"));
   assert.ok(js.includes("if(b.dataset.style!==style)b.dataset.style=style"));
-  assert.ok(master.includes('--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(1.8)'));
+  assert.ok(master.includes('--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation))'));
   assert.ok(master.includes('.cine-hud-glass-control.vc-glass'));
   assert.ok(js.includes("b.classList.add('cine-hud-glass-control')"));
   /* 12/11: 액션 버튼 배경은 공통 부품만 정한다 — 화면용 스타일에 덧댄 규칙이 있으면 실패 */

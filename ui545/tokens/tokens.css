@@ -1,4 +1,4 @@
-/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1377개) + AS-IS 호환층 193 · 고정 5 */
+/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1406개) + AS-IS 호환층 193 · 고정 5 */
 @import url("typography-styles.css");
 /* 00 · Palette (103) */
 :root{
@@ -106,7 +106,7 @@
   --ds-pal-exact-f0e9dc-5000:#f0e9dc80;
   --ds-pal-exact-f0e9dc-6500:#f0e9dca6;
 }
-/* 01 · Color (457) */
+/* 01 · Color (461) */
 :root{
   --ds-p-color-f5ebdf:var(--ds-pal-secondary-200);
   --ds-p-color-28171d:var(--ds-pal-primary-900);
@@ -565,6 +565,10 @@
   --ds-color-semantic-modal-primary-disabled-bg:var(--ds-pal-primary-700);
   --ds-color-semantic-modal-primary-disabled-ink:var(--ds-color-semantic-text-disabled-on-dark);
   --ds-color-semantic-screening-unavailable-surface:var(--ds-pal-primary-800);
+  --ds-color-semantic-hud-feedback-surface:var(--ds-pal-secondary-100);
+  --ds-color-semantic-hud-feedback-ink:var(--ds-pal-primary-900);
+  --ds-color-semantic-hud-feedback-muted:var(--ds-pal-support-600);
+  --ds-color-semantic-hud-feedback-hover:var(--ds-pal-secondary-300);
 }
 /* 02 · Typography (78) */
 :root{
@@ -647,7 +651,7 @@
   --ds-type-semantic-button-font-weight-lg:var(--ds-dim-primitive-number-450);
   --ds-type-semantic-button-font-weight-xl:var(--ds-dim-primitive-number-550);
 }
-/* 03 · Dimension (486) */
+/* 03 · Dimension (506) */
 :root{
   --cine-hud-height:calc(var(--ds-dim-primitive-number-64) * 1px);
   --cine-hud-item-height:calc(var(--ds-dim-primitive-number-54) * 1px);
@@ -1093,7 +1097,7 @@
   --ds-dim-primitive-number-44:44;
   --ds-dim-primitive-number-138:138;
   --ds-dim-primitive-number-800:800;
-  --ds-dim-size-speech-padding-x:calc(var(--ds-dim-primitive-number-14) * 1px);
+  --ds-dim-size-speech-padding-x:calc(var(--ds-dim-primitive-number-16) * 1px);
   --ds-dim-size-speech-padding-y:calc(var(--ds-dim-primitive-number-10) * 1px);
   --ds-dim-size-speech-gap:calc(var(--ds-dim-primitive-number-0) * 1px);
   --ds-dim-size-npc-choice-menu-padding-x:calc(var(--ds-dim-primitive-number-6) * 1px);
@@ -1101,11 +1105,11 @@
   --ds-dim-size-npc-choice-menu-gap:calc(var(--ds-dim-primitive-number-0) * 1px);
   --ds-dim-size-notice-toast-padding-x:calc(var(--ds-dim-primitive-number-16) * 1px);
   --ds-dim-size-notice-toast-padding-y:calc(var(--ds-dim-primitive-number-10) * 1px);
-  --ds-dim-size-notice-toast-gap:calc(var(--ds-dim-primitive-number-0) * 1px);
+  --ds-dim-size-notice-toast-gap:calc(var(--ds-dim-primitive-number-8) * 1px);
   --ds-dim-size-tooltip-padding-x:calc(var(--ds-dim-primitive-number-10) * 1px);
   --ds-dim-size-tooltip-padding-y:calc(var(--ds-dim-primitive-number-6) * 1px);
   --ds-dim-size-tooltip-gap:calc(var(--ds-dim-primitive-number-8) * 1px);
-  --ds-dim-size-npc-choice-menu-min-width:calc(var(--ds-dim-primitive-number-150) * 1px);
+  --ds-dim-size-npc-choice-menu-min-width:calc(var(--ds-dim-primitive-number-160) * 1px);
   --ds-dim-size-notice-toast-min-height:calc(var(--ds-dim-primitive-number-44) * 1px);
   --ds-dim-size-npc-choice-row-padding-y:calc(var(--ds-dim-primitive-number-0) * 1px);
   --ds-dim-size-npc-choice-row-gap:calc(var(--ds-dim-primitive-number-0) * 1px);
@@ -1135,8 +1139,28 @@
   --ds-dim-toggle-thumb-size:calc(var(--ds-dim-primitive-number-12) * 1px);
   --ds-dim-toggle-inset:calc(var(--ds-dim-primitive-number-2) * 1px);
   --ds-dim-chip-small-max-width:calc(var(--ds-dim-primitive-number-44) * 1px);
+  --ds-dim-hud-stack-gap:calc(var(--ds-dim-primitive-number-8) * 1px);
+  --ds-dim-hud-dock-width-5:376px;
+  --ds-dim-hud-dock-width-4:302px;
+  --ds-dim-hud-dock-item-width:70px;
+  --ds-dim-notice-toast-min-width:calc(var(--ds-dim-primitive-number-160) * 1px);
+  --ds-dim-notice-toast-max-width:416px;
+  --ds-dim-affinity-max-width:calc(var(--ds-dim-primitive-number-320) * 1px);
+  --ds-dim-affinity-gauge-min-width:calc(var(--ds-dim-primitive-number-48) * 1px);
+  --ds-dim-npc-choice-menu-max-width:280px;
+  --ds-dim-npc-choice-menu-max-height:310px;
+  --ds-dim-npc-choice-menu-viewport-max-height:var(--ds-dim-primitive-number-38);
+  --ds-dim-radius-npc-choice-row:calc(var(--ds-dim-primitive-number-10) * 1px);
+  --ds-dim-tooltip-max-width:280px;
+  --ds-dim-speech-max-width:240px;
+  --ds-dim-nameplate-max-width:calc(var(--ds-dim-primitive-number-144) * 1px);
+  --ds-dim-effect-liquid-saturation:1.8;
+  --ds-dim-motion-notice-toast-duration:2600;
+  --ds-dim-motion-notice-toast-fade:300;
+  --ds-dim-motion-affinity-gauge:250;
+  --ds-dim-motion-gift-notice-duration:8000;
 }
-/* 04 · Responsive (221) · 모드 PC / Mobile */
+/* 04 · Responsive (226) · 모드 PC / Mobile */
 :root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-10) * 1px);
   --order-card-gap:calc(var(--ds-dim-primitive-number-6) * 1px);
@@ -1359,6 +1383,11 @@
   --ds-rsp-button-line-height-xl:calc(var(--ds-dim-primitive-number-22) * 1px);
   --ds-rsp-button-icon-size-xl:calc(var(--ds-dim-primitive-number-18) * 1px);
   --ds-rsp-button-gap-xl:calc(var(--ds-dim-primitive-number-8) * 1px);
+  --ds-rsp-hud-edge:calc(var(--ds-dim-primitive-number-24) * 1px);
+  --ds-rsp-hud-top:calc(var(--ds-dim-primitive-number-16) * 1px);
+  --ds-rsp-affinity-gauge-width:calc(var(--ds-dim-primitive-number-112) * 1px);
+  --ds-rsp-affinity-name-max-width:calc(var(--ds-dim-primitive-number-112) * 1px);
+  --ds-rsp-npc-choice-row-height:calc(var(--ds-dim-primitive-number-36) * 1px);
 }
 @media (max-width:480px){:root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-8) * 1px);
@@ -1582,6 +1611,11 @@
   --ds-rsp-button-line-height-xl:calc(var(--ds-dim-primitive-number-22) * 1px);
   --ds-rsp-button-icon-size-xl:calc(var(--ds-dim-primitive-number-18) * 1px);
   --ds-rsp-button-gap-xl:calc(var(--ds-dim-primitive-number-8) * 1px);
+  --ds-rsp-hud-edge:calc(var(--ds-dim-primitive-number-12) * 1px);
+  --ds-rsp-hud-top:calc(var(--ds-dim-primitive-number-12) * 1px);
+  --ds-rsp-affinity-gauge-width:88px;
+  --ds-rsp-affinity-name-max-width:96px;
+  --ds-rsp-npc-choice-row-height:calc(var(--ds-dim-primitive-number-40) * 1px);
 }}
 /* 05 · Surface (18) · 모드 On dark / On light */
 :root{

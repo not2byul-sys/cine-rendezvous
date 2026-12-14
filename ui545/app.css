@@ -26,25 +26,25 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 /* Stabilization: prevent the lobby controls from competing for the same mobile width.
    Keep the original dock and action dimensions; only shrink the channel on narrow devices. */
 @media(max-width:699px){
- #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:112px;max-width:calc(100% - 185px);min-width:0;padding:0 12px;left:max(12px,env(safe-area-inset-left));white-space:nowrap;overflow:hidden}
+ #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:112px;max-width:calc(100% - 185px);min-width:0;padding:0 12px;left:max(var(--ds-rsp-hud-edge),env(safe-area-inset-left));white-space:nowrap;overflow:hidden}
  #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
- #ui545 .vc-hud .vc-system{right:max(12px,env(safe-area-inset-right));gap:5px}
- #ui545 .vc-hud .vc-system>button{flex:0 0 34px;width:34px;min-width:0}
+ #ui545 .vc-hud .vc-system{right:max(var(--ds-rsp-hud-edge),env(safe-area-inset-right));gap:var(--ds-dim-hud-stack-gap)}/* 153 B안: 아이콘 사이 8 */
+ #ui545 .vc-hud .vc-system>button{flex:0 0 var(--ds-rsp-icon-button-size-lg);width:var(--ds-rsp-icon-button-size-lg);min-width:0}/* 153 B안: 상단 아이콘 36 모든 화면 */
 }
 
 @media(max-width:699px){html.ui545 body:has(#ui545 .vc-channel[aria-expanded=true]) #toast[id]{top:calc(max(12px,env(safe-area-inset-top)) + 260px + var(--vc-vv-top,0px))!important}}
 
 /* ── 2. 알림(토스트) ─────────────────────────────────────── */
 /* 칸반 81: 친분도 HUD(밝은 면)가 떠 있는 동안 알림 토스트는 그 아래 10px — 화면 상태 규칙이라 공통 부품(hud-master)이 아닌 화면 층에 둔다(#9 7670229212 bridge 좁은 수정) */
-body:has(.cine-affinity[data-cine-surface="light"]:not([hidden])){--cine-toast-top:calc(var(--cine-affinity-top) + calc(var(--ds-dim-primitive-number-44) * 1px) + var(--spacing-10))}
+body:has(.cine-affinity[data-cine-surface="light"]:not([hidden])){--cine-toast-top:calc(var(--cine-affinity-top) + var(--size-hud-control-height) + var(--ds-dim-hud-stack-gap))}/* 153 B안: 친분도(H36) 아래 8 */
 /* Live toast shares Notification master; keep runtime placement and viewport cap only. */
-html.ui545 body #toast[id]{position:fixed!important;top:var(--cine-toast-top,max(20px,env(safe-area-inset-top)))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important;z-index:120!important;white-space:normal;word-break:keep-all;pointer-events:none;margin:0!important}
+html.ui545 body #toast[id]{position:fixed!important;top:var(--cine-toast-top,max(20px,env(safe-area-inset-top)))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(var(--ds-dim-notice-toast-max-width),calc(100% - 2 * var(--ds-rsp-hud-edge)))!important;z-index:120!important;white-space:normal;word-break:keep-all;pointer-events:none;margin:0!important}
 html.ui545 body #toast[hidden]{display:none!important}
-@media(max-width:900px){html.ui545 body #toast[id]{top:var(--cine-toast-top,calc(max(16px,env(safe-area-inset-top)) + 48px))!important;max-width:min(416px,calc(100% - 32px))!important}}
-@media(max-width:699px){html.ui545 body #toast[id]{top:var(--cine-toast-top,calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px)))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(416px,calc(100% - 32px))!important}}
+@media(max-width:900px){html.ui545 body #toast[id]{top:var(--cine-toast-top,calc(max(16px,env(safe-area-inset-top)) + 48px))!important;max-width:min(var(--ds-dim-notice-toast-max-width),calc(100% - 2 * var(--ds-rsp-hud-edge)))!important}}
+@media(max-width:699px){html.ui545 body #toast[id]{top:var(--cine-toast-top,calc(max(12px,env(safe-area-inset-top)) + 44px + var(--vc-vv-top,0px)))!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(var(--ds-dim-notice-toast-max-width),calc(100% - 2 * var(--ds-rsp-hud-edge)))!important}}
 
 /* ── 3. 상황 액션 바(운영 #ctxbar) · 안내 문구 ───────────── */
-html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
+html.ui545 body #ctxbar[id][id][id]{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--cine-hud-height) + var(--ds-dim-hud-stack-gap) + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:9!important}
 html.ui545 body #ctxbar[id][id][id][hidden]{display:none!important}
 /* 미션(퀴즈 풀기)만 크림색으로 채움 — 나머지는 테두리형 */
 
@@ -57,7 +57,7 @@ html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:var(--ds-c
 html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
 html.ui545 body.qa338cam #hint{opacity:0!important}
 
-html.ui545 body #hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important}
+html.ui545 body #hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--cine-hud-height) + var(--ds-dim-hud-stack-gap) + var(--vc-vv-bottom,0px))!important}
 html.ui545 body:has(#ctxbar:not([hidden])) #hint{opacity:0!important}
 
 /* ── 4. 티켓(공용 그림) ──────────────────────────────────── */
@@ -134,7 +134,7 @@ html.ui545 body #qa127map{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76
 .vc-modal button:not(.cine-icon-btn):not(.cine-tab):where(:not(.cine-btn)),dialog.iv-full-view button:where(:not(.cine-btn)){letter-spacing:0;box-shadow:none}
 
 /* ── 9. NPC 액션 바(운영 #actorMenu): 미션(퀴즈 풀기)만 크림색, 나머지는 테두리형 ── */
-html.ui545 body #actorMenu[id][id][id]:not(.cine-npc-menu){position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ui545 body #actorMenu[id][id][id]:not(.cine-npc-menu){position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--cine-hud-height) + var(--ds-dim-hud-stack-gap) + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex-wrap:wrap;width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui545 body #actorMenu[id][id][id][hidden]{display:none!important}
 
 
@@ -178,7 +178,7 @@ html.ui545 body #toast[popover]{margin:0!important;height:auto!important;overflo
 /* ── 12. 좌석표: 원본 좌석표 패널 실측값 ─────────────────────────
    운영 상영관은 기기와 관계없이 4+4석 × 8줄(QA386 꺼짐)이라, 원본에서 4+4 배치를 그린 PC 규격(270px · 좌석 24.9×21.6)을 모바일에도 쓴다.
    원본 모바일(3+3 × 10줄 · 236px)은 좌석 수가 달라 그대로 쓸 수 없다. */
-html.ui545 body.inhall #qa127map[id][id]:not(.min){height:auto!important;min-height:0!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:var(--spacing-14)!important;border-radius:var(--radius-16)!important;background:var(--cine-burgundy)!important;color:var(--ds-color-semantic-text-title-on-dark)!important;border:1px solid #f0e9dc4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ui545 body.inhall #qa127map[id][id]:not(.min){height:auto!important;min-height:0!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--cine-hud-height) + var(--ds-dim-hud-stack-gap) + var(--vc-vv-bottom,0px))!important;transform:translateX(-50%)!important;width:270px!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important;padding:var(--spacing-14)!important;border-radius:var(--radius-16)!important;background:var(--cine-burgundy)!important;color:var(--ds-color-semantic-text-title-on-dark)!important;border:1px solid #f0e9dc4d!important;box-shadow:0 12px 35px #0005!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;height:30px!important;min-height:0!important;margin:0!important;padding:0!important;font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-18) var(--type-family-ui);color:var(--ds-color-semantic-text-title-on-dark)!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .qa371t{position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:0!important;color:var(--ds-color-semantic-text-title-on-dark)!important}
 html.ui545 body.inhall #qa127map[id][id]:not(.min) .hd .x{position:static!important;inset:auto!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ds-color-semantic-text-title-on-dark)!important;opacity:1!important}
@@ -460,7 +460,7 @@ html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display
 #ui545 .vc-hud{min-width:0;max-width:100%}
 #ui545 .vc-system{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
 #ui545 .vc-system button{flex:0 0 auto}
-@media(max-width:360px){#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:112px}#ui545 .vc-system{gap:4px}#ui545 .vc-system button{width:32px;height:32px}}
+@media(max-width:360px){#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel{width:112px}#ui545 .vc-system{gap:var(--ds-dim-hud-stack-gap)}#ui545 .vc-system button{width:var(--ds-rsp-icon-button-size-lg);height:var(--ds-rsp-icon-button-size-lg)}/* 153 B안: 축소 금지(36 · 8 유지) */}
 html.ui545 body:is(.layed,.qa338cam) :is(#ctxbar[id][id][id],#actorMenu[id][id][id]){display:none!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{position:relative!important;flex:0 0 auto!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0 -24px!important;padding:22px 24px 16px!important;border:0!important;background:none!important;text-align:left!important;min-height:0!important;font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)}
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset:auto!important;z-index:1!important;order:1!important;flex:none!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:var(--ds-color-semantic-text-title-on-dark)!important}
@@ -559,19 +559,19 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 
 /* Shared live HUD aliases: Figma 507:874, used by the game and design-system preview.
    The generated r2 export remains immutable; these are the later approved runtime values. */
-html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f0e9dc;--hud-c-hover:rgba(240,233,220,.1215686275);--hud-c-bd:1px solid rgba(255,255,255,.18);--hud-c-blur:blur(18px) saturate(1.8);--hud-c-sh:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28)}
+html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f0e9dc;--hud-c-hover:rgba(240,233,220,.1215686275);--hud-c-bd:1px solid rgba(255,255,255,.18);--hud-c-blur:blur(18px) saturate(var(--ds-dim-effect-liquid-saturation));--hud-c-sh:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28)}
 /* The live HUD material is owned by hud-master.css for every zone. */
 #ui545 .vc-lobby-tools{
-  position:absolute;top:max(var(--spacing-16),env(safe-area-inset-top));left:max(var(--spacing-20),env(safe-area-inset-left));right:auto;
+  position:absolute;top:max(var(--ds-rsp-hud-top),env(safe-area-inset-top));left:max(var(--ds-rsp-hud-edge),env(safe-area-inset-left));right:auto;
   display:flex;align-items:center;gap:var(--spacing-8);
 }
 #ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel{position:relative;inset:auto;max-width:none}/* 12/13 피클: 흐름 배치는 그대로, 누르는 영역(::before 44)이 칩 기준으로 잡히게 static → relative */
 #ui545 .vc-system > [data-action=music]{position:relative;width:36px;height:36px}
 @media(max-width:699px){
-  #ui545 .vc-lobby-tools{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto;gap:5px}
-  #ui545 .vc-system > [data-action=music]{width:34px;height:34px}
+  #ui545 .vc-lobby-tools{top:max(var(--ds-rsp-hud-top),env(safe-area-inset-top));left:max(var(--ds-rsp-hud-edge),env(safe-area-inset-left));right:auto;gap:var(--ds-dim-hud-stack-gap)}
+  #ui545 .vc-system > [data-action=music]{width:var(--ds-rsp-icon-button-size-lg);height:var(--ds-rsp-icon-button-size-lg)}
 }
-@media(max-width:360px){#ui545 .vc-system > [data-action=music]{width:32px;height:32px}}
+/* 153 B안: 좁은 화면도 음악 버튼 36 유지(축소 금지) — 360 이하 32 축소 규칙 삭제 */
 
 /* 12/04 사용자 지시: 로비 상단 좌우 원복 — 채널(로비 01)·드롭다운 왼쪽, 설정·음악 오른쪽(9e3d6fa의 좌우 반전 규칙 제거). */
 
@@ -730,11 +730,11 @@ html.ui545 .vc-modal .ui545-don .en-option div{gap:var(--spacing-4);min-width:0}
 html.ui545 .vc-modal .ui545-don .en-option b{font:var(--type-weight-medium) var(--type-size-14)/var(--type-line-height-20) var(--type-family-ui)}
 html.ui545 .vc-modal .ui545-don .en-option small{font:var(--type-weight-regular) var(--type-size-12)/var(--ds-type-semantic-line-height-16) var(--type-family-ui);color:var(--cine-modal-muted)}
 /* Figma 543:5320 (12/11 verified): lobby only, left channel, right Music → Settings. */
-#ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:auto;right:max(22px,env(safe-area-inset-right));justify-content:flex-end}
-#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:max(20px,env(safe-area-inset-left));right:auto}
+#ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:auto;right:max(var(--ds-rsp-hud-edge),env(safe-area-inset-right));justify-content:flex-end}
+#ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:max(var(--ds-rsp-hud-edge),env(safe-area-inset-left));right:auto}
 @media(max-width:699px){
- #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:auto;right:max(12px,env(safe-area-inset-right))}
- #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:max(12px,env(safe-area-inset-left));right:auto}
+ #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{left:auto;right:max(var(--ds-rsp-hud-edge),env(safe-area-inset-right))}
+ #ui545 .vc-hud:not(.vc-zone-hud) .vc-channel-menu{left:max(var(--ds-rsp-hud-edge),env(safe-area-inset-left));right:auto}
 }
 /* Shared footer buttons consume the Basic Button master; legacy styles are excluded above. */
 

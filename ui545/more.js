@@ -71,29 +71,7 @@ if(typeof qa68Show==='function'){const _s=qa68Show;U._prodPhoto=_s;qa68Show=func
 /* ── 사진 결과(운영 #qa68photo): 사진첩이 수집함으로 옮겨져 문구를 맞춤 ── */
 /* 사용성 m7(12/12): 사진 창 문구는 원래 자리(index.html qa68)에서 「수집함」으로 고쳐 0.4초마다 글자를 바꾸던 덧댐 삭제 */
 
-/* ── 후원(운영 #qa266 단계별 팝업): 팝업은 숨기고 같은 내용을 원본 모달(극장 후원 · 후원 방법 · 송금하기)로 비춘다.
-   버튼은 운영 팝업의 버튼을 그대로 눌러 계좌 복사 · 송금 링크 · 광고 재생 · 기부 기록이 운영 처리 그대로 흐른다. ── */
-{const IC={heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.6 7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',pay:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h3"/>',ad:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',ext:'<path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/>',cp:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'},
- ico=k=>{const n=E('span');n.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||IC.ext)+'</svg>';return n.firstChild},
- DESC={pay:'계좌번호 확인 및 복사',ad:'광고 한 편으로 후원하기',yt:'채널 구독으로 응원하기',cp:'눌러서 복사',go:'새 창에서 열기'},ICK={pay:'pay',ad:'ad',yt:'ext',cp:'cp',go:'ext'};
- let donEl=null,donT=0;const mine=()=>modal.isOpen()&&!!modal.element.querySelector('.ui545-don');
- const sync=()=>safe(()=>{const e=$('qa266');
-  if(!e){if(donEl){donEl=null;clearTimeout(donT);donT=setTimeout(()=>{if(!$('qa266')&&mine())modal.close()},700)}return}
-  if(e===donEl)return;donEl=e;clearTimeout(donT);e.classList.add('ui545-proxied');
-  const p=e.querySelector(':scope>p'),sp=e.querySelector(':scope>span'),ls=[...e.querySelectorAll('.ls button')],rb=[...e.querySelectorAll('.r button')],t=p?p.textContent.trim():'';
-  const root=E('div','vc-entry ui545-don cine-content-stack'),first=/계속 운영/.test(t),methods=/어떻게 도와/.test(t);let title=t;const press=b=>()=>{b.click();return false};
-  const back=fn=>()=>{const n=e.querySelector('[data-k=no]');if(n)n.click();setTimeout(()=>safe(fn),520);return false};
-  let buttons;
-  if(first){title='극장 후원';/* 148(Rev04 · 131 통합): 장식 아이콘 없이 본문 두 줄 모두 15/22/400/-0.3 Oatmeal300. 문구 그대로 */const head=E('div','en-support-head cine-content-description');head.append(E('p','cine-content-description__body',t));if(sp)head.append(E('p','cine-content-description__body',sp.textContent));root.append(head);
-   buttons=rb.map(b=>b.dataset.k==='no'?{label:'괜찮아요',cancel:true}:{label:b.textContent.trim(),primary:b.classList.contains('pri'),onClick:press(b)})}
-  else{if(methods){title='후원 방법';const intro=E('div','cine-content-description');intro.append(E('p','en-sub cine-content-description__body',t));if(sp)intro.append(E('p','cine-content-description__caption',sp.textContent));root.append(intro)}else if(sp){/* 148: 계좌 정보 한 그룹 = 공통 Content / Section + Row / Label + value(세로) */const acc=E('div','en-account cine-content-section'),accBody=E('div','cine-content-section__body'),row=E('div','cine-label-row'),tx=E('div','cine-label-row__text');row.dataset.labelLayout='stacked';tx.append(E('small','','후원 계좌'),E('strong','',sp.textContent.trim()));row.append(tx);accBody.append(row);acc.append(accBody);root.append(acc)}
-   /* 148(Rev04): 송금하기 = 계좌 정보 한 그룹 + 하단 공통 XL Primary 「계좌번호 복사」. 뒤로 · 중복 안내 · 구분선 없음. 복사 · 송금 링크는 운영 버튼을 그대로 누른다(실제 송금 없음) */
-   const payStep=!methods&&ls.some(b=>b.dataset.k==='cp'||b.dataset.k==='go');
-   if(payStep){/* 12/14 서인님: 계좌번호 복사(Primary) 아래 「광고 보기로 후원하기」(준비 중 안내) — 세로 배치 */const pick=k=>ls.filter(b=>b.dataset.k===k);buttons=[...pick('cp').map(b=>({label:b.textContent.trim(),primary:true,onClick:press(b)})),...pick('adsoon').map(b=>({label:b.textContent.trim(),onClick:press(b)})),...pick('go').map(b=>({label:b.textContent.trim(),onClick:press(b)}))]}
-   else if(ls.length){const section=E('div','cine-content-section'),opts=E('div','en-support-options cine-content-section__body');for(const b of ls){const k=b.dataset.k,o=E('button','en-option cine-label-row'),tx=E('div','cine-label-row__text');o.type='button';tx.append(E('b','',b.textContent.trim()));if(DESC[k])tx.append(E('small','',DESC[k]));o.append(ico(ICK[k]||'ext'),tx,U.chevronRight());o.onclick=()=>b.click();opts.append(o)}section.append(opts);root.append(section)}
-   if(!payStep)buttons=[{label:'뒤로',onClick:back(methods?()=>window.qa266Theater():()=>window.qa266Choose(window.qa266Cfg()))}]}
-  modal.open({reuse:mine(),listPattern:'content',title,content:root,buttons,focusHeading:first,onClose:()=>{const x=donEl;if(x&&x.isConnected){const n=x.querySelector('[data-k=no]');if(n)n.click()}}});if(!first&&!methods&&buttons&&buttons.length>1)modal.element.dataset.alertActions='stack'});
- new MutationObserver(sync).observe(D.body,{childList:true})}
+/* ── 후원(운영 #qa266): 213(12/15 06:01 서인님 「후원만 기존 운영 버전대로」) — 공통 모달로 비추던 것을 없애고 운영 팝업(화면 아래 시트)을 그대로 씀. 스타일은 .cine-sheet-glass ── */
 
 /* ── 내 캐릭터를 누르면: 이름 수정 · 의상 변경 ─────────── */
 const pop=E('div','vc-self-pop');pop.hidden=true;pop.setAttribute('role','menu');pop.setAttribute('aria-label','내 캐릭터');pop.style.position='fixed';D.body.append(pop);

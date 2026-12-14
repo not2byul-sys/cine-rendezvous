@@ -154,15 +154,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .tcw .qa88-buy:disabled{background:v
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pin:not(:has(>.ui545-pn-foot)):not(:has(>button:last-child)):not(:has(>a.pink-buy:last-child)){padding-bottom:var(--spacing-16)!important}
 @media(max-width:480px){html.ui545 body #pn#pn#pn#pn:not(.leg) .pin:not(:has(>.ui545-pn-foot)):not(:has(>button:last-child)):not(:has(>a.pink-buy:last-child)){padding-bottom:14px!important}}
 
-/* ── 10. 후원 안내(운영 #qa266) → 공통 모달 ─────────────── */
-html.ui545 body #qa266[id][id]{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100% - 32px))!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:22px 24px 24px!important;border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default)!important;border-radius:24px!important;background:var(--cine-burgundy)!important;color:var(--cine-modal-ink,#f6f0ea)!important;box-shadow:0 16px 60px #130b0b42,0 0 0 100vmax rgba(20,12,15,.5)!important;text-align:center!important;font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui);transition:opacity .16s!important}
-html.ui545 body #qa266[id][id]>p{margin:0 0 6px!important;font:var(--type-weight-medium) var(--type-size-18)/var(--ds-dim-primitive-number-1-5) var(--type-family-ui);color:var(--cine-modal-ink,#f6f0ea)!important;text-align:center!important}
-html.ui545 body #qa266[id][id]>span{display:block!important;margin:0 0 16px!important;font:var(--type-weight-regular) var(--type-size-13)/var(--type-line-height-20) var(--type-family-ui);color:var(--cine-modal-muted,#c6b6b8)!important;text-align:center!important}
-html.ui545 body #qa266[id][id] .ls{display:grid!important;gap:8px!important;margin:0 0 12px!important}
-html.ui545 body #qa266[id][id] .ls button{min-height:48px!important;padding:8px 14px!important;border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default)!important;border-radius:12px!important;background:none!important;color:var(--cine-modal-ink,#f6f0ea)!important;box-shadow:none!important;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui)}
-html.ui545 body #qa266[id][id] .r{display:flex!important;gap:8px!important;margin:0!important;justify-content:stretch!important}
-html.ui545 body #qa266[id][id] .r button{flex:1!important;min-height:48px!important;height:48px!important;margin:0!important;padding:8px 14px!important;border:0!important;border-radius:12px!important;background:var(--cine-modal-secondary,#39252c)!important;color:var(--ds-color-semantic-text-title-on-dark)!important;box-shadow:none!important}
-html.ui545 body #qa266[id][id] .r button.pri{background:var(--ds-color-semantic-surface-light)!important;color:var(--cine-modal-primary-ink,#211317)!important;font-weight:var(--type-weight-medium)}
+/* ── 10. 후원 안내(운영 #qa266): 213(12/15 06:01 서인님) 운영 버전 시트로 되돌림 — 스타일은 공통 .cine-sheet-glass(modal-master.css, sheet/glass 토큰) ── */
 
 /* ── 11. 영화클럽 초대장: 운영 초대장 그림 그대로, 획득 화면(전체 덮개)으로 ── */
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){background:rgba(16,8,12,.86)!important}
@@ -245,7 +237,6 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin .cnote button{justify-self:start;min
 
 
 
-html.ui545 body #qa266[id][id]>p[hidden]{display:none!important}
 
 /* 전체 덮개가 떠 있는 동안: 아래 깔린 안내 말풍선·액션 바·힌트는 숨김 */
 html.ui545-cover #qa244tip,html.ui545-cover #ctxbar,html.ui545-cover #actorMenu,html.ui545-cover #hint,html.ui545-cover #qa17cta{display:none!important}
@@ -258,8 +249,6 @@ html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){z-index:130!important}
 /* 복구: 재생 차단 시 #watch도 운영 동작대로 노출 */
 
 /* ── 17. 6단계(NPC · 미션) ─────────────────────────────────────── */
-/* 후원: 운영 팝업은 숨기고 원본 모달로 비춘다(more.js) */
-html.ui545 body #qa266[id][id][id].ui545-proxied{display:none!important}
 /* 전체 덮개가 떠 있는 동안 아래 버튼 줄 · 안내가 비치지 않게(앞선 규칙보다 우선) */
 html.ui545-cover body #ctxbar[id][id][id][id],html.ui545-cover body #actorMenu[id][id][id],html.ui545-cover body #hint[id],html.ui545-cover body #qa244tip[id],html.ui545-cover body #qa17cta[id]{display:none!important}
 /* 퀴즈(운영 #pn): 원본 실측값 — 인물 줄(68×78 그림 · 이름 14/700 · 난이도 12), 문제 18/600(모바일 16), 안내 12, 보기 48px */

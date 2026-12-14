@@ -51,9 +51,9 @@ html.ui545 body #ctxbar[id][id][id][hidden]{display:none!important}
 
 
 /* 카메라 구도 잡기(운영 #qa338cam): 원본 카메라 창의 [취소][사진 찍기]와 같은 위계 — 버튼은 상황 액션 규격, 사진 찍기만 크림 채움 */
-html.ui545 body #qa338cam[id] .cb{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px)!important;gap:6px!important}
+html.ui545 body #qa338cam[id] .cb{bottom:calc(var(--spacing-12) + env(safe-area-inset-bottom,0px))!important;gap:var(--ds-dim-size-overlay-actions-gap)!important}/* 158 A안: 하단 12 + safe-area · gap 8 */
 
-html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3;background:var(--ds-color-semantic-surface-light)!important;border-color:var(--ds-color-semantic-border-strong)!important;color:var(--cine-wine,#542932)!important}
+html.ui545 body #qa338cam[id] .cb button[data-k=s]{order:3}/* 158: 사진 찍기 = 공통 Button Large · Primary · Pill */
 html.ui545 body #qa338cam[id] .cb button[data-k=x]{order:1}html.ui545 body #qa338cam[id] .cb button[data-k=z]{order:2}
 html.ui545 body.qa338cam #hint{opacity:0!important}
 
@@ -295,18 +295,19 @@ html.ui545 body #qa68photo[id][id][id][id].ui545-proxied{display:none!important}
 /* Figma edited frames: PC 496:905 / Mobile 496:931. Keep live QA406 avatar and actions.
    Scope to first-entry only; do not inherit reward-view typography, dimmer or button rules. */
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
-  --entry-stage-h:277.838px;
+  --entry-stage-h:var(--ds-dim-entry-character-max-height);
   --entry-center-offset:39.5px;
-  --entry-cta-h:54px;
-  --entry-cta-bottom:calc(30px + env(safe-area-inset-bottom,0px));
+  --entry-cta-h:var(--ds-rsp-button-height-xl,48px);
+  --entry-cta-bottom:calc(var(--spacing-24) + env(safe-area-inset-bottom,0px));
   position:fixed!important;inset:0!important;display:block!important;box-sizing:border-box!important;
   padding:0!important;gap:0!important;
+  background:var(--ds-color-semantic-overlay-detail);backdrop-filter:blur(var(--cine-detail-blur));-webkit-backdrop-filter:blur(var(--cine-detail-blur));/* 158 A안: 공통 딤드 #10080C 80% · blur6 */
 
   font-family:var(--type-family-ui);overflow:hidden;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk{
   position:absolute!important;left:50%!important;top:calc(50% - var(--entry-center-offset))!important;
-  transform:translate(-50%,-50%)!important;width:min(402px,100%)!important;height:auto!important;
+  transform:translate(-50%,-50%)!important;width:min(var(--ds-dim-entry-content-max-width),100%)!important;height:auto!important;
   display:grid!important;grid-template-columns:minmax(0,1fr);
   grid-template-rows:20px 6px 32px 46px 31px 2px var(--entry-stage-h) 32px 22px 14px 40px;
   justify-items:center;align-items:center;gap:0!important;padding:0!important;margin:0!important;
@@ -322,69 +323,58 @@ html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb{
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.ey{
   grid-row:1;width:100%;height:20px!important;padding:0!important;text-align:center;
-  font:var(--type-weight-medium) var(--type-size-13)/var(--type-line-height-20) var(--type-family-ui);color:#b8a5a9!important;
+  font:var(--type-weight-medium) var(--type-size-13)/var(--type-line-height-20) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);color:var(--ds-color-semantic-text-description-on-dark)!important;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.tt{
-  grid-row:3;width:100%;height:32px!important;color:#fff!important;
+  grid-row:3;width:100%;height:32px!important;color:var(--ds-color-semantic-text-title-on-dark)!important;
+  font:var(--type-weight-medium) var(--type-size-20)/calc(var(--ds-dim-primitive-number-30) * 1px) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);/* 158 A안: 20/30/500/0 */
   text-align:center!important;padding:0!important;white-space:nowrap!important;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.nm{
-  grid-row:5;display:flex;align-items:center;justify-content:center;max-width:min(220px,calc(100vw - 32px));
-  height:31px!important;padding:0 14px!important;border-radius:999px;background:#ededec!important;
-  font:var(--type-weight-medium) var(--type-size-15)/31px var(--type-family-ui);color:#2a141c!important;
+  grid-row:5;display:flex;align-items:center;justify-content:center;max-width:min(var(--ds-dim-entry-character-width),calc(100vw - 32px));
+  height:var(--ds-dim-entry-nameplate-height)!important;padding:0 14px!important;border-radius:999px;background:var(--ds-color-semantic-hud-feedback-surface)!important;
+  font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);color:var(--ds-color-semantic-hud-feedback-ink)!important;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.stage{
-  grid-row:7;width:220px!important;height:var(--entry-stage-h)!important;
+  grid-row:7;width:var(--ds-dim-entry-character-width)!important;height:var(--entry-stage-h)!important;
   max-height:none!important;aspect-ratio:auto!important;overflow:hidden;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .stage canvas{
   /* Figma character image: 90 × 235.438, centered; retain real rotating model. */
-  transform:scale(1.2033);transform-origin:50% 50%;
+  transform:scale(var(--ds-dim-entry-character-scale));transform-origin:50% 50%;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .stage::after{
   content:'';position:absolute;left:32%;right:32%;top:89.778%;bottom:auto;
-  height:14.4px;border-radius:50%;background:rgba(0,0,0,.30);filter:blur(5px);
+  height:14.4px;border-radius:50%;background:var(--ds-color-semantic-entry-character-shadow);filter:blur(var(--ds-dim-entry-character-shadow-blur));
   animation:none!important;pointer-events:none;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>p{
   grid-row:9;width:100%;height:22px!important;padding:0 8px!important;text-align:center;
-  color:rgba(184,165,169,.8)!important;opacity:1!important;white-space:nowrap;
+  font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);/* 158 A안: 안내 14/21/400 */
+  color:var(--ds-color-semantic-text-body-on-dark)!important;opacity:1!important;white-space:nowrap;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb{
   grid-row:11;width:auto!important;max-width:none!important;height:40px;display:flex!important;
   justify-content:center!important;align-items:center!important;padding:0!important;
 }
-html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb button.rc{
-  display:inline-flex!important;justify-content:center!important;align-items:center!important;
-  flex:none!important;width:117px!important;height:40px!important;min-height:40px!important;
-  padding:0 16px!important;gap:10px!important;border:0!important;border-radius:999px!important;
-  background:transparent!important;box-shadow:inset 0 0 0 1px rgba(184,165,169,.6)!important;
-  color:#fff!important;font:var(--type-weight-medium) var(--type-size-14)/calc(var(--ds-dim-primitive-number-38) * 1px) var(--type-family-ui);white-space:nowrap!important;
-}
-html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk>.zb button.rc svg{
-  width:18px!important;height:18px!important;flex:none!important;
-}
+/* 158 A안: 다시 뽑기 = 공통 Button Small32 · Outline · Pill · 아이콘 없음(외관은 button.css) */
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422>.zb{
   position:static!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;
 }
 html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422>.zb button.go{
   position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
   transform:translateX(-50%)!important;bottom:var(--entry-cta-bottom)!important;
-  width:min(364px,calc(100% - 38px))!important;max-width:none!important;height:var(--entry-cta-h)!important;
-  min-height:var(--entry-cta-h)!important;margin:0!important;padding:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  border:1px solid #f6e5cb!important;border-radius:999px!important;background:#f6e5cb!important;
-  color:#2a141c!important;font:var(--type-weight-medium) var(--type-size-17)/calc(var(--ds-dim-primitive-number-54) * 1px) var(--type-family-ui);white-space:nowrap!important;
-}
+  width:min(var(--ds-dim-entry-action-max-width),calc(100% - 2 * var(--spacing-16)))!important;margin:0!important;
+}/* 158 A안: 이대로 입장 = 공통 Button XL48 · Primary · Pill(외관은 button.css), 최대 364 + 가용폭, 바닥 24 + safe-area */
 @media(min-width:700px){
-  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{--entry-center-offset:34.42px;--entry-cta-h:52px;--entry-cta-bottom:40px;}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{--entry-center-offset:34.42px;}
 }
 @media(max-height:660px){
-  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{--entry-stage-h:clamp(100px,calc(100dvh - 405px),277.838px);}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{--entry-stage-h:clamp(var(--ds-dim-entry-character-min-height),calc(100dvh - 405px),var(--ds-dim-entry-character-max-height));}
 }
 @media(max-height:440px){
-  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{overflow:auto!important;--entry-stage-h:100px;--entry-center-offset:0px;--entry-cta-bottom:12px;}
+  html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{overflow:auto!important;--entry-stage-h:var(--ds-dim-entry-character-min-height);--entry-center-offset:0px;--entry-cta-bottom:12px;}
   html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422 .blk{position:relative!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;grid-template-rows:20px 4px 32px 8px 31px 2px var(--entry-stage-h) 8px 22px 8px 40px;margin:12px 0 84px!important;}
 }
 
@@ -447,7 +437,7 @@ html.ui545{--vc-hud-surface:var(--ds-color-semantic-liquid-surface);--vc-hud-lin
 
 
 @media(hover:hover){html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
-html.ui545 body #qa338cam[id] .cb button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;margin:0!important;border-radius:var(--radius-22)!important;background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;backdrop-filter:var(--hud-c-blur)!important;color:var(--vc-hud-ink)!important;white-space:nowrap}
+html.ui545 body #qa338cam[id] .cb button:where(:not(.cine-btn)){box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:auto!important;margin:0!important;border-radius:var(--ds-rsp-button-radius-pill)!important;font:var(--ds-type-semantic-button-font-weight-lg) var(--ds-rsp-button-font-size-lg)/var(--ds-rsp-button-line-height-lg) var(--type-family-ui);background:var(--vc-hud-surface)!important;-webkit-backdrop-filter:var(--hud-c-blur)!important;backdrop-filter:var(--hud-c-blur)!important;color:var(--vc-hud-ink)!important;white-space:nowrap}
 
 /* Override the earlier 36px physical height: keep a 44px hit area with a 36px visual pill. */
 
@@ -476,13 +466,13 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset
 
 /* 2026-12-01: mobile QA action geometry; same sizing on PC. */
 
-html.ui545 body #qa338cam[id] .cb button{padding:1px 13px!important;min-height:46px!important}
+html.ui545 body #qa338cam[id] .cb button:where(:not(.cine-btn)){padding:0 var(--ds-rsp-button-padding-x-lg)!important;min-height:var(--ds-rsp-button-height-lg)!important}/* 158 A안: 취소 · 클로즈업 = Liquid 면 + 공통 Large44 · Pill 치수 */
 #qa110pre,#qa110pre video,#qa110pre iframe,#qa110pre canvas{border-radius:0!important;clip-path:none!important}
 .vc-hall-snacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}/* 슬롯 외형 · 그림은 공통 cine-slot 마스터(가방 슬롯 기준)가 소유 */.vc-hall-snack button{width:auto;margin:var(--spacing-0) var(--inventory-side-padding) var(--inventory-bottom-padding);min-height:36px;border-radius:10px;border:1px solid rgba(240,233,220,.5);background:transparent;color:inherit;font:var(--type-weight-medium) var(--type-size-13) var(--type-family-ui)}.vc-hall-snack button:disabled{opacity:.45}.vc-hall-snack small{color:#b8a5a9}
 
 /* 12/01: action button alignment and outline-free touch controls */
 
-html.ui545 body #qa338cam[id] .cb button{border:0!important}
+html.ui545 body #qa338cam[id] .cb button:where(:not(.cine-btn)){border:0!important}
 html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
 @media (hover:none),(pointer:coarse){html.ui545 body button:focus,html.ui545 body button:focus-visible{outline:none!important;box-shadow:none!important}}
 

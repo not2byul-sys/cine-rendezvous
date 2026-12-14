@@ -7,11 +7,11 @@ const tokenMap = JSON.parse(fs.readFileSync(path.join(__dirname, '../ui545/token
 const asisCss = fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/asis-r2.css'), 'utf8');
 const drift = require('./ds-sync/tokens-asis-drift.cjs');
 const now = drift.parse(css), px = n => drift.resolve(now, n, false);
-test('r3 구조: Figma 변수 1,367개(8 컬렉션 · 칸반 93 +36 · 오버레이 +3 · 119 +8 · 123 +5 · 122 +10 · 12/14 팔레트 +26 · 142 딤드 +2 · 141 모달 +14 · 143 Content +5 · 144 Toggle·Chip +8 · 147 Rev04 +3) + AS-IS 호환층, 이름 중복 없음', () => {
+test('r3 구조: Figma 변수 1,377개(8 컬렉션 · 칸반 93 +36 · 오버레이 +3 · 119 +8 · 123 +5 · 122 +10 · 12/14 팔레트 +26 · 142 딤드 +2 · 141 모달 +14 · 143 Content +5 · 144 Toggle·Chip +8 · 147 Rev04 +3 · 151 Oatmeal Alpha +10) + AS-IS 호환층, 이름 중복 없음', () => {
   const names = rootDecls.map(m => m[1]);
   // 기대 개수는 CSS 섹션 헤더 '(N)'(원본 컬렉션 변수 수) 합계 기반
   const total = [...css.matchAll(/^\/\* \d\d · [^\n]*?\((\d+)\)/gm)].reduce((a, m) => a + +m[1], 0);
-  assert.strictEqual(total, 1367);
+  assert.strictEqual(total, 1377);
   assert.strictEqual(Object.keys(tokenMap.variables).length, total);
   const mapNames = Object.values(tokenMap.variables).map(v => v.name);
   assert.strictEqual(new Set(mapNames).size, total, 'Figma 변수마다 CSS 이름이 하나씩');
@@ -51,10 +51,10 @@ test('AS-IS 고정 목록은 실제로 Figma 값과 다른 이름만 담는다(T
     assert.notDeepStrictEqual(tobe, asis, f.name + ' 은 Figma 값과 같아졌으므로 고정 목록에서 빼야 함');
   }
 });
-test('원본 잠금: 8 컬렉션 · 1,367개 · 원본 커밋이 tokens.map.json 과 일치', () => {
+test('원본 잠금: 8 컬렉션 · 1,377개 · 원본 커밋이 tokens.map.json 과 일치', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/design-tokens/r3-source.lock.json'), 'utf8'));
   assert.strictEqual(Object.keys(lock.files).length, 8);
-  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1367);
+  assert.strictEqual(Object.values(lock.files).reduce((a, f) => a + f.variables, 0), 1377);
   assert.strictEqual(lock.rawSnapshotCommit, tokenMap.rawSnapshotCommit);
   for (const f of Object.values(lock.files)) assert.match(f.sha256, /^[0-9a-f]{64}$/);
 });
@@ -137,8 +137,8 @@ test('playback HUD uses the shared dock colors in every zone and state', () => {
   const app = fs.readFileSync(path.join(__dirname, '../ui545/app.css'), 'utf8');
   const proto = fs.readFileSync(path.join(__dirname, '../ui545/proto.css'), 'utf8');
   assert.match(app, /--hud-c-bg:rgba\(46,26,32,\.42\)/);
-  assert.match(app, /--hud-c-ink:#f5ebdf/);
-  assert.match(app, /--hud-c-hover:rgba\(245,235,223,\.1215686275\)/);
+  assert.match(app, /--hud-c-ink:#f0e9dc/);
+  assert.match(app, /--hud-c-hover:rgba\(240,233,220,\.1215686275\)/);
   assert.match(app, /background:var\(--hud-c-bg\);color:var\(--hud-c-ink\)/);
   assert.match(app, /color:var\(--hud-c-ink\);background:transparent/);
   for (const css of [app, proto]) {

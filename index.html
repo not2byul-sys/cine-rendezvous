@@ -6781,11 +6781,14 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   try{CLUB_SAY[NM]=['이 칸만 채우면 되는데…','세로 열쇠가 영 안 풀리네요.','그 사람, 오늘도 꽃을 들고 오려나.']}catch(e){}
   window.CineMarieNpc=c;
  }catch(e){console.warn('[marie]',e)}
+ /* 107(159-②): 로맹 부탁(searching) → 연락(contact) 전이를 한 곳에. 십자말을 먼저 풀어 둔 경우에도 마리와 대화하면 같은 전이(같은 대사 · 토스트 · 메모), 이미 contact 이후면 아무것도 안 함(중복 없음) */
+ const relay=()=>{try{const Q=store.get('aic.rooftopQuest');if(Q&&Q.phase==='searching'){store.set('aic.rooftopQuest',{...Q,phase:'contact',member:'marie'});toast('마리에게 로맹에게 전할 말을 들었어요')}}catch(e){}
+  try{const M=JSON.parse(localStorage.getItem('aic.memos')||'[]');const t='마리: 오늘은 루프탑에서 기다린다고 로맹에게 전해 달래요.';if(!M.some(m=>m&&m.t===t)){M.push({t,kind:'미션',from:NM,at:Date.now()});localStorage.setItem('aic.memos',JSON.stringify(M.slice(-300)))}}catch(e){}};
+ const waiting=()=>{try{const Q=store.get('aic.rooftopQuest');return !!(Q&&Q.phase==='searching')}catch(e){return false}};
  const done=()=>{store.set(KEY,1);const g=window.CineMarieNpc;try{if(g&&g.visible)sayB(g,'풀었다! 고마워요. 로맹에게 전해 줄래요? 오늘은 루프탑에서 기다린다고요.',9)}catch(e){}
-  try{const Q=store.get('aic.rooftopQuest');if(Q&&Q.phase==='searching'){store.set('aic.rooftopQuest',{...Q,phase:'contact',member:'marie'});toast('마리에게 로맹에게 전할 말을 들었어요')}}catch(e){}
-  try{const M=JSON.parse(localStorage.getItem('aic.memos')||'[]');const t='마리: 오늘은 루프탑에서 기다린다고 로맹에게 전해 달래요.';if(!M.some(m=>m&&m.t===t)){M.push({t,kind:'미션',from:NM,at:Date.now()});localStorage.setItem('aic.memos',JSON.stringify(M.slice(-300)))}}catch(e){}
+  relay();
   try{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)}catch(e){}};
- window.CineMarie={solved,line:()=>solved()?(['로맹이 루프탑에 왔을까요?','「남과 여」의 그 장면, 오늘 밤엔 우리 얘기 같아요.','십자말 덕분에 머리가 맑아졌어요.'])[Math.random()*3|0]:(()=>{try{window.CineMarieNpc.userData.marieAsked=ACTOR_SESSION}catch(e){}return '잠시만요, 일단 이 문제를 풀고 대답해 줄게요.'})()};
+ window.CineMarie={solved,line:()=>solved()&&waiting()?(relay(),'로맹에게 전해 줄래요? 오늘은 루프탑에서 기다린다고요.'):solved()?(['로맹이 루프탑에 왔을까요?','「남과 여」의 그 장면, 오늘 밤엔 우리 얘기 같아요.','십자말 덕분에 머리가 맑아졌어요.'])[Math.random()*3|0]:(()=>{try{window.CineMarieNpc.userData.marieAsked=ACTOR_SESSION}catch(e){}return '잠시만요, 일단 이 문제를 풀고 대답해 줄게요.'})()};
  Object.assign(A,{marieHelp:()=>{const g=window.CineMarieNpc;if(!g||solved())return;try{dismissActor()}catch(e){}A.qa71cross({onSolved:done})}});
  /* 대화를 시작한 뒤(대화하기 → 대답)에는 팝오버 맨 위에 「도와주기」 */
  const sm=showActorMenu;showActorMenu=function(target){const r=sm.apply(this,arguments);try{const g=window.CineMarieNpc,m=document.getElementById('actorMenu');if(g&&target===g&&!solved()&&m&&g.userData.marieAsked&&g.userData.marieAsked===ACTOR_SESSION/* 「잠시만요…」를 들은 뒤에만 */&&!m.querySelector('[data-a="marieHelp"]')){const b=document.createElement('button');b.setAttribute('role','menuitem');b.className='cine-npc-choice';b.dataset.role='standard';b.dataset.a='marieHelp';b.innerHTML='<span class="cine-choice-label"><span class="cine-choice-text">도와주기</span></span>';m.prepend(b)}}catch(e){}return r};

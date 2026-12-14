@@ -174,6 +174,14 @@ safe(()=>{const t=$('toast');if(!t||!t.showPopover)return;new MutationObserver((
 /* 이름이 바뀐 메뉴(수첩 → 수집함)에 맞춰 획득 알림 문구만 고친다. 소문은 그대로 가방의 수첩에 적힌다 */
 safe(()=>{if(typeof toast!=='function')return;const _t=toast;toast=function(m){if(typeof m==='string')arguments[0]=m.replace('수첩에 넣었어요','수집함에 넣었어요').replace('사진을 가방에 넣었어요','사진을 수집함에 넣었어요').replace(/^가방에 사진은 (\d+)장까지 넣을 수 있어요\. 가방에서/,'수집함에 사진은 $1장까지 넣을 수 있어요. 수집함에서');return _t.apply(this,arguments)}});
 window.QA484Q=safe(()=>localStorage.getItem('aic.quality'),'')||'auto';
+/* 153(HUD 가이드 v1.0 B안 · 09 동시 노출): 상단 = 친분도 → 툴팁 → 토스트 간격 8(실제 rect 기준), 모달 · Alert 가 열리면 HUD 툴팁 닫기.
+   위치값만 CSS 변수로 내보내고 외관은 마스터가 정한다. resize · visualViewport 때 다시 계산 */
+{const gap=()=>parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--ds-dim-hud-stack-gap'))||8;
+ const stack=()=>safe(()=>{const aff=D.querySelector('.cine-affinity:not([hidden])');let top=null;
+  if(aff&&aff.getClientRects().length){const tip=aff.querySelector('.cine-affinity__tip');const r=aff.getBoundingClientRect();let b=r.bottom;if(tip&&getComputedStyle(tip).display!=='none'){const t=tip.getBoundingClientRect();if(t.height)b=Math.max(b,t.bottom)}top=Math.round(b+gap())}
+  const v=top==null?'':top+'px';if(D.body.style.getPropertyValue('--cine-toast-top')!==v){if(v)D.body.style.setProperty('--cine-toast-top',v);else D.body.style.removeProperty('--cine-toast-top')}
+  if(D.querySelector('dialog[open],#qa338v[data-cine-pattern],.qa134-bg[data-cine-pattern]')){const a=D.querySelector('.cine-affinity[data-open="true"]');if(a)a.dataset.open='false'}});
+ setInterval(stack,300);addEventListener('resize',stack);safe(()=>visualViewport&&visualViewport.addEventListener('resize',stack));}
 U.openSettings=openSettings;U.openHelp=openHelp;
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();

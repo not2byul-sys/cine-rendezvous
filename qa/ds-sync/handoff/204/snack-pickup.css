@@ -1,0 +1,84 @@
+/* 204 v9 승인 후보. Figma 변수 등록/독립 검수 전에는 live CSS에서 import하지 않는다.
+   v9 신규 규격은 아래 후보 의미 토큰에만 둔다. 기존 HUD/Basic/Tooltip은 재사용. */
+:root {
+  --ds-dim-order-thumbnail:calc(var(--ds-dim-primitive-number-60) * 1px);
+  --ds-dim-order-gap:var(--spacing-10);
+  --ds-dim-order-image-fit:78%;
+  --ds-color-order-prep-dim:color-mix(in srgb,var(--ds-pal-primary-900) 58%,transparent);
+  --ds-dim-order-prep-blur:calc(var(--cine-detail-blur) / 2);
+  --ds-effect-order-status-shadow:0 1px 4px var(--ds-pal-primary-900);
+}
+.cine-affinity.cine-order-pickup {
+  display:flex; flex-direction:column; align-items:center;
+  width:max-content; max-width:calc(100% - 2 * var(--ds-rsp-hud-edge));
+  gap:var(--ds-dim-hud-stack-gap); pointer-events:none;
+}
+.cine-affinity.cine-order-pickup[hidden] { display:none; }
+.cine-order-pickup__items {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start;
+  gap:var(--ds-dim-order-gap); max-width:100%;
+}
+.cine-order-pickup__item {
+  display:flex; flex-direction:column; align-items:center;
+  width:var(--ds-dim-order-thumbnail); gap:var(--spacing-4);
+  position:relative; pointer-events:auto;
+}
+.cine-order-pickup__tile {
+  position:relative; isolation:isolate; overflow:hidden; display:grid; place-items:center;
+  appearance:none; border:0; padding:0;
+  width:var(--ds-dim-order-thumbnail); height:var(--ds-dim-order-thumbnail);
+  border-radius:50%; background:var(--ds-color-semantic-hud-feedback-surface);
+  box-shadow:var(--shadow-floating-soft); cursor:pointer;
+}
+.cine-order-pickup__tile:disabled {cursor:default;}
+.cine-order-pickup__tile > img {
+  width:var(--ds-dim-order-image-fit); height:var(--ds-dim-order-image-fit);
+  object-fit:contain; pointer-events:none; user-select:none;
+}
+.cine-order-pickup__dim {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:var(--ds-color-order-prep-dim);
+  backdrop-filter:blur(var(--ds-dim-order-prep-blur));
+  -webkit-backdrop-filter:blur(var(--ds-dim-order-prep-blur));
+  mask-image:conic-gradient(transparent 0deg var(--cine-order-angle),#000 var(--cine-order-angle) 360deg);
+  -webkit-mask-image:conic-gradient(transparent 0deg var(--cine-order-angle),#000 var(--cine-order-angle) 360deg);
+}
+.cine-order-pickup__item[data-ready="true"] .cine-order-pickup__dim {display:none;}
+.cine-order-pickup__status {
+  color:var(--ds-color-semantic-hud-feedback-surface);
+  font-family:var(--type-family-ui); font-size:var(--type-size-12);
+  line-height:var(--ds-type-semantic-line-height-16); font-weight:var(--type-weight-medium);
+  text-shadow:var(--ds-effect-order-status-shadow); white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.cine-order-pickup__actions {
+  position:absolute; top:100%; display:flex; justify-content:center;
+  padding-top:var(--spacing-4); gap:var(--spacing-4);
+  visibility:hidden; pointer-events:none; white-space:nowrap;
+}
+.cine-order-pickup__item[data-ready="true"]:is([data-open="true"],:has(:focus-visible)) {z-index:1;}
+.cine-order-pickup__item[data-ready="true"]:is([data-open="true"],:has(:focus-visible)) .cine-order-pickup__actions {
+  visibility:visible; pointer-events:auto;
+}
+@media (hover:hover) {
+  .cine-order-pickup__item[data-ready="true"]:hover {z-index:1;}
+  .cine-order-pickup__item[data-ready="true"]:hover .cine-order-pickup__actions {
+    visibility:visible; pointer-events:auto;
+  }
+  .cine-order-pickup__item[data-ready="true"] .cine-order-pickup__tile:hover {
+    background:var(--ds-color-semantic-hud-feedback-hover);
+  }
+}
+.cine-order-pickup__actions .cine-btn[data-order-tone="black"] {
+  --cine-btn-bg:var(--color-foundation-141414-100);
+  --cine-btn-ink:var(--ds-p-color-ffffff);
+  box-shadow:var(--shadow-floating-soft);
+  white-space:nowrap;
+}
+.cine-order-greeting { flex-direction:column; gap:var(--spacing-8); text-align:center; }
+.cine-order-greeting__copy {white-space:pre-line;}
+/* 여러 줄로 감기는 경우 액션이 다음 칩 위에 겹치지 않도록 행 사이 공간 확보.
+   신규 반응형 예외 후보: 실제 320/390 검수 및 Figma 확정 후 반영. */
+@media (max-width:599px) {
+  .cine-order-pickup__items {row-gap:calc(var(--ds-dim-order-gap) + var(--ds-rsp-button-height-sm) + var(--spacing-4));}
+}

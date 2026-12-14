@@ -3717,7 +3717,7 @@ Object.assign(A,{recplay:d=>{REC.play(+d.i);PANELS.records();toast('「'+RECS[+d
 async function filmPool(){if(FILMPOOL)return FILMPOOL;FILMPOOL=CLUBFILMS.map(f=>f.src);return FILMPOOL}
 /* 스크린 호버: 소리 켜기/끄기 버튼 */let CMX=-1,CMY=-1;addEventListener('pointermove',e=>{CMX=e.clientX;CMY=e.clientY},{passive:true});
 const CSB=document.createElement('button');CSB.id='clubsnd';CSB.type='button';CSB.style.cssText='position:fixed;z-index:5;display:none;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(246,231,204,.5);background:rgba(20,12,10,.72);color:#f6e7cc;font:500 14px/1 "Noto Sans KR",sans-serif;cursor:pointer;backdrop-filter:blur(6px);transform:translate(-50%,0)';document.body.appendChild(CSB);
-CSB.addEventListener('pointerdown',e=>e.stopPropagation(),true);CSB.onclick=e=>{e.stopPropagation();if(YTL){clubPlay();return}if(!CLV||CLVFAILED)return;CLV.muted=!CLV.muted;window.__clubMutedByUser=CLV.muted;if(!CLV.muted){CLV.volume=.375/* 12/11 서인님: 아지트 영상 소리 절반 */;const r=CLV.play();if(r&&r.catch)r.catch(()=>{})}CSB.dataset.s=''};
+CSB.addEventListener('pointerdown',e=>e.stopPropagation(),true);CSB.onclick=e=>{e.stopPropagation();if(YTL){clubPlay();return}if(!CLV||CLVFAILED)return;CLV.muted=!CLV.muted;window.__clubMutedByUser=CLV.muted;if(!CLV.muted){CLV.volume=(typeof cineClubVol==='function'?cineClubVol():.375)/* 12/11 서인님: 아지트 영상 소리 절반 */;const r=CLV.play();if(r&&r.catch)r.catch(()=>{})}CSB.dataset.s=''};
 function clubHover(){CSB.style.display='none';return;/* QA17: 호버 소리 버튼 삭제 */const on=me&&curZone(me)==='B'&&!CLUBSTOP&&window.CLUBSCR&&$('pn').hidden;if(!on){CSB.style.display='none';return}const m=CLUBSCR;m.updateMatrixWorld();const v=[[-.5,.5],[.5,.5],[-.5,-.5],[.5,-.5]].map(([a,b])=>new THREE.Vector3(a*5.52,b*3.12,0).applyMatrix4(m.matrixWorld).project(C));if(v.some(p=>p.z>1)){CSB.style.display='none';return}
  const xs=v.map(p=>(p.x+1)/2*innerWidth),ys=v.map(p=>(1-p.y)/2*innerHeight),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys),inside=CMX>=l&&CMX<=r&&CMY>=t&&CMY<=b;if(!inside&&!CSB.matches(':hover')){CSB.style.display='none';return}
  const muted=YTL?true:(!CLV||CLV.muted),st=muted?'on':'off';if(CSB.dataset.s!==st){CSB.dataset.s=st;CSB.innerHTML=lucide(muted?'volon':'voloff',18)+'<span>'+(muted?'소리 켜기':'소리 끄기')+'</span>'}CSB.style.display='inline-flex';CSB.style.left=((l+r)/2)+'px';CSB.style.top=Math.max(t+8,Math.min(b-56,b-64))+'px'}
@@ -3735,7 +3735,7 @@ if(store.get('aic.clubfilmRevision')!==6){store.set('aic.clubfilm',null);store.s
 function clubUrl(){return CLUBQUEUE[CLUBI%CLUBQUEUE.length]||CLUB_DEF}
 function clubDisplayUrl(){const value=clubUrl();return value.startsWith('data:')?'':value}
 function ytId(u){const m=String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null}
-let CLV=null,CLVSRC='',CLVTEX=null,CLVACTIVE=false,CLVFAILED=false,CLVRETRY=0,CLVSYNC=0;
+let CLV=null,CLVSRC='',CLVTEX=null,CLVACTIVE=false,CLVFAILED=false,CLVRETRY=0,CLVSYNC=0;/* 206(12/15 서인님): 아지트 영상 소리 크기 — 이 브라우저에 기억(기본 37.5%) */window.cineClubVol=()=>{try{const v=localStorage.getItem('aic.clubVol');if(v!==null&&+v>=0&&+v<=100)return +v/100}catch(e){}return .375};
 function clubSync(force=false){/* Local films advance naturally; do not seek by wall clock. */}
 function clubStart(){if(!CLV||!CLVACTIVE||CLVFAILED)return;clubSync(true);const result=CLV.play();if(result&&result.catch)result.catch(()=>{})}
 /* 유튜브 링크이거나 mp4 파일을 못 불러오면: 유튜브 영상을 스크린 자리에 겹쳐 음소거 자동재생(캔버스에 스크린 모양 구멍) */
@@ -3756,7 +3756,7 @@ function clubVid(active=false){
   const src=clubUrl();
   if(YTL)ytLayer(false);
   if(!CLV||src!==CLVSRC){if(!active)return;if(CLV){CLV.pause();CLV.removeAttribute('src');CLV.load()}if(CLVTEX)CLVTEX.dispose();
-  CLVSRC=src;CLVFAILED=false;CLVACTIVE=false;CLV=document.createElement('video');CLV.loop=true;CLV.muted=!(window.__clubWantSound&&!window.__clubMutedByUser);CLV.volume=.375/* 12/11 서인님: 아지트 영상 소리 절반 */;CLV.autoplay=true;CLV.playsInline=true;CLV.preload='auto';CLV.setAttribute('playsinline','');if(/^https?:/i.test(src))CLV.crossOrigin='anonymous';
+  CLVSRC=src;CLVFAILED=false;CLVACTIVE=false;CLV=document.createElement('video');CLV.loop=true;CLV.muted=!(window.__clubWantSound&&!window.__clubMutedByUser);CLV.volume=(typeof cineClubVol==='function'?cineClubVol():.375)/* 12/11 서인님: 아지트 영상 소리 절반 */;CLV.autoplay=true;CLV.playsInline=true;CLV.preload='auto';CLV.setAttribute('playsinline','');if(/^https?:/i.test(src))CLV.crossOrigin='anonymous';
   if(!CLUBSCR.userData.m0)CLUBSCR.userData.m0=CLUBSCR.material;
   CLVTEX=new THREE.VideoTexture(CLV);CLVTEX.minFilter=THREE.LinearFilter;CLVTEX.magFilter=THREE.LinearFilter;CLVTEX.generateMipmaps=false;CLVTEX.encoding=R.outputEncoding;/* 렌더러와 동일한 변환을 사용해 원본 영상의 밝기를 보존 */
   if(CLUBSCR.userData.videoMaterial)CLUBSCR.userData.videoMaterial.dispose();CLUBSCR.userData.videoMaterial=new THREE.MeshBasicMaterial({map:CLVTEX,toneMapped:false});
@@ -3792,7 +3792,7 @@ function clubVid(active=false){
 }
 function clubVidPos(){ytLayerPos()}
 /* 아지트: 첫 터치 때 영상 소리 켜기(브라우저 자동재생 정책상 처음엔 음소거) + 조명 어둡게 */
-addEventListener('pointerdown',()=>{if(me&&curZone(me)==='B'&&CLV&&!CLVFAILED&&CLV.muted&&!window.__clubMutedByUser){CLV.muted=false;CLV.volume=.375/* 12/11 서인님: 아지트 영상 소리 절반 */;window.__clubUnmuteT=Date.now();const r=CLV.play();if(r&&r.catch)r.catch(()=>{})}},true);
+addEventListener('pointerdown',()=>{if(me&&curZone(me)==='B'&&CLV&&!CLVFAILED&&CLV.muted&&!window.__clubMutedByUser){CLV.muted=false;CLV.volume=(typeof cineClubVol==='function'?cineClubVol():.375)/* 12/11 서인님: 아지트 영상 소리 절반 */;window.__clubUnmuteT=Date.now();const r=CLV.play();if(r&&r.catch)r.catch(()=>{})}},true);
 function clubDim(){if(!me||curZone(me)!=='B')return;HEMI.intensity=.12;if(typeof dl!=='undefined')dl.intensity=.03;CLUBG.forEach(o=>{if(o.isLight&&o.userData.i!=null)o.intensity=o.userData.i*.4})}
 function clubPlay(){
   if(!CLV||CLVFAILED){toast('아지트 영상을 불러오지 못했어요');return}
@@ -4269,7 +4269,7 @@ window.AIC={C,S,get HCH(){return HCH},doorPose:q=>doorPose(q),mk,LOOK,get BUFF()
 <script id="qa17-audio-snow">/* QA17: 아지트 음소거 = 모든 소리(레코드·영상 포함) · 겨울 거리 눈 표현 보강 */
 (function(){const base=CinemaAudio.setMuted.bind(CinemaAudio);
  window.qa17ApplyMute=function(){const m=CinemaAudio.muted;try{if(REC.g&&REC.ctx){const v=m||REC.on<0?0:.9;if(Math.abs(REC.g.gain.value-v)>.01){REC.g.gain.cancelScheduledValues(REC.ctx.currentTime);REC.g.gain.setTargetAtTime(v,REC.ctx.currentTime,.05)}}}catch(e){}
-  try{if(typeof CLV!=='undefined'&&CLV&&!CLVFAILED){const inB=me&&curZone(me)==='B',want=!m&&inB&&!CLUBSTOP;if(CLV.muted===want){CLV.muted=!want;window.__clubMutedByUser=!want;if(want)CLV.volume=.375/* 12/11 서인님: 아지트 영상 소리 절반 */}}}catch(e){}};
+  try{if(typeof CLV!=='undefined'&&CLV&&!CLVFAILED){const inB=me&&curZone(me)==='B',want=!m&&inB&&!CLUBSTOP;if(CLV.muted===want){CLV.muted=!want;window.__clubMutedByUser=!want;if(want)CLV.volume=(typeof cineClubVol==='function'?cineClubVol():.375)/* 12/11 서인님: 아지트 영상 소리 절반 */}}}catch(e){}};
  CinemaAudio.setMuted=function(v){base(v);qa17ApplyMute()};setInterval(qa17ApplyMute,400)})();
 (function(){const snowM=new THREE.MeshLambertMaterial({color:0xf3f6f9,emissive:0x56626e}),trackM=new THREE.MeshLambertMaterial({color:0xb7c1c7,emissive:0x2c3339});
  setTimeout(()=>S.traverse(o=>{if(!o.isMesh)return;if(o.name==='outdoor-snow'||o.name==='outdoor-snowbank'||o.name==='qa13-curb-snow')o.material=snowM;else if(o.name==='outdoor-snow-track')o.material=trackM}),0);
@@ -6932,6 +6932,9 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
    if(sIn||dIn){const sl=sIn?lane(p.z):null,dl=dIn?lane(z):null;if(!(sIn&&dIn&&Math.abs(sl-dl)<.05&&Math.sign(p.x-cx)===Math.sign(x-cx))){const st=[];if(sIn){if(Math.abs(p.z-sl)>.05)st.push([p.x,sl]);st.push([cx,sl])}if(dIn){if(!sIn||Math.abs(sl-dl)>.05||Math.sign(p.x-cx)!==Math.sign(x-cx))st.push([cx,dl]);st.push([x,dl])}
     const go=i=>{if(i>=st.length)return _wt.call(this,c,x,z,zone,Object.assign({},opt,{__186:1}));const [sx,sz]=st[i];return _wt.call(this,c,sx,sz,zone,{__186:1,after:()=>go(i+1)})};return go(0)}}}}}catch(e){}return _wt.apply(this,arguments)};
 })();
+</script>
+<script id="cine206-sound">/* 206(12/15 02:52 서인님): 상영관에 들어오면 영화 소리는 항상 켜짐(지난번에 껐어도) — 아지트는 기존대로 들어오면 소리를 켬(clubEnter) */
+(function(){let LZ='';setInterval(()=>{try{if(!me)return;const z=String(curZone(me));if(z!==LZ){const was=LZ;LZ=z;if(z[0]==='H'&&was[0]!=='H'&&ytMuted){$('snd').onclick();try{hudUpd()}catch(_){}}}}catch(e){}},300)})();
 </script>
 <script id="cine195-leave">/* 195(12/14 23:12 서인님): 상영 중 다른 곳 터치 → 확인 창. 잠시정지 = 영상 멈춤 + 불 켜짐(기존 일시정지 QA421) · 나가기 = 독바 「나가기」와 같은 동작 */
 window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa219stop();return}if(m.isOpen&&m.isOpen())return;m.open({notice:true,title:'영화를 그만보고 나갈까요?',description:'잠시 멈추면 불이 켜지고, 다시 「이어보기」로 볼 수 있어요.',buttons:[{label:'잠시정지',onClick:()=>{setTimeout(()=>{try{A.qa219stop()}catch(e){}},0)}},{label:'나가기',primary:true,onClick:()=>{setTimeout(()=>{try{const sp=me&&me.userData.seat;A.exithall({k:String(sp&&sp.hall||curSp&&curSp.hall||1),ok:1})}catch(e){}},0)}}]})}catch(e){}};

@@ -11,8 +11,11 @@ function qa11Route(c,x,z,zone){
  if(!free(origin)){
   /* A standing avatar can overlap the safety padding around its chair.
      Escape only through empty physical space, never through the furniture. */
-  if(rectangles.some(r=>{const b=solid(r);return origin.x>b[0]&&origin.x<b[1]&&origin.z>b[2]&&origin.z<b[3]}))return null;
-  let escape=null;for(const radius of [.15,.3,.45,.65]){const options=[];for(let k=0;k<32;k++){const angle=k*Math.PI/16,p={x:origin.x+Math.sin(angle)*radius,z:origin.z+Math.cos(angle)*radius};if(free(p)&&clear(origin,p,true))options.push(p)}if(options.length){options.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));escape=options[0];break}}
+  /* 212(12/15 서인님 「일어나 걸을 때 순간이동」): 소파 앞 발 자리가 소파 몸체 상자 가장자리 안에 걸리면 길을 못 찾아 1.5초 뒤 빈자리로 순간이동하던 문제 — 지금 서 있는 상자만 빼고(앞으로 빠져나오는 길) 다른 가구는 그대로 피함 */
+  const inside=rectangles.filter(r=>{const b=solid(r);return origin.x>b[0]&&origin.x<b[1]&&origin.z>b[2]&&origin.z<b[3]});
+  /* 가구 깊숙이(가장자리에서 0.2m 넘게) 들어가 있으면 기존처럼 길 없음 — 앞 가장자리에 발끝만 걸친 경우만 빠져나옴 */if(inside.some(r=>{const b=solid(r);return Math.min(origin.x-b[0],b[1]-origin.x,origin.z-b[2],b[3]-origin.z)>.2}))return null;
+  const clearEsc=(a,b)=>{if(rectangles.some(r=>!inside.includes(r)&&hits(a,b,solid(r))))return false;const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.16));for(let k=1;k<=n;k++)if(!inBounds({x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n}))return false;return true};
+  let escape=null;for(const radius of (inside.length?[.15,.3,.45,.65,.9,1.2]:[.15,.3,.45,.65])){const options=[];for(let k=0;k<32;k++){const angle=k*Math.PI/16,p={x:origin.x+Math.sin(angle)*radius,z:origin.z+Math.cos(angle)*radius};if(free(p)&&(inside.length?clearEsc(origin,p):clear(origin,p,true)))options.push(p)}if(options.length){options.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));escape=options[0];break}}
   if(!escape)return null;start=escape;prefix=[escape];
  }
  if(clear(start,goal))return prefix.concat([goal]);

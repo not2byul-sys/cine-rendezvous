@@ -4717,8 +4717,8 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
   CUR=el;box.appendChild(el);if(id)ytClip(el,done,more)})}
  /* 2026-12-04 유튜브 인트로 — 유튜브 자체 화면(제목·채널 표시·재생 버튼·막대)은 재생 전·일시정지·종료 때 나타난다(공식 안내). 영상 위를 가리거나 잘라내는 것은 유튜브 정책상 금지라, 플레이어를 '실제로 재생 중'일 때만 보이게 하고 그 밖(로딩·버퍼링·일시정지·종료·오류)에는 통째로 숨긴다. 끝나기 직전엔 종료 화면이 뜨기 전에 먼저 페이드아웃. 공식 매개변수만 사용(controls=0·disablekb=1·fs=0·iv_load_policy=3·rel=0·playsinline=1·enablejsapi=1·origin) */
  const YTC={apiMs:10000,startMs:15000,stallMs:12000,lead:2.2,maxMs:900000};
- const ytEl=id=>{const el=document.createElement('iframe');el.allow='autoplay; encrypted-media';el.referrerPolicy='strict-origin-when-cross-origin';el.tabIndex=-1;el.title='상영 전 영상';el.style.cssText='opacity:0;pointer-events:none';
-  el.src='https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);return el};
+ const ytEl=id=>{const el=document.createElement('iframe');el.allow='autoplay; encrypted-media';el.referrerPolicy='strict-origin-when-cross-origin';el.tabIndex=-1;el.title='상영 전 영상';el.style.cssText='opacity:0'/* 205(12/15 서인님): 상영 전 뉴스도 마우스를 올리거나 누르면 유튜브 UI */;
+  el.src='https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&controls=1&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);return el};
  const rm=el=>{try{el.__ytKill&&el.__ytKill()}catch(e){}el.remove()};
  function ytClip(el,done,more){const T0=performance.now();let pl=null,ready=0,seen=0,over=0,held=0,shown=0,good=T0,t1=0,iv=0,last=-9,snd=null,noSnd=0,unT=0,rs=0,tap=0;
   const vol=()=>Math.round(VOL()*100);
@@ -4729,7 +4729,7 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
   const sync=()=>{try{const want=!(MUTED()||NOAUTO||noSnd);if(want!==snd){snd=want;if(want){unT=performance.now();pl.unMute();pl.setVolume(vol())}else pl.mute()}else if(want&&Math.abs(pl.getVolume()-vol())>2)pl.setVolume(vol())}catch(e){}};
   const recover=()=>{if(rs>=3)return;rs++;try{if(performance.now()-unT<2500){noSnd=1;snd=null;pl.mute()}pl.playVideo()}catch(e){}};
   const state=s=>{if(over||s===last)return;last=s;
-   if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents='none'}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}
+   if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents=''/* 205: 재생이 시작돼도 유튜브 UI 조작은 그대로 */}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}
    else if(s===0)end(1);
    else{if(!(held&&seen&&s===2))show(0)/* 12/11 칸반 26: 관객이 일시정지한 동안에는 보던 화면을 그대로 둔다(가리지 않고 유튜브 자체 정지 화면 그대로) */;if(s===2&&!held&&seen)recover()}};
   const boot=()=>{try{pl=new window.YT.Player(el,{events:{onReady:()=>{ready=1;try{pl.mute();pl.playVideo()}catch(e){}},onStateChange:e=>state(e.data),onError:()=>end(1)}})}catch(e){end(1)}};
@@ -6935,6 +6935,9 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 </script>
 <script id="cine206-sound">/* 206(12/15 02:52 서인님): 상영관에 들어오면 영화 소리는 항상 켜짐(지난번에 껐어도) — 아지트는 기존대로 들어오면 소리를 켬(clubEnter) */
 (function(){let LZ='';setInterval(()=>{try{if(!me)return;const z=String(curZone(me));if(z!==LZ){const was=LZ;LZ=z;if(z[0]==='H'&&was[0]!=='H'&&ytMuted){$('snd').onclick();try{hudUpd()}catch(_){}}}}catch(e){}},300)})();
+</script>
+<script id="cine205-ytui">/* 205(12/15 02:52 서인님): 스크린에 마우스를 올리면(기존 QA78) · 모바일은 누르면 유튜브 재생 막대가 보이게 — 누르면 4초 동안 가림막을 풀고 화면 전체를 보여 줌(그 사이 다시 누르면 유튜브 조작). 스크린 밖 터치는 195 */
+(function(){const c=document.getElementById('cine'),sh=document.getElementById('shield');if(!c||!sh)return;let t=0;const on=()=>{c.classList.add('cine-yt-ui');clearTimeout(t);t=setTimeout(()=>c.classList.remove('cine-yt-ui'),4000)};sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')on()});c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&c.classList.contains('cine-yt-ui'))on()},true)})();
 </script>
 <script id="cine195-leave">/* 195(12/14 23:12 서인님): 상영 중 다른 곳 터치 → 확인 창. 잠시정지 = 영상 멈춤 + 불 켜짐(기존 일시정지 QA421) · 나가기 = 독바 「나가기」와 같은 동작 */
 window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa219stop();return}if(m.isOpen&&m.isOpen())return;m.open({notice:true,title:'영화를 그만보고 나갈까요?',description:'잠시 멈추면 불이 켜지고, 다시 「이어보기」로 볼 수 있어요.',buttons:[{label:'잠시정지',onClick:()=>{setTimeout(()=>{try{A.qa219stop()}catch(e){}},0)}},{label:'나가기',primary:true,onClick:()=>{setTimeout(()=>{try{const sp=me&&me.userData.seat;A.exithall({k:String(sp&&sp.hall||curSp&&curSp.hall||1),ok:1})}catch(e){}},0)}}]})}catch(e){}};

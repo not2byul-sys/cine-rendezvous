@@ -6,14 +6,14 @@ test('pre-show news defaults to the requested YouTube video',()=>{
 });
 
 test('pre-show YouTube embed uses documented parameters and starts hidden and non-interactive',()=>{
-  for(const k of ['autoplay=1','mute=1','controls=0','disablekb=1','fs=0','iv_load_policy=3','rel=0','playsinline=1','enablejsapi=1','origin=']){
+  /* 205(12/15 02:52 서인님): 상영 전 뉴스도 유튜브 UI(controls=1) · 조작 가능 */for(const k of ['autoplay=1','mute=1','controls=1','disablekb=1','fs=0','iv_load_policy=3','rel=0','playsinline=1','enablejsapi=1','origin=']){
     assert(source.includes(k),k);
   }
-  assert(source.includes("el.style.cssText='opacity:0;pointer-events:none'"));
+  assert(source.includes("el.style.cssText='opacity:0'/* 205"));
 });
 
 test('pre-show YouTube player is shown only while playing and hidden otherwise',()=>{
-  assert(source.includes("if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents='none'}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}"));
+  assert(source.includes("if(s===1){seen=1;if(tap){tap=0;el.style.pointerEvents=''/* 205: 재생이 시작돼도 유튜브 UI 조작은 그대로 */}good=performance.now();if(!t1)t1=good;if(!held){show(1);sync()}}"));
   assert(source.includes("else if(s===0)end(1);"));
   /* 12/11 서인님 지시(칸반 26): 관객이 직접 일시정지한 동안(held)만 보던 화면을 남긴다. 그 밖의 비재생 상태는 그대로 숨김 */
   assert(source.includes("else{if(!(held&&seen&&s===2))show(0)"));

@@ -10,8 +10,9 @@
   const frame=E('div','cine-dialog-frame');
   if(kind==='notice'){frame.dataset.kind='notice';if(footer.querySelectorAll('button').length>2)frame.dataset.alertActions='stack';}
   const header=E('header','cine-dialog-header'),heading=E('div','cine-dialog-heading');
-  const h=E('h2','cine-dialog-title',title);heading.append(h);
-  if(description)heading.append(E('p','cine-dialog-description',description));
+  /* 154(GPT 7683359860): 제목 없는 Alert 는 첫 줄을 제목으로 올리지 않는다 — 메시지는 본문 역할(15/22 · 가운데), 시각 제목 없음 */
+  if(title){const h=E('h2','cine-dialog-title',title);heading.append(h)}else if(kind==='notice')frame.dataset.titleless='true';
+  if(description){const p=E('p','cine-dialog-description',description);p.id='cine-pd-'+Math.random().toString(36).slice(2,8);heading.append(p);frame.dataset.describedby=p.id}
   header.append(heading);frame.append(header);
   if(body){body.classList.add('cine-dialog-body');frame.append(body);}
   footer.classList.add('cine-dialog-footer');
@@ -55,13 +56,13 @@
    body=fm;
   }else if(opts.pattern==='notice'){
    if(!tx)return false;
-   const text=tx.textContent.trim();if(!title){const parts=text.split('\n');title=parts.shift()||'';description=parts.join('\n');}else description=text;
-   if(!title)return false;
+   const text=tx.textContent.trim();description=text;/* 154: 제목 없으면 전체를 메시지로(제목 승격 없음) */
+   if(!title&&!text)return false;
   }else return false;
   const frame=makeFrame(title,description,footer,body,opts.pattern);
   const buttons=[...footer.querySelectorAll('button')];const cancel=Number.isInteger(opts.closeIndex)?buttons[opts.closeIndex]:buttons.find(b=>!b.classList.contains('pri'));
   if(!opts.locked&&cancel&&!(opts.pattern==='notice'&&!cancel.classList.contains('pri')))closeIcon(frame,()=>cancel.click());/* 154: 안내(notice)는 하단 취소 버튼과 X 중복 금지. Form 은 그대로 */
-  root.dataset.cinePattern=opts.pattern;root.setAttribute('role','dialog');root.setAttribute('aria-label',title);root.setAttribute('aria-modal','true');root.replaceChildren(frame);
+  root.dataset.cinePattern=opts.pattern;root.setAttribute('role','dialog');root.setAttribute('aria-label',title||opts.ariaLabel||'안내');if(frame.dataset.describedby)root.setAttribute('aria-describedby',frame.dataset.describedby);root.setAttribute('aria-modal','true');root.replaceChildren(frame);
   return true;
  }
  window.CinePatternDialog={sheet,view};

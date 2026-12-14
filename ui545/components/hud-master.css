@@ -3,7 +3,7 @@
 /* 70px is the existing measured dock item width (G4 Figma 543:5337); exact Figma token binding pending. */
 .cine-hud-item{--cine-dock-item-width:70px}
 .cine-hud-dock,.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-dropdown,.cine-hud-action{
- box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);color:var(--cine-cream);
+ box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);color:var(--ds-color-semantic-text-title-on-dark);
 }
 .cine-hud-dock,.cine-hud-channel,.cine-hud-dropdown,.cine-hud-glass-control,.cine-hud-action[data-style="liquid"],
 #ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"],#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown,#ui545 .vc-hud :is(.vc-system,.vc-zone-left)>.cine-hud-glass-control.vc-glass{
@@ -15,9 +15,9 @@
 }
 .cine-hud-dock,#ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]{display:flex;width:min(var(--cine-dock-limit,100%),var(--cine-dock-width,376px));height:var(--cine-hud-height);min-height:var(--cine-hud-height);gap:var(--cine-hud-gap);padding:var(--cine-hud-padding);border-radius:var(--cine-hud-radius);align-items:center;justify-content:center;background:var(--hud-c-bg,var(--ds-color-semantic-liquid-surface));backdrop-filter:var(--hud-c-blur,blur(var(--effect-blur-18)) saturate(1.8));-webkit-backdrop-filter:var(--hud-c-blur,blur(var(--effect-blur-18)) saturate(1.8))}
 .cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action{appearance:none;margin:0;cursor:pointer}
-.cine-hud-item,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item{display:flex;flex:1 1 var(--cine-dock-item-width);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:var(--cine-hud-gap);height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);width:var(--cine-dock-item-width);max-width:var(--cine-dock-item-width);padding:var(--spacing-2) var(--spacing-0);border:0;border-radius:var(--cine-hud-item-radius);background:transparent;color:var(--cine-cream);font-family:var(--type-family-ui);font-size:var(--type-size-10);line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-10)}
+.cine-hud-item,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item{display:flex;flex:1 1 var(--cine-dock-item-width);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:var(--cine-hud-gap);height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);width:var(--cine-dock-item-width);max-width:var(--cine-dock-item-width);padding:var(--spacing-2) var(--spacing-0);border:0;border-radius:var(--cine-hud-item-radius);background:transparent;color:var(--ds-color-semantic-text-title-on-dark);font-family:var(--type-family-ui);font-size:var(--type-size-10);line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-10)}
 .cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>img{display:block;width:var(--cine-hud-icon);height:var(--cine-hud-icon);flex:none}
-.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[data-context-primary],#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item[aria-pressed="true"]{background:var(--cine-cream);color:var(--cine-wine)}
+.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[data-context-primary],#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item[aria-pressed="true"]{background:var(--ds-color-semantic-surface-light);color:var(--cine-wine)}
 .cine-hud-channel,.cine-hud-option,#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-0);font-weight:var(--type-weight-medium);font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);letter-spacing:var(--type-tracking-13);text-align:left}
 .cine-hud-channel,#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel{width:var(--size-hud-channel-width-112);height:var(--size-hud-control-height);min-height:var(--size-hud-control-height);padding:var(--spacing-0) var(--spacing-12);border-radius:var(--cine-pill-radius)}
 .cine-hud-channel>svg{width:14px;height:14px;flex:none}
@@ -27,7 +27,7 @@
 .cine-hud-dropdown,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown{display:flex;flex-direction:column;width:var(--size-hud-channel-dropdown-width-144);padding:var(--spacing-4);border-radius:var(--radius-16);gap:var(--spacing-0)}
 .cine-hud-action{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;white-space:nowrap;font-family:var(--type-family-ui);gap:var(--ds-rsp-button-gap);height:var(--ds-rsp-button-height-md);padding:var(--spacing-0) var(--ds-rsp-button-padding-x-md);border-radius:var(--ds-rsp-button-radius-pill);font-size:var(--ds-rsp-button-font-size-md);line-height:var(--ds-rsp-button-line-height-md);font-weight:var(--type-weight-regular)/* 12/12 01:26 서인님: HUD 액션 버튼 글자 400(Regular) — Figma 역반영 필요 */;letter-spacing:var(--cine-type-tracking-zero);--hud-overlay:transparent;background-image:linear-gradient(var(--hud-overlay),var(--hud-overlay))}
 
-.cine-hud-action[data-style="emphasis"]{border:0;background-color:var(--cine-cream);color:var(--cine-burgundy);opacity:calc(var(--opacity-action-emphasis) / 100);--hud-hover:var(--color-action-emphasis-hover);--hud-pressed:var(--color-action-emphasis-pressed)}
+.cine-hud-action[data-style="emphasis"]{border:0;background-color:var(--ds-color-semantic-surface-light);color:var(--cine-burgundy);opacity:calc(var(--opacity-action-emphasis) / 100);--hud-hover:var(--color-action-emphasis-hover);--hud-pressed:var(--color-action-emphasis-pressed)}
 .cine-hud-action[data-style="liquid"]{color:var(--ds-color-semantic-liquid-ink);--hud-hover:var(--ds-color-semantic-liquid-hover);--hud-pressed:var(--ds-color-semantic-liquid-pressed);--cine-action-glass-background:linear-gradient(var(--hud-overlay),var(--hud-overlay)),var(--ds-color-semantic-liquid-surface);--cine-action-glass-filter:blur(var(--effect-blur-18)) saturate(1.8);--cine-action-glass-shadow:inset var(--effect-offset-0) var(--effect-offset-0) var(--effect-blur-0) var(--stroke-width-1) var(--ds-color-semantic-liquid-line),var(--shadow-floating-strong)}
 /* Figma stroke is inside the button bounds; preserve the measured content
    width without counting border twice in an auto-width action. */
@@ -41,7 +41,7 @@
 [data-cine-preview] .cine-hud-action[data-preview-state="hover"]{--hud-overlay:var(--hud-hover)}
 [data-cine-preview] .cine-hud-action[data-preview-state="pressed"]{--hud-overlay:var(--hud-pressed)}
 .cine-hud-action:disabled{opacity:calc(var(--opacity-action-disabled) / 100);cursor:default;--hud-overlay:transparent}
-:is(.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action):focus-visible{outline:calc(var(--ds-dim-primitive-number-2) * 1px) solid var(--cine-cream);outline-offset:var(--spacing-2)}
+:is(.cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action):focus-visible{outline:calc(var(--ds-dim-primitive-number-2) * 1px) solid var(--ds-color-semantic-border-strong);outline-offset:var(--spacing-2)}
 /* Channel counts, selected states and live actions come from caller data.
    No game controls, navigation, account or network mutations are introduced. */
 
@@ -50,7 +50,7 @@
  * Legacy runtime selectors retain only placement and event hooks here;
  * their redundant declarations are inventoried for G5 rather than deleted.
  * Existing exact SVG paths and callbacks are intentionally reused. */
-#ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-dock-limit:calc(100% - 2 * var(--spacing-12));--cine-dock-width:376px;max-width:var(--cine-dock-limit);min-width:0;color:var(--cine-cream)}
+#ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-dock-limit:calc(100% - 2 * var(--spacing-12));--cine-dock-width:376px;max-width:var(--cine-dock-limit);min-width:0;color:var(--ds-color-semantic-text-title-on-dark)}
 #ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock{--cine-dock-width:302px}
 /* 12/11 20:00 서인님 제보: 상영관용 독바 폭(302 = 항목 4개 기준)에 아지트 · 복도는 항목이 5개라 「로비로 나가기」 글자가 칸을 넘쳐 바깥 여백을 먹었다 → 항목이 5개인 독바는 로비 독바(항목 5개)와 같은 폭 376 을 쓴다 */
 #ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock:has(>.cine-hud-item:nth-child(5)){--cine-dock-width:376px}
@@ -58,7 +58,7 @@
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg:not([data-figma-playing-icon]){stroke-width:var(--cine-hud-icon-stroke)}
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[hidden],#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown[hidden]{display:none}
 #ui545 .vc-hud .vc-channel.cine-hud-channel>img{width:var(--type-size-14);height:var(--type-size-14);flex:none}
-#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{font-family:var(--type-family-ui);color:var(--cine-cream);white-space:nowrap}
+#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{font-family:var(--type-family-ui);color:var(--ds-color-semantic-text-title-on-dark);white-space:nowrap}
 @media(hover:hover){#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item:not(:disabled):not([aria-pressed="true"]):not([data-context-primary]):hover,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option:not(:disabled):not([aria-selected="true"]):hover{background:var(--cine-hud-hover)}}
 
 /* Live system controls and channel retain the shared glass through interaction states. */
@@ -71,11 +71,11 @@
 .cine-affinity{position:fixed;z-index:31;top:var(--cine-affinity-top);left:50%;transform:translateX(-50%);display:inline-flex;justify-content:center;max-width:calc(100% - var(--spacing-24));font-family:var(--type-family-ui)}
 .cine-affinity[hidden]{display:none}
 .cine-affinity__hud{appearance:none;display:flex;align-items:center;gap:var(--spacing-8);height:var(--size-hud-control-height);max-width:100%;padding:var(--spacing-0) var(--spacing-12);border:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);border-radius:var(--cine-pill-radius);background:var(--ds-color-semantic-liquid-surface);color:var(--ds-color-semantic-liquid-ink);font-family:inherit;font-size:var(--type-size-13);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-13);white-space:nowrap;cursor:help;box-shadow:var(--shadow-floating-strong);backdrop-filter:blur(var(--effect-blur-18)) saturate(1.8);-webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(1.8)}
-.cine-affinity__hud:focus-visible{outline:calc(var(--stroke-width-1)*2) solid var(--ds-p-color-f5ebdf);outline-offset:var(--spacing-2)}
+.cine-affinity__hud:focus-visible{outline:calc(var(--stroke-width-1)*2) solid var(--ds-color-semantic-border-strong);outline-offset:var(--spacing-2)}
 .cine-affinity__eye{stroke-width:calc(var(--stroke-width-1)*2)}
 .cine-affinity__name{overflow:hidden;text-overflow:ellipsis;max-width:var(--size-hud-channel-width-112)}
 .cine-affinity__gauge{flex:0 1 var(--size-hud-channel-width-112);width:var(--size-hud-channel-width-112);min-width:var(--spacing-32);height:var(--spacing-8);border-radius:var(--cine-pill-radius);background:var(--ds-p-color-f5ebdf33);overflow:hidden}
-.cine-affinity__fill{display:block;height:100%;border-radius:inherit;background:var(--ds-p-color-f5ebdf);transition:width .25s ease}
+.cine-affinity__fill{display:block;height:100%;border-radius:inherit;background:var(--ds-color-semantic-surface-light);transition:width .25s ease}
 .cine-affinity__stage{font-size:var(--type-size-12);letter-spacing:var(--type-tracking-12)}
 .cine-affinity__tip{display:none;position:absolute;top:calc(100% + var(--spacing-8));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - var(--spacing-32));height:auto;padding:var(--spacing-8) var(--spacing-12);font-size:var(--type-size-12);white-space:normal;text-align:center}
 @media(hover:hover){.cine-affinity:hover .cine-affinity__tip{display:inline-flex}}

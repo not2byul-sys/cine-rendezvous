@@ -12,7 +12,7 @@
 @media(max-width:480px){.cine-empty:has(>.cine-btn){grid-template-columns:minmax(0,max-content)}}
 .cine-label-row,.cine-list-row {
  display:flex;align-items:center;gap:var(--cine-size-list-row-gap);padding:var(--ds-dim-size-list-row-padding-y) var(--cine-size-list-row-padding-x);border-radius:var(--cine-size-modal-control-radius);
- background:transparent;border:var(--stroke-width-1) solid var(--color-border-cream-30);width:100%;
+ background:transparent;border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default);width:100%;
 }
 .cine-label-row {
  height:var(--size-modal-list-row-height-58);text-align:left;color:var(--ds-color-semantic-modal-muted);
@@ -29,7 +29,7 @@
 .cine-label-row:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .cine-list-row{border-color:var(--cine-hud-line)}
 .cine-list-row__text{display:flex;flex-direction:column;gap:var(--spacing-6);flex:1;min-width:0;word-break:keep-all;overflow-wrap:break-word}
-.cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-14);color:var(--cine-cream)}
+.cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-14);color:var(--ds-color-semantic-text-title-on-dark)}
 .cine-list-row__description{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
 .cine-list-row>.cine-btn,.cine-list-row>.cine-icon-btn{flex:none}
 /* 144(Modal v1.1 · 수첩 소문): Oatmeal200 카드 R18 · 안쪽 14/16/12 · 세로 stack 4. 밝은 면이라 White Alpha 를 쓰지 않는다 */
@@ -78,7 +78,7 @@
 
 /* 슬롯 전체가 하나의 선택 버튼일 때(주문 등): 버튼은 외형을 갖지 않고 슬롯 마스터의 배경 · 테두리 · 상태를 그대로 쓴다. */
 .cine-slot__action{display:flex;flex-direction:column;align-items:stretch;flex:1;min-width:0;width:100%;padding:var(--spacing-0);border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;overflow:hidden}
-.cine-slot__action:focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:-2px}
+.cine-slot__action:focus-visible{outline:2px solid var(--ds-color-semantic-border-strong);outline-offset:-2px}
 .cine-slot__action:disabled{cursor:default}
 /* Figma hover/delete is a measured overlay. Actual consumers must expose
    independent delete and select actions, reserve accessible touch targets,
@@ -93,6 +93,6 @@
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__label{width:100%;padding:var(--spacing-0);align-items:center;background:none}
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__name{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;/* 12/13 서인님: 이름은 무조건 한 줄(넘치면 말줄임 · 마우스를 올리면 전체 이름 툴팁 — editor.js showTip), 글자 한 단계 작게(12 → 11) · 레귤러 400 토큰. 이전 사용성 158 두 줄 규칙 삭제 */font-size:var(--type-size-11);line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 .cine-slot__empty{color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-24)}
-.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]):focus-visible{outline:2px solid var(--cine-cream);outline-offset:-2px}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]):focus-visible{outline:2px solid var(--ds-color-semantic-border-strong);outline-offset:-2px}
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"])[aria-pressed="true"]{outline:var(--ds-dim-slot-selected-ring-width) solid var(--ds-color-semantic-slot-selected-ring);outline-offset:calc(var(--ds-dim-slot-selected-ring-width) * -1)} /* 143: 슬롯 공통 Selected */
 @media(max-width:760px){.cine-slot[data-variant="editor-character"]{height:112px}.cine-slot[data-variant="editor-character"] .cine-slot__media{height:96px}}

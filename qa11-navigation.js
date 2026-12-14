@@ -41,8 +41,10 @@ function qa11SeatExit(c,sp){
  /* 12/12 서인님(앉고 설 때 크기가 달라 보임): 옆으로 0.8m 비켜 서면 카메라와의 거리가 바뀌어 커 보였다 → 앉기 전 섰던 자리(의자 앞 발 위치)를 먼저, 막혀 있을 때만 옆 · 뒤로 */
  const sc=(c.scale&&c.scale.x)||1,foot=Math.max(0,(sp.seatFront==null?.26:sp.seatFront)-.30*sc)+.385*sc;
  const tries=[[foot,0]];for(const radius of [.8,1,1.3,1.6])for(const turn of [Math.PI/2,-Math.PI/2,0,Math.PI,.45,-.45,2.3,-2.3])tries.push([radius,turn]);
+ /* 84(12/14 피클 7695868980): 설계 발 자리는 좌석 자신의 가구 사각형을 빼고 판정(전역 blocked 는 그 사각형까지 막아 29석이 0.8~0.9m 옆으로 섰음) — 다른 가구는 그대로 막음 */
+ const own=(x,z,m=.15)=>rects.some(r=>x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m)/* 다른 가구와는 0.15m 여유 — 테이블 · 벽이 바로 앞이면 기존처럼 옆 · 뒤로 */;
  for(const [radius,turn] of tries){const angle=sp.rot+turn,x=sp.x+Math.sin(angle)*radius,z=sp.z+Math.cos(angle)*radius,b=bounds(sp.zone,x,z);
-  if(!b||zoneOf(x,z,level)!==sp.zone||x<b[0]||x>b[1]||z<b[2]||z>b[3]||blocked(x,z,level))continue;
+  if(!b||zoneOf(x,z,level)!==sp.zone||x<b[0]||x>b[1]||z<b[2]||z>b[3]||(radius===foot&&turn===0?own(x,z):blocked(x,z,level)))continue;
   const steps=Math.ceil(radius/.04);let clear=true;for(let k=1;k<=steps&&clear;k++){const px=origin.x+(x-origin.x)*k/steps,pz=origin.z+(z-origin.z)*k/steps;if(rects.some(r=>px>r[0]&&px<r[1]&&pz>r[2]&&pz<r[3]))clear=false}
   if(clear){c.position.x=x;c.position.z=z;return true}
  }

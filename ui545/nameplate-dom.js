@@ -14,6 +14,8 @@
  const getLayer=()=>{if(layer&&layer.isConnected)return layer;layer=D.getElementById('cine-nameplate-layer');if(!layer){layer=D.createElement('div');layer.id='cine-nameplate-layer';layer.className='cine-nameplate-layer';layer.setAttribute('aria-hidden','true');const bl=D.getElementById('cine-bubble-layer'),cv=typeof R!=='undefined'&&R&&R.domElement;if(bl)bl.before(layer);else if(cv&&cv.parentNode===D.body)cv.after(layer);else D.body.prepend(layer)}return layer};
  const OCC={list:null,at:0};
  const occList=()=>{const now=performance.now();if(OCC.list&&now-OCC.at<20000)return OCC.list;const L=[];try{S.traverse(x=>{if(!x.isMesh||x.isSprite||x.isInstancedMesh||!x.material)return;const m=Array.isArray(x.material)?x.material[0]:x.material;if(!m||m.visible===false||m.transparent)return;for(let p=x;p;p=p.parent)if(p.userData&&(p.userData.legs||p.userData.displayName))return;if(!x.geometry.boundingSphere)x.geometry.computeBoundingSphere();if(x.geometry.boundingSphere.radius<.3)return;L.push(x)})}catch(e){}OCC.list=L;OCC.at=now;return L};
+ /* 197(12/14 서인님): 앞사람(캐릭터) 몸에도 가려지게 — 캐릭터 메시는 따로 모아 2초마다 갱신, 그 이름표 주인 몸은 빼고 검사 */const CH={list:null,at:0};const charList=()=>{const now=performance.now();if(CH.list&&now-CH.at<2000)return CH.list;const L=[];try{S.traverse(x=>{if(!x.isMesh||x.isSprite||!x.material)return;const m=Array.isArray(x.material)?x.material[0]:x.material;if(!m||m.visible===false||m.transparent)return;let own=null;for(let p=x;p;p=p.parent)if(p.userData&&(p.userData.legs||p.userData.displayName)){own=p;break}if(own)L.push(x)})}catch(e){}CH.list=L;CH.at=now;return L};
+ const ownedBy=(o,a)=>{for(let p=o;p;p=p.parent)if(p===a)return true;return false};
  function make(t){const u=t.userData,el=D.createElement('span');el.className='cine-nameplate cine-nameplate--world';if(u.npMe){const b=D.createElement('span');b.className='cine-self-badge';b.textContent='나';el.append(b)}const s=D.createElement('span');s.className='cine-nameplate__text';s.textContent=String(u.npText||'');el.append(s);el.style.visibility='hidden';getLayer().append(el);return {el,h:0}}
  function adopt(t){if(MAP.has(t)||!t.userData||t.userData.npText==null)return;t.material.visible=false;MAP.set(t,make(t))}
  window.cineNameplateAdopt=adopt;
@@ -28,7 +30,7 @@
    const u=t.userData,px=u.px||[0,27],pad=(u.pad||[0,0])[1],th=px[1]*(inH?.926:(u.tk||1))/* 94: 상영관은 .926 만(로비 거리 단계 tk 와 섞지 않음) */,sx=(V2.x+1)/2*W,sy=(1-V2.y)/2*H,bottom=sy+t.center.y*th-pad*th,body=th*(1-2*pad);
    if(sx<-200||sx>W+200||bottom<-80||bottom>H+200){hide();return}
    const mine=typeof me!=='undefined'&&t.parent===me;
-   if(!mine){if(!r.occAt||now-r.occAt>250){r.occAt=now;const d=V.clone().sub(cam),len=d.length();ORC.set(cam,d.normalize());ORC.far=Math.max(.1,len-.45);r.occ=ORC.intersectObjects(occList(),false).length>0}if(r.occ){hide();return}}
+   if(!mine){if(!r.occAt||now-r.occAt>250){r.occAt=now;const d=V.clone().sub(cam),len=d.length();ORC.set(cam,d.normalize());ORC.far=Math.max(.1,len-.45);r.occ=ORC.intersectObjects(occList(),false).length>0||ORC.intersectObjects(charList(),false).some(h=>h.object.visible&&!ownedBy(h.object,t.parent))}if(r.occ){hide();return}}
    if(!r.h||now-(r.hAt||0)>1000){r.hAt=now;r.h=el.offsetHeight||r.h||27}
    const f=body/(r.h||27);
    el.style.transform='translate3d('+sx.toFixed(1)+'px,'+bottom.toFixed(1)+'px,0) translate(-50%,-100%) scale('+f.toFixed(3)+')';

@@ -16,7 +16,7 @@
  const occList=()=>{const now=performance.now();if(OCC.list&&now-OCC.at<20000)return OCC.list;const L=[];try{S.traverse(x=>{if(!x.isMesh||x.isSprite||x.isInstancedMesh||!x.material)return;const m=Array.isArray(x.material)?x.material[0]:x.material;if(!m||m.visible===false||m.transparent)return;for(let p=x;p;p=p.parent)if(p.userData&&(p.userData.legs||p.userData.displayName))return;if(!x.geometry.boundingSphere)x.geometry.computeBoundingSphere();if(x.geometry.boundingSphere.radius<.3)return;L.push(x)})}catch(e){}OCC.list=L;OCC.at=now;return L};
  /* 197(12/14 서인님): 앞사람(캐릭터) 몸에도 가려지게 — 캐릭터 메시는 따로 모아 2초마다 갱신, 그 이름표 주인 몸은 빼고 검사 */const CH={list:null,at:0};const charList=()=>{const now=performance.now();if(CH.list&&now-CH.at<2000)return CH.list;const L=[];try{S.traverse(x=>{if(!x.isMesh||x.isSprite||!x.material)return;const m=Array.isArray(x.material)?x.material[0]:x.material;if(!m||m.visible===false||m.transparent)return;let own=null;for(let p=x;p;p=p.parent)if(p.userData&&(p.userData.legs||p.userData.displayName)){own=p;break}if(own)L.push(x)})}catch(e){}CH.list=L;CH.at=now;return L};
  const ownedBy=(o,a)=>{for(let p=o;p;p=p.parent)if(p===a)return true;return false};
- function make(t){const u=t.userData,el=D.createElement('span');el.className='cine-nameplate cine-nameplate--world';if(u.npMe){const b=D.createElement('span');b.className='cine-self-badge';b.textContent='나';el.append(b)}const s=D.createElement('span');s.className='cine-nameplate__text';s.textContent=String(u.npText||'');el.append(s);el.style.visibility='hidden';getLayer().append(el);return {el,h:0}}
+ function make(t){const u=t.userData,el=D.createElement('span');el.className='cine-nameplate cine-nameplate--world';if(u.npMe){const b=D.createElement('span');b.className='cine-self-badge';b.textContent='나';el.append(b)}const s=D.createElement('span');s.className='cine-nameplate__text';s.textContent=String(u.npText||'');el.append(s);el.style.visibility='hidden';getLayer().append(el);return {el,h:0,tx:s,txt:String(u.npText||'')}}
  function adopt(t){if(MAP.has(t)||!t.userData||t.userData.npText==null)return;t.material.visible=false;MAP.set(t,make(t))}
  window.cineNameplateAdopt=adopt;
  /* 기존에 만들어진 이름표도 1초마다 찾아 붙임(이름표를 새로 만드는 경로가 여럿 — 간식 이모지 · 안내원 등) */
@@ -25,6 +25,7 @@
  function tick(){if(shot||typeof C==='undefined'||!C)return;scan();const H=innerHeight,W=innerWidth,cam=C.position,inH=typeof space==='number'&&space>0,now=performance.now();
   MAP.forEach((r,t)=>{const el=r.el,hide=()=>{if(el.style.visibility!=='hidden')el.style.visibility='hidden'};
    if(!t.parent){el.remove();MAP.delete(t);return}
+   /* 94 · 193(GPT 7699907603 · 서인님 12/14 23:12): 간식을 먹기 시작 · 바꿈 · 끝낼 때 이름표 글자(이름 + 간식 이모지)가 바뀌면 DOM 글자도 맞춤 — 바뀐 때만 */{const nt=String(t.userData.npText||'');if(nt!==r.txt){r.txt=nt;r.tx.textContent=nt;r.hAt=0}}
    if(!visChain(t)||!(t.material.opacity>.01)){hide();return}
    t.getWorldPosition(V);const dist=cam.distanceTo(V);V2.copy(V).project(C);if(V2.z>1){hide();return}
    const u=t.userData,px=u.px||[0,27],pad=(u.pad||[0,0])[1],th=px[1]*(inH?.926:(u.tk||1))/* 94: 상영관은 .926 만(로비 거리 단계 tk 와 섞지 않음) */,sx=(V2.x+1)/2*W,sy=(1-V2.y)/2*H,bottom=sy+t.center.y*th-pad*th,body=th*(1-2*pad);

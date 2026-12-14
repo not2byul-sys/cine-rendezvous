@@ -182,9 +182,14 @@ window.QA484Q=safe(()=>localStorage.getItem('aic.quality'),'')||'auto';
   const v=top==null?'':top+'px';if(D.body.style.getPropertyValue('--cine-toast-top')!==v){if(v)D.body.style.setProperty('--cine-toast-top',v);else D.body.style.removeProperty('--cine-toast-top')}
   if(D.querySelector('dialog[open],#qa338v[data-cine-pattern],.qa134-bg[data-cine-pattern]')){const a=D.querySelector('.cine-affinity[data-open="true"]');if(a)a.dataset.open='false'}});
  setInterval(stack,300);addEventListener('resize',stack);safe(()=>visualViewport&&visualViewport.addEventListener('resize',stack));}
-/* 183(12/14 서인님): 착석 → 간식 선택 모달(설정 모달과 같은 스펙 · 1개만). 「안 먹을래요」로 닫음 */const SNACKS183=[['🍿','팝콘'],['🥤','콜라'],['🌭','핫도그'],['🍫','초콜릿'],['☕','커피'],['🍷','와인']];
-function openSnackPick(cb){let done=false;const fin=v=>{if(done)return;done=true;safe(()=>cb(v))};const content=E('div','vc-settings cine-content-stack'),g=E('div','vc-settings-group cine-content-section');g.setAttribute('role','group');g.setAttribute('aria-label','간식');const body=E('div','cine-content-section__body');for(const [em,nm] of SNACKS183){const row=settingsRow(em+'  '+nm,'',()=>{fin(em);modal.close()},E('span'));row.dataset.snack=em;body.append(row)}g.append(body);content.append(g);
- modal.open({listPattern:'content',title:'간식을 고르세요',description:'의자에 앉으면 영화가 시작됩니다. 상영되는 동안 드실 간식을 선택하실 수 있어요.',content,hideClose:true,buttons:[{label:'안 먹을래요',onClick:()=>{fin(null)}}],onClose:()=>fin(null)})}
+/* 183 · 191 · 192(12/14 서인님): 간식 창 — 설정 모달과 같은 스펙 · 1개만 고름. 목록 = 내가 가진 간식(없으면 「구매한 간식이 없어요.」). 착석 때는 영화가 곧 시작된다는 흐름(191), 상영관 독바 「간식」도 같은 창(192) */
+function openSnackPick(cb,opt){opt=opt||{};const seat=opt.mode!=='dock';let done=false;const fin=v=>{if(done)return;done=true;safe(()=>cb(v))};
+ const ord=safe(()=>qa117Ord().filter(([it])=>!isFlower(it.k)),[]),items=(safe(()=>U.inv.data.snack(),[])||[]).filter(x=>!x.flower);
+ const content=E('div','vc-settings cine-content-stack');
+ if(items.length){const g=E('div','vc-settings-group cine-content-section');g.setAttribute('role','group');g.setAttribute('aria-label','내 간식');const body=E('div','cine-content-section__body');
+  for(const item of items){const hit=ord.find(([x])=>x.k===item.k);const em=safe(()=>IT[item.k][0],'');const row=settingsRow(em+'  '+item.title+(item.qty>1?' ×'+item.qty:''),'',()=>{fin({k:item.k,idx:hit?hit[1]:-1,em});modal.close()},E('span'));row.dataset.snack=item.k;if(!hit)row.disabled=true;body.append(row)}g.append(body);content.append(g)}
+ else content.append(E('p','cine-content-description__body','구매한 간식이 없어요.'));
+ modal.open({listPattern:'content',title:seat?'곧 영화가 시작돼요':'간식',description:seat?'기다리는 동안 간식을 골라 보세요.':'상영되는 동안 드실 간식을 골라 보세요.',content,hideClose:true,buttons:[{label:seat?'바로 볼게요':'닫기',onClick:()=>{fin(null)}}],onClose:()=>fin(null)})}
 U.openSnackPick=openSnackPick;U.openSettings=openSettings;U.openHelp=openHelp;
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();

@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
 
 #carry{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:6;background:rgba(30,16,22,.82);color:#fff;border-radius:12px;padding:8px 10px;font:var(--type-size-13)/var(--type-line-height-18) sans-serif;max-width:min(78vw,360px);box-shadow:0 4px 14px #0005}#carry button{font-size:var(--type-size-12);padding:5px 9px}
-.hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);text-align:center;pointer-events:none;z-index:5;padding:0 10px}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);pointer-events:none;z-index:5}/* 153: 이동 지시는 공통 Tooltip(.cine-tooltip) 외관 — 위치만 여기서 */
 .bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px + var(--qa-keyboard-offset,0px));display:flex;gap:6px;z-index:5;margin:auto;align-items:center}#act{display:flex;gap:6px;align-items:center;flex-shrink:0}#act:empty{display:none}#act button{font-size:var(--type-size-14);white-space:nowrap}#act button.p{border-color:transparent}#act .st{padding:0 4px}body.cfull .bar{z-index:9}@media (max-width:560px){#act button{padding:8px 9px;font-size:var(--type-size-13)}#act .st{display:none}}
 .bar input{min-width:0;border-radius:99px;}
 button:where(:not(.cine-icon-btn,.cine-icon-hit)){background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font-size:var(--type-size-15);cursor:pointer;}
@@ -164,7 +164,7 @@ button:where(:not(.cine-icon-btn,.cine-icon-hit)){font-family:inherit;font-weigh
 .bar input{flex:0 1 auto;width:clamp(120px,40vw,320px);background:var(--hud);border:1px solid var(--hud-bd);color:var(--hud-fg);padding:10px 16px;font-size:var(--type-size-15);font-family:inherit}
 .bar input::placeholder{color:var(--hud-fg);opacity:.6}
 .bar>button{padding:14px;font-size:var(--type-size-15);font-weight:var(--type-weight-medium);height:44px;display:inline-flex;align-items:center;justify-content:center;min-width:44px}
-.hint{font-size:var(--type-size-12);opacity:.75;color:#fff;text-shadow:0 1px 3px #000a}
+
 /* 3. 패널 팝업 */
 /* #act(들고 있는 것·상태): 밝은 알약 + 그림자 */
 #act button{background:var(--pn);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 7px rgba(0,0,0,.33);font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-14) var(--type-family-ui)}

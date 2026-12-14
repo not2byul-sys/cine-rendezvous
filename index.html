@@ -2905,7 +2905,7 @@ function qaNpcReachablePoint(target){
 function showActorMenu(target,localMenu){if(window.QA_BYE&&QA_BYE.g===target&&performance.now()-QA_BYE.t<900)return;/* 사용성 167: 「다음에 봐요」 직후 같은 탭이 바닥 NPC 를 다시 짚어 메뉴가 되살아나지 않게 */if(!target.userData.remote&&!localMenu){npcCard(target,target.userData.displayName);return}const u_=target.userData,useLabel=u_.trayVendor?'구경하기':u_.buff?'퀴즈 풀기':u_.counterStaff?(VSTAFF.shop===target||VSTAFF.cafe===target?'주문하기':'티켓 받기'):'';let el=$('actorMenu');if(!el){el=document.createElement('div');el.id='actorMenu';el.setAttribute('role','menu');document.body.appendChild(el)}
  el.dataset.dialogue=u_.remote?'remote':'npc';delete el.dataset.awaiting;el.setAttribute('aria-label',target.userData.displayName+'에게 대답하기');el.classList.toggle('cine-npc-menu',!u_.remote)/* 14-C-5: Figma NPC / Choice menu 마스터 */;const bt=(a,ic,t)=>'<button role="menuitem"'+(u_.remote?' class="cine-hud-action" data-style="liquid" data-size="medium"':' class="cine-npc-choice" data-role="'+(a==='actorBye'?'farewell':'standard')+'"')+' data-a="'+a+'">'+(u_.remote?'<span>'+t+'</span>':'<span class="cine-choice-label"><span class="cine-choice-text">'+t+'</span></span>')+'</button>'/* QA20: 액션 칩은 아이콘 없이 글자만 */;const hint_=!u_.remote&&typeof QA18_GIFT!=='undefined'&&QA18_GIFT[u_.displayName];
  if(u_.buff&&!u_.remote){/* QA39: 알프레도 할아버지 — '대화하기'를 누르면 퀴즈. 일반 말걸기 없음 */el.innerHTML=(typeof hasInv==='function'&&hasInv()?bt('actorClub','','아지트 가기'):bt('actorUse','','퀴즈 풀기'))+bt('actorGift','giftmenu','선물이 있어요')+bt('actorPhotoCam','','함께 사진찍기')+bt('actorBye','','다음에 봐요')/* 12/11 22:02 서인님: 선물 · 함께 사진찍기는 기본 메뉴에 항상 *//* QA94: 초대장이 있으면 아지트 안내 · 들고 있으면 선물 *//* QA75: 알프레도는 퀴즈 풀기 하나만 */;if(!(typeof hasInv==='function'&&hasInv()))try{sayB(target,'허허, 영화 퀴즈 하나 풀어 보겠나? 맞히면 특별한 곳에 초대하지.',8)}catch(e){}/* QA366: 퀴즈를 할지 먼저 묻고, '퀴즈 풀기'를 눌러야 시작 */{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick();return}
- const _giv=typeof qa295Has==='function'?qa295Has():HELD.length;el.innerHTML=u_.remote?((_giv?bt('actorGift','giftmenu','선물하기'):'')+bt('actorClap','','박수')+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 168: 다른 유저에게도 */+bt('actorFollow','','따라가기')):((useLabel?bt('actorUse','',u_.trayVendor?'꽃을 사고 싶어요':u_.counterStaff?(useLabel==='주문하기'?'주문할게요':'티켓을 받고 싶어요'):useLabel):'')+(u_.ticketHall&&typeof TK!=='undefined'&&TK.some(k=>k.hall===u_.ticketHall&&k.end>nowS())?bt('actorTicket','','티켓 주기')/* 198: 맨 위 */:'')+bt('actorChat','',u_.qaTalkedSes&&u_.qaTalkedSes===ACTOR_SESSION?'대화 이어가기':'대화하기')/* 12/13 서인님: 팝오버 규칙 = 대화하기(시작 후 「대화 이어가기」) · 선물하기 · 함께 사진찍기 · 대화 종료 */+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 177(12/14 22:19 서인님): 대화하기 바로 아래 */+bt('actorGift','giftmenu','선물하기')+bt('actorPhotoCam','','함께 사진찍기')+bt('actorBye','','대화 종료'))/* 12/11 22:02 서인님: 대화 · 선물 · 함께 사진찍기는 기본 메뉴에 항상 *//* QA263·271: NPC = 말걸기 · 선물하기 · 같이 사진찍기 (누르면 자기소개는 자동) */;{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick()}
+ const _giv=typeof qa295Has==='function'?qa295Has():HELD.length;el.innerHTML=u_.remote?((_giv?bt('actorGift','giftmenu','선물하기'):'')+bt('actorClap','','박수')+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 168: 다른 유저에게도 */+bt('actorFollow','','따라가기')):((useLabel?bt('actorUse','',u_.trayVendor?'꽃을 사고 싶어요':u_.counterStaff?(useLabel==='주문하기'?'주문하기 🥐'/* 204 v9 */:'티켓을 받고 싶어요'):useLabel):'')+(u_.ticketHall&&typeof TK!=='undefined'&&TK.some(k=>k.hall===u_.ticketHall&&k.end>nowS())?bt('actorTicket','','티켓 주기')/* 198: 맨 위 */:'')+bt('actorChat','',u_.qaTalkedSes&&u_.qaTalkedSes===ACTOR_SESSION?'대화 이어가기':'대화하기')/* 12/13 서인님: 팝오버 규칙 = 대화하기(시작 후 「대화 이어가기」) · 선물하기 · 함께 사진찍기 · 대화 종료 */+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 177(12/14 22:19 서인님): 대화하기 바로 아래 */+bt('actorGift','giftmenu','선물하기')+bt('actorPhotoCam','','함께 사진찍기')+bt('actorBye','','대화 종료'))/* 12/11 22:02 서인님: 대화 · 선물 · 함께 사진찍기는 기본 메뉴에 항상 *//* QA263·271: NPC = 말걸기 · 선물하기 · 같이 사진찍기 (누르면 자기소개는 자동) */;{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick()}
 function selectAvatar(target,opt={}){if(!me||!target||target===me||!target.visible)return;if(curZone(target)!==curZone(me)){toast('같은 공간의 아바타를 선택해 주세요');return}
  dismissActor();const u=target.userData,session={target,phase:'approach',saved:{path:[...(u.path||[])],spot:u.spot,after:u.after,roamActive:u.roamActive}};ACTOR_SESSION=session;
  u.interactionPause=true;u.path=[];u.spot=null;u.after=null;u.roamActive=false;u.walkVel=0;
@@ -3008,7 +3008,7 @@ function npcReplyText(target,message){const name=target.userData.displayName,tex
  else{target.userData.replyCount=(target.userData.replyCount||0)+1;answer=target.userData.replyCount%2?'그렇군요. 당신의 이야기를 듣고 있어요. 좋아하는 영화도 궁금하네요.':'영화, 꽃, 선물이나 비밀 클럽 이야기도 나눠보면 좋겠어요.'}
  return '“'+prefix+answer.replace(/^[“"]|[”"]$/g,'')+'”'}
 function actorTalk(){const session=ACTOR_SESSION;if(!session)return;const target=session.target,el=$('actorMenu');if(el)el.remove();session.phase='chat';if(!target.userData.remote)npcCard(target,target.userData.displayName);Multiplayer.openChat(target)}
-function actorUse(){const session=ACTOR_SESSION;if(!session)return;const target=session.target,u=target.userData,el=$('actorMenu');if(el)el.remove();session.phase='panel';if(u.trayVendor){VSTAFF.vendor=target;opanel('vendor')}else if(u.buff)openPanel('quiz');else if(u.counterStaff){if(VSTAFF.shop===target)opanel('shop');else if(VSTAFF.cafe===target)opanel('cafe');else openPanel('booth')}}
+function actorUse(){const session=ACTOR_SESSION;if(!session)return;const target=session.target,u=target.userData,el=$('actorMenu');if(el)el.remove();session.phase='panel';if(u.trayVendor){VSTAFF.vendor=target;opanel('vendor')}else if(u.buff)openPanel('quiz');else if(u.counterStaff){const v_=VSTAFF.shop===target?'shop':VSTAFF.cafe===target?'cafe':null;if(v_){/* 204 v9: 「주문하기 🥐」 → 점원 인사 말풍선 + 「메뉴 선택」 → 기존 주문 모달 */session.phase='menu';try{say(target,'어서오세요! 어떤 걸로 드릴까요?')}catch(_){}const m=document.createElement('div');m.id='actorMenu';m.className='cine-npc-menu';m.dataset.dialogue='npc';m.setAttribute('role','menu');const b=document.createElement('button');b.type='button';b.className='cine-npc-choice';b.setAttribute('role','menuitem');b.dataset.role='standard';b.innerHTML='<span class="cine-choice-label"><span class="cine-choice-text"></span></span>';b.querySelector('.cine-choice-text').textContent=(window.CineOrderPickup204&&CineOrderPickup204.COPY.choose)||'메뉴 선택';b.onclick=ev=>{ev.stopPropagation();m.remove();session.phase='panel';opanel(v_)};m.append(b);document.body.appendChild(m);try{actorMenuTick()}catch(_){}}else openPanel('booth')}}
 function actorGift(){if(!ACTOR_SESSION)return;ACTOR_SESSION.phase='panel';const el=$('actorMenu');if(el)el.remove();giftMenu()}
 function openGift(target){selectAvatar(target)}
 function actorClub(){dismissActor();trapShow(true);if(qa52Direct())return;if(BUFF)sayB(BUFF,'저 책장 뒤 비밀문으로 가보게나',5);if(!me)return;if(me.userData.seat)standUp(me,true);walkTo(me,TRAP.x+.8,TRAP.z,'L0',{avoidFurniture:true,after:()=>{me.rotation.y=-Math.PI/2;toast('비밀문을 눌러 들어가세요');hudUpd()}})}
@@ -6685,7 +6685,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)restore()});
 })();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><!-- G2 공통 부품(14-C 1단계): 전부 .cine-* opt-in 규칙이라 클래스를 붙인 곳에만 적용된다 --><link rel="stylesheet" href="ui545/components/button.css"><link rel="stylesheet" href="ui545/components/input.css"><link rel="stylesheet" href="ui545/components/icon-button.css"><link rel="stylesheet" href="ui545/components/selection.css"><link rel="stylesheet" href="ui545/components/inventory.css"><link rel="stylesheet" href="ui545/components/modal-master.css"><link rel="stylesheet" href="ui545/components/media-master.css"><link rel="stylesheet" href="ui545/components/hud-master.css"><link rel="stylesheet" href="ui545/components/special-list.css"><link rel="stylesheet" href="ui545/components/special-content.css"><script src="ui545/ticket1965.js"></script><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><link rel="stylesheet" href="ui545/onboarding.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap"><link rel="stylesheet" href="ui545/proto.css"><link rel="stylesheet" href="ui545/app.css"><!-- G2 공통 부품(14-C 1단계): 전부 .cine-* opt-in 규칙이라 클래스를 붙인 곳에만 적용된다 --><link rel="stylesheet" href="ui545/components/button.css"><link rel="stylesheet" href="ui545/components/input.css"><link rel="stylesheet" href="ui545/components/icon-button.css"><link rel="stylesheet" href="ui545/components/selection.css"><link rel="stylesheet" href="ui545/components/inventory.css"><link rel="stylesheet" href="ui545/components/modal-master.css"><link rel="stylesheet" href="ui545/components/media-master.css"><link rel="stylesheet" href="ui545/components/hud-master.css"><link rel="stylesheet" href="ui545/components/special-list.css"><link rel="stylesheet" href="ui545/components/special-content.css"><link rel="stylesheet" href="ui545/components/snack-pickup.css"><script src="ui545/ticket1965.js"></script><script src="ui545/proto.js"></script><script src="ui545/app.js"></script><script src="ui545/inv.js"></script><script src="ui545/panels.js"></script><script src="ui545/more.js"></script><script src="ui545/snack-pickup.js"></script><link rel="stylesheet" href="ui545/onboarding.css"><script src="ui545/onboarding.js"></script><!-- QA484 · V5.45 UI -->
 <link rel="stylesheet" href="ui545/legacy-inline/05-after-onboarding.css">
 <script id="cine-rooftop-quest">
 (function(){
@@ -6886,50 +6886,43 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 })();
 </script>
 <script id="cine-order-queue">
-/* #9 7659737677 서인님 지시 · 칸반 114: 복수 주문 · 개별 수령/섭취(심즈의 음식 준비 대기열 응용).
-   주문 확정 → 판매 직원이 하나씩 준비(기존 준비 행동 · 소리) → 실제 음식 오브제를 그 판매처 3D 매대에 하나씩 놓음.
-   매대의 음식을 누르면 그 앞까지 걸어가 기존 오브제 액션(상황별 버튼)으로 [먹기/마시기] [가방에 넣기].
-   자동 일괄 수령 · 자동 가방 저장 · 자동 섭취 없음. 미수령품은 매대에 남고 새로고침해도 복원(aic.orderQ).
-   이 매대 오브제는 내 화면에만 그려지는 개인 주문이라 다른 사람은 보거나 집을 수 없음. */
+/* 204 v9(서인님 최종 확정 · #9 7707106304 · 7707310102, 12/15 06:04 「204 이어서」): 주문한 간식은 매대에 놓지 않고 화면 상단 플로팅 수령 HUD(GPT 디자인 코드 CineOrderPickup204)로.
+   상품별 준비 시간 10 · 5 · 3초를 동시에 셈(독립 카운트다운) → 완료되면 칩을 눌러 [먹기] [보관]. 받으면 칩이 사라짐.
+   주문한 것이 모두 준비된 때부터 60초가 지나도록 받지 않은 것만 가방에 자동 보관 + 검정 툴팁 안내. 새로고침해도 남은 시간 그대로 복원(aic.orderQ, 시각은 epoch ms).
+   이전(칸반 114) 매대 3D 오브제 · 매대 클릭 수령 · 점원 「하나씩 준비 / 매대에서 가져가세요」 대사는 삭제. */
 (function(){if(typeof THREE==='undefined'||typeof HELD==='undefined')return;
- const KEY='aic.orderQ',QV=new Set(['shop','cafe','cbcafe','cbwine','cbsnack']),DRINK=new Set(['espresso','creme','vinchaud','allonge','chocchaud','wine','wwine','lemon','liegeois','americano','latte','tea','cola','soda','coffee']);
- const Q=[];let SEL=null,seq=0,busy=new Set();
- const now=()=>performance.now()/1000;
+ const KEY='aic.orderQ',QV=new Set(['shop','cafe','cbcafe','cbwine','cbsnack']),AUTO=60000;
+ const Q=[];let seq=0,UI=null,lastSig=null,autoAt=0;const busy=new Set();
+ const OP=()=>window.CineOrderPickup204;const prepMs=k=>{try{return OP().prepareSeconds(k)*1000}catch(e){return 3000}};
  const pending=()=>Q.filter(e=>e.st==='queued'||e.st==='ready');
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pending().map(e=>({id:e.id,k:e.k,v:e.v,left:e.left}))))}catch(e){}};
- const base=v=>{if(v==='cafe'){try{cafeCt189()}catch(_){}}/* 189 후속(12/15 서인님 「여전히 허공에 뜸」): 주문 대기열도 카페는 크림 상판 위로 */const V=VEN[v],pt=V.pt,ct=V.ct;return ct?{x:ct[0],y:ct[1],z:ct[2],ax:V.ctAxis==='z'?'z':'x',pt}:{x:5.85,y:1.16,z:pt.z,ax:'z',pt}};
- const slotOf=v=>{const used=new Set(Q.filter(e=>e.v===v&&e.slot!=null&&(e.st==='queued'||e.st==='ready')).map(e=>e.slot));for(let i=0;i<8;i++)if(!used.has(i))return i;return used.size};
- /* 고정 칸: 가운데부터 좌우로(0,+1,-1,+2,-2…) — 추가 주문은 기존 미수령품 옆에 놓이고 이미 놓인 것은 움직이지 않음 */
- const off=i=>(i%2?1:-1)*Math.ceil(i/2)*.3;
- function place(e){if(e.g)return;const b=base(e.v),g=itemMesh(e.k),o=off(e.slot);g.position.set(b.x+(b.ax==='x'?o:0),b.y,b.z+(b.ax==='z'?o:0));S.add(g);
-  const hb=hitbox(g.position.x,b.y+.18,g.position.z,.28,.36,.28,{pt:{x:b.pt.x+(b.ax==='z'?o:0),z:b.pt.z+(b.ax==='x'?o:0),zone:b.pt.zone},fn:()=>{if(e.st!=='ready')return;/* 190(12/14 23:06 서인님): 매대 간식을 누르면 손에 쥐고 바로 먹기 시작 · 먹는 중이면 「가방에 넣었어요」 후 가방으로(고르는 칩 없음) */take(e,!(typeof EAT!=='undefined'&&EAT))}});hb.userData.cineOrder=e.id;hb.userData.prio=1;
-  if(b.pt.zone==='B'){[g,hb].forEach(x=>{CLUBG.push(x);HSET.add(x)});g.visible=!!(me&&curZone(me)==='B')}e.g=g;e.hb=hb}
- function unplace(e){if(e.g){S.remove(e.g);const i=CLUBG.indexOf(e.g);if(i>=0)CLUBG.splice(i,1);HSET.delete(e.g);e.g=null}if(e.hb){S.remove(e.hb);[INTER,CLUBG].forEach(L=>{const i=L.indexOf(e.hb);if(i>=0)L.splice(i,1)});HSET.delete(e.hb);e.hb=null}if(SEL===e)SEL=null}
- /* 예약량 = 아직 받지 않은(준비 중 · 매대 위) 간식. snackRoom() 이 보유 + 예약을 함께 셈 — 같은 항목 이중 집계 없음(받는 순간 큐에서 빠지고 가방/손으로 옮겨짐) */
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pending().map(e=>({id:e.id,k:e.k,v:e.v,left:e.left,s:e.startedAt,r:e.readyAt}))))}catch(e){}};
+ const src=k=>{const P=window.QA287SNACK||{};return P[k]||(window.QA287PKG||{})[k]||''};
+ const ui=()=>{if(UI||!OP())return UI;try{UI=OP().createPickup({mount:document.body,onReceive:(id,mode)=>receive(id,mode)})}catch(e){UI=null}return UI};
+ const sync=()=>{const L=pending(),sig=L.map(e=>e.id+e.st).join(',');document.body.classList.toggle('cine-order-active',L.length>0);if(sig===lastSig&&UI)return;lastSig=sig;const u=ui();if(!u)return;u.sync(L.map(e=>({id:e.id,name:(IT[e.k]||[])[1]||e.k,src:src(e.k),startedAt:e.startedAt,readyAt:e.readyAt,state:e.st})))};
+ /* 예약량 = 아직 받지 않은(준비 중 · 완료) 간식. snackRoom() 이 보유 + 예약을 함께 셈 */
  window.cineOrderPending=()=>pending().filter(e=>!isFlower(e.k)).length;
  window.cineOrderHas=k=>pending().some(e=>e.k===k);
  window.cineOrderQueued=v=>QV.has(v);
- window.cineOrderEnqueue=(v,items)=>{const sf=VSTAFF[v];let t=now()+1.6;Q.filter(e=>e.v===v&&e.st==='queued').forEach(e=>{t=Math.max(t,e.readyAt+1.4)});
-  items.forEach(k=>{const e={id:'o'+Date.now().toString(36)+(++seq),k,v,st:'queued',readyAt:t,slot:slotOf(v)};Q.push(e);t+=1.4});
-  if(sf){if(sf.userData.r0==null)sf.userData.r0=sf.rotation.y;say(sf,'주문 받았어요! 하나씩 바로 준비할게요')}save();hudUpd()};
- let batch=null;window.cineOrderPrep=()=>{const q=Q.filter(e=>e.st==='queued');if(!q.length){batch=null;return null}const r=Math.max(...q.map(e=>e.readyAt));const ra=nowS()+(r-now());if(!batch||batch.n!==q.length)batch={n:q.length,readyAt:ra};return batch};
- window.cineOrderTick=t=>{const n=now(),prep=new Set();Q.forEach(e=>{if(e.st!=='queued')return;if(n>=e.readyAt){e.st='ready';place(e);const sf=VSTAFF[e.v],more=Q.some(x=>x.v===e.v&&x.st==='queued');if(sf&&!more){sf.rotation.y=me?Math.atan2(me.position.x-sf.position.x,me.position.z-sf.position.z):sf.userData.r0;sf.children[0].position.y=0;say(sf,'주문하신 메뉴가 모두 나왔어요. 매대에서 하나씩 가져가세요 🛎')}hudUpd()}else prep.add(e.v)});
-  prep.forEach(v=>{const sf=VSTAFF[v];if(sf&&sf.userData.r0!=null){sf.rotation.y=sf.userData.r0+Math.PI+Math.sin(t*2)*.4;sf.children[0].position.y=Math.abs(Math.sin(t*7))*.06}});
-  if(SEL&&(SEL.st!=='ready'||!me||!SEL.g||Math.hypot(me.position.x-SEL.g.position.x,me.position.z-SEL.g.position.z)>Math.max(SEL.d0||0,3.5)+1)){SEL=null;hudUpd()}};
- /* 상태 전이: ready → carried/eating 또는 bag. 같은 항목을 두 번 누르거나 두 번 받는 일은 busy 로 막음(멱등) */
- function take(e,eat){if(!e||e.st!=='ready'||busy.has(e.id)||!me)return;if(eat&&typeof EAT!=='undefined'&&EAT){toast('지금 먹고 있는 걸 다 먹거나 멈춘 뒤에 먹을 수 있어요');return}busy.add(e.id);SEL=null;
-  me.rotation.y=Math.atan2(e.g.position.x-me.position.x,e.g.position.z-me.position.z);me.userData.reach=.8;
-  setTimeout(()=>{busy.delete(e.id);if(e.st!=='ready')return;unplace(e);const it={k:e.k};if(e.left!=null)it.left=e.left;
-   if(eat){HELD.unshift(it);e.st='eating';QA115_OFF=false;QA88_N=HELD.length;refreshMe();save();startEat(0)}
-   else{const blank=!HELD.length||QA115_OFF;HELD.push(it);e.st='bag';QA88_N=HELD.length;QA115_OFF=blank;refreshMe();save();const nm=IT[e.k][1];toast(nm+objectParticle(nm)+' 가방에 넣었어요')}
-   Q.splice(Q.indexOf(e),1);hudUpd()},450)}
- Object.assign(A,{ordEat:()=>take(SEL,true),ordBag:()=>take(SEL,false)});
- window.cineOrderCtx=X=>{try{if(!SEL||SEL.st!=='ready')return;const eating=typeof EAT!=='undefined'&&!!EAT,dr=DRINK.has(SEL.k);
-  /* 190: 먹기 · 가방에 넣기 칩 삭제 — 누르면 바로 먹음 */}catch(e){}};
- /* 재접속: 미수령품은 해당 판매처 매대에 그대로(준비 중이던 것도 바로 준비 완료) */
- const restore=()=>{if(typeof me==='undefined'||!me){setTimeout(restore,600);return}try{const L=JSON.parse(localStorage.getItem(KEY)||'[]');L.forEach(o=>{if(!o||!IT[o.k]||!QV.has(o.v)||Q.some(e=>e.id===o.id))return;const e={id:o.id,k:o.k,v:o.v,st:'ready',slot:slotOf(o.v)};if(o.left!=null)e.left=o.left;Q.push(e);place(e)});hudUpd()}catch(e){}};
+ window.cineOrderEnqueue=(v,items)=>{const t0=Date.now();items.forEach(k=>{Q.push({id:'o'+t0.toString(36)+(++seq),k,v,st:'queued',startedAt:t0,readyAt:t0+prepMs(k)})});autoAt=0;save();sync();try{toast((OP()&&OP().COPY.preparing)||'간식을 준비할게요! 화면 상단에서 확인하실 수 있어요.')}catch(e){}hudUpd()};
+ window.cineOrderPrep=()=>null/* 204: 준비 상태는 수령 HUD 칩이 보여 줌 */;
+ window.cineOrderTick=t=>{const n=Date.now();let ch=false;Q.forEach(e=>{if(e.st==='queued'&&n>=e.readyAt){e.st='ready';ch=true}});
+  const L=pending();if(L.length&&L.every(e=>e.st==='ready')){const all=Math.max(...L.map(e=>e.readyAt));autoAt=all+AUTO;if(n>=autoAt)autoStore()}
+  if(ch){save();sync();hudUpd()}};
+ /* 받기(먹기 · 보관): 같은 칩을 두 번 눌러도 한 번만(busy). 성공 확정 후 true → 칩 삭제 */
+ function give(e,eat){const it={k:e.k};if(e.left!=null)it.left=e.left;
+  if(eat){HELD.unshift(it);e.st='eating';QA115_OFF=false;QA88_N=HELD.length;refreshMe();startEat(0)}
+  else{const blank=!HELD.length||QA115_OFF;HELD.push(it);e.st='bag';QA88_N=HELD.length;QA115_OFF=blank;refreshMe()}
+  Q.splice(Q.indexOf(e),1);save();hudUpd()}
+ function receive(id,mode){const e=Q.find(x=>x.id===id);if(!e||e.st!=='ready'||busy.has(id)||!me)return false;const eat=mode==='eat';
+  if(eat&&typeof EAT!=='undefined'&&EAT){toast('지금 먹고 있는 걸 다 먹거나 멈춘 뒤에 먹을 수 있어요');return false}
+  busy.add(id);try{give(e,eat);if(!eat){const nm=IT[e.k][1];toast(nm+objectParticle(nm)+' 가방에 넣었어요')}}finally{busy.delete(id)}lastSig=null;sync();return true}
+ let tipT=0;function autoStore(){const L=Q.filter(e=>e.st==='ready'&&!busy.has(e.id));if(!L.length)return;L.forEach(e=>give(e,false));lastSig=null;sync();
+  try{const u=ui();if(u){let tip=u.host.parentNode&&document.getElementById('cine-order-tip');if(!tip){tip=document.createElement('span');tip.id='cine-order-tip';tip.className='cine-tooltip cine-order-pickup__tip';tip.setAttribute('role','status');u.host.after(tip)}tip.textContent=OP().COPY.autoStored;tip.hidden=false;const r=u.host.getBoundingClientRect();tip.style.position='fixed';tip.style.left='50%';tip.style.transform='translateX(-50%)';tip.style.top=(r.top>0?r.top:16)+'px';tip.style.zIndex='31';clearTimeout(tipT);tipT=setTimeout(()=>{tip.hidden=true},4000)}else toast(OP().COPY.autoStored)}catch(e){}}
+ Object.assign(A,{ordEat:()=>{},ordBag:()=>{}});window.cineOrderCtx=()=>{};
+ /* 재접속: 남은 준비 시간 그대로(이미 지났으면 완료) — 옛 기록(시각 없음)은 바로 완료 */
+ const restore=()=>{if(typeof me==='undefined'||!me){setTimeout(restore,600);return}try{const L=JSON.parse(localStorage.getItem(KEY)||'[]'),n=Date.now();L.forEach(o=>{if(!o||!IT[o.k]||!QV.has(o.v)||Q.some(e=>e.id===o.id))return;const s0=typeof o.s==='number'?o.s:n-prepMs(o.k),r0=typeof o.r==='number'?o.r:n;const e={id:o.id,k:o.k,v:o.v,startedAt:s0,readyAt:r0,st:n>=r0?'ready':'queued'};if(o.left!=null)e.left=o.left;Q.push(e)});sync();hudUpd()}catch(e){}};
  setTimeout(restore,800);
- window.CINE_ORDQ={Q,sel:()=>SEL,pending,take};
+ window.CINE_ORDQ={Q,pending,receive,sync};
 })();
 </script>
 <script id="cine-avatar-lod">

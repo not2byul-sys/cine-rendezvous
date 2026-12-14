@@ -39,6 +39,11 @@
 .cine-list-row[data-style="bubble"] .cine-list-row__description{color:var(--ds-pal-primary-900);font-size:var(--type-size-14);line-height:var(--type-line-height-22);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
 /* 144: 소문 카드 우하단 조사하기 — Basic Button 의 내부 속성만 이 역할 값으로(투명 · H36 · 좌우 8 · R8 · 간격 4 · 13/19/500 Burgundy950 · Hover 542932 5% · Pressed 10%) */
 .cine-list-row[data-style="bubble"]>.cine-btn[data-cine-action="memo"]{align-self:flex-end;--cine-btn-h:var(--ds-dim-control-height-36);--cine-btn-px:var(--spacing-8);--cine-btn-radius:var(--radius-8);--cine-btn-gap:var(--spacing-4);--cine-btn-font:var(--type-size-13);--cine-btn-line:var(--ds-type-semantic-line-height-19);--cine-btn-weight:var(--type-weight-medium);--cine-btn-bg:transparent;--cine-btn-ink:var(--ds-pal-primary-950);--cine-btn-hover:var(--ds-pal-exact-542932-500);--cine-btn-pressed:var(--ds-pal-exact-542932-1000)}
+/* 176: 소문 카드 전체가 조사하기 버튼 — 호버 · 누름을 카드 전체에(조사하기 버튼과 같은 542932 5% / 10% · 누를 때 살짝 작아짐) */
+.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]{cursor:pointer;background-image:linear-gradient(var(--cine-memo-ix,transparent),var(--cine-memo-ix,transparent));transition:transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+@media(hover:hover){.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]:hover{--cine-memo-ix:var(--ds-pal-exact-542932-500)}}
+.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]:active{--cine-memo-ix:var(--ds-pal-exact-542932-1000);transform:scale(var(--ds-dim-interaction-scale-chip));transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms)}
+@media(prefers-reduced-motion:reduce){.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]:active{transform:none}}
 .cine-list-row__chevron{display:inline-grid;place-items:center;flex:none;width:var(--spacing-16);height:var(--spacing-16)}
 .cine-list-row__chevron>svg{display:block;width:100%;height:100%}
 /* Bubble's Figma Surface=Light uses data-cine-surface="light" on the row.

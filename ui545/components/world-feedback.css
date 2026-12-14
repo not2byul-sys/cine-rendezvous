@@ -104,41 +104,43 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 
 
 /* Common Overlay POV variant (Figma 1484:13702); size and spacing remain token-bound. */
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"]{flex-direction:row;gap:0/* 71 · 29: POV 도 공통 딤드(80% · 6px) */;padding:var(--spacing-24) var(--spacing-16);box-sizing:border-box}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"]{flex-direction:row;gap:0/* 71 · 29: POV 도 공통 딤드(80% · 6px) */;padding:max(var(--spacing-24),env(safe-area-inset-top,0px)) max(var(--spacing-16),env(safe-area-inset-right,0px)) max(var(--spacing-24),env(safe-area-inset-bottom,0px)) max(var(--spacing-16),env(safe-area-inset-left,0px));box-sizing:border-box}/* 157: Y24 / X16 + safe-area */
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__title{color:var(--ds-color-semantic-text-title-on-dark)}.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__caption{color:var(--ds-color-semantic-text-body-on-dark)}/* 157: POV 제목 Oatmeal200 · 설명 Oatmeal300 */
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__stack{width:min(100%,var(--cine-pov-stack-w,var(--ds-rsp-detail-media-phone-pov-width)))/* 퀴즈 POV 는 카드 폭(640)까지 */;max-height:100%;padding-top:0;gap:var(--cine-pov-gap,var(--spacing-24));overflow-y:auto}
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art{width:var(--cine-pov-art-w,100%);height:auto;max-height:none;aspect-ratio:4/3;flex-shrink:0}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art{width:var(--cine-pov-art-w,100%);height:auto;max-height:none;aspect-ratio:var(--ds-ratio-overlay-pov-width)/var(--ds-ratio-overlay-pov-height);flex-shrink:0}
 /* 12/13 피클(390 모바일): 미션 카드(퀴즈 · 십자말 · 입구)는 보기가 1열로 쌓여 4:3 에 넘치므로 높이를 내용에 맞춤, 사진은 고정 높이(144) */
 @media(max-width:520px){.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"].cine-pov-quiz .cine-overlay__art{aspect-ratio:auto}.cine-pov-quiz .cine-pov-quiz__panel{overflow:visible}}
 /* 71(12/12): 퀴즈 공통 POV — Figma 2018:15437 · 2025:15448 · 2025:15464. 같은 POV 오버레이에 사진 칸 폭만 매개값으로(480), 간격 20 */
 .cine-pov-quiz{--cine-pov-art-w:min(100%,var(--ds-rsp-layout-modal-width-xl))/* 12/13 서인님: 카드 폭 = 가방 모달 폭(640), 높이는 4:3 그대로(480) */;--cine-pov-stack-w:var(--ds-rsp-layout-modal-width-xl);--cine-pov-gap:var(--spacing-20)}
 /* 칸반 123 · #9 7660735524: POV 미션 카드(퀴즈 · 십자말 · 초대장) — 흰 질문 띠 아래 카드 전체가 미션 종이(semantic/mission/*). 일반 오브제 · 전화 POV 는 해당 없음 */
 .cine-pov-quiz__media{position:relative;display:flex;flex-direction:column;width:100%;height:100%;border-radius:var(--radius-12);overflow:hidden;background:var(--ds-color-semantic-mission-surface);color:var(--ds-color-semantic-mission-ink)}
-.cine-pov-quiz__photo{flex:1 1 auto;min-height:calc(var(--ds-dim-primitive-number-100) * 1px);width:100%;border-radius:var(--radius-8);overflow:hidden}
-.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art .cine-pov-quiz__image{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.cine-pov-quiz__photo{flex:1 1 auto;min-height:var(--ds-dim-pov-photo-min-height);width:100%;border-radius:var(--radius-8);overflow:hidden}
+.cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art .cine-pov-quiz__image{display:block;width:100%;height:100%;object-fit:cover;object-position:center calc(var(--ds-dim-pov-photo-position-y) * 1%)}
 .cine-pov-quiz__placeholder-icon{width:var(--spacing-32);height:var(--spacing-32)}
 .cine-pov-quiz__placeholder{box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:var(--spacing-8);padding:var(--spacing-24) var(--spacing-32);border:var(--stroke-width-1) dashed var(--ds-color-semantic-mission-line);border-radius:var(--radius-12);color:var(--ds-color-semantic-mission-ink);font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-18) var(--type-family-ui);letter-spacing:var(--type-tracking-12)}
-.cine-pov-quiz__question{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:calc(var(--ds-dim-primitive-number-80) * 1px);padding:var(--spacing-8) var(--spacing-16);box-sizing:border-box;background:var(--ds-pal-white);color:var(--cine-burgundy);text-align:center;font:var(--type-weight-medium) var(--type-size-15)/var(--type-line-height-22) var(--type-family-ui);letter-spacing:var(--type-tracking-15)}
-.cine-pov-quiz__question p{margin:0;overflow-wrap:anywhere}
+.cine-pov-quiz__question{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:calc(var(--ds-dim-primitive-number-80) * 1px);padding:var(--spacing-8) var(--spacing-16);box-sizing:border-box;background:var(--ds-pal-white);color:var(--cine-burgundy);text-align:center;font:var(--type-weight-medium) var(--type-size-17)/var(--ds-type-semantic-line-height-24) var(--type-family-ui);letter-spacing:var(--type-tracking-15)}/* 157 A안: 질문 띠 15/22 → 17/24 */
+.cine-pov-quiz__question p{margin:0;word-break:keep-all;overflow-wrap:break-word}
 /* 질문 띠 아래 카드 안 영역: 안쪽 여백 24 · 묶음 간격 20 — 사진 → 보기 / 십자말 칸 */
 .cine-pov-quiz__panel{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--spacing-20);padding:var(--spacing-24);box-sizing:border-box;overflow:auto}
 .cine-pov-quiz__panel>.cine-pov-quiz__choices{width:100%}
 .cine-pov-quiz__choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spacing-8)}
-.cine-pov-quiz__media .cine-choice-row{--choice-ink:var(--ds-color-semantic-mission-ink);--choice-line:var(--ds-color-semantic-mission-line)}
+.cine-pov-quiz__media .cine-choice-row{--choice-ink:var(--ds-color-semantic-mission-ink);--choice-line:var(--ds-color-semantic-mission-line);min-height:var(--ds-dim-control-height-48)}
+/* 157 A안: 미션 Choice 정답 = Burgundy600 채움 + Oatmeal100 글자 + ✓ / 오답 = Error500 선·글자 + 14% 면 + × (십자말 · 다른 피드백 불변) */
+.cine-pov-quiz__media .cine-choice-row[data-state="correct"]{border-color:var(--ds-color-semantic-pov-choice-correct-bg);background-color:var(--ds-color-semantic-pov-choice-correct-bg);--choice-ink:var(--ds-color-semantic-pov-choice-correct-ink)}
+.cine-pov-quiz__media .cine-choice-row[data-state="wrong"]{border-color:var(--ds-color-semantic-pov-choice-wrong-line);background-color:var(--ds-color-semantic-pov-choice-wrong-bg);--choice-ink:var(--ds-color-semantic-pov-choice-wrong-ink)}
+.cine-pov-quiz__media .cine-choice-row[data-state="correct"] .cine-choice-row__label::after{content:" ✓"}.cine-pov-quiz__media .cine-choice-row[data-state="wrong"] .cine-choice-row__label::after{content:" ×"}
 .cine-pov-quiz__cross{display:flex;align-items:center;justify-content:center;gap:var(--spacing-0);flex-wrap:wrap}
-.cine-pov-quiz__cell{box-sizing:border-box;display:grid;place-items:center;width:calc(var(--ds-dim-primitive-number-36) * 1px);height:calc(var(--ds-dim-primitive-number-36) * 1px);padding:0;border:var(--stroke-width-1) solid var(--ds-color-semantic-mission-line);border-radius:0;background:var(--ds-color-semantic-mission-cell);color:var(--ds-color-semantic-mission-ink);text-align:center;font:var(--type-weight-medium) var(--type-size-17)/var(--ds-dim-primitive-number-1) var(--type-family-ui)}
-.cine-pov-quiz__cell[data-kind="input"]{background:var(--ds-color-semantic-mission-cell-input);caret-color:var(--ds-color-semantic-mission-ink)}
+.cine-pov-quiz__cell{box-sizing:border-box;display:grid;place-items:center;width:var(--ds-dim-pov-crossword-cell);height:var(--ds-dim-pov-crossword-cell);padding:0;border:var(--stroke-width-1) solid var(--ds-color-semantic-mission-line);border-radius:0;background:var(--ds-color-semantic-mission-cell);color:var(--ds-color-semantic-mission-ink);text-align:center;font:var(--type-weight-medium) var(--type-size-17)/var(--ds-dim-primitive-number-1) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-pov-quiz__cell[data-kind="input"]{background:var(--ds-color-semantic-mission-cell-input);caret-color:var(--ds-color-semantic-mission-ink)}/* 157 A안: 전체 셀 깜빡임 삭제 — native caret 만 */
 .cine-pov-quiz__cell[data-kind="input"]:focus-visible{outline:2px solid var(--ds-color-semantic-mission-line);outline-offset:-3px}
 .cine-pov-quiz__cell[data-state="wrong"]{box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-color-semantic-feedback-error);color:var(--ds-color-semantic-feedback-error)}
 .cine-pov-quiz__cell[data-state="correct"]{background:var(--ds-color-semantic-feedback-quiz-correct-bg);color:var(--ds-color-semantic-feedback-quiz-correct-ink)}
 /* 십자말: 미션 종이 가운데 실제 퍼즐 격자(칸 36 · 선 1 · 간격 없음). 확인은 카드 밖 공통 버튼(Primary) */
 .cine-pov-quiz__board{display:flex;align-items:center;justify-content:center}
-.cine-pov-quiz__grid{display:grid;grid-template-columns:repeat(var(--cols),calc(var(--ds-dim-primitive-number-36) * 1px));grid-template-rows:repeat(var(--rows),calc(var(--ds-dim-primitive-number-36) * 1px));gap:0}
+.cine-pov-quiz__grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,var(--ds-dim-pov-crossword-cell)));grid-template-rows:repeat(var(--rows),var(--ds-dim-pov-crossword-cell));gap:0;max-width:100%}/* 157 A안: 셀 36 → 56, 가용폭 제한 */
 .cine-pov-quiz__cellwrap{position:relative;display:grid}
-.cine-pov-quiz__num{position:absolute;top:var(--spacing-2);left:var(--spacing-2);color:var(--ds-color-semantic-mission-ink);font:var(--type-weight-medium) var(--type-size-10)/var(--ds-dim-primitive-number-1) var(--type-family-ui);pointer-events:none;opacity:.7}
-.cine-pov-quiz__cell[data-kind="input"]:not([data-filled="true"]):not([data-state]){animation:cine-pov-blink 1s steps(1,end) infinite}
-@keyframes cine-pov-blink{0%{box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) var(--ds-color-semantic-mission-ink)}50%{box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) transparent}}
-@media(prefers-reduced-motion:reduce){.cine-pov-quiz__cell[data-kind="input"]{animation:none;box-shadow:inset 0 0 0 calc(var(--stroke-width-1)*2) var(--ds-color-semantic-mission-ink)}}
-@media(max-width:520px){.cine-pov-quiz__choices{grid-template-columns:minmax(0,1fr)}.cine-pov-quiz__photo{flex:none;height:calc(var(--ds-dim-primitive-number-144) * 1px)}}
+.cine-pov-quiz__num{position:absolute;top:var(--spacing-2);left:var(--spacing-2);color:var(--ds-color-semantic-mission-ink);font:var(--type-weight-medium) var(--type-size-10)/var(--ds-dim-primitive-number-1) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);pointer-events:none;opacity:var(--ds-opacity-pov-crossword-number)}
+@media(max-width:520px){.cine-pov-quiz__choices{grid-template-columns:minmax(0,1fr)}.cine-pov-quiz__photo{flex:none;height:var(--ds-dim-pov-photo-mobile-height)}}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__art>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none}
 .cine-overlay[data-cine-overlay="runtime"][data-cine-media="pov"] .cine-overlay__actions .cine-btn{height:var(--cine-btn-h)}
 /* 12/11 17:59 서인님: NPC 팝오버 안 강조 버튼(도와주기 등)은 예전 모습 그대로 — 칸반 25 의 HUD 하이라이트 제거가 팝오버까지 바꾸지 않게 안쪽 하이라이트를 유지 */

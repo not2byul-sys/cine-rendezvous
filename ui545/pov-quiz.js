@@ -24,8 +24,14 @@
    const G=o.crossword.grid,board=E('div','cine-pov-quiz__board'),grid=E('div','cine-pov-quiz__grid');grid.style.setProperty('--cols',G.cols);grid.style.setProperty('--rows',G.rows);grid.setAttribute('role','group');grid.setAttribute('aria-label','십자말 칸');
    const inputs=[];G.cells.forEach(c=>{let el;if(c.input){el=E('input','cine-pov-quiz__cell');el.dataset.kind='input';el.maxLength=1;el.setAttribute('aria-label',c.label||'빈칸');el.autocomplete='off';el.spellcheck=false;el.addEventListener('input',()=>{el.dataset.filled=el.value.trim()?'true':'false'});inputs.push(el)}else{el=E('span','cine-pov-quiz__cell',c.ch);el.dataset.kind='given'}el.style.gridRow=String(c.r+1);el.style.gridColumn=String(c.c+1);if(c.n){const w=E('span','cine-pov-quiz__cellwrap');w.style.gridRow=el.style.gridRow;w.style.gridColumn=el.style.gridColumn;el.style.gridRow=el.style.gridColumn='';w.append(el,E('span','cine-pov-quiz__num',String(c.n)));grid.append(w)}else grid.append(el)});
    const ok=E('button','primary','확인');ok.type='button';okBtn=ok;/* 확인은 카드 밖 공통 Overlay 버튼(Primary) */
+   /* 157 A안: 칸마다 직접 입력 — 한 글자 들어가면 다음 칸, 빈 칸에서 지우기는 앞 칸, 붙여넣기는 칸마다 나눔. 빈 칸이 있으면 확인 비활성 */
+   const sync=()=>{inputs.forEach(x=>{x.dataset.filled=x.value.trim()?'true':'false'});ok.disabled=inputs.some(x=>!x.value.trim())};
+   const next=(x,d)=>{const t=inputs[inputs.indexOf(x)+d];if(t){t.focus();try{t.select()}catch(e){}}};
+   inputs.forEach(x=>{x.addEventListener('input',e=>{sync();if(!e.isComposing&&x.value.trim())next(x,1)});x.addEventListener('compositionend',()=>{sync();if(x.value.trim())setTimeout(()=>next(x,1),0)});x.addEventListener('focus',sync);
+    x.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Backspace'&&!x.value)next(x,-1);else if(e.key==='ArrowLeft')next(x,-1);else if(e.key==='ArrowRight')next(x,1)});
+    x.addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').replace(/\s/g,'');if(!t)return;e.preventDefault();let k=inputs.indexOf(x);for(const ch of t){if(k>=inputs.length)break;inputs[k++].value=ch}sync();(inputs[Math.min(k,inputs.length-1)]).focus()})});
    const submit=()=>{const v=inputs.map(x=>x.value.trim()).join('');if(v.length<inputs.length){inputs.find(x=>!x.value.trim())?.focus();return}o.crossword.onSubmit(v,{inputs,button:ok,row:grid})};
-   ok.onclick=submit;inputs.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)submit()}));board.append(grid);panel.append(board);
+   ok.onclick=submit;sync();inputs.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)submit()}));board.append(grid);panel.append(board);
    cur={root,inputs};
   }else if(o.crossword){
    const row=E('div','cine-pov-quiz__cross');

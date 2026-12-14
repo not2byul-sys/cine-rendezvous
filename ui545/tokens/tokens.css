@@ -1,4 +1,4 @@
-/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1406개) + AS-IS 호환층 193 · 고정 5 */
+/* 자동 생성: scripts/build-design-tokens.mjs — 직접 수정 금지. 원천: design-handoff-20261203 r3 · 원본 커밋 f8d8ac5 tokens/*.json (Figma 변수 1478개) + AS-IS 호환층 193 · 고정 5 */
 @import url("typography-styles.css");
 /* 00 · Palette (103) */
 :root{
@@ -106,7 +106,7 @@
   --ds-pal-exact-f0e9dc-5000:#f0e9dc80;
   --ds-pal-exact-f0e9dc-6500:#f0e9dca6;
 }
-/* 01 · Color (461) */
+/* 01 · Color (470) */
 :root{
   --ds-p-color-f5ebdf:var(--ds-pal-secondary-200);
   --ds-p-color-28171d:var(--ds-pal-primary-900);
@@ -538,7 +538,7 @@
   --ds-color-semantic-action-disabled-outline-line-on-light:var(--ds-pal-neutral-300);
   --ds-color-semantic-action-disabled-outline-ink-on-dark:var(--ds-color-semantic-text-disabled-on-dark);
   --ds-color-semantic-action-disabled-outline-ink-on-light:var(--ds-pal-neutral-600);
-  --ds-color-semantic-mission-surface:var(--ds-pal-exact-dcd0b8-10000);
+  --ds-color-semantic-mission-surface:var(--ds-pal-secondary-200);
   --ds-color-semantic-mission-cell:var(--ds-pal-exact-f8f2e7-10000);
   --ds-color-semantic-mission-cell-input:var(--ds-pal-exact-fff8dd-10000);
   --ds-color-semantic-mission-ink:var(--ds-pal-exact-594839-10000);
@@ -569,8 +569,17 @@
   --ds-color-semantic-hud-feedback-ink:var(--ds-pal-primary-900);
   --ds-color-semantic-hud-feedback-muted:var(--ds-pal-support-600);
   --ds-color-semantic-hud-feedback-hover:var(--ds-pal-secondary-300);
+  --ds-color-semantic-artwork-photo-date:#8a7d6b;
+  --ds-color-semantic-pov-choice-correct-bg:var(--ds-pal-primary-600);
+  --ds-color-semantic-pov-choice-correct-ink:var(--ds-pal-secondary-100);
+  --ds-color-semantic-pov-choice-wrong-ink:var(--ds-pal-functional-error-500);
+  --ds-color-semantic-pov-choice-wrong-line:var(--ds-pal-functional-error-500);
+  --ds-color-semantic-pov-choice-wrong-bg:#f0665c24;
+  --ds-color-semantic-camera-mask:#0a05088c;
+  --ds-color-semantic-camera-frame-line:#f0e9dcb3;
+  --ds-color-semantic-entry-character-shadow:#0000004d;
 }
-/* 02 · Typography (78) */
+/* 02 · Typography (105) */
 :root{
   --ds-type-primitive-font-family-noto-sans-kr:'Noto Sans KR', sans-serif;
   --type-family-ui:var(--ds-type-primitive-font-family-noto-sans-kr);
@@ -650,8 +659,35 @@
   --ds-type-semantic-button-font-weight-md:var(--ds-dim-primitive-number-450);
   --ds-type-semantic-button-font-weight-lg:var(--ds-dim-primitive-number-450);
   --ds-type-semantic-button-font-weight-xl:var(--ds-dim-primitive-number-550);
+  --ds-type-artwork-card-number-family:'Inter', sans-serif;
+  --ds-type-artwork-card-number-size:6.218;
+  --ds-type-artwork-card-number-weight:800;
+  --ds-type-artwork-card-number-tracking:-0.1352;
+  --ds-type-artwork-card-name-size:5.407;
+  --ds-type-artwork-card-name-line-height:6.489;
+  --ds-type-artwork-card-name-weight:700;
+  --ds-type-artwork-card-name-tracking:-0.02;
+  --ds-type-artwork-card-star-size:4.865;
+  --ds-type-artwork-card-star-weight:400;
+  --ds-type-artwork-card-fact-size:4.0555;
+  --ds-type-artwork-card-fact-line-height:1.1;
+  --ds-type-artwork-card-fact-weight:400;
+  --ds-type-artwork-invitation-title-family:'Yellowtail', sans-serif;
+  --ds-type-artwork-invitation-title-size:11.2;
+  --ds-type-artwork-invitation-title-line-height:1;
+  --ds-type-artwork-invitation-title-weight:400;
+  --ds-type-artwork-invitation-title-tracking:0;
+  --ds-type-artwork-invitation-body-family:var(--type-family-ui);
+  --ds-type-artwork-invitation-body-size:4.3;
+  --ds-type-artwork-invitation-body-line-height:1.5;
+  --ds-type-artwork-invitation-body-weight:400;
+  --ds-type-artwork-invitation-body-tracking:0;
+  --ds-type-artwork-photo-date-family:'Damion', sans-serif;
+  --ds-type-artwork-photo-date-size:3.5735;
+  --ds-type-artwork-photo-date-line-height:1.333;
+  --cine-type-tracking-zero:calc(var(--ds-dim-primitive-number-0) * 1px);
 }
-/* 03 · Dimension (506) */
+/* 03 · Dimension (539) */
 :root{
   --cine-hud-height:calc(var(--ds-dim-primitive-number-64) * 1px);
   --cine-hud-item-height:calc(var(--ds-dim-primitive-number-54) * 1px);
@@ -1159,8 +1195,41 @@
   --ds-dim-motion-notice-toast-fade:300;
   --ds-dim-motion-affinity-gauge:250;
   --ds-dim-motion-gift-notice-duration:8000;
+  --ds-ratio-overlay-square:1;
+  --ds-ratio-artwork-ticket:2;
+  --ds-ratio-artwork-card-width:370;
+  --ds-ratio-artwork-card-height:520;
+  --ds-ratio-overlay-pov-width:4;
+  --ds-ratio-overlay-pov-height:3;
+  --ds-dim-overlay-card-max-width:calc(var(--ds-dim-primitive-number-432) * 1px);
+  --ds-dim-overlay-card-viewport-width:88;
+  --ds-dim-overlay-card-viewport-max-height:var(--ds-dim-primitive-number-80);
+  --ds-dim-overlay-flexible-max-height:330px;
+  --ds-dim-artwork-card-front-radius:6.489;
+  --ds-dim-artwork-card-back-radius:7.407;
+  --ds-dim-artwork-card-back-padding-top:8.642;
+  --ds-dim-artwork-card-back-padding-inline:7.407;
+  --ds-dim-artwork-card-back-padding-bottom:7.407;
+  --ds-dim-artwork-card-back-gap:3.704;
+  --ds-dim-artwork-photo-padding:3.8825;
+  --ds-dim-artwork-photo-gap:10.1376;
+  --ds-dim-artwork-photo-radius:0.4314;
+  --ds-dim-choice-letter-width:calc(var(--ds-dim-primitive-number-22) * 1px);
+  --ds-dim-pov-photo-min-height:calc(var(--ds-dim-primitive-number-100) * 1px);
+  --ds-dim-pov-photo-mobile-height:calc(var(--ds-dim-primitive-number-144) * 1px);
+  --ds-dim-pov-photo-position-y:42;
+  --ds-dim-pov-crossword-cell:56px;
+  --ds-opacity-pov-crossword-number:0.7;
+  --ds-dim-entry-content-max-width:402px;
+  --ds-dim-entry-character-width:calc(var(--ds-dim-primitive-number-220) * 1px);
+  --ds-dim-entry-character-max-height:277.838px;
+  --ds-dim-entry-character-min-height:calc(var(--ds-dim-primitive-number-100) * 1px);
+  --ds-dim-entry-action-max-width:364px;
+  --ds-dim-entry-character-scale:1.2033;
+  --ds-dim-entry-nameplate-height:31px;
+  --ds-dim-entry-character-shadow-blur:5px;
 }
-/* 04 · Responsive (226) · 모드 PC / Mobile */
+/* 04 · Responsive (229) · 모드 PC / Mobile */
 :root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-10) * 1px);
   --order-card-gap:calc(var(--ds-dim-primitive-number-6) * 1px);
@@ -1388,6 +1457,9 @@
   --ds-rsp-affinity-gauge-width:calc(var(--ds-dim-primitive-number-112) * 1px);
   --ds-rsp-affinity-name-max-width:calc(var(--ds-dim-primitive-number-112) * 1px);
   --ds-rsp-npc-choice-row-height:calc(var(--ds-dim-primitive-number-36) * 1px);
+  --ds-rsp-overlay-ticket-width:440px;
+  --ds-rsp-overlay-invitation-width:360px;
+  --ds-rsp-overlay-invitation-height:480px;
 }
 @media (max-width:480px){:root{
   --order-card-padding:calc(var(--ds-dim-primitive-number-8) * 1px);
@@ -1616,6 +1688,9 @@
   --ds-rsp-affinity-gauge-width:88px;
   --ds-rsp-affinity-name-max-width:96px;
   --ds-rsp-npc-choice-row-height:calc(var(--ds-dim-primitive-number-40) * 1px);
+  --ds-rsp-overlay-ticket-width:385px;
+  --ds-rsp-overlay-invitation-width:270px;
+  --ds-rsp-overlay-invitation-height:360px;
 }}
 /* 05 · Surface (18) · 모드 On dark / On light */
 :root{

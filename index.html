@@ -1841,7 +1841,7 @@ window.boardDraw=()=>HALL_BOARDS.forEach(({h,cv,tex})=>{if(CLOSEDH.has(h.id)){re
   [[.05,.1],[-.05,-.1]].forEach(([dx,dz])=>{const lf=new THREE.Mesh(new THREE.SphereGeometry(.035,6,4),mat(0x4f7a3a));lf.scale.set(.5,1.2,.25);lf.position.set(vx+dx,.78,vz+dz);S.add(lf)})}
  }
  shTo(_mS,ox,oz);layEnd(_mS,id,name,0)}
-/* 대기석(암체어 4) + 잡지·홍보물 테이블 세트: 90° 돌려 테이블을 가로로, 왼쪽 벽 쪽(-5.7, 5.9) */loungeSet('lounge','대기석 · 잡지 테이블',0/* 258(12/15 23:24 서인님 「대기실 좌석을 로비 정가운데로」): -2.3 → 0 */,7.6-7.8);
+/* 대기석(암체어 4) + 잡지·홍보물 테이블 세트: 90° 돌려 테이블을 가로로, 왼쪽 벽 쪽(-5.7, 5.9) */loungeSet('lounge','대기석 · 잡지 테이블',-1.05/* 258(12/15 23:24 서인님 「대기실 좌석을 로비 정가운데로」): -2.3 → 0 · 278(12/16 01:17 서인님 「타일 바닥 범위 정가운데로, 지금은 우측 뒤쪽」): 저장 배치 보정(dx +1.05 · dz +3.07)까지 더해 최종 중심이 타일 바닥(x -9~9, z 2~20) 가운데 (0, 11)에 오게 */,7.6-7.8+.33);
 /* 12/12 서인님: 살롱 안쪽(높은 천장 객석 가운데)에 같은 세트 · 같은 방향 */loungeSet('salon-lounge','살롱 대기석 · 잡지 테이블',-5.25,-8.2-7.8);
 /* 간이 책꽂이(11/9): 1관 왼쪽 휴지통 옆 벽면 — 원목 3단 스탠드, 맨 위 경사 잡지 진열 + 아래 2단 책 */
 {const m_=layBeg(),X=-7.35,Z=2.24,g=new THREE.Group();g.position.set(X,0,Z);S.add(g);const WD_=0x6a3a20,WD2_=0x4e2a16,W_=.9,D_=.3;

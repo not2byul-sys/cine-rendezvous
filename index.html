@@ -6904,18 +6904,16 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
     setTimeout(()=>{try{if(typeof ACTOR_SESSION!=='undefined'&&ACTOR_SESSION&&ACTOR_SESSION.target===c)return;const P=c.userData.post;walkTo(c,P[0],P[1],'B',{after:()=>{c.rotation.y=P[2]}})}catch(e){}},15000)}})},1700)}catch(e){}return r};
 })();
 </script>
-<script id="cine222-swap">/* 222(12/15 서인님 B안): 먹는 중 가방 상세보기에서 다른 간식 「먹기」 → 확인 창 없이 바로 바꾸고, 먹던 간식은 남은 양 그대로 가방에. 안내 = 독바 가방 버튼 위 말풍선(개관 선물 말풍선 모양 · 알림 색) */
+<script id="cine222-swap">/* 222(12/15 서인님 B안): 먹는 중 가방 상세보기에서 다른 간식 「먹기」 → 확인 창 없이 바로 바꾸고, 먹던 간식은 남은 양 그대로 가방에. 223(12/15 17:09): 안내 = 독바 윗선에 걸친 꼬리 없는 작은 칩 「가방에 넣었어요!」(그만 먹기와 독바 사이) */
 (function(){
- const tp=t=>{const c=String(t).trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는'};
  window.cineBagTip=text=>{document.getElementById('cine-bag-tip')?.remove();const b=[...document.querySelectorAll('#ui545 .vc-dock button[data-src="bag"]')].find(e=>e.getClientRects().length);if(!b){try{toast(text)}catch(e){}return}
-  const w=document.createElement('div');w.id='cine-bag-tip';w.className='cine-gift';w.dataset.tone='notice';w.setAttribute('role','status');w.innerHTML='<div class="cine-gift-body"><span class="cine-gift-body__text"></span><button type="button" class="cine-gift-control" data-kind="dismiss" aria-label="알림 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>';w.querySelector('.cine-gift-body__text').textContent=text;w.style.position='fixed';w.style.zIndex='95';document.body.append(w);
-  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
-  const r=b.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';let top_=r.top;const cb=document.getElementById('ctxbar');if(cb&&cb.getClientRects().length){const q=cb.getBoundingClientRect();if(q.height&&q.right>left&&q.left<left+w.offsetWidth)top_=Math.min(top_,q.top)}/* 먹는 중 「그만 먹기」 바와 겹치지 않게 그 위로 */w.style.top=Math.max(12,top_-w.offsetHeight-12)+'px';w.style.setProperty('--gift-arrow',Math.max(16,Math.min(w.offsetWidth-16,x-left))+'px');
-  const bye=()=>w.remove();w.querySelector('button').onclick=bye;setTimeout(bye,3500)};
+  const dock=b.closest('.vc-dock')||b,w=document.createElement('div');w.id='cine-bag-tip';w.className='cine-notice-toast';w.dataset.size='chip';w.setAttribute('role','status');w.textContent=text;w.style.position='fixed';w.style.zIndex='95';document.body.append(w);
+  const r=b.getBoundingClientRect(),d=dock.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';w.style.top=Math.round(d.top-w.offsetHeight/2)+'px';
+  setTimeout(()=>w.remove(),2200)};
  /* 바꿨으면 true. 같은 간식(먹던 그것)뿐이거나 가방이 없으면 false */
  window.cineEatSwap=k=>{if(!EAT||!me)return false;const old=EAT.it;if(!HELD.some(h=>h.k===k&&h!==old))return false;if(window.QA342&&QA342.locked&&QA342.locked())return false;
-  const nm=IT[old.k][1];EAT.cancel=1;EAT.until=0;let n=0;
-  const go=()=>{if(EAT&&n++<40){setTimeout(go,50);return}QA115_OFF=true;refreshMe();const i=HELD.findIndex(h=>h.k===k&&h!==old);if(i>=0)startEat(i);cineBagTip(nm+tp(nm)+' 가방에 다시 넣었어요')};setTimeout(go,60);return true};
+  EAT.cancel=1;EAT.until=0;let n=0;
+  const go=()=>{if(EAT&&n++<40){setTimeout(go,50);return}QA115_OFF=true;refreshMe();const i=HELD.findIndex(h=>h.k===k&&h!==old);if(i>=0)startEat(i);cineBagTip('가방에 넣었어요!')};setTimeout(go,60);return true};
 })();
 </script>
 <script id="cine216-self">

@@ -44,6 +44,8 @@
 /* 153 B안: 이모지 16/20 줄어들지 않음, 글자만 단어 단위 줄바꿈(권장 2줄) */
 .cine-notice-toast__emoji{flex:none;font-size:var(--type-size-16);line-height:var(--type-line-height-20)}
 .cine-notice-toast__text{min-width:0}
+/* 223: 작은 칩 — 꼬리 없음 · X 없음, 독바 윗선에 걸쳐 짧게(같은 알림 색) */
+.cine-notice-toast[data-size="chip"]{min-width:0;min-height:0;padding:var(--spacing-4) var(--spacing-12);font-size:var(--type-size-13);line-height:var(--type-line-height-20);pointer-events:none}
 /* 165: 확인용 · 필수 조치 알림 우측 X — 아이콘 16, 클릭 영역 24(터치 44), 알림 클릭이 월드로 새지 않게 */
 .cine-notice-toast__close{position:relative;flex:none;display:inline-grid;place-items:center;width:var(--spacing-24);height:var(--spacing-24);margin-inline-end:calc(var(--spacing-6) * -1);padding:var(--spacing-0);border:0;border-radius:var(--cine-pill-radius);background:transparent;color:inherit;cursor:pointer;pointer-events:auto}
 .cine-notice-toast__close>svg{width:calc(var(--ds-dim-primitive-number-16) * 1px);height:calc(var(--ds-dim-primitive-number-16) * 1px)}
@@ -57,7 +59,6 @@
 .cine-gift-control{display:inline-grid;place-items:center;flex:none;width:36px;height:var(--ds-dim-control-height-36);gap:var(--ds-dim-control-gap-0);padding:var(--ds-dim-control-inset-y-0) var(--ds-dim-control-inset-x-6);border:0;border-radius:var(--ds-dim-control-radius-8);background:transparent;color:var(--cine-wine);font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-13);cursor:pointer}
 .cine-gift-control[data-kind="dismiss"]{width:28px;padding:var(--ds-dim-control-inset-y-0) var(--ds-dim-control-inset-x-0)}
 .cine-gift-control>svg{display:block;width:16px;height:16px}
-.cine-gift[data-tone="notice"]{--color-gift-surface:var(--ds-color-semantic-hud-feedback-surface);--cine-wine:var(--ds-color-semantic-hud-feedback-ink)}/* 222: 같은 말풍선 · 기존 알림 색 */
 .cine-editor-chip{appearance:none;display:grid;place-items:center;flex:none;width:var(--editor-color-chip-width);height:var(--editor-color-chip-height);border:0;border-radius:var(--radius-10);background:transparent;padding:var(--spacing-4);cursor:pointer}
 .cine-editor-chip__swatch{display:grid;place-items:center;gap:var(--ds-dim-control-gap-0);padding-block:var(--ds-dim-control-inset-y-0);width:var(--ds-dim-control-height-36);height:var(--ds-dim-control-height-36);border-radius:var(--radius-7);background:transparent}
 .cine-editor-chip[data-kind="color"] .cine-editor-chip__swatch{background:var(--chip-color)}

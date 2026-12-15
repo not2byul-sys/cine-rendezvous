@@ -33,7 +33,7 @@
 .cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile > img {filter:grayscale(1); opacity:calc(var(--opacity-action-disabled) / 100)}
 .cine-order-pickup__status {
   /* 215(12/15 14:05 서인님 「브라운 캡슐 배경 안에 상태가 들어가야 보일 것 같아」): HUD 버튼과 같은 브라운 유리 캡슐(liquid surface + 블러) */
-  display:inline-block; padding:0 var(--spacing-6); border-radius:var(--radius-pill);
+  display:inline-block; padding:var(--spacing-2) var(--spacing-6)/* 232: 위아래 +2 */; border-radius:var(--radius-pill);
   /* 217(12/15 14:57 서인님 「완료 배경색 블랙툴팁색으로」): 검정 툴팁(.cine-tooltip)과 같은 배경 */
   background:var(--color-foundation-141414-100);
   color:var(--ds-color-semantic-hud-feedback-surface);
@@ -43,6 +43,10 @@
 }
 /* 227(12/15 19:02 서인님): 「완료」 칩 = 아이보리 배경 · 블랙 글자(기존 알림 색). 준비 중(남은 초)은 검정 그대로 */
 .cine-order-pickup__item[data-ready="true"] .cine-order-pickup__status {background:var(--ds-color-semantic-hud-feedback-surface); color:var(--ds-color-semantic-hud-feedback-ink)}
+/* 232(12/15 19:22 서인님): 먹기 · 보관이 뜰 때 그 아래(이미지 위)에 어두운 덮개 — 버튼이 잘 보이게. 기존 배경색 호버는 삭제 */
+.cine-order-pickup__tile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ds-color-semantic-order-prep-dim);opacity:0;pointer-events:none;transition:opacity calc(var(--ds-dim-interaction-duration-release) * 1ms)}
+.cine-order-pickup__item[data-ready="true"]:is([data-open="true"],:has(:focus-visible)) .cine-order-pickup__tile::after{opacity:1}
+@media (hover:hover){.cine-order-pickup__item[data-ready="true"]:hover .cine-order-pickup__tile::after{opacity:1}}
 .cine-order-pickup__actions {
   /* 227: 호버 · 탭 시 이미지 위에 먹기 · 보관을 위아래로(가장 작은 버튼 Small) */
   position:absolute; top:0; left:0; width:var(--ds-dim-order-thumbnail); height:var(--ds-dim-order-thumbnail);
@@ -58,9 +62,7 @@
   .cine-order-pickup__item[data-ready="true"]:hover .cine-order-pickup__actions {
     visibility:visible; pointer-events:auto;
   }
-  .cine-order-pickup__item[data-ready="true"] .cine-order-pickup__tile:hover {
-    background:var(--ds-color-semantic-hud-feedback-hover);
-  }
+
 }
 .cine-order-pickup__actions .cine-btn[data-order-tone="black"] {
   --cine-btn-bg:var(--color-foundation-141414-100);

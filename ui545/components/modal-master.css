@@ -55,8 +55,8 @@ dialog.cine-dialog-frame:is([data-cine-pattern="general"],[data-kind="notice"]){
 /* 147 · 148(#9 7679844339 서인님): 모달 안 Primary Disabled 만 Burgundy700 + White40%(모달 전용 alias). opacity 1 유지. 비모달 Primary · Secondary/Outline 은 그대로 */
 .cine-dialog-frame .cine-btn:is([data-style="primary"],:not([data-style])){--cine-btn-off-bg:var(--ds-color-semantic-modal-primary-disabled-bg);--cine-btn-off-ink:var(--ds-color-semantic-modal-primary-disabled-ink)}
 /* Alert(안내): 같은 Shell · Header · Bottom. 주 메시지는 본문 역할 15/22 Oatmeal300(줄바꿈 유지). 버튼 3개는 세로(간격 12). */
-/* 154(Alert): 제목 · 짧은 메시지 가운데 정렬(긴 본문 · 목록은 본문 영역 왼쪽 그대로). X 가 숨으면 헤더에 빈 닫기 자리 · 간격 없음 */
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{text-align:center}
+/* 154(Alert): 제목 · 짧은 메시지 가운데 정렬 → 308(12/16 08:23 서인님 「가운데 정렬 얼럿 모달 모두 좌측 정렬」): 제목 · 설명 왼쪽(버튼 배치 그대로). X 가 숨으면 헤더에 빈 닫기 자리 · 간격 없음 */
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{text-align:start}
 .cine-dialog-frame[data-kind="notice"] .cine-dialog-header>.cine-icon-hit[hidden]{display:none}
 /* 154: 제목 없는 Alert — 시각 제목 없이 메시지만, 헤더 최소 높이(제목줄 28) 적용 안 함 */
 .cine-dialog-frame[data-titleless="true"] .cine-dialog-header{min-height:0}

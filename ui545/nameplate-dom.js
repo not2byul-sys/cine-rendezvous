@@ -39,6 +39,7 @@
    if(el.style.visibility!=='visible')el.style.visibility='visible'})}
  /* 사진: 찍는 순간 캔버스 이름표를 켜고 DOM 은 잠깐 숨김(사진에 이름표가 남는 기존 동작 유지) */
  window.cineNameplateShot=on=>{shot=!!on;MAP.forEach((r,t)=>{t.material.visible=!!on;if(on)r.el.style.visibility='hidden'})};
- const _t=window.qa78Tick;if(typeof _t==='function')window.qa78Tick=function(){const r=_t.apply(this,arguments);try{tick()}catch(e){}return r};
+ /* 231(12/15 서인님 화면 기록 「이름표가 카메라 돌 때마다 움직여」): qa78Tick 은 카메라 · 사람이 움직이기 전에 돌아서 이름표가 한 프레임 늦게 따라갔음 → 말풍선(QA436)처럼 화면을 그리기 직전(카메라 행렬 갱신 뒤)에 맞춤 */
+ (function hook(){if(typeof S==='undefined'||!S){setTimeout(hook,200);return}const o=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o&&o.apply(this,arguments)}catch(e){}if(typeof C!=='undefined'&&cam===C){try{tick()}catch(e){}}}})();
  window.cineNameplateTick=tick;
 })();

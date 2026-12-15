@@ -13,7 +13,7 @@ const ymd=ts=>{if(!ts)return '';const d=new Date(ts);return d.getFullYear()+'.'+
 /* ── 운영 데이터 읽기 ───────────────────────────────── */
 const snackSrc=k=>safe(()=>(window.QA287SNACK||{})[k],'')||safe(()=>qa270.thumb(k),'');
 const data={
- snack(){const g=new Map();safe(()=>HELD.forEach(x=>{if(!g.has(x.k))g.set(x.k,0);g.set(x.k,g.get(x.k)+1)}));return [...g].map(([k,qty])=>({t:'held',kind:'snack',k,title:safe(()=>IT[k][1],k),qty,src:snackSrc(k),flower:safe(()=>isFlower(k),false)})).filter(x=>!x.flower)/* 사용성 170: 꽃은 간식이 아니라 소품 */},
+ snack(){const g=new Map();safe(()=>HELD.forEach(x=>{const id=x.k+(x.gift?'|g':'')/* 225: 받은 선물은 따로 묶고 「선물」 라벨 */;if(!g.has(id))g.set(id,0);g.set(id,g.get(id)+1)}));return [...g].map(([id,qty])=>{const k=id.split('|')[0],gift=id.endsWith('|g');return {t:'held',kind:'snack',k,gift,sub:gift?'선물':'',title:safe(()=>IT[k][1],k),qty,src:snackSrc(k),flower:safe(()=>isFlower(k),false)}}).filter(x=>!x.flower)/* 사용성 170: 꽃은 간식이 아니라 소품 */},
  heldFlowers(){const g=new Map();safe(()=>HELD.forEach(x=>{if(safe(()=>isFlower(x.k),false))g.set(x.k,(g.get(x.k)||0)+1)}));return [...g].map(([k,qty])=>({t:'held',kind:'snack',k,title:safe(()=>IT[k][1],k),qty,src:snackSrc(k),flower:true}))},
  ticket(){safe(()=>refTK());return safe(()=>TK,[]).map(t=>({t:'ticket',kind:'ticket',id:t.id,title:(t.hn||'')+' · 입장 티켓',ticket:t}))},
  things(){const a=J('aic.memos',[]),seen=new Set(),o=a.filter(m=>{const k=String(m.t||'').replace(/[\s.,!?…“”"']/g,'');if(seen.has(k))return false;seen.add(k);return true});if(o.length!==a.length)W('aic.memos',o);return o.map((m,i)=>({t:'memo',i,kind:m.kind||'소문',text:m.t})).reverse()},
@@ -26,7 +26,7 @@ const data={
 };
 /* 버리기 — 운영 QA338의 처리와 같은 순서 */
 function discard(x){safe(()=>{
- if(x.t==='held'){const i=HELD.findIndex(h=>h.k===x.k);if(i>=0){if(typeof EAT!=='undefined'&&EAT&&HELD[i]===EAT.it){notify('먹는 중인 건 버릴 수 없어요');return false}HELD.splice(i,1);safe(()=>refreshMe())}}
+ if(x.t==='held'){const i=HELD.findIndex(h=>h.k===x.k&&!!h.gift===!!x.gift)/* 225 */;if(i>=0){if(typeof EAT!=='undefined'&&EAT&&HELD[i]===EAT.it){notify('먹는 중인 건 버릴 수 없어요');return false}HELD.splice(i,1);safe(()=>refreshMe())}}
  else if(x.t==='keep'){const K=J('aic.keeps',[]);K.splice(x.i,1);W('aic.keeps',K)}
  else if(x.t==='photo'){const L=qa68List();L.splice(x.i,1);qa68Persist()}
  else if(x.t==='ticket'){const a=(store.get('aic.tickets')||[]).filter(t=>String(t.id)!==String(x.id));store.set('aic.tickets',a);safe(()=>refTK())}
@@ -143,7 +143,7 @@ function overlay(item,o){o=o||{};const reward=!!o.reward,d=E('dialog','iv-full-v
 function detail(item){
  if(item.t==='keep'){/* Shared production 3D viewer opens its own top-layer dialog; never reparent it into the inventory. */const k=item.raw;if(window.QA336&&safe(()=>QA336.open(k,{}),false))return}
  const btns=[['닫기',null,false]];if(U.previewOnly){overlay(item,{buttons:btns});return;}let back='',backTitle='';
- if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{/* 221(12/15 서인님): 가방은 원래대로 — 상세보기 창의 「먹기」 버튼. 190 바로 먹기는 상영관 간식 창만 */if(safe(()=>!!EAT,false)){/* 222: 다른 간식이면 바로 바꾸기(먹던 건 가방으로) */if(safe(()=>window.cineEatSwap&&cineEatSwap(item.k),false)){modal.close('eat');return}safe(()=>toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요'));return false}const i=HELD.findIndex(h=>h.k===item.k);modal.close('eat');if(i>=0)safe(()=>startEat(i))},true]);
+ if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{/* 221(12/15 서인님): 가방은 원래대로 — 상세보기 창의 「먹기」 버튼. 190 바로 먹기는 상영관 간식 창만 */if(safe(()=>!!EAT,false)){/* 222: 다른 간식이면 바로 바꾸기(먹던 건 가방으로) */if(safe(()=>window.cineEatSwap&&cineEatSwap(item.k),false)){modal.close('eat');return}safe(()=>toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요'));return false}const i=HELD.findIndex(h=>h.k===item.k&&!!h.gift===!!item.gift);modal.close('eat');if(i>=0)safe(()=>startEat(i))},true]);
  if(item.t==='photo')btns.push(['다운받기',()=>safe(()=>qa68Download(qa68Blob(item.src)))]);
  if(item.t==='card'){back=item.item?safe(()=>(window.QA396STORY||{})[item.n],'')||'':safe(()=>qa277Intro(item.n),'')||'';backTitle=item.n?(item.item?item.n+' 이야기':item.n+'의 이야기'):'이야기'}
  overlay(item,{buttons:btns,back,backTitle})}

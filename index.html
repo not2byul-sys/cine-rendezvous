@@ -2727,7 +2727,7 @@ const FLOWERS=new Set(['rose1','rosebouquet']);const isFlower=k=>FLOWERS.has(k);
 const VEN={ouv:{name:'안내원 자닌'/* QA462: 우브뢰즈 → 안내원 자닌(Travelling avant, 1987) */,pt:{x:200,z:-3.2,zone:'H1'},ct:[200,1,-3.2]},vendor:{name:'꽃 파는 소녀 · 《시티 라이트》',pt:{x:0,z:0,zone:'L0'}},shop:{name:'🍿 매점',pt:{x:5.0,z:14.0,zone:'L0'}},cafe:{name:'☕ 카페',pt:{x:5.0,z:9.85,zone:'L0'}},/* 지하 아지트 바 3곳(광고 보고 이용) */cbcafe:{name:'아지트 카페',pt:{x:BCX-6,z:BCZ-5.4,zone:'B'},ct:[BCX-6,1.08,BCZ-6.4]},cbwine:{name:'와인 바',pt:{x:BCX+6,z:BCZ-5.4,zone:'B'},ct:[BCX+6,1.08,BCZ-6.4]},cbsnack:{name:'스낵 바',pt:{x:BCX-6,z:BCZ+5.4,zone:'B'},ct:[BCX-6,1.08,BCZ+6.4]}};
 const MAXH=Infinity;/* 선물·꽃·기존 보유분 유지. 구매 간식만 5개 제한 */let HELD=[],ORD=null,SLOW=null;
 const SNACK_MAX=5,SNACK_LIMIT_MSG='간식은 5개까지만 가질 수 있어요'/* 224: 공간 무관 같은 안내 */;
-function snackRoom(){/* #9 7659737677: 보유(섭취 중 포함) + 매대에서 아직 받지 않은 주문(준비 중 · 준비 완료)을 함께 셈 */return Math.max(0,SNACK_MAX-HELD.filter(x=>!isFlower(x.k)).length-(window.cineOrderPending?cineOrderPending():0))}
+function snackRoom(){/* #9 7659737677: 보유(섭취 중 포함) + 매대에서 아직 받지 않은 주문(준비 중 · 준비 완료)을 함께 셈 */return Math.max(0,SNACK_MAX-HELD.filter(x=>!isFlower(x.k)&&!x.gift/* 225: 받은 선물은 한도 밖 */).length-(window.cineOrderPending?cineOrderPending():0))}
 function snackPurchaseBlocked(){return !!(window.QA234SEQ||(curSp&&!CINE_DONE))}
 function snackPurchaseGuard(v,items=[]){if(v==='ouv'&&snackPurchaseBlocked()){toast('상영 중에는 간식을 구매할 수 없어요');return false}if(v!=='vendor'&&(snackRoom()<=0||items.filter(k=>!isFlower(k)).length>snackRoom())){toast(SNACK_LIMIT_MSG);return false}return true}
 function foodDesignTextures(){if(foodDesignTextures.cache)return foodDesignTextures.cache;
@@ -3388,7 +3388,7 @@ const Multiplayer=(()=>{
  function giftToPeer(peerId,key,onDone){if(!socket||socket.readyState!==1||!myId){onDone(false,'offline');return}const nonce=Math.random().toString(36).slice(2,8);const text=GIFT_TAG+'g|'+peerId+'|'+key+'|'+nonce;
   const timer=setTimeout(()=>{if(pendingGifts.delete(nonce))onDone(false,'timeout')},6000);pendingGifts.set(nonce,{onDone,timer});try{socket.send(JSON.stringify({t:'chat',text}))}catch{clearTimeout(timer);pendingGifts.delete(nonce);onDone(false,'offline')}}
  function handleGiftSignal(d){const parts=d.text.slice(GIFT_TAG.length).split('|'),kind=parts[0],to=parts[1],key=parts[2],nonce=parts[3],from=String(d.id);if(kind==='k'){/* QA40: 상대가 고른 캐릭터 */if(from!==String(myId)){const p=peers.get(from);if(p&&typeof qa40PeerLook==='function')qa40PeerLook(p,key)}return}if(String(to)!==String(myId)||from===String(myId))return;
-  if(kind==='g'){const ok=!!(IT[key]&&me&&HELD.length<MAXH);if(ok){HELD.push({k:key});refreshMe();hudUpd();const giver=peers.get(from)?.avatar,who=giver?giver.userData.displayName:'관객',name=IT[key][1];toast(who+'님이 '+name+objectParticle(name)+' 선물했어요');}else if(me)toast('가방이 가득 차서 선물을 받지 못했어요');
+  if(kind==='g'){const ok=!!(IT[key]&&me&&HELD.length<MAXH);if(ok){HELD.push({k:key,gift:1}/* 225: 받은 선물 — 간식 한도와 무관 · 가방에 「선물」 라벨 */);refreshMe();hudUpd();const giver=peers.get(from)?.avatar,who=giver?giver.userData.displayName:'관객',name=IT[key][1];toast(who+'님이 '+name+objectParticle(name)+' 선물했어요');}else if(me)toast('가방이 가득 차서 선물을 받지 못했어요');
    try{socket.send(JSON.stringify({t:'chat',text:GIFT_TAG+'a|'+from+'|'+key+'|'+nonce+'|'+(ok?1:0)}))}catch{}}
   else if(kind==='a'){const p=pendingGifts.get(nonce);if(!p)return;pendingGifts.delete(nonce);clearTimeout(p.timer);p.onDone(parts[4]==='1',parts[4]==='1'?'':'full')}}
  if(typeof window!=='undefined')window.qa15GiftToPeer=giftToPeer;
@@ -6272,7 +6272,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 (function(){
  const KEYS=['aic.marieCross'/* 12/13: 마리 십자말 */,'aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */,'aic.tickets'/* 12/05 사용자 결정: 티켓도 계정별로 저장·교체 */,'aic.visitorNo'/* 칸반 97: 방문객 고유번호도 계정과 함께 */,'aic.cross'/* 12/12 칸반 71: 아지트 십자말풀이 오늘 푼 기록도 계정별 */,'aic.clubDoor'/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금도 계정별 저장·교체 — 빠지면 계정을 바꿔도 이전 계정의 해금이 남고 다른 기기에서 복원되지 않음 */];
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
- const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left})))}catch(e){}return o};
+ const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left,g:x.gift?1:undefined/* 225 */})))}catch(e){}return o};
  const post=async(b,quiet)=>{const vis=!quiet&&b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};
  const ERR={taken:'이미 쓰는 아이디예요',wrong:'아이디나 비밀번호가 달라요',none:'저장된 기록이 없어요',locked:'잠시 뒤에 다시 해 주세요',bad_input:'아이디는 1~16자, 비밀번호는 숫자 4자리예요'};
  let last='',busy=false;
@@ -6313,8 +6313,8 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  window.QA341={form,acct,push,keepAsk,pending,claim};A.qa341new=()=>form('new');A.qa341load=()=>form('load');
  /* 이어받은 손·가방 간식 */
  /* 사용성 180: 손에 든 것(간식 · 꽃 · 선물)은 새로고침해도 남게 — 이 브라우저에 aic.heldLocal 로 저장하고, 열 때 기존 가방 복구(aic.heldRestore) 경로로 되돌림. 계정 불러오기 복구가 있으면 그쪽이 우선 */try{if(!localStorage.getItem('aic.heldRestore')&&localStorage.getItem('aic.heldLocal'))localStorage.setItem('aic.heldRestore',localStorage.getItem('aic.heldLocal'))}catch(e){}
- let heldLast=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||localStorage.getItem('aic.heldRestore'))return;const v=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left})));if(v!==heldLast){heldLast=v;localStorage.setItem('aic.heldLocal',v)}}catch(e){}},1000);
- const rest=()=>{const h=localStorage.getItem('aic.heldRestore');if(!h||typeof holdAdd!=='function'||!me)return;localStorage.removeItem('aic.heldRestore');try{const L=JSON.parse(h).filter(x=>x&&!/^pop/.test(x.k))/* QA457 */;if(!HELD.length&&L.length){holdAdd(L.map(x=>x.k));L.forEach((x,i)=>{if(HELD[i]&&x.left!=null)HELD[i].left=x.left});QA115_OFF=true;refreshMe()}}catch(e){}};
+ let heldLast=null;setInterval(()=>{try{if(typeof me==='undefined'||!me||localStorage.getItem('aic.heldRestore'))return;const v=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left,g:x.gift?1:undefined/* 225 */})));if(v!==heldLast){heldLast=v;localStorage.setItem('aic.heldLocal',v)}}catch(e){}},1000);
+ const rest=()=>{const h=localStorage.getItem('aic.heldRestore');if(!h||typeof holdAdd!=='function'||!me)return;localStorage.removeItem('aic.heldRestore');try{const L=JSON.parse(h).filter(x=>x&&!/^pop/.test(x.k))/* QA457 */;if(!HELD.length&&L.length){holdAdd(L.map(x=>x.k));L.forEach((x,i)=>{if(HELD[i]&&x.left!=null)HELD[i].left=x.left;if(HELD[i]&&x.g)HELD[i].gift=1});QA115_OFF=true;refreshMe()}}catch(e){}};
  /* QA347: 첫 입장 티켓의 '이어하기' 버튼은 뺌(불러오기 창 A.qa341load 는 남겨 둠) */
  setInterval(()=>{if(typeof me==='undefined'||!me)return;rest();
   const a=acct(),bag=document.getElementById('qa270');

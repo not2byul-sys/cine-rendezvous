@@ -124,7 +124,7 @@ test('QA94 mission and combined-state fixes',()=>{
  assert(source.includes('id="cx" title="그만보기" aria-label="그만보기"'))/* QA133 */;
  assert(source.includes("GIVE_OFFER=null;closePanel();giveItem(index)}"));
  assert(source.includes("data-a=\"bagdelsel\" disabled>선택 버리기</button>"));
- assert(source.includes("가방이 가득 찼어요. 먼저 먹거나 버려주세요."));
+ assert(source.includes("if(room<=0)h+='<p>🎒 '+SNACK_LIMIT_MSG+'</p>';")) /* 224(12/15 서인님): 공간 무관 5개 한도 안내 통일 */;
  assert(source.includes("/* QA95: 상영관에선 먹기 없음(들고 있기만) */"));
  assert(source.includes("ORD.st==='ready'&&!inH)add('oget'"));
  assert(source.includes("/* QA338: 사진 찍기는 퀵바 카메라로 */")&&source.includes("A.camshot="))/* QA338: 장소 제한 없이 퀵바 카메라 */;

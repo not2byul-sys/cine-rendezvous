@@ -85,6 +85,7 @@ body.qa338cam #hb,body.qa338cam #chip,body.qa338cam #mpbar,body.qa338cam div.bar
 #qa338cam{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center}
 #qa338cam .fr{width:min(100vw,100dvh);aspect-ratio:1/1;box-shadow:0 0 0 100vmax var(--ds-color-semantic-camera-mask);border:var(--stroke-width-1) solid var(--ds-color-semantic-camera-frame-line);box-sizing:border-box}/* 158 A안: 마스크 #0A0508 55% · 선 Oatmeal200 70% */
 #qa338cam .cb{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
+#qa338cam button{pointer-events:auto}/* 267(12/16 00:50 서인님 「사진찍기 안눌러짐」): 158 에서 공통 버튼(사진 찍기)이 아래 규칙에서 빠져 누르기가 막혔던 것 — 누르기 허용은 모든 버튼에 */
 #qa338cam button:where(:not(.cine-btn)){all:unset;pointer-events:auto;cursor:pointer;color:#f5ebdf;height:40px;padding:0 18px;border-radius:999px;border:1px solid #b8a5a9;background:rgba(24,12,16,.6);box-sizing:border-box;font:var(--type-weight-medium) var(--ds-rsp-button-font-size-md)/var(--ds-rsp-button-line-height-md) var(--type-family-ui);font-size:var(--ds-rsp-button-font-size-md)}
 #qa338cam button.sh{width:64px;height:64px;padding:0;border-radius:50%;border:4px solid #f6e7cc;background:rgba(246,231,204,.25)}
 #qa338cam button.sh:active{background:#f6e7cc}

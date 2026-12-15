@@ -3437,6 +3437,7 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    const lim=(v,o,lo,hi)=>{if(o>0&&v+o>hi)tt=Math.min(tt,(hi-v)/o);if(o<0&&v+o<lo)tt=Math.min(tt,(lo-v)/o)};
    if(hz){lim(p.x,ox,hz.cx-HX+.6,hz.cx+HX-.6);lim(p.z,oz,-17,-.35)/* QA216: 뒷벽 밖으로 안 나가게 */}
    else if(zn==='B'){lim(p.x,ox,BCX-CBW+.45,BCX+CBW-.45);lim(p.z,oz,BCZ-CBD+.45,BCZ+CBD-.45);lim(hy,oy,-99,CBH-.4)}else if(zn==='P'){/* QA199: 영사실 — 로비 경계로 계산돼 카메라가 머리에 붙거나 방 밖(3D 상자처럼)으로 나가던 문제 */lim(p.x,ox,PCX-PW+.3,PCX+PW-.3);lim(p.z,oz,PCZ-PD+.3,PCZ+PD-.3);lim(hy,oy,-99,PH-.25)}
+   else if(zn==='L0'&&((p.x<-3.0&&p.z<BF+.3)||(p.x<-1.9&&p.z<0))){/* 277(12/16 01:18 서인님 「살롱들어가면 이렇게 보여」): 12/11 칸반 47 살롱 카메라 규칙 복구 — 살롱은 운영(12/09)에 없어 252 원복 때 함께 지워졌던 것. 카메라를 살롱 벽 · 천장 안에(열린 면 쪽으로는 로비까지) */lim(p.x,ox,-LW+.5,p.z<-.2?-2.3:-3.3);lim(p.z,oz,-11.6,LD-.35);lim(hy,oy,-99,(p.z<-4.6&&p.z+oz<-4.3?5.4:3.88)-.3)}
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
@@ -3460,6 +3461,7 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    const lim=(v,o,lo,hi)=>{if(o>0&&v+o>hi)tt=Math.min(tt,(hi-v)/o);if(o<0&&v+o<lo)tt=Math.min(tt,(lo-v)/o)};
    if(hz){lim(p.x,ox,hz.cx-HX+.6,hz.cx+HX-.6);lim(p.z,oz,-17,-.35)/* QA216: 뒷벽 밖으로 안 나가게 */}
    else if(zn==='B'){lim(p.x,ox,BCX-CBW+.45,BCX+CBW-.45);lim(p.z,oz,BCZ-CBD+.45,BCZ+CBD-.45);lim(hy,oy,-99,CBH-.4)}else if(zn==='P'){/* QA199: 영사실 — 로비 경계로 계산돼 카메라가 머리에 붙거나 방 밖(3D 상자처럼)으로 나가던 문제 */lim(p.x,ox,PCX-PW+.3,PCX+PW-.3);lim(p.z,oz,PCZ-PD+.3,PCZ+PD-.3);lim(hy,oy,-99,PH-.25)}
+   else if(zn==='L0'&&((p.x<-3.0&&p.z<BF+.3)||(p.x<-1.9&&p.z<0))){/* 277(12/16 01:18 서인님 「살롱들어가면 이렇게 보여」): 12/11 칸반 47 살롱 카메라 규칙 복구 — 살롱은 운영(12/09)에 없어 252 원복 때 함께 지워졌던 것. 카메라를 살롱 벽 · 천장 안에(열린 면 쪽으로는 로비까지) */lim(p.x,ox,-LW+.5,p.z<-.2?-2.3:-3.3);lim(p.z,oz,-11.6,LD-.35);lim(hy,oy,-99,(p.z<-4.6&&p.z+oz<-4.3?5.4:3.88)-.3)}
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);if(typeof qa279Arm==='function')tt=qa279Arm(p,hy,ox,oy,oz,tt);/* QA279: 캐릭터와 카메라 사이에 벽·사물이 끼면 그 앞으로 당김 */
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
@@ -4251,6 +4253,7 @@ function cutSet(o,h){if(h){if(o.visible)o.visible=false;o._cut=true}else if(o._c
 function cutApply(cam,p,hid,zn){if(!CUTL)return;const out={};
  if(hid){const cx=HCX[hid];out['x+']=cam.x-cx>HX-.2;out['x-']=cam.x-cx<-HX+.2;out['z-']=cam.z<-17.6;out['z+']=cam.z>-.7}
  else{out['x+']=cam.x>LW-.2;out['x-']=cam.x<-LW+.2;out['z+']=cam.z>LD-.2;out['z-']=cam.z<LB+.2;out.f=zn!=='L1'&&cam.z<BF+.3}
+ if(!hid&&zn==='L0'&&((p.x<-3.0&&p.z<BF+.3)||(p.x<-1.9&&p.z<0))&&cam.x<-2&&cam.z<BF+.3)Object.keys(out).forEach(k=>out[k]=false)/* 277: 12/11 칸반 47 복구 — 살롱 안에서 살롱 안을 볼 때는 아무것도 잘라내지 않음 */;
  (hid?CUTL.hall[hid]:CUTL.lobby).forEach(([o,w])=>cutSet(o,w.some(k=>out[k])));{const big=Object.values(out).some(Boolean);if(hid){const H=HALLN[hid];if(H&&H.flb){H.flb.visible=big;H.fl.visible=!big}}else{fL0b.visible=big;fL0.visible=!big}}
  if(!hid){const ext=out['x+']||out['x-']||out['z+']||out['z-'];CUTL.street.forEach(o=>cutSet(o,ext));const up=!!out.f;NPCS.concat(Object.values(STAFF)).forEach(c=>{if(c&&c.userData.lvl===1)cutSet(c,up)})}}
 function cutClear(){fL0b.visible=false;fL0.visible=true;if(!CUTL)return;CUTL.lobby.concat(...Object.values(CUTL.hall)).forEach(([o])=>cutSet(o,false));CUTL.street.forEach(o=>cutSet(o,false))}

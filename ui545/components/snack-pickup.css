@@ -24,7 +24,7 @@
 }
 .cine-order-pickup__tile:disabled {cursor:default;}
 .cine-order-pickup__tile > img {
-  width:calc(var(--ds-dim-order-image-fit) * 1%); height:calc(var(--ds-dim-order-image-fit) * 1%);
+  /* 214(12/15 13:42 서인님): 원(60) 안에 내접하는 정사각형(42) — 어떤 비율의 이미지도 원 밖으로 잘리지 않게 */width:var(--ds-dim-order-image-fit); height:var(--ds-dim-order-image-fit); max-width:var(--ds-dim-order-image-fit); max-height:var(--ds-dim-order-image-fit); flex:none;
   object-fit:contain; pointer-events:none; user-select:none;
 }
 .cine-order-pickup__dim {

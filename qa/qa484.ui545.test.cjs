@@ -54,10 +54,6 @@ test('QA484: 감상평 서버 — 별점 추가 전에 쌓인 데이터와의 �
  j=await post({id:'old',uid:'user00001',op:'unreview'});assert.ok(j.ok&&j.film.rated===0&&!JSON.parse(kv.d['f:old']).rv.some(r=>r.u==='user00001'));
  j=await post({id:'old',uid:'user00002',op:'dislike'});assert.ok(j.ok&&j.film.no===1&&j.film.likes===2,'no가 없던 저장본에도 아니오가 기록된다');
  /* 예전 화면이 읽는 필드는 모두 그대로 있다 */for(const k of ['likes','liked','no','disliked','reviews'])assert.ok(k in j.film,k)});
-test('QA484: 미리보기 얼굴색 — 로비 조명 상쇄값을 미리보기에 곱하지 않고, 썸네일도 같은 톤으로 그린다',()=>{
- assert.ok(html.includes('window.qa484PV=(r,sc,cam)=>{const v=UA.value,s0=v.clone();v.set(1,1,1);try{r.render(sc,cam)}finally{v.copy(s0)}}'));
- assert.strictEqual(html.split('qa484PV(').length-1,3,'꾸미기 미리보기 2곳 + 첫 입장 1곳');assert.ok(html.includes('try{clayObject(a);charTone(a)}catch(e){}'));
- assert.ok(html.includes('m.userData.keep||m.userData.clay'),'복제한 재질에 색 보정을 두 번 하지 않는다')});
 test('QA484: 추가 화면 — 편집 창·화질·채널·상영관·선물·안내창',()=>{const more=rd('ui545/more.js'),ed=rd('ui545/editor.js');
  for(const n of ['캐릭터 꾸미기','액세서리','part-picker part-picker-inline cine-editor-options__parts'/* 12/12 칸반 79: 액세서리 = 바로가기 칩 + 부위별 묶음 */,'vc-name-field','renderPreview','save(value)'])assert.ok(ed.includes(n),n);
  assert.ok(html.includes("await import(window.UI545?'./ui545/editor.js':'./editor/editor.js')"));

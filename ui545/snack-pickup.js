@@ -52,8 +52,8 @@
       const actions=el('div','cine-order-pickup__actions');actions.id='cine-order-actions-'+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'_');
       tile.setAttribute('aria-controls',actions.id);
       const eat=basicButton('먹기','small',true),bag=basicButton('보관','small',true);
-      actions.append(eat,bag);n.append(tile,status,actions);
-      tile.addEventListener('click',()=>{if(tile.disabled)return;const open=n.dataset.open!=='true';closeActions(item.id);n.dataset.open=String(open);tile.setAttribute('aria-expanded',String(open));});
+      /* 264(12/16 00:44 서인님): 호버 · 탭 때 뜨던 먹기 · 보관 버튼 삭제 — 칩을 누르면 바로 받기(먹는 중이 아니면 먹기, 먹는 중이면 가방). 버튼은 DOM 에 넣지 않음 */n.append(tile,status);
+      tile.addEventListener('click',()=>{if(tile.disabled)return;receive('auto');});
       async function receive(mode){
         if(pending.has(item.id)||!entries.some(e=>e.id===item.id&&e.state==='ready'))return;
         pending.add(item.id);eat.disabled=bag.disabled=true;
@@ -77,9 +77,9 @@
         const remaining=Math.max(0,item.readyAt-now);
         const ratio=ready?1:Math.min(1,Math.max(0,1-remaining/duration));
         c.tile.style.setProperty('--cine-order-angle',ratio*360+'deg');
-        const label=ready?'완료':Math.max(1,Math.ceil(remaining/1000))+'초';
-        if(c.status.textContent!==label)c.status.textContent=label;
-        const accessible=item.name+' · '+label;
+        const label=ready?'완료':''/* 264(12/16 00:44 서인님): 준비하는 동안 남은 초 삭제 — 완료 칩만 */;
+        if(c.status.textContent!==label)c.status.textContent=label;c.status.hidden=!ready;
+        const accessible=item.name+' · '+(label||'준비 중');
         if(c.tile.getAttribute('aria-label')!==accessible)c.tile.setAttribute('aria-label',accessible);
         c.root.dataset.ready=String(ready);
         c.tile.disabled=!ready;c.eat.disabled=c.bag.disabled=!ready||pending.has(item.id);

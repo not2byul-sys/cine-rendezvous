@@ -27,7 +27,7 @@
 .cine-label-row[data-label-layout="stacked"] .cine-label-row__text>small{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);color:var(--ds-color-semantic-text-support-on-dark)}
 .cine-label-row>svg{flex:none;width:16px;height:16px}
 .cine-label-row:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-/* 271(12/16 서인님): 하나 고르는 목록 행의 선택 상태 = 슬롯 선택과 같은 링 */.cine-label-row[aria-pressed="true"]{box-shadow:inset 0 0 0 var(--ds-dim-slot-selected-ring-width) var(--ds-color-semantic-slot-selected-ring);color:var(--ds-color-semantic-text-title-on-dark)}
+/* 271(12/16 서인님): 하나 고르는 목록 행의 선택 상태 = 슬롯 선택과 같은 링 */.cine-label-row[aria-pressed="true"]{position:relative;color:var(--ds-color-semantic-text-title-on-dark)}.cine-label-row[aria-pressed="true"]::after{content:"";position:absolute;inset:calc(-1 * var(--stroke-width-1));border-radius:inherit;box-shadow:inset 0 0 0 var(--ds-dim-slot-selected-ring-width) var(--ds-color-semantic-slot-selected-ring);pointer-events:none}/* 287(12/16 03:55 서인님 「선택 표시가 안 돼」): 누른 줄의 포커스 규칙(box-shadow:none !important)이 링을 지우던 것 — 링은 ::after 에 */
 .cine-list-row{border-color:var(--cine-hud-line)}
 .cine-list-row__text{display:flex;flex-direction:column;gap:var(--spacing-6);flex:1;min-width:0;word-break:keep-all;overflow-wrap:break-word}
 .cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-14);color:var(--ds-color-semantic-text-title-on-dark)}

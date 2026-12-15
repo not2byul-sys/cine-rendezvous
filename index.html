@@ -2864,7 +2864,7 @@ let GIFT_TARGET=null;const GIFT_EATERS=new Set();
 let GIVE_OFFER=null;
 /* QA06: one selection lifecycle for NPCs, the flower seller and peers. */
 let ACTOR_SESSION=null;
-function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;if(session&&session.target)window.QA_BYE={g:session.target,t:performance.now()};const el=$('actorMenu');if(el)el.remove();{const lv=$('npcSpeech');if(lv)lv.textContent=''}/* 사용성 m11: 대화를 끝내면 읽기 영역도 비움 */GIFT_TARGET=null;if(!session)return;
+function dismissActor(){const session=ACTOR_SESSION;ACTOR_SESSION=null;if(session&&session.target&&$('actorMenu'))window.QA_BYE={g:session.target,t:performance.now()}/* 285(12/16 03:55 서인님 「세 번째 클릭은 다시 팝오버」): 실제로 떠 있던 메뉴를 닫을 때만 「방금 닫음」 — 메뉴 없이 다시 누르면 바로 뜸 */;const el=$('actorMenu');if(el)el.remove();{const lv=$('npcSpeech');if(lv)lv.textContent=''}/* 사용성 m11: 대화를 끝내면 읽기 영역도 비움 */GIFT_TARGET=null;if(!session)return;
  if(session.cam){try{if(session.cam.cut){(session.cam.hid||[]).forEach(o=>{o.visible=true});qa49Fade();camYaw=camYawS=session.cam.yaw;yawV=0;camPitch=camPitchT=session.cam.pitch;camDist=camDistT=session.cam.dist;window.QA49CAM=null;snapCam=true}else{camPitchT=session.cam.pitch;camDistT=session.cam.dist}}catch(e){}}
  const u=session.target.userData;u.interactionPause=false;
  if(me&&me.userData.after===session.finish){me.userData.path=[];me.userData.after=null;me.userData.spot=null;me.userData.navRequest=null}
@@ -4991,7 +4991,7 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
 </script>
 <script id="qa149-lock-js">
 /* QA149: 상영 중(관람 좌석)에는 칩·버튼 말고 3D 화면을 눌러도 반응 없음 — 탭·드래그·휠 모두 */
-(function(){const block=e=>{try{if(!document.body.classList.contains('cineseat'))return;if(e.target===R.domElement){e.stopImmediatePropagation();if(e.type==='wheel')e.preventDefault()}}catch(x){}};
+(function(){const block=e=>{try{if(!document.body.classList.contains('cineseat'))return;if((e.type==='pointerdown'||e.type==='pointerup')&&typeof curSp!=='undefined'&&curSp&&typeof CINE_DONE!=='undefined'&&!CINE_DONE&&!window.QA421P)return/* 288(12/16 03:55 서인님 「상영 중 바닥을 눌러도 중단 얼럿이 안 나옴」): 재생 중 탭은 통과시켜 195 · 275 확인 창으로 — 드래그 · 휠 · 클릭 등은 그대로 막음 */;if(e.target===R.domElement){e.stopImmediatePropagation();if(e.type==='wheel')e.preventDefault()}}catch(x){}};
  ['pointerdown','pointermove','pointerup','click','dblclick','wheel','touchstart','touchmove','touchend','contextmenu'].forEach(t=>window.addEventListener(t,block,{capture:true,passive:false}))})();
 </script>
 <script id="qa157-vol-js">
@@ -5654,7 +5654,7 @@ function qa263Met(n){try{return (JSON.parse(localStorage.getItem('aic.greeted'))
   setInterval(()=>{try{if(!me)return;if(cur){const g=cur;if(!g.visible||curZone(g)!==curZone(me)||Math.hypot(g.position.x-me.position.x,g.position.z-me.position.z)>3.5||ACTOR_SESSION||performance.now()-t0>12000||!$('pn').hidden||ctxBusy())hide();return}
    if(ACTOR_SESSION||!$('pn').hidden||$('qa338v')||$('actorMenu')||ctxBusy()||!window.qa421TryAmb)return;const z=curZone(me);if(String(z)[0]==='H')return;
    const L=[...NPCS,...(typeof CLUBN!=='undefined'?CLUBN:[])].filter(c=>c.userData.npc&&curZone(c)===z&&!skip(c)&&!qa421Said(c)).map(c=>[c,Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z)]).filter(a=>a[1]<2.2).sort((a,b)=>a[1]-b[1]);
-   if(L.length){const g=L[0][0];qa421TryAmb(g,()=>{const u=g.userData;if(!u.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z);u.greet=1.8;sayB(g,GL[Math.random()*GL.length|0],5);show(g)})}
+   if(L.length){const g=L[0][0];qa421TryAmb(g,()=>{const u=g.userData;if(!u.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z);u.greet=1.8;sayB(g,GL[Math.random()*GL.length|0],5)/* 289(12/16 03:56 서인님 「독바 쪽 옛 팝오버 메뉴 레거시 삭제」): 인사 뒤 「반가워요 · 더 들려주세요」 칩을 띄우지 않음 */})}
   }catch(e){}},300)}
 })();
 </script>
@@ -6053,7 +6053,7 @@ html body #pn .pbox{--sf:${c.pSf};--ln:${c.pLn};--ik:${c.pIk}}`};
   /* HUD: 상단 중앙 · 표정 3단계 · 이름 · 게이지 · 관계명 */let el=null,hold=null,holdT=0,cur=null,sig='';
   function render(){const g=(ACTOR_SESSION&&ok(ACTOR_SESSION.target)&&ACTOR_SESSION.target)||(hold&&performance.now()<holdT&&hold.visible?hold:null);
    if(!g){if(el&&!el.hidden){el.hidden=true;el.dataset.open='false'}cur=null;sig='';return}
-   if(!el){el=document.createElement('div');el.id='qa50hud';el.className='cine-affinity';el.dataset.cineSurface='light'/* 12/11 19:58: 알림 토스트와 같은 밝은 면 */;el.dataset.open='false';el.innerHTML='<button type="button" class="cine-affinity__hud" aria-describedby="qa50tip"></button><span class="cine-affinity__tip cine-tooltip" id="qa50tip" role="tooltip">'+TIP+'</span>';document.body.appendChild(el);el.firstChild.addEventListener('click',e=>{e.stopPropagation();el.dataset.open=el.dataset.open==='true'?'false':'true'});addEventListener('pointerdown',e=>{if(el&&!el.contains(e.target))el.dataset.open='false'},true)}
+   if(!el){el=document.createElement('div');el.id='qa50hud';el.className='cine-affinity cine-affinity--side'/* 286(12/16 03:55 서인님): 우측 상단 설정 아래 · 밝은 면(282 리퀴드로 바뀜) 표시 삭제 — 토스트를 친분도 아래로 내리던 규칙도 더는 걸리지 않음 */;el.dataset.open='false';el.innerHTML='<button type="button" class="cine-affinity__hud" aria-describedby="qa50tip"></button><span class="cine-affinity__tip cine-tooltip" id="qa50tip" role="tooltip">'+TIP+'</span>';document.body.appendChild(el);el.firstChild.addEventListener('click',e=>{e.stopPropagation();el.dataset.open=el.dataset.open==='true'?'false':'true'});addEventListener('pointerdown',e=>{if(el&&!el.contains(e.target))el.dataset.open='false'},true)}
    const n=g.userData.displayName,p=pts(n),s=stage(p),k=s===2?1:(p-(s?S1:0))/S1,sg=n+'|'+p;cur=g;el.hidden=false;if(sg===sig)return;sig=sg;const b=el.firstChild;b.setAttribute('aria-label',n+', '+LAB[s]+' 호감도 안내');
    b.innerHTML=/* 12/13 서인님: 친분도 HUD 표정 아이콘 삭제 */'<span class="cine-affinity__name"></span><span class="cine-affinity__gauge" role="progressbar" aria-label="호감도" aria-valuemin="0" aria-valuemax="'+S2+'" aria-valuenow="'+Math.min(S2,p)+'"><span class="cine-affinity__fill"></span></span><span class="cine-affinity__stage">'+LAB[s]+'</span>';b.querySelector('.cine-affinity__name').textContent=n;b.querySelector('.cine-affinity__fill').style.width=Math.round(Math.max(0,Math.min(1,k))*100)+'%'}
   setInterval(()=>{try{render()}catch(e){}},300);

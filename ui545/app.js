@@ -180,7 +180,7 @@ window.QA484Q=safe(()=>localStorage.getItem('aic.quality'),'')||'auto';
 /* 153(HUD 가이드 v1.0 B안 · 09 동시 노출): 상단 = 친분도 → 툴팁 → 토스트 간격 8(실제 rect 기준), 모달 · Alert 가 열리면 HUD 툴팁 닫기.
    위치값만 CSS 변수로 내보내고 외관은 마스터가 정한다. resize · visualViewport 때 다시 계산 */
 {const gap=()=>parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--ds-dim-hud-stack-gap'))||8;
- const stack=()=>safe(()=>{const aff=D.querySelector('.cine-affinity:not([hidden])');let top=null;
+ const stack=()=>safe(()=>{const aff=D.querySelector('.cine-affinity:not([hidden]):not(.cine-affinity--side)')/* 286: 오른쪽 친분도는 가운데 토스트를 내리지 않음 */;let top=null;
   if(aff&&aff.getClientRects().length){const tip=aff.querySelector('.cine-affinity__tip');const r=aff.getBoundingClientRect();let b=r.bottom;if(tip&&getComputedStyle(tip).display!=='none'){const t=tip.getBoundingClientRect();if(t.height)b=Math.max(b,t.bottom)}top=Math.round(b+gap())}
   const v=top==null?'':top+'px';if(D.body.style.getPropertyValue('--cine-toast-top')!==v){if(v)D.body.style.setProperty('--cine-toast-top',v);else D.body.style.removeProperty('--cine-toast-top')}
   if(D.querySelector('dialog[open],#qa338v[data-cine-pattern],.qa134-bg[data-cine-pattern]')){const a=D.querySelector('.cine-affinity[data-open="true"]');if(a)a.dataset.open='false'}});

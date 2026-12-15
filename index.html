@@ -7053,4 +7053,14 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  showSpace=function(k){const prev=typeof space!=='undefined'?space:null;const r=_ss.apply(this,arguments);try{if(typeof k==='number'&&k>0&&prev!==k&&prev!==null&&prev!==-1&&me){let o=document.getElementById('clubload');if(!o){o=document.createElement('div');o.id='clubload';o.innerHTML='<div class="cl-spin"></div><p></p>';document.body.appendChild(o)}const nm=(typeof hallCfg==='function'&&hallCfg(k)&&hallCfg(k).name)||'상영관';o.querySelector('p').textContent=nm+'으로 들어가는 중…';o.hidden=false;clearTimeout(last);last=setTimeout(()=>{o.hidden=true},1100)}}catch(e){}return r};
 })();
 </script>
+<script id="cine244-donate">/* 244(12/15 19:38 서인님 · 산사 공양미 참고): 모금함 — 오른쪽 위 버튼 묶음 맨 앞 「팝콘값 보태기」 → QR(카카오페이) + 앱으로 보내기 + 광고 보고 응원하기 */
+(function(){const PAY='https://qr.kakaopay.com/281006011000003559094852',QR='media/donate/kakaopay-qr.svg';
+ function open(){const U=window.UI545;if(!U||!U.modal){try{window.open(PAY,'_blank','noopener')}catch(e){}return}
+  const box=document.createElement('div');box.className='cine-donate';box.innerHTML='<p class="cine-donate__lead">보내 주신 마음, 감사히 받겠습니다. 🍿</p><div class="cine-donate__card"><img alt="카카오페이 송금 QR" src="'+QR+'"><span>씨네 랑데부</span></div><p class="cine-donate__note">팝콘값은 서버 운영과 콘텐츠 제작에 쓰여요.</p>';
+  U.modal.open({contentPattern:true,title:'팝콘값 보태기',content:box,buttons:[{label:'광고 보고 응원하기',onClick:async()=>{let ok=false;try{ok=await AdService.show({kind:'donate',label:'팝콘값 보태기 · 광고 응원'})}catch(e){}try{toast(ok?'응원해 주셔서 감사해요!':'광고를 끝까지 보면 응원이 전해져요')}catch(e){}}},{label:'카카오페이로 보내기',primary:true,onClick:()=>{try{window.open(PAY,'_blank','noopener')}catch(e){}return false}}]})}
+ window.cineDonateOpen=open;
+ const mk=()=>{const b=document.createElement('button');b.type='button';b.className='vc-glass cine-hud-glass-control cine-donate-btn';b.title='팝콘값 보태기';b.setAttribute('aria-label','팝콘값 보태기');const i=document.createElement('span');i.className='cine-donate-btn__icon';i.setAttribute('aria-hidden','true');i.textContent='🍿';b.append(i);b.onclick=open;return b};
+ setInterval(()=>{try{document.querySelectorAll('#ui545 .vc-system').forEach(z=>{if(z.childElementCount&&!z.querySelector('.cine-donate-btn'))z.prepend(mk())})}catch(e){}},500);
+})();
+</script>
 </body></html>

@@ -6942,7 +6942,7 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
  const OP=()=>window.CineOrderPickup204;const prepMs=k=>{try{return OP().prepareSeconds(k)*1000}catch(e){return 3000}};
  const pending=()=>Q.filter(e=>e.st==='queued'||e.st==='ready');
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pending().map(e=>({id:e.id,k:e.k,v:e.v,left:e.left,s:e.startedAt,r:e.readyAt}))))}catch(e){}};
- const src=k=>{const P=window.QA287SNACK||{};return P[k]||(window.QA287PKG||{})[k]||''};
+ const src=k=>{const P=window.QA287SNACK||{};return P[k]||(window.QA287PKG||{})[k]||(typeof window.qa115Thumb==='function'?qa115Thumb(k):'')/* 227: 사진 없는 간식(아메리카노 등)은 주문 창과 같은 3D 그림 — 빈 그림 깨짐 표시가 뜨던 것 */};
  const ui=()=>{if(UI||!OP())return UI;try{UI=OP().createPickup({mount:document.body,onReceive:(id,mode)=>receive(id,mode)})}catch(e){UI=null}return UI};
  const sync=()=>{const L=pending(),sig=L.map(e=>e.id+e.st).join(',');document.body.classList.toggle('cine-order-active',L.length>0);if(sig===lastSig&&UI)return;lastSig=sig;const u=ui();if(!u)return;u.sync(L.map(e=>({id:e.id,name:(IT[e.k]||[])[1]||e.k,src:src(e.k),startedAt:e.startedAt,readyAt:e.readyAt,state:e.st})))};
  /* 예약량 = 아직 받지 않은(준비 중 · 완료) 간식. snackRoom() 이 보유 + 예약을 함께 셈 */

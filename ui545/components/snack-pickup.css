@@ -27,15 +27,10 @@
   /* 214(12/15 13:42 서인님): 원(60) 안에 내접하는 정사각형(42) — 어떤 비율의 이미지도 원 밖으로 잘리지 않게 */width:var(--ds-dim-order-image-fit); height:var(--ds-dim-order-image-fit); max-width:var(--ds-dim-order-image-fit); max-height:var(--ds-dim-order-image-fit); flex:none;
   object-fit:contain; pointer-events:none; user-select:none;
 }
-.cine-order-pickup__dim {
-  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-  background:var(--ds-color-semantic-order-prep-dim);
-  backdrop-filter:blur(var(--ds-dim-order-prep-blur));
-  -webkit-backdrop-filter:blur(var(--ds-dim-order-prep-blur));
-  mask-image:conic-gradient(transparent 0deg var(--cine-order-angle),#000 var(--cine-order-angle) 360deg);
-  -webkit-mask-image:conic-gradient(transparent 0deg var(--cine-order-angle),#000 var(--cine-order-angle) 360deg);
-}
-.cine-order-pickup__item[data-ready="true"] .cine-order-pickup__dim {display:none;}
+.cine-order-pickup__dim {display:none}
+/* 227(12/15 19:02 서인님): 준비 중 = 흰 바탕 위 흐린 흑백 이미지(뒷배경이 비치지 않게 · 블러 없음) — 비활성 슬롯과 같은 38% · 흑백 */
+.cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile {background:var(--ds-p-color-ffffff)}
+.cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile > img {filter:grayscale(1); opacity:calc(var(--opacity-action-disabled) / 100)}
 .cine-order-pickup__status {
   /* 215(12/15 14:05 서인님 「브라운 캡슐 배경 안에 상태가 들어가야 보일 것 같아」): HUD 버튼과 같은 브라운 유리 캡슐(liquid surface + 블러) */
   display:inline-block; padding:0 var(--spacing-6); border-radius:var(--radius-pill);
@@ -46,9 +41,12 @@
   line-height:var(--ds-type-semantic-line-height-16); font-weight:var(--type-weight-medium);
   white-space:nowrap; font-variant-numeric:tabular-nums;
 }
+/* 227(12/15 19:02 서인님): 「완료」 칩 = 아이보리 배경 · 블랙 글자(기존 알림 색). 준비 중(남은 초)은 검정 그대로 */
+.cine-order-pickup__item[data-ready="true"] .cine-order-pickup__status {background:var(--ds-color-semantic-hud-feedback-surface); color:var(--ds-color-semantic-hud-feedback-ink)}
 .cine-order-pickup__actions {
-  position:absolute; top:100%; display:flex; justify-content:center;
-  padding-top:var(--spacing-4); gap:var(--spacing-4);
+  /* 227: 호버 · 탭 시 이미지 위에 먹기 · 보관을 위아래로(가장 작은 버튼 Small) */
+  position:absolute; top:0; left:0; width:var(--ds-dim-order-thumbnail); height:var(--ds-dim-order-thumbnail);
+  display:flex; flex-direction:column; justify-content:center; align-items:center; gap:var(--spacing-4);
   visibility:hidden; pointer-events:none; white-space:nowrap;
 }
 .cine-order-pickup__item[data-ready="true"]:is([data-open="true"],:has(:focus-visible)) {z-index:1;}
@@ -72,11 +70,7 @@
 }
 .cine-order-greeting { flex-direction:column; gap:var(--spacing-8); text-align:center; }
 .cine-order-greeting__copy {white-space:pre-line;}
-/* 여러 줄로 감기는 경우 액션이 다음 칩 위에 겹치지 않도록 행 사이 공간 확보.
-   신규 반응형 예외 후보: 실제 320/390 검수 및 Figma 확정 후 반영. */
-@media (max-width:599px) {
-  .cine-order-pickup__items {row-gap:calc(var(--ds-dim-order-gap) + var(--ds-rsp-button-height-sm) + var(--spacing-4));}
-}
+/* 227: 먹기 · 보관이 이미지 위로 들어가 행 사이 추가 공간(이전 599px 예외) 삭제 */
 
 /* 통합(Claude): 주문 HUD 가 떠 있는 동안 같은 자리의 친분도 HUD 는 숨김(주문 우선 · 끝나면 원래대로) · 자동 보관 안내는 기존 cine-tooltip */
 .cine-order-active .cine-affinity:not(.cine-order-pickup){visibility:hidden}

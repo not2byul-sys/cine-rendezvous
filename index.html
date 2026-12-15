@@ -2588,7 +2588,7 @@ Object.assign(A,{
  actorHint:()=>{const s_=ACTOR_SESSION;if(!s_)return;const n=s_.target.userData.displayName,q=QA18_GIFT[n];if(q)sayB(s_.target,q[1],8)},
  actorWave:()=>{const s_=ACTOR_SESSION;qa20Emote('wave',s_&&s_.target)},
  actorClap:()=>{const s_=ACTOR_SESSION;qa20Emote('clap',s_&&s_.target)},
- /* 168(12/14 서인님): 「패션이 멋져요 ♥」 — 내 머리 위 하트, NPC 는 돌아보고 고맙다고 답함 */actorPraise:()=>{const s_=ACTOR_SESSION,g=s_&&s_.target;if(!g||!me)return;try{qa44SayEmoji(me,'💖')/* 177: 💖, 점프 없음 */}catch(e){}if(g.userData.remote)return/* 다른 유저: 하트만(답변은 그 사람이 직접) */;setTimeout(()=>{if(!g.visible)return;try{const u=g.userData;if(!u.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}const L=['어머, 고마워요! 오늘 좀 신경 썼거든요.','정말요? 그 말 들으니 기분 좋네요. 고마워요!','고마워요! 당신 옷도 멋진걸요.','헤헤, 고마워요. 하트까지 받으니 설레네요.'];try{(typeof sayB==='function'?sayB:say)(g,L[Math.random()*L.length|0],5)}catch(e){}},450)},
+ /* 168(12/14 서인님): 「패션이 멋져요 ♥」 — 내 머리 위 하트, NPC 는 돌아보고 고맙다고 답함 */actorPraise:()=>{const s_=ACTOR_SESSION,g=s_&&s_.target;if(!g||!me)return;try{say(me,'패션이 멋져요!');me.userData.hop=.6}catch(e){}/* 298(12/16 07:04 서인님): 하트 대신 내 아바타가 가볍게 점프하며 「패션이 멋져요!」 */if(g.userData.remote)return/* 다른 유저: 하트만(답변은 그 사람이 직접) */;setTimeout(()=>{if(!g.visible)return;try{const u=g.userData;if(!u.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}const L=['어머, 고마워요! 오늘 좀 신경 썼거든요.','정말요? 그 말 들으니 기분 좋네요. 고마워요!','고마워요! 당신 옷도 멋진걸요.','헤헤, 고마워요. 칭찬 들으니 설레네요.'/* 298: 하트 표현 삭제 */];try{(typeof sayB==='function'?sayB:say)(g,L[Math.random()*L.length|0],5)}catch(e){}},450)},
  actorFollow:()=>{const s_=ACTOR_SESSION;if(!s_)return;const t=s_.target;dismissActor();QA20.follow=t;QA20.ft=0;toast(t.userData.displayName+'님을 따라가요');hudUpd()}});
 function approachObject(act,object){if(!me||typeof act?.fn!=='function')return;const face=object?.getWorldPosition?object.getWorldPosition(new THREE.Vector3()):act.pt;if(!face)return;const base=act.pt||{x:face.x,z:face.z,zone:curZone(me)},zone=base.zone||curZone(me),level=zone==='L1'||zone==='H2'?1:0;const u=me.userData;u.manualVX=u.manualVZ=0;u.manualDrift=u.manualMoving=false;Object.keys(K).forEach(k=>K[k]=0);
  let point=null;const candidates=[{x:base.x,z:base.z}];for(const radius of [.45,.85,1.3,1.8])for(let k=0;k<12;k++){const angle=k*Math.PI/6;candidates.push({x:base.x+Math.sin(angle)*radius,z:base.z+Math.cos(angle)*radius})}
@@ -2908,7 +2908,7 @@ function selectAvatar(target,opt={}){if(target&&target.userData&&target.userData
  const mu=me.userData;mu.manualVX=mu.manualVZ=0;mu.manualDrift=mu.manualMoving=false;Object.keys(K).forEach(k=>K[k]=0);
  session.gift=!!opt.gift;const seatNear=!!me.userData.seat&&Math.hypot(target.position.x-me.position.x,target.position.z-me.position.z)<3.2;/* QA94: 앉은 채 가까운 상대는 일어나지 않고 바로 메뉴 */if(me.userData.seat&&!seatNear)standUp(me,true);const point=seatNear?null:qaNpcReachablePoint(target);if(!seatNear&&!point){dismissActor();toast('다가갈 수 있는 자리가 없어요');return}
  session.finish=()=>{if(ACTOR_SESSION!==session)return;if(!target.visible||curZone(target)!==curZone(me)){dismissActor();return}
-  if(!me.userData.seat)me.rotation.y=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);if(typeof qa317Face==='function')qa317Face(target)/* QA317: 서 있으면 몸을, 앉아 있으면 고개를 내 쪽으로 */;else if(!u.seat)target.rotation.y=Math.atan2(me.position.x-target.position.x,me.position.z-target.position.z);GIFT_TARGET=target;
+  if(!me.userData.seat)me.rotation.y=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);try{if(!u.remote&&!me.userData.seat&&typeof cine281Turn==='function')cine281Turn(target)}catch(e){}if(typeof qa317Face==='function')qa317Face(target)/* QA317: 서 있으면 몸을, 앉아 있으면 고개를 내 쪽으로 */;else if(!u.seat)target.rotation.y=Math.atan2(me.position.x-target.position.x,me.position.z-target.position.z);GIFT_TARGET=target;
   /* 12/11 18:47 서인님 제보(캐릭터를 고르자 화면이 크게 돌고 구도가 어색해짐): NPC 를 눌러도 카메라는 전혀 움직이지 않는다. 팝오버만 NPC 옆(오른쪽 우선, 자리가 없으면 왼쪽) 머리 높이에 붙인다 */
   /* 12/11 19:45 서인님 승인 — 미리보기(주소 끝 ?npcdlg=1 일 때만): 대화가 시작되면 화면을 짧게 끊어 두 사람이 나란히 보이는 대화 구도로 바꾸고(회전 없음), 선택지는 화면 아래 가운데에 고정. 끝나면 같은 방식으로 원래 화면. 기본 화면에는 영향 없음 */
   if(typeof window!=='undefined'&&window.QA49P&&!u.remote&&!me.userData.seat&&typeof camYaw!=='undefined'){try{const T0=window.QA49T,sep=Math.hypot(target.position.x-me.position.x,target.position.z-me.position.z),asp=innerWidth/innerHeight,T={pitch:T0.pitch,vp:T0.vp,dist:Math.min(9,Math.max(T0.dist,(sep*1.25+1.9)/Math.min(1,asp*1.15)))}/* 세로 화면은 폭이 좁아 두 사람이 다 들어오게 더 물러남 */,th=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z),dx=(target.position.x-me.position.x)/2,dz=(target.position.z-me.position.z)/2,zn=curZone(me),lvl=me.userData.lvl||0;
@@ -7011,6 +7011,21 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
   try{closePanel();dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);ENTER_TK=tk.id;try{say(me,'🎫 입장하러 가요!')}catch(e){}
   const pt=hid===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'};
   go(pt,()=>{if(!me)return;me.rotation.y=Math.atan2(st.position.x-me.position.x,st.position.z-me.position.z);const H_=HALLN[hid];faceCam(H_?{x:H_.lx,z:H_.dz}:st.position)/* 서인님 4번째 화면: 캐릭터 뒤에서 상영관 커튼 정면(검표원을 정면으로 보면 내 캐릭터가 가림) */;g()})};
+})();
+</script>
+<script id="cine281-turn">/* 281(12/16 02:19 · 07:04 서인님 「NPC 와 일직선이라 안 보이면 좌우 중 살짝 회전 — 높낮이 · 거리 유지」).
+ 02:19 판은 돌린 쪽에 화분 · 벽이 있으면 카메라가 그 뒤로 들어가 캐릭터가 가려져 보류. 이번 판: 좌 · 우 후보 자리(같은 거리 · 같은 높이)로 머리에서 광선을 쏴
+ 벽 · 가구에 막히지 않는 쪽만, 그중 덜 도는 쪽으로 약 20°. 둘 다 막히면 돌리지 않음. 각도(camYaw)만 바꾸고 camYawS 가 부드럽게 따라감 */
+(function(){const RC=new THREE.Raycaster(),LIM=.26,OFF=.36;
+ const free=(yaw)=>{try{const p=me.position,D=camDist*(typeof QA435CAM!=='undefined'?QA435CAM:1),P=camPitch,cq=Math.cos(P),sq=Math.sin(P);
+  const hy=p.y+1.0*(typeof QA435C!=='undefined'?QA435C:1),o=new THREE.Vector3(p.x,hy,p.z),c=new THREE.Vector3(p.x-Math.sin(yaw)*D*cq,hy+D*sq,p.z-Math.cos(yaw)*D*cq),dir=c.clone().sub(o),len=dir.length();dir.normalize();
+  RC.set(o,dir);RC.far=len;RC.camera=C;const hs=RC.intersectObject(S,true);
+  for(const h of hs){let ob=h.object,skip=!ob.visible||ob.isSprite||ob.isPoints||ob.isLine;for(let q=ob;q&&!skip;q=q.parent){if(q.userData&&(q.userData.displayName||q.userData.legs||q===me)||!q.visible)skip=true}if(skip)continue;const m=Array.isArray(ob.material)?ob.material[0]:ob.material;if(!m||m.visible===false||m.colorWrite===false||(m.transparent&&m.opacity<.35)||h.distance<.25)continue/* 클릭 칸(보이지 않는 상자) · 바로 앞 자기 몸 제외 */;return h.distance}return len}catch(e){window.__cine281err=String(e);return 0}};
+ window.cine281Turn=function(t){if(!me||!t||typeof camYaw==='undefined'||(typeof camDrag!=='undefined'&&camDrag))return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const th=Math.atan2(t.position.x-me.position.x,t.position.z-me.position.z),d0=w(th-camYaw),d1=w(th+Math.PI-camYaw);
+  const base=Math.abs(d0)<LIM?th:Math.abs(d1)<LIM?th+Math.PI:null;if(base==null)return;
+  const sg=w(base-camYaw)>=0?1:-1,cands=[base-sg*OFF,base+sg*OFF];/* 덜 도는 쪽 먼저 */
+  const now=free(camYaw);for(const y of cands){const f=free(y);if(f>=now*.95-.05){camYaw=camYaw+w(y-camYaw);yawV=0;window.__cine281={from:+camYawS.toFixed(2),to:+y.toFixed(2),now:+now.toFixed(2),f:+f.toFixed(2)};return}}window.__cine281={skip:'both-worse',now:+now.toFixed(2)}};/* 지금 시점보다 더 가려지지 않는 쪽만(화분 · 벽 뒤로 들어가지 않음) */
 })();
 </script>
 </body></html>

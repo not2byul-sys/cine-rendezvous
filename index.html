@@ -2723,7 +2723,7 @@ const FLOWERS=new Set(['rose1','rosebouquet']);const isFlower=k=>FLOWERS.has(k);
 const VEN={ouv:{name:'안내원 자닌'/* QA462: 우브뢰즈 → 안내원 자닌(Travelling avant, 1987) */,pt:{x:200,z:-3.2,zone:'H1'},ct:[200,1,-3.2]},vendor:{name:'꽃 파는 소녀 · 《시티 라이트》',pt:{x:0,z:0,zone:'L0'}},shop:{name:'🍿 매점',pt:{x:5.0,z:14.0,zone:'L0'}},cafe:{name:'☕ 카페',pt:{x:5.0,z:9.85,zone:'L0'}},/* 지하 아지트 바 3곳(광고 보고 이용) */cbcafe:{name:'아지트 카페',pt:{x:BCX-6,z:BCZ-5.4,zone:'B'},ct:[BCX-6,1.08,BCZ-6.4]},cbwine:{name:'와인 바',pt:{x:BCX+6,z:BCZ-5.4,zone:'B'},ct:[BCX+6,1.08,BCZ-6.4]},cbsnack:{name:'스낵 바',pt:{x:BCX-6,z:BCZ+5.4,zone:'B'},ct:[BCX-6,1.08,BCZ+6.4]}};
 const MAXH=Infinity;/* 선물·꽃·기존 보유분 유지. 구매 간식만 5개 제한 */let HELD=[],ORD=null,SLOW=null;
 const SNACK_MAX=5,SNACK_LIMIT_MSG='간식은 5개까지만 가질 수 있어요'/* 224: 공간 무관 같은 안내 */;
-function snackRoom(){/* #9 7659737677: 보유(섭취 중 포함) + 매대에서 아직 받지 않은 주문(준비 중 · 준비 완료)을 함께 셈 */return Math.max(0,SNACK_MAX-HELD.filter(x=>!isFlower(x.k)&&!x.gift/* 225: 받은 선물은 한도 밖 */).length-(window.cineOrderPending?cineOrderPending():0))}
+function snackRoom(){/* #9 7659737677: 보유(섭취 중 포함) + 매대에서 아직 받지 않은 주문(준비 중 · 준비 완료)을 함께 셈 */return Math.max(0,SNACK_MAX-HELD.filter(x=>!isFlower(x.k)&&!x.gift/* 225: 받은 선물은 한도 밖 */&&x.k!=='openchoc'/* 261(12/16 00:20 서인님): 첫 방문 기념 초콜릿도 한도 밖 */).length-(window.cineOrderPending?cineOrderPending():0))}
 function snackPurchaseBlocked(){return !!(window.QA234SEQ||(curSp&&!CINE_DONE))}
 function snackPurchaseGuard(v,items=[]){if(v==='ouv'&&snackPurchaseBlocked()){toast('상영 중에는 간식을 구매할 수 없어요');return false}if(v!=='vendor'&&(snackRoom()<=0||items.filter(k=>!isFlower(k)).length>snackRoom())){toast(SNACK_LIMIT_MSG);return false}return true}
 function foodDesignTextures(){if(foodDesignTextures.cache)return foodDesignTextures.cache;
@@ -6890,7 +6890,7 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
  window.cineOrderPending=()=>pending().filter(e=>!isFlower(e.k)).length;
  window.cineOrderHas=k=>pending().some(e=>e.k===k);
  window.cineOrderQueued=v=>QV.has(v);
- window.cineOrderEnqueue=(v,items)=>{const t0=Date.now();items.forEach(k=>{Q.push({id:'o'+t0.toString(36)+(++seq),k,v,st:'queued',startedAt:t0,readyAt:t0+prepMs(k)})});autoAt=0;save();sync();try{toast((OP()&&OP().COPY.preparing)||'간식을 준비할게요! 화면 상단에서 확인하실 수 있어요.')}catch(e){}hudUpd()};
+ window.cineOrderEnqueue=(v,items)=>{const t0=Date.now();items.forEach(k=>{Q.push({id:'o'+t0.toString(36)+(++seq),k,v,st:'queued',startedAt:t0,readyAt:t0+prepMs(k)})});autoAt=0;save();sync();try{const sf_=typeof VSTAFF!=='undefined'&&VSTAFF[v],tx_=(OP()&&OP().COPY.preparing)||'간식을 준비할게요! 화면 상단에서 확인하실 수 있어요.';if(sf_)(typeof sayB==='function'?sayB:say)(sf_,tx_,4)/* 262(12/16 00:22 서인님): 알림이 아니라 매점 · 카페 직원 대사(말풍선) */}catch(e){}hudUpd()};
  window.cineOrderPrep=()=>null/* 204: 준비 상태는 수령 HUD 칩이 보여 줌 */;
  window.cineOrderTick=t=>{const n=Date.now();let ch=false;Q.forEach(e=>{if(e.st==='queued'&&n>=e.readyAt){e.st='ready';ch=true}});
   const L=pending();if(L.length&&L.every(e=>e.st==='ready')){const all=Math.max(...L.map(e=>e.readyAt));autoAt=all+AUTO;if(n>=autoAt)autoStore()}
@@ -6902,7 +6902,7 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
   Q.splice(Q.indexOf(e),1);save();hudUpd()}
  function receive(id,mode){const e=Q.find(x=>x.id===id);if(!e||e.st!=='ready'||busy.has(id)||!me)return false;const eat=mode==='eat';
   if(eat&&typeof EAT!=='undefined'&&EAT){/* 224: 먹는 중이면 바로 바꾸기(먹던 건 가방으로 · 칩) */busy.add(id);if(window.cineEatSwapThen&&cineEatSwapThen(()=>{try{give(e,true)}finally{busy.delete(id);lastSig=null;sync()}}))return true;busy.delete(id);toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요');return false}
-  busy.add(id);try{give(e,eat);if(!eat){const nm=IT[e.k][1];toast(nm+objectParticle(nm)+' 가방에 넣었어요')}}finally{busy.delete(id)}lastSig=null;sync();return true}
+  busy.add(id);try{give(e,eat)/* 263(12/16 00:22 서인님): 수령 칩 「보관」 뒤 상단 알림 「~를 가방에 넣었어요」 삭제 */}finally{busy.delete(id)}lastSig=null;sync();return true}
  let tipT=0;function autoStore(){const L=Q.filter(e=>e.st==='ready'&&!busy.has(e.id));if(!L.length)return;L.forEach(e=>give(e,false));lastSig=null;sync();
   try{const u=ui();if(u){let tip=u.host.parentNode&&document.getElementById('cine-order-tip');if(!tip){tip=document.createElement('span');tip.id='cine-order-tip';tip.className='cine-tooltip cine-order-pickup__tip';tip.setAttribute('role','status');u.host.after(tip)}tip.textContent=OP().COPY.autoStored;tip.hidden=false;const r=u.host.getBoundingClientRect();tip.style.position='fixed';tip.style.left='50%';tip.style.transform='translateX(-50%)';tip.style.top=(r.top>0?r.top:16)+'px';tip.style.zIndex='31';clearTimeout(tipT);tipT=setTimeout(()=>{tip.hidden=true},4000)}else toast(OP().COPY.autoStored)}catch(e){}}
  Object.assign(A,{ordEat:()=>{},ordBag:()=>{}});window.cineOrderCtx=()=>{};

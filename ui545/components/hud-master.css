@@ -33,10 +33,10 @@
    width without counting border twice in an auto-width action. */
 .cine-hud-action[data-style="liquid"]{border:0;box-shadow:var(--cine-action-glass-shadow)}
 .cine-hud-action>svg{width:var(--cine-hud-icon);height:var(--cine-hud-icon);flex:none}
-@media(hover:hover){.cine-hud-item:not([aria-pressed="true"]):hover,.cine-hud-option:not([aria-selected="true"]):hover{background:var(--cine-hud-hover)}.cine-hud-action:not(:disabled):hover{--hud-overlay:var(--hud-hover)}}
+@media(hover:hover){.cine-hud-item:not([aria-pressed="true"]):hover,.cine-hud-option:not([aria-selected="true"]):hover{background:var(--ds-color-semantic-liquid-hover)/* 291: 독바 호버와 같은 리퀴드 호버 */}.cine-hud-action:not(:disabled):hover{--hud-overlay:var(--hud-hover)}}
 .cine-hud-action:not(:disabled):active{--hud-overlay:var(--hud-pressed)}
 [data-cine-preview] .cine-hud-item[data-preview-state="default"],[data-cine-preview] .cine-hud-option[data-preview-state="default"]{background:transparent}
-[data-cine-preview] .cine-hud-item[data-preview-state="hover"],[data-cine-preview] .cine-hud-option[data-preview-state="hover"]{background:var(--cine-hud-hover)}
+[data-cine-preview] .cine-hud-item[data-preview-state="hover"],[data-cine-preview] .cine-hud-option[data-preview-state="hover"]{background:var(--ds-color-semantic-liquid-hover)}
 [data-cine-preview] .cine-hud-action[data-preview-state="default"]{--hud-overlay:transparent}
 [data-cine-preview] .cine-hud-action[data-preview-state="hover"]{--hud-overlay:var(--hud-hover)}
 [data-cine-preview] .cine-hud-action[data-preview-state="pressed"]{--hud-overlay:var(--hud-pressed)}
@@ -59,7 +59,7 @@
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[hidden],#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown[hidden]{display:none}
 #ui545 .vc-hud .vc-channel.cine-hud-channel>img{width:var(--type-size-14);height:var(--type-size-14);flex:none}
 #ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{font-family:var(--type-family-ui);color:var(--ds-color-semantic-text-title-on-dark);white-space:nowrap}
-@media(hover:hover){#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item:not(:disabled):not([aria-pressed="true"]):not([data-context-primary]):hover{background:var(--ds-color-semantic-hud-dock-hover)/* 175: 독바 호버 12% */}#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option:not(:disabled):not([aria-selected="true"]):hover{background:var(--cine-hud-hover)}}
+@media(hover:hover){#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item:not(:disabled):not([aria-pressed="true"]):not([data-context-primary]):hover{background:var(--ds-color-semantic-hud-dock-hover)/* 175: 독바 호버 12% */}#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option:not(:disabled):not([aria-selected="true"]):hover{background:var(--ds-color-semantic-liquid-hover)/* 291 */}}
 
 /* Live system controls and channel retain the shared glass through interaction states. */
 @media(hover:hover){#ui545 .vc-hud :is(.vc-system,.vc-zone-left)>.cine-hud-glass-control.vc-glass:not(:disabled):hover,#ui545 .vc-hud .vc-channel.cine-hud-channel:not(:disabled):hover,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel:not(:disabled):hover{background:linear-gradient(var(--ds-color-semantic-liquid-hover),var(--ds-color-semantic-liquid-hover)),var(--ds-color-semantic-liquid-surface)}}

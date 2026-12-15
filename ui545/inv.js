@@ -146,7 +146,7 @@ function detail(item){
  if(item.t==='held'&&!item.flower)btns.push(['먹기',()=>{/* 221(12/15 서인님): 가방은 원래대로 — 상세보기 창의 「먹기」 버튼. 190 바로 먹기는 상영관 간식 창만 */if(safe(()=>!!EAT,false)){/* 222: 다른 간식이면 바로 바꾸기(먹던 건 가방으로) */if(safe(()=>window.cineEatSwap&&cineEatSwap(item.k),false)){modal.close('eat');return}safe(()=>toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요'));return false}const i=HELD.findIndex(h=>h.k===item.k&&!!h.gift===!!item.gift);modal.close('eat');if(i>=0)safe(()=>startEat(i))},true]);
  if(item.t==='photo')btns.push(['다운받기',()=>safe(()=>qa68Download(qa68Blob(item.src)))]);
  if(item.t==='card'){back=item.item?safe(()=>(window.QA396STORY||{})[item.n],'')||'':safe(()=>qa277Intro(item.n),'')||'';backTitle=item.n?(item.item?item.n+' 이야기':item.n+'의 이야기'):'이야기'}
- overlay(item,{buttons:btns,back,backTitle})}
+ overlay(item,{buttons:btns,back,backTitle,name:item.t==='held'&&item.k==='openchoc'?item.title:undefined,caption:item.t==='held'&&item.k==='openchoc'?'초콜릿을 먹고 나면 케이스도 수집할 수 있어요.'/* 260(12/16 서인님): 가방 상세보기에도 첫 방문 초콜릿 설명(Figma · 12/10 환영 오버레이와 같은 문구) */:undefined})}
 /* 상영작 안내 — 운영 편성(CFG.HALLS · filmBoardInfo)에서 읽는다 */
 function films(){return safe(()=>CFG.HALLS.map(hl=>CLOSEDH.has(hl.id)?[{hall:hl.name,closed:true}]:hl.films.map(f=>{const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,kind:'film',poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),sat:safe(()=>f.id?QA21.sat(f.id):null,null),info:i,raw:f}})).flat(),[])}
 /* 148(Rev04): 상영 중 = 카드 Hover/Pressed + 하단 「자세히 보기」 XL48 Primary, 「목록」으로 돌아오면 캐러셀 위치 복원. 준비 중 = 버튼 · hover · 상세 없음(모집은 기존 별도 진입) */

@@ -102,6 +102,16 @@ if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=op
  if(acts.length===1){const b=acts[0],ds={...b.dataset},label=b.textContent.trim();b.remove();buttons.push({label,primary:true,onClick:async()=>{const fn=A[ds.a];if(typeof fn==='function')await fn(ds);return false}})}
  else for(const b of acts){b.classList.add('en-btn','primary');b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;try{const fn=A[b.dataset.a];if(typeof fn==='function')await fn(b.dataset)}finally{if(b.isConnected)b.disabled=false}}}
  return U.modal.open({contentPattern:true,title:'매표소',description:'관람할 영화의 티켓을 받아 보세요',content:root,buttons})}})();
+/* 300(12/16 07:06 서인님 「영화 책꽂이 옛날 레거시 UI → 최신 모달 토큰으로 싹 교체」): 공통 모달(Content 목록) — 줄 = 설정 · 간식 창과 같은 label row(제목 + 설명) + 오른쪽 작은 Outline 알약 「구매하기」. 누르면 교보문고 검색(새 창) — 동작 · 책 목록은 그대로 */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof FILMBOOKS==='undefined')return;const D=document,E=(t,c,s)=>{const e=D.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+ PANELS.books=function(){try{closePanel()}catch(e){}const q=t=>'https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(t);
+  const content=E('div','vc-settings cine-content-stack'),g=E('div','vc-settings-group cine-content-section'),body=E('div','cine-content-section__body');g.setAttribute('role','group');g.setAttribute('aria-label','영화 책');
+  for(const [t,a,d] of FILMBOOKS.slice(0,6)){const url=q(t+' '+String(a).split(' · ')[0]);const row=E('button','vc-settings-row cine-label-row cine-book-row');row.type='button';row.dataset.labelLayout='stacked'/* 제목 + 설명 두 줄 = 공통 label row 의 stacked 변형 */;row.onclick=()=>{try{window.open(url,'_blank','noopener')}catch(e){}}/* 다른 모달과 같은 버튼형 줄(밑줄 · 글자 굵기 차이 없음) */;
+   const tx=E('div','vc-settings-label cine-label-row__text');tx.append(E('strong','',t),E('small','',a+' · '+d));
+   const go=E('span','cine-btn','');go.dataset.size='small';go.dataset.style='outline';go.dataset.shape='pill';go.append(E('span','cine-btn__label','구매하기'));go.setAttribute('aria-hidden','true');
+   row.setAttribute('aria-label',t+' 구매 페이지 열기(새 창)');row.append(tx,go);body.append(row)}
+  g.append(body);content.append(g);
+  return U.modal.open({listPattern:'content',title:'영화 책꽂이',description:'영화를 더 깊이 즐기게 해 줄 스테디셀러예요. 누르면 구매 페이지로 이동해요.',content,buttons:[]})}})();
 /* 영화클럽 초대장: 운영 초대장 그림·수락 처리(A.invaccept, 중복 지급 없음)는 그대로, 문구만 획득 화면에 맞춤 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.invite!=='function')return;const D=document;
  const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin'),art=pin&&pin.querySelector('.iv2');

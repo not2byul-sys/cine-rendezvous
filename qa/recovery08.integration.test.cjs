@@ -111,7 +111,7 @@ test('an unreachable object never opens remotely or walks into a blocked locatio
 });
 test('QA276: the wall clock no longer opens the admin login; admin lives on its own address', () => {
   assert(!source.includes('clockHit.userData.act='));
-  assert(source.includes('ADM_ROUTE=/^\\/admin19791020\\/?$/.test(location.pathname)'));
+  assert(source.includes('const ADM_ROUTE=false')); /* 226(12/15 서인님): 게임 안 관리자 화면 폐기 */
 });
 
 function audioContext(muted = false) {

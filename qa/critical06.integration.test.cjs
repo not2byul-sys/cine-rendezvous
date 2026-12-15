@@ -213,14 +213,9 @@ function adminContext(values = new Map()) {
   const logout = vm.runInContext('({' + logoutSource + '}).adout', ctx);
   return { ctx, values, calls, input, login, logout };
 }
-test('admin authentication survives refresh and clock access, without saving the password', async () => {
-  const { ctx, input, login, values } = adminContext(); await login(); assert.equal(values.size, 0);
-  input.value = vm.runInContext('ADMPW', ctx); await login();
-  assert.deepEqual([...values.values()], [true]);
-  const fresh = adminContext(values); fresh.ctx.PANELS.admlogin();
-  assert(fresh.calls.includes('admin')); assert(!fresh.calls.includes('password'));
-  fresh.logout(); assert(fresh.calls.includes('clearSecret'));
-  const loggedOut = adminContext(values); loggedOut.ctx.PANELS.admlogin(); assert(loggedOut.calls.includes('password'));
+test('226: in-game admin screen is retired — the admin session never survives and no address opens it', () => {
+  assert(source.includes('const ADM_ROUTE=false'));
+  assert(source.includes("ADM=false;try{store.set(ADMIN_SESSION_KEY,false)}catch(e){}"));
 });
 
 test('flower purchase provides the Alfredo clue and remote gifts consume items only after the receiver confirms', () => {

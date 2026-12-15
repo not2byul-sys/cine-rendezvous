@@ -772,3 +772,7 @@ html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>strong{font-weig
 html.ui545 .rooftop-member.cine-label-row .cine-label-row__text>span{font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}
 /* 153 B안(화면 상태 규칙 — 컴포넌트 밖): 모달 · Alert 가 열려 있으면 HUD 툴팁은 보이지 않는다 */
 body:has(dialog[open],#qa338v[data-cine-pattern],.qa134-bg[data-cine-pattern]) .cine-affinity__tip{display:none}
+
+/* 272(12/16 서인님): 상영 스크린(#cine) 재생/멈춤 버튼 — 마우스를 올릴 때 · 터치 후 3초(.cine-yt-ui)만 보임 */
+#cine.cine-yt-ui .cine-screen-pp:not([hidden]){display:inline-flex}
+@media(hover:hover){#cine:hover .cine-screen-pp:not([hidden]){display:inline-flex}}

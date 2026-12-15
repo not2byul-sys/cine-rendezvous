@@ -6,7 +6,7 @@ test('pre-show news defaults to the requested YouTube video',()=>{
 });
 
 test('pre-show YouTube embed uses documented parameters and starts hidden and non-interactive',()=>{
-  /* 205(12/15 02:52 서인님): 상영 전 뉴스도 유튜브 UI(controls=1) · 조작 가능 */for(const k of ['autoplay=1','mute=1','controls=1','disablekb=1','fs=0','iv_load_policy=3','rel=0','playsinline=1','enablejsapi=1','origin=']){
+  /* 205(12/15 02:52 서인님): 상영 전 뉴스도 유튜브 UI(controls=1) · 조작 가능 *//* 272(12/16 서인님): 유튜브 UI 숨김 — 우리 재생/멈춤 버튼만 */for(const k of ['autoplay=1','mute=1','controls=0','disablekb=1','fs=0','iv_load_policy=3','rel=0','playsinline=1','enablejsapi=1','origin=']){
     assert(source.includes(k),k);
   }
   assert(source.includes("el.style.cssText='opacity:0'/* 205"));

@@ -94,3 +94,7 @@
 /* 206(12/15 서인님): 상영관 · 아지트 상단 소리 버튼 왼쪽 볼륨 슬라이더(항상 표시) — 유리 버튼과 같은 높이 · 표면 */
 .cine-hud-volume{display:inline-flex;align-items:center;box-sizing:border-box;height:var(--size-hud-control-height);padding:var(--spacing-0) var(--spacing-14);border-radius:var(--cine-pill-radius);background:var(--ds-color-semantic-liquid-surface);border:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation));-webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation));pointer-events:auto}
 .cine-hud-volume>input[type=range]{width:var(--ds-dim-hud-volume-width);margin:var(--spacing-0);accent-color:var(--ds-color-semantic-text-title-on-dark);cursor:pointer}
+
+/* 272(12/16 서인님): 스크린 가운데 재생/멈춤 — 리퀴드 원형(공통 glass control 면), 마우스를 올릴 때 · 터치 후 3초만 */
+.cine-screen-pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:none;align-items:center;justify-content:center;width:var(--ds-rsp-icon-button-hit-area);height:var(--ds-rsp-icon-button-hit-area);padding:var(--spacing-0);border-radius:var(--cine-pill-radius);color:var(--ds-color-semantic-liquid-ink);cursor:pointer}
+.cine-screen-pp[hidden]{display:none}

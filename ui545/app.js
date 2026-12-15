@@ -192,7 +192,7 @@ function openSnackPick(cb,opt){opt=opt||{};const seat=opt.mode!=='dock';let done
  if(items.length){const g=E('div','vc-settings-group cine-content-section');g.setAttribute('role','group');g.setAttribute('aria-label','내 간식');const body=E('div','cine-content-section__body');
   for(const item of items){const hit=ord.find(([x])=>x.k===item.k);const em=safe(()=>IT[item.k][0],'');const row=settingsRow(em+'  '+item.title+(item.qty>1?' ×'+item.qty:''),'',()=>{fin({k:item.k,idx:hit?hit[1]:-1,em});modal.close()},E('span'));row.dataset.snack=item.k;if(!hit)row.disabled=true;body.append(row)}g.append(body);content.append(g)}
  else content.append(E('p','cine-content-description__body','구매한 간식이 없어요.'));
- modal.open({listPattern:'content',title:seat?'곧 영화가 시작돼요':'간식',description:seat?'기다리는 동안 간식을 골라 보세요.':'상영되는 동안 드실 간식을 골라 보세요.',content,hideClose:true,buttons:[{label:seat?'바로 볼게요':'닫기',onClick:()=>{fin(null)}}],onClose:()=>fin(null)})}
+ modal.open({listPattern:'content',title:seat?'곧 영화가 시작돼요':'간식',description:seat?'기다리는 동안 간식을 골라 보세요.':'상영되는 동안 드실 간식을 골라 보세요.',content/* 268: 상영 전 간식 창 닫기 X 복구 */,buttons:[{label:seat?'바로 볼게요':'닫기',onClick:()=>{fin(null)}}],onClose:()=>fin(null)})}
 U.openSnackPick=openSnackPick;U.openSettings=openSettings;U.openHelp=openHelp;
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();

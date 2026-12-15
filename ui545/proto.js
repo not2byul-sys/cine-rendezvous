@@ -85,7 +85,7 @@ window.openCinemaOrder=({modal,title,items,onSubmit,onReset,intro='원하는 메
   label.append(name,detail);card.append(visual,label);tile.append(card);grid.append(tile)
  }};
  if(onReset){const reset=B('테스트 보유 상태 초기화',()=>{onReset();selected.clear();draw();sync()},'vc-order-reset');meta.append(reset)}
- draw();const d=modal.open({title,description:intro,content:root,hideClose:true,buttons:[{label:'취소',cancel:true},submitSpec],listPattern:'order'});submit=d.querySelector('.vc-modal-footer .primary');sync();return d
+ draw();const d=modal.open({title,description:intro,content:root/* 268(12/16 00:49 서인님 「얼럿이 아닌 모달들은 엑스 필수」): 주문창 닫기 X 복구 */,buttons:[{label:'취소',cancel:true},submitSpec],listPattern:'order'});submit=d.querySelector('.vc-modal-footer .primary');sync();return d
 };
 })();
 (()=>{const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls||'';if(text)n.textContent=text;return n;};

@@ -6908,7 +6908,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 (function(){
  window.cineBagTip=text=>{document.getElementById('cine-bag-tip')?.remove();const b=[...document.querySelectorAll('#ui545 .vc-dock button[data-src="bag"]')].find(e=>e.getClientRects().length);if(!b){try{toast(text)}catch(e){}return}
   const dock=b.closest('.vc-dock')||b,w=document.createElement('div');w.id='cine-bag-tip';w.className='cine-notice-toast';w.dataset.size='chip';w.setAttribute('role','status');w.textContent=text;w.style.position='fixed';w.style.zIndex='95';document.body.append(w);
-  const r=b.getBoundingClientRect(),d=dock.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';w.style.top=Math.round(d.top-w.offsetHeight/2)+'px';
+  const r=b.getBoundingClientRect(),d=dock.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';w.style.top=Math.round(d.top-w.offsetHeight/2-2)+'px'/* 223(17:12): 2px 위로 */;
   setTimeout(()=>w.remove(),2200)};
  /* 바꿨으면 true. 같은 간식(먹던 그것)뿐이거나 가방이 없으면 false */
  window.cineEatSwap=k=>{if(!EAT||!me)return false;const old=EAT.it;if(!HELD.some(h=>h.k===k&&h!==old))return false;if(window.QA342&&QA342.locked&&QA342.locked())return false;

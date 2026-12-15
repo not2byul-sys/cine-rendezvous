@@ -21,7 +21,7 @@
  window.cineNameplateAdopt=adopt;
  /* 기존에 만들어진 이름표도 1초마다 찾아 붙임(이름표를 새로 만드는 경로가 여럿 — 간식 이모지 · 안내원 등) */
  let scanAt=0;const scan=()=>{const now=performance.now();if(now-scanAt<1000)return;scanAt=now;try{S.traverse(o=>{if(o.isSprite&&o.name==='avatar-tag')adopt(o)})}catch(e){}};
- const visChain=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
+ const visChain=o=>{let p=o,top=o;for(;p;p=p.parent){if(!p.visible)return false;top=p}return typeof S==='undefined'||top===S}/* 253(12/15 23:36 서인님 「사람 없이 이름표만」): 사람(다른 유저 등)이 장면에서 빠졌는데 이름표만 마지막 자리에 남던 것 — 장면(S)에 붙어 있을 때만 보임 */;
  function tick(){if(shot||typeof C==='undefined'||!C)return;scan();const H=innerHeight,W=innerWidth,cam=C.position,inH=typeof space==='number'&&space>0,now=performance.now();
   MAP.forEach((r,t)=>{const el=r.el,hide=()=>{if(el.style.visibility!=='hidden')el.style.visibility='hidden'};
    if(!t.parent){el.remove();MAP.delete(t);return}
@@ -31,7 +31,7 @@
    const u=t.userData,px=u.px||[0,27],pad=(u.pad||[0,0])[1],th=px[1]*(inH?.926:(u.tk||1))/* 94: 상영관은 .926 만(로비 거리 단계 tk 와 섞지 않음) */,sx=(V2.x+1)/2*W,sy=(1-V2.y)/2*H,bottom=sy+t.center.y*th-pad*th,body=th*(1-2*pad);
    if(sx<-200||sx>W+200||bottom<-80||bottom>H+200){hide();return}
    const mine=typeof me!=='undefined'&&t.parent===me;
-   if(!mine){if(!r.occAt||now-r.occAt>250){r.occAt=now;const d=V.clone().sub(cam),len=d.length();ORC.set(cam,d.normalize());ORC.far=Math.max(.1,len-.45);r.occ=ORC.intersectObjects(occList(),false).length>0||ORC.intersectObjects(charList(),false).some(h=>h.object.visible&&!ownedBy(h.object,t.parent))}if(r.occ){hide();return}}
+   if(!mine){if(!r.occAt||now-r.occAt>250){r.occAt=now;/* 253(12/15 23:36 서인님 「사람 없이 이름표만 떠 있음」): 이름표 자리가 아니라 그 사람 머리(이름표 0.35m 아래)가 가려졌는지로 판단 — 계단 · 매대 뒤에 몸이 가려졌는데 이름표만 보이던 것. 숨겨진(보이지 않는) 물체는 가림으로 치지 않음(잘라낸 벽 · 다른 공간) */const hd=V.clone();hd.y-=.35;const d=hd.sub(cam),len=d.length();ORC.set(cam,d.normalize());ORC.far=Math.max(.1,len-.3);r.occ=ORC.intersectObjects(occList(),false).some(h=>visChain(h.object))||ORC.intersectObjects(charList(),false).some(h=>visChain(h.object)&&!ownedBy(h.object,t.parent))}if(r.occ){hide();return}}
    if(!r.h||now-(r.hAt||0)>1000){r.hAt=now;r.h=el.offsetHeight||r.h||27}
    const f=body/(r.h||27);
    el.style.transform='translate3d('+sx.toFixed(1)+'px,'+bottom.toFixed(1)+'px,0) translate(-50%,-100%) scale('+f.toFixed(3)+')';

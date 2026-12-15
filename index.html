@@ -3983,9 +3983,9 @@ function relocateClubPieces(mark,from,to,angle){
    {const r=Cyl(.022,.022,W_,BRS,X+cx,.18,Z+cz+dir*.45,10);r.rotation.z=Math.PI/2}
    const wz=dir<0?-CBD+.1:CBD-.1;bb(W_+.2,.05,.32,0x3a2416,cx,1.7,wz+(dir<0?.18:-.18));bb(W_+.2,.05,.32,0x3a2416,cx,2.25,wz+(dir<0?.18:-.18));
    [-1,1].forEach(s_=>{const px=X+cx+s_*.8,pz=Z+cz;Cyl(.006,.006,CBH-2.35,mat(0x222222),px,(CBH+2.35)/2,pz,6);const sh=Cyl(.08,.2,.18,new THREE.MeshPhongMaterial({color:col,shininess:60,side:THREE.DoubleSide}),px,2.3,pz,20);sh.material.side=THREE.DoubleSide;const bl=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),bulbM);bl.position.set(px,2.2,pz);S.add(bl);halo(px,2.18,pz,0xffd49a,1.1,.5);const l=new THREE.PointLight(0xffcf96,.7,4.5,2);l.position.set(px,2.1,pz);l.userData.i=.7;S.add(l)});
-   const mt=art(320,200,(c,w,h)=>{c.fillStyle=key==='cbwine'?'#220913':'#1e2a24';c.fillRect(0,0,w,h);c.strokeStyle='#b8894a';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#f3ead0';c.textAlign='center';c.font='bold 34px serif';if(key==='cbwine'){c.shadowColor='#ff6193';c.shadowBlur=20;c.fillStyle='#ffd2e1';c.font='bold 36px serif'}c.fillText(title,w/2,62);c.shadowBlur=0;c.font='16px sans-serif';sub.forEach((t,i)=>c.fillText(t,w/2,104+i*26));c.fillStyle='#e9c46a';c.font='bold 13px sans-serif';c.fillText('자유롭게 주문하세요',w/2,h-18)});
+   const mt=art(320,200,(c,w,h)=>{c.fillStyle=key==='cbwine'?'#220913':'#1e2a24';c.fillRect(0,0,w,h);c.strokeStyle='#b8894a';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#f3ead0';c.textAlign='center';c.font='bold 34px serif';if(key==='cbwine'){c.shadowColor='#ff6193';c.shadowBlur=20;c.fillStyle='#ffd2e1';c.font='bold 36px serif'}c.fillText(title,w/2,62);c.shadowBlur=0;c.font='16px sans-serif';sub.forEach((t,i)=>c.fillText(t,w/2,104+i*26));c.fillStyle='#e9c46a';c.font='bold 13px sans-serif';c.fillText('마음껏 가져다 드세요',w/2,h-18)/* 216 셀프 */});
    /* QA16: 바 칠판 간판 삭제 */
-   hitbox(cx+X,1.0,Z+cz,W_+.2,2.0,1.0,{fn:()=>opanel(key),pt:VEN[key].pt});return wz};
+   hitbox(cx+X,1.0,Z+cz,W_+.2,2.0,1.0,{fn:()=>clubSelf(key==='cbsnack'?'스낵 바 · 셀프':key==='cbwine'?'와인 바 · 셀프':'카페 · 셀프',MENU[key]||[]),pt:VEN[key].pt}/* 216(12/15 14:40 서인님 「아지트스럽게 셀프」): 주문 대신 무료 셀프 — 고르면 바로 먹음 */);return wz};
   const cafeCornerMark=[S.children.length,INTER.length];
   /* 카페(뒤 왼쪽) */{const cx=-6,cz=-6.4,wz=bar(cx,cz,-1,'CAFÉ',['아메리카노 · 라떼 · 차','케이크 · 크루아상'],0x2e4b44,'cbcafe');
    const em=Bm(.5,.42,.4,new THREE.MeshPhongMaterial({color:0xc8c6c0,shininess:100,specular:0xffffff}),X+cx-.6,1.27,Z+cz-.08);Bm(.52,.06,.42,mat(0x8a1f2b),X+cx-.6,1.51,Z+cz-.08);[-.12,.12].forEach(o=>{Cyl(.04,.04,.08,BRS,X+cx-.6+o,1.16,Z+cz+.14,12);Cyl(.012,.012,.12,mat(0x222222),X+cx-.6+o,1.12,Z+cz+.2,6).rotation.x=Math.PI/2});
@@ -4006,6 +4006,25 @@ function relocateClubPieces(mark,from,to,angle){
    const pm=art(256,64,(c,w,h)=>{c.fillStyle='#c0232e';c.fillRect(0,0,w,h);c.fillStyle='#fff4c8';c.font='bold 36px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('POP-CORN',w/2,h/2+2)});plane(.6,.15,pm,0,.67,-.27,Math.PI,pg);
    [[0xe9c46a,.1],[0xd94a5a,.4],[0x7fd6ff,.7]].forEach(([c_,o])=>{Cyl(.09,.09,.24,GLS,X+cx+o,1.18,Z+cz-.05,16);Cyl(.08,.08,.16,mat(c_),X+cx+o,1.15,Z+cz-.05,16);Cyl(.06,.06,.04,BRS,X+cx+o,1.32,Z+cz-.05,14)});
    for(let k=0;k<7;k++){Bm(.14,.2,.08,mat([0x9a6ad6,0xe9a03b,0x2f8fd9,0xd9382c][k%4]),X+cx-1.0+k*.33,1.83,Z+wz-.18);Bm(.12,.16,.08,mat([0xf2b230,0x5b2417,0x2f5a3a][k%3]),X+cx-1.0+k*.33,2.36,Z+wz-.18)}}
+  /* ===== 216(12/15 14:40 서인님): 아지트 간식은 셀프 — 작은 뷔페 탁자(음식을 누르면 바로 먹기) + 냉장고(열어서 음료를 꺼내 마시기). 모두 무료, 점원 주문 없음 ===== */
+  {const food=(k,g)=>{const M=c=>mat(c),add=(o,x,y,z)=>{o.position.set(x,y,z);g.add(o);return o};
+    if(k==='crokm'){add(new THREE.Mesh(new THREE.BoxGeometry(.17,.035,.12),M(0xd9a35a)),0,.03,0);add(new THREE.Mesh(new THREE.BoxGeometry(.17,.02,.12),M(0xf2d27a)),0,.058,0);add(new THREE.Mesh(new THREE.BoxGeometry(.17,.03,.12),M(0xc9873e)),0,.083,0)}
+    else if(k==='cake'){add(new THREE.Mesh(new THREE.BoxGeometry(.13,.07,.09),M(0xf3d9c8)),0,.045,0);add(new THREE.Mesh(new THREE.BoxGeometry(.13,.015,.09),M(0xe9a8b4)),0,.087,0);add(new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),M(0xc0232e)),0,.1,0)}
+    else if(k==='croi'){const t=add(new THREE.Mesh(new THREE.TorusGeometry(.055,.028,8,14,Math.PI*1.2),M(0xd08a3a)),0,.035,0);t.rotation.x=-Math.PI/2}
+    else if(k==='cheese'){const t=add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.05,3),M(0xf2c94c)),0,.035,0);t.rotation.y=.4;add(new THREE.Mesh(new THREE.BoxGeometry(.06,.04,.06),M(0xe8b13a)),.07,.03,.03)}
+    else if(k==='liegeois'){add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.03,.09,14),GLS),0,.055,0);add(new THREE.Mesh(new THREE.CylinderGeometry(.04,.028,.06,14),M(0x6a3a22)),0,.04,0);add(new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),M(0xfbf3e4)),0,.1,0)}};
+   /* 작은 뷔페 탁자 — 스낵 바 앞(가운데 쪽) */const tx=X-6,tz=Z+4.3,TW=2.0,TD=.75,TH=.78;
+   Bm(TW,.05,TD,mat(0x4a2c1c),tx,TH,tz);Bm(TW+.06,.012,TD+.06,mat(0x8a1f2b),tx,TH+.031,tz)/* 버건디 테이블보 */;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>Bm(.06,TH,.06,mat(0x2a1810),tx+a*(TW/2-.08),TH/2,tz+b*(TD/2-.08)));
+   [-.3,.3].forEach(o=>{Cyl(.03,.03,.14,mat(0xf6ecd0),tx+o,TH+.11,tz+.25,10);const fl=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0xffc56a}));fl.scale.y=1.6;fl.position.set(tx+o,TH+.2,tz+.25);S.add(fl);halo(tx+o,TH+.2,tz+.25,0xffb35a,.45,.6)});
+   const BUF=['crokm','cake','croi','cheese','liegeois'].filter(k=>IT[k]);BUF.forEach((k,i)=>{const px=tx-TW/2+.25+i*(TW-.5)/Math.max(1,BUF.length-1),pz=tz-.08,py=TH+.04;Cyl(.13,.12,.018,mat(0xf3ecdc),px,py,pz,24);const g=new THREE.Group();g.position.set(px,py+.01,pz);g.userData.selfFood=k;S.add(g);food(k,g);
+    hitbox(px,py+.12,pz,.3,.35,.3,{fn:()=>clubSelfEat(k),pt:{x:px,z:tz-1.0,zone:'B'}})});
+   {const lab=art(320,64,(c,w,h)=>{c.fillStyle='#2a1810';c.fillRect(0,0,w,h);c.strokeStyle='#b8894a';c.lineWidth=4;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#f3ead0';c.textAlign='center';c.textBaseline='middle';c.font='bold 26px serif';c.fillText('SELF BUFFET · 무료',w/2,h/2+2)});plane(.9,.18,lab,tx,TH+.09,tz-TD/2-.005,Math.PI)}}
+   /* 냉장고 — 와인 바 옆 벽(유리문 · 안쪽 조명 · 병) */{const fx=X+CBW-.42,fz=Z-4.3,FW=.8,FH=1.85,FD=.62;const body=Bm(FD,FH,FW,new THREE.MeshPhongMaterial({color:0xe9e2d2,shininess:60}),fx,FH/2,fz);
+    Bm(.02,FH-.2,FW-.12,GLS,fx-FD/2-.005,FH/2+.05,fz)/* 유리문 */;Bm(.04,.5,.03,BRS,fx-FD/2-.03,FH/2+.1,fz+FW/2-.12)/* 손잡이 */;Bm(.02,.14,FW,mat(0x8a1f2b),fx-FD/2-.008,FH-.1,fz)/* 상단 띠 */;
+    const inner=new THREE.MeshBasicMaterial({color:0xfff1d6});for(let r=0;r<3;r++){Bm(FD-.12,.015,FW-.14,inner,fx,.45+r*.45,fz);for(let k=0;k<4;k++){const col=[0x3a0f14,0x1f3a22,0xc9a24a,0x6a3a22][(k+r)%4];Cyl(.035,.04,.22,new THREE.MeshPhongMaterial({color:col,shininess:110,specular:0x666666}),fx-.05,.57+r*.45,fz-FW/2+.18+k*.15,10)}}
+    const lt=new THREE.PointLight(0xfff1d6,.45,2.2,2);lt.position.set(fx-.5,1.1,fz);lt.userData.i=.45;S.add(lt);
+    {const lab=art(256,64,(c,w,h)=>{c.fillStyle='#8a1f2b';c.fillRect(0,0,w,h);c.fillStyle='#fff4c8';c.textAlign='center';c.textBaseline='middle';c.font='bold 28px serif';c.fillText('FRIGO · 무료',w/2,h/2+2)});plane(.6,.15,lab,fx-FD/2-.012,FH-.1,fz,-Math.PI/2)}
+    hitbox(fx-.1,FH/2,fz,FD+.2,FH,FW+.1,{fn:()=>clubSelf('냉장고',[...(MENU.cbwine||[]),...(MENU.cbcafe||[])].filter(k=>IT[k]&&!['cake','croi','liegeois','cheese','crokm'].includes(k))),pt:{x:fx-1.2,z:fz,zone:'B'}})}
   /* QA09 archive frame: use the catalogued photograph, with a readable title while loading. */
  {const a=CLUB_ARCHIVE[0],x=X-CBW+.11,y=3.15,z=Z+4.7;const fallback=art(320,440,(c,w,h)=>{c.fillStyle='#eee7d7';c.fillRect(0,0,w,h);c.fillStyle='#302a24';c.textAlign='center';c.font='bold 24px serif';c.fillText('1894',w/2,170);c.font='18px serif';c.fillText('FRED OTT',w/2,215);c.fillText('ARCHIVE',w/2,249)});const photo=frame(fallback,1.05,1.41,x,y,z,Math.PI/2);photo.name='club-history-fred-ott-1894';new THREE.TextureLoader().load(a.image,t=>{photo.material.map=t;photo.material.needsUpdate=true},undefined,()=>{});hitbox(x+.12,y,z,.42,1.65,1.3,{fn:()=>PANELS.archive(0),pt:{x:X-CBW+1.55,z,zone:'B'}})}
  /* 영화 포스터(저장 이미지) */[['01',CBW-.04,3.05,-4.6,-Math.PI/2,1.0,1.5,373/560],['04',-CBW+.04,3.0,6.3,Math.PI/2,.9,1.35,373/560],['02',-2.2,3.1,CBD-.04,Math.PI,1.0,1.5,373/560],['03',2.4,3.1,CBD-.04,Math.PI,1.0,1.5,373/560],['13',4.9,3.0,CBD-.04,Math.PI,.75,1.5,280/560]].forEach(([k,x,y,z,ry,w,h,a])=>{frame(wallTex(k,a),w,h,X+x,y,Z+z,ry);const sp=new THREE.PointLight(0xffd9a8,.35,2.6,2);sp.position.set(X+x+(ry===Math.PI/2?.5:ry===-Math.PI/2?-.5:0),y+1.1,Z+z+(ry===Math.PI?-.5:0));sp.userData.i=.35;S.add(sp)});
@@ -6885,13 +6904,22 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
     setTimeout(()=>{try{if(typeof ACTOR_SESSION!=='undefined'&&ACTOR_SESSION&&ACTOR_SESSION.target===c)return;const P=c.userData.post;walkTo(c,P[0],P[1],'B',{after:()=>{c.rotation.y=P[2]}})}catch(e){}},15000)}})},1700)}catch(e){}return r};
 })();
 </script>
+<script id="cine216-self">
+/* 216(12/15 14:40 서인님 「아지트스럽게 — 뷔페 탁자 · 냉장고에서 꺼내 바로 먹기」 · 무료 · 점원 없음): 셀프 간식 */
+window.clubSelfEat=k=>{try{if(!me||!IT[k])return;if(typeof EAT!=='undefined'&&EAT){toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요');return}HELD.unshift({k});QA115_OFF=false;QA88_N=HELD.length;refreshMe();startEat(0);const nm=IT[k][1];toast(nm+objectParticle(nm)+' 가져왔어요')}catch(e){}};
+window.clubSelf=(title,keys)=>{const old=document.getElementById('club-self');if(old)old.remove();const e=document.createElement('div');e.id='club-self';e.className='cine-sheet-glass'/* 213 공통 시트 */;e.setAttribute('role','dialog');e.setAttribute('aria-label',title);
+ const p=document.createElement('p');p.textContent=title;const sp=document.createElement('span');sp.textContent='무료예요. 고르면 바로 먹어요.';const ls=document.createElement('div');ls.className='ls';const r=document.createElement('div');r.className='r';const cl=document.createElement('button');cl.type='button';cl.textContent='닫기';r.append(cl);
+ const close=()=>{e.classList.remove('on');setTimeout(()=>e.remove(),500)};cl.onclick=close;
+ keys.filter(k=>IT[k]).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=IT[k][1];b.onclick=()=>{close();clubSelfEat(k)};ls.append(b)});
+ e.append(p,sp,ls,r);document.body.append(e);requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('on')))};
+</script>
 <script id="cine-order-queue">
 /* 204 v9(서인님 최종 확정 · #9 7707106304 · 7707310102, 12/15 06:04 「204 이어서」): 주문한 간식은 매대에 놓지 않고 화면 상단 플로팅 수령 HUD(GPT 디자인 코드 CineOrderPickup204)로.
    상품별 준비 시간 10 · 5 · 3초를 동시에 셈(독립 카운트다운) → 완료되면 칩을 눌러 [먹기] [보관]. 받으면 칩이 사라짐.
    주문한 것이 모두 준비된 때부터 60초가 지나도록 받지 않은 것만 가방에 자동 보관 + 검정 툴팁 안내. 새로고침해도 남은 시간 그대로 복원(aic.orderQ, 시각은 epoch ms).
    이전(칸반 114) 매대 3D 오브제 · 매대 클릭 수령 · 점원 「하나씩 준비 / 매대에서 가져가세요」 대사는 삭제. */
 (function(){if(typeof THREE==='undefined'||typeof HELD==='undefined')return;
- const KEY='aic.orderQ',QV=new Set(['shop','cafe','cbcafe','cbwine','cbsnack']),AUTO=60000;
+ const KEY='aic.orderQ',QV=new Set(['shop','cafe']/* 216: 아지트는 셀프(주문 없음) */),AUTO=60000;
  const Q=[];let seq=0,UI=null,lastSig=null,autoAt=0;const busy=new Set();
  const OP=()=>window.CineOrderPickup204;const prepMs=k=>{try{return OP().prepareSeconds(k)*1000}catch(e){return 3000}};
  const pending=()=>Q.filter(e=>e.st==='queued'||e.st==='ready');

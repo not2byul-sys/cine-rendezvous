@@ -7028,7 +7028,7 @@ function cine304Hold(c,t){const S_=typeof ACTOR_SESSION!=='undefined'?ACTOR_SESS
    점광(샹들리에 · 벽등 · 탁상등)은 손대지 않아 그 주변은 지금 색 그대로. 메인 화면을 그릴 때만 바꾸고 그린 뒤 되돌려 다른 조명 코드와 미리보기에는 영향 없음 */
 (function(){if(typeof S==='undefined'||typeof THREE==='undefined')return;const K=.5,sv=[],L=[];
  const desat=c=>{const y=.2126*c.r+.7152*c.g+.0722*c.b;c.r+=(y-c.r)*K;c.g+=(y-c.g)*K;c.b+=(y-c.b)*K};
- const lights=()=>{if(L.length)return L;S.traverse(o=>{if(o.isHemisphereLight||o.isDirectionalLight)L.push(o)});return L};
+ const lights=()=>{if(L.length)return L;S.traverse(o=>{if(o.isHemisphereLight||o.isDirectionalLight||o.isPointLight)L.push(o)});return L}/* 328(12/16 18:11 서인님 「로비 조명 노란 끼 절반」 → 샹들리에 · 벽등 · 탁상등(점광) 빛도 같은 방식으로 절반) */;
  const ob=S.onBeforeRender,oa=S.onAfterRender;
  S.onBeforeRender=function(){try{ob&&ob.apply(this,arguments)}catch(e){}sv.length=0;if(space!==0)return;for(const l of lights()){sv.push([l,l.color.clone(),l.groundColor?l.groundColor.clone():null]);desat(l.color);if(l.groundColor)desat(l.groundColor)}};
  S.onAfterRender=function(){try{oa&&oa.apply(this,arguments)}catch(e){}for(const [l,c,g] of sv){l.color.copy(c);if(g)l.groundColor.copy(g)}sv.length=0};

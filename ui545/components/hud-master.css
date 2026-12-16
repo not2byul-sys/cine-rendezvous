@@ -70,7 +70,7 @@
 :root{--cine-affinity-top:var(--hud-top-row-top)}@media(max-width:599px){:root{--cine-affinity-top:calc(var(--hud-top-row-top) + var(--size-hud-control-height) + var(--spacing-8))}}
 .cine-affinity{position:fixed;z-index:31;top:var(--cine-affinity-top);left:50%;transform:translateX(-50%);display:inline-flex;justify-content:center;max-width:min(var(--ds-dim-affinity-max-width),calc(100% - 2 * var(--ds-rsp-hud-edge)));font-family:var(--type-family-ui)}
 .cine-affinity[hidden]{display:none}
-/* 286(12/16 03:55 서인님 「친분도를 우측 상단 설정 아래로 · 간격 8」): 상단 버튼 줄 바로 아래 오른쪽 끝(설정 버튼과 같은 오른쪽 선) */.cine-affinity--side{top:calc(var(--hud-top-row-top) + var(--size-hud-control-height) + var(--spacing-8));left:auto;right:max(var(--ds-rsp-hud-edge),env(safe-area-inset-right));transform:none;justify-content:flex-end}
+/* 324(12/16 16:02 서인님): 286 의 우측 상단 위치(.cine-affinity--side) 삭제 — 처음처럼 상단 가운데 */
 /* 153(HUD 가이드 v1.0 B안 · 07 Affinity): Feedback 면 Oatmeal100 / 이름 Burgundy900 / 관계명 Support600, H36 · 0/12 · gap8 · Pill · Soft. 표정 아이콘 제거 상태 유지 */
 .cine-affinity__hud{appearance:none;display:flex;align-items:center;gap:var(--ds-dim-hud-stack-gap);height:var(--ds-dim-affinity-height)/* 163: 친분도 전용 40 */;max-width:100%;padding:var(--spacing-0) var(--ds-dim-affinity-padding-x)/* 163: 좌우 16 */;border:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-line);border-radius:var(--cine-pill-radius);background:var(--ds-color-semantic-liquid-surface);color:var(--ds-color-semantic-liquid-ink);box-shadow:var(--shadow-floating-strong);backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation));-webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation))/* 282(12/16 03:03 서인님 「친분도 UI 리퀴드 버전」): HUD 리퀴드 면과 같게 */;font-family:inherit;font-size:var(--type-size-13);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);white-space:nowrap;cursor:default}
 .cine-affinity__hud:focus-visible{outline:calc(var(--stroke-width-1)*2) solid var(--ds-color-semantic-liquid-ink);outline-offset:var(--spacing-2)}
@@ -100,4 +100,4 @@
 .cine-screen-pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:none;align-items:center;justify-content:center;width:var(--ds-rsp-icon-button-hit-area);height:var(--ds-rsp-icon-button-hit-area);padding:var(--spacing-0);border-radius:var(--cine-pill-radius);color:var(--ds-color-semantic-liquid-ink);cursor:pointer}
 .cine-screen-pp[hidden]{display:none}
 
-.cine-affinity--side .cine-affinity__tip{left:auto;right:0;transform:none}/* 286 */
+

@@ -43,7 +43,7 @@ if(typeof window.qa370Snack==='function'){const _sn=window.qa370Snack;U._prodSna
  for(const item of (U.inv?.data.snack()||[]).filter(x=>!x.flower)){const box=E('article','vc-hall-snack cine-slot'),it=L.find(([x])=>x.k===item.k);const art=U.inv.picture(item),label=E('div','cine-slot__label');art.classList.add('cine-slot__media');art.dataset.fit='item';label.append(E('strong','cine-slot__name',item.title+(item.qty>1?' ×'+item.qty:'')));box.append(art,label);
   const eating=safe(()=>EAT,null),own=eating&&it&&eating.it===it[0];const b=B(own?'그만 먹기':'먹기',()=>{modal.close('snack-action');if(own)safe(()=>A.qa341stop());else if(it)safe(()=>startEat(it[1]))});b.disabled=!!(!it||it[0].slow||(eating&&!own));box.append(b);grid.append(box)}
  if(L.length)body.append(grid);
- const buttons=blocked?[]:[{label:'간식 구매',primary:true,onClick:()=>{if(safe(()=>snackRoom(),0)===0){notify(safe(()=>SNACK_LIMIT_MSG,'간식은 5개까지만 가질 수 있어요'));return false}setTimeout(()=>safe(()=>A.qa230buy()),0)}}];
+ const buttons=blocked?[]:[{label:'간식 구매',primary:true,onClick:()=>{if(safe(()=>snackRoom(),0)===0){notify(safe(()=>SNACK_LIMIT_MSG,'간식은 최대 5개까지 구매할 수 있어요.'));return false}setTimeout(()=>safe(()=>A.qa230buy()),0)}}];
  if(blocked)body.append(E('p','muted','상영 중에는 간식을 구매할 수 없어요'));
  modal.open({listPattern:'gift',title:'내 간식',content:body,buttons})}}
  

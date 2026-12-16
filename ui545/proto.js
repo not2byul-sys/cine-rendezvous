@@ -82,7 +82,7 @@ window.openCinemaOrder=({modal,title,items,onSubmit,onReset,intro='원하는 메
   const description=item.disabled?(item.disabledText||'이미 가방에 있어요.'):item.desc;
   const detail=E('span','vc-order-description cine-slot__subtitle',description||'');
   detail.id='order-desc-'+item.id;if(description)card.setAttribute('aria-describedby',detail.id);else detail.hidden=true;
-  label.append(name,detail);card.append(visual,label);tile.append(card);grid.append(tile)
+  label.append(name,detail);card.append(visual,label);tile.append(card);if(item.disabled&&item.disabledReason==='owned'){const bd=E('span','cine-slot__badge','구매함');bd.setAttribute('aria-hidden','true');tile.append(bd)}/* 319(12/16 09:47 서인님): 이미 가진 메뉴 = 비활성 유지 + 상단 라벨 */grid.append(tile)
  }};
  if(onReset){const reset=B('테스트 보유 상태 초기화',()=>{onReset();selected.clear();draw();sync()},'vc-order-reset');meta.append(reset)}
  draw();const d=modal.open({title,description:info?'':intro/* 266: 안내 줄이 설명을 대신 */,content:root/* 268(12/16 00:49 서인님 「얼럿이 아닌 모달들은 엑스 필수」): 주문창 닫기 X 복구 */,buttons:[{label:'취소',cancel:true},submitSpec],listPattern:'order'});submit=d.querySelector('.vc-modal-footer .primary');sync();return d

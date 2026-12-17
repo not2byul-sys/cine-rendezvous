@@ -2622,6 +2622,34 @@ R.domElement.addEventListener('pointerup',e=>{if(!me||!pd||Math.hypot(e.clientX-
 if(me.userData.seat&&floors.includes(o)){standUp(me,true);me.userData.path=[];NEARSP=null;hudUpd()/* 242(12/15 서인님): 앉은 채 바닥을 누르면 일어나서 그 자리까지 걸어감(아래 이동으로 이어짐) */}
  if(ud.stair||ud.zone==='S'||(ud.zone==='L1'&&(me.userData.lvl||0)===1&&h.point.x>=ST.x2&&h.point.x<=ST.x3&&h.point.z>ST.z0-.7)/* 사용성 178: 2층에서 내려다보면 계단이 난간 바닥 끝에 가려 거의 눌리지 않음 — 계단 입구(바닥 끝 0.7m) 를 누르면 계단을 누른 것과 같이 1층으로 */){const lv=me.userData.lvl;walkTo(me,STX,lv?ST.z1+.9:ST.z0-.5,lv?'L0':'L1');return}
  if(ACTOR_SESSION)dismissActor()/* 12/13 서인님: 바닥을 눌러 이동하면 NPC 팝오버·대화 종료 */; walkTo(me,h.point.x,h.point.z,ud.zone);/* QA363: 갈 수 없는 곳이면 알려 줌 */if(!(me.userData.path||[]).length&&Math.hypot(me.position.x-h.point.x,me.position.z-h.point.z)>.8){toast('가까운 빈 바닥을 눌러주세요',1600)/* #9 7655136265 벤치마크 문구 */;return}qa19TapMark(h.point,ud.zone);qa363Mark('move')});
+// 1층 로비 전경. 다른 공간의 카메라 설정과 분리한다.
+const lobbyLens={pitch:.12,distance:7,down:.02,fov:52};
+const lobbyFov=()=>C.aspect<1?74:lobbyLens.fov;
+function lobbyOpening(pos,aim){
+ pos.set(0,1+lobbyLens.distance*Math.sin(lobbyLens.pitch),LD-.35);
+ aim.set(0,pos.y-20*Math.sin(lobbyLens.down),pos.z-20*Math.cos(lobbyLens.down));
+}
+let lobbyIntro=null,lobbyPlayer=null;
+function startLobbyView(p){
+ camPitch=camPitchT=lobbyLens.pitch;
+ camDist=camDistT=lobbyLens.distance;
+ lobbyIntro={x:p.x,z:p.z,yaw:camYaw,weight:1,moving:false};
+}
+function blendLobbyView(p,dt){
+ const view=lobbyIntro;
+ if(!view)return;
+ if(Math.hypot(p.x-view.x,p.z-view.z)>.01||camDrag||camYaw!==view.yaw||
+    camPitchT!==lobbyLens.pitch||camDistT!==lobbyLens.distance)view.moving=true;
+ if(view.moving)view.weight=Math.max(0,view.weight-dt/.55);
+ const w=view.weight;
+ if(!w){lobbyIntro=null;return}
+ lobbyOpening(cpOpening,aimOpening);
+ const t=w*w*(3-2*w);
+ cp.lerp(cpOpening,t);
+ CDIR.lerp(aimOpening.sub(cpOpening),t);
+ lk.copy(cp).add(CDIR);
+}
+const cpOpening=new THREE.Vector3(),aimOpening=new THREE.Vector3();
 const CDIR=new THREE.Vector3();let CUSE=false;let camYaw=Math.PI,camYawS=Math.PI,camPitch=.3,camPitchT=.3,camDist=5.6,camDistT=5.6,yawV=0,sYaw=0,sPitch=0;const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* QA320: 시점 회전 — 내가 돌린 만큼은 바로 따라오게. 직접 돌린 회전(드래그·Q/E)은 속도 제한 없이 짧은 감쇠(약 0.13초)로 따라가고, 걷기·선물처럼 게임이 돌리는 시점만 예전처럼 천천히(초당 40°).
    전에는 손을 떼는 순간 남은 회전이 초당 40°로 묶여, 스와이프할 때마다 '툭' 돌고 손을 뗀 뒤에도 몇 초씩 혼자 돌았음 */
@@ -3421,7 +3449,15 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
  if(me){const u=me.userData;u.manualMoving=false;
   if(!u.seat&&!u.flowerPurchase){{if(K.q)camYaw+=dt*1.8;if(K.e)camYaw-=dt*1.8}const fw=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),sd=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),cfx=Math.sin(camYaw),cfz=Math.cos(camYaw),dx=cfx*fw-cfz*sd,dz=cfz*fw+cfx*sd;
    if((dx||dz)&&ACTOR_SESSION&&!qaNpcHold())dismissActor();qaManualMove(me,dx,dz,dt);}
-  const p=me.position,s=u.seat,zn=curZone(me);if(window.__lzn&&window.__lzn!==zn&&!s)alignSpaceCamera(me);window.__lzn=zn;
+  const p=me.position,s=u.seat,zn=curZone(me);
+  const lobbyWalk=zn==='L0'&&!s&&!window.QA49CAM&&!LAYED&&!window.FREE;
+  if(lobbyPlayer!==me){
+   lobbyPlayer=me;
+   if(lobbyWalk)startLobbyView(p);
+  }
+  if(!lobbyWalk)lobbyIntro=null;
+  if(window.__lzn==='L0'&&zn!=='L0'&&camDistT===lobbyLens.distance)camDist=camDistT=5.6;
+  if(window.__lzn&&window.__lzn!==zn&&!s)alignSpaceCamera(me);window.__lzn=zn;
   if(zn[0]==='H'){
   if(!s||(s.kind==='cine'&&!CWIDE)){const H=HALLN[s?s.hall:+zn[1]];/* QA219: 상영관에선 걸을 때도 상영 뷰 그대로 *//* 관람 시점: 스크린 정중앙 높이에서 정면(직사각형). live = 뒤로 물러나 앞줄 관객이 함께 보임 */{/* QA127: 모든 좌석이 같은 정면 시점 — 스크린은 늘 정면 직사각형, 내 자리가 보일 만큼만 같은 축으로 줌아웃 */const hv=new THREE.Vector3(),u_=me&&me.userData;if(u_&&u_.head)u_.head.getWorldPosition(hv);else hv.set(H.cx,H.base+1.2,0);qa127Cam(H,hv,cp,lk)}H.dw.forEach(m=>m.visible=cp.z<-.7);}
   else{
@@ -3467,15 +3503,17 @@ function qa127Cam(H,hv,cp,lk){const L=new THREE.Vector3(H.cx,H.base+SCY,SCZ),P0=
    else{lim(p.x,ox,-LW+.5,LW-.5);lim(p.z,oz,zn==='L1'?LB+.45:.45,LD-.35);if(zn!=='L1'&&p.z+oz<BF+.6&&oz<0)tt=Math.min(tt,(BF+.6-p.z)/oz);/* 천장(8.8m) 위로 못 나가게: 2층에서 멀리 줌아웃해도 같은 시선을 따라 당겨짐 */lim(hy,oy,-99,8.8-.5)}
    tt=Math.max(tt,.03);if(typeof qa279Arm==='function')tt=qa279Arm(p,hy,ox,oy,oz,tt);/* QA279: 캐릭터와 카메라 사이에 벽·사물이 끼면 그 앞으로 당김 */
    if(hz)hz.dw.forEach(m=>m.visible=!(p.z+oz*tt>-.7));
-   const VP=touchViewMode?clampN(camPitch*.85,-.45,.78):(inH?(s?-.015:.0)+Math.max(0,camPitch-.15)*.6:.05+Math.max(0,camPitch-.15)*.6);let vc=Math.cos(VP),vs=Math.sin(VP);
-   cp.set(p.x+ox*tt,hy+oy*tt,p.z+oz*tt);if(hz)cp.y=Math.max(cp.y,hy+1.25);lk.set(cp.x+fx*vc*20,cp.y-vs*20,cp.z+fz*vc*20);CDIR.set(fx*vc*20,-vs*20,fz*vc*20);CUSE=true;if(!LAYED&&zn!=='B')cutApply(cp,p,inH?+zn[1]:0,zn);
-   if(!s||CWIDE){/* 상영관: 망원 시점(먼 거리 + 좁은 화각) → 투시 왜곡이 적은 정면 구도 */const tf=inH&&(!s||CWIDE)?(C.aspect<1?86:64):(C.aspect<1?74:65)+(inH?10:0);if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix()}}}
+   const VP=lobbyWalk?lobbyLens.down+(camPitch-lobbyLens.pitch)*(touchViewMode ? .85 : .6):touchViewMode?clampN(camPitch*.85,-.45,.78):(inH?(s?-.015:.0)+Math.max(0,camPitch-.15)*.6:.05+Math.max(0,camPitch-.15)*.6);let vc=Math.cos(VP),vs=Math.sin(VP);
+   cp.set(p.x+ox*tt,hy+oy*tt,p.z+oz*tt);if(hz)cp.y=Math.max(cp.y,hy+1.25);lk.set(cp.x+fx*vc*20,cp.y-vs*20,cp.z+fz*vc*20);CDIR.set(fx*vc*20,-vs*20,fz*vc*20);CUSE=true;if(lobbyWalk)blendLobbyView(p,dt);if(!LAYED&&zn!=='B')cutApply(cp,p,inH?+zn[1]:0,zn);
+   if(!s||CWIDE){/* 상영관: 망원 시점(먼 거리 + 좁은 화각) → 투시 왜곡이 적은 정면 구도 */const tf=lobbyWalk?lobbyFov():inH&&(!s||CWIDE)?(C.aspect<1?86:64):(C.aspect<1?74:65)+(inH?10:0);if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix()}}}
   }
   const _cs=me&&zn[0]==='H'&&!CWIDE;/* QA171: 관람석 시점은 천천히(약 2초) 옮겨감 */if(_cs&&window.FOVT&&Math.abs(C.fov-FOVT)>.02){C.fov=FOVT/* QA231: 상영관 고정 시점 — 화각은 항상 즉시 고정(일어서거나 나갈 때 넓어졌다 줄어드는 현상 제거) */;C.updateProjectionMatrix()}const a=snapCam?1:_cs?1-Math.pow(.22,dt):1-Math.pow(.02,dt),al=a;snapCam=false;if(window.QA171BL>0&&CUSE){QA171BL-=dt;const k_=1-Math.pow(.04,dt);C.position.lerp(cp,k_);look.lerp(V171.copy(cp).add(CDIR),k_);CUSE=false}if(CUSE){C.position.copy(cp);look.copy(cp).add(CDIR);CUSE=false}else{C.position.lerp(cp,a);look.lerp(lk,al)}C.up.set(0,1,0);C.lookAt(look);if(seatCamera&&zn[0]!=='H'){C.position.copy(seatCamera.position);C.quaternion.copy(seatCamera.quaternion);if(C.fov!==seatCamera.fov){C.fov=seatCamera.fov;C.updateProjectionMatrix()}}if(window.FREE){C.position.set(FREE.p.x,FREE.p.y,FREE.p.z);C.lookAt(FREE.l.x,FREE.l.y,FREE.l.z)}if(LAYED)layCam();
   if(!(ac=(ac||0)-dt)||ac<0){ac=.5;hudUpd();$('hint').textContent=s?'':hintFor(zn);if(s&&s.kind==='cine'&&curSp){syncCine();if(nowS()>=curS(s.hall).end&&!curSc){}}
    const tkNow=TK.find(k=>k.hall===(s&&s.hall)&&k.end<=nowS());refTK()}}
- else{/* 입장 전 배경 = 입장 직후 첫 시점과 동일 (아바타 시작 위치 기준 카메라 계산) */const P_=spw(),cq=Math.cos(camPitch),sq=Math.sin(camPitch),oz=camDist*cq,fx=Math.sin(P_.r),fz=Math.cos(P_.r),ox_=-fx*oz,oz_=-fz*oz;let tt=1;if(oz_>0&&P_.z+oz_>LD-.35)tt=Math.min(tt,(LD-.35-P_.z)/oz_);if(oz_<0&&P_.z+oz_<BF+.6)tt=Math.min(tt,(BF+.6-P_.z)/oz_);if(ox_>0&&P_.x+ox_>LW-.5)tt=Math.min(tt,(LW-.5-P_.x)/ox_);if(ox_<0&&P_.x+ox_<-LW+.5)tt=Math.min(tt,(-LW+.5-P_.x)/ox_);tt=Math.max(tt,.03);const hh=oz*tt,la=4.5*Math.min(1,Math.max(0,(hh-1.2)/3));let yo=camDist*sq;
-  cp.set(P_.x+ox_*tt,1.0+camDist*sq*tt,P_.z+oz_*tt);lk.set(cp.x+fx*Math.cos(.17)*20,cp.y-Math.sin(.17)*20,cp.z+fz*Math.cos(.17)*20);if(!LAYED)cutApply(cp,P_,0,'L0');C.position.copy(cp);look.copy(lk);C.lookAt(look);const tf=C.aspect<1?74:65;if(Math.abs(C.fov-tf)>.01){C.fov=tf;C.updateProjectionMatrix()}}
+ else{
+  const P_=spw();
+  lobbyOpening(cp,lk);
+  if(!LAYED)cutApply(cp,P_,0,'L0');C.position.copy(cp);look.copy(lk);C.lookAt(look);const tf=lobbyFov();if(Math.abs(C.fov-tf)>.01){C.fov=tf;C.updateProjectionMatrix()}}
  /* doors */
  CFG.HALLS.forEach(h=>{const H=HALLN[h.id],dg=DOORS[h.id];const near=(H.entryUntil||0)>performance.now()/1000?1:0;H.sec+=(near-H.sec)*Math.min(1,dt*5);if(H.slide){H.dL.scale.x=H.dR.scale.x=1-.78*H.sec}else{H.dL.rotation.y=-H.sec*1.45;H.dR.rotation.y=H.sec*1.45}});
  /* 상영관 조명: 영화가 시작하면 서서히 소등, 끝나거나 일어나면 다시 점등 */

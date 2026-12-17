@@ -1,6 +1,6 @@
 /* 12/03: 1층 매점 신규 메뉴 「캐러멜 막대사탕」(Sucette au caramel) — 구매·섭취·수집 연동 */
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const root=path.join(__dirname,'..');const s=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const root=path.join(__dirname,'..');const s=require('./lib/index-source.cjs')();
 test('캐러멜 막대사탕: 메뉴·이름·설명·3D·진열·수집·이미지가 모두 연결됨',()=>{
   assert(/shop:\[[^\]]*'sucette'\]/.test(s),'1층 매점 메뉴에 있음');
   assert(s.includes("sucette:['🍭','캐러멜 막대사탕']"),'이름');

@@ -1,8 +1,8 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA470 lobby café: counter, staff, menu panel and seats are built',()=>{
   assert(source.includes("const _mCafe=shMark();"));assert(source.includes("VSTAFF.cafe=stC"));
-  assert(source.includes("fn:()=>openPanel('cafe')"));assert(source.includes("PANELS.cafe=()=>opanel('cafe')"));
+  assert(source.includes("fn:()=>cineStaffTap('cafe'"))/* 293(12/16 05:54 서인님): 카운터를 누르면 직원 인사 + 팝오버(주문하기 → 주문 창) */;assert(source.includes("PANELS.cafe=()=>opanel('cafe')"));
   assert(source.includes("cafe:['espresso','creme','vinchaud','eclair','cake','croi']"));
   assert(source.includes("cafe:{name:'☕ 카페',pt:{x:5.0,z:9.85,zone:'L0'}}"));
   assert(source.includes("'cafe-table-'+i"),'two café tables are movable layout items');});

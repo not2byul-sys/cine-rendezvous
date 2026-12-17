@@ -13,7 +13,7 @@
 // 단위 규칙: 옛 이름이 있는 변수는 AS-IS의 단위(px/수)를 따른다. 새 변수는 primitive/number/*·scope 없는 수·FONT_WEIGHT·OPACITY·opacity/* 는 단위 없는 수, 그 외 FLOAT는 px.
 //   OPACITY는 Figma 원본(0~100 퍼센트)을 그대로 두고 별칭도 유지한다. CSS에서 쓸 때는 소비처가 calc(var(--opacity-…) / 100) 로 바꾼다.
 //   단위가 맞지 않는 참조(수 → px)는 값으로 풀지 않고 빌드 실패(별칭이 끊기지 않게).
-//   px 변수가 단위 없는 수를 참조하면 calc(var() * 1px). BOOLEAN은 1/0. STRING은 '값', sans-serif(글꼴 이름).
+//   px 변수가 단위 없는 수를 참조하면 calc(var() * 1px). BOOLEAN은 1/0. STRING은 '값', sans-serif(글꼴 이름). 쉼표가 든 값은 글꼴 스택이라 그대로(315).
 // 모드: Responsive = :root(PC) + @media (max-width:480px)(Mobile, 핸드오프 README 기준) · Surface = :root(On dark) + [data-cine-surface="light"]
 //   Overlay Geometry = [data-cine-overlay="detail|reward|invitation|pov"](Mobile은 미디어 쿼리) · custom-center · custom-bottom, :root 는 기본 모드
 //   Overlay Media type = [data-cine-media="…"], :root 는 기본 모드
@@ -107,7 +107,7 @@ const hex2 = n => Math.round(n * 255).toString(16).padStart(2, '0');
 function literal(e, val) {
   const k = kind(e);
   if (k === 'color') { const a = Math.round((val.a === undefined ? 1 : val.a) * 255); return '#' + hex2(val.r) + hex2(val.g) + hex2(val.b) + (a === 255 ? '' : hex2(val.a)); }
-  if (k === 'str') return `'${val}', sans-serif`;
+  if (k === 'str') return String(val).includes(',') ? String(val) /* 315: 쉼표가 있으면 글꼴 스택 그대로(시스템 폰트) */ : `'${val}', sans-serif`;
   if (k === 'bool') return val ? '1' : '0';
   const n = +(+val).toFixed(4); return k === 'px' ? n + 'px' : String(n);
 }

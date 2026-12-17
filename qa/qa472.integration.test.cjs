@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA472 soft clay helpers exist and lobby items are made matte',()=>{
   assert(source.includes('function qaRB(w,h,d,r,m,x,y,z,p)'));assert(source.includes('function qaClay(a,b){if(window.QA472_OFF)return;'));
   assert(source.includes("(opt||{});try{qaClay(m[0])}catch(e){}"),'every lobby layout item goes through qaClay');assert(source.includes('qaClay(_mShop[0]);'));});

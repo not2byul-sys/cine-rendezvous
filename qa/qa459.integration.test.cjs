@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA459 projection room has Sherlock, not Robert, and Sherlock no longer rotates',()=>{
   assert(source.includes("const nm='셜록 영사기사',lk_="));assert(!source.includes("const nm='영사기사 로베르'"));
   assert(source.includes("n!=='셜록 영사기사'/* QA459"));assert(!source.includes("'앨런','셜록 영사기사']"));

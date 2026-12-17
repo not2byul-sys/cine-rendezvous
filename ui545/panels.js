@@ -7,26 +7,25 @@ const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d
 const ok=(label='확인',onClick)=>({label,primary:true,onClick});const cancel={label:'취소',cancel:true};
 const escA=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ── 티켓: 한 가지 그림(Figma 487:5880)을 매표소·가방·크게 보기에서 함께 쓴다 ── */
-const clamp=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
-/* 펀칭 자리는 티켓마다 한 번 정해 저장한 값(punchX·punchY)을 쓴다. 글자와 겹치지 않는 오른쪽 위 범위로만. */
-U.ticketView=t=>({punched:!!t.punched,punchX:clamp(t.punchX,70,83,76),punchY:clamp(t.punchY,11,17,13),no:safe(()=>tcNo(t.no),String(t.no||'000001'))});
-const ticketEl=o=>window.cinemaTicketPreview({hall:o.hn||'',title:o.title||''},{punched:!!o.punched,punchX:clamp(o.punchX,70,83,76),punchY:clamp(o.punchY,11,17,13),no:o.no||'000001'});
+/* ── 티켓: 칸반 97 단일 렌더러(ui545/ticket1965.js)를 매표소 · 발권 · 검표 · 가방 목록/상세에서 함께 쓴다 ──
+   저장된 데이터(방문객 번호 · 발권 월일 · 펀칭 v2)를 그대로 넘긴다. 내부 티켓 번호(no)를 방문객 번호로 쓰지 않는다. 옛 퍼센트 펀칭(punchX/Y)은 그리지 않고 기준 자리(400,85)로 */
+U.ticketView=t=>({hall:t.hall,punched:!!t.punched,punch:t.punch,visitorNo:t.visitorNo,month:t.month,day:t.day,purchasedAt:t.purchasedAt});
+const ticketEl=o=>window.cinemaTicketPreview({hall:o.hn||'',hallId:o.hall,title:o.title||''},U.ticketView(o));
 if(typeof tc3==='function'){const _tc3=tc3;U._prodTc3=_tc3;
- tc3=function(o){o=o||{};const tag=o.tag||'div',d={hn:o.hn||'',title:o.title||'',no:o.no||'',punched:!!o.punched,punchX:o.punchX,punchY:o.punchY};
+ tc3=function(o){o=o||{};const tag=o.tag||'div',d={hall:o.hall,hn:o.hn||'',title:o.title||'',no:o.no||'',punched:!!o.punched,punch:o.punch,visitorNo:o.visitorNo,month:o.month,day:o.day,purchasedAt:o.purchasedAt};
   return `<${tag} class="tc3 ui545-tc3 vc-entry ${o.cls||''}" data-punched="${!!o.punched}" data-tk="${escA(JSON.stringify(d))}"${o.attrs||''}>${ticketEl(d).outerHTML}${o.act?`<span class="ui545-tk-act">${escA(o.act)}</span>`:''}</${tag}>`}}
 if(typeof qa13Punch==='function'){const _p=qa13Punch;
- qa13Punch=function(w){if(!w||!w.classList||!w.classList.contains('ui545-tc3'))return _p(w);
-  const p={x:Math.round(70+Math.random()*13),y:Math.round(11+Math.random()*6)},d=safe(()=>JSON.parse(w.dataset.tk),{});d.punched=true;d.punchX=p.x;d.punchY=p.y;w.dataset.tk=JSON.stringify(d);w.dataset.punched='true';
-  const old=w.querySelector('.en-ticket');if(old)old.replaceWith(ticketEl(d));safe(()=>w.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:220}));safe(()=>beep());return p}}
+ qa13Punch=function(w,keep){if(!w||!w.classList||!w.classList.contains('ui545-tc3'))return _p(w);
+  const p=keep&&keep.version===2?keep:CineTicket1965.newPunch()/* 칸반 97: 저장된 자리가 있으면 그대로, 없으면 v2 로 한 번 */,d=safe(()=>JSON.parse(w.dataset.tk),{});d.punched=true;d.punch=p;w.dataset.tk=JSON.stringify(d);w.dataset.punched='true';
+  const old=w.querySelector('.cine-ticket');if(old)old.replaceWith(ticketEl(d));safe(()=>w.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:220}));safe(()=>beep());return p}}
 
 /* ── 영화 정보 ─────────────────────────────────────────── */
 const hallFilm=(h,filmId)=>safe(()=>{const hl=hallCfg(h);if(!hl||CLOSEDH.has(hl.id))return null;const s=filmId?null:listS(hl,nowS(),1)[0],f=filmId?hl.films.find(x=>x.id===filmId):(s&&s.film)||nowFilm(hl);if(!f)return null;const i=filmBoardInfo(hl,f),yt=/^[\w-]{11}$/.test(f.id||'');return {hall:hl.name,hallId:hl.id,id:f.id,title:i.title,credit:i.credit,duration:i.duration,syn:i.syn,poster:!!i.poster,src:i.poster||i.thumb||(yt?'https://i.ytimg.com/vi/'+f.id+'/mqdefault.jpg':''),info:i,raw:f}},null);
 U.hallFilm=hallFilm;
-function openFilmInfo(f,back){if(!f)return;const root=E('div','vc-entry vc-film-info cine-film-info'),i=f.info||{};root.dataset.entry=back?'screenings':'poster';
+function openFilmInfo(f,back){if(!f)return;/* 12/11: 옛 .vc-entry / .en-* 글자 규칙이 공통 Content / Film information 마스터(Figma 531:5614)를 이기지 않도록 옛 클래스를 떼어 냄 */const root=E('div','vc-film-info cine-film-info'),i=f.info||{};root.dataset.entry=back?'screenings':'poster';
  {/* 원본처럼 16:9 그림 틀은 항상 둔다. 그림이 없거나 못 불러오면 운영 상영작 색만 채운다(원본의 예시 그림과 그 표시는 넣지 않음) */const hero=E('div','en-hero-wrap cine-film-info__art');hero.dataset.poster=String(!!(f.poster||i.poster));const blank=()=>{const ph=E('div','en-hero');ph.setAttribute('role','img');ph.setAttribute('aria-label',f.title||'');const c=f.raw&&f.raw.color;if(c)ph.style.background=c;hero.replaceChildren(ph)};
   if(i.poster||f.src){const im=E('img','en-hero');im.alt=f.title;im.onerror=blank;im.src=i.poster||f.src;hero.append(im)}else blank();root.append(hero)}
- const meta=E('div','en-film-meta cine-film-info__metadata');meta.append(E('span','en-tag',f.hall+' · 상영 중'),E('h3','cine-film-info__title',f.title),E('p','en-sub cine-film-info__meta',[f.credit,f.duration].filter(Boolean).join(' · ')));root.append(meta);if(f.syn)root.append(E('p','cine-film-info__synopsis',f.syn));const buttons=[...(back?[{label:'목록',onClick:()=>{back();return false}}]:[]),{label:'입장하기',primary:true,onClick:()=>{setTimeout(()=>safe(()=>PANELS.booth()),0)}}];
+ const meta=E('div','en-film-meta cine-film-info__metadata');meta.append(E('span','cine-film-info__meta',f.hall+' · 상영 중'),E('h3','cine-film-info__title',f.title),E('p','cine-film-info__meta',[f.credit,f.duration].filter(Boolean).join(' · ')));root.append(meta);if(f.syn)root.append(E('p','cine-film-info__synopsis',f.syn));const buttons=[...(back?[{label:'목록',onClick:()=>{back();return false}}]:[]),{label:'티켓 구매',primary:true,onClick:()=>{/* 148(Rev04): 「입장하기」→「티켓 구매」. 이 관의 유효 티켓이 있으면 기존 알림만(중복 발권 · 이동 없음), 없으면 기존 매표 · 발권 */const has=safe(()=>!!f.hallId&&API.tickets().some(t=>t.hall===f.hallId&&t.end>nowS()),false);if(has){safe(()=>toast('이미 이 관 티켓이 있어요'));return false}setTimeout(()=>safe(()=>PANELS.booth()),0)}}];
  modal.open({reuse:true,contentPattern:true,title:back?'상영작 정보':'영화 정보',description:back?'작품의 소개와 상영 정보를 확인해 보세요':'티켓을 받고 상영관 좌석에 앉으면 영화가 시작돼요',content:root,buttons})}
 U.openFilmInfo=openFilmInfo;
 
@@ -75,46 +74,67 @@ function showFilmEnd(f){const i=f.info||{};
  buttons.push({label:'로비로 돌아가기',onClick:()=>{safe(()=>{const z=String(curZone(me));A.exithall({k:z[1]||String(f.hallId||1)})})}});
  const dlg=modal.open({reuse:true,contentPattern:true,title:'영화가 끝났습니다.',content,dismissible:true/* 원본은 닫을 수 없지만, 운영에서는 닫고 상영관에 남을 수 있어야 한다 */,buttons});const pb=yt&&dlg&&dlg.querySelector('.vc-modal-footer .primary');if(pb&&!pb.querySelector('svg')){const sp=E('span');sp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m8-1v6H5V6h6"/></svg>';pb.append(sp.firstChild)}}
 U.showFilmEnd=showFilmEnd;
-setInterval(()=>{const done=safe(()=>!!CINE_DONE&&!!curSp&&curSp.kind==='cine',false);if(!done){endShown=null;return}
- const hall=safe(()=>curSp.hall,0),raw=safe(()=>curSp._last||(curSc&&curSc.film),null);if(!raw||!raw.id)return;const key=hall+':'+raw.id;if(endShown===key||D.querySelector('dialog[open]'))return;endShown=key;
- const f=safe(()=>{const hl=hallCfg(hall),i=filmBoardInfo(hl,raw);return {hall:hl.name,hallId:hl.id,id:raw.id,title:i.title,credit:i.credit,info:i,raw}},null);if(f)showFilmEnd(f)},700);
+/* 12/11 서인님 직접 지시(#9 7606692253): 상영 종료 자동 모달은 활성 UI에서 제외. 끝나면 FIN · 조명 · 착석 유지 그대로이고,
+   로비로는 퀵바 「나가기」로 나간다. showFilmEnd 정의와 U.showFilmEnd 는 이력 보존용으로 남긴다(자동 호출 없음). */
+void endShown;
 
 /* ── 매점 · 카페 · 꽃 · 아지트 바: 같은 주문 화면. 품목 · 광고 · 받기 흐름은 운영(opanel → A.obuy) 그대로 ── */
 const ORDER_TITLE={shop:'매점 주문',cafe:'카페 주문',vendor:'꽃 주문',ouv:'간식 주문',cbcafe:'아지트 카페 주문',cbwine:'와인 바 주문',cbsnack:'스낵 바 주문'};
 if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=opanel;U._prodOpanel=_op;
  opanel=function(v){if(!safe(()=>MENU[v],null))return _op.apply(this,arguments);if(v==='ouv'&&safe(()=>snackPurchaseBlocked(),true)){notify('상영 중에는 간식을 구매할 수 없어요');return}
   if(ORD&&ORD.st!=='compose')return _op.apply(this,arguments);/* 진행 중 주문 안내 · 바로 받기는 운영 처리 */
-  safe(()=>closePanel());if(!ORD||ORD.v!==v)ORD={v,q:{},ad:false,st:'compose'};const room=v==='vendor'?Infinity:safe(()=>snackRoom(),0);if(room<=0){notify('간식은 5개까지만 구매할 수 있어요');return}
-  const items=MENU[v].map(k=>{const held=HELD.some(x=>x.k===k);return {id:k,name:IT[k][1],desc:safe(()=>(window.QA177&&QA177.desc(k))||window.QA115_DESC[k],'')||'',disabled:held,src:safe(()=>window.qa115Thumb(k),'')}});
+  safe(()=>closePanel());if(!ORD||ORD.v!==v)ORD={v,q:{},ad:false,st:'compose'};const room=v==='vendor'?Infinity:safe(()=>snackRoom(),0);if(room<=0){notify(safe(()=>SNACK_LIMIT_MSG,'간식은 최대 5개까지 구매할 수 있어요.'));return}
+  const items=MENU[v].map(k=>{const held=HELD.some(x=>x.k===k),onCounter=!held&&safe(()=>window.cineOrderHas&&cineOrderHas(k),false);return {id:k,name:IT[k][1],desc:safe(()=>(window.QA177&&QA177.desc(k))||window.QA115_DESC[k],'')||'',disabled:held||onCounter,disabledReason:held?'owned':onCounter?'ordered':'',disabledText:onCounter?'주문해 둔 메뉴예요.':'',src:safe(()=>window.qa115Thumb(k),'')}});/* 칸반 114: 매대에 받아 가지 않은 같은 메뉴도 이미 보유와 같게 */
   U.setActive(null);
   const submit=ids=>{if(!safe(()=>snackPurchaseGuard(v,ids),false))return false;ORD={v,q:{},ad:false,st:'compose'};ids.forEach(k=>{ORD.q[k]=1});setTimeout(()=>safe(()=>A.obuy()),0);return true};
-  if(['vendor','cbcafe','cbwine','cbsnack'].includes(v)){/* 핸드오프: 꽃 · 아지트 카페/와인/스낵 바는 카드 격자 + 'n개 선택' */
-   const r=E('div','vc-extra'),grid=E('div','cards'),sel=new Set(),status=E('div','capacity','0개 선택');r.append(E('p','muted',room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.'),grid,status);let sb=null;
-   for(const it of items){const b=B('',()=>{if(it.disabled)return;if(sel.has(it.id))sel.delete(it.id);else{if(sel.size>=room){notify('간식은 5개까지만 구매할 수 있어요');return}sel.add(it.id)}b.setAttribute('aria-pressed',String(sel.has(it.id)));status.textContent=sel.size+'개 선택';if(sb)sb.disabled=!sel.size},'gift-slot'),frame=E('div','gift-image');frame.dataset.kind='snack';
-    if(it.src){const im=E('img');im.alt='';im.onerror=()=>{im.remove();frame.append(E('span','noimg','이미지 준비 중'))};im.src=it.src;frame.append(im)}else frame.append(E('span','noimg','이미지 준비 중'));b.append(frame,E('span','',it.name+(it.disabled?' · 가방에 있어요':'')));b.setAttribute('aria-pressed','false');b.disabled=!!it.disabled;if(it.desc)b.title=it.desc;grid.append(b)}
-   const dlg=modal.open({listPattern:'order',title:ORDER_TITLE[v]||'주문',content:r,buttons:[cancel,{label:v==='vendor'?'꽃 주문하기':'주문하기',primary:true,disabled:true,onClick:()=>{if(!sel.size)return false;return submit([...sel])}}]});sb=dlg.querySelector('.vc-modal-footer .primary');return dlg}
-  const d=openCinemaOrder({modal,title:ORDER_TITLE[v]||safe(()=>VEN[v].name+' 주문','주문'),items,intro:room<=0?'가방이 가득 찼어요. 먼저 먹거나 버려 주세요.':'원하는 메뉴를 선택해 주세요.',onSubmit:submit,maxSelection:room,onLimit:()=>notify('간식은 5개까지만 구매할 수 있어요')});
+  /* 12/11 서인님 지시: 꽃 · 아지트 카페/와인/스낵 바 주문도 매점과 같은 공통 Order(헤더 Description · cine-slot 슬롯)를 쓴다. 옛 .vc-extra 카드 격자 분기 제거 */
+  const d=openCinemaOrder({modal,title:ORDER_TITLE[v]||safe(()=>VEN[v].name+' 주문','주문'),items,intro:v==='vendor'?'원하는 메뉴를 선택해 주세요.':safe(()=>SNACK_LIMIT_MSG,'간식은 최대 5개까지 구매할 수 있어요.')/* 317(12/16 09:22 서인님): 안내 문구는 제목 아래 설명 자리 · 「가방 N개 · 구매 가능 N개」 삭제 */,onSubmit:submit,maxSelection:room,submitLabel:v==='vendor'?'꽃 주문하기':'주문하기',onLimit:()=>notify(safe(()=>SNACK_LIMIT_MSG,'간식은 최대 5개까지 구매할 수 있어요.'))});
   /* 이미 가방에 있는 품목 안내 문구는 운영과 같게 */
   return d}}
 })();
 /* 매표소: 공통 모달의 헤더·본문·버튼 사용. 티켓 그림·발권·펀칭 로직 유지. */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document,E=(t,c,s)=>{const n=D.createElement(t);if(c)n.className=c;if(s!=null)n.textContent=s;return n};
- const _b=PANELS.booth;U._prodBooth=_b;PANELS.booth=function(){closePanel();const root=E('div','vc-entry vc-booth cine-ticket-booth'),row=E('div','en-between');row.append(E('span','en-tag','상영 중인 작품'),E('span','en-tag','보유 '+TK.length+'/'+CFG.MAX_TICKETS+'장'));root.append(row);
+ const _b=PANELS.booth;U._prodBooth=_b;PANELS.booth=function(){closePanel();const root=E('div','vc-entry vc-booth cine-ticket-booth')/* 12/13 서인님: 「상영 중인 작품 · 보유 n/3장」 줄 삭제 */;
  for(const hl of CFG.HALLS){if(CLOSEDH.has(hl.id))continue;const sc=hallSC(hl);SC[sc.id]=sc;root.insertAdjacentHTML('beforeend',bkHTML(hl,sc))}
- root.append(E('p','en-sub cine-content-description','상영 시간이 따로 없어요. 티켓을 받고 좌석에 앉으면 바로 시작돼요.'));
- for(const b of root.querySelectorAll('button[data-a]')){b.classList.add('en-btn','primary');b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;try{const fn=A[b.dataset.a];if(typeof fn==='function')await fn(b.dataset)}finally{if(b.isConnected)b.disabled=false}}}
- return U.modal.open({contentPattern:true,title:'매표소',description:'관람할 영화의 티켓을 받아 보세요',content:root,buttons:[]})}})();
+ {/* Figma Content / Description 1514:13975: 본문 15/22 */const desc=E('div','cine-content-description');desc.append(E('p','cine-content-description__body','상영 시간이 따로 없어요\n티켓을 받고 좌석에 앉으면 바로 시작돼요'));root.append(desc)}
+ /* 12/11 칸반 24 · Figma 531:5908: 주 버튼은 본문 안 알약 버튼이 아니라 공통 모달 Footer(XLarge 54 · Primary) 하나. 상영관이 하나일 때 그대로 따르고, 둘 이상이면 티켓마다 버튼을 둔다 */
+ const acts=[...root.querySelectorAll('button[data-a]')],buttons=[];
+ if(acts.length===1){const b=acts[0],ds={...b.dataset},label=b.textContent.trim();b.remove();buttons.push({label,primary:true,onClick:async()=>{const fn=A[ds.a];if(typeof fn==='function')await fn(ds);return false}})}
+ else for(const b of acts){b.classList.add('en-btn','primary');b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;try{const fn=A[b.dataset.a];if(typeof fn==='function')await fn(b.dataset)}finally{if(b.isConnected)b.disabled=false}}}
+ return U.modal.open({contentPattern:true,title:'매표소',description:'관람할 영화의 티켓을 받아 보세요',content:root,buttons})}})();
+/* 300(12/16 07:06 서인님 「영화 책꽂이 옛날 레거시 UI → 최신 모달 토큰으로 싹 교체」): 공통 모달(Content 목록) — 줄 = 설정 · 간식 창과 같은 label row(제목 + 설명) + 오른쪽 작은 Outline 알약 「구매하기」. 누르면 교보문고 검색(새 창) — 동작 · 책 목록은 그대로 */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof FILMBOOKS==='undefined')return;const D=document,E=(t,c,s)=>{const e=D.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+ PANELS.books=function(){try{closePanel()}catch(e){}const q=t=>'https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(t);
+  const content=E('div','vc-settings cine-content-stack'),g=E('div','vc-settings-group cine-content-section'),body=E('div','cine-content-section__body');g.setAttribute('role','group');g.setAttribute('aria-label','영화 책');
+  for(const [t,a,d] of FILMBOOKS.slice(0,6)){const url=q(t+' '+String(a).split(' · ')[0]);const row=E('button','vc-settings-row cine-label-row cine-book-row');row.type='button';row.dataset.labelLayout='stacked'/* 제목 + 설명 두 줄 = 공통 label row 의 stacked 변형 */;row.onclick=()=>{try{window.open(url,'_blank','noopener')}catch(e){}}/* 다른 모달과 같은 버튼형 줄(밑줄 · 글자 굵기 차이 없음) */;
+   const tx=E('div','vc-settings-label cine-label-row__text');tx.append(E('strong','',t),E('small','',a+' · '+d));
+   const go=E('span','cine-btn','');go.dataset.size='small';go.dataset.style='outline';go.dataset.shape='pill';go.append(E('span','cine-btn__label','구매하기'));go.setAttribute('aria-hidden','true');
+   row.setAttribute('aria-label',t+' 구매 페이지 열기(새 창)');row.append(tx,go);body.append(row)}
+  g.append(body);content.append(g);
+  return U.modal.open({listPattern:'content',title:'영화 책꽂이',description:'영화를 더 깊이 즐기게 해 줄 스테디셀러예요. 누르면 구매 페이지로 이동해요.',content,buttons:[]})}})();
 /* 영화클럽 초대장: 운영 초대장 그림·수락 처리(A.invaccept, 중복 지급 없음)는 그대로, 문구만 획득 화면에 맞춤 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined'||typeof PANELS.invite!=='function')return;const D=document;
  const _i=PANELS.invite;PANELS.invite=function(){const r=_i.apply(this,arguments);try{const pin=D.querySelector('#pn .pin'),art=pin&&pin.querySelector('.iv2');
    /* 원본: 전체 획득 오버레이(제목 · 운영 초대장 그림 · '수락하고 입장하기'). 그림은 운영이 만든 것을 그대로 옮기고, 수락은 운영 처리(A.invaccept) */
    if(art&&U.inv&&U.inv.overlay&&typeof A.invaccept==='function'){art.style.animation='none';art.style.width='100%';closePanel();
-    U.inv.overlay({kind:'keep',title:'영화클럽 초대장'},{reward:true,invite:true,title:'영화클럽 초대장을 받았어요.',art,buttons:[['수락하고 입장하기',()=>A.invaccept({}),true]]})}
+    U.inv.overlay({kind:'keep',title:'영화클럽 초대장'},{reward:true,invite:true,title:'영화클럽 초대장이 도착했어요.',art,buttons:[['수락하고 입장하기',()=>A.invaccept({}),true]]})}
    else if(pin&&pin.querySelector('.iv2-card')){const h=pin.querySelector('.phd h3'),b=pin.querySelector('button.iv-ok');if(h)h.textContent='영화클럽 초대장을 받았어요.';if(b&&/수락/.test(b.textContent))b.textContent='수락하고 입장하기'}}catch(e){}return r}})();
 /* 운영 공용 창의 주 버튼을 핸드오프 바닥줄([취소][주 버튼])로 — 주 버튼의 동작은 운영 그대로 */
 (()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document;
  const foot=()=>{try{const pin=D.querySelector('#pn .pin');if(!pin||pin.querySelector('.ui545-pn-foot'))return;const b=pin.querySelector(':scope>button.p');if(!b)return;const f=D.createElement('div');f.className='ui545-pn-foot';const c=D.createElement('button');c.type='button';c.className='sec';c.textContent='취소';c.onclick=e=>{e.stopPropagation();try{closePanel()}catch(x){}};b.before(f);f.append(c,b)}catch(e){}};
  for(const k of ['recruit','quotes']){const _f=PANELS[k];if(typeof _f==='function')PANELS[k]=function(){const r=_f.apply(this,arguments);foot();return r}}})();
+
+/* 127(#9 7675842314 · 119 이관 2·4·5·9 · 48·58·59·60·61·62): 사용자용 운영 공용 창(#pn)의 버튼을 공통 Button 마스터로.
+   주 버튼 = XL Primary · 바닥줄 취소 = XL Secondary · 목록 행 버튼 = M Outline Pill · 초대장 확인 = L Primary Pill.
+   동작 · 순서 · 문구는 운영 그대로. 관리자 창(adm* 등)과 닫기 X · 월드컵 카드(.wcc)는 건드리지 않는다. 옛 화면(?ui545=0)은 이 파일이 꺼져 그대로. */
+(()=>{const U=window.UI545;if(!U||typeof PANELS==='undefined')return;const D=document;
+ const set=(b,size,style,shape)=>{if(!b||b.classList.contains('cine-btn'))return;b.classList.add('cine-btn');b.dataset.size=size;b.dataset.style=style;if(shape)b.dataset.shape=shape};
+ const deco=()=>{try{const pin=D.querySelector('#pn:not(.leg) .pin');if(!pin)return;
+  pin.querySelectorAll(':scope>button.p,:scope>a.pink-buy,:scope>.qa88-buy,.ui545-pn-foot>button.p').forEach(b=>set(b,'xlarge','primary'));
+  pin.querySelectorAll('.ui545-pn-foot>button.sec').forEach(b=>set(b,'xlarge','secondary'));
+  pin.querySelectorAll('.rw button:not(.x)').forEach(b=>set(b,'medium','outline','pill'));
+  pin.querySelectorAll('button.iv-ok').forEach(b=>set(b,'large','primary','pill'))}catch(e){}};
+ for(const k of ['vend','vchoice','chan','records','quotes','recruit','wcup','archive','invite','books','tix']){const _f=PANELS[k];if(typeof _f==='function')PANELS[k]=function(){const r=_f.apply(this,arguments);deco();Promise.resolve(r).then(deco,()=>{});return r}}})();
 
 /* Film club board: shared native dialog; preserve existing storage and board actions. */
 (()=>{'use strict';

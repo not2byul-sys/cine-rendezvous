@@ -4,57 +4,100 @@
 .cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-choices {
  box-sizing:border-box;min-width:0;font-family:var(--type-family-ui);
 }
+/* 134 · 141 (12/14 Modal 디자인 가이드 v1.1): 공통 Shell · Header · Bottom 은 이 파일 한 곳에서만 정한다. 값은 모두 토큰.
+   Common: 최대폭 440 · 사방 32 · R32 · 선 1 White12% · Burgundy900 · 그림자 0 16 60 #130B0B26% · 딤드 Black85% + blur 6
+   Header: 최소 28 · 제목 20/28/500/-0.3 Oatmeal200 · 설명 13/18/400 White70% · 제목–설명 4 · 제목–X 12 · Header→Content 24
+   Close: 누르는 칸 44 · 보이는 칸 28 · 아이콘 18 · 선 1.5 · Oatmeal300
+   Bottom: Content→Bottom 32 · 안쪽 0 · 버튼 사이 12 · XL 48/20/R12 · 모달 Primary = Oatmeal300. 없는 영역의 간격은 만들지 않는다. */
 .cine-dialog-frame{
  display:flex;flex-direction:column;gap:var(--spacing-0);width:100%;max-width:var(--cine-modal-width);
- padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);
- border:var(--stroke-width-1) solid var(--color-border-cream-30);
- border-radius:var(--cine-modal-radius);
- background:var(--ds-color-semantic-burgundy);color:var(--cine-modal-ink);
+ padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x);
+ border:var(--ds-rsp-modal-border-width) solid var(--ds-rsp-modal-border);
+ border-radius:var(--ds-rsp-modal-radius);
+ background:var(--ds-rsp-modal-background);color:var(--ds-color-semantic-text-body-on-dark);
+ box-shadow:var(--shadow-modal);
 }
 /* Native dialog lifecycle: a closed dialog must not remain visible. */
 dialog.cine-dialog-frame:not([open]){display:none}
+/* 150 M-5/M-8: 유형 폭 규칙이 없는 창(설정·상영작 등)도 화면 여백 16 + safe-area. 유형별 승인 폭 규칙이 있으면 그 규칙이 우선. */
+dialog.cine-dialog-frame{width:min(var(--cine-modal-width),calc(100% - 2 * var(--ds-rsp-modal-viewport-inset) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}
+dialog.cine-dialog-frame::backdrop{background:var(--ds-color-semantic-overlay-modal-backdrop);backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur));-webkit-backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur))}
+/* 일반 · 안내 모달: 화면 여백 16 + safe-area 안에서 최대 440. 리스트 · 폼 · 좌석 등 유형별 승인 폭은 각 유형 규칙이 그대로 정한다. */
+dialog.cine-dialog-frame:is([data-cine-pattern="general"],[data-kind="notice"]){
+ width:min(var(--cine-modal-width),calc(100% - 2 * var(--ds-rsp-modal-viewport-inset) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+ max-height:calc(100dvh - 2 * var(--ds-rsp-modal-viewport-inset) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
 .cine-dialog-header{
  display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--ds-rsp-modal-header-close-gap);
- padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap);
+ min-height:var(--ds-rsp-modal-header-min-height);padding:var(--spacing-0);
 }
 .cine-dialog-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--ds-rsp-modal-title-gap);padding:var(--spacing-0)}
-.cine-dialog-title{margin:0;color:var(--cine-modal-ink);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-value-neg-0-5)}
-.cine-dialog-description{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
-.cine-dialog-title,.cine-dialog-description{overflow-wrap:anywhere}
-/* Shared header has a 44×44 actual Plain instance, not the 32px standalone
-   specimen. It uses the same Icon button CSS with a measured size override. */
-.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-size)}
-.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cine-dialog-title{margin:0;color:var(--ds-color-semantic-text-title-on-dark);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-15)}
+.cine-dialog-description{margin:0;color:var(--ds-color-semantic-text-description-on-dark);font-size:var(--ds-rsp-modal-description-size);line-height:var(--ds-rsp-modal-description-line-height);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-dialog-title,.cine-dialog-description{word-break:keep-all;overflow-wrap:break-word} /* 150: 한글 단어 중간 끊김 방지(긴 영문 · 숫자만 끊음) */
+/* 창이 열릴 때 제목에 프로그램 포커스(tabindex=-1)를 주지만, 제목은 조작 대상이 아니므로 포커스 선은 그리지 않는다(12/11 서인님 지시) */
+.cine-dialog-title:focus,.cine-dialog-title:focus-visible{outline:none;box-shadow:none}
+/* 닫기: 누르는 칸 44 는 그대로, 줄 배치는 보이는 칸 28 만 차지(위아래 · 오른쪽으로 8씩 넘침). 아이콘 18 · 선 1.5(화면 기준) · Oatmeal300 */
+.cine-dialog-header>.cine-icon-hit{width:var(--ds-rsp-modal-close-size);height:var(--ds-rsp-modal-close-size);margin:calc((var(--ds-rsp-modal-close-visual-size) - var(--ds-rsp-modal-close-size)) / 2);margin-left:var(--spacing-0)}
+.cine-dialog-header>.cine-icon-hit>.cine-icon-btn[data-style="plain"],.cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--ds-rsp-modal-close-visual-size);--ib-icon:var(--ds-rsp-modal-close-icon-size);--ib-stroke:var(--ds-rsp-modal-close-icon-stroke);--ib-ink:var(--ds-color-semantic-modal-close-ink)}
+.cine-dialog-header .cine-icon-btn[data-style="plain"]>svg [stroke]{vector-effect:non-scaling-stroke}
+.cine-dialog-body{display:flex;flex-direction:column;gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ds-color-semantic-border-alpha-default-on-dark) transparent} /* 150: 어두운 면 스크롤바(White30% · 트랙 투명) */
+.cine-dialog-header+:is(.cine-dialog-body,.cine-list-frame__body){margin-top:var(--ds-rsp-modal-header-gap)} /* 150 M-3/M-6: 리스트 창(주문·가방·선물)도 Header→Content 24 */
+.cine-dialog-body:empty{display:none}
 .cine-dialog-footer{
  display:flex;flex:none;gap:var(--ds-rsp-modal-button-gap);
- padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);
+ margin-top:var(--cine-dialog-footer-top,var(--ds-rsp-layout-modal-footer-top))/* 199: 패턴(리스트 창)이 정하는 위 간격, 없으면 공통 32 */;padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);
 }
-/* Legacy footer hosts share only the layout contract; Basic Button owns appearance. */
+.cine-dialog-footer:empty{display:none}
+/* Legacy footer hosts share only the layout contract; Basic Button owns appearance. 모달 Primary 배경만 모달 역할(Oatmeal300)로 */
 .cine-dialog-footer>.cine-btn,.vc-modal-footer>.cine-btn{flex:1 1 0;min-width:0}
-.cine-dialog-frame[data-kind="notice"]{gap:var(--size-alert-body-button-gap);padding:var(--spacing-24) var(--cine-modal-padding) var(--cine-modal-padding)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-header{gap:var(--spacing-12);padding-bottom:var(--spacing-8)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{gap:var(--spacing-6)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-description{font-size:var(--type-size-15);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-header>.cine-icon-btn[data-style="plain"]{--ib-size:var(--size-modal-close)}
-.cine-dialog-frame[data-kind="notice"] .cine-dialog-footer{gap:var(--cine-modal-button-gap);padding:var(--spacing-0)}
+:where(.cine-dialog-footer,.vc-modal-footer)>.cine-btn:where([data-style="primary"]){--cine-btn-bg:var(--ds-color-semantic-modal-primary-bg)} /* 낮은 우선순위: Disabled(.cine-btn:disabled)가 배경을 바꿀 수 있게 */
+/* 147 · 148(#9 7679844339 서인님): 모달 안 Primary Disabled 만 Burgundy700 + White40%(모달 전용 alias). opacity 1 유지. 비모달 Primary · Secondary/Outline 은 그대로 */
+.cine-dialog-frame .cine-btn:is([data-style="primary"],:not([data-style])){--cine-btn-off-bg:var(--ds-color-semantic-modal-primary-disabled-bg);--cine-btn-off-ink:var(--ds-color-semantic-modal-primary-disabled-ink)}
+/* Alert(안내): 같은 Shell · Header · Bottom. 주 메시지는 본문 역할 15/22 Oatmeal300(줄바꿈 유지). 버튼 3개는 세로(간격 12). */
+/* 154(Alert): 제목 · 짧은 메시지 가운데 정렬 → 308(12/16 08:23 서인님 「가운데 정렬 얼럿 모달 모두 좌측 정렬」): 제목 · 설명 왼쪽(버튼 배치 그대로). X 가 숨으면 헤더에 빈 닫기 자리 · 간격 없음 */
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-heading{text-align:start}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-header>.cine-icon-hit[hidden]{display:none}
+/* 154: 제목 없는 Alert — 시각 제목 없이 메시지만, 헤더 최소 높이(제목줄 28) 적용 안 함 */
+.cine-dialog-frame[data-titleless="true"] .cine-dialog-header{min-height:0}
+.cine-dialog-frame[data-kind="notice"] .cine-dialog-description{color:var(--ds-color-semantic-text-body-on-dark);font-size:var(--type-size-15);line-height:var(--type-line-height-22);letter-spacing:var(--type-tracking-15);white-space:pre-line}
+.cine-dialog-frame[data-alert-actions="stack"] .cine-dialog-footer{flex-direction:column} /* 안내 3버튼 · 송금하기(복사 + 광고 후원) 세로 */
 .cine-content-description,.cine-content-section,.cine-content-stack,.cine-content-section__body{display:flex;flex-direction:column;min-width:0}
 .cine-content-description{gap:var(--spacing-4);padding:var(--spacing-0)}
-.cine-content-description__body{margin:0;color:var(--cine-modal-ink);font-size:var(--type-size-15);line-height:var(--type-line-height-22);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-15)}
-.cine-content-description__caption,.cine-content-section__title{margin:0;color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}
+.cine-content-description__body{margin:0;color:var(--ds-color-semantic-text-body-on-dark);font-size:var(--type-size-15);line-height:var(--type-line-height-22);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-15)}
+.cine-content-description__caption,.cine-content-section__title{margin:0;color:var(--ds-color-semantic-text-support-on-dark);/* 가이드 v1.1 04 Content: 섹션 · 캡션 = White55% */font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}
 .cine-content-section,.cine-content-section__body{gap:var(--ds-rsp-modal-body-gap-tight);padding:var(--spacing-0)}
 .cine-content-stack{gap:var(--spacing-16);padding:var(--spacing-0)}
 .cine-content-choices{display:flex;flex-wrap:wrap;gap:var(--spacing-0);padding:var(--spacing-0)}
-.cine-content-description__body,.cine-content-description__caption,.cine-content-section__title{overflow-wrap:anywhere}
+.cine-content-description__body,.cine-content-description__caption,.cine-content-section__title{word-break:keep-all;overflow-wrap:break-word}
 /* Empty Figma SLOT reference sizes are fixture data, never fixed body
    heights in consumers. Existing dialog lifecycle, focus restoration,
    ESC/click-away, data and action bindings must be retained on integration. */
 
 /* Account Form variant: shared frame, header, body and footer own geometry. Existing runtime class bridge retained. */
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--spacing-16));max-width:var(--modal-width-480-366);padding:var(--ds-rsp-modal-padding-top) var(--modal-padding-x) var(--modal-padding-bottom);background:var(--ds-rsp-modal-background);border-color:var(--ds-rsp-modal-border);border-radius:var(--cine-modal-radius)}
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-header{padding:var(--spacing-0) var(--spacing-0) var(--ds-rsp-modal-header-gap)}
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-body{padding:var(--spacing-0);min-height:0;overflow:auto}
-.vc-modal.cine-dialog-frame[data-cine-pattern="form"]>.cine-dialog-footer{padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0);flex-shrink:0}
+.vc-modal.cine-dialog-frame[data-cine-pattern="form"]{width:calc(100% - 2 * var(--ds-rsp-modal-viewport-inset));max-width:var(--modal-width-480-366)}
 
 /* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
-html.ui545 body.inhall #qa127map.cine-dialog-frame[data-cine-pattern="seat-map"]:not(.min){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-32)))!important;height:auto!important;max-height:calc(100dvh - var(--spacing-32))!important;top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)!important;border:var(--stroke-width-1) solid var(--color-border-cream-30)!important;border-radius:var(--cine-modal-radius)!important;background:var(--ds-color-semantic-burgundy)!important;overflow:auto!important;zoom:1!important}
+html.ui545 body.inhall #qa127map.cine-dialog-frame[data-cine-pattern="seat-map"]:not(.min){width:min(var(--modal-width-440-358),calc(100vw - var(--spacing-32)))!important;height:auto!important;max-height:calc(100dvh - var(--spacing-32))!important;top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x)!important;border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default)!important;border-radius:var(--cine-modal-radius)!important;background:var(--cine-burgundy)!important;overflow:auto!important;zoom:1!important}
 html.ui545 body.inhall #qa127map.cine-dialog-frame .hd.cine-dialog-header{height:auto!important;min-height:var(--ds-rsp-modal-close-size);display:flex!important;justify-content:space-between;align-items:center;padding:0 0 var(--ds-rsp-modal-header-gap)!important;margin:0!important}
+/* 12/11 칸반 38: 상세 오버레이 뒤의 모달은 숨김(딤 중첩 금지) — 닫히지 않으므로 상태는 유지된다 */
+dialog[data-overlay-hidden="true"],dialog[data-overlay-hidden="true"]::backdrop{visibility:hidden}
+
+/* 213(12/15 06:01 서인님 「후원은 기존 운영 버전대로 · 그 스타일을 토큰화해 다른 경우에도」): 시트형 유리판 — 화면 아래에서 올라오는 권유형 안내(가운데를 막는 얼럿과 구분). 값은 운영 실측(sheet/glass 토큰) */
+.cine-sheet-glass{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--ds-dim-sheet-glass-bottom));transform:translate(-50%,var(--ds-dim-sheet-glass-enter-offset));opacity:0;z-index:62;width:min(calc(100vw - var(--spacing-32)),var(--ds-dim-sheet-glass-max-width));box-sizing:border-box;padding:var(--ds-dim-sheet-glass-padding-top) var(--ds-dim-sheet-glass-padding-x) var(--ds-dim-sheet-glass-padding-bottom);border-radius:var(--ds-dim-sheet-glass-radius);background:var(--ds-color-semantic-sheet-glass-bg);border:var(--stroke-width-1) solid var(--ds-color-semantic-sheet-glass-border);color:var(--ds-color-semantic-sheet-glass-ink);box-shadow:0 var(--ds-dim-sheet-glass-shadow-y) var(--ds-dim-sheet-glass-shadow-blur) var(--ds-dim-sheet-glass-shadow-spread) var(--ds-color-semantic-sheet-glass-shadow);backdrop-filter:blur(var(--ds-dim-sheet-glass-blur)) saturate(var(--ds-dim-sheet-glass-saturate));-webkit-backdrop-filter:blur(var(--ds-dim-sheet-glass-blur)) saturate(var(--ds-dim-sheet-glass-saturate));font:var(--type-weight-regular) var(--type-size-14)/1.5 var(--type-family-ui);transition:opacity calc(var(--ds-dim-sheet-glass-motion-duration) * 1ms) ease,transform calc(var(--ds-dim-sheet-glass-motion-duration) * 1ms) ease}
+.cine-sheet-glass.on{opacity:1;transform:translate(-50%,0)}
+.cine-sheet-glass>p{margin:0 0 var(--spacing-4);font-size:var(--type-size-16);font-weight:var(--type-weight-medium);line-height:1.4}
+.cine-sheet-glass>span{display:block;color:var(--ds-color-semantic-sheet-glass-muted);font-size:var(--type-size-13)}
+.cine-sheet-glass button{all:unset;cursor:pointer;height:var(--ds-dim-sheet-glass-button-height);padding:0 var(--spacing-16);border-radius:var(--ds-dim-sheet-glass-button-height);border:var(--stroke-width-1) solid var(--ds-color-semantic-sheet-glass-border);color:inherit;font:var(--type-weight-medium) var(--type-size-12)/var(--type-line-height-32) var(--type-family-ui);box-sizing:border-box}
+.cine-sheet-glass .r{display:flex;justify-content:flex-end;gap:var(--ds-dim-sheet-glass-gap);margin-top:var(--spacing-14)}
+.cine-sheet-glass .ls{display:flex;flex-direction:column;gap:var(--ds-dim-sheet-glass-gap);margin-top:var(--spacing-12)}
+.cine-sheet-glass .ls button{height:var(--ds-dim-sheet-glass-list-button-height);line-height:calc(var(--ds-dim-sheet-glass-list-button-height) - 2 * var(--stroke-width-1));text-align:center;font-size:var(--type-size-14)}
+.cine-sheet-glass button.pri{background:var(--ds-color-semantic-sheet-glass-primary-bg);color:var(--ds-color-semantic-sheet-glass-primary-ink);border-color:transparent}
+.cine-sheet-glass .ac{margin-top:var(--spacing-6);color:var(--ds-color-semantic-sheet-glass-ink);font-size:var(--type-size-15);user-select:text}
+
+/* 244(12/15 서인님 · 산사 공양미 참고): 모금함 「극장 운영 기금 보태기」 — 흰 카드 안 QR, 위아래 안내 글 */
+.cine-donate{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-16);text-align:center}
+.cine-donate__lead,.cine-donate__note{margin:0}
+.cine-donate__card{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-8);padding:var(--spacing-16) var(--spacing-24);border-radius:var(--radius-16);background:var(--ds-p-color-ffffff);color:var(--color-foundation-141414-100)}
+.cine-donate__card>img{display:block;width:calc(var(--ds-dim-primitive-number-180) * 1px);height:calc(var(--ds-dim-primitive-number-180) * 1px)}
+.cine-donate-btn__icon{font-size:var(--type-size-20);line-height:var(--ds-dim-primitive-number-1)}

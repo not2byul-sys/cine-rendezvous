@@ -8,8 +8,9 @@
   --cine-btn-px:var(--ds-rsp-button-padding-x-md);
   --cine-btn-font:var(--ds-rsp-button-font-size-md);
   --cine-btn-line:var(--ds-rsp-button-line-height-md);
-  --cine-btn-weight:var(--type-weight-medium); /* 미바인딩: 텍스트 스타일 Button/* 의 Medium */
+  --cine-btn-weight:var(--ds-type-semantic-button-font-weight-md); /* 칸반 119: Medium 450 */
   --cine-btn-spacing:var(--cine-type-tracking-zero);
+  --cine-btn-gap:var(--ds-rsp-button-gap);
   --cine-btn-radius:var(--ds-rsp-button-radius-rounded);
   --cine-btn-bg:var(--ds-surface-button-primary-bg);
   --cine-btn-ink:var(--ds-surface-button-primary-ink);
@@ -26,7 +27,7 @@
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:var(--ds-rsp-button-gap);
+  gap:var(--cine-btn-gap);
   min-height:var(--cine-btn-h);
   min-width:0;
   max-width:100%;
@@ -54,19 +55,22 @@
   --cine-btn-px:var(--ds-rsp-button-padding-x-sm);
   --cine-btn-font:var(--ds-rsp-button-font-size-sm);
   --cine-btn-line:var(--ds-rsp-button-line-height-sm);
+  --cine-btn-weight:var(--ds-type-semantic-button-font-weight-sm); /* 칸반 119: Small 400 */
 }
 .cine-btn[data-size="large"] {
   --cine-btn-h:var(--ds-rsp-button-height-lg);
   --cine-btn-px:var(--ds-rsp-button-padding-x-lg);
   --cine-btn-font:var(--ds-rsp-button-font-size-lg);
   --cine-btn-line:var(--ds-rsp-button-line-height-lg);
+  --cine-btn-weight:var(--ds-type-semantic-button-font-weight-lg); /* 칸반 119: Large 450 */
 }
 .cine-btn[data-size="xlarge"] {
   --cine-btn-h:var(--ds-rsp-button-height-xl);
   --cine-btn-px:var(--ds-rsp-button-padding-x-xl);
-  --cine-btn-font:var(--ds-rsp-modal-button-font-size);
-  --cine-btn-line:var(--ds-rsp-modal-button-line-height);
-  --cine-btn-weight:var(--type-weight-semibold);
+  --cine-btn-font:var(--ds-rsp-button-font-size-xl); /* 칸반 119: XLarge 15 (modal-button-font-size 공유 끊음) */
+  --cine-btn-line:var(--ds-rsp-button-line-height-xl); /* 141: XL 줄높이 22 전용 역할(모달 별칭 대신) */
+  --cine-btn-gap:var(--ds-rsp-button-gap-xl); /* 141: XL 아이콘–글자 8 */
+  --cine-btn-weight:var(--ds-type-semantic-button-font-weight-xl); /* 칸반 119: XLarge 550 */
   --cine-btn-spacing:var(--cine-type-modal-button-tracking);
 }
 .cine-btn[data-shape="pill"] { --cine-btn-radius:var(--ds-rsp-button-radius-pill); }
@@ -89,10 +93,14 @@
   --cine-btn-off-bg:transparent;
   --cine-btn-off-ink:var(--ds-surface-button-outline-disabled-ink);
 }
+/* 칸반 122 · #9 7660326491: 공통 Interaction — hover/release 150ms · press 100ms · ease-out · 눌림 .97(시각만, 레이아웃 · 터치 영역 그대로). hover 는 hover:hover 에서만 */
+@property --cine-btn-overlay { syntax:"<color>"; inherits:false; initial-value:transparent; }
+.cine-btn { transition:--cine-btn-overlay calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing); }
 @media (hover:hover) {
-  .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); }
+  .cine-btn:not(:disabled):not([aria-disabled="true"]):hover { --cine-btn-overlay:var(--cine-btn-hover); transition-duration:calc(var(--ds-dim-interaction-duration-hover) * 1ms); }
 }
-.cine-btn:not(:disabled):not([aria-disabled="true"]):active { --cine-btn-overlay:var(--cine-btn-pressed); }
+.cine-btn:not(:disabled):not([aria-disabled="true"]):active { --cine-btn-overlay:var(--cine-btn-pressed); transform:scale(var(--ds-dim-interaction-scale-button)); transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms); }
+@media (prefers-reduced-motion:reduce) { .cine-btn { transition:none; } .cine-btn:active { transform:none; } }
 /* Forced states for the isolated fixture only. */
 [data-cine-preview] .cine-btn[data-preview-state="default"] { --cine-btn-overlay:transparent; }
 [data-cine-preview] .cine-btn[data-preview-state="hover"] { --cine-btn-overlay:var(--cine-btn-hover); }
@@ -105,10 +113,15 @@
   cursor:default;
 }
 /* Focus is a functional accessibility addition, not a Figma fifth state (미바인딩: 두께 · 간격). */
-.cine-btn:focus-visible { outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:2px; }
-.cine-btn__label { min-width:0;overflow-wrap:anywhere; }
+.cine-btn:focus-visible { outline:calc(var(--ds-dim-primitive-number-2) * 1px) solid var(--ds-color-semantic-border-strong);outline-offset:var(--spacing-2); }
+.cine-btn__label { min-width:0;word-break:keep-all;overflow-wrap:break-word; }
 /* 미바인딩: 아이콘 자리 18 (계약에 아이콘 줄 없음) */
 .cine-btn__icon { flex:none;width:18px;height:18px;display:inline-grid;place-items:center; }
 .cine-btn__icon[hidden] { display:none; }
 /* Caller provides the existing, verified icon asset. Hit-area mapping is
    deferred: do not expand an interactive box into an adjacent control. */
+/* 칸반 119 · #9 7660242860: 터치 기기에선 시각 높이와 별도로 누르는 영역을 최소 44(icon-button/hit-area)로 — 위아래로만 넓혀 옆 버튼과 겹치지 않음 */
+@media (pointer:coarse) {
+  .cine-btn { position:relative; }
+  .cine-btn::before { content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,var(--ds-rsp-icon-button-hit-area));transform:translateY(-50%); }
+}

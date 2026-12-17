@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
-const source = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 function section(start, end) {
   const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
   assert(a >= 0 && b > a, `Missing source section: ${start}`);
@@ -80,12 +80,12 @@ test('벽을 보고 선 NPC도 내가 있는 쪽에서 다가간다', () => {
   me.position.x = -6;                      // 나는 등 뒤쪽
   const p = ctx.actorFrontPoint(npc);
   assert(p.x < 0, '내 쪽(-x)으로 가야 함');
-  assert(Math.abs(Math.hypot(p.x, p.z) - 1.4) < 1e-9);
+  assert(Math.abs(Math.hypot(p.x, p.z) - 1.05) < 1e-9); // 280(12/16 02:19 서인님 「조금 더 가까이」): 서 있는 NPC 는 1.05m 부터
 });
 
 test('이미 말 걸 만한 거리면 걷지 않는다', () => {
   const { ctx, me } = frontContext(), npc = actor('앙드레');
-  npc.rotation.y = Math.PI / 2; me.position.x = -1.2; me.position.z = 1.3;
+  npc.rotation.y = Math.PI / 2; me.position.x = -.7; me.position.z = .8; // 280: 서 있는 NPC 는 1.25m 안이면 제자리
   const p = ctx.actorFrontPoint(npc);
   assert.equal(p.x, me.position.x); assert.equal(p.z, me.position.z);
 });

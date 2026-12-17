@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
-const source = fs.readFileSync(process.argv[2] || path.join(__dirname, '../index.html'), 'utf8');
+const source = (process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):require('./lib/index-source.cjs')());
 
 function segment(start, end) {
   const a = source.indexOf(start), b = source.indexOf(end, a + start.length);

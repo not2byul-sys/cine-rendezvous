@@ -4,50 +4,102 @@
 }
 .cine-empty {
  display:flex;align-items:center;justify-content:center;min-height:200px;padding:50px var(--spacing-12);
- color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-regular);text-align:center;
+ color:var(--ds-color-semantic-text-support-on-dark);font-size:var(--type-size-15);line-height:var(--type-line-height-22);font-weight:var(--type-weight-regular);text-align:center;
 }
+/* Empty state with purchase actions: keep message on its own row; shared Button owns appearance. */
+.cine-empty:has(>.cine-btn){display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;align-content:center;gap:var(--spacing-8)}
+.cine-empty:has(>.cine-btn)>p{grid-column:1/-1;margin:0 0 var(--spacing-4)}
+@media(max-width:480px){.cine-empty:has(>.cine-btn){grid-template-columns:minmax(0,max-content)}}
 .cine-label-row,.cine-list-row {
  display:flex;align-items:center;gap:var(--cine-size-list-row-gap);padding:var(--ds-dim-size-list-row-padding-y) var(--cine-size-list-row-padding-x);border-radius:var(--cine-size-modal-control-radius);
- background:transparent;border:var(--stroke-width-1) solid var(--color-border-cream-30);width:100%;
+ background:transparent;border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default);width:100%;
 }
 .cine-label-row {
- height:var(--size-modal-list-row-height-58);text-align:left;color:var(--ds-color-semantic-modal-muted);
+ height:var(--size-modal-list-row-height-58);text-align:left;color:var(--ds-color-semantic-modal-muted);border-color:var(--ds-color-semantic-border-alpha-subtle-on-dark);
  font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);
  letter-spacing:var(--type-tracking-14);cursor:pointer;
 }
-.cine-label-row__text{flex:1;min-width:0;overflow-wrap:anywhere}
+.cine-label-row__text{flex:1;min-width:0;word-break:keep-all;overflow-wrap:break-word}
 /* Stacked label row: same approved member-list spacing, opt-in. */
 .cine-label-row[data-label-layout="stacked"] .cine-label-row__text{display:flex;flex-direction:column;gap:var(--spacing-4)}
+/* 148 · 피클 7682149310: 세로 Label + value — 줄이 늘면 행도 늘고(최소 58), Label(small) 12/18 Support */
+.cine-label-row[data-label-layout="stacked"]{height:auto;min-height:var(--size-modal-list-row-height-58)}
+.cine-label-row[data-label-layout="stacked"] .cine-label-row__text>small{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);color:var(--ds-color-semantic-text-support-on-dark)}
 .cine-label-row>svg{flex:none;width:16px;height:16px}
 .cine-label-row:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* 271(12/16 서인님): 하나 고르는 목록 행의 선택 상태 = 슬롯 선택과 같은 링 */.cine-label-row[aria-pressed="true"]{position:relative;color:var(--ds-color-semantic-text-title-on-dark)}.cine-label-row[aria-pressed="true"]::after{content:"";position:absolute;inset:calc(-1 * var(--stroke-width-1));border-radius:inherit;box-shadow:inset 0 0 0 var(--ds-dim-slot-selected-ring-width) var(--ds-color-semantic-slot-selected-ring);pointer-events:none}/* 287(12/16 03:55 서인님 「선택 표시가 안 돼」): 누른 줄의 포커스 규칙(box-shadow:none !important)이 링을 지우던 것 — 링은 ::after 에 */
 .cine-list-row{border-color:var(--cine-hud-line)}
-.cine-list-row__text{display:flex;flex-direction:column;gap:var(--spacing-6);flex:1;min-width:0;overflow-wrap:anywhere}
-.cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-14);color:var(--cine-cream)}
+.cine-list-row__text{display:flex;flex-direction:column;gap:var(--spacing-6);flex:1;min-width:0;word-break:keep-all;overflow-wrap:break-word}
+.cine-list-row__title{font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-14);color:var(--ds-color-semantic-text-title-on-dark)}
 .cine-list-row__description{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
 .cine-list-row>.cine-btn,.cine-list-row>.cine-icon-btn{flex:none}
-.cine-list-row[data-style="bubble"]{border:0;border-radius:18px;padding-right:var(--review-form-padding);background:var(--cine-bubble-bg)}
+/* 144(Modal v1.1 · 수첩 소문): Oatmeal200 카드 R18 · 안쪽 14/16/12 · 세로 stack 4. 밝은 면이라 White Alpha 를 쓰지 않는다 */
+.cine-list-row[data-style="bubble"]{flex-direction:column;align-items:stretch;gap:var(--spacing-4);border:0;border-radius:var(--radius-18);padding:var(--spacing-14) var(--spacing-16) var(--spacing-12);background:var(--ds-pal-secondary-200)}
 .cine-list-row[data-style="bubble"] .cine-list-row__text{gap:var(--spacing-4)}
-.cine-list-row[data-style="bubble"] .cine-list-row__title{color:var(--ds-pal-secondary-600);font-size:var(--type-size-12);line-height:var(--type-line-height-14);font-weight:var(--type-weight-bold);letter-spacing:0}
-.cine-list-row[data-style="bubble"] .cine-list-row__description{color:var(--ds-color-semantic-burgundy);font-size:var(--type-size-14);line-height:var(--type-line-height-22);letter-spacing:0}
+.cine-list-row[data-style="bubble"] .cine-list-row__title{color:var(--ds-color-semantic-text-on-light-muted);font-size:var(--type-size-12);line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-list-row[data-style="bubble"] .cine-list-row__description{color:var(--ds-pal-primary-900);font-size:var(--type-size-14);line-height:var(--type-line-height-22);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+/* 144: 소문 카드 우하단 조사하기 — Basic Button 의 내부 속성만 이 역할 값으로(투명 · H36 · 좌우 8 · R8 · 간격 4 · 13/19/500 Burgundy950 · Hover 542932 5% · Pressed 10%) */
+.cine-list-row[data-style="bubble"]>.cine-btn[data-cine-action="memo"]{align-self:flex-end;--cine-btn-h:var(--ds-dim-control-height-36);--cine-btn-px:var(--spacing-8);--cine-btn-radius:var(--radius-8);--cine-btn-gap:var(--spacing-4);--cine-btn-font:var(--type-size-13);--cine-btn-line:var(--ds-type-semantic-line-height-19);--cine-btn-weight:var(--type-weight-medium);--cine-btn-bg:transparent;--cine-btn-ink:var(--ds-pal-primary-950);--cine-btn-hover:var(--ds-pal-exact-542932-500);--cine-btn-pressed:var(--ds-pal-exact-542932-1000)}
+/* 176: 소문 카드 전체가 조사하기 버튼 — 호버 · 누름을 카드 전체에(조사하기 버튼과 같은 542932 5% / 10% · 누를 때 살짝 작아짐) */
+.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]{cursor:pointer;background-image:linear-gradient(var(--cine-memo-ix,transparent),var(--cine-memo-ix,transparent));transition:transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+@media(hover:hover){.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]:hover{--cine-memo-ix:var(--ds-pal-exact-542932-500)}}
+.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]:active{--cine-memo-ix:var(--ds-pal-exact-542932-1000);transform:scale(var(--ds-dim-interaction-scale-chip));transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms)}
+@media(prefers-reduced-motion:reduce){.cine-list-row[data-style="bubble"][data-cine-card-action="memo"]:active{transform:none}}
+.cine-list-row__chevron{display:inline-grid;place-items:center;flex:none;width:var(--spacing-16);height:var(--spacing-16)}
+.cine-list-row__chevron>svg{display:block;width:100%;height:100%}
 /* Bubble's Figma Surface=Light uses data-cine-surface="light" on the row.
    Basic Button owns its size, colors and state rules; no duplicated button declarations. */
 .cine-slot{position:relative;display:flex;flex-direction:column;gap:var(--spacing-0);padding:var(--spacing-0);border-radius:var(--size-inventory-slot-radius);overflow:hidden;background:var(--color-inventory-label);width:100%}
 .cine-slot__media{display:block;width:100%;aspect-ratio:1;overflow:hidden}
 .cine-slot__media>img{display:block;width:100%;height:100%;object-fit:cover}
+/* 1:1 아이템 그림(가방 슬롯 기준 · 12/11 서인님 지시): 어두운 매체 배경 위에 68% 크기로 가운데 · contain. 가방 · 선물 · 주문이 같은 규칙을 쓴다. */
+.cine-slot__media[data-fit="item"]{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);aspect-ratio:1;background:var(--ds-p-color-39252c)}
+.cine-slot__media[data-fit="item"]>img{width:calc(var(--ds-dim-slot-item-fit) * 1%);height:calc(var(--ds-dim-slot-item-fit) * 1%);max-width:calc(var(--ds-dim-slot-item-fit) * 1%);max-height:calc(var(--ds-dim-slot-item-fit) * 1%);padding:var(--spacing-0);object-fit:contain;object-position:center}
 .cine-slot__label{display:flex;flex-direction:column;gap:var(--size-inventory-label-gap);padding:var(--inventory-top-padding) var(--inventory-side-padding) var(--inventory-bottom-padding);min-width:0;background:var(--color-inventory-label)}
-.cine-slot__name{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-semibold);letter-spacing:var(--type-tracking-13);color:var(--cine-modal-ink)}
-.cine-slot__subtitle{font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12);color:var(--ds-color-semantic-modal-muted)}
-.cine-slot__name,.cine-slot__subtitle{overflow-wrap:anywhere}
+.cine-slot__name{font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);font-weight:var(--type-weight-regular)/* 203(12/15 서인님): 한 단계 얇게 500→400 */;letter-spacing:var(--type-tracking-13);color:var(--cine-modal-ink)}
+.cine-slot__subtitle{font-size:var(--type-size-11);line-height:var(--ds-type-semantic-line-height-16);font-weight:var(--type-weight-light)/* 203(12/15 서인님): 한 단계 얇게 400→300 · 크기 12→11 */;letter-spacing:var(--type-tracking-11);color:var(--ds-color-semantic-modal-muted)}
+.cine-slot__name,.cine-slot__subtitle{word-break:keep-all;overflow-wrap:break-word}
 .cine-slot__delete{position:absolute;top:var(--spacing-8);right:8.332px;display:inline-grid;visibility:hidden;z-index:2}
 /* Figma desktop Hover visibility; touch-only accessibility exception, PR #31 27d6428. */
 @media(hover:hover){.cine-slot:hover>.cine-slot__delete,.cine-slot[data-state="hover"]>.cine-slot__delete{visibility:visible}}
 .cine-slot:focus-within>.cine-slot__delete{visibility:visible}
 @media(hover:none),(pointer:coarse){.cine-slot__delete{visibility:visible}}
-.cine-slot::after{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) var(--ds-rsp-modal-border);z-index:1}
-.cine-slot[data-state="hover"]::after,.cine-slot[data-state="selected"]::after{content:""}
-/* Use the existing Figma Hover outline for actual mouse hover; touch keeps its current behavior. */
-@media(hover:hover){.cine-slot:hover::after{content:""}}
-.cine-slot[data-state="selected"]::after{box-shadow:inset 0 0 0 2px var(--ds-p-color-f5ebdf)}
+/* Slot state: hover is a subtle surface overlay; only selection has the strong cream ring.
+   Keep art pixels, layout, focus, delete affordance and selection-limit behavior intact. */
+.cine-slot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 var(--stroke-width-1) transparent;z-index:1;transition:box-shadow .15s ease}
+.cine-slot__media[data-fit="contain"]{background:var(--ds-p-color-39252c)}
+/* 73 → 12/13 서인님: Hover = 크림 6%(토큰 --ds-color-semantic-action-secondary-hover → --ds-pal-exact-f5ebdf-600 #f0e9dc0f, 이전 손으로 쓴 8% 혼합 삭제)(테두리 없음, 배경색 180ms ease) · Selected = 기존 배경 + 크림 2px 테두리만. 신규 토큰 없이 기존 크림 토큰 */
+@property --slot-hover-surface{syntax:"<color>";inherits:true;initial-value:transparent}
+.cine-slot{transition:--slot-hover-surface calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}/* 칸반 122 */
+.cine-slot:not([data-state="selected"]):not([data-disabled="true"])[data-state="hover"]{--slot-hover-surface:var(--ds-color-semantic-interaction-hover)}
+@media(hover:hover) and (pointer:fine){
+ .cine-slot:not([data-state="selected"]):not([data-disabled="true"]):has(:is(button,.cine-slot__action):not(:disabled)):hover{--slot-hover-surface:var(--ds-color-semantic-interaction-hover)}
+}
+.cine-slot,.cine-slot__label,.cine-slot__media:is([data-fit="item"],[data-fit="contain"]){background-image:linear-gradient(var(--slot-hover-surface,transparent),var(--slot-hover-surface,transparent))}
+.cine-slot[data-disabled="true"]>:not(.cine-slot__badge){opacity:calc(var(--opacity-action-disabled) / 100);filter:grayscale(1)}.cine-slot[data-disabled="true"]{background:transparent} /* 147(Rev04): 상품 비활성 = 슬롯 전체 38% + 흑백 → 319(12/16 09:47 서인님 「이미 구매했다는 라벨을 슬롯 상단에」): 흐림은 슬롯 안 내용에만 걸어 라벨은 또렷하게 */
+.cine-slot__badge{position:absolute;top:var(--spacing-8);left:var(--spacing-8);z-index:1;display:inline-flex;align-items:center;height:var(--spacing-22);padding:var(--spacing-0) var(--spacing-8);border-radius:var(--cine-pill-radius);background:var(--ds-color-semantic-hud-feedback-surface);color:var(--ds-color-semantic-hud-feedback-ink);font:var(--type-weight-medium) var(--type-size-11)/var(--ds-type-semantic-line-height-16) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);pointer-events:none;white-space:nowrap} /* 319: 슬롯 상단 왼쪽 「구매함」 라벨(HUD 피드백 칩 색) *//* 12/13 서인님 · #9 7659737677: 공통 Slot Disabled 하나(보유 · 한도 · 기타 모두) — 슬롯 전체 38%, 흑백 · 어두운 면 · 배지 없음. 이유는 data-disabled-reason 으로만 구분 */
+/* 칸반 122: 눌림 12% · .98 — 실제로 누를 수 있는 슬롯만(빈 칸 · 비활성 제외), 선택 링은 그대로 */
+.cine-slot:not([data-disabled="true"]):has(:is(button,.cine-slot__action):not(:disabled)):active{--slot-hover-surface:var(--ds-color-semantic-interaction-pressed);transform:scale(var(--ds-dim-interaction-scale-slot));transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms)}
+.cine-slot[data-state="selected"]::after{content:"";box-shadow:inset 0 0 0 var(--ds-dim-slot-selected-ring-width) var(--ds-color-semantic-slot-selected-ring)} /* 143: Selected = Oatmeal200 2px Inside(선택 상태에서만) */
+@media(prefers-reduced-motion:reduce){.cine-slot,.cine-slot::after{transition:none}.cine-slot:active{transform:none}}
+
+/* 슬롯 전체가 하나의 선택 버튼일 때(주문 등): 버튼은 외형을 갖지 않고 슬롯 마스터의 배경 · 테두리 · 상태를 그대로 쓴다. */
+.cine-slot__action{display:flex;flex-direction:column;align-items:stretch;flex:1;min-width:0;width:100%;padding:var(--spacing-0);border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;overflow:hidden}
+.cine-slot__action:focus-visible{outline:2px solid var(--ds-color-semantic-border-strong);outline-offset:-2px}
+.cine-slot__action:disabled{cursor:default}
 /* Figma hover/delete is a measured overlay. Actual consumers must expose
    independent delete and select actions, reserve accessible touch targets,
    and preserve data. No nested interactive elements; no live deletion. */
+
+/* 79(12/12 서인님 · 운영 편집 슬롯 이식): 캐릭터 꾸미기 슬롯 = 공통 슬롯의 편집 변형(그림 + 이름 한 줄, 테두리 칸). 크기·모양은 여기(마스터)에서만 */
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]){appearance:none;box-sizing:border-box;height:96px;align-items:center;justify-content:center;gap:var(--spacing-4);padding:var(--spacing-4);border:var(--stroke-width-1) solid var(--ds-rsp-modal-border);color:var(--cine-modal-ink);font:inherit;cursor:pointer}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__media{display:flex;align-items:center;justify-content:center;width:64px;height:64px;max-width:100%;min-height:0;aspect-ratio:auto;flex:0 1 auto;background:none}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__media>img{width:100%;height:100%;object-fit:contain}
+.cine-slot[data-variant="editor-character"]{height:147px}
+.cine-slot[data-variant="editor-character"] .cine-slot__media{width:100%;height:116px;max-height:100%}/* 이름 한 줄(18)이 늘 보이도록 그림이 남은 높이 안에서 줄어든다 */
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__label{width:100%;padding:var(--spacing-0);align-items:center;background:none}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]) .cine-slot__name{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;/* 12/13 서인님: 이름은 무조건 한 줄(넘치면 말줄임 · 마우스를 올리면 전체 이름 툴팁 — editor.js showTip), 글자 한 단계 작게(12 → 11) · 레귤러 400 토큰. 이전 사용성 158 두 줄 규칙 삭제 */font-size:var(--type-size-11);line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:var(--cine-type-tracking-zero)}
+.cine-slot__empty{color:var(--ds-color-semantic-modal-muted);font-size:var(--type-size-24)}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"]):focus-visible{outline:2px solid var(--ds-color-semantic-border-strong);outline-offset:-2px}
+.cine-slot:is([data-variant="editor"],[data-variant="editor-character"])[aria-pressed="true"]{outline:var(--ds-dim-slot-selected-ring-width) solid var(--ds-color-semantic-slot-selected-ring);outline-offset:calc(var(--ds-dim-slot-selected-ring-width) * -1)} /* 143: 슬롯 공통 Selected */
+@media(max-width:760px){.cine-slot[data-variant="editor-character"]{height:112px}.cine-slot[data-variant="editor-character"] .cine-slot__media{height:96px}}

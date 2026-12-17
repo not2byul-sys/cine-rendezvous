@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const html=read('index.html'),pan=read('ui545/panels.js');
+const html=require('./lib/index-source.cjs')(),pan=read('ui545/panels.js');
 function cut(s,a,b){const x=s.indexOf(a),y=s.indexOf(b,x+1);assert.ok(x>=0&&y>x,a);return s.slice(x,y)}
 const stow=cut(html,'function qa363Stow(w,done)','function showPunch(tk)');
 for(const mode of ['finish','cancel','timeout','reduced','no-animation','throw']){

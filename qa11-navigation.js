@@ -11,8 +11,11 @@ function qa11Route(c,x,z,zone){
  if(!free(origin)){
   /* A standing avatar can overlap the safety padding around its chair.
      Escape only through empty physical space, never through the furniture. */
-  if(rectangles.some(r=>{const b=solid(r);return origin.x>b[0]&&origin.x<b[1]&&origin.z>b[2]&&origin.z<b[3]}))return null;
-  let escape=null;for(const radius of [.15,.3,.45,.65]){const options=[];for(let k=0;k<32;k++){const angle=k*Math.PI/16,p={x:origin.x+Math.sin(angle)*radius,z:origin.z+Math.cos(angle)*radius};if(free(p)&&clear(origin,p,true))options.push(p)}if(options.length){options.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));escape=options[0];break}}
+  /* 212(12/15 서인님 「일어나 걸을 때 순간이동」): 소파 앞 발 자리가 소파 몸체 상자 가장자리 안에 걸리면 길을 못 찾아 1.5초 뒤 빈자리로 순간이동하던 문제 — 지금 서 있는 상자만 빼고(앞으로 빠져나오는 길) 다른 가구는 그대로 피함 */
+  const inside=rectangles.filter(r=>{const b=solid(r);return origin.x>b[0]&&origin.x<b[1]&&origin.z>b[2]&&origin.z<b[3]});
+  /* 가구 깊숙이(가장자리에서 0.2m 넘게) 들어가 있으면 기존처럼 길 없음 — 앞 가장자리에 발끝만 걸친 경우만 빠져나옴 */if(inside.some(r=>{const b=solid(r);return Math.min(origin.x-b[0],b[1]-origin.x,origin.z-b[2],b[3]-origin.z)>.2}))return null;
+  const clearEsc=(a,b)=>{if(rectangles.some(r=>!inside.includes(r)&&hits(a,b,solid(r))))return false;const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.16));for(let k=1;k<=n;k++)if(!inBounds({x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n}))return false;return true};
+  let escape=null;for(const radius of (inside.length?[.15,.3,.45,.65,.9,1.2]:[.15,.3,.45,.65])){const options=[];for(let k=0;k<32;k++){const angle=k*Math.PI/16,p={x:origin.x+Math.sin(angle)*radius,z:origin.z+Math.cos(angle)*radius};if(free(p)&&(inside.length?clearEsc(origin,p):clear(origin,p,true)))options.push(p)}if(options.length){options.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));escape=options[0];break}}
   if(!escape)return null;start=escape;prefix=[escape];
  }
  if(clear(start,goal))return prefix.concat([goal]);
@@ -36,10 +39,17 @@ function qa11Destination(c,x,z,zone,nearest=false){
 function qa11Retry(c){const u=c.userData,n=u.navRequest;if(!n||curZone(c)!==n.zone||n.retries>=3)return false;OBS=null;n.retries++;const path=qa11Destination(c,n.x,n.z,n.zone,n.nearest);if(!path?.length)return false;u.path=path;return true}
 
 /* Standing up may leave the occupied chair, but must not step into its table. */
+/* 84 재수정: 좌석이 속한 배치 가구 id(좌석 메시가 그 가구의 오브젝트 아래에 있을 때만 — 모르면 null = 자기 가구 예외 없음) */
+function qa84SeatItem(sp){if(sp._it84!==undefined)return sp._it84;let id=null;try{const m=(typeof spotMeshes!=='undefined'?spotMeshes:[]).find(x=>x.userData.spot===sp);if(m&&typeof LAYI!=='undefined'){const it=LAYI.find(it=>!it.del&&it.objs.some(e=>{for(let x=m;x;x=x.parent)if(x===e.o)return true;return false}));if(it)id=it.id}}catch(e){}sp._it84=id;return id}
 function qa11SeatExit(c,sp){
- if(!OBS)obsBuild();const level=c.userData.lvl,origin={x:sp.x,z:sp.z},rects=OBS.filter(r=>{const b=r[5]||r;return r[4]===level&&!(sp.x>=b[0]&&sp.x<=b[1]&&sp.z>=b[2]&&sp.z<=b[3])});
- for(const radius of [.8,1,1.3,1.6])for(const turn of [Math.PI/2,-Math.PI/2,0,Math.PI,.45,-.45,2.3,-2.3]){const angle=sp.rot+turn,x=sp.x+Math.sin(angle)*radius,z=sp.z+Math.cos(angle)*radius,b=bounds(sp.zone,x,z);
-  if(!b||zoneOf(x,z,level)!==sp.zone||x<b[0]||x>b[1]||z<b[2]||z>b[3]||blocked(x,z,level))continue;
+ if(!OBS)obsBuild();const sid=qa84SeatItem(sp),level=c.userData.lvl,origin={x:sp.x,z:sp.z},rects=OBS.filter(r=>{const b=r[5]||r;if(r[4]!==level)return false;if(sp.x>=b[0]&&sp.x<=b[1]&&sp.z>=b[2]&&sp.z<=b[3])return false;/* 84(GPT 7697674925 (나)): 좌석 점이 충돌 패딩 안이고 그 사각형 중심이 좌석 뒤쪽이면 앉은 가구 자신의 몸체(둥근 섬형 소파 등) — 앞쪽 테이블은 그대로 막음. 84 재수정(GPT 7699907603): 같은 배치 가구(좌석이 속한 가구)의 사각형일 때만 — 뒤쪽 다른 가구(소파 뒤 커피 테이블 등)는 그대로 막음 */if(sid&&r[6]===sid&&sp.x>=r[0]&&sp.x<=r[1]&&sp.z>=r[2]&&sp.z<=r[3]&&((r[0]+r[1])/2-sp.x)*Math.sin(sp.rot||0)+((r[2]+r[3])/2-sp.z)*Math.cos(sp.rot||0)<0)return false;return true});
+ /* 12/12 서인님(앉고 설 때 크기가 달라 보임): 옆으로 0.8m 비켜 서면 카메라와의 거리가 바뀌어 커 보였다 → 앉기 전 섰던 자리(의자 앞 발 위치)를 먼저, 막혀 있을 때만 옆 · 뒤로 */
+ const sc=(c.scale&&c.scale.x)||1,foot=Math.max(0,(sp.seatFront==null?.26:sp.seatFront)-.30*sc)+.385*sc;
+ const tries=[[foot,0]];for(const radius of [.8,1,1.3,1.6])for(const turn of [Math.PI/2,-Math.PI/2,0,Math.PI,.45,-.45,2.3,-2.3])tries.push([radius,turn]);
+ /* 84(12/14 피클 7695868980): 설계 발 자리는 좌석 자신의 가구 사각형을 빼고 판정(전역 blocked 는 그 사각형까지 막아 29석이 0.8~0.9m 옆으로 섰음) — 다른 가구는 그대로 막음 */
+ const own=(x,z,m=.15)=>rects.some(r=>x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m)/* 다른 가구와는 0.15m 여유 — 테이블 · 벽이 바로 앞이면 기존처럼 옆 · 뒤로 */;
+ for(const [radius,turn] of tries){const angle=sp.rot+turn,x=sp.x+Math.sin(angle)*radius,z=sp.z+Math.cos(angle)*radius,b=bounds(sp.zone,x,z);
+  if(!b||zoneOf(x,z,level)!==sp.zone||x<b[0]||x>b[1]||z<b[2]||z>b[3]||(radius===foot&&turn===0?own(x,z):blocked(x,z,level)))continue;
   const steps=Math.ceil(radius/.04);let clear=true;for(let k=1;k<=steps&&clear;k++){const px=origin.x+(x-origin.x)*k/steps,pz=origin.z+(z-origin.z)*k/steps;if(rects.some(r=>px>r[0]&&px<r[1]&&pz>r[2]&&pz<r[3]))clear=false}
   if(clear){c.position.x=x;c.position.z=z;return true}
  }

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const source = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 
 test('QA15 front glass window area is 1.30x (each side x sqrt(1.3)) and the wall opening matches', () => {
   assert(source.includes('const QA15_FRONT_SCALE=Math.sqrt(1.3);'));

@@ -13,16 +13,24 @@
   padding:var(--ds-dim-control-inset-y-0) var(--ds-dim-control-inset-x-6);
   border:var(--stroke-width-1) solid var(--ds-color-semantic-editor-line-chip);
   border-radius:var(--ds-dim-control-radius-pill);
-  background:transparent;color:var(--cine-npc-muted);
+  background:transparent;color:var(--ds-color-semantic-chip-ink-default);
   font-size:var(--type-size-12);
   line-height:var(--type-line-height-18);
-  font-weight:var(--type-weight-medium);
+  font-weight:var(--type-weight-regular);
   letter-spacing:var(--type-tracking-12);
 }
+.cine-chip[data-size="small"] {height:var(--ds-dim-control-height-32)}
+/* 144(Modal v1.1 Chip/Toggle): 공통 Toggle — 36×18 · thumb 12 · inset 2 · 선 1 · pill. OFF 외곽 White30% · thumb White55%, ON Oatmeal200.
+   상태는 감싼 버튼의 aria-pressed / aria-checked 를 따른다. Hover 효과 없음(포커스 · 터치 영역은 감싼 버튼 소유) */
+.cine-toggle{position:relative;display:inline-block;flex:none;box-sizing:border-box;width:var(--ds-dim-toggle-width);height:var(--ds-dim-toggle-height);border:var(--stroke-width-1) solid var(--ds-color-semantic-toggle-off-line);border-radius:var(--ds-dim-control-radius-pill);background:transparent;transition:border-color calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+.cine-toggle::before{content:"";position:absolute;top:50%;left:var(--ds-dim-toggle-inset);width:var(--ds-dim-toggle-thumb-size);height:var(--ds-dim-toggle-thumb-size);border-radius:var(--ds-dim-control-radius-pill);background:var(--ds-color-semantic-toggle-off-thumb);transform:translateY(-50%);transition:left calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),background-color calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+:is([aria-pressed="true"],[aria-checked="true"])>.cine-toggle{border-color:var(--ds-color-semantic-toggle-on)}
+:is([aria-pressed="true"],[aria-checked="true"])>.cine-toggle::before{left:calc(100% - var(--ds-dim-toggle-inset) - var(--ds-dim-toggle-thumb-size));background:var(--ds-color-semantic-toggle-on)}
+@media(prefers-reduced-motion:reduce){.cine-toggle,.cine-toggle::before{transition:none}} /* 143: Small Chip H32(서인님 승인 · 기존 variant 위에 크기만) */
 .cine-chip[aria-pressed="true"] {
-  border-color:var(--cine-cream);
-  color:var(--cine-cream);
-  font-weight:var(--type-weight-semibold);
+  border-color:var(--ds-color-semantic-border-strong);
+  color:var(--ds-color-semantic-text-title-on-dark);
+  font-weight:var(--type-weight-medium);
 }
 /* Hover outline is represented in Figma as a hidden reference layer.
    Do not introduce it as a visible Figma variant without approval. */
@@ -35,12 +43,12 @@
   background:transparent;color:var(--cine-modal-ink);
   font-size:var(--type-size-13);
   line-height:var(--ds-type-semantic-line-height-19);
-  font-weight:var(--type-weight-semibold);
+  font-weight:var(--type-weight-medium);
   letter-spacing:var(--type-tracking-13);
   overflow-wrap:anywhere;
 }
 .cine-tab[data-tone="muted"]{color:var(--ds-color-semantic-modal-muted)}
-.cine-tab[aria-selected="true"]{background:var(--cine-cream);color:var(--ds-color-semantic-burgundy)}
+.cine-tab[aria-selected="true"]{background:var(--ds-color-semantic-surface-light);color:var(--cine-burgundy)}
 .cine-tab[data-type="underline"]{
   /* Standard tab label wrapper preserves the source zero outer padding and label insets. */
   height:calc(var(--ds-type-semantic-line-height-19) + var(--size-note-tab-padding-top) + var(--size-note-tab-padding-bottom) + var(--size-note-tab-underline));border-radius:0;border-bottom:var(--size-note-tab-underline) solid transparent;justify-content:flex-start;
@@ -50,8 +58,8 @@
 }
 .cine-tab[data-type="underline"]>.cine-tab__label{display:block;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--size-note-tab-padding-top) var(--size-note-tab-padding-x) var(--size-note-tab-padding-bottom)}
 .cine-tab[data-type="underline"][aria-selected="true"]{
-  border-color:var(--cine-cream);
-  color:var(--cine-cream);
+  border-color:var(--ds-color-semantic-border-strong);
+  color:var(--ds-color-semantic-text-title-on-dark);
 }
 .cine-tabs {
   box-sizing:border-box;display:flex;width:100%;min-width:0;
@@ -62,34 +70,41 @@
 }
 .cine-choice-row {
   width:100%;min-height:48px;justify-content:flex-start;text-align:left;
-  padding:var(--spacing-10) var(--spacing-14);gap:var(--spacing-10);border:var(--stroke-width-1) solid var(--color-border-cream-30);
+  padding:var(--spacing-10) var(--spacing-14);gap:var(--spacing-10);--choice-line:var(--ds-color-semantic-border-default);border:var(--stroke-width-1) solid var(--choice-line);/* 칸반 123: 선 색은 면(어두운 기본 · 미션 종이)에 따라 --choice-line 으로 */
   border-radius:var(--ds-dim-control-radius-12);background:transparent;
   --choice-ink:var(--ds-color-semantic-modal-muted);
   color:var(--choice-ink);
   font-size:var(--type-size-14);line-height:var(--type-line-height-21);font-weight:var(--type-weight-medium);
   letter-spacing:var(--type-tracking-14);
 }
-.cine-choice-row__letter{flex:0 0 22px;color:var(--choice-ink);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-12)}
-.cine-choice-row__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--choice-ink);line-height:var(--type-line-height-21)}
+.cine-choice-row__letter{flex:0 0 var(--ds-dim-choice-letter-width);color:var(--choice-ink);font-size:var(--type-size-12);line-height:var(--type-line-height-18);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-12)}
+.cine-choice-row__label{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:break-word;color:var(--choice-ink);line-height:var(--type-line-height-21)}
 .cine-choice-row[data-state="wrong"]{border-color:var(--ds-color-semantic-feedback-error);--choice-ink:var(--ds-color-semantic-feedback-error)}
 .cine-choice-row[data-state="correct"]{background:var(--ds-color-semantic-feedback-quiz-correct-bg);--choice-ink:var(--ds-color-semantic-feedback-quiz-correct-ink)}
 .cine-seat-cell{
   width:36px;height:24px;padding:var(--spacing-0);gap:var(--spacing-12);
-  border:var(--stroke-width-1) solid var(--ds-color-color-f5ebdf4d);border-radius:var(--radius-4);
+  border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default);border-radius:var(--radius-4);
   background:var(--ds-p-color-493238);
-  color:var(--cine-cream);
+  color:var(--ds-color-semantic-text-title-on-dark);
   font-size:var(--type-size-10);line-height:var(--type-line-height-14);
-  font-weight:var(--type-weight-medium);
+  font-weight:var(--type-weight-regular);
   letter-spacing:var(--type-tracking-10);
 }
 .cine-seat-cell[data-state="taken"]{background:var(--ds-color-semantic-seat-taken);border-color:transparent}
 .cine-seat-cell[data-state="mine"]{background:var(--cinema-cream);color:var(--ds-color-semantic-text-on-light);border-color:var(--ds-pal-primary-950)}
 .cine-seat-cell:disabled{cursor:default}
-:is(.cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell):focus-visible{outline:2px solid var(--ds-p-color-f5ebdf);outline-offset:2px}
+:is(.cine-chip,.cine-tab,.cine-choice-row,.cine-seat-cell):focus-visible{outline:2px solid var(--ds-color-semantic-border-strong);outline-offset:2px}
+/* 칸반 122 · #9 7661167574: Chip(·보기 줄) 공통 Interaction — hover 6% · pressed 12% 크림 겹침 · 눌림 .97 · 150/100ms ease-out. 선택 표시는 그대로, 비활성은 반응 없음 */
+@property --cine-ix-overlay{syntax:"<color>";inherits:false;initial-value:transparent}
+:is(.cine-chip,.cine-choice-row){--cine-ix-hover:var(--ds-color-semantic-interaction-hover);--cine-ix-pressed:var(--ds-color-semantic-interaction-pressed);background-image:linear-gradient(var(--cine-ix-overlay),var(--cine-ix-overlay));transition:--cine-ix-overlay calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing),transform calc(var(--ds-dim-interaction-duration-release) * 1ms) var(--cine-interaction-easing)}
+@media(hover:hover){:is(.cine-chip,.cine-choice-row):not(:disabled):not([aria-disabled="true"]):hover{--cine-ix-overlay:var(--cine-ix-hover);transition-duration:calc(var(--ds-dim-interaction-duration-hover) * 1ms)}}
+:is(.cine-chip,.cine-choice-row):not(:disabled):not([aria-disabled="true"]):active{--cine-ix-overlay:var(--cine-ix-pressed);transform:scale(var(--ds-dim-interaction-scale-chip));transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms)}
+/* 밝은 미션 종이 위 보기 = 기존 밝은 면 상태 토큰(대비) */.cine-pov-quiz__media .cine-choice-row{--cine-ix-hover:var(--ds-color-semantic-action-state-hover-on-light);--cine-ix-pressed:var(--ds-color-semantic-action-state-pressed-on-light)}
+@media(prefers-reduced-motion:reduce){:is(.cine-chip,.cine-choice-row){transition:none}:is(.cine-chip,.cine-choice-row):active{transform:none}}
 /* Figma hidden 44px hit-area guide is not rendered as a visual layer.
    Integrating containers must reserve a nonoverlapping target separately.
    Seat occupancy and quiz results are data, not inferred from CSS. */
 
 /* Seat map runtime compatibility: preserve exact cascade until legacy selectors can be removed after computed-value checks. */
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui)!important;color:var(--cine-cream)!important;text-align:center!important}
-html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--ds-color-semantic-burgundy)!important}
+html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell{width:100%!important;min-width:0!important;height:24px!important;box-sizing:border-box!important;border-radius:var(--radius-4)!important;font:var(--type-weight-medium) var(--type-size-10)/var(--type-line-height-14) var(--type-family-ui);color:var(--ds-color-semantic-text-title-on-dark)!important;text-align:center!important}
+html.ui545 body.inhall #qa127map.cine-dialog-frame .g button.cine-seat-cell.me{color:var(--cine-burgundy)!important}

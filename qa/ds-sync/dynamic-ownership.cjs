@@ -165,12 +165,35 @@ function judge(screens, baseline, base, opt = {}) {
   const errored = screens.filter(s => s.error); if (errored.length) problems.push(`수집 오류 ${errored.length}개 화면:\n` + errored.slice(0, 20).map(s => `  ! ${s.key} — ${s.error}`).join('\n'));
   const cut = screens.filter(s => s.truncated); if (cut.length) problems.push(`요소 수 상한(${MAX_ELEMENTS}) 초과로 잘린 화면 ${cut.length}개: ` + cut.map(s => s.key).join(', '));
   if (screens.length && !screens.some(s => s.inspected > 0)) problems.push('검사한 마스터 요소가 0개다');
-  const added = merged.filter(v => !known.has(v.fp)), resolved = [...known].filter(fp => !obs.has(fp));
+  /* 승인 예외(approvedAdditions): 정확한 fp · 마스터 · longhand · 사유 · 승인 댓글 링크 · 후속 작업이 있어야 한다. 개수는 보고에 표시하고 --strict 는 그대로 실패 */
+  const approved = new Map(), apBad = [];
+  for (const a of baseline.approvedAdditions || []) {
+    const why = !a || !a.fp ? '형식' : !String(a.reason || '').trim() ? '사유 없음' : !/^https:\/\/github\.com\/.+#issuecomment-\d+$/.test(String(a.approvalRef || '')) ? '승인 댓글 링크 없음' : !String(a.followUp || '').trim() ? '후속 작업 없음' : !Array.isArray(a.masters) || !a.masters.length ? '마스터 범위 없음' : !Array.isArray(a.longhands) || !a.longhands.length ? 'longhand 범위 없음' : approved.has(a.fp) ? '중복' : '';
+    if (why) { apBad.push(`${why}: ${a && a.fp}`); continue }
+    approved.set(a.fp, a);
+  }
+  for (const v of merged) { const a = approved.get(v.fp); if (a && (a.masters.join(' ') !== v.masters.join(' ') || a.longhands.join(' ') !== (v.longhands || []).join(' '))) apBad.push(`관찰된 마스터 · longhand 가 승인 범위와 다름: ${v.fp}`) }
+  if (apBad.length) problems.push(`승인 예외 기록 오류 ${apBad.length}건:\n` + apBad.map(x => '  ! ' + x).join('\n'));
+  const added = merged.filter(v => !known.has(v.fp) && !approved.has(v.fp)), resolved = [...known].filter(fp => !obs.has(fp)), unusedApproved = [...approved.keys()].filter(fp => !obs.has(fp));
+  if (unusedApproved.length) problems.push(`승인 예외가 더 관찰되지 않는다 ${unusedApproved.length}건 — 목록에서 지울 것:\n` + unusedApproved.map(fp => '  - ' + fp).join('\n'));
   if (added.length) problems.push(`기준선에 없는 새 위반 ${added.length}건:\n` + added.map(v => `  + ${v.fp}  (${v.type}, ${v.masters.join(' ')}, ${v.seen.slice(0, 3).join(' ')}${v.seen.length > 3 ? ' 외 ' + (v.seen.length - 3) : ''})`).join('\n'));
   if (resolved.length) problems.push(`기준선에 있지만 더 관찰되지 않는 위반 ${resolved.length}건 — --update-baseline 으로 기준선을 줄여 커밋할 것:\n` + resolved.map(fp => '  - ' + fp).join('\n'));
-  if (base) { const b = new Set((base.violations || []).map(v => v.fp)), grown = [...known].filter(fp => !b.has(fp)); if (grown.length) problems.push(`기준선이 병합 대상(base)보다 늘었다 ${grown.length}건:\n` + grown.map(fp => '  + ' + fp).join('\n')) }
+  if (base) {
+    /* 키 이관(keyMigrations): 같은 위반이 표기만 바뀐 경우(literal→같은 값 토큰 · 파일 위치 이동) 또는 같은 요소 · 속성에서 화면 규칙 승자만 옮겨 간 경우.
+       from 은 base 기준선에 있어야 하고, 같은 속성이어야 하며, 사유가 있어야 한다. from 하나는 to 하나에만 쓴다(1:1) — 개수는 늘 수 없다. */
+    const b = new Set((base.violations || []).map(v => v.fp)), prop = fp => (String(fp).split(' | ')[3] || '').trim(), used = new Set(), mig = new Map(), bad = [];
+    for (const m of baseline.keyMigrations || []) {
+      const bv = (base.violations || []).find(v => v.fp === (m && m.from)), kv = (baseline.violations || []).find(v => v.fp === (m && m.to)), same = (x, y) => (x || []).join(' ') === (y || []).join(' ');
+      const why = !m || !m.from || !m.to ? '형식' : !String(m.reason || m.why || '').trim() ? '사유 없음' : !b.has(m.from) ? 'from 이 base 기준선에 없음' : mig.has(m.to) ? 'to 중복(1:1 아님)' : used.has(m.from) ? 'from 중복(1:1 아님)' : prop(m.from) !== prop(m.to) ? '속성이 다름' : b.has(m.to) ? 'to 가 이미 base 에 있음' : !known.has(m.to) ? 'to 가 기준선에 없음' : known.has(m.from) || obs.has(m.from) ? 'from 이 아직 남아 있음(이관이 아니라 추가)' : !same(bv && bv.masters, kv && kv.masters) ? '마스터 범위가 다름' : !same(bv && bv.longhands, kv && kv.longhands) ? 'longhand 범위가 다름' : '';
+      if (why) { bad.push(`${why}: ${m && m.from} → ${m && m.to}`); continue }
+      used.add(m.from); mig.set(m.to, m.from);
+    }
+    if (bad.length) problems.push(`키 이관 기록 오류 ${bad.length}건:\n` + bad.map(x => '  ! ' + x).join('\n'));
+    const grown = [...known].filter(fp => !b.has(fp) && !mig.has(fp) && !approved.has(fp));
+    if (grown.length) problems.push(`기준선이 병합 대상(base)보다 늘었다 ${grown.length}건:\n` + grown.map(fp => '  + ' + fp).join('\n'));
+  }
   if (opt.strict && merged.length) problems.push(`--strict: 위반 ${merged.length}건이 남아 있다`);
-  return { problems, merged, added, resolved };
+  return { problems, merged, added, resolved, approved: [...approved.keys()].filter(fp => obs.has(fp)) };
 }
 
 const tally = merged => { const t = { consumer: 0, inline: 0, files: {} }; for (const v of merged) { t[v.type]++; const f = v.fp.split(' | ')[0]; t.files[f] = (t.files[f] || 0) + 1 } return t; };
@@ -205,6 +228,18 @@ async function selfTest() {
     check('새 위반이 생기면 실패', judge(scr, { violations: bl.violations.slice(1) }, null).problems.some(x => /새 위반 1건/.test(x)));
     check('기준선 항목이 더 관찰되지 않으면 실패', judge(scr, { violations: bl.violations.concat([{ fp: 'x | - | .gone | gap | 1px' }]) }, null).problems.some(x => /더 관찰되지 않는/.test(x)));
     check('기준선이 base 보다 늘면 실패', judge(scr, bl, { violations: bl.violations.slice(1) }).problems.some(x => /base\)보다 늘었다/.test(x)));
+    { const f0 = bl.violations[0].fp, t0 = f0.replace(/ \| ([^|]+)$/, ' | var(--x-same)'), b0 = { violations: bl.violations }, m0 = { violations: [{ fp: t0 }].concat(bl.violations.slice(1)) };
+      const scr0 = [{ key: 'fx@1280', ...r, violations: r.violations.map(v => v.fp === f0 ? { ...v, fp: t0 } : v) }];
+      check('키 이관(사유 · base 의 from · 같은 속성)은 기준선 증가로 세지 않는다', judge(scr0, { ...m0, keyMigrations: [{ from: f0, to: t0, reason: '같은 값 토큰' }] }, b0).problems.length === 0);
+      check('사유 없는 키 이관은 실패', judge(scr0, { ...m0, keyMigrations: [{ from: f0, to: t0 }] }, b0).problems.some(x => /키 이관 기록 오류/.test(x)));
+      check('키 이관 없이 이름만 바뀌면 기준선 증가로 실패', judge(scr0, m0, b0).problems.some(x => /base\)보다 늘었다/.test(x)));
+      { const f1 = bl.violations[1].fp, scr1 = [{ ...scr0[0], violations: scr0[0].violations.filter(v => v.fp !== f1) }], m1 = { violations: m0.violations.filter(v => v.fp !== f1) };
+        check('to 하나에 이관 두 개면(1:1 아님) 실패', judge(scr1, { ...m1, keyMigrations: [{ from: f0, to: t0, reason: 'a' }, { from: f1, to: t0, reason: 'b' }] }, b0).problems.some(x => /to 중복/.test(x))); }
+      check('from 이 기준선에 그대로 남아 있으면(추가) 실패', judge(scr0, { violations: m0.violations.concat([{ fp: f0 }]), keyMigrations: [{ from: f0, to: t0, reason: 'a' }] }, b0).problems.some(x => /아직 남아/.test(x)));
+      const ap = { fp: t0, masters: (r.violations.find(v => v.fp === f0) || {}).masters || [], longhands: (r.violations.find(v => v.fp === f0) || {}).longhands || [], reason: '승인', approvalRef: 'https://github.com/o/r/issues/9#issuecomment-1', followUp: '후속' };
+      check('승인 예외(링크 · 사유 · 후속 · 범위)는 새 위반으로 세지 않고, --strict 는 그대로 실패', judge(scr0, { violations: bl.violations.slice(1), approvedAdditions: [ap] }, b0).problems.length === 0 && judge(scr0, { violations: bl.violations.slice(1), approvedAdditions: [ap] }, b0, { strict: true }).problems.some(x => /--strict/.test(x)));
+      check('승인 댓글 링크 없는 승인 예외는 실패', judge(scr0, { violations: bl.violations.slice(1), approvedAdditions: [{ ...ap, approvalRef: '' }] }, b0).problems.some(x => /승인 예외 기록 오류/.test(x)));
+      check('from 하나를 두 번 쓰면(1:1 아님) 실패', judge(scr0, { violations: m0.violations.concat([{ fp: t0 + 'b' }]), keyMigrations: [{ from: f0, to: t0, reason: 'a' }, { from: f0, to: t0 + 'b', reason: 'b' }] }, b0).problems.some(x => /1:1/.test(x))); }
     check('관찰 화면 0개면 실패', judge([], { violations: [] }, null).problems.some(x => /0개/.test(x)));
     check('수집 오류가 있으면 실패', judge([{ key: 'a@1', error: 'boom', violations: [] }], { violations: [] }, null).problems.some(x => /수집 오류/.test(x)));
     check('잘린 화면이 있으면 실패', judge([{ key: 'a@1', inspected: 5, truncated: true, violations: [] }], { violations: [] }, null).problems.some(x => /잘린/.test(x)));
@@ -235,7 +270,7 @@ if (require.main === module) (async () => {
   if (baseRef) { const { spawnSync } = require('child_process'), git = a => spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); if (git(['rev-parse', '--verify', baseRef + '^{commit}']).status !== 0) fail('base ref를 찾지 못했다: ' + baseRef); const s = git(['show', baseRef + ':' + BASELINE]); if (s.status === 0) base = JSON.parse(s.stdout); else console.log('base 에 기준선 파일이 없다 — 첫 도입으로 본다(기준선 전체는 검수자가 근거와 대조할 것)') }
   const res = judge(screens, baseline, base, { strict: argv.includes('--strict') }), t = tally(res.merged);
   if (argv.includes('--json')) console.log(JSON.stringify({ screens: screens.length, tally: t, added: res.added.map(v => v.fp), resolved: res.resolved, problems: res.problems }, null, 1));
-  else { console.log(`공통 소유권 동적 검사: 화면 ${screens.length}개, 검사한 마스터 요소 ${screens.reduce((a, s) => a + (s.inspected || 0), 0)}개, 위반 ${res.merged.length}건 (화면 규칙 ${t.consumer} · inline ${t.inline}), 기준선 ${(baseline.violations || []).length}건`); for (const [f, n] of Object.entries(t.files).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${f}`) }
+  else { console.log(`공통 소유권 동적 검사: 화면 ${screens.length}개, 검사한 마스터 요소 ${screens.reduce((a, s) => a + (s.inspected || 0), 0)}개, 위반 ${res.merged.length}건 (화면 규칙 ${t.consumer} · inline ${t.inline}), 기준선 ${(baseline.violations || []).length}건 · 승인 예외 ${res.approved.length}건${res.approved.length ? ':\n' + res.approved.map(fp => '  ~ ' + fp).join('\n') : ''}`); for (const [f, n] of Object.entries(t.files).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${f}`) }
   /* GitHub Actions 에서는 결과를 주석(annotation)으로도 남긴다 — 로그를 못 읽는 검수자도 check-run 주석으로 원인을 볼 수 있게. 한 단계에 10개까지만 보이므로 앞의 것만. */
   const gha = process.env.GITHUB_ACTIONS === 'true', esc = m => String(m).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'), note = (lvl, m) => { if (gha) console.log(`::${lvl} title=ds-gate-dynamic::${esc(m)}`) };
   note('notice', `화면 ${screens.length} · 요소 ${screens.reduce((a, s) => a + (s.inspected || 0), 0)} · 위반 ${res.merged.length} (기준선 ${(baseline.violations || []).length}) · 새 위반 ${res.added.length} · 사라진 기준선 ${res.resolved.length}`);

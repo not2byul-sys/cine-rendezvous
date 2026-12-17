@@ -1,6 +1,6 @@
 /* QA485: 노션 간식 표(11/29) 동기화 · 첫 방문 기념 초콜릿 */
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const html=require('./lib/index-source.cjs')();
 const menu=()=>{const m=html.match(/const MENU=(\{vendor:[^;]*?\});/);return Function('return '+m[1].replace(/\/\*[\s\S]*?\*\//g,''))()};
 test('QA485: 판매 장소별 메뉴 = 노션 파는 곳',()=>{const M=menu();
  assert.deepStrictEqual(M.shop,['glacier','rivoli','fruitc','bebert','lemon','reglisse','sucette']);
@@ -34,8 +34,8 @@ test('QA485: 모바일 상영관 — 3D 공간만 3:2로 자르고 영상은 화
 test('First-visit gift: non-blocking, auto-store without equipping, existing bag and detail',()=>{
  assert.ok(html.includes("if(window.UI545&&UI545.inv){if(!given()){give();giftNotice()}"));
  assert.ok(html.includes("QA88_N=HELD.length;QA115_OFF=blank"));
- assert.ok(html.includes("U.inv.open('bag','snack');const item=U.inv.data.snack().find(x=>x.k===K);if(item)U.inv.overlay(item,{reward:true,welcome:true,"))/* 20 G4: 첫 상세 = Figma Welcome gift 1711:14387 Overlay(기존 가방 열기 유지) */;
- assert.ok(/U\.inv\.overlay\(item,\{reward:true,welcome:true,[^}]*buttons:\[\['확인',null,true\]\]\}\)/.test(html));
+ /* 12/11 서인님 지시: 환영 Overlay 를 먼저, 닫힌 뒤에 가방(Overlay 뒤로 가방 모달이 비치지 않게) */assert.ok(html.includes("const openBag=()=>{try{U.inv.open('bag','snack')}catch(x){}};const item=U.inv.data.snack().find(x=>x.k===K);if(item)U.inv.overlay(item,{reward:true,welcome:true,"));assert.ok(html.includes("buttons:[['확인',null,true]],onClose:openBag});else openBag()"));assert.ok(!html.includes("U.inv.open('bag','snack');const item="))/* 20 G4: 첫 상세 = Figma Welcome gift 1711:14387 Overlay(기존 가방 열기 유지) */;
+ assert.ok(/U\.inv\.overlay\(item,\{reward:true,welcome:true,[^}]*buttons:\[\['확인',null,true\]\],onClose:openBag\}\)/.test(html));
  assert.ok(html.includes("document.body.classList.add('vc-first-gift-unread')"));
  const css=fs.readFileSync(path.join(__dirname,'..','ui545','app.css'),'utf8');
  assert.ok(css.includes('#vc-first-gift')&&css.includes('background:#f0d5d6'));

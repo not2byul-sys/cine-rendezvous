@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA457 popcorn is gone from the menu, the lobby and NPC lines',()=>{
   const menu=source.slice(source.indexOf('const MENU={'),source.indexOf('cbsnack'));assert(!/pop/.test(menu));
   assert(!source.includes("popCart(7.55"));assert(!source.includes('QA182: 팝콘 기계'));assert(source.includes('QA457: 팝콘 기계를 빼고'));

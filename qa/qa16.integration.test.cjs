@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const source = require('./lib/index-source.cjs')();
 
 test('QA16 invite follows the Figma 76:2228 layout', () => {
   assert(source.includes('<h3>비밀영화클럽 초대장</h3>'));

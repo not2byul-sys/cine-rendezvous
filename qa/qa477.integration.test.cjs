@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert');const fs=require('fs');const path=require('path');
-const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const source=require('./lib/index-source.cjs')();
 test('QA477 americano and tarte tatin off the menus, café allongé in the club café, parfait renamed',()=>{
   const m=source.match(/const MENU=\{[\s\S]*?\};/)[0].replace(/\/\*[\s\S]*?\*\//g,'');
   assert(!/'americano'|'tarte'/.test(m));assert(m.includes("cbcafe:['allonge','chocchaud','liegeois','cake','croi']"));assert(m.includes("cbsnack:['crokm']"));

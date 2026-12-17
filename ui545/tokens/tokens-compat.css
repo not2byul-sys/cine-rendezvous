@@ -16,3 +16,5 @@
 :root{--cine-interaction-easing:ease-out}
 /* 12/14 칸반 141(Modal 가이드 v1.1): 모달 바깥 그림자 0 16 60 0 #130B0B 26% — 생성 토큰(effect offset 16 · blur 60 · color 130b0b-26)만 묶는다. 생성기에 시멘틱 그림자가 들어오면 그 이름으로 옮긴다. */
 :root{--shadow-modal:var(--effect-offset-0) var(--effect-offset-16) var(--effect-blur-60) var(--effect-spread-0) var(--effect-color-130b0b-26)}
+/* HUD 스튜디오 준비: proto.css의 유리판 blur 12 · 16(기존 값 그대로)을 기존 primitive 숫자 토큰으로 이름 붙인다. 8은 생성 토큰 --effect-blur-8 사용. 생성기에 effect/blur-12 · 16이 생기면 그 이름으로 옮긴다. */
+:root{--cine-hud-blur-12:calc(var(--ds-dim-primitive-number-12) * 1px);--cine-hud-blur-16:calc(var(--ds-dim-primitive-number-16) * 1px)}

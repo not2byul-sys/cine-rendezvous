@@ -19,7 +19,6 @@ html.ui545 .bar{background:none!important;border:0!important;box-shadow:none!imp
 /* 운영의 '비활성처럼 보이지만 누르면 안내가 뜨는' 버튼 */
 #ui545 .vc-dock button[aria-disabled=true]{opacity:.38}
 #ui545 .vc-dock button[hidden]{display:none}
-#ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 #ui545 .vc-zone-hud .vc-zone-left[hidden],#ui545 .vc-zone-hud .vc-system[hidden]{display:none}
 
 
@@ -410,14 +409,10 @@ html.ui545{--vc-hud-surface:var(--ds-color-semantic-liquid-surface);--vc-hud-lin
 #ui545 .vc-hud{--vc-glass:var(--vc-hud-surface)}
 #ui545 .vc-hud .vc-channel{width:112px;padding-inline:12px}
 #ui545 .vc-hud button:focus-visible{outline-color:rgba(240,233,220,.5)}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:focus-visible{outline-color:rgba(240,233,220,.5)}
 #ui545 .vc-hud .vc-channel:focus-visible,#ui545 .vc-hud .vc-channel-menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px rgba(240,233,220,.5)}
-
-
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:18px;height:18px;fill:none;stroke:currentColor;}
 #ui545 .vc-hud .vc-dock button>img{filter:brightness(0) invert(94%) sepia(10%) saturate(350%)}
 
-@media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):hover{background:var(--vc-hud-hover)}}
+@media(hover:hover){}
 
 
 @media(hover:hover){html.ui545 body #qa338cam[id] .cb button:not([data-k=s]):not(:disabled):hover{background:var(--vc-hud-hover-surface)!important}}
@@ -440,9 +435,6 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .phd{position:relative!important;flex:0 0
 html.ui545 body #pn#pn#pn#pn:not(.leg) .phd .x{position:relative!important;inset:auto!important;z-index:1!important;order:1!important;flex:none!important;margin:0!important;padding:1px 6px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:var(--ds-color-semantic-text-title-on-dark)!important}
 
 /* 2026-12-01: reconcile approved HUD geometry and state colors with integration overrides. */
-
-
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-dock:where(:not(.cine-hud-dock)) svg.src{stroke-width:1px}
 
 
 
@@ -476,13 +468,7 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 #cine-phone-pov:where(:not(.cine-overlay)) .cine-pov-token{height:44px;padding:0 22px}
 /* 12/11: Overlay 버튼 비활성은 투명도가 아니라 공통 버튼의 비활성 색 톤으로 */#cine-phone-pov .cine-pov-token:disabled{cursor:default}
 #actorMenu button[hidden]{display:none!important}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{min-width:0}
-
-
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{stroke-width:1.5px}
 @media(max-width:699px){
- #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)){width:min(440px,90%);max-width:calc(100% - 24px)}
- #ui545 .vc-hud.vc-zone-hud[data-zone=hall] .vc-dock:where(:not(.cine-hud-dock)),#ui545 .vc-hud.vc-zone-hud[data-zone=club] .vc-dock:where(:not(.cine-hud-dock)){width:min(352px,72%);max-width:calc(100% - 24px)}
 }
 
 /* ── DS 2단계: 공통 모달 셸·버튼·필드 토큰 소비 (원천: ui545/tokens/tokens.css, Figma 핸드오프 r2 78c59c7) ──
@@ -554,10 +540,7 @@ html.ui545{--hud-c-bg:rgba(46,26,32,.42);--hud-c-ink:#f0e9dc;--hud-c-hover:rgba(
    Item 64×54 (active 60×54) · r27 · gap4 · pad-y2 · icon20 · Noto Sans KR Medium 10. Widths stay responsive; zone menus untouched. */
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)){box-sizing:border-box;height:64px;min-height:64px;padding:4px;gap:4px;border-radius:32px;justify-content:center;background:var(--hud-c-bg);color:var(--hud-c-ink);border:var(--hud-c-bd);box-shadow:var(--hud-c-sh);-webkit-backdrop-filter:var(--hud-c-blur);backdrop-filter:var(--hud-c-blur)}
 /* 12/07 사용자 결정: 모든 퀵바(로비·상영관·아지트)는 로비 퀵바와 같은 리퀴드 질감 — blur 18 + saturate 1.8. */
-#ui545 .vc-hud:not(.vc-zone-hud) .vc-dock:where(:not(.cine-hud-dock)){width:min(346px,calc(100% - 24px))}
 #ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button{flex:0 1 64px;max-width:64px;height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);padding:var(--spacing-2) var(--spacing-0);gap:var(--cine-hud-gap);border-radius:var(--cine-hud-item-radius);color:var(--hud-c-ink);background:transparent}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>svg,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button>img,#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) svg.src{width:20px;height:20px;flex:none}
-#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:is([aria-pressed=true],[data-context-primary]){flex-basis:60px;max-width:60px;background:var(--ds-color-semantic-surface-light)!important;color:var(--cine-wine,#542932)!important}
 
 @media(hover:hover){#ui545 .vc-hud .vc-dock:where(:not(.cine-hud-dock)) button:not(:disabled):not([aria-pressed=true]):not([data-context-primary]):hover{background:var(--hud-c-hover)}}
 /* Context action geometry retained; material is owned by the shared HUD Action. */

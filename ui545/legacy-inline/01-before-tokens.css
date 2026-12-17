@@ -29,7 +29,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
 #carry{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:6;background:rgba(30,16,22,.82);color:#fff;border-radius:12px;padding:8px 10px;font:var(--type-size-13)/var(--type-line-height-18) sans-serif;max-width:min(78vw,360px);box-shadow:0 4px 14px #0005}#carry button{font-size:var(--type-size-12);padding:5px 9px}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);pointer-events:none;z-index:5}/* 153: 이동 지시는 공통 Tooltip(.cine-tooltip) 외관 — 위치만 여기서 */
-.bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px + var(--qa-keyboard-offset,0px));display:flex;gap:6px;z-index:5;margin:auto;align-items:center}#act{display:flex;gap:6px;align-items:center;flex-shrink:0}#act:empty{display:none}#act button{font-size:var(--type-size-14);white-space:nowrap}#act button.p{border-color:transparent}#act .st{padding:0 4px}body.cfull .bar{z-index:9}@media (max-width:560px){#act button{padding:8px 9px;font-size:var(--type-size-13)}#act .st{display:none}}
+.bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px + var(--qa-keyboard-offset,0px));display:flex;gap:6px;z-index:5;margin:auto;align-items:center}#act{display:flex;gap:6px;align-items:center;flex-shrink:0}#act:empty{display:none}#act button{font-size:var(--type-size-14);white-space:nowrap}#act button.p{border-color:transparent}#act .st{padding:0 4px}body.cfull .bar{z-index:9}@media (max-width:560px){#act button{font-size:var(--type-size-13)}#act .st{display:none}}
 .bar input{min-width:0;border-radius:99px;}
 button:where(:not(.cine-icon-btn,.cine-icon-hit)){background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:99px;padding:10px 14px;font-size:var(--type-size-15);cursor:pointer;}
 button.p:where(:not(.cine-btn)){background:var(--acc);color:var(--acc-fg);border:0;font-weight:var(--type-weight-medium)}
@@ -255,12 +255,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .chip{top:calc(env(safe-area-inset-top,0px) + 50px);padding:5px 11px;font-size:var(--type-size-12);max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis}
  .bar input{flex:1 1 0;width:auto;min-width:0;padding:9px 13px;font-size:var(--type-size-14)}
  .bar>button{flex:none;padding:9px 12px;font-size:var(--type-size-14)}
- .bar #hi,.bar #clap{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+ .bar #hi,.bar #clap{width:40px;height:40px;padding:0;align-items:center;justify-content:center}
  body:has(#act:not(:empty)) #carry{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
- #pn{align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 10px);box-sizing:border-box}
- .bar{left:8px;right:8px;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+ #pn{align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 10px);}
+ .bar{gap:5px;}
  #act{order:-1;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:2px 0}#act::-webkit-scrollbar{display:none}
- #act button{padding:8px 12px;height:38px;flex:none}
+ #act button{flex:none}
  .pbox{width:calc(100vw - 20px)!important;max-width:none;box-sizing:border-box;padding:20px 18px!important;max-height:100%!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
  /* 닫기 버튼·관리 탭은 스크롤해도 항상 보이게 */
  .pbox .x{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 24px)!important;right:24px!important;z-index:6}
@@ -462,7 +462,7 @@ button.tc3{cursor:pointer;transition:transform .15s,filter .15s;padding:4.8% 8.1
 #ad .ab.nt .nt-s{color:#5d211c!important;padding:14px 28px 4px!important}
 #ad .ab.nt button{margin:0 28px 8px!important;width:calc(100% - 56px)!important;border-radius:2px!important;padding:12px!important}
 #ad .ab.nt button.p{background:#5d211c!important;color:#f6e7cc!important;border:1px solid #983e49!important}#ad .ab.nt button:not(.p){background:#e8bfc2!important;color:#5d211c!important;border:1px solid #983e49!important}#ad .ab.nt button:last-child{margin-bottom:28px!important}
-@media(max-width:600px){#pn:not(.leg) .pin{padding:18px 16px 20px}#pn:not(.leg) .phd .x{top:0}}
+@media(max-width:600px){#pn:not(.leg) .pin{padding:18px 16px 20px}#pn:not(.leg) .phd .x{}}
 
 
 /* FIGMA_ENTRY_TICKET_1_35_EXACT_V1 */

@@ -2623,7 +2623,7 @@ if(me.userData.seat&&floors.includes(o)){standUp(me,true);me.userData.path=[];NE
  if(ud.stair||ud.zone==='S'||(ud.zone==='L1'&&(me.userData.lvl||0)===1&&h.point.x>=ST.x2&&h.point.x<=ST.x3&&h.point.z>ST.z0-.7)/* 사용성 178: 2층에서 내려다보면 계단이 난간 바닥 끝에 가려 거의 눌리지 않음 — 계단 입구(바닥 끝 0.7m) 를 누르면 계단을 누른 것과 같이 1층으로 */){const lv=me.userData.lvl;walkTo(me,STX,lv?ST.z1+.9:ST.z0-.5,lv?'L0':'L1');return}
  if(ACTOR_SESSION)dismissActor()/* 12/13 서인님: 바닥을 눌러 이동하면 NPC 팝오버·대화 종료 */; walkTo(me,h.point.x,h.point.z,ud.zone);/* QA363: 갈 수 없는 곳이면 알려 줌 */if(!(me.userData.path||[]).length&&Math.hypot(me.position.x-h.point.x,me.position.z-h.point.z)>.8){toast('가까운 빈 바닥을 눌러주세요',1600)/* #9 7655136265 벤치마크 문구 */;return}qa19TapMark(h.point,ud.zone);qa363Mark('move')});
 // 1층 로비 전경. 다른 공간의 카메라 설정과 분리한다.
-const lobbyLens={pitch:.12,distance:7,down:.02,fov:52};
+const lobbyLens={pitch:.12,distance:7,down:-.067,fov:52};
 const lobbyFov=()=>C.aspect<1?74:lobbyLens.fov;
 function lobbyOpening(pos,aim){
  pos.set(0,1+lobbyLens.distance*Math.sin(lobbyLens.pitch),LD-.35);

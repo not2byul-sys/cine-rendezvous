@@ -173,7 +173,7 @@ def join(objs, name):
     bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); o = bpy.context.active_object; o.name = name
     for p in o.data.polygons: p.use_smooth = False
     return o
-OBJ = {k: join(v, 'static_shell_' + k) for k, v in PARTS.items()}; GL = join(GLASS, 'glass_shell')
+OBJ = {k: join(v, 'static_shell_' + k) for k, v in PARTS.items()}; GL = join(GLASS, 'static_glass_shell')
 NRM = {'west': Vector((-1, 0, 0)), 'east': Vector((1, 0, 0)), 'entrance': Vector((0, -1, 0)), 'back': Vector((0, 1, 0))}   # blender-space direction INTO the wall
 for k, o in OBJ.items():
     bm = bmesh.new(); bm.from_mesh(o.data); kill = [f for f in bm.faces if f.normal.dot(NRM[k]) > .95 or (f.normal.z < -.95 and f.calc_center_median().z < .0005)]

@@ -49,7 +49,7 @@ M = dict(
     case=wood('case', '#3a1a0e', '#63301b', rough=0.4),
     case_h=wood('case_h', '#3a1a0e', '#63301b', horizontal=True, rough=0.4),
     brass=plain('brass', '#d9b061', rough=0.26, metal=1.0),
-    glass=plain('glass', '#241a18', rough=0.08),
+    glass=plain('glass', '#3a302c', rough=0.08),
     brass_satin=plain('brass_satin', '#b08a45', rough=0.5, metal=1.0),
     enamel=plain('enamel', '#3b2214', rough=0.3),
 )
@@ -206,7 +206,13 @@ scn.render.bake.margin = 8; scn.render.bake.use_clear = True
 bpy.ops.object.select_all(action='DESELECT')
 for o in objs: o.select_set(True)
 bpy.context.view_layer.objects.active = objs[0]
-bpy.ops.object.bake(type='COMBINED')
+if os.environ.get('ALBEDO'):
+    # common-light mode: colour only (no baked light). Metals bake black as diffuse, so drop metallic first.
+    for m in M.values():
+        b_ = m.node_tree.nodes['Principled BSDF']; b_.inputs['Metallic'].default_value = 0.0
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'})
+else:
+    bpy.ops.object.bake(type='COMBINED')
 img.filepath_raw = OUT + '/door_bake.png'; img.file_format = 'PNG'; img.save()
 print('BAKE done')
 

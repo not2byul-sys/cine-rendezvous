@@ -7052,7 +7052,7 @@ function cine304Hold(c,t){const S_=typeof ACTOR_SESSION!=='undefined'?ACTOR_SESS
 <script id="paris1965-reskin">/* 1965 파리 리스킨(이슈 #9 7826019092): 반복 텍스처 6종을 기존 재질의 map 으로만 교체. 좌표·크기·충돌·상호작용·조명 개수는 건드리지 않음 */
 (function(){try{
 const D='assets/1965-paris-reskin/',TL=new THREE.TextureLoader(),cache={};
-const tex=(f,rx,ry)=>{const t=(cache[f]||(cache[f]=TL.load(D+f))).clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.repeat.set(rx,ry);t.needsUpdate=true;return t};
+const clones={},tex=(f,rx,ry)=>{const base=cache[f]||(cache[f]=TL.load(D+f,()=>{try{(clones[f]||[]).forEach(c=>{c.image=base.image;c.needsUpdate=true})}catch(_){}}));const t=base.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.repeat.set(rx,ry);if(base.image){t.image=base.image;t.needsUpdate=true}else{(clones[f]||(clones[f]=[])).push(t)}return t};
 /* 텍스처에 색이 이미 있으므로 조명분(color)+자체 발색(emissive)=1 로 나눠 원색 유지(기존 LP_mat 방식) */
 const dress=(m,t,lit,gain)=>{if(!m)return;const g=v=>new THREE.Color(v,v,v);m.map=t;if('emissiveMap' in m){m.emissiveMap=t;m.emissive=g((1-lit)*gain)}m.color=g(lit*gain);if(m.userData.lp){m.userData.lp.c=m.color.clone();m.userData.lp.e=m.emissive?m.emissive.clone():new THREE.Color(0,0,0)}m.needsUpdate=true};
 /* 01 로비 바닥(대리석 체커 · 한 장 2.4m) */

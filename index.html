@@ -7138,6 +7138,25 @@ dress(WMAT,WT,.32,1);
    uv.setXY(i,u,v)}
   uv.needsUpdate=true;o.material=HWMat});
 }
+
+/* 06 로비 벽 교체 — Figma 38:82 전면 · 후면 조감도(12/19 서인님): 블렌더 모델 media/models/lobby_shell.glb(벽마다 색+틈새 음영 텍스처 1장).
+   정문 = 석재 벽 + 아치 3개, 창문 벽(x-) = 기둥 · 징두리 · 창, 계단 벽(x+) = 기둥 · 징두리 · 액자, 뒷벽(2층 아래) = 징두리. 바닥 테두리 띠 포함.
+   조명은 기존 로비 조명 그대로: 재질은 기존 벽과 같은 LP_mat(조명분+자체 발색분) — 관리자 밝기 · 색온도도 똑같이 적용된다.
+   덧대지 않고 교체: 모델이 뜨면 옛 정문 유리벽(틀 · 유리 · 문턱 · 윗벽), 옛 걸레받이, 벽에 붙은 옛 장식(포스터 · 시계 · 게시판 · 벽등 모양)을 장면에서 뺀다.
+   구조 벽 상자(충돌 · 카메라 잘라내기 · 2층 옆벽)는 그대로 두고 새 벽이 그 앞면을 덮는다. 벽등의 빛(조명)과 기능 있는 것(ARCHIVES 문 · 책장)은 그대로. 모델이 없으면 옛 벽 그대로(247 대체 경로). */
+if(window.cineModel)cineModel('lobby_shell').then(m=>{if(!m)return;const parts=[];m.root.traverse(o=>{if(o.isMesh)parts.push(o)});if(parts.length<4)return;
+ const box=new THREE.Box3(),drop=o=>{if(o.parent)o.parent.remove(o)};S.updateMatrixWorld(true);
+ S.children.slice().forEach(o=>{if(!o.isMesh||o.userData._lay||HSET.has(o))return;box.setFromObject(o);const a=box.min,b=box.max;
+  if(a.z>=19.5&&b.z<=20.4&&a.x>=-9.1&&b.x<=9.1&&b.y<=8.85)drop(o);/* 옛 정문 벽 일습 */
+  else if(Math.abs(Math.abs((a.x+b.x)/2)-8.76)<.06&&b.y<=.21&&b.z-a.z>10)drop(o)/* 옛 걸레받이 */
+  else if(a.x>=8.3&&b.x<=9.05&&a.y>=4.7&&b.y<=7.8&&a.z>=12.2&&b.z<=16.3)drop(o)/* 계단 벽의 옛 높은 창 */});
+ const KEEP=/^(qa102arch|bookshelf)$/;LAYI.forEach(it=>{if(!it.wall||it.del||it.lvl!==0||KEEP.test(it.id))return;it.objs.forEach(e=>{const kill=[];e.o.traverse(o=>{if(o.isMesh||o.isSprite)kill.push(o)});kill.forEach(drop)})});
+ parts.forEach(o=>{const t=o.material.map;if(/^glass/.test(o.name)){/* 유리 한 덩어리를 벽별로 나눔: 창문 벽 유리는 바깥이 없어 낮빛을 내는 불투명 유리, 정문 유리는 거리가 비치는 투명 유리 */
+   o.updateMatrixWorld(true);o.geometry.applyMatrix4(o.matrixWorld);o.position.set(0,0,0);o.quaternion.set(0,0,0,1);o.scale.set(1,1,1);const g=o.geometry,p=g.attributes.position,ix=g.index?Array.from(g.index.array):[...Array(p.count).keys()],W=[],E=[];for(let k=0;k<ix.length;k+=3){(p.getX(ix[k])<-8&&p.getZ(ix[k])<19.5?W:E).push(ix[k],ix[k+1],ix[k+2])}
+   const gw=g.clone();gw.setIndex(W);const mw=new THREE.Mesh(gw,new THREE.MeshBasicMaterial({color:0xe3ebef}));mw.name='glass_shell_west';mw.position.x=.02/* 유리를 창틀 안쪽 깊이로(뒤판과 겹쳐 깜빡이지 않게) */;S.add(mw);g.setIndex(E);o.material=new THREE.MeshBasicMaterial({color:0xb9c6cf,transparent:true,opacity:.3,depthWrite:false})}
+  else{if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=LP_mat(t,1,{roughness:.9},.42,1);o.material.userData.tile=null}
+  o.matrixAutoUpdate=true;S.add(o)});
+ try{LP_atmos()}catch(e){}try{if(typeof cutBuild==='function')cutBuild()}catch(e){}});
 }catch(e){console.warn('shell1965-textures',e)}})();
 </script>
 </body></html>

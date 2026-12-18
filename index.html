@@ -7049,4 +7049,50 @@ function cine304Hold(c,t){const S_=typeof ACTOR_SESSION!=='undefined'?ACTOR_SESS
   const now=free(camYaw);for(const y of cands){const f=free(y);if(f>=now*.95-.05){camYaw=camYaw+w(y-camYaw);yawV=0;window.__cine281={from:+camYawS.toFixed(2),to:+y.toFixed(2),now:+now.toFixed(2),f:+f.toFixed(2)};return}}window.__cine281={skip:'both-worse',now:+now.toFixed(2)}};/* 지금 시점보다 더 가려지지 않는 쪽만(화분 · 벽 뒤로 들어가지 않음) */
 })();
 </script>
+<script id="paris1965-reskin">/* 1965 파리 리스킨 v2 (이슈 #9 7826019092 피드백): 벽 = 하단 30% 마호가니 웨인스코팅 + 상단 70% 크림 석고 · 바닥 = 줄눈 없는 대리석 체커(한 칸 0.72m).
+   v1(PR #49)에서 마호가니 텍스처가 벽 전체를 덮었던 문제를, 원래 boxUV(타일 1.28m 반복) 대신 벽 상자 높이 전체를 텍스처 v 0..1 에 맞춰 다시 계산해 해결.
+   좌표·크기·충돌·상호작용·NPC·조명 개수는 건드리지 않음(재질·UV·텍스처만 교체). */
+(function(){try{
+const D='assets/1965-paris-reskin/',TL=new THREE.TextureLoader(),cache={};
+const clones={},tex=(f,rx,ry)=>{const base=cache[f]||(cache[f]=TL.load(D+f,()=>{try{(clones[f]||[]).forEach(c=>{c.image=base.image;c.needsUpdate=true})}catch(_){}}));const t=base.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.repeat.set(rx,ry);if(base.image){t.image=base.image;t.needsUpdate=true}else{(clones[f]||(clones[f]=[])).push(t)}return t};
+/* 텍스처에 색이 이미 있으므로 조명분(color)+자체 발색(emissive)=1 로 나눠 원색 유지(기존 LP_mat 방식) */
+const dress=(m,t,lit,gain)=>{if(!m)return;const g=v=>new THREE.Color(v,v,v);m.map=t;if('emissiveMap' in m){m.emissiveMap=t;m.emissive=g((1-lit)*gain)}m.color=g(lit*gain);if(m.userData.lp){m.userData.lp.c=m.color.clone();m.userData.lp.e=m.emissive?m.emissive.clone():new THREE.Color(0,0,0)}m.needsUpdate=true};
+/* 01 로비 바닥: 줄눈 없는 크림·베이지 대리석 체커. 512px 한 장 = 4×4칸(가로·세로 각 0.72m) = 2.88m — QA257 타일 크기와 동일 */
+{const T=2.88;dress(fL0.material,tex('01-lobby-marble-512.png',18/T,LD/T),.42,1);dress(fL0b.material,tex('01-lobby-marble-512.png',78/T,78/T),.42,1)}
+/* 02 로비 벽(TM[WAINS] = TM[MU2] = TM[LINEN]: 1·2층 로비 벽 · 살롱 구조벽 · 계단 챌판이 공유):
+   원래 boxUV 는 모든 면을 tile(1.28m) 간격으로 반복시켜 세로로도 같은 패널이 3번 넘게 이어진다 → 합본 텍스처(상단 크림+하단 마호가니)가 줄무늬처럼 반복돼 버림.
+   그래서 벽 상자(BoxGeometry 24정점)의 UV 만 다시 계산: 가로 u=위치/4.3m(반복), 세로 v=상자 바닥 0 → 상자 상단 1.
+   → 바닥층 벽(높이 4.3m): 0~1.29m 마호가니 + 1.29~4.3m 크림 / 2층 뒤벽(4.3~8.8m): 4.3~5.65m 마호가니 + 위 크림 / 창 위 앞벽·2층 옆벽 상부: 크림만 / 계단 챌판: 마호가니 패널 구간만. */
+{
+const WT=tex('02-wall-cream-mahogany-512.png',1,1);WT.wrapT=THREE.ClampToEdgeWrapping;/* v 0..1 전용 — 위 끝에서 아랫줄 마호가니가 새지 않게 */
+const UT=4.3,WMAT=TM[WAINS];
+S.traverse(o=>{
+ if(!o.isMesh||o.material!==WMAT)return;
+ const g=o.geometry,P=g&&g.parameters;if(!P||P.width==null||!g.attributes.uv)return;
+ const w=P.width,h=P.height,d=P.depth,uv=g.attributes.uv,pos=g.attributes.position,x=o.position.x,y=o.position.y,z=o.position.z,y0=y-h/2;
+ const stair=z>1.9&&z<5.9&&x>6.5&&x<9.2&&d<.3;/* 계단 챌판 16칸 */
+ const comp=y0<.5||(z<-3&&y0>4)||(z>2&&z<2.3&&y0>3.9);/* 바닥층 벽 · 2층 뒤벽 · 살롱 입구 위 보 */
+ for(let i=0;i<24;i++){
+  const lx=pos.getX(i),ly=pos.getY(i),lz=pos.getZ(i),f=i>>2;let u,v;
+  if(f===2||f===3){u=(lx+w/2)/UT;v=.62+.33*((lz+d/2)/(d||1))}/* 윗·아랫면: 크림 구간 */
+  else{const ext=f<2?d:w;u=((f<2?lz:lx)+ext/2)/UT;
+   if(stair)v=.075+.15*((ly+h/2)/(h||1));/* 계단 챌판: 마호가니 패널 구간 */
+   else if(comp)v=(ly+h/2)/(h||1);/* 벽 바닥 0 → 벽 상단 1 */
+   else v=.34+.64*((ly+h/2)/(h||1))}/* 상부 벽·창 위 앞벽: 크림만 */
+  uv.setXY(i,u,v)}
+ uv.needsUpdate=true});
+dress(WMAT,WT,.32,1);
+}
+/* 06 2층 바닥 헤링본 오크 */
+{const p=fL1.geometry.parameters,T=1.6;dress(slabMat,tex('06-herringbone-oak-512.png',p.width/T,p.depth/T),.5,1)}
+/* 03 살롱 카펫 · 05 코냑 레더 소파: 이미 만들어진 재질을 색으로 찾아 교체 */
+const done=new Set();
+S.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||done.has(o.material))return;const m=o.material,h=m.color&&m.color.getHex(),P=o.geometry&&o.geometry.parameters;
+ if(h===0xd3a3a6&&P&&P.height===.03&&o.position.x<-1.9){done.add(m);dress(m,tex('03-salon-rose-carpet-512.png',P.width/1.5,P.depth/1.5),.62,1)}
+ else if(h===0xd5c1a6&&m.isMeshPhongMaterial&&m.map){done.add(m);const t=tex('05-cognac-leather-512.png',.5,.5);m.map=t;m.color.set(0xf2ece4);m.needsUpdate=true}});
+/* 04 상영관 버건디 카펫: 상영관은 처음 들어갈 때 만들어지므로 바닥이 등록되는 순간 교체 */
+const hallDone=new Set(),hp=floors.push.bind(floors);
+floors.push=function(...a){a.forEach(f=>{try{const m=f&&f.material;if(f.userData&&f.userData.zone&&f.userData.zone[0]==='H'&&m&&m.map&&m.isMeshLambertMaterial&&!hallDone.has(m)){hallDone.add(m);const q=f.geometry.parameters;dress(m,tex('04-theater-burgundy-carpet-512.png',q.width/1.6,q.depth/1.6),.9,1);m.emissive&&m.emissive.setScalar(0)}}catch(e){}});return hp(...a)};
+}catch(e){console.warn('paris1965-reskin',e)}})();
+</script>
 </body></html>

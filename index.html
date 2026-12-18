@@ -7049,4 +7049,73 @@ function cine304Hold(c,t){const S_=typeof ACTOR_SESSION!=='undefined'?ACTOR_SESS
   const now=free(camYaw);for(const y of cands){const f=free(y);if(f>=now*.95-.05){camYaw=camYaw+w(y-camYaw);yawV=0;window.__cine281={from:+camYawS.toFixed(2),to:+y.toFixed(2),now:+now.toFixed(2),f:+f.toFixed(2)};return}}window.__cine281={skip:'both-worse',now:+now.toFixed(2)}};/* 지금 시점보다 더 가려지지 않는 쪽만(화분 · 벽 뒤로 들어가지 않음) */
 })();
 </script>
+<script id="shell1965-textures">/* 1965 빈 공간 기준 바닥·벽면 텍스처 (assets/1965-shell/ 512×512 5종) — 로비 바닥(대리석 체커) · 로비·살롱·1관 벽면(상단 70% 크림 석고 + 하단 30% 마호가니 웨인스코팅) · 2층 메자닌 바닥(월넛 헤링본) · 살롱 바닥(로즈 벨벳 카펫) · 1관 상영관 바닥(빈티지 패턴 레드 카펫).
+   재질(map·UV)만 교체하며 좌표·크기·충돌·상호작용·NPC·조명·가구/소품은 건드리지 않음. 텍스처는 TextureLoader 비동기 로드 완료 시 clone 에도 이미지를 넣는 안전 처리(PR #49 버그 수정 방식 유지). */
+(function(){try{
+const D='assets/1965-shell/',TL=new THREE.TextureLoader(),cache={};
+const clones={},tex=(f,rx,ry)=>{const base=cache[f]||(cache[f]=TL.load(D+f,()=>{try{(clones[f]||[]).forEach(c=>{c.image=base.image;c.needsUpdate=true})}catch(_){}}));const t=base.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.repeat.set(rx,ry);if(base.image){t.image=base.image;t.needsUpdate=true}else{(clones[f]||(clones[f]=[])).push(t)}return t};
+/* 텍스처에 색이 이미 있으므로 조명분(color)+자체 발색(emissive)=1 로 나눠 원색 유지(기존 LP_mat 방식) */
+const dress=(m,t,lit,gain)=>{if(!m)return;const g=v=>new THREE.Color(v,v,v);m.map=t;if('emissiveMap' in m){m.emissiveMap=t;m.emissive=g((1-lit)*gain)}m.color=g(lit*gain);if(m.userData.lp){m.userData.lp.c=m.color.clone();m.userData.lp.e=m.emissive?m.emissive.clone():new THREE.Color(0,0,0)}m.needsUpdate=true};
+const UT=4.3;
+/* 01 로비 바닥 — 크림·연베이지 대리석 체커(줄눈 없음). 512 한 장 = 4×4칸 = 2.88m(한 칸 0.72m) */
+{const T=2.88;dress(fL0.material,tex('01-lobby-marble-checker-512.png',18/T,LD/T),.42,1);dress(fL0b.material,tex('01-lobby-marble-checker-512.png',78/T,78/T),.42,1)}
+/* 02 벽면 — 상단 70% 크림 석고 + 하단 30% 마호가니 웨인스코팅. TM[WAINS](=TM[LINEN]=TM[MU2]: 로비 1·2층 벽 · 살롱 구조벽 · 계단 챌판)의
+   상자 UV를 다시 계산: 가로 u=위치/4.3m 반복, 세로 v=벽 아래 0 → 위 1(PR #50 방식 그대로). */
+const WT=tex('02-wall-cream-mahogany-512.png',1,1);WT.wrapT=THREE.ClampToEdgeWrapping;
+const WMAT=TM[WAINS];
+{
+S.traverse(o=>{
+ if(!o.isMesh||o.material!==WMAT)return;
+ const g=o.geometry,P=g&&g.parameters;if(!P||P.width==null||!g.attributes.uv)return;
+ const w=P.width,h=P.height,d=P.depth,uv=g.attributes.uv,pos=g.attributes.position,x=o.position.x,y=o.position.y,z=o.position.z,y0=y-h/2;
+ const stair=z>1.9&&z<5.9&&x>6.5&&x<9.2&&d<.3;/* 계단 챌판 16칸 */
+ const comp=y0<.5||(z<-3&&y0>4)||(z>2&&z<2.3&&y0>3.9);/* 바닥층 벽 · 2층 뒤벽 · 살롱 입구 위 보 */
+ for(let i=0;i<24;i++){
+  const lx=pos.getX(i),ly=pos.getY(i),lz=pos.getZ(i),f=i>>2;let u,v;
+  if(f===2||f===3){u=(lx+w/2)/UT;v=.62+.33*((lz+d/2)/(d||1))}/* 윗·아랫면: 크림 구간 */
+  else{const ext=f<2?d:w;u=((f<2?lz:lx)+ext/2)/UT;
+   if(stair)v=.075+.15*((ly+h/2)/(h||1));/* 계단 챌판: 마호가니 패널 구간 */
+   else if(comp)v=(ly+h/2)/(h||1);/* 벽 바닥 0 → 벽 상단 1 */
+   else v=.34+.64*((ly+h/2)/(h||1))}/* 상부 벽·창 위 앞벽: 크림만 */
+  uv.setXY(i,u,v)}
+ uv.needsUpdate=true});
+dress(WMAT,WT,.32,1);
+}
+/* 03 2층 메자닌 바닥 — 따뜻한 월넛 헤링본 마루 (512 한 장 = 1.6m). fL1.material 은 plankMat 로 교체돼 있어 실제 재질(fL1.material)에 적용 */
+{const p=fL1.geometry.parameters,T=1.6;dress(fL1.material,tex('03-mezzanine-herringbone-512.png',p.width/T,p.depth/T),.5,1)}
+/* 04 살롱 바닥 — 은은한 로즈 벨벳 카펫 (살롱 바닥 상자: 높이 .03 · x<-1.9) */
+{const done=new Set();S.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||done.has(o.material))return;const m=o.material,h=m.color&&m.color.getHex(),P=o.geometry&&o.geometry.parameters;
+ if(h===0xd3a3a6&&P&&P.height===.03&&o.position.x<-1.9){done.add(m);dress(m,tex('04-salon-rose-velvet-512.png',P.width/1.5,P.depth/1.5),.62,1)}})}
+/* 살롱 내부 벽면(분홍 징두리 0xf0a3ac · 크림 윗벽 0xf6e6b8) → 같은 벽 텍스처의 하단 30% · 상단 70% 구간으로 UV 재계산 */
+{const done=new Set();S.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||done.has(o.material))return;const m=o.material,h=m.color&&m.color.getHex();if(h!==0xf0a3ac&&h!==0xf6e6b8)return;const g=o.geometry,P=g&&g.parameters;if(!P||P.width==null||!g.attributes.uv)return;done.add(m);
+ const w=P.width,h2=P.height,d=P.depth,uv=g.attributes.uv,pos=g.attributes.position,lo=h===0xf0a3ac?0:.30,span=h===0xf0a3ac?.30:.70;
+ for(let i=0;i<24;i++){const lx=pos.getX(i),ly=pos.getY(i),lz=pos.getZ(i),f=i>>2;let u,v;
+  if(f===2||f===3){u=(lx+w/2)/UT;v=lo+.5*span}
+  else{const ext=f<2?d:w;u=((f<2?lz:lx)+ext/2)/UT;v=lo+span*((ly+h2/2)/(h2||1))}
+  uv.setXY(i,u,v)}
+ uv.needsUpdate=true;dress(m,WT,.32,1)})}
+/* 05 1관 상영관 바닥 — 빈티지 패턴 레드 카펫 (512 한 장 = 2.4m · 4열×6행 메달리온). 가운데 통로 러너도 같은 패턴으로 이어지게 */
+{const T=2.4,cx1=HCX[1],hf=floors.find(f=>f&&f.userData&&f.userData.zone==='H1');
+ if(hf){const q=hf.geometry.parameters,m=hf.material;dress(m,tex('05-salle1-red-carpet-512.png',q.width/T,q.depth/T),.9,1);if(m.emissive)m.emissive.setScalar(0)}
+ S.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const mm=o.material,P=o.geometry&&o.geometry.parameters;if(!P||P.depth==null||Math.abs(P.depth-17.2)>.02||o.position.x!==cx1||!mm.color||mm.color.getHex()!==0x8a1d27)return;const t=tex('05-salle1-red-carpet-512.png',P.width/T,P.depth/T);t.offset.set(.1875,.375);dress(mm,t,.9,1);if(mm.emissive)mm.emissive.setScalar(0)})}
+/* 1관 상영관 벽면 — 같은 벽 텍스처: 하단 마호가니(0~2.4m 상자 · 텍스처 v 0~.30) + 상단 크림 석고(2.4~11.6m 상자 · v .30~1). 문·몰딩·가구는 그대로 */
+{const base=H_BASE[1],HH1=11.6,cx1=HCX[1],hx1=HX;
+ const HWMat=WMAT.clone();dress(HWMat,WT,1,1);if(HWMat.emissive)HWMat.emissive.setScalar(0);
+ S.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters||!o.geometry.attributes.uv||!o.geometry.attributes.position)return;const P=o.geometry.parameters,pos=o.geometry.attributes.position,uv=o.geometry.attributes.uv;if(P.width==null||pos.count!==24)return;
+  const ox=o.position.x,oy=o.position.y,oz=o.position.z,ax=Math.abs(ox-cx1),w=P.width,h=P.height,d=P.depth;let wall=false;
+  if(Math.abs(w-.4)<.02&&Math.abs(d-21.3)<.02&&Math.abs(oz+7.35)<.02&&Math.abs(ax-hx1)<.02&&(Math.abs(h-2.4)<.02||Math.abs(h-9.2)<.02))wall=true;/* 좌우 옆벽: 하단 2.4m + 상단 9.2m */
+  else if(Math.abs(w-17)<.02&&Math.abs(h-11.6)<.02&&Math.abs(d-.4)<.02&&ax<.02&&Math.abs(oz+18)<.02)wall=true;/* 무대 뒤(스크린) 벽 */
+  else if(Math.abs(w-6.7)<.02&&(Math.abs(h-2.4)<.02||Math.abs(h-9.2)<.02)&&Math.abs(d-.3)<.02&&Math.abs(oz+.25)<.02&&Math.abs(ax-5.15)<.02)wall=true;/* 입구 벽 좌·우(하단·상단) */
+  else if(Math.abs(w-3.6)<.02&&Math.abs(h-8.0)<.02&&Math.abs(d-.3)<.02&&ax<.02&&Math.abs(oz+.25)<.02)wall=true;/* 입구 문 위 상단 벽 */
+  else if(Math.abs(w-17)<.02&&Math.abs(h-11.6)<.02&&Math.abs(d-.2)<.02&&ax<.02&&Math.abs(oz-3.3)<.02)wall=true;/* 입구 뒤편 가림벽 */
+  else if(Math.abs(w-16.6)<.02&&Math.abs(d-.5)<.02&&Math.abs(h-.56875)<.03&&ax<.02&&Math.abs(oz+17.2)<.02)wall=true;/* 스크린 위 띠 벽 */
+  if(!wall)return;
+  for(let i=0;i<24;i++){const lx=pos.getX(i),ly=pos.getY(i),lz=pos.getZ(i),f=i>>2;let u,v;
+   if(f===2||f===3){u=(lx+w/2)/UT;v=.65}
+   else{const ext=f<2?d:w;u=((f<2?lz:lx)+ext/2)/UT;const t=oy+ly-base;v=t<=2.4?.30*Math.max(0,t)/2.4:.30+.70*Math.min(1,(t-2.4)/(HH1-2.4))}
+   uv.setXY(i,u,v)}
+  uv.needsUpdate=true;o.material=HWMat});
+}
+}catch(e){console.warn('shell1965-textures',e)}})();
+</script>
 </body></html>

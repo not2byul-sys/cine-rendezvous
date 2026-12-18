@@ -7,6 +7,25 @@ const OV=(item,o)=>`(async()=>{UI545.inv.overlay(${item},${o});await new Promise
 const SET=`[...document.querySelectorAll('#ui545 button')].find(b=>b.getClientRects().length&&/설정/.test(b.getAttribute('aria-label')||''))?.click();await w(600);`;
 const CLICK=(re)=>`[...document.querySelectorAll('dialog[open] button')].find(b=>b.getClientRects().length&&${re}.test(b.textContent))?.click();await w(700);`;
 const SNACK="(UI545.inv.data.snack()[0]||{k:'x',kind:'snack',name:'초콜릿'})";
+// QA213: the donation sheet lives outside the settings dialog.
+const DONATE=payment=>`(async()=>{
+ ${W}${SET}${CLICK('/극장 후원/')}
+ const waitFor=async selector=>{
+  for(let n=0;n<40;n++){
+   const el=document.querySelector('#qa266.cine-sheet-glass.on '+selector);
+   if(el?.getClientRects().length)return el;
+   await w(50);
+  }
+  throw Error('Missing donation control: '+selector);
+ };
+ const go=await waitFor('button[data-k="go"]');
+ if(go.textContent.trim()!=='후원하기')throw Error('Unexpected donation action');
+ if(${payment}){
+  go.click();
+  const account=await waitFor('span.ac');
+  if(account.textContent.trim()!=='가상은행 000-000-000000 (검사용)')throw Error('Missing test account');
+ }
+})()`;
 module.exports=[
  {id:'534:5448',open:ED('character'),contractRoute:true},
  {id:'654:8263',open:ED('accessory','안경'),contractRoute:true},
@@ -37,8 +56,8 @@ module.exports=[
  {id:'531:6743',open:"UI545.modal.open({notice:true,title:'루프탑 출입문',description:'잠겨 있는 문이에요',buttons:[{label:'확인',primary:true}]})",contractRoute:true},
  {id:'531:6317',open:`(async()=>{${W}${SET}})()`,contractRoute:true},
  {id:'531:6388',open:`(async()=>{${W}${SET}${CLICK('/아이디·비밀번호 관리/')}})()`,contractRoute:true},
- {id:'531:6773',open:`(async()=>{${W}${SET}${CLICK('/극장 후원|후원/')}})()`,contractRoute:true},
- {id:'531:6857',open:`(async()=>{${W}${SET}${CLICK('/극장 후원|후원/')}${CLICK('/후원하기/')}})()`,contractRoute:true},
+ {id:'531:6773',open:DONATE(false),contractRoute:true},
+ {id:'531:6857',open:DONATE(true),contractRoute:true},
  {id:'531:6437',open:"QA341.form('new')",contractRoute:true},
  {id:'531:6480',open:"QA341.form('load')",contractRoute:true},
  {id:'531:4983',open:"(()=>{HELD.push({k:Object.keys(IT)[0]});const t=NPCS.find(n=>n!==me&&!n.userData.remote&&n.userData.displayName);qa295Open(t)})()",contractRoute:true},

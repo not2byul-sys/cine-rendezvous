@@ -809,6 +809,144 @@
           "max": 1
         }
       ]
+    },
+    "Sheet / Glass / Donation": {
+      "master": {
+        "selector": ".cine-sheet-glass",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-sheet-glass",
+        "property": "position",
+        "value": "fixed"
+      },
+      "variantSelector": "#qa266.on[role=\"dialog\"]",
+      "children": [
+        {
+          "selector": ":scope > p",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass>p",
+          "property": "font-size",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > span",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass>span",
+          "property": "display",
+          "value": "block",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .r",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass .r",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .r > button[data-k=\"no\"]",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass button",
+          "property": "box-sizing",
+          "value": "border-box",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .r > button.pri[data-k=\"go\"]",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass button.pri",
+          "property": "background",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "Sheet / Glass / Payment": {
+      "master": {
+        "selector": ".cine-sheet-glass",
+        "file": "ui545/components/modal-master.css",
+        "ruleSelector": ".cine-sheet-glass",
+        "property": "position",
+        "value": "fixed"
+      },
+      "variantSelector": "#qa266.on[role=\"dialog\"]",
+      "children": [
+        {
+          "selector": ":scope > p",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass>p",
+          "property": "font-size",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > span",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass>span",
+          "property": "display",
+          "value": "block",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .r",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass .r",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .r > button[data-k=\"no\"]",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass button",
+          "property": "box-sizing",
+          "value": "border-box",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .ac",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass .ac",
+          "property": "user-select",
+          "value": "text",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .ls",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass .ls",
+          "property": "display",
+          "value": "flex",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .ls > button[data-k=\"cp\"]",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass .ls button",
+          "property": "text-align",
+          "value": "center",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "selector": ":scope > .ls > button[data-k=\"adsoon\"]",
+          "file": "ui545/components/modal-master.css",
+          "ruleSelector": ".cine-sheet-glass .ls button",
+          "property": "text-align",
+          "value": "center",
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   },
   "cases": [
@@ -2383,8 +2521,7 @@
       "name": "극장 후원",
       "group": "Common · 03 시스템 및 공통 기능",
       "knownRoles": [
-        "Modal / Shared header",
-        "Content / Stack"
+        "Sheet / Glass / Donation"
       ],
       "unmappedInstanceNames": [
         "Pattern / List",
@@ -2397,20 +2534,18 @@
         "광고 5초"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open][data-cine-pattern=\"list\"]:has(.ui545-don)",
+        "rootSelector": "#qa266.cine-sheet-glass.on[role=\"dialog\"]",
         "identity": {
-          "selector": ".cine-dialog-title",
-          "text": "극장 후원"
+          "selector": ":scope > p",
+          "text": "이 극장을 계속 운영하기 위해"
         },
-        "extraRoles": [
-          "Content / Description"
-        ],
+        "extraRoles": [],
         "resolvedInstances": false,
         "counts": {},
-        "source": "Figma 1542:13870 single shared List master, existing staged donation handlers preserved; 10/5 second ad controls absent from current backend"
+        "source": "QA213 · QA266 실제 2단계 후원 시트 / modal-master.css"
       },
       "approvedExclusion": null,
-      "pendingReason": "Figma 1542:13870 uses one consolidated list with ad choices 10s/5s, while existing qa266 supports one configured video/AdSense ad and a separate payment stage. Shared structure applied to current stages. No fake duration button or forced ad completion; preserve existing donation backend and reward logic. Need independent verification and product decision on supported ad variants."
+      "pendingReason": "기존 Figma 목록형 인스턴스와 현재 2단계 시트의 매핑 차이는 별도 검수 대상으로 유지."
     },
     {
       "id": "531:4983",
@@ -2561,8 +2696,7 @@
       "name": "송금하기",
       "group": "Common · 03 시스템 및 공통 기능",
       "knownRoles": [
-        "Modal / Shared header",
-        "Content / Stack"
+        "Sheet / Glass / Payment"
       ],
       "unmappedInstanceNames": [
         "Pattern / List",
@@ -2575,25 +2709,18 @@
         "광고 5초"
       ],
       "runtimeRoute": {
-        "rootSelector": ".vc-modal[open][data-cine-pattern=\"list\"]:has(.ui545-don)",
+        "rootSelector": "#qa266.cine-sheet-glass.on[role=\"dialog\"]",
         "identity": {
-          "selector": ".cine-dialog-title",
+          "selector": ":scope > p",
           "text": "송금하기"
         },
-        "extraRoles": [
-          "Content / Section",
-          "Row / Label + value"
-        ],
+        "extraRoles": [],
         "resolvedInstances": false,
-        "counts": {
-          "Row / Label + value": {
-            "min": 1
-          }
-        },
-        "source": "Figma 1542:13870 single shared List master, existing staged donation handlers preserved; 10/5 second ad controls absent from current backend"
+        "counts": {},
+        "source": "QA213 · QA266 실제 2단계 후원 시트 / modal-master.css"
       },
       "approvedExclusion": null,
-      "pendingReason": "Figma 1542:13870 uses one consolidated list with ad choices 10s/5s, while existing qa266 supports one configured video/AdSense ad and a separate payment stage. Shared structure applied to current stages. No fake duration button or forced ad completion; preserve existing donation backend and reward logic. Need independent verification and product decision on supported ad variants."
+      "pendingReason": "기존 Figma 목록형 인스턴스와 현재 2단계 시트의 매핑 차이는 별도 검수 대상으로 유지."
     },
     {
       "id": "531:6437",

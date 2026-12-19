@@ -69,15 +69,16 @@ for s in (-1, 1):                                       # counter ends: the refe
     quad(PICS, 'pic_end', (x+s*.002, a, 0), (x+s*.002, b, 0), (x+s*.002, b, ZT-.035), (x+s*.002, a, ZT-.035))
 # ---------------- back bar ----------------
 CB = 1.05; CBY = .50; CUY = .65                         # back plane, front of the lower base, front of the upper cabinet
-KX0, KX1 = X(761), X(3153); ZC = 2.47; KV = (ZC-ZT)/(1350-367)
-V_ = lambda py: ZT+(1350-py)*KV
-box(BODY, 'wood', KX0, KX1, CBY, CB, 0, ZT-.035); box(BODY, 'marble', KX0-.02, KX1+.02, CBY-.03, CB, ZT-.035, ZT)
-box(BODY, 'wood', KX0, KX1, CUY, CB, ZT, ZC-.02)
+KX0, KX1 = X(761), X(3153); ZC = 2.47
+ZB = ZC-(1350-367)*K                                     # 12/20 04:13: no stretch - the picture keeps the image's own scale and the back counter rises to meet it (1.18 m)
+V_ = lambda py: ZB+(1350-py)*K
+box(BODY, 'wood', KX0, KX1, CBY, CB, 0, ZB-.035); box(BODY, 'marble', KX0-.02, KX1+.02, CBY-.03, CB, ZB-.035, ZB)
+box(BODY, 'wood', KX0, KX1, CUY, CB, ZB, ZC-.02)
 quad(PICS, 'pic_cab', (X(690), CUY-.004, V_(1352)), (X(3230), CUY-.004, V_(1352)), (X(3230), CUY-.004, V_(180)), (X(690), CUY-.004, V_(180)))
 for s in (-1, 1):
     x = KX0 if s < 0 else KX1; a, b = (CB, CUY) if s < 0 else (CUY, CB); a2, b2 = (CB, CBY) if s < 0 else (CBY, CB)
-    quad(PICS, 'pic_cside', (x+s*.002, a, ZT), (x+s*.002, b, ZT), (x+s*.002, b, ZC-.02), (x+s*.002, a, ZC-.02))
-    quad(PICS, 'pic_bside', (x+s*.002, a2, 0), (x+s*.002, b2, 0), (x+s*.002, b2, ZT-.035), (x+s*.002, a2, ZT-.035))
+    quad(PICS, 'pic_cside', (x+s*.002, a, ZB), (x+s*.002, b, ZB), (x+s*.002, b, ZC-.02), (x+s*.002, a, ZC-.02))
+    quad(PICS, 'pic_bside', (x+s*.002, a2, 0), (x+s*.002, b2, 0), (x+s*.002, b2, ZB-.035), (x+s*.002, a2, ZB-.035))
 box(BODY, 'wood', KX0-.04, KX1+.04, CUY-.06, CB, ZC-.02, ZC)                              # cornice top (the picture carries its face)
 # ---------------- three bar stools ----------------
 for x in (-1.25, -.5, .25):

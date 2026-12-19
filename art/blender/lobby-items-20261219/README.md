@@ -129,3 +129,4 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 
 - `models/chesterfield.glb` · `bistro.glb` · `pastry.glb` · `rack.glb` — 하얗게 나오던 문제 수정. 블렌더 계산 무늬는 파일에 안 실려서, 같은 두 색으로 만든 이어붙는 나무 그림을 파일에 넣고 면 방향 기준 UV를 줌(`lib.py` 의 `flatten_for_export`). 형태는 그대로.
 - `models/billetterie_v2.glb` — 지붕 뚜껑(앞이 기울어진 둥근 지붕) 제거, 처마 위 평평한 윗면으로 끝남. 높이 3.22 → 2.80 m, 삼각형 10,803.
+- `models/cafe_rendezvous.glb` — 뒤 진열장 그림을 세로로 18% 늘리던 것을 없앰. 그림은 원래 비율 그대로, 대신 뒤 카운터를 0.95 → 1.18 m 로 올려 처마 2.47 m 를 맞춤(앞 매대 0.95 m 그대로).

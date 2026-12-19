@@ -76,8 +76,9 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 
 ## lights (12/20 00:55)
 
-- `models/chandelier.glb` — 황동 5등 샹들리에. 폭 1.50 × 깊이 1.44 × 높이 1.86 m(사슬 0.6 m 포함), 삼각형 18,760, 재질 2, 0.48 MB. 원점 = 천장 고정점, 아래로 매달림(y 0 ~ -1.86).
+- `models/chandelier.glb` — 황동 5등 샹들리에. 폭 1.50 × 깊이 1.44 × 높이 1.86 m(사슬 0.6 m 포함), 삼각형 18,760, 재질 2, 0.61 MB. 원점 = 천장 고정점, 아래로 매달림(y 0 ~ -1.86).
   부품: `static_chandelier_body`(황동), `static_chandelier_glass`(유백 갓 5개 + 아래 볼, 자체 발광 재질).
-- `models/sconce.glb` — 황동 2등 벽등. 폭 0.61 × 돌출 0.34 × 높이 0.35 m, 삼각형 12,152, 재질 2, 0.27 MB. 원점 = 벽판 중심(벽면), 정면 = +z(glTF).
+- `models/sconce.glb` — 황동 2등 벽등. 폭 0.61 × 돌출 0.34 × 높이 0.35 m, 삼각형 12,152, 재질 2, 0.33 MB. 원점 = 벽판 중심(벽면), 정면 = +z(glTF).
   부품: `static_sconce_body`, `static_sconce_glass`(세로 홈 튤립 갓 2개, 자체 발광 재질).
 - `lights/` — 제작 스크립트(`WHICH=chandelier|sconce python3 lights.py`), 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음. 실제 조명(빛)은 들어 있지 않고 모양만 있음.
+- 12/20 01:06: 유리의 노란 기를 뺌 — 거의 중성인 부드러운 흰색, 전구 높이가 가장 밝고 위·아래로 옅어지는 발광 텍스처(`opal_glow`). 미리보기 `lights/lights-soft-white-preview.jpg`.

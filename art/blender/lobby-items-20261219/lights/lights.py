@@ -14,16 +14,26 @@ def flat(name, col, rough=.5, metal=0, emit=0):
     b.inputs['Base Color'].default_value = rgb(col); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
     if emit: b.inputs['Emission Color'].default_value = rgb(emit); b.inputs['Emission Strength'].default_value = 1.0   # strength stays 1.0 so the file needs no glTF extension
     return m
-MT = dict(brass=flat('brass_antique', '#b09052' if WHICH == 'chandelier' else '#8c7340', .38 if WHICH == 'chandelier' else .46, 1), glass=flat('opal_glass_lit', '#f4ead6', .35, 0, '#b3a383'))
+import numpy as np
+def glow_image():
+    """12/20 01:06: no yellow cast - near-neutral soft white, brightest around the lamp and fading gently toward the rim and the base (v = height)"""
+    H, W = 256, 16; v = np.linspace(0, 1, H)[:, None]; g = .50+.42*np.exp(-((v-.42)/.34)**2); col = np.array([1.0, .972, .925])
+    px = np.concatenate([np.clip(g[..., None]*col[None, None, :]*np.ones((H, W, 1)), 0, 1), np.ones((H, W, 1))], axis=2).astype(np.float32)
+    img = bpy.data.images.new('opal_glow', W, H, alpha=False); img.pixels = px.ravel().tolist(); img.filepath_raw = OUT+'opal_glow.png'; img.file_format = 'PNG'; img.save(); img.pack(); return img
+def glass_mat():
+    m = flat('opal_glass_lit', '#f1efea', .4); nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = glow_image()
+    nt.links.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.0; return m
+MT = dict(brass=flat('brass_antique', '#b09052' if WHICH == 'chandelier' else '#8c7340', .38 if WHICH == 'chandelier' else .46, 1), glass=glass_mat())
 BUF = {}
-def raw(mk, V, F):
-    b = BUF.setdefault(mk, ([], [])); o = len(b[0]); b[0].extend([tuple(v) for v in V]); b[1].extend([tuple(i+o for i in f) for f in F])
+def raw(mk, V, F, UV=None):
+    b = BUF.setdefault(mk, ([], [], [])); o = len(b[0]); b[0].extend([tuple(v) for v in V]); b[1].extend([tuple(i+o for i in f) for f in F]); b[2].extend(UV if UV else [(.5, .5)]*len(V))
 def lathe(mk, prof, seg=32, c=(0, 0, 0), axis='z', flute=0, depth=.035, rmin=.03):
     """profile = [(radius, height)], closed onto the axis where radius is 0. axis 'z' = upright, 'y' = pointing to the front (-y)."""
-    V = []; F = []; n = len(prof)
+    V = []; F = []; UV = []; n = len(prof); h0 = min(h for _, h in prof); h1 = max(h for _, h in prof)
     for k in range(seg):
         a = 2*math.pi*k/seg
         for (r, h) in prof:
+            UV.append((.5, (h-h0)/(h1-h0)))                       # v = height within the piece: drives the soft glow gradient on the glass
             rr = r*(1+depth*math.cos(flute*a)) if (flute and r > rmin) else r
             V.append((c[0]+rr*math.cos(a), c[1]+rr*math.sin(a), c[2]+h) if axis == 'z' else (c[0]+rr*math.cos(a), c[1]-h, c[2]+rr*math.sin(a)))
     for k in range(seg):
@@ -33,7 +43,7 @@ def lathe(mk, prof, seg=32, c=(0, 0, 0), axis='z', flute=0, depth=.035, rmin=.03
             if prof[i][0] == 0: q = (q[0], q[2], q[3]) if axis == 'z' else (q[0], q[1], q[2])
             elif prof[i+1][0] == 0: q = (q[0], q[1], q[3]) if axis == 'z' else (q[0], q[1], q[3])
             F.append(q)
-    raw(mk, V, F)
+    raw(mk, V, F, UV)
 def smooth(pts, sub=6):
     """Catmull-Rom through the points"""
     P = [Vector(p) for p in pts]; P = [P[0]]+P+[P[-1]]; out = []
@@ -99,7 +109,9 @@ else:
 
 objs = []
 for nm, mk in zip(NAMES, ('brass', 'glass')):
-    v, f = BUF[mk]; me = bpy.data.meshes.new(nm); me.from_pydata(v, [], f); me.update(); me.materials.append(MT[mk])
+    v, f, uvs = BUF[mk]; me = bpy.data.meshes.new(nm); me.from_pydata(v, [], f); me.update(); me.materials.append(MT[mk])
+    ul = me.uv_layers.new(name='UVMap')
+    for lp in me.loops: ul.data[lp.index].uv = uvs[lp.vertex_index]
     o = bpy.data.objects.new(nm, me); scn.collection.objects.link(o); objs.append(o)
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=.0002); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
@@ -112,17 +124,17 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in objs: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=OUT+FILE+'.glb', export_format='GLB', use_selection=True, export_apply=True, export_yup=True); print('GLB', os.path.getsize(OUT+FILE+'.glb'))
 if os.environ.get('NORENDER'): raise SystemExit(0)
-w = bpy.data.worlds.new('w'); scn.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = rgb('#efe6d6'); bg.inputs['Strength'].default_value = .85
+w = bpy.data.worlds.new('w'); scn.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = rgb('#e6e4df'); bg.inputs['Strength'].default_value = .7
 def area(loc, tgt, size, power, col):
     d = bpy.data.lights.new('a', 'AREA'); d.size = size; d.energy = power; d.color = col; o = bpy.data.objects.new('a', d); scn.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); scn.collection.objects.link(co); scn.camera = co
 scn.render.engine = 'CYCLES'; scn.cycles.device = 'CPU'; scn.cycles.samples = int(os.environ.get('S', '40')); scn.cycles.use_denoising = True; scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = -.35; scn.render.film_transparent = False
 if WHICH == 'chandelier':
-    c0 = (0, 0, -.93); area((-3, -4, 1), c0, 4, 260, (1, .96, .9)); area((4, -2, -1), c0, 4, 120, (1, .97, .94)); area((0, 3, -3), c0, 4, 120, (1, .97, .94))
+    c0 = (0, 0, -.93); area((-3, -4, 1), c0, 4, 260, (1, .985, .965)); area((4, -2, -1), c0, 4, 120, (1, .97, .94)); area((0, 3, -3), c0, 4, 120, (1, .97, .94))
     views = (('front', 'ORTHO', (0, -9, -.93), c0, 2.1, (760, 900)), ('side', 'ORTHO', (9, 0, -.93), c0, 2.1, (760, 900)), ('bottom', 'ORTHO', (0, -.001, -9), (0, 0, -1), 1.75, (700, 700)), ('top', 'ORTHO', (0, -.001, 8), (0, 0, -1), 1.75, (700, 700)), ('angle', 'PERSP', (-2.2, -3.6, -2.35), (0, 0, -1.1), 50, (900, 900)))
 else:
-    bpy.ops.mesh.primitive_plane_add(size=6, location=(0, .001, 0), rotation=(math.pi/2, 0, 0)); bpy.context.active_object.data.materials.append(flat('wall', '#d9cfba', .9))
-    c0 = (0, -.15, -.02); area((-1.5, -2.5, 1.2), c0, 2, 60, (1, .96, .9)); area((2, -1.5, -.3), c0, 2, 25, (1, .97, .94))
+    bpy.ops.mesh.primitive_plane_add(size=6, location=(0, .001, 0), rotation=(math.pi/2, 0, 0)); bpy.context.active_object.data.materials.append(flat('wall', '#dcd7cc', .9))
+    c0 = (0, -.15, -.02); area((-1.5, -2.5, 1.2), c0, 2, 60, (1, .985, .965)); area((2, -1.5, -.3), c0, 2, 25, (1, .97, .94))
     views = (('front', 'ORTHO', (0, -6, -.02), (0, 0, -.02), .78, (900, 620)), ('side', 'ORTHO', (-6, -.17, -.02), (0, -.17, -.02), .78, (700, 620)), ('top', 'ORTHO', (0, -.171, 6), (0, -.17, 0), .78, (900, 620)), ('angle', 'PERSP', (-.75, -1.25, .22), (0, -.12, -.01), 50, (900, 720)))
 for name, typ, loc, tgt, v, res in views:
     cam.type = typ

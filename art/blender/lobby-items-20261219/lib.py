@@ -11,6 +11,7 @@ def wood(name,dark,light,axis='Z',rough=.38):
     b.inputs['Roughness'].default_value=rough; bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.03; bp.inputs['Distance'].default_value=.003; L.new(n.outputs['Fac'],bp.inputs['Height']); L.new(bp.outputs['Normal'],b.inputs['Normal'])
     try: b.inputs['Coat Weight'].default_value=.12; b.inputs['Coat Roughness'].default_value=.3
     except Exception: pass
+    m['grain_axis']=axis; m['wood_cols']=(dark,light)
     return m
 def flat(name,col,rough=.5,metal=0,emit=0,alpha=1):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=rgb(col); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
@@ -91,10 +92,22 @@ def lathe(profile,mat,seg=40,a0=0,a1=360,loc=(0,0,0)):
         for i in range(n-1): F.append((k*n+i,k2*n+i,k2*n+i+1,k*n+i+1))
     return mesh_from(V,F,mat,0,'lathe')
 
+import numpy as np
+def wood_image(name,dark,light,seed,W=512,H=1024):
+    """seamless wood tile (long streaks along V), periodic filtered noise; byte image so pixels are sRGB display values"""
+    rng=np.random.default_rng(seed); fu=np.fft.fftfreq(W)[None,:]*W; fv=np.fft.fftfreq(H)[:,None]*H
+    def field(su,sv):
+        f=np.fft.fft2(rng.standard_normal((H,W)))*np.exp(-(fu/su)**2-(fv/sv)**2); x=np.real(np.fft.ifft2(f)); return (x-x.min())/(x.max()-x.min())
+    broad=field(4,1.6); mid=field(11,2.2); streak=field(46,3.0); pores=field(170,7); warp=field(2.5,2.5)
+    t=np.clip(.42*broad+.26*mid+.2*streak+.12*pores+.05*np.sin((np.arange(W)[None,:]/W*2*np.pi*5)+warp*9),0,1); t=(t-t.min())/(t.max()-t.min()); t=t**1.15
+    d=np.array([int(dark[i:i+2],16)/255 for i in (1,3,5)]); l=np.array([int(light[i:i+2],16)/255 for i in (1,3,5)])
+    c=d[None,None,:]*(1-t[...,None])+l[None,None,:]*t[...,None]; c*=(.9+.1*pores[...,None])
+    px=np.concatenate([np.clip(c,0,1),np.ones((H,W,1))],axis=2).astype(np.float32)
+    img=bpy.data.images.new(name,W,H,alpha=False); img.pixels=px[::-1].ravel().tolist(); img.filepath_raw='/tmp/items/'+name+'.png'; img.file_format='PNG'; img.save(); img.pack(); return img
 def flatten_for_export():
-    """glTF cannot carry Blender's procedural wood grain: replace it by the grain's mid colour so the file is brown (not white) before baking. Returns what to re-link."""
-    saved=[]
-    for m in bpy.data.materials:
+    """12/20 04:15: glTF cannot carry Blender's procedural grain, so wood materials get a real seamless wood image (same two colours) with world-scale UVs; other procedural colours fall back to the ramp's mid colour"""
+    saved=[]; woods={}
+    for k,m in enumerate(bpy.data.materials):
         if not m.use_nodes: continue
         b=m.node_tree.nodes.get('Principled BSDF')
         if not b: continue
@@ -104,8 +117,25 @@ def flatten_for_export():
             if node.type=='VALTORGB':
                 e=node.color_ramp.elements; col=[(e[0].color[i]+e[len(e)-1].color[i])/2 for i in range(3)]+[1.0]
             m.node_tree.links.remove(l)
-            if col: inp.default_value=col
+            if 'wood_cols' in m:
+                dk,lt=m['wood_cols']; t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=wood_image(m.name+'_grain',dk,lt,7+k); m.node_tree.links.new(t.outputs['Color'],inp); woods[m.name]=m['grain_axis']
+            elif col: inp.default_value=col
             saved.append((m,src,inp))
+    G={'Z':Vector((0,0,1)),'X':Vector((1,0,0)),'Y':Vector((0,1,0))}
+    for o in ALL:
+        if o.type!='MESH': continue
+        me=o.data
+        if not any(m and m.name in woods for m in me.materials): continue
+        if not me.uv_layers: me.uv_layers.new(name='UVMap')
+        ul=me.uv_layers.active.data; Mw=o.matrix_world; R=Mw.to_3x3()
+        for p in me.polygons:
+            m=me.materials[p.material_index] if me.materials else None
+            if not m or m.name not in woods: continue
+            n=(R@p.normal).normalized(); g=G[woods[m.name]]
+            if abs(n.dot(g))>.9: g=G['X'] if abs(n.x)<.9 else G['Y']
+            g=(g-n*n.dot(g)).normalized(); a=n.cross(g).normalized()
+            for li in p.loop_indices:
+                c=Mw@me.vertices[me.loops[li].vertex_index].co; ul[li].uv=(c.dot(a)/.5,c.dot(g)/1.0)
     return saved
 def render(name,scale,tz,az=45,el=29,res=(900,900),ground='#e9e2d6',S=40):
     bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,0)); g=bpy.context.active_object; g.data.materials.append(flat('ground',ground,.9))

@@ -124,3 +124,8 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 ## 질감 텍스처 되돌림 (12/20 04:13)
 
 - 03:37 에 매표소 · 원형 소파 · 트리에 입힌 드리미나 질감(얼룩 · 억지 밝기 조정으로 품질 저하)을 되돌림. 세 모델은 질감 이전 입체 버전 그대로. 질감 이미지 · 스크립트(`materials/`)도 뺌(git 기록에는 남음).
+
+## 수정 (12/20 04:15~04:18)
+
+- `models/chesterfield.glb` · `bistro.glb` · `pastry.glb` · `rack.glb` — 하얗게 나오던 문제 수정. 블렌더 계산 무늬는 파일에 안 실려서, 같은 두 색으로 만든 이어붙는 나무 그림을 파일에 넣고 면 방향 기준 UV를 줌(`lib.py` 의 `flatten_for_export`). 형태는 그대로.
+- `models/billetterie_v2.glb` — 지붕 뚜껑(앞이 기울어진 둥근 지붕) 제거, 처마 위 평평한 윗면으로 끝남. 높이 3.22 → 2.80 m, 삼각형 10,803.

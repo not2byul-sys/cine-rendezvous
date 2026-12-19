@@ -105,17 +105,7 @@ band('wood',0,1,ZC,ZG1,0,0,caps=(0,0)); band('wood',2,3,ZC,ZG1,0,0,caps=(0,0)); 
 # ---- frieze + cornice + flat deck ----
 band('wood',0,3,ZG1,ZT,0,0,caps=(0,0)); band('wood_dk',0,3,ZG1,ZG1+.06,0,.04); band('wood_dk',0,3,ZF-.03,ZF+.04,0,.05); band('wood',0,3,ZF+.04,ZT,0,.11); band('wood_dk',0,3,ZT,ZR,0,.085)
 U=us(0,3); V=[tuple(P(u,.085)+Vector((0,0,ZR))) for u in U]; add('wood',V,[tuple(range(len(V)))])
-# ---- roof: shallow barrel running front-to-back, its front end leaning back (as in the side views) ----
-RW=140*K; RY0=YB+.07; RYF=-1.157*0+ (YM-B)+ (182-157)*K; RLEAN=33*K; n=28
-PR=[(RW*(-1+2*k/n), RISE*(1-(abs(-1+2*k/n))**2.1)**(1/1.8)) for k in range(n+1)]
-V=[];F=[]
-for (x,h) in PR: V+=[(x,RY0,ZR+h),(x,RYF+RLEAN*(h/RISE),ZR+h)]
-for k in range(n): i=k*2; F.append((i,i+1,i+3,i+2))
-add('wood',V,F,True)
-V=[(x,RY0,ZR+h) for (x,h) in PR]; add('wood',V,[tuple(range(len(V)))])                                   # flat back gable
-V=[(x,RYF+RLEAN*(h/RISE),ZR+h) for (x,h) in PR]; add('wood_dk',V,[tuple(range(len(V)-1,-1,-1))])         # leaning front face
-for (x,h) in (PR[0],PR[-1]): pass
-tube('wood_dk',[(x,RYF+RLEAN*(h/RISE)-.01,ZR+h+.012) for (x,h) in PR],.022,6); tube('wood_dk',[(x,RY0,ZR+h+.012) for (x,h) in PR],.022,6)
+# ---- roof removed (12/20 04:18, 서인님): the booth ends at the flat deck on top of the cornice ----
 # ---- back: one plain face (hidden against the wall) ----
 add('wood',[(-A-.085,YB,0),(A+.085,YB,0),(A+.085,YB,ZR),(-A-.085,YB,ZR)],[(3,2,1,0)])
 # ---- interior: cream walls with simple panel beads, floor, ceiling, dome lamp ----

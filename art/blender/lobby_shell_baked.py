@@ -28,11 +28,11 @@ def nmat(name, c1, c2, scale=(6, 6, 6), noise=4.0, rough=0.7, bump=0.05, emit=0.
     if emit: b.inputs['Emission Color'].default_value = rgb(c2); b.inputs['Emission Strength'].default_value = emit
     return m
 M = dict(
-    plaster=nmat('plaster', '#cdb595', '#dcc6a6', noise=2.2, rough=0.9, bump=0.03),
+    plaster=nmat('plaster', '#dccaae', '#e9d9bf', noise=2.2, rough=0.9, bump=0.03),   # 12/19 23:19: brighter
     stone=nmat('stone', '#c4aa86', '#d6be9a', noise=3.0, rough=0.85, bump=0.06, brick=(1.25, 0.46, (math.radians(90), 0, 0))),
-    wood_v=nmat('wood_v', '#4a2314', '#74391f', scale=(13, 13, 0.8), noise=3.2, rough=0.4, bump=0.1),
-    wood_h=nmat('wood_h', '#4a2314', '#74391f', scale=(0.8, 0.8, 13), noise=3.2, rough=0.4, bump=0.1),
-    wood_x=nmat('wood_x', '#4a2314', '#74391f', scale=(0.8, 13, 13), noise=3.2, rough=0.4, bump=0.1),
+    wood_v=nmat('wood_v', '#6a351d', '#955230', scale=(13, 13, 0.8), noise=3.2, rough=0.4, bump=0.1),
+    wood_h=nmat('wood_h', '#6a351d', '#955230', scale=(0.8, 0.8, 13), noise=3.2, rough=0.4, bump=0.1),
+    wood_x=nmat('wood_x', '#6a351d', '#955230', scale=(0.8, 13, 13), noise=3.2, rough=0.4, bump=0.1),
     iron=nmat('iron', '#1b1614', '#262019', rough=0.5, bump=0.0),
     brass=nmat('brass', '#b08a45', '#caa45a', rough=0.45, bump=0.0),
     white=nmat('white', '#e6e1d6', '#f1ede4', rough=0.6, bump=0.0),
@@ -63,7 +63,7 @@ def side(s):
     w(.02, .13, 0, .2, 2.0, 19.85, M['wood_h'], .012)                     # skirting
     w(.02, .12, 1.2, 1.3, 2.0, 19.85, M['wood_h'], .014)                  # chair rail
     w(.02, .10, 8.2, TOPY, 2.0, 19.85, M['plaster'], .02)                 # frieze under the cornice
-    for z in ZP:                                                          # pilasters, floor to cornice
+    for z in []:   # 12/19 23:19 (서인님): vertical wood pilasters removed, only the low wood panelling stays
         w(.02, .17, .5, 7.9, z - .26, z + .26, M['wood_v'], .014)
         w(.02, .21, 0, .5, z - .32, z + .32, M['wood_v'], .016)
         w(.17, .185, .7, 7.7, z - .14, z + .14, M['wood_v'], .008)
@@ -86,18 +86,18 @@ def side(s):
                 w(.2, .23, 5.25, 5.29, c - .7, c + .7, M['iron']); w(.2, .23, 4.5, 4.54, c - .7, c + .7, M['iron'])
                 for k in range(8): w(.205, .225, 4.5, 5.27, c - .7 + k * .2 - .01, c - .7 + k * .2 + .01, M['iron'])
         else:                                                             # plaster bay: relief frame, pictures, sconces
-            for (a, b_, p, q) in ((z0 + .25, z0 + .31, 1.7, 7.6), (z1 - .31, z1 - .25, 1.7, 7.6), (z0 + .25, z1 - .25, 1.7, 1.76), (z0 + .25, z1 - .25, 7.54, 7.6)):
+            for (a, b_, p, q) in ((z0 + .25, z0 + .31, 1.7, 7.6), (z1 - .31, z1 - .25, 1.7, 7.6), (z0 + .31, z1 - .31, 1.7, 1.76), (z0 + .31, z1 - .31, 7.54, 7.6)):   # strips meet end to end (overlapping corners baked as black dots)
                 w(.02, .04, p, q, a, b_, M['plaster'], .008)
-            for c in (zc - .75, zc + .75):
+            for c in ():   # 12/19 23:19: framed pictures removed
                 w(.02, .06, 2.0, 3.0, c - .4, c + .4, M['wood_v'], .012); w(.06, .066, 2.07, 2.93, c - .33, c + .33, M['photo'])
-            for c in (z0 + .35, z1 - .35) if i % 2 == 0 else (zc,):
+            for c in ():   # 12/19 23:19: wall lamps removed
                 w(.02, .035, 2.95, 3.25, c - .06, c + .06, M['brass'], .006); w(.035, .16, 3.12, 3.15, c - .012, c + .012, M['brass'])
                 w(.1, .22, 3.15, 3.32, c - .07, c + .07, M['shade'], .02)
     # 2F part of the side wall (over the mezzanine, z -4..2, floor y 4.2): same style
     F2 = 4.2
     w(-.02, .02, F2, TOPY, -4.0, 2.0, M['plaster']); w(.02, .07, F2, F2 + 1.2, -4.0, 2.0, M['wood_v']); w(.02, .13, F2, F2 + .2, -4.0, 2.0, M['wood_h'], .012)
     w(.02, .12, F2 + 1.2, F2 + 1.3, -4.0, 2.0, M['wood_h'], .014); w(.02, .10, 8.2, TOPY, -4.0, 2.0, M['plaster'], .02)
-    for z in (-3.74, -1.2 if s > 0 else -2.15):
+    for z in ():   # 12/19 23:19: 2F pilasters removed
         w(.02, .17, F2 + .5, 7.9, z - .26, z + .26, M['wood_v'], .014); w(.02, .21, F2, F2 + .5, z - .32, z + .32, M['wood_v'], .016)
         for k, (y0, y1, e_) in enumerate(((7.9, 8.0, .30), (8.0, 8.12, .34), (8.12, 8.2, .38))): w(.02, .17 + .03 * (k + 1), y0, y1, z - e_, z + e_, M['wood_h'], .01)
     if s > 0:                                                             # radiator near the entrance (Figma rear view)
@@ -119,9 +119,9 @@ for (x0, x1) in ((-8.8, -1.9), (1.9, 8.8)):
     box(x0, x1, F2 + 1.2, F2 + 1.3, ZB, ZB + .10, M['wood_h'], .014); box(x0, x1, 8.2, TOPY, ZB, ZB + .08, M['plaster'], .02)
     a_, b_ = (x0 + .6, x1 - .9) if x0 < 0 else (x0 + .9, x1 - .6); n = 4; wd = (b_ - a_) / n
     for k in range(n): box(a_ + k * wd + .1, a_ + (k + 1) * wd - .1, F2 + .32, F2 + 1.08, ZB + .05, ZB + .065, M['wood_h'], .01)
-    for (p, q, r, t) in ((a_, a_ + .06, 5.75, 7.9), (b_ - .06, b_, 5.75, 7.9), (a_, b_, 5.75, 5.81), (a_, b_, 7.84, 7.9)): box(p, q, r, t, ZB, ZB + .02, M['plaster'], .008)
+    for (p, q, r, t) in ((a_, a_ + .06, 5.75, 7.9), (b_ - .06, b_, 5.75, 7.9), (a_ + .06, b_ - .06, 5.75, 5.81), (a_ + .06, b_ - .06, 7.84, 7.9)): box(p, q, r, t, ZB, ZB + .02, M['plaster'], .008)
 box(-1.9, 1.9, 7.56, TOPY, ZB - .04, ZB, M['plaster']); box(-1.9, 1.9, 8.2, TOPY, ZB, ZB + .08, M['plaster'], .02)
-for px in (-8.46, -2.42, 2.42, 8.46):
+for px in ():   # 12/19 23:19: 2F back-wall pilasters removed
     box(px - .26, px + .26, F2 + .5, 7.9, ZB, ZB + .15, M['wood_x'], .014); box(px - .32, px + .32, F2, F2 + .5, ZB, ZB + .19, M['wood_x'], .016)
     for k, (y0, y1, ex) in enumerate(((7.9, 8.0, .30), (8.0, 8.12, .34), (8.12, 8.2, .38))): box(px - ex, px + ex, y0, y1, ZB, ZB + .15 + .03 * (k + 1), M['wood_h'], .01)
 
@@ -129,7 +129,7 @@ for px in (-8.46, -2.42, 2.42, 8.46):
 CUR[0] = 'entrance'; Z0 = 19.85
 def e(x0, x1, y0, y1, d0, d1, mat, bevel=0.0, group=None): return box(x0, x1, y0, y1, Z0 - d1, Z0 - d0, mat, bevel, group)
 WX, SILL, WTOP, DX, DH = 7.6, 1.05, 6.15, 1.9, 3.09
-wall = e(-8.8, 8.8, 0, TOPY, -.3, 0, M['plaster'])
+wall = e(-8.8, 8.8, 0, 8.8, -.3, 0, M['plaster'])   # up to the ceiling (8.8): closes the dark gap under the ceiling
 for (cx, cy, sx, sy) in ((0, (SILL + WTOP) / 2, 2 * WX, WTOP - SILL), (0, SILL / 2, 2 * DX, SILL + .02)):
     bpy.ops.mesh.primitive_cube_add(size=1, location=P(cx, cy, Z0 + .15)); c = bpy.context.active_object; c.scale = (sx, 1.2, sy)
     bpy.context.view_layer.objects.active = wall; md = wall.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = c; md.solver = 'EXACT'; bpy.ops.object.modifier_apply(modifier='b'); bpy.data.objects.remove(c, do_unlink=True)
@@ -144,7 +144,7 @@ for sg in (-1, 1):                                                              
     e(sg * WX - (0 if sg > 0 else .16), sg * WX + (.16 if sg > 0 else 0), SILL, WTOP + .16, 0, .09, M['wood_v'], .012)   # side casing
 e(-WX - .16, WX + .16, WTOP, WTOP + .16, 0, .11, M['wood_h'], .014)                # head casing
 e(-8.8, 8.8, 8.2, TOPY, 0, .08, M['plaster'], .02)                                # frieze
-for (p, q, r, t) in ((-7.3, -7.22, 6.8, 7.95), (7.22, 7.3, 6.8, 7.95), (-7.3, 7.3, 6.8, 6.88), (-7.3, 7.3, 7.87, 7.95)): e(p, q, r, t, 0, .03, M['plaster'], .01)   # relief frame over the window
+for (p, q, r, t) in ((-7.3, -7.22, 6.8, 7.95), (7.22, 7.3, 6.8, 7.95), (-7.22, 7.22, 6.8, 6.88), (-7.22, 7.22, 7.87, 7.95)): e(p, q, r, t, 0, .03, M['plaster'], .01)   # relief frame over the window
 dz0, dz1 = -.17, -.09
 e(-WX, WX, SILL, WTOP, -.16, -.15, M['white'], group='glass'); e(-DX, DX, 0, SILL, -.16, -.15, M['white'], group='glass')
 PW = 2 * WX / 16
@@ -205,7 +205,7 @@ for k, o in OBJ.items():
     target(img); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'})
     target(ao); bpy.ops.object.bake(type='AO')
     c = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4); a_ = np.array(ao.pixels[:], dtype=np.float32).reshape(-1, 4)
-    c[:, :3] *= (0.42 + 0.58 * np.clip(a_[:, :1], 0, 1)); img.pixels = c.ravel().tolist()
+    c[:, :3] *= (0.55 + 0.45 * np.clip(a_[:, :1], 0, 1)); img.pixels = c.ravel().tolist()   # lighter contact shading
     img.filepath_raw = OUT + '/shell_' + k + '.png'; img.file_format = 'PNG'; img.save()
     bm_ = bpy.data.materials.new('shell_' + k); bm_.use_nodes = True; tn = bm_.node_tree.nodes.new('ShaderNodeTexImage'); tn.image = img
     bm_.node_tree.links.new(tn.outputs['Color'], bm_.node_tree.nodes['Principled BSDF'].inputs['Base Color']); o['bakemat'] = bm_.name

@@ -7343,15 +7343,39 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   const hbs=_shopObjs.filter(o=>o.userData&&o.userData.act);
   if(hbs[0]){const hb=hbs[0];hb.geometry=new THREE.BoxGeometry(.9,1.0,3.8);hb.position.set(6.95,.5,PZ)}
  }catch(e){console.warn('buvette glb',e)}}).catch(()=>{});
- /* 로비 중앙 샹들리에(옛 코드 qa13-crystal-chandelier) · 로비 벽등(옛 코드 sconce) — 형상 메시만 chandelier.glb · sconce.glb 로 바꾸고 점광 · 광륜 · 벽 번짐 판은 그대로 */
- const glowKeep=o=>o.isSprite||o.isLight||(o.material&&o.material.map===haloTex);
- if(window.cineModel)cineModel('chandelier').then(m=>{if(!m)return;const f=S.getObjectByName('qa13-crystal-chandelier');if(!f)return;
-  f.updateMatrixWorld(true);const lamp=f.localToWorld(new THREE.Vector3(0,-.7*f.scale.y,0)).y,top=lamp+1.4,root=m.root;/* 유리 갓 중심(-1.4)이 옛 전구 높이에 오게 */
-  f.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});
-  cineMetalFix(root);root.position.set(f.position.x,top,f.position.z);S.add(root);
-  const bm=root.getObjectByName('static_chandelier_body'),rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,8.8-top,6),bm&&bm.material);rod.position.set(f.position.x,top+(8.8-top)/2,f.position.z);S.add(rod)/* 모델 끝(천장 쪽)에서 천장(y 8.8)까지 이음 줄 */}).catch(()=>{});
- if(window.cineModel)cineModel('sconce').then(m=>{if(!m)return;const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2;
-  (window.SCONCES||[]).forEach(g=>{if(!inL(g.position)||g.userData.glb)return;g.userData.glb=1;g.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});cineMetalFix(m.root);const c=m.root.clone(true);c.name='sconce-glb';g.add(c)})}).catch(()=>{});
+ /* ⑤ 12/20 옛 조명 정리 + 실물 등(chandelier.glb 4개 · sconce.glb) */
+ const haloOf=(col,op,sc)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(sc,sc,1);sp.renderOrder=8;return sp};
+ const lampTune=root=>root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(!m)return;if(/opal|glass/.test(m.name)){m.emissive.setHex(0xffe4b0);m.emissiveIntensity=1.1;o.userData.glass=1}else if(m.emissive)m.emissive.setHex(0)/* 황동 프레임은 비발광 */})});
+ const glassBox=(g,half)=>{const bx=new THREE.Box3(),v=new THREE.Vector3();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.userData.glass||!o.isMesh)return;o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);g.worldToLocal(v);if(!half||Math.sign(v.x)===half)bx.expandByPoint(v)}});return bx};
+ /* 옛 조명 숨김: qa13-crystal-chandelier · 계단 위 원뿔 펜던트(x 6.7 · z 13.2) · qa15-flush-ceiling-light 판 · 천장 둥근 평면 직부등(Ø1.4 · x 0)과 매립등(x ±3.6 · z 8.6). 이들이 달고 있던 점광은 끄고 새 샹들리에로 옮김 */
+ const OLDL=new Set(),hideOld=()=>{S.updateMatrixWorld(true);
+  const f=S.getObjectByName('qa13-crystal-chandelier');if(f&&!f.userData.oldOff){f.userData.oldOff=1;f.traverse(o=>{if(o.isLight)OLDL.add(o)})}if(f)f.traverse(o=>{if(o.isMesh||o.isSprite)o.visible=false});/* 가시성 토글(CHD)이 그룹을 다시 켜므로 자식까지 */
+  S.traverse(o=>{if(o.name==='qa15-flush-ceiling-light'){if(!o.userData.oldOff){o.userData.oldOff=1;o.traverse(c=>{if(c.isLight)OLDL.add(c)})}o.traverse(c=>{if(c.isMesh||c.isSprite)c.visible=false})}});
+  S.children.forEach(o=>{if(!o.isMesh||o.userData.proto||!o.visible)return;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());if(b.isEmpty()||Math.abs(c.x)>9)return;const gt=o.geometry&&o.geometry.type;
+   const pend=Math.abs(c.x-6.7)<.05&&Math.abs(c.z-13.2)<.05&&c.y>7&&c.y<8.5,disc=gt==='CylinderGeometry'&&c.y>8.5&&c.y<8.85&&((Math.abs(sz.x-1.4)<.02&&Math.abs(c.x)<.05)||(Math.abs(Math.abs(c.x)-3.6)<.05&&Math.abs(c.z-8.6)<.05)),dot=gt==='SphereGeometry'&&Math.abs(Math.abs(c.x)-3.6)<.05&&Math.abs(c.z-8.6)<.05&&c.y>8.4;
+   if(pend||disc||dot)o.visible=false});
+  S.traverse(o=>{if(o.isPointLight&&Math.abs(o.position.x-6.7)<1&&Math.abs(o.position.z-13.2)<1&&o.position.y>6)OLDL.add(o)});
+  OLDL.forEach(l=>{if(!l.userData.oldKept){l.userData.oldKept=l.intensity}l.visible=false;l.intensity=0;if(l.userData.i!=null)l.userData.i=0;try{QA95.off.add(l)}catch(e){}})};
+ hideOld();{let n=0;const iv=setInterval(()=>{hideOld();if(++n>40)clearInterval(iv)},1000)}
+ /* 새 샹들리에 2×2: 2층 메자닌 앞 좌·우 (x ±4.5 · z 3.5) + 1층 메인 좌·우 (x ±4.5 · z 11.5) */
+ window.CHAND_POS=[[-4.5,3.5],[4.5,3.5],[-4.5,11.5],[4.5,11.5]];
+ if(window.cineModel)cineModel('chandelier').then(m=>{if(!m)return;lampTune(m.root);cineMetalFix(m.root);
+  const old=[...OLDL],tot=old.reduce((a,l)=>a+(l.userData.oldKept||0),0),ref=old.find(l=>l.distance>0)||old[0],TOP=7.6/* 모델 원점(천장 고정점) 높이 — 유리 갓 중심 약 y 6.2 */,bm=m.root.getObjectByName('static_chandelier_body');
+  window.CHAND_POS.forEach(([x,z],i)=>{const c=m.root.clone(true);c.name='chandelier-glb-'+(i+1);c.position.set(x,TOP,z);S.add(c);
+   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,8.8-TOP,6),bm&&bm.material);rod.position.set(x,TOP+(8.8-TOP)/2,z);S.add(rod);
+   const gb=glassBox(c).getCenter(new THREE.Vector3()),gc=new THREE.Vector3(x,TOP+gb.y,z+gb.z),h=haloOf(0xffd79a,.31,2.0);h.position.copy(gc);h.name='chandelier-glow-'+(i+1);S.add(h);
+   if(tot>0){const l=new THREE.PointLight(ref?ref.color.getHex():0xffd49e,tot/4,ref?ref.distance:0,ref?ref.decay:1);l.position.set(x,gc.y+.15,z);l.userData.i=l.intensity;l.name='chandelier-light-'+(i+1);S.add(l);try{LP_PLS.push({l,c:l.color.clone()})}catch(e){}}})}).catch(()=>{});
+ /* 로비 벽등: 옛 코드 벽등 자리에 sconce.glb — 뒷면 원판을 lobby_shell 벽면에 밀착, 갓만 #ffe4b0 발광, 광륜은 갓에 맞춤 */
+ if(window.cineModel)cineModel('sconce').then(m=>{if(!m)return;lampTune(m.root);cineMetalFix(m.root);const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2,list=[];
+  (window.SCONCES||[]).forEach(g=>{if(!inL(g.position)||g.userData.glb)return;g.userData.glb=1;g.traverse(o=>{if(o.isMesh&&!(o.material&&o.material.map===haloTex))o.visible=false});/* 옛 컵 · 브래킷 전부 숨김(벽에 번지는 빛 판만 유지) */
+   const c=m.root.clone(true);c.name='sconce-glb';g.add(c);g.updateMatrixWorld(true);
+   const b1=glassBox(g,-1).getCenter(new THREE.Vector3()),b2=glassBox(g,1).getCenter(new THREE.Vector3());[b1,b2].forEach(p=>{const h=haloOf(0xffd79a,.34,1.0);h.position.copy(p);g.add(h)});
+   const P=g.position;S.traverse(o=>{if(o.isSprite&&o.visible&&o.material&&o.material.map===haloTex&&o.parent===S&&Math.hypot(o.position.x-P.x,o.position.z-P.z)<.8&&Math.abs(o.position.y-P.y)<.8)o.visible=false});/* 옛 광륜 스프라이트 */
+   list.push(g)});
+  const rc=new THREE.Raycaster(),nrm=new THREE.Vector3(),done=new Set(),snap=()=>{S.updateMatrixWorld(true);list.forEach(g=>{if(done.has(g))return;nrm.set(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y));rc.set(g.position.clone().addScaledVector(nrm,.5),nrm.clone().negate());rc.far=1.2;rc.camera=C;
+    const hs=rc.intersectObjects(S.children,true).filter(h=>h.object.isMesh&&h.object.visible&&!h.object.userData.glass&&h.object.material&&h.object.material.visible!==false&&!(h.object.material.blending===THREE.AdditiveBlending)&&!(()=>{let p=h.object;while(p){if(p===g||p.userData&&(p.userData.sconce||p.userData.legs))return true;p=p.parent}return false})()),h=hs[0];
+    if(h&&/^static_shell/.test(h.object.name)){g.position.addScaledVector(nrm,.5-h.distance+.005);done.add(g)}})};/* 벽 뒷면에서 0.5cm */
+  snap();{let n=0;const iv=setInterval(()=>{snap();if(++n>60||done.size>=list.length)clearInterval(iv)},1000)}}).catch(()=>{});
  /* ④ 12/20 재질 톤: 천장 평면 · 천장 몰딩 · 바닥 — 자체 발광을 .20~.22 로 낮추고 조명 받는 비율을 .75~.78 로(실제 조명·그림자가 먹게). 천장 = 벽보다 한 톤 맑은 아이보리(#f2ede5 계열) */
  const toneMat=(m,lit,emi,tn)=>{if(!m||!m.color)return;m.color.setRGB(lit*tn[0],lit*tn[1],lit*tn[2]);if(m.emissive)m.emissive.setRGB(emi*tn[0],emi*tn[1],emi*tn[2]);delete m.userData.lp};
  try{const IVO=[1.05,1.08,1.14]/* 크림 플라스터 맵(#e7dbc6) 위에 곱해 #f2ede5 쪽으로 */,ceilM=S.children.filter(o=>o.isMesh&&o.material&&o.material.map===PLAS&&o.material.emissiveMap===PLAS)[0];

@@ -27,12 +27,23 @@ def nmat(name, c1, c2, scale=(6, 6, 6), noise=4.0, rough=0.7, bump=0.05, emit=0.
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.004; L.new(n1.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
     if emit: b.inputs['Emission Color'].default_value = rgb(c2); b.inputs['Emission Strength'].default_value = emit
     return m
+def imat(name, path, tile=1.2, grain='v', rough=0.7):
+    """12/20 03:41: Dreamina material texture (seamless) instead of procedural noise. grain 'v' = image V runs up the wall, 'h' = along the wall"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sp.inputs['Vector'])
+    ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; L.new(sp.outputs['X'], ad.inputs[0]); L.new(sp.outputs['Y'], ad.inputs[1])   # along the wall, whichever way it faces
+    cb = N.new('ShaderNodeCombineXYZ')
+    a, z = (ad.outputs[0], sp.outputs['Z']) if grain == 'v' else (sp.outputs['Z'], ad.outputs[0])
+    for src, dst in ((a, 'X'), (z, 'Y')):
+        mm = N.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'; mm.inputs[1].default_value = 1/tile; L.new(src, mm.inputs[0]); L.new(mm.outputs[0], cb.inputs[dst])
+    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); L.new(cb.outputs['Vector'], t.inputs['Vector']); L.new(t.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = rough; return m
 M = dict(
-    plaster=nmat('plaster', '#eee8dc', '#fdf9f1', noise=2.2, rough=0.9, bump=0.03),   # 12/19 23:37: same cream as the ceiling (measured in game: ceiling #cec2b2, wall was #bea98d)
+    plaster=imat('plaster', 'art/blender/textures/plaster_wall_1024.jpg', 1.4, 'v', .9),   # 12/20 03:41: Dreamina lime plaster, same cream as before;   # 12/19 23:37: same cream as the ceiling (measured in game: ceiling #cec2b2, wall was #bea98d)
     stone=nmat('stone', '#c4aa86', '#d6be9a', noise=3.0, rough=0.85, bump=0.06, brick=(1.25, 0.46, (math.radians(90), 0, 0))),
-    wood_v=nmat('wood_v', '#6a351d', '#955230', scale=(13, 13, 0.8), noise=3.2, rough=0.4, bump=0.1),
-    wood_h=nmat('wood_h', '#6a351d', '#955230', scale=(0.8, 0.8, 13), noise=3.2, rough=0.4, bump=0.1),
-    wood_x=nmat('wood_x', '#6a351d', '#955230', scale=(0.8, 13, 13), noise=3.2, rough=0.4, bump=0.1),
+    wood_v=imat('wood_v', 'art/blender/textures/walnut_wall_1024.jpg', .6, 'v', .4),
+    wood_h=imat('wood_h', 'art/blender/textures/walnut_wall_1024.jpg', .6, 'h', .4),
+    wood_x=imat('wood_x', 'art/blender/textures/walnut_wall_1024.jpg', .6, 'h', .4),
     iron=nmat('iron', '#1b1614', '#262019', rough=0.5, bump=0.0),
     brass=nmat('brass', '#b08a45', '#caa45a', rough=0.45, bump=0.0),
     white=nmat('white', '#e6e1d6', '#f1ede4', rough=0.6, bump=0.0),

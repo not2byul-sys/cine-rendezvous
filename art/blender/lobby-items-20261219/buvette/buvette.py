@@ -48,16 +48,28 @@ def drawn(name, size, lines, bg='#e9dfc6', rule=None):
         f = ImageFont.truetype('/usr/share/fonts/truetype/liberation/'+font, px); w = d.textlength(txt, font=f); d.text(((size[0]-w)/2, cy-px*.58), txt, font=f, fill=col)
     if rule: d.line([size[0]*.3, rule, size[0]*.7, rule], fill='#a8342c', width=6)
     return load(name, im)
-MT['pic_slate'] = tex('pic_tarifs_board', cut('pic_tarifs_board', (458, 114, 532, 214)), .85); MT['pic_cork'] = tex('pic_programme_board', cut('pic_programme_board', (43, 114, 117, 214)), .9)
+def tarifs():
+    """12/20 02:27: the year is taken off the price board - the title strip is repainted in slate and 'TARIFS' alone is set back in the middle"""
+    k = 8; c = REF.crop((458, 114, 532, 214)); c = c.resize((c.width*k, c.height*k), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=3, percent=120, threshold=2))
+    word = c.crop(((471-458)*k, (117-114)*k, (499-458)*k, (131-114)*k)); slate = c.getpixel(((464-458)*k, (124-114)*k))
+    ImageDraw.Draw(c).rectangle([(463-458)*k, (116-114)*k, (528-458)*k, (132-114)*k], fill=slate); c.paste(word, ((c.width-word.width)//2, (117-114)*k)); return load('pic_tarifs_board', c)
+MT['pic_slate'] = tex('pic_tarifs_board', tarifs(), .85); MT['pic_cork'] = tex('pic_programme_board', cut('pic_programme_board', (43, 114, 117, 214)), .9)
 MT['pic_sign'] = tex('pic_sign', drawn('pic_sign', (1760, 400), [('CINÉ RENDEZ-VOUS', 'LiberationSerif-Bold.ttf', 146, 170, '#3a2218'), ('CINÉMA  ·  COMPTOIR & BUFFET', 'LiberationSans-Bold.ttf', 58, 315, '#3a2218')]), .7)
-MT['pic_card'] = tex('pic_glaces_card', drawn('pic_glaces_card', (480, 340), [('GLACES', 'LiberationSerif-Bold.ttf', 96, 150, '#3a2218')], rule=235), .7)
 # 12/20 02:15: the upper three shelf rows of the back cabinet are the user's close-up of the reference (shelves, pilasters, arches and goods as one picture)
-_c = Image.open('/mnt/user-data/uploads/691260d7-image.png').convert('RGB').crop((14, 45, 836, 392)); _c = _c.resize((_c.width*3, _c.height*3), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2))
+_src = Image.open(os.environ.get('REF_CAB', '/mnt/user-data/uploads/691260d7-image.png')).convert('RGB')
+# 12/20 02:27: the lowest row is hidden behind the counter goods in the reference, so it is a repeat of the third row (same picture, same style) instead of modelled goods
+_c = Image.new('RGB', (822, 347+103)); _c.paste(_src.crop((14, 45, 836, 392)), (0, 0)); _c.paste(_src.crop((14, 289, 836, 392)), (0, 347)); _c = _c.resize((_c.width*3, _c.height*3), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2))
 MT['pic_cab'] = tex('pic_cabinet_shelves', load('pic_cabinet_shelves', _c), .6)
 # 12/20 02:21: counter front (panels + showcase), both arm sides and both cabinet sides are the reference views themselves, laid on flat faces
 MT['pic_front'] = tex('pic_counter_front', cut('pic_counter_front', (81, 278, 496, 377), 6), .5)
 MT['pic_left'] = tex('pic_counter_left', cut('pic_counter_left', (138, 709, 422, 810), 6), .5); MT['pic_right'] = tex('pic_counter_right', cut('pic_counter_right', (729, 709, 1013, 810), 6), .5)
 MT['pic_cabl'] = tex('pic_cabinet_left', cut('pic_cabinet_left', (140, 512, 203, 700), 6), .5); MT['pic_cabr'] = tex('pic_cabinet_right', cut('pic_cabinet_right', (947, 512, 1011, 700), 6), .5)
+_cl = lambda crop, k=4: _src.crop(crop).resize(((crop[2]-crop[0])*k, (crop[3]-crop[1])*k), Image.LANCZOS)
+for nm_, im_ in (('pic_reg', cut('pic_register_front', (83, 220, 138, 273))), ('pic_regl', cut('pic_register_side', (386, 648, 426, 700))), ('pic_regr', cut('pic_register_side_r', (386, 648, 426, 700))),
+                 ('pic_case', load('pic_glass_case', _cl((478, 405, 720, 520)))), ('pic_ice', load('pic_ice_card', _cl((392, 437, 455, 520)))), ('pic_c1', load('pic_small_card_1', _cl((62, 465, 112, 520)))), ('pic_c2', load('pic_small_card_2', _cl((135, 478, 185, 520))))):
+    MT[nm_] = tex(nm_, im_, .6)
+MT['tan'] = tex('waffle_cone', load('waffle_cone', _cl((752, 425, 772, 465), 6)), .7); MT['cookie'] = tex('jar_biscuits', cut('jar_biscuits', (446, 246, 464, 266)), .7)
+TILE = {'waffle_cone': .09, 'jar_biscuits': .14}
 PIC = {}
 def pic4(mk, o, pu, pv):
     """a picture on any flat quad: o = its bottom-left corner, pu = bottom-right, pv = top-left (seen from outside)"""
@@ -128,10 +140,8 @@ for s in (-1, 1):                                                 # panelled woo
     box('wv', s*(CX-.05), s*CX, CY0-.012, CB, ZC0, 2.40); box('inner', s*(CX-.052), s*(CX-.05), CY0+.02, CB-.02, ZC0, 2.36)
 pic4('pic_cabl', (-CX-.004, CB, ZC0), (-CX-.004, CY0-.012, ZC0), (-CX-.004, CB, 2.40)); pic4('pic_cabr', (CX+.004, CY0-.012, ZC0), (CX+.004, CB, ZC0), (CX+.004, CY0-.012, 2.40))
 box('inner', -CX+.05, CX-.05, CY0+.02, CB-.02, 2.36, 2.40)
-box('wx', -CX+.05, CX-.05, CY0-.012, CB-.02, 1.306, 1.334)       # the one modelled shelf: everything above it is the picture
-for x in (-CX+.035, CX-.035, -DV, DV):                             # pilasters on the face, brass capitals
-    box('wv', x-.045, x+.045, CY0-.012, CY0+.02, ZC0, 1.306); box('wx', x-.055, x+.055, CY0-.02, CY0+.02, ZC0, ZC0+.07)
-pic('pic_cab', -CX, CX, CY0-.013, 1.334, 2.40)
+box('wx', -CX, CX, CY0-.02, CB, ZC0, 1.0)                        # plain base under the pictured shelves
+pic('pic_cab', -CX, CX, CY0-.013, 1.0, 2.40)
 box('wx', -CX, CX, CY0-.012, CB, 2.40, 2.425)
 for (z0, z1, e) in ((2.425, 2.44, .02), (2.44, 2.458, .045), (2.458, 2.47, .065)):                                                    # cornice either side of the centre block (the back stays flat)
     for s in (-1, 1): box('wx', s*.70, s*(CX+e), CY0-.012-e, CB, z0, z1)
@@ -148,28 +158,24 @@ def bottle(x, y, z, mk='green', h=.21):
 def pack(x, y, z, w, h, mk, d=.07):
     box(mk, x-w/2, x+w/2, y-d/2, y+d/2, z, z+h); box('paper', x-w/2+.012, x+w/2-.012, y-d/2-.002, y-d/2, z+h*.3, z+h*.7)
 YS = CY0+.16; ROWS = (ZC0, 1.334, 1.614, 1.904)
-for s in (-1, 1):
-    for k, x in enumerate((s*.905, s*1.085)): jar(x, YS, ROWS[0], fill=('pink', 'white', 'mint', 'yellow')[(k+(s > 0)) % 4])
-cyl('blue', (-.55, YS), .05, ROWS[0], ROWS[0]+.09, 10); bottle(-.36, YS, ROWS[0], 'yellow', .2); pack(-.16, YS, ROWS[0], .15, .2, 'paper'); jar(.6, YS, ROWS[0], .07, .19, 'yellow')
 # ---- on the counter (front run)
 ZT = .95; yc = YF+.34
-x = -1.42                                                          # brass cash register
-box('brass', x-.18, x+.18, yc-.16, yc+.16, ZT, ZT+.09); yprism('brass', [(x-.17, ZT+.09), (x+.17, ZT+.09), (x+.17, ZT+.2), (x-.17, ZT+.2)][::-1], yc-.02, yc+.15)
-raw('brass', [(x-.17, yc-.15, ZT+.09), (x+.17, yc-.15, ZT+.09), (x+.17, yc-.02, ZT+.2), (x-.17, yc-.02, ZT+.2), (x-.17, yc-.02, ZT+.09), (x+.17, yc-.02, ZT+.09)], [(0, 1, 2, 3), (0, 3, 4), (1, 5, 2)])
-box('brass', x-.13, x+.13, yc+.02, yc+.13, ZT+.2, ZT+.31); box('inner', x-.1, x+.1, yc+.018, yc+.02, ZT+.225, ZT+.285); box('brass', x-.15, x+.15, yc, yc+.15, ZT+.31, ZT+.33)
-for (cx_, w) in ((-1.03, .1), (-.9, .1)): box('paper', cx_-w/2, cx_+w/2, yc-.06, yc-.05, ZT, ZT+.12); box('red', cx_-w/2+.012, cx_+w/2-.012, yc-.062, yc-.06, ZT+.07, ZT+.1)
-box('cream', -.2, .04, yc-.07, yc-.06, ZT, ZT+.17); pic('pic_card', -.2, .04, yc-.071, ZT, ZT+.17)   # "GLACES" card
+x = -1.42                                                          # cash register: a plain brass block carrying the reference's front and side views
+box('brass', x-.2, x+.2, yc-.14, yc+.14, ZT, ZT+.38); pic('pic_reg', x-.2, x+.2, yc-.142, ZT, ZT+.385)
+pic4('pic_regl', (x-.202, yc+.14, ZT), (x-.202, yc-.14, ZT), (x-.202, yc+.14, ZT+.38)); pic4('pic_regr', (x+.202, yc-.14, ZT), (x+.202, yc+.14, ZT), (x+.202, yc-.14, ZT+.38))
+box('paper', -1.08, -.97, yc-.06, yc-.05, ZT, ZT+.12); pic('pic_c1', -1.08, -.97, yc-.061, ZT, ZT+.12); box('paper', -.93, -.82, yc-.06, yc-.05, ZT, ZT+.092); pic('pic_c2', -.93, -.82, yc-.061, ZT, ZT+.092)
+box('cream', -.2, -.01, yc-.07, yc-.06, ZT, ZT+.25); pic('pic_ice', -.2, -.01, yc-.071, ZT, ZT+.25)   # ice-cream card
 x0, x1, y0, y1, zt = .11, .78, yc-.17, yc+.17, ZT+.32              # glass case with macarons
 for (p, q, a, b) in ((x0, x1, y0, y0+.014), (x0, x1, y1-.014, y1), (x0, x0+.014, y0, y1), (x1-.014, x1, y0, y1)): box('brass', p, q, a, b, ZT, ZT+.03); box('brass', p, q, a, b, zt-.014, zt)
 for (cx_, cy_) in ((x0, y0), (x1-.012, y0), (x0, y1-.012), (x1-.012, y1-.012)): box('brass', cx_, cx_+.012, cy_, cy_+.012, ZT+.03, zt-.014)
-box('glass', x0+.012, x1-.012, y0+.004, y0+.008, ZT+.03, zt-.014); box('glass', x0+.012, x1-.012, y1-.008, y1-.004, ZT+.03, zt-.014); box('glass', x0+.004, x0+.008, y0+.012, y1-.012, ZT+.03, zt-.014); box('glass', x1-.008, x1-.004, y0+.012, y1-.012, ZT+.03, zt-.014); box('glass', x0, x1, y0, y1, zt, zt+.004)
+pic('pic_case', x0, x1, y0-.002, ZT, zt+.004); box('glass', x0+.012, x1-.012, y1-.008, y1-.004, ZT+.03, zt-.014); box('glass', x0+.004, x0+.008, y0+.012, y1-.012, ZT+.03, zt-.014); box('glass', x1-.008, x1-.004, y0+.012, y1-.012, ZT+.03, zt-.014); box('glass', x0, x1, y0, y1, zt, zt+.004)
 box('tray', x0+.02, x1-.02, y0+.02, y1-.02, ZT+.03, ZT+.042)
 for r_ in range(3):
     for k in range(7): cyl(('pink', 'mint', 'yellow', 'white', 'choc')[(k+r_) % 5], (x0+.07+k*.088, y0+.075+r_*.095), .03, ZT+.042, ZT+.075, 8)
 x = .95                                                            # ice-cream cones in a brass stand
 lathe('brass', [(0, 0), (.07, 0), (.07, .012), (.012, .02), (.012, .16), (0, .16)], (x, yc, ZT), 10); box('brass', x-.11, x+.11, yc-.035, yc+.035, ZT+.15, ZT+.162)
 for k in (-1, 0, 1): lathe('tan', [(0, 0), (.036, .19), (0, .19)], (x+k*.075, yc, ZT+.1), 8)
-for (x, r) in ((1.22, .085), (1.44, .08)): jar(x, yc, ZT, r, .24, 'tan')   # biscuit jars
+for (x, r) in ((1.22, .085), (1.44, .08)): jar(x, yc, ZT, r, .24, 'cookie')   # biscuit jars
 # ---- side boards, swung a little forward on the cabinet sides
 def board(s, mk):
     XF[0] = Matrix.Translation((s*(CX+.03), CB-.04, 0)) @ Matrix.Rotation(-s*math.radians(16), 4, 'Z')
@@ -206,6 +212,7 @@ for o in (body, glass):
             if abs(nrm.dot(g)) > .9: g = Vector((1, 0, 0)) if abs(nrm.x) < .9 else Vector((0, 1, 0))
             a = nrm.cross(g).normalized(); sc = (.42, 1.5)
         elif nm == 'counter_marble': g = Vector((0, 1, 0)) if abs(nrm.y) < .9 else Vector((0, 0, 1)); a = nrm.cross(g).normalized(); sc = (1.3, 1.3)
+        elif nm in TILE: g = Vector((0, 0, 1)) if abs(nrm.z) < .9 else Vector((0, 1, 0)); a = nrm.cross(g).normalized(); sc = (TILE[nm], TILE[nm])
         elif nm in PIC:
             o_, u_, v_ = PIC[nm]
             for li in p.loop_indices: co = o.data.vertices[o.data.loops[li].vertex_index].co-o_; ul.data[li].uv = (co.dot(u_)/u_.length_squared, co.dot(v_)/v_.length_squared)

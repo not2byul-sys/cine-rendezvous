@@ -35,6 +35,29 @@ MT = dict(wv=tex('mahogany_upright', WOOD, .4), wx=tex('mahogany_along_x', WOOD,
           paper=flat('paper_cream', '#efe6cf', .8), red=flat('label_red', '#a8342c', .7), pink=flat('candy_pink', '#e7a7b4', .6), mint=flat('candy_mint', '#aed6c2', .6), yellow=flat('candy_yellow', '#ecd27a', .6), white=flat('candy_white', '#f3efe6', .6),
           choc=flat('chocolate', '#4b2a1a', .5), tan=flat('biscuit_tan', '#c99a5e', .7), green=flat('bottle_green', '#3f5a3c', .25), amber=flat('bottle_amber', '#7a4a1e', .25), blue=flat('tin_blue', '#3f6a86', .5), tray=flat('showcase_tray', '#d9c79e', .5),
           lit=flat('showcase_inside', '#e9dcba', .8, 0, '#4a4230'), globe=flat('globe_lamp', '#fbf3e2', .4, 0, '#d8ceb8'), glass=flat('buvette_glass', '#eef3f2', .03))
+# ---- flat graphics are image textures, not modelled lettering (12/20 02:14): the two boards are cut out of the reference sheet, the sign and the card are drawn at full sharpness
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+REF = Image.open(os.environ.get('REF', '/mnt/user-data/uploads/a9f4bc9f-image.png')).convert('RGB')
+def load(name, pil):
+    pil.save(OUT+name+'.png'); im = bpy.data.images.load(OUT+name+'.png'); im.pack(); return im
+def cut(name, crop, k=8):
+    c = REF.crop(crop); c = c.resize((c.width*k, c.height*k), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=3, percent=120, threshold=2)); return load(name, c)
+def drawn(name, size, lines, bg='#e9dfc6', rule=None):
+    im = Image.new('RGB', size, bg); d = ImageDraw.Draw(im); d.rectangle([10, 10, size[0]-11, size[1]-11], outline='#6b4a2e', width=4)
+    for (txt, font, px, cy, col) in lines:
+        f = ImageFont.truetype('/usr/share/fonts/truetype/liberation/'+font, px); w = d.textlength(txt, font=f); d.text(((size[0]-w)/2, cy-px*.58), txt, font=f, fill=col)
+    if rule: d.line([size[0]*.3, rule, size[0]*.7, rule], fill='#a8342c', width=6)
+    return load(name, im)
+MT['pic_slate'] = tex('pic_tarifs_board', cut('pic_tarifs_board', (458, 114, 532, 214)), .85); MT['pic_cork'] = tex('pic_programme_board', cut('pic_programme_board', (43, 114, 117, 214)), .9)
+MT['pic_sign'] = tex('pic_sign', drawn('pic_sign', (1760, 400), [('CINÉ RENDEZ-VOUS', 'LiberationSerif-Bold.ttf', 146, 170, '#3a2218'), ('CINÉMA  ·  COMPTOIR & BUFFET', 'LiberationSans-Bold.ttf', 58, 315, '#3a2218')]), .7)
+MT['pic_card'] = tex('pic_glaces_card', drawn('pic_glaces_card', (480, 340), [('GLACES', 'LiberationSerif-Bold.ttf', 96, 150, '#3a2218')], rule=235), .7)
+# 12/20 02:15: the upper three shelf rows of the back cabinet are the user's close-up of the reference (shelves, pilasters, arches and goods as one picture)
+_c = Image.open('/mnt/user-data/uploads/691260d7-image.png').convert('RGB').crop((14, 45, 836, 392)); _c = _c.resize((_c.width*3, _c.height*3), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2))
+MT['pic_cab'] = tex('pic_cabinet_shelves', load('pic_cabinet_shelves', _c), .6)
+PIC = {}
+def pic(mk, x0, x1, y, z0, z1):
+    """a picture on a quad facing the front; its UVs are taken from the quad itself"""
+    M = XF[0]; o = M @ Vector((x0, y, z0)); PIC[MT[mk].name] = (o, (M @ Vector((x1, y, z0)))-o, (M @ Vector((x0, y, z1)))-o); raw(mk, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 1, 2, 3)])
 gb = MT['glass'].node_tree.nodes['Principled BSDF']; gb.inputs['Transmission Weight'].default_value = 1.0; gb.inputs['IOR'].default_value = 1.05; gb.inputs['Alpha'].default_value = .22
 GRAIN = dict(mahogany_upright=Vector((0, 0, 1)), mahogany_along_x=Vector((1, 0, 0)), mahogany_along_y=Vector((0, 1, 0)))
 BUF = {}; XF = [Matrix.Identity(4)]
@@ -132,19 +155,15 @@ for s in (-1, 1):                                                 # panelled woo
     for (p, q, z0, z1) in ((CY0+.05, CB-.06, 1.1, 1.125), (CY0+.05, CB-.06, 2.25, 2.275), (CY0+.05, CY0+.075, 1.125, 2.25), (CB-.085, CB-.06, 1.125, 2.25)): box('wy' if abs(p-q) > .1 else 'wv', s*CX, s*(CX+.012), p, q, z0, z1)
     box('wv', s*CX, s*(CX+.006), CY0+.11, CB-.12, 1.17, 2.2)
 box('inner', -CX+.05, CX-.05, CY0+.02, CB-.02, 2.36, 2.40)
-for z in (1.32, 1.60, 1.89): box('wx', -CX+.05, CX-.05, CY0+.03, CB-.02, z-.014, z+.014)
+box('wx', -CX+.05, CX-.05, CY0-.012, CB-.02, 1.306, 1.334)       # the one modelled shelf: everything above it is the picture
 for x in (-CX+.035, CX-.035, -DV, DV):                             # pilasters on the face, brass capitals
-    box('wv', x-.045, x+.045, CY0-.012, CY0+.02, ZC0, 2.40); box('brass', x-.05, x+.05, CY0-.018, CY0+.02, 2.13, 2.19); box('wx', x-.055, x+.055, CY0-.02, CY0+.02, ZC0, ZC0+.07)
-for s in (-1, 1):                                                 # arched heads over the side bays
-    a, b = s*(DV+.045), s*(CX-.08); a, b = min(a, b), max(a, b); cxm = (a+b)/2; rr = (b-a)/2; n = 10
-    P = [(a, 2.40), (a, 2.0)]+[(cxm-rr*math.cos(math.pi*k/n), 2.0+.19*math.sin(math.pi*k/n)) for k in range(n+1)]+[(b, 2.40)]
-    yprism('wx', P[::-1], CY0-.006, CY0+.02)
-box('wx', -DV+.045, DV-.045, CY0-.006, CY0+.02, 2.205, 2.40)       # straight head over the middle bay
+    box('wv', x-.045, x+.045, CY0-.012, CY0+.02, ZC0, 1.306); box('wx', x-.055, x+.055, CY0-.02, CY0+.02, ZC0, ZC0+.07)
+pic('pic_cab', -CX, CX, CY0-.013, 1.334, 2.40)
 box('wx', -CX, CX, CY0-.012, CB, 2.40, 2.425)
 for (z0, z1, e) in ((2.425, 2.44, .02), (2.44, 2.458, .045), (2.458, 2.47, .065)):                                                    # cornice either side of the centre block (the back stays flat)
     for s in (-1, 1): box('wx', s*.70, s*(CX+e), CY0-.012-e, CB, z0, z1)
 box('wx', -.70, .70, CY0-.10, CB, 2.22, 2.585); box('wx', -.72, .72, CY0-.115, CB, 2.585, 2.60)                              # raised centre block carrying the sign
-box('cream', -.615, .615, CY0-.108, CY0-.10, 2.265, 2.545)
+box('cream', -.615, .615, CY0-.108, CY0-.10, 2.265, 2.545); pic('pic_sign', -.615, .615, CY0-.109, 2.265, 2.545)
 for s in (-1, 1):                                                 # globe lamps on short brass stems
     c = (s*.86, CY0+.2, 2.47); lathe('brass', [(0, 0), (.04, 0), (.045, .012), (.016, .024), (.014, .05), (.03, .058), (0, .06)], c, 12); lathe('globe', [(0, .055)]+[(.085*math.sin(math.pi*k/8), .14-.085*math.cos(math.pi*k/8)) for k in range(1, 8)]+[(0, .225)], c, 14)
 # ---- goods on the shelves
@@ -157,16 +176,7 @@ def pack(x, y, z, w, h, mk, d=.07):
     box(mk, x-w/2, x+w/2, y-d/2, y+d/2, z, z+h); box('paper', x-w/2+.012, x+w/2-.012, y-d/2-.002, y-d/2, z+h*.3, z+h*.7)
 YS = CY0+.16; ROWS = (ZC0, 1.334, 1.614, 1.904)
 for s in (-1, 1):
-    for ri, z in enumerate(ROWS):
-        for k, x in enumerate((s*.905, s*1.085)): jar(x, YS, z, fill=('pink', 'white', 'mint', 'yellow')[(ri+k+(s > 0)) % 4])
-for k in range(3): pack(-.52+k*.2, YS, ROWS[3], .13, .1, ('paper', 'tan', 'paper')[k])
-for k in range(3): pack(.2+k*.17, YS, ROWS[3], .09, .14, ('tan', 'paper', 'tan')[k])
-for k in range(2): pack(-.55+k*.14, YS, ROWS[2], .09, .13, ('tan', 'red')[k])
-pack(-.25, YS, ROWS[2], .16, .06, 'red')
-for k in range(6): bottle(.0+k*.085, YS, ROWS[2], 'green', .22)
-for k in range(5): bottle(-.56+k*.09, YS, ROWS[1], ('amber', 'green')[k % 2], .22)
-for k in range(4): cyl(('red', 'blue', 'yellow', 'tan')[k], (-.02+k*.11, YS), .04, ROWS[1], ROWS[1]+.11, 10)
-jar(.55, YS, ROWS[1], .07, .19, 'white')
+    for k, x in enumerate((s*.905, s*1.085)): jar(x, YS, ROWS[0], fill=('pink', 'white', 'mint', 'yellow')[(k+(s > 0)) % 4])
 cyl('blue', (-.55, YS), .05, ROWS[0], ROWS[0]+.09, 10); bottle(-.36, YS, ROWS[0], 'yellow', .2); pack(-.16, YS, ROWS[0], .15, .2, 'paper'); jar(.6, YS, ROWS[0], .07, .19, 'yellow')
 # ---- on the counter (front run)
 ZT = .95; yc = YF+.34
@@ -175,7 +185,7 @@ box('brass', x-.18, x+.18, yc-.16, yc+.16, ZT, ZT+.09); yprism('brass', [(x-.17,
 raw('brass', [(x-.17, yc-.15, ZT+.09), (x+.17, yc-.15, ZT+.09), (x+.17, yc-.02, ZT+.2), (x-.17, yc-.02, ZT+.2), (x-.17, yc-.02, ZT+.09), (x+.17, yc-.02, ZT+.09)], [(0, 1, 2, 3), (0, 3, 4), (1, 5, 2)])
 box('brass', x-.13, x+.13, yc+.02, yc+.13, ZT+.2, ZT+.31); box('inner', x-.1, x+.1, yc+.018, yc+.02, ZT+.225, ZT+.285); box('brass', x-.15, x+.15, yc, yc+.15, ZT+.31, ZT+.33)
 for (cx_, w) in ((-1.03, .1), (-.9, .1)): box('paper', cx_-w/2, cx_+w/2, yc-.06, yc-.05, ZT, ZT+.12); box('red', cx_-w/2+.012, cx_+w/2-.012, yc-.062, yc-.06, ZT+.07, ZT+.1)
-box('cream', -.2, .04, yc-.07, yc-.06, ZT, ZT+.17)                 # "GLACES" card
+box('cream', -.2, .04, yc-.07, yc-.06, ZT, ZT+.17); pic('pic_card', -.2, .04, yc-.071, ZT, ZT+.17)   # "GLACES" card
 x0, x1, y0, y1, zt = .11, .78, yc-.17, yc+.17, ZT+.32              # glass case with macarons
 for (p, q, a, b) in ((x0, x1, y0, y0+.014), (x0, x1, y1-.014, y1), (x0, x0+.014, y0, y1), (x1-.014, x1, y0, y1)): box('brass', p, q, a, b, ZT, ZT+.03); box('brass', p, q, a, b, zt-.014, zt)
 for (cx_, cy_) in ((x0, y0), (x1-.012, y0), (x0, y1-.012), (x1-.012, y1-.012)): box('brass', cx_, cx_+.012, cy_, cy_+.012, ZT+.03, zt-.014)
@@ -188,16 +198,13 @@ lathe('brass', [(0, 0), (.07, 0), (.07, .012), (.012, .02), (.012, .16), (0, .16
 for k in (-1, 0, 1): lathe('tan', [(0, 0), (.036, .19), (0, .19)], (x+k*.075, yc, ZT+.1), 8)
 for (x, r) in ((1.22, .085), (1.44, .08)): jar(x, yc, ZT, r, .24, 'tan')   # biscuit jars
 # ---- side boards, swung a little forward on the cabinet sides
-def board(s, face, inner_fn):
+def board(s, mk):
     XF[0] = Matrix.Translation((s*(CX+.03), CB-.04, 0)) @ Matrix.Rotation(-s*math.radians(16), 4, 'Z')
     a, b = (0, .66) if s > 0 else (-.66, 0)
-    box('wv', a, b, -.03, 0, 1.32, 2.18); box(face, a+.045, b-.045, -.036, -.03, 1.365, 2.135); inner_fn(a+.045, b-.045); XF[0] = Matrix.Identity(4)
-def cork(a, b):
-    box('cream', a+.04, b-.04, -.04, -.036, 2.0, 2.1)
-    for i, (px, pz, w, h, mk) in enumerate(((.05, 1.66, .2, .28, 'paper'), (.3, 1.68, .2, .27, 'cream'), (.06, 1.42, .19, .2, 'red'), (.31, 1.41, .2, .22, 'paper'))): box(mk, a+px, a+px+w, -.042, -.036, pz, pz+h)
-def slate(a, b):
-    for i in range(9): w = (.34, .3, .37, .28, .36, .31, .35, .27, .33)[i]; z = 1.93-i*.058; box('chalk', a+.04, a+.04+w, -.039, -.036, z, z+.014); box('chalk', b-.13, b-.04, -.039, -.036, z, z+.014)
-board(-1, 'cork', cork); board(1, 'slate', slate)
+    box('wv', a, b, -.03, 0, 1.32, 2.18); pic(mk, a+.045, b-.045, -.031, 1.365, 2.135)
+    for (p, q, z0, z1) in ((a, b, 1.32, 1.365), (a, b, 2.135, 2.18), (a, a+.045, 1.365, 2.135), (b-.045, b, 1.365, 2.135)): box('wx' if abs(p-q) > .1 else 'wv', p, q, -.042, -.03, z0, z1)   # raised frame round the picture
+    XF[0] = Matrix.Identity(4)
+board(-1, 'pic_cork'); board(1, 'pic_slate')
 
 # ---------------- build, lettering, UVs ----------------
 def build(name, keys):
@@ -213,13 +220,6 @@ serif = bpy.data.fonts.load('/usr/share/fonts/truetype/liberation/LiberationSeri
 def text(s, font, size, loc, mk, rotz=0.0, space=1.0):
     bpy.ops.object.text_add(); t = bpy.context.active_object; t.data.body = s; t.data.font = font; t.data.size = size; t.data.extrude = .0015; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'; t.data.space_character = space; t.data.resolution_u = 2
     bpy.ops.object.convert(target='MESH'); t = bpy.context.active_object; t.matrix_world = Matrix.Translation(loc) @ Matrix.Rotation(rotz, 4, 'Z') @ Matrix.Rotation(math.pi/2, 4, 'X'); t.data.materials.append(MT[mk]); T.append(t)
-text('CINÉ RENDEZ-VOUS', serif, .115, (0, CY0-.1098, 2.435), 'ink', 0, 1.05); text('CINÉMA  ·  COMPTOIR & BUFFET', sans, .046, (0, CY0-.1098, 2.318), 'ink', 0, 1.1)
-text('GLACES', serif, .05, (-.08, yc-.0715, ZT+.09), 'ink')
-for s, word, mk, zz in ((-1, 'AU PROGRAMME', 'ink', 2.05), (1, 'TARIFS 1965', 'chalk', 2.05)):
-    M = Matrix.Translation((s*(CX+.03), CB-.04, 0)) @ Matrix.Rotation(-s*math.radians(16), 4, 'Z'); p = M @ Vector((s*.33, -.0415, zz)); text(word, sans, .05, tuple(p), mk, -s*math.radians(16))
-bpy.ops.object.select_all(action='DESELECT')
-for t in T: t.select_set(True)
-body.select_set(True); bpy.context.view_layer.objects.active = body; bpy.ops.object.join()
 for o in (body, glass):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
@@ -233,6 +233,10 @@ for o in (body, glass):
             if abs(nrm.dot(g)) > .9: g = Vector((1, 0, 0)) if abs(nrm.x) < .9 else Vector((0, 1, 0))
             a = nrm.cross(g).normalized(); sc = (.42, 1.5)
         elif nm == 'counter_marble': g = Vector((0, 1, 0)) if abs(nrm.y) < .9 else Vector((0, 0, 1)); a = nrm.cross(g).normalized(); sc = (1.3, 1.3)
+        elif nm in PIC:
+            o_, u_, v_ = PIC[nm]
+            for li in p.loop_indices: co = o.data.vertices[o.data.loops[li].vertex_index].co-o_; ul.data[li].uv = (co.dot(u_)/u_.length_squared, co.dot(v_)/v_.length_squared)
+            continue
         else: continue
         for li in p.loop_indices: co = o.data.vertices[o.data.loops[li].vertex_index].co; ul.data[li].uv = (co.dot(a)/sc[0], co.dot(g)/sc[1])
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)

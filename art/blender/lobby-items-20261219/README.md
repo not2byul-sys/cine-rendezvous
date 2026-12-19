@@ -82,3 +82,10 @@ ITEM=rack python3 items_a.py           # bistro | pastry
   부품: `static_sconce_body`, `static_sconce_glass`(세로 홈 튤립 갓 2개, 자체 발광 재질).
 - `lights/` — 제작 스크립트(`WHICH=chandelier|sconce python3 lights.py`), 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음. 실제 조명(빛)은 들어 있지 않고 모양만 있음.
 - 12/20 01:06: 유리의 노란 기를 뺌 — 거의 중성인 부드러운 흰색, 전구 높이가 가장 밝고 위·아래로 옅어지는 발광 텍스처(`opal_glow`). 미리보기 `lights/lights-soft-white-preview.jpg`.
+
+## stair (12/20 01:23)
+
+- `models/stair.glb` — 로비 계단 + 난간. 참고: `stair/reference_lobby_frontal.jpg`. 삼각형 11,692, 재질 8, 0.93 MB.
+- **게임 좌표 그대로** 만들었음(원점 0,0,0 · 회전 · 배율 없이 놓으면 기존 계단 자리): x 6.85~8.80, z 5.8(아래)~2.0(위), 16단 · 높이 4.2 (`index.html` 의 `ST` · `stairs()` 와 같은 값). 첫 단만 앞으로 0.2, 옆으로 0.32 + 둥근 끝(z 6.04, x 6.30 까지).
+- 부품: `static_stair_body`(원목 디딤판 · 챌판, 버건디 카펫, 막힌 옆판, 옆 삼각 벽 + 징두리, 벽 쪽 경사 징두리), `static_stair_rail`(철 난간살, 원목 손잡이, 아래 선반 기둥, 위 사각 기둥).
+- `stair/` — 제작 스크립트, 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음.

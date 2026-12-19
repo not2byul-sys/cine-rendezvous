@@ -90,6 +90,23 @@ def lathe(profile,mat,seg=40,a0=0,a1=360,loc=(0,0,0)):
         k2=(k+1)%S_ if full else k+1
         for i in range(n-1): F.append((k*n+i,k2*n+i,k2*n+i+1,k*n+i+1))
     return mesh_from(V,F,mat,0,'lathe')
+
+def flatten_for_export():
+    """glTF cannot carry Blender's procedural wood grain: replace it by the grain's mid colour so the file is brown (not white) before baking. Returns what to re-link."""
+    saved=[]
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        b=m.node_tree.nodes.get('Principled BSDF')
+        if not b: continue
+        inp=b.inputs['Base Color']
+        if inp.is_linked:
+            l=inp.links[0]; src=l.from_socket; node=l.from_node; col=None
+            if node.type=='VALTORGB':
+                e=node.color_ramp.elements; col=[(e[0].color[i]+e[len(e)-1].color[i])/2 for i in range(3)]+[1.0]
+            m.node_tree.links.remove(l)
+            if col: inp.default_value=col
+            saved.append((m,src,inp))
+    return saved
 def render(name,scale,tz,az=45,el=29,res=(900,900),ground='#e9e2d6',S=40):
     bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,0)); g=bpy.context.active_object; g.data.materials.append(flat('ground',ground,.9))
     w=bpy.data.worlds.new('w'); scn.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs['Color'].default_value=rgb('#efe9df'); bg.inputs['Strength'].default_value=.85
@@ -101,4 +118,5 @@ def render(name,scale,tz,az=45,el=29,res=(900,900),ground='#e9e2d6',S=40):
     e=math.radians(el); a=math.radians(az); d=14; loc=(-d*math.cos(e)*math.sin(a),-d*math.cos(e)*math.cos(a),tz+d*math.sin(e)); co.location=loc; co.rotation_euler=(Vector((0,0,tz))-Vector(loc)).to_track_quat('-Z','Y').to_euler()
     scn.render.filepath='/tmp/items/'+name+'.png'; bpy.ops.render.render(write_still=True)
     print('TRIS',name,sum(len(p.vertices)-2 for o in ALL for p in o.data.polygons))
+    flatten_for_export()
     g.hide_render=True; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ALL]; bpy.ops.export_scene.gltf(filepath='/tmp/items/'+name+'.glb',export_format='GLB',use_selection=True,export_apply=True)

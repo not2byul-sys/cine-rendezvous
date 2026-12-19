@@ -85,7 +85,7 @@ elif ITEM=='borne':
 elif ITEM=='cafe':
     # measured from the reference: front run 3.4 m, left run 2.7 m, body+top .97 m, big rounded near corner (r .6), run depth .75
     WR=wood('wood_r','#6d3218','#93502c','Z',.4); WRd=wood('wood_rd','#5a2812','#7c4022','Z',.4); ST=flat('stone_c','#a8978a',.4); GD=flat('gold_c','#c9a04e',.35,1); SL=flat('steel_c','#b9b7b3',.3,.35)
-    LX,LY=3.4,2.7; x0,y0=-LX/2,-LY/2; x1,y1=LX/2,LY/2; RD=.75; RC=.6; H=.93
+    LX,LY=3.4,2.7; x0,y0=-LX/2,-LY/2; x1,y1=LX/2,LY/2; RD=.75; RC=.6; H=.915   # counter top = H+.035 = 0.95 m, the shared counter height with the confiserie (12/19 22:54)
     def body(xa,xb,ya,yb):
         box(xa,xb,ya,yb,0,.09,GD,.006); box(xa+.012,xb-.012,ya+.012,yb-.012,.09,H-.09,WR,.003)
         for i,(e,z) in enumerate(((.0,H-.09),(.012,H-.06),(.024,H-.03))): box(xa-e,xb+e,ya-e,yb+e,z,z+.03,GD,.006)
@@ -167,7 +167,7 @@ elif ITEM=='cafe':
     box(ex+.3,ex+.56,y0+.2,y0+.42,TZ,TZ+.06,flat('caddy','#3b2a2a',.5),.01)
     for q in range(3): box(ex+.33+q*.075,ex+.39+q*.075,y0+.23,y0+.39,TZ+.06,TZ+.17,M['cream'] if q!=1 else flat('caddy2','#4a3636',.5),.006)
     # back display cabinet behind the back run: closed panelled cupboards below, three open shelves above, crown with the CAFÉ sign
-    bx0,bx1=x0,x0+3.0; by0,by1=y1+.06,y1+.5; BH=2.35; CB=.98
+    bx0,bx1=x0,x0+3.0; by0,by1=y1+.06,y1+.5; BH=2.35; CB=.915
     box(bx0,bx1,by0,by1,0,.09,GD,.006); box(bx0+.012,bx1-.012,by0+.012,by1,.09,CB,WR,.003); box(bx0-.02,bx1+.02,by0-.03,by1,CB,CB+.035,ST,.006)
     for k in range(4): a=bx0+.08+k*.72; bead(a,a+.64,.17,CB-.1,'y',by0+.024)
     box(bx0,bx1,by1-.03,by1,CB+.035,BH,WRd,0)                                                     # back board

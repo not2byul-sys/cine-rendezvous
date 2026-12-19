@@ -121,11 +121,6 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 
 - 03:25 에 올린 "사진판" 버전(매표소 · 트리 · 원형 소파를 사진으로 덮은 것, SALLE 1 평판 문)은 지시를 잘못 이해한 것이라 지우고 입체 버전을 원래 이름으로 되돌림(git 기록에는 남음).
 
-## 질감 텍스처 (12/20 03:37~) — 형태는 그대로, 재질만
+## 질감 텍스처 되돌림 (12/20 04:13)
 
-- 드리미나(Seedream 5.5, 2K)로 만든 이어붙는 질감 7장(`materials/*_1024.jpg`): 호두나무 원목, 버건디 벨벳, 전나무 잎, 미장, 크림 · 베이지 대리석. 밝기 변형은 같은 그림을 밝게/어둡게 한 것.
-- `materials/retex.py` 로 기존 모델의 해당 재질만 바꿈(재질 이름 → 질감, 면 방향 기준 투영):
-  - `models/billetterie_v2.glb` — walnut · walnut_dark → 호두나무. 형태 · BILLETTERIE 입체 글자 그대로.
-  - `models/borne.glb` — velvet_c · velvet_cd → 벨벳, walnut → 호두나무.
-  - `xmas_tree_1965/xmas_tree_1965.glb` — fir_a/b/c → 전나무 잎(밝기 3단계). 장식 · 전구 · 별 그대로.
-- 벽 · 바닥 · SALLE 1 문은 게임 브랜치 `feat/salon-wall-door-20261219` 에 반영.
+- 03:37 에 매표소 · 원형 소파 · 트리에 입힌 드리미나 질감(얼룩 · 억지 밝기 조정으로 품질 저하)을 되돌림. 세 모델은 질감 이전 입체 버전 그대로. 질감 이미지 · 스크립트(`materials/`)도 뺌(git 기록에는 남음).

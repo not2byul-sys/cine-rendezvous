@@ -116,3 +116,11 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 - 높이는 매점(buvette)과 맞춤: 매대 상판 0.95 m, 뒤 진열장 처마 2.47 m(간판 장식 끝 2.76 m). 가로 배율은 이미지 그대로(0.00131 m/px), 뒤 진열장 그림만 세로로 18% 늘림.
 - 크기: 폭 3.70 × 깊이 2.10(의자 포함 2.71) m. 매대 깊이 0.60, 통로 0.95, 뒤 진열장 깊이 0.55(아래) / 0.40(위). 원점 = 바닥 중심, 정면 = +z(glTF), 뒷면 평면.
 - 부품: `static_cafe_body`, `static_cafe_pics`. 기존 `models/cafe.glb` 는 그대로 둠.
+
+## 텍스처 버전 4종 (12/20 03:25) — 원래 참고 이미지 그대로(업스케일 없음)
+
+- 스크립트 `textured_20261220/tex4.py` (`WHICH=booth|tree|borne|salle1`), 미리보기 `textured_20261220/four-textured-preview.jpg`.
+- `models/billetterie_v2.glb` — 매표소. 기존 형태에 4면도(정면 · 뒤 · 좌 · 우)를 면 방향별로 투영. 입체 BILLETTERIE 글자는 빼고 그림 글자를 씀, 지붕 윗면은 돔 나무 띠. 유리는 거의 투명(0.08). 0.52 MB. 이전 입체 버전은 `models/billetterie_v2_3d.glb`.
+- `xmas_tree_1965/xmas_tree_1965.glb` — 트리. 십자로 엇갈린 판 2장(4면) + 4면도 사진(배경 투명). 2.42 m, 1.2 MB. `tree_star` · `tree_light_001~180` 없음(그림에 포함). 이전 입체 버전은 `xmas_tree_1965_3d.glb`.
+- `models/borne.glb` — 원형 소파(+ 원형 러그). 참고 사진 1장을 비스듬히 위(30°)에서 투영, 뒤쪽은 앞을 대칭으로 씀. 노드 `static_borne_sofa`. 이전 버전은 `models/borne_3d.glb`.
+- `models/salle1_door.glb` — SALLE 1 문(신규). 입면도 오른쪽 문 사진을 입힌 평판. 게임의 `media/models/salle1_door.glb` 와 같은 크기 · 노드 이름(`static_salle1_frame`, `door_salle1_L/R`, 경첩선 x ∓1.44, 문짝 y +0.15). 0.18 MB.

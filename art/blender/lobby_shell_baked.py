@@ -1,4 +1,4 @@
-"""Lobby shell (walls + floor border) per Figma 38:82 front/rear views -> /tmp/door/out/lobby_shell.glb
+"""Lobby shell (walls + floor border) per Figma 38:82 + 12/19 entrance reference -> /tmp/door/out/lobby_shell.glb
 Game coords (x, y up, z); Blender = (x, -z, y). Inner wall faces: west x=-8.8, east x=+8.8, entrance z=19.85, back (under mezzanine) z=2.0.
 Each wall is one object with its own baked texture: colour x soft contact shading under a neutral white sky (no lamps), so the game's own lighting sets the mood."""
 import bpy, math, os, bmesh
@@ -72,7 +72,7 @@ def side(s):
         z0, z1 = ZP[i] + .32, ZP[i + 1] - .32; zc = (z0 + z1) / 2; wd = z1 - z0
         for a, b_ in ((z0 + .15, zc - .08), (zc + .08, z1 - .15)):       # wainscot raised panels
             w(.07, .085, .32, 1.08, a, b_, M['wood_v'], .01)
-        if s < 0 and i < 2:                                               # window bay: 2 columns x 2 rows + wood spandrel
+        if False:  # 12/19: side-wall windows removed (both side walls = plaster bays)                                               # window bay: 2 columns x 2 rows + wood spandrel
             w(.02, .09, 1.3, 7.2, z0 + .1, z1 - .1, M['wood_v'], .01)
             w(.09, .105, 3.5, 4.25, z0 + .3, z1 - .3, M['wood_v'], .01)
             for c in (zc - .95, zc + .95):
@@ -93,6 +93,13 @@ def side(s):
             for c in (z0 + .35, z1 - .35) if i % 2 == 0 else (zc,):
                 w(.02, .035, 2.95, 3.25, c - .06, c + .06, M['brass'], .006); w(.035, .16, 3.12, 3.15, c - .012, c + .012, M['brass'])
                 w(.1, .22, 3.15, 3.32, c - .07, c + .07, M['shade'], .02)
+    # 2F part of the side wall (over the mezzanine, z -4..2, floor y 4.2): same style
+    F2 = 4.2
+    w(-.02, .02, F2, TOPY, -4.0, 2.0, M['plaster']); w(.02, .07, F2, F2 + 1.2, -4.0, 2.0, M['wood_v']); w(.02, .13, F2, F2 + .2, -4.0, 2.0, M['wood_h'], .012)
+    w(.02, .12, F2 + 1.2, F2 + 1.3, -4.0, 2.0, M['wood_h'], .014); w(.02, .10, 8.2, TOPY, -4.0, 2.0, M['plaster'], .02)
+    for z in (-3.74, -1.2 if s > 0 else -2.15):
+        w(.02, .17, F2 + .5, 7.9, z - .26, z + .26, M['wood_v'], .014); w(.02, .21, F2, F2 + .5, z - .32, z + .32, M['wood_v'], .016)
+        for k, (y0, y1, e_) in enumerate(((7.9, 8.0, .30), (8.0, 8.12, .34), (8.12, 8.2, .38))): w(.02, .17 + .03 * (k + 1), y0, y1, z - e_, z + e_, M['wood_h'], .01)
     if s > 0:                                                             # radiator near the entrance (Figma rear view)
         for k in range(9): w(.06, .2, .12, .88, 17.0 + k * .11, 17.08 + k * .11, M['white'], .012)
         w(.06, .2, .88, .93, 16.96, 18.0, M['white'], .01)
@@ -105,63 +112,60 @@ for (x0, x1) in ((1.85, 6.84), (-3.0, -1.85)):
     n = max(1, round((x1 - x0) / 1.3)); wd = (x1 - x0) / n
     for k in range(n): box(x0 + k * wd + .12, x0 + (k + 1) * wd - .12, .32, 1.08, 2.07, 2.085, M['wood_h'], .01)
 
-# ---------------- entrance wall (z = 19.85, facing -z): stone, three arches ----------------
+# 2F back wall (z = -4.0, facing +z), SALLE 2 doorway x -1.9..1.9 up to y 7.56 left open
+F2 = 4.2; ZB = -3.98
+for (x0, x1) in ((-8.8, -1.9), (1.9, 8.8)):
+    box(x0, x1, F2, TOPY, ZB - .04, ZB, M['plaster']); box(x0, x1, F2, F2 + 1.2, ZB, ZB + .05, M['wood_h']); box(x0, x1, F2, F2 + .2, ZB, ZB + .11, M['wood_h'], .012)
+    box(x0, x1, F2 + 1.2, F2 + 1.3, ZB, ZB + .10, M['wood_h'], .014); box(x0, x1, 8.2, TOPY, ZB, ZB + .08, M['plaster'], .02)
+    a_, b_ = (x0 + .6, x1 - .9) if x0 < 0 else (x0 + .9, x1 - .6); n = 4; wd = (b_ - a_) / n
+    for k in range(n): box(a_ + k * wd + .1, a_ + (k + 1) * wd - .1, F2 + .32, F2 + 1.08, ZB + .05, ZB + .065, M['wood_h'], .01)
+    for (p, q, r, t) in ((a_, a_ + .06, 5.75, 7.9), (b_ - .06, b_, 5.75, 7.9), (a_, b_, 5.75, 5.81), (a_, b_, 7.84, 7.9)): box(p, q, r, t, ZB, ZB + .02, M['plaster'], .008)
+box(-1.9, 1.9, 7.56, TOPY, ZB - .04, ZB, M['plaster']); box(-1.9, 1.9, 8.2, TOPY, ZB, ZB + .08, M['plaster'], .02)
+for px in (-8.46, -2.42, 2.42, 8.46):
+    box(px - .26, px + .26, F2 + .5, 7.9, ZB, ZB + .15, M['wood_x'], .014); box(px - .32, px + .32, F2, F2 + .5, ZB, ZB + .19, M['wood_x'], .016)
+    for k, (y0, y1, ex) in enumerate(((7.9, 8.0, .30), (8.0, 8.12, .34), (8.12, 8.2, .38))): box(px - ex, px + ex, y0, y1, ZB, ZB + .15 + .03 * (k + 1), M['wood_h'], .01)
+
+# ---------------- entrance wall (z = 19.85, facing -z): plaster wall with one large gridded window + glazed double door (12/19 reference) ----------------
 CUR[0] = 'entrance'; Z0 = 19.85
 def e(x0, x1, y0, y1, d0, d1, mat, bevel=0.0, group=None): return box(x0, x1, y0, y1, Z0 - d1, Z0 - d0, mat, bevel, group)
-wall = e(-8.8, 8.8, 0, TOPY, -.3, 0, M['stone'])
-ARCH = [(0.0, 2.25, 0.0, 3.3), (-5.55, 1.6, 0.9, 3.9), (5.55, 1.6, 0.9, 3.9)]   # centre x, half width, sill y, spring y
-for (cx, r, sill, spr) in ARCH:                                                  # cut the openings (box + half cylinder)
-    cut = []
-    bpy.ops.mesh.primitive_cube_add(size=1, location=P(cx, (sill + spr) / 2, Z0 + .15)); o = bpy.context.active_object; o.scale = (2 * r, 1.2, spr - sill); cut.append(o)
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=1.2, vertices=48, location=P(cx, spr, Z0 + .15), rotation=(math.radians(90), 0, 0)); cut.append(bpy.context.active_object)
-    for c in cut:
-        bpy.context.view_layer.objects.active = wall; md = wall.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = c; md.solver = 'EXACT'; bpy.ops.object.modifier_apply(modifier='b')
-        bpy.data.objects.remove(c, do_unlink=True)
-def arc_bar(cx, spr, r, a0, a1, wid, d0, d1, mat, n=20):                          # curved trim made of short segments
-    for k in range(n):
-        a = math.radians(a0 + (a1 - a0) * (k + .5) / n); seg = math.radians(a1 - a0) / n * r * 1.08
-        bpy.ops.mesh.primitive_cube_add(size=1, location=P(cx + r * math.cos(a), spr + r * math.sin(a), Z0 - (d0 + d1) / 2)); o = bpy.context.active_object
-        o.scale = (seg, abs(d1 - d0), wid); o.rotation_euler = (0, -(a - math.pi / 2), 0); fin(o, mat)
-e(-8.8, 8.8, 0, .9, 0, .1, M['stone'], .02)                                       # plinth course (the openings are re-cut by the pilaster rhythm below)
-for (cx, r, sill, spr) in ARCH:
-    arc_bar(cx, spr, r + .16, 0, 180, .32, 0, .09, M['stone'], 24)                # archivolt
-    for sx in (-1, 1): e(cx + sx * (r + .0), cx + sx * (r + .32), sill, spr, 0, .09, M['stone'], .012)   # jamb trim
-    e(cx - .16, cx + .16, spr + r + .0, spr + r + .42, 0, .13, M['stone'], .02)   # keystone
-    if sill > 0: e(cx - r - .32, cx + r + .32, sill - .12, sill, 0, .16, M['stone'], .015)
-for px in (-8.45, -3.55, 3.55, 8.45):                                             # stone pilasters between the arches
-    e(px - .36, px + .36, .9, 6.3, 0, .16, M['stone'], .016); e(px - .42, px + .42, 0, .9, 0, .22, M['stone'], .02)
-    for k, (y0, y1, ex) in enumerate(((6.3, 6.42, .40), (6.42, 6.56, .44), (6.56, 6.64, .48))): e(px - ex, px + ex, y0, y1, 0, .16 + .03 * (k + 1), M['stone'], .01)
-for k, (y0, y1, d) in enumerate(((6.64, 6.9, .1), (6.9, 7.05, .16), (7.05, 7.14, .22))): e(-8.8, 8.8, y0, y1, 0, d, M['stone'], .012)   # entablature
-# the plinth course crossed the centre doorway: remove that part by covering nothing -> cut it out instead
-bpy.ops.object.select_all(action='DESELECT')
-pl = [o for o in PARTS['entrance'] if abs(o.dimensions.x - 17.6) < .01 and abs(o.dimensions.z - .9) < .05][0]
-bpy.ops.mesh.primitive_cube_add(size=1, location=P(0, .45, Z0)); c = bpy.context.active_object; c.scale = (4.5, 1.0, 1.0)
-bpy.context.view_layer.objects.active = pl; md = pl.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = c; md.solver = 'EXACT'; bpy.ops.object.modifier_apply(modifier='b'); bpy.data.objects.remove(c, do_unlink=True)
-# window and door joinery inside the arches (set back in the wall thickness)
-for (cx, r, sill, spr) in ARCH:
-    centre = (sill == 0); fm = M['wood_v'] if centre else M['iron']; fh = M['wood_h'] if centre else M['iron']; t = .07 if centre else .045; dz0, dz1 = -.17, -.11
-    e(cx - r, cx + r, sill, spr + r, -.16, -.15, M['white'], group='glass')
-    arc_bar(cx, spr, r - t / 2, 0, 180, t, dz0, dz1, fh, 22)
-    for sx in (-1, 1): e(cx + sx * r - (t if sx > 0 else 0), cx + sx * r + (0 if sx > 0 else t), sill, spr, dz0, dz1, fm)
-    e(cx - r, cx + r, spr - t / 2, spr + t / 2, dz0, dz1, fh)
-    if centre:
-        e(cx - r, cx + r, sill, .04, dz0, dz1, M['brass'])
-        for k in range(1, 4): e(cx - r + 2 * r * k / 4 - .05, cx - r + 2 * r * k / 4 + .05, 0, spr, dz0, dz1, fm)        # 4 door leaves
-        for k in range(4):
-            x0 = cx - r + 2 * r * k / 4 + .05; x1 = cx - r + 2 * r * (k + 1) / 4 - .05
-            e(x0, x1, 0, .5, dz0, dz1, fh); e(x0, x1, 3.1, spr, dz0, dz1, fh); e(x0, x0 + .09, .5, 3.1, dz0, dz1, fm); e(x1 - .09, x1, .5, 3.1, dz0, dz1, fm)
-            e(x0 + .09, x1 - .09, 1.75, 1.81, dz0, dz1, fh)
-        for hx in (-.14, .14): e(hx - .015, hx + .015, 1.2, 1.75, .0 - .1, .0 - .06, M['brass'], .006)
-        for ang in (30, 60, 90, 120, 150):                                                                              # fanlight spokes
-            a = math.radians(ang); L = r - .05
-            bpy.ops.mesh.primitive_cube_add(size=1, location=P(cx + L / 2 * math.cos(a), spr + L / 2 * math.sin(a), Z0 + .14)); o = bpy.context.active_object
-            o.scale = (L, .06, .045); o.rotation_euler = (0, -a, 0); fin(o, fh)
-        arc_bar(cx, spr, r * .5, 0, 180, .045, dz0, dz1, fh, 14)
+WX, SILL, WTOP, DX, DH = 7.6, 1.05, 6.15, 1.9, 3.09
+wall = e(-8.8, 8.8, 0, TOPY, -.3, 0, M['plaster'])
+for (cx, cy, sx, sy) in ((0, (SILL + WTOP) / 2, 2 * WX, WTOP - SILL), (0, SILL / 2, 2 * DX, SILL + .02)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=P(cx, cy, Z0 + .15)); c = bpy.context.active_object; c.scale = (sx, 1.2, sy)
+    bpy.context.view_layer.objects.active = wall; md = wall.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = c; md.solver = 'EXACT'; bpy.ops.object.modifier_apply(modifier='b'); bpy.data.objects.remove(c, do_unlink=True)
+for sg in (-1, 1):                                                                # wood dado under the sill, either side of the door
+    x0, x1 = sorted((sg * DX, sg * 8.8))
+    e(x0, x1, 0, SILL, 0, .05, M['wood_h']); e(x0, x1, 0, .2, 0, .11, M['wood_h'], .012); e(x0, x1, SILL - .04, SILL + .06, 0, .2, M['wood_h'], .014)
+    n = 5; a_, b_ = x0 + .25, x1 - .25; wd = (b_ - a_) / n
+    for k in range(n): e(a_ + k * wd + .1, a_ + (k + 1) * wd - .1, .3, .9, .05, .065, M['wood_h'], .01)
+    rc = sg * 4.6                                                                 # cast-iron radiator under the window
+    for k in range(13): e(rc - .78 + k * .12, rc - .70 + k * .12, .1, .82, .08, .22, M['iron'], .012)
+    e(rc - .82, rc + .82, .82, .87, .08, .22, M['iron'], .01)
+    e(sg * WX - (0 if sg > 0 else .16), sg * WX + (.16 if sg > 0 else 0), SILL, WTOP + .16, 0, .09, M['wood_v'], .012)   # side casing
+e(-WX - .16, WX + .16, WTOP, WTOP + .16, 0, .11, M['wood_h'], .014)                # head casing
+e(-8.8, 8.8, 8.2, TOPY, 0, .08, M['plaster'], .02)                                # frieze
+for (p, q, r, t) in ((-7.3, -7.22, 6.8, 7.95), (7.22, 7.3, 6.8, 7.95), (-7.3, 7.3, 6.8, 6.88), (-7.3, 7.3, 7.87, 7.95)): e(p, q, r, t, 0, .03, M['plaster'], .01)   # relief frame over the window
+dz0, dz1 = -.17, -.09
+e(-WX, WX, SILL, WTOP, -.16, -.15, M['white'], group='glass'); e(-DX, DX, 0, SILL, -.16, -.15, M['white'], group='glass')
+PW = 2 * WX / 16
+for k in range(1, 16):                                                            # vertical bars; the two at the door edges are posts down to the floor
+    x = -WX + k * PW; post = k in (6, 10); t = .13 if post else .05
+    if post: e(x - t / 2, x + t / 2, 0, WTOP, dz0, dz1 + .03, M['wood_v'], .01)
+    elif abs(x) < DX: e(x - t / 2, x + t / 2, DH, WTOP, dz0, dz1, M['wood_v'])
+    else: e(x - t / 2, x + t / 2, SILL, WTOP, dz0, dz1, M['wood_v'])
+for j in range(1, 5):                                                             # horizontal bars; the one at door-head height is the heavy transom
+    y = SILL + j * (WTOP - SILL) / 5; t = .12 if j == 2 else .05
+    if y >= DH - .01: e(-WX, WX, y - t / 2, y + t / 2, dz0, dz1 + (.03 if j == 2 else 0), M['wood_h'], .01 if j == 2 else 0)
     else:
-        for k in range(1, 4):
-            x = cx - r + 2 * r * k / 4; h = spr + math.sqrt(max(0, r * r - (x - cx) ** 2)); e(x - t / 2, x + t / 2, sill, h, dz0, dz1, fm)
-        for yy in (sill + 1.0, sill + 2.0, spr + .75):
-            hw = r if yy <= spr else math.sqrt(max(0, r * r - (yy - spr) ** 2)); e(cx - hw, cx + hw, yy - t / 2, yy + t / 2, dz0, dz1, fh)
+        for sg in (-1, 1): x0, x1 = sorted((sg * DX, sg * WX)); e(x0, x1, y - t / 2, y + t / 2, dz0, dz1, M['wood_h'])
+for sg in (-1, 1):                                                                # glazed door leaf: stiles, rails, brass push bar and kick plate
+    x0, x1 = sorted((sg * .03, sg * (DX - .065)))
+    e(x0, x0 + .11, 0, DH - .06, dz0, dz1, M['wood_v'], .008); e(x1 - .11, x1, 0, DH - .06, dz0, dz1, M['wood_v'], .008)
+    e(x0, x1, DH - .2, DH - .06, dz0, dz1, M['wood_h'], .008); e(x0, x1, .0, .3, dz0, dz1, M['wood_h'], .008)
+    e(x0 + .02, x1 - .02, .02, .2, dz1, dz1 + .012, M['brass']); e(x0 + .11, x1 - .11, 1.08, 1.12, dz1 + .05, dz1 + .08, M['brass'], .008)
+    for hx in (x0 + .2, x1 - .2): e(hx - .015, hx + .015, 1.085, 1.115, dz1, dz1 + .06, M['brass'])
+    e(sg * .06 - .012, sg * .06 + .012, 1.3, 1.75, dz1 + .03, dz1 + .055, M['brass'], .006)
+e(-DX, DX, 0, .03, dz0, .02, M['brass'])                                           # threshold
 # floor border band (Figma: a darker line running inside the walls)
 for (x0, x1, z0, z1) in ((-7.6, 7.6, 18.45, 18.7), (-7.6, 7.6, 3.3, 3.55), (-7.6, -7.35, 3.3, 18.7), (7.35, 7.6, 3.3, 18.7)):
     box(x0, x1, .001, .006, z0, z1, M['band'], group='entrance')
@@ -191,7 +195,7 @@ for k, o in OBJ.items():
     try: bpy.ops.uv.pack_islands(rotate=True, margin=0.0012)
     except Exception as ex: print('pack', ex)
     bpy.ops.object.mode_set(mode='OBJECT')
-    sz = TEX if k != 'back' else TEX // 2
+    sz = TEX
     img = bpy.data.images.new('bake_' + k, sz, sz, alpha=False); ao = bpy.data.images.new('ao_' + k, sz, sz, alpha=False)
     def target(im):
         for m in mats:

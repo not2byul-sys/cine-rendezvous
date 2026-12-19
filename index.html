@@ -7159,6 +7159,20 @@ if(window.cineModel)cineModel('lobby_shell').then(m=>{if(!m)return;const parts=[
   else{if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=LP_mat(t,1,{roughness:.9},.42,1);o.material.userData.tile=null}
   o.matrixAutoUpdate=true;S.add(o)});
  try{LP_atmos()}catch(e){}try{if(typeof cutBuild==='function')cutBuild()}catch(e){}});
+/* 08 매표소 교체(12/19 12:41 서인님 「응, 교체해줘」) — 참고 그림(아이템 카탈로그의 BILLETTERIE)을 재서 만든 블렌더 모델 media/models/booth_billetterie.glb.
+   가로 2.4 · 깊이 1.18 · 처마 2.06 · 카운터 0.83(캐릭터 키 1.7 기준). 벽과 같은 재질(LP_mat) — 로비 조명 · 관리자 밝기를 그대로 받는다.
+   덧대지 않고 교체: 옛 둥근 유리 부스의 보이는 조각(몸통 · 유리 · 글자 · 발권기 · 책상 · 의자 다리)은 장면에서 빼고, 눌렀을 때 동작(보이지 않는 누름 영역)과 매표원은 그대로.
+   매표원은 새 부스 안 낮은 의자에 앉는다(창구 높이에 상반신이 보이게 의자 높이 1.0 → 0.45). 모델이 없으면 옛 부스 그대로. */
+if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const it=LAYI.find(i=>i.id==='booth'),st=window.BOOTHST;if(!it||it.del||!st)return;
+ S.updateMatrixWorld(true);const bb=new THREE.Box3(),drop=o=>{if(o.parent)o.parent.remove(o)};let seat=null;
+ it.objs.forEach(e=>{const o=e.o;if(o===st||o.isSprite||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;bb.expandByObject(o);const P=o.geometry&&o.geometry.parameters;if(o.isMesh&&P&&P.radiusTop===.23&&P.height===.055)seat=o});
+ if(bb.isEmpty()||!seat)return;const cz=seat.position.z,cx=Math.max(bb.min.x,-LW+.2)+.2+.64,sx=cx-.14;
+ it.objs.forEach(e=>{const o=e.o;if(o===st||o===seat||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;/* 누름 영역 */drop(o)});
+ const root=m.root;root.traverse(o=>{if(!o.isMesh)return;const t=o.material.map;if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=LP_mat(t,1,{roughness:.8},.42,1);o.material.userData.tile=null});
+ root.position.set(cx,0,cz);root.rotation.y=Math.PI/2;S.add(root);root.userData._lay=seat.userData._lay;it.objs.push({o:root,p:root.position.clone().sub(new THREE.Vector3(it.dx||0,0,it.dz||0)),q:root.quaternion.clone()});
+ const dy=.45-seat.position.y;seat.position.x=sx;seat.position.y=.45;const se=it.objs.find(e=>e.o===seat);if(se){se.p.x=sx-(it.dx||0);se.p.y=.45}
+ st.position.y+=dy;if(st.userData.floorOffset!=null)st.userData.floorOffset+=dy;if(st.userData.home){st.userData.home.y+=dy}
+ try{LP_atmos()}catch(e){}try{if(typeof cutBuild==='function')cutBuild()}catch(e){}});
 }catch(e){console.warn('shell1965-textures',e)}})();
 </script>
 </body></html>

@@ -156,6 +156,21 @@ def take_case():
 case = take_case(); objs.append(case)
 esp = take((-.63, .23, .70, 1.26, .94, 1.65), (HC+.49+.2, (YF+YB)/2-.98, ZT-.95), 'static_cafe_espresso'); objs.append(esp)
 grd = take((.29, .56, .83, 1.13, .94, 1.66), (HX0-.2-.42, (YF+YB)/2-.98, ZT-.95), 'static_cafe_grinder'); objs.append(grd)
+# 12/20 04:51: the buvette's cash register (brass block + its front/side pictures) on the café front counter, left of the grinder
+def take_from(path, region, shift, name):
+    before = set(scn.objects); bpy.ops.import_scene.gltf(filepath=path); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
+    import bmesh
+    keep = []
+    for o in new:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(region[2*i] <= f.calc_center_median()[i] <= region[2*i+1] for i in range(3))], context='FACES')
+        bmesh.ops.translate(bm, vec=Vector(shift), verts=bm.verts); o.matrix_world = Matrix.Identity(4); bm.to_mesh(o.data); bm.free()
+        if len(o.data.polygons): keep.append(o)
+    for o in [o for o in scn.objects if o not in before and o not in keep]: bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in keep: o.select_set(True)
+    bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = name; return j
+reg = take_from('/tmp/arch/art/blender/lobby-items-20261219/models/buvette.glb', (-1.63, -1.21, -.97, -.65, .955, 1.34), (-1.0+1.42, (YF+YB)/2+.81, ZT-.95), 'static_cafe_register'); objs.append(reg)
 import bmesh
 for ob_ in (esp, grd):                                   # one stray face of the old café's counter top came along with each - drop it
     bm = bmesh.new(); bm.from_mesh(ob_.data); ms_ = ob_.data.materials

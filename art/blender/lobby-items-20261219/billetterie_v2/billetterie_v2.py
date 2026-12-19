@@ -7,13 +7,22 @@ def flat(name,col,rough=.5,metal=0,emit=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=rgb(col); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
     if emit: b.inputs['Emission Color'].default_value=rgb(col); b.inputs['Emission Strength'].default_value=emit
     return m
-def wood(name,dark,light,rough=.42):
-    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']
-    tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(5,5,.5); L.new(tc.outputs['Object'],mp.inputs['Vector'])
-    n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1.8; n.inputs['Detail'].default_value=10; n.inputs['Roughness'].default_value=.62; n.inputs['Distortion'].default_value=1.6; L.new(mp.outputs['Vector'],n.inputs['Vector'])
-    cr=N.new('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=.3; e[0].color=rgb(dark); e[1].position=.8; e[1].color=rgb(light); L.new(n.outputs['Fac'],cr.inputs['Fac']); L.new(cr.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough
-    return m
-MT=dict(wood=wood('walnut','#5a3018','#8a5230'),wood_dk=wood('walnut_dark','#4c2814','#733f26'),brass=flat('brass_antique','#a48a55',.4,1),marble=flat('counter_marble','#cdb090',.35),cream=flat('interior_cream','#e3d6b8',.8),
+import numpy as np
+def wood_image(name,dark,light,seed,W=512,H=1024):
+    """seamless walnut grain tile (long streaks along V), made with a periodic filtered noise so it repeats without a seam"""
+    rng=np.random.default_rng(seed); fu=np.fft.fftfreq(W)[None,:]*W; fv=np.fft.fftfreq(H)[:,None]*H
+    def field(su,sv): 
+        f=np.fft.fft2(rng.standard_normal((H,W)))*np.exp(-(fu/su)**2-(fv/sv)**2); x=np.real(np.fft.ifft2(f)); return (x-x.min())/(x.max()-x.min())
+    broad=field(4,1.6); mid=field(11,2.2); streak=field(46,3.0); pores=field(170,7); warp=field(2.5,2.5)
+    t=np.clip(.42*broad+.26*mid+.2*streak+.12*pores+.05*np.sin((np.arange(W)[None,:]/W*2*np.pi*5)+warp*9),0,1); t=(t-t.min())/(t.max()-t.min()); t=t**1.15
+    d=np.array([int(dark[i:i+2],16)/255 for i in (1,3,5)]); l=np.array([int(light[i:i+2],16)/255 for i in (1,3,5)])
+    rgbv=d[None,None,:]*(1-t[...,None])+l[None,None,:]*t[...,None]; rgbv*=(.9+.1*pores[...,None])
+    px=np.concatenate([np.clip(rgbv,0,1),np.ones((H,W,1))],axis=2).astype(np.float32)   # byte image in sRGB: store display values as they are
+    img=bpy.data.images.new(name,W,H,alpha=False); img.pixels=px[::-1].ravel().tolist(); img.filepath_raw='/tmp/booth2/'+name+'.png'; img.file_format='PNG'; img.save(); img.pack(); return img
+def wood(name,dark,light,rough=.45,seed=1):
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; t=nt.nodes.new('ShaderNodeTexImage'); t.image=wood_image(name+'_grain',dark,light,seed)
+    nt.links.new(t.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough; return m
+MT=dict(wood=wood('walnut','#4f2812','#8f5632',.45,7),wood_dk=wood('walnut_dark','#42200e','#75412a',.45,19),brass=flat('brass_antique','#a48a55',.4,1),marble=flat('counter_marble','#cdb090',.35),cream=flat('interior_cream','#e3d6b8',.8),
  cream_dk=flat('interior_cream_bead','#cdbb92',.75),floor=flat('interior_floor','#5a4030',.8),lamp=flat('dome_lamp','#fff0cf',.5,0,1.5),pink=flat('ticket_pink','#e3a8ae',.7),mint=flat('ticket_mint','#a8d3c2',.7),dark=flat('register_dark','#3a2f22',.5),
  glass=flat('booth_glass','#eef3f2',.03))
 gb=MT['glass'].node_tree.nodes['Principled BSDF']; gb.inputs['Transmission Weight'].default_value=1.0; gb.inputs['IOR'].default_value=1.05; gb.inputs['Alpha'].default_value=.25
@@ -204,6 +213,19 @@ bpy.ops.object.select_all(action='DESELECT')
 for t in objs: t.select_set(True)
 body.select_set(True); bpy.context.view_layer.objects.active=body; bpy.ops.object.join()
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
+if not body.data.uv_layers: body.data.uv_layers.new(name='UVMap')
+wood_idx=[i for i,m in enumerate(body.data.materials) if m.name.startswith('walnut')]
+bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.context.view_layer.objects.active=body
+for p in body.data.polygons: p.select=(p.material_index in wood_idx)
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.cube_project(cube_size=1.0,correct_aspect=False,clip_to_bounds=False,scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+uvl=body.data.uv_layers.active.data
+for p in body.data.polygons:
+    if p.material_index in wood_idx:
+        horiz=abs(p.normal.z)>.7
+        for li in p.loop_indices:
+            u,v=uvl[li].uv
+            if horiz: uvl[li].uv=(v/.6,u/1.2)        # tops: grain runs across the width
+            else: uvl[li].uv=(u/.6,v/1.2)
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 bb=[body.matrix_world@Vector(c) for c in body.bound_box]; xs=[v.x for v in bb]; ys=[v.y for v in bb]; zs=[v.z for v in bb]
 print('REPORT body',tris(body),'glass',tris(glass),'total',tris(body)+tris(glass),'mats',len(body.data.materials),'W %.3f D %.3f H %.3f zmin %.3f'%(max(xs)-min(xs),max(ys)-min(ys),max(zs)-min(zs),min(zs)))
@@ -221,12 +243,11 @@ def flatten_for_export():
             l=inp.links[0]; src=l.from_socket; node=l.from_node; col=None
             if node.type=='VALTORGB':
                 e=node.color_ramp.elements; col=[(e[0].color[i]+e[len(e)-1].color[i])/2 for i in range(3)]+[1.0]
-            m.node_tree.links.remove(l)
-            if col: inp.default_value=col
-            saved.append((m,src,inp))
+            if col:
+                m.node_tree.links.remove(l); inp.default_value=col; saved.append((m,src,inp))
     return saved
 _sv=flatten_for_export()
-bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); glass.select_set(True); bpy.ops.export_scene.gltf(filepath='/tmp/booth2/billetterie_v2.glb',export_format='GLB',use_selection=True,export_apply=True,export_yup=True); print('GLB',os.path.getsize('/tmp/booth2/billetterie_v2.glb'))
+bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); glass.select_set(True); bpy.ops.export_scene.gltf(filepath='/tmp/booth2/billetterie_v2.glb',export_format='GLB',use_selection=True,export_apply=True,export_yup=True,export_image_format='JPEG',export_jpeg_quality=85); print('GLB',os.path.getsize('/tmp/booth2/billetterie_v2.glb'))
 for (m_,src_,inp_) in _sv: m_.node_tree.links.new(src_,inp_)
 if os.environ.get('NORENDER'): raise SystemExit(0)
 # ---- previews: front, left side, back ----

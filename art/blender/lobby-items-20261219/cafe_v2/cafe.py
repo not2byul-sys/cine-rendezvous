@@ -4,7 +4,7 @@
 # Blender x = width, -y = front (customers), z = up; origin = centre of the footprint on the floor; back = one flat plane.
 # Nodes: static_cafe_body (3D boxes, marble, stools) and static_cafe_pics (the picture planes, alpha MASK).
 import bpy, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 OUT = '/tmp/cafe/'; BUV = '/tmp/buv/'
 bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
 def lin(c): return c/12.92 if c <= 0.04045 else ((c+0.055)/1.055)**2.4
@@ -21,9 +21,10 @@ def tex(name, path, rough=.45, alpha=False):
         except Exception: pass
     return m
 MT = dict(wood=tex('walnut', BUV+'buvette_mahogany_grain.png'), marble=tex('counter_marble', BUV+'buvette_marble.png', .3), brass=flat('brass_antique', '#a2854a', .4, 1),
-          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_2k.png', .5, True),
+          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v5_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_hole_2k.png', .5, True),
           pic_cside=tex('pic_backbar_side', OUT+'tex_cab_side.png'), pic_bside=tex('pic_base_side', OUT+'tex_base_side.png'), pic_end=tex('pic_counter_end', OUT+'tex_counter_end.png'))
-K = .00131; CX0 = 1932                                  # image px -> metres; image x of the counter centre
+K = 3.47/(3332-535); CX0 = 1932                   # 12/20 04:20: marble 3.47 m wide = the buvette's marble; KC = the counter's own vertical scale (0.95 m)
+KC = .95/(2075-1350)                                  # image px -> metres; image x of the counter centre
 X = lambda px: (px-CX0)*K
 BUF = {}; UVS = {}
 def raw(ob, mk, V, F, UV=None):
@@ -55,20 +56,24 @@ def tube(ob, mk, p0, p1, r, m=8):
     raw(ob, mk, V, F)
 BODY, PICS = 'static_cafe_body', 'static_cafe_pics'
 # ---------------- front counter ----------------
-YF, YB = -1.05, -.45; ZT = .95
+YF, YB = -1.165, -.565; ZT = .95                   # total depth 2.33 m = the buvette's
 BX0, BX1 = X(602), X(3263)                              # wooden body behind the picture
-box(BODY, 'wood', BX0+.01, BX1-.01, YF+.006, YB, 0, ZT-.035)
-n = 12; RR = (YB-YF+.06)/2; cy = (YF-.03+YB+.03)/2; MX0, MX1 = X(535)+RR, X(3332)-RR    # marble slab with round ends
-P = [(MX1+RR*math.sin(math.pi*k/n), cy-RR*math.cos(math.pi*k/n)) for k in range(n+1)]+[(MX0-RR*math.sin(math.pi*k/n), cy+RR*math.cos(math.pi*k/n)) for k in range(n+1)]
-m = len(P); raw(BODY, 'marble', [(x, y, ZT-.035) for x, y in P]+[(x, y, ZT) for x, y in P], [tuple(range(m-1, -1, -1)), tuple(range(m, 2*m))]+[(i, (i+1) % m, (i+1) % m+m, i+m) for i in range(m)])
-H = lambda py: (2075-py)*K
+HX0, HX1 = X(1900), X(2950)                           # gap in the counter for the 3D glass case taken from the old café
+box(BODY, 'wood', BX0+.01, HX0, YF+.006, YB, 0, ZT-.035); box(BODY, 'wood', HX1, BX1-.01, YF+.006, YB, 0, ZT-.035)
+n = 12; RR = (YB-YF+.06)/2; cy = (YF-.03+YB+.03)/2; MX0, MX1 = X(535)+RR, X(3332)-RR    # marble slab with round outer ends, split at the glass case
+def slab(xa, xb, round_left, round_right):
+    P = ([(xb+RR*math.sin(math.pi*k/n), cy-RR*math.cos(math.pi*k/n)) for k in range(n+1)] if round_right else [(xb, cy-RR), (xb, cy+RR)]) + \
+        ([(xa-RR*math.sin(math.pi*k/n), cy+RR*math.cos(math.pi*k/n)) for k in range(n+1)] if round_left else [(xa, cy+RR), (xa, cy-RR)])
+    m = len(P); raw(BODY, 'marble', [(x, y, ZT-.035) for x, y in P]+[(x, y, ZT) for x, y in P], [tuple(range(m-1, -1, -1)), tuple(range(m, 2*m))]+[(i, (i+1) % m, (i+1) % m+m, i+m) for i in range(m)])
+slab(MX0, HX0, True, False); slab(HX1, MX1, False, True)
+H = lambda py: (2075-py)*KC
 quad(PICS, 'pic_cnt', (X(520), YF-.037, 0), (X(3345), YF-.037, 0), (X(3345), YF-.037, H(1350)), (X(520), YF-.037, H(1350)))   # just in front of the marble edge
 for s in (-1, 1):                                       # counter ends: the reference side view
     x = BX0 if s < 0 else BX1
     a, b = (YB, YF+.006) if s < 0 else (YF+.006, YB)
     quad(PICS, 'pic_end', (x+s*.002, a, 0), (x+s*.002, b, 0), (x+s*.002, b, ZT-.035), (x+s*.002, a, ZT-.035))
 # ---------------- back bar ----------------
-CB = 1.05; CBY = .50; CUY = .65                         # back plane, front of the lower base, front of the upper cabinet
+CB = 1.165; CBY = .215; CUY = .765                    # back counter 0.95 deep so the 3D espresso machine (0.52 deep) stands in front of the shelves                         # back plane, front of the lower base, front of the upper cabinet
 KX0, KX1 = X(761), X(3153); ZC = 2.47
 ZB = ZC-(1350-367)*K                                     # 12/20 04:13: no stretch - the picture keeps the image's own scale and the back counter rises to meet it (1.18 m)
 V_ = lambda py: ZB+(1350-py)*K
@@ -108,6 +113,55 @@ def build(name):
             ul.data[li].uv = (co.dot(a)/sc, co.dot(g)/(1.5 if nm == 'walnut' else sc))
     return o
 objs = [build(BODY), build(PICS)]
+# ---- 3D parts from the old café (items_c.py ITEM=cafe): the glass pastry case (with its counter section) and the espresso machine ----
+def take(region, shift, name):
+    before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/items/cafe.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
+    import bmesh
+    keep = []
+    for o in new:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
+        dead = [f for f in bm.faces if not all(region[2*i] <= f.calc_center_median()[i] <= region[2*i+1] for i in range(3))]
+        bmesh.ops.delete(bm, geom=dead, context='FACES'); bmesh.ops.translate(bm, vec=Vector(shift), verts=bm.verts)
+        o.matrix_world = Matrix.Identity(4); bm.to_mesh(o.data); bm.free()
+        (keep if len(o.data.polygons) else []).append(o)
+    for o in [o for o in scn.objects if o not in before and o not in keep]: bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in keep: o.select_set(True)
+    bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = name; return j
+cx_case = (HX0+HX1)/2
+case = take((-.995, .30, -1.36, -.55, -.01, 1.75), (cx_case+.35, YF+1.35, 0), 'static_cafe_case'); objs.append(case)
+import bmesh
+bm = bmesh.new(); bm.from_mesh(case.data); mats = case.data.materials
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if mats[f.material_index].name.startswith('steel_c')], context='FACES'); bm.to_mesh(case.data); bm.free()   # the old café's metal jar stood inside this region
+esp = take((-.63, .23, .70, 1.26, .94, 1.65), (X(1905)+.2, CUY-.01-1.235, ZB-.95), 'static_cafe_espresso'); objs.append(esp)
+# brushed stainless on the machine's steel (12/20 04:22): procedural streak image, UVs along the long axis of each face
+im = bpy.data.images.load(OUT+'brushed_steel_512.jpg'); im.pack()
+for m in esp.data.materials:
+    if m and m.name.split('.')[0] in ('steel_c', 'steel', 'silver'):
+        nt = m.node_tree; b = [x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'][0]
+        for l in list(b.inputs['Base Color'].links): nt.links.remove(l)
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Metallic'].default_value = 1.0; b.inputs['Roughness'].default_value = .32
+me = esp.data; ul = me.uv_layers[0] if me.uv_layers else me.uv_layers.new(name='UVMap')
+for p in me.polygons:
+    n = p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+    for li in p.loop_indices:
+        c = me.vertices[me.loops[li].vertex_index].co; u, v = ((c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)); ul.data[li].uv = (u/.5, v/.5)
+# ---- 12/20 04:26: the painted wall lamps are gone from the picture; real single-arm sconces (lights/sconce.glb, one arm kept) on the four pilasters ----
+def sconce(px, side, i):
+    before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/lights/sconce.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
+    import bmesh
+    for o in new:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x > .012], context='FACES')
+        bmesh.ops.scale(bm, vec=Vector((-.55 if side > 0 else .55, .55, .55)), verts=bm.verts)
+        if side > 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        bmesh.ops.translate(bm, vec=Vector((X(px), CUY-.006, V_(745))), verts=bm.verts)
+        o.matrix_world = Matrix.Identity(4); bm.to_mesh(o.data); bm.free()
+    for o in [o for o in scn.objects if o not in before and o not in new]: bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in new: o.select_set(True)
+    bpy.context.view_layer.objects.active = new[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = 'static_cafe_sconce_%d' % i; return j
+for i, (px, side) in enumerate(((805, 1), (1452, -1), (2455, 1), (3110, -1))): objs.append(sconce(px, side, i+1))
 o = objs[0]; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)

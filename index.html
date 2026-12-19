@@ -186,7 +186,7 @@ function kitchen(items,p){const u=[...new Set(items)];return `<div class="kit"><
 const josa=w=>{const c=w.trim().slice(-1).charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'이':'가';return '이(가)'};
 function doneMsg(name,ms=1700){return new Promise(res=>{let d=$('done');if(!d){d=document.createElement('div');d.id='done';document.body.appendChild(d)}d.innerHTML=`<div class="db">✅ ${name}${josa(name)} 지급되었습니다</div>`;d.hidden=false;d.style.opacity=1;setTimeout(()=>{d.style.opacity=0;setTimeout(()=>{d.hidden=true;res()},300)},ms)})}
 /* ---------- renderer ---------- */
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));/* 460 조명 시험(12/19): ACESFilmic 톤매핑 + 부드러운 그림자(PCFSoft) */R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;{/* 사용성 139 · 164: 그래픽(WebGL) 화면이 끊기면 안내 없이 멈춘 것처럼 보였음 — 끊김을 알리고, 저절로 돌아오면 이어서, 10초 안에 안 돌아오면 새로고침을 권함 */let lostT=0;const cv=R.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('화면을 다시 불러오는 중이에요',10000)}catch(_){}clearTimeout(lostT);lostT=setTimeout(()=>{try{window.UI545.modal.open({notice:true,title:'화면이 멈췄어요',description:'그래픽 화면이 응답하지 않아요. 새로고침하면 지금 위치에서 다시 시작해요.',buttons:[{label:'기다리기'},{label:'새로고침',primary:true,onClick:()=>location.reload()}]})}catch(_){try{toast('화면이 멈췄어요. 새로고침해 주세요',8000)}catch(__){}}},10000)},false);cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);try{toast('화면이 다시 이어졌어요')}catch(_){}},false)}{const ov=document.createElement('div');ov.id='qa276dim';ov.style.cssText='position:fixed;inset:0;background:#000;opacity:.05;pointer-events:none';document.body.prepend(ov)}/* QA276: 캔버스 CSS 필터(매 프레임 합성 비용) 대신 같은 5% 어둡게 덮개 *//* QA258: 공간은 5% 어둡게 복귀(캐릭터·상호작용 사물은 셰이더에서 보정) *//* 3D 극장 공간만 기존 대비 5% 어둡게, HUD·팝업은 유지 */document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));/* 460 조명 시험(12/19): ACESFilmic 톤매핑 + 부드러운 그림자(PCFSoft) */R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;/* 12/20 웜톤 보정: 1.05 → 1.02 */R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;{/* 사용성 139 · 164: 그래픽(WebGL) 화면이 끊기면 안내 없이 멈춘 것처럼 보였음 — 끊김을 알리고, 저절로 돌아오면 이어서, 10초 안에 안 돌아오면 새로고침을 권함 */let lostT=0;const cv=R.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('화면을 다시 불러오는 중이에요',10000)}catch(_){}clearTimeout(lostT);lostT=setTimeout(()=>{try{window.UI545.modal.open({notice:true,title:'화면이 멈췄어요',description:'그래픽 화면이 응답하지 않아요. 새로고침하면 지금 위치에서 다시 시작해요.',buttons:[{label:'기다리기'},{label:'새로고침',primary:true,onClick:()=>location.reload()}]})}catch(_){try{toast('화면이 멈췄어요. 새로고침해 주세요',8000)}catch(__){}}},10000)},false);cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);try{toast('화면이 다시 이어졌어요')}catch(_){}},false)}{const ov=document.createElement('div');ov.id='qa276dim';ov.style.cssText='position:fixed;inset:0;background:#000;opacity:.05;pointer-events:none';document.body.prepend(ov)}/* QA276: 캔버스 CSS 필터(매 프레임 합성 비용) 대신 같은 5% 어둡게 덮개 *//* QA258: 공간은 5% 어둡게 복귀(캐릭터·상호작용 사물은 셰이더에서 보정) *//* 3D 극장 공간만 기존 대비 5% 어둡게, HUD·팝업은 유지 */document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x1a0d12);S.fog=new THREE.Fog(0x1a0d12,60,170);
 const C=new THREE.PerspectiveCamera(45,1,.1,300);
 /* 벽 포스터·스틸 이미지(제공 이미지 13종, JPEG 내장) */var WALLIMG={"01": "qa95_assets/img-bad9bd6fab.jpg", "02": "qa95_assets/img-79c715dd6c.jpg", "03": "qa95_assets/img-6fc6a01dc2.jpg", "04": "qa95_assets/img-34c725eca2.jpg", "05": "qa95_assets/img-588be44e0b.jpg", "06": "qa95_assets/img-db95a6e36b.jpg", "07": "qa95_assets/img-797dca0ada.jpg", "08": "qa95_assets/img-568366f1fd.jpg", "09": "qa95_assets/img-695b5046ab.jpg", "10": "qa95_assets/img-eae7091807.jpg", "11": "qa95_assets/img-331aca9a96.jpg", "12": "qa95_assets/img-957fc909fc.jpg", "13": "qa95_assets/img-88344f82dd.jpg"};
@@ -199,7 +199,7 @@ try{if(localStorage.getItem('aic.wallrev')!=='13'){localStorage.removeItem('aic.
 function qa359Occ(c,s){/* QA359: 말풍선도 앞 물체에 가려짐 — 나와 대화 상대는 항상 보임 */try{const m=s.material;m.depthWrite=false;m.depthTest=!(c===me||ACTOR_SESSION&&ACTOR_SESSION.target===c)}catch(e){}return s}
 function qa78Bubble(c,s){const t=c.getObjectByName('avatar-tag'),tv=t&&t.visible!==false,tH=t&&t.userData.px?t.userData.px[1]*(1-2*((t.userData.pad||[0,0])[1])):27,gap=tv?4+tH+6:6/* QA409: 말풍선은 이름표 바로 위, 이름표 없으면 머리 바로 위 */;if(!s.userData.px){let base=t?t.position.y:(c.userData&&c.userData.headTop)||2.1,k=.01;try{const W_=new THREE.Vector3();c.getWorldPosition(W_);W_.y+=base;const d=Math.max(.5,C.position.distanceTo(W_)),ppu=innerHeight/(2*d*Math.tan(C.fov*Math.PI/360)),ws=c.getWorldScale(new THREE.Vector3()).y||1;k=1/ppu/ws}catch(e){}s.position.y=base+gap*k+s.scale.y/2;if(s.parent!==c)c.add(s);return}s.position.y=t?t.position.y:(c.userData&&c.userData.headTop)||2.2;s.center.set(.5,-gap/s.userData.px[1]);c.add(qa359Occ(c,s));qa78Scale(s)}
 let seatedHall=0,QA85_CINE=false;var FOVT=0,QA171BL=0;const V171=new THREE.Vector3();function rs(ev){const f0=C.fov;R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=seatedHall?(C.aspect<1?62:44)/* QA128: 관람 화각을 좁혀 원근 왜곡↓ */:(C.aspect<1?70:56);/* QA85: 관람 시점은 기준 버전(스크린 폭 14.2)과 같은 크기로 보이도록 시야각을 좁힘 */if(QA85_CINE)C.fov=2*Math.atan(Math.tan(C.fov*Math.PI/360)*SCW/14.2)*180/Math.PI;FOVT=C.fov;/* QA171: 앉아 있을 때는 화각을 한 번에 바꾸지 않고 천천히 */try{if(!(ev&&ev.type==='resize')&&me&&me.userData.seat&&me.userData.seat.kind==='cine'&&f0)C.fov=f0}catch(e){}C.updateProjectionMatrix()}addEventListener('resize',rs);rs();/* Safari viewport can settle after window resize; keep drawing buffer aligned without stretching canvas. */{let frame=0;const syncWorldSize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>.01)return;const size=R.getSize(new THREE.Vector2());if(size.x!==innerWidth||size.y!==innerHeight)rs({type:'resize'})})};window.visualViewport?.addEventListener('resize',syncWorldSize);addEventListener('pageshow',syncWorldSize)}
-S.add(new THREE.HemisphereLight(0xf6f2eb,0xcdc6bc,.74));/* 460: 중립 웜화이트 */
+S.add(new THREE.HemisphereLight(0xf5e7d2,0xb99e82,.74));/* 460 중립 웜화이트 → 12/20 1965 파리 백열등(웜 크림 하늘·호박 바닥) */
 const dl=new THREE.DirectionalLight(0xfffaf3,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
 const PL=(c,i,x,y,z,d=26)=>{const l=new THREE.PointLight(c,i*.55,d);l.position.set(x,y,z);S.add(l);return l};
 PL(0xffd6a0,1.0,0,7.2,7.5,26);PL(0xffd9a8,.6,-5,3.5,4.5,14);PL(0xffd9a8,.6,5,3.5,4.5,14);PL(0xffe0b0,.45,-6,4,11.5,12);PL(0xffd0a0,.5,6.5,4,14.7,12);PL(0xffe0b0,.45,-6,4,15.5,12);PL(0xffd9a0,.55,0,6.6,-1,12);PL(0xffd9a0,.35,0,6.6,-3.2,10);
@@ -571,35 +571,9 @@ const LOBBY_K=1/* 12/19 서인님: 아이템 크기 원래 100% 기준 복원 �
  let ax=c.x,az=c.z;if(bb.max.x>LW-.6)ax=bb.max.x;else if(bb.min.x<-LW+.6)ax=bb.min.x;if(bb.max.z>LD-.6)az=bb.max.z;else if(bb.min.z<BF+.6)az=bb.min.z/* 벽에 붙은 것은 벽 쪽을 기준으로 */;shScale(m,LOBBY_K,ax,Math.max(0,bb.min.y),az);LOBBY_KD.add(id)}
 function hitbox(x,y,z,w,h,d,act){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.act=act;S.add(m);INTER.push(m);return m}
 const CHD=[];function chandelier(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(.55);S.add(g);CHD.push(g);B(.08,1.4,.08,BR,0,.7,0,g);B(.5,.2,.5,BR,0,0,0,g);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,m=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xfff0c8}));m.position.set(Math.cos(a)*.9,.25,Math.sin(a)*.9);g.add(m);B(.06,.06,.9,BR,Math.cos(a)*.45,.1,Math.sin(a)*.45,g).rotation.y=-a+Math.PI/2}}
-/* QA10_REFERENCE_1: QA13 reference crystal chandelier, lowered 1.15m. */
-{const fixture=new THREE.Group();fixture.name='qa13-crystal-chandelier';fixture.userData.alwaysVisible=true;fixture.position.set(0,6.70,8.05);S.add(fixture);CHD.push(fixture);
- const brass=new THREE.MeshPhongMaterial({color:0xbda477,shininess:95,specular:0xfff2cf});
- const crystal=new THREE.MeshPhongMaterial({color:0xfff4df,transparent:true,opacity:.68,shininess:125,specular:0xffffff,depthWrite:false});
- const flame=new THREE.MeshBasicMaterial({color:0xffe9bd,toneMapped:false});/* QA84: 전구에 불빛(후광) */
- /* QA325: 천장에 번지는 따뜻한 빛 */{const w=new THREE.Mesh(new THREE.CircleGeometry(3.9,32),new THREE.MeshBasicMaterial({map:haloTex,color:0xffb866,transparent:true,opacity:.29/* QA326: 10% 밝게, 더 넓고 완만하게 */,blending:THREE.AdditiveBlending,depthWrite:false}));w.rotation.x=Math.PI/2;w.position.y=2.07/* 천장(8.8m) 바로 아래 */;w.renderOrder=8;fixture.add(w)}
- const mesh=(geo,material,x,y,z)=>{const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);fixture.add(o);return o};
- const beadG=new THREE.SphereGeometry(.033,7,5),dropG=new THREE.SphereGeometry(.072,8,6);
- const beadPositions=[];const bead=(x,y,z)=>beadPositions.push([x,y,z]);
- const strand=(ax,ay,az,bx,by,bz,sag,n=16)=>{for(let j=0;j<=n;j++){const t=j/n;bead(ax+(bx-ax)*t,ay+(by-ay)*t-Math.sin(t*Math.PI)*sag,az+(bz-az)*t)}};
- for(let j=0;j<13;j++){const ring=mesh(new THREE.TorusGeometry(.047,.012,5,10),brass,0,.10+j*.135,0);ring.rotation.y=j%2?Math.PI/2:0}
- mesh(new THREE.SphereGeometry(.20,16,10),crystal,0,-.03,0).scale.set(1,.45,1);
- mesh(new THREE.CylinderGeometry(.035,.055,1.25,12),brass,0,-.72,0);
- mesh(new THREE.SphereGeometry(.30,20,12),crystal,0,-1.27,0).scale.y=.40;
- for(let k=0;k<6;k++){const a=k*Math.PI/3,x=Math.cos(a)*1.03,z=Math.sin(a)*1.03;
-  const points=[new THREE.Vector3(0,-1.22,0),new THREE.Vector3(x*.46,-1.55,z*.46),new THREE.Vector3(x*.94,-1.30,z*.94),new THREE.Vector3(x,-.92,z)];
-  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),28,.023,7,false),brass,0,0,0);
-  const dish=mesh(new THREE.SphereGeometry(.23,18,9,0,Math.PI*2,Math.PI/2,Math.PI/2),crystal,x,-.93,z);dish.scale.y=.36;
-  mesh(new THREE.CylinderGeometry(.043,.052,.30,12),brass,x,-.73,z);
-  const bulb=mesh(new THREE.SphereGeometry(.087,12,10),flame,x,-.48,z);bulb.scale.set(.68,1.65,.68);{const h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));h.position.copy(bulb.position);h.position.y+=.02;h.scale.setScalar(.95);h.renderOrder=9;bulb.parent.add(h);EMG.push({h,b:.8,f:1.2+Math.random()})}
-  strand(0,-.08,0,x,-.94,z,.14,24);
-  const na=a+Math.PI/3,nx=Math.cos(na)*1.03,nz=Math.sin(na)*1.03;strand(x,-1.02,z,nx,-1.02,nz,.50,22);
-  const drop=mesh(dropG,crystal,x,-1.43,z);drop.scale.set(.62,1.65,.62);strand(x,-.98,z,x,-1.30,z,0,7);
-  const mx=(x+nx)*.5,mz=(z+nz)*.5;const low=mesh(dropG,crystal,mx,-1.76,mz);low.scale.set(.66,1.7,.66);
- }
- const fin=mesh(dropG,crystal,0,-1.90,0);fin.scale.set(.7,2.1,.7);strand(0,-1.35,0,0,-1.72,0,0,9);
- const beads=new THREE.InstancedMesh(beadG,crystal,beadPositions.length),dummy=new THREE.Object3D();beadPositions.forEach(([x,y,z],i)=>{dummy.position.set(x,y,z);dummy.updateMatrix();beads.setMatrixAt(i,dummy.matrix)});fixture.add(beads);
- const light=new THREE.PointLight(0xffe4b4,1.05,10,2);light.position.set(0,-.85,0);light.userData.i=1.05;fixture.add(light);
-}
+/* 12/20(서인님): 옛 흰 구슬/와이어프레임 샹들리에(qa13-crystal-chandelier) 제거 — 새 proto_chandelier_* 만 남김.
+   무거운 다중 점광 없이, 그 안에 있던 따뜻한 점광 1개만 로비 중앙 샹들리에 아래 PointLight(0xffd49e)로 유지해 1·2층 조도가 꺼지지 않게 함. */
+{const light=new THREE.PointLight(0xffd49e,1.05,10,2);light.position.set(0,6.29,8.05);light.userData.i=1.05;light.name='warm-center-chandelier-light';S.add(light)}
 /* 유백색 유리 볼 펜던트 */
 [[LB+3,1.6],[4.25,2.4],[11.15,2.4],[15.8,2.2]].forEach(([cz,L],pi_)=>{const m_=layBeg();const g=new THREE.Group();g.position.set(0,8.8,cz);S.add(g);const BRM_=new THREE.MeshPhongMaterial({color:BR,shininess:80,specular:0x887744});
  /* QA15: 샹들리에 외 천장등은 모두 줄·봉 없는 직부등 */if(true){const flushLight=pi_>0;const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,28),BRM_);ring.position.y=-.03;g.add(ring);const dm=new THREE.Mesh(new THREE.SphereGeometry(.44,24,12,0,Math.PI*2,Math.PI*.5,Math.PI*.5),new THREE.MeshBasicMaterial({color:0xfff3df,side:THREE.DoubleSide}));dm.scale.y=.42;dm.position.y=-.05;g.add(dm);const fn=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),BRM_);fn.position.y=-.24;g.add(fn);const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffdcaa,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false}));hl.position.y=-.25;hl.scale.setScalar(2.6);g.add(hl);if(flushLight){const bulbLight=new THREE.PointLight(0xffe6bc,.45,5.2,2);bulbLight.position.y=-.35;bulbLight.userData.i=.45;bulbLight.name='qa15-flush-light';g.add(bulbLight)}g.name='qa15-flush-ceiling-light';layEnd(m_,'pend'+pi_,pi_?'천장 직부등':'천장 직부등 (2층)',pi_?0:1,{ceil:1});return}CHD.push(g);
@@ -1274,6 +1248,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
   if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;const fr=m.root.getObjectByName('static_salle1_frame'),ml=m.root.getObjectByName('door_salle1_L'),mr=m.root.getObjectByName('door_salle1_R');if(!fr||!ml||!mr)return;
    const drop=o=>{if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose()};
    code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop));
+   /* 12/20(서인님): SALLE 1 문 탈색(연분홍 회색) 수정 — 구운 텍스처(door_bake, 목재 rgb 130,90,72 의 밝은 분홍빛 갈색)를 MeshBasic(무조명) + ACESFilmic 이 연분홍 회색으로 탈색시켰음. media/models/salle1_door.glb 안 구운 텍스처를 목재→짙고 따뜻한 월넛·황동→앤틱 황동으로 보정해 교체(런타임 변환 없음). */
    m.root.traverse(o=>{if(!o.isMesh)return;const t=o.material.map;if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=new THREE.MeshBasicMaterial({map:t})});
    const k=1/dg.scale.x;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   pL=plane(1,1.5,POST(h),lx-3.7,2.0,dzr+.05);pR=plane(1,1.5,POST(h),lx+3.7,2.0,dzr+.05);pL.visible=pR.visible=false;
@@ -1300,7 +1275,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
 }
 /* 공간 전환: 로비 ↔ 상영관 (한 번에 한 공간만 렌더) */
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
-const LOBBY_HEMI=.34,LOBBY_DL=1.35,LOBBY_HC=0xf6f2eb,LOBBY_DC=0xfffaf3/* 460 조명 시험(12/19): 노란 셀로판지 제거 — 중립 웜화이트 반구광·직사광(예전 0xf2e1cf · 0xffe3c2, HEMMI .756 · DL .1575) + 그림자가 보이도록 직사광 비중을 올리고 반구광을 낮춤 */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
+const LOBBY_HEMI=.27,LOBBY_DL=1.38,LOBBY_HC=0xf5e7d2,LOBBY_DC=0xffe6c4/* 12/20(서인님): 잿빛 형광등 톤 → 1965 파리 극장 3200~3500K 전구빛(웜 크림·호박). 반구광 .34→.27 · 직사광 1.35→1.38 · 노출 1.05→1.02 — 명암 대비·온기 확보(노란 셀로판지 아님) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
 /* QA74: 로비 조명 관리자 — 밝기(50~150%)는 로비 조명 세기와 로비 재질의 자체 발색분에, 색온도(2700~6500K, 켰을 때만)는 조명색과 자체 발색분에 곱함. 100%·색온도 끔 = 지금 로비 그대로 */
 const LP_PLS=[];let LP_PREV=1;
 function LP_kRGB(K){const t=K/100,r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592),g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492),b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;return [r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)}
@@ -1311,7 +1286,7 @@ function LP_atmos(){const b=LP_LIGHT.b,t=LP_tint();LP_MATS.forEach(m=>{const u=m
 function showSpace(k){document.body.classList.toggle('inhall',typeof k==='number'&&k>0);if(k===space)return;const first=space<0;space=k;OBS=null;
  if(k>0&&typeof k==='number'){if(BGM.ctx&&BGM.g){const at=BGM.ctx.currentTime;BGM.g.gain.cancelScheduledValues(at);BGM.g.gain.setValueAtTime(0,at)}}else if(!first)BGM.vol();
  CFG.HALLS.forEach(h=>{const on=h.id===k;HALLG[h.id].forEach(o=>{if(o.isLight)o.intensity=on?HALLN[h.id].pli*HDIM:0;else o.visible=on})});
- window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:0xcdc6bc);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
+ window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:0xb99e82);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
  if((k>0||k==='B')&&!LSAVE){/* 12/11 오류 수정: 벽이 카메라 잘라내기로 숨겨진 순간에 다른 공간으로 넘어가면 '숨김'이 저장돼, 돌아왔을 때 벽·매대 뒤판이 계속 안 보였음(아지트 바로 가기로 드러남) → 저장 전에 잘라내기를 먼저 푼다 */try{if(typeof cutClear==='function'&&typeof CUTL!=='undefined'&&CUTL)cutClear()}catch(e){}LSAVE=S.children.filter(o=>!HSET.has(o)&&o!==me).map(o=>[o,o.visible,o.isLight?o.intensity:0]);LSAVE.forEach(([o,v,i])=>{if(o.isLight){if(!o.isHemisphereLight&&!o.isDirectionalLight)o.intensity=0}else o.visible=false})}
  else if(k===0&&LSAVE){LSAVE.forEach(([o,v,i])=>{if(o.isLight)o.intensity=i;else o.visible=v});LSAVE=null}
  if(k===0)LP_lights();
@@ -4340,7 +4315,7 @@ setTimeout(cutBuild,0);
 /* Increase only lobby fixture output by ten percent; hall/club lighting stays independent. */
 S.children.forEach(o=>{if(o.isLight&&!o.isHemisphereLight&&!o.isDirectionalLight&&!HSET.has(o)&&Math.abs(o.position.x)<=LW+.5&&o.position.z>=LB-.5&&o.position.z<=LD+.5){o.intensity*=.8676635;o.color.setHex(0xffeed8);if(o.userData.i!=null)o.userData.i*=.8676635}});
 /* Neutral white lobby sources and visible bulb/halo surfaces. */
-window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(0xcdc6bc);dl.color.setHex(LOBBY_DC);
+window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(0xb99e82);dl.color.setHex(LOBBY_DC);
 S.children.forEach(root=>{if(HSET.has(root)||root===me)return;root.traverse(o=>{if(!o.material||(!o.isMesh&&!o.isSprite))return;const pos=o.getWorldPosition(new THREE.Vector3());if(Math.abs(pos.x)>LW+.5||pos.z<LB-.5||pos.z>LD+.5||pos.y<2.3)return;const m=o.material;if(Array.isArray(m)||!m.color)return;const c=m.color;if((m.isMeshBasicMaterial||m.isSpriteMaterial)&&c.r>.7&&c.g>.48&&c.b<c.g*.91){o.material=m.clone();o.material.color.setHex(0xffe3c2)}})});
 /* Club-only warm, dimmed atmosphere. */
 CLUBG.forEach(o=>{if(o.isLight){o.color.setHex(0xffd9b3);o.intensity*=.85;if(o.userData.i!=null)o.userData.i*=.85}});
@@ -7129,7 +7104,7 @@ function cine304Hold(c,t){const S_=typeof ACTOR_SESSION!=='undefined'?ACTOR_SESS
 </script>
 <script id="cine326-tone">/* 326(12/16 16:47 서인님 「샹들리에 · 벽등과 그 주변은 빼고 공간 전체 조명색을 절반 덜어내기」 → 결정: 로비 전체(살롱 · 라운지 · 카페)의 전체빛(반구광) · 방향광의 누런 색만 절반 덜기 · 밝기는 그대로 · 상영관은 그대로).
    점광(샹들리에 · 벽등 · 탁상등)은 손대지 않아 그 주변은 지금 색 그대로. 메인 화면을 그릴 때만 바꾸고 그린 뒤 되돌려 다른 조명 코드와 미리보기에는 영향 없음 */
-(function(){if(typeof S==='undefined'||typeof THREE==='undefined')return;const K=.5,sv=[],L=[];
+(function(){if(typeof S==='undefined'||typeof THREE==='undefined')return;const K=0,sv=[],L=[];/* 12/20: 460 웜톤(12/20)에서는 누런 기 절반 줄이기(326 K=.5)를 적용하지 않음 — K .5→0 */
  const desat=c=>{const y=.2126*c.r+.7152*c.g+.0722*c.b;c.r+=(y-c.r)*K;c.g+=(y-c.g)*K;c.b+=(y-c.b)*K};
  const lights=()=>{if(L.length)return L;S.traverse(o=>{if(o.isHemisphereLight||o.isDirectionalLight||o.isPointLight)L.push(o)});return L}/* 328(12/16 18:11 서인님 「로비 조명 노란 끼 절반」 → 샹들리에 · 벽등 · 탁상등(점광) 빛도 같은 방식으로 절반) */;
  const ob=S.onBeforeRender,oa=S.onAfterRender;
@@ -7278,12 +7253,13 @@ if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const i
   var cf=function(bg,strips){var cv=document.createElement('canvas');cv.width=cv.height=S6;var c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,S6,S6);if(strips)strips.forEach(function(q){c.fillStyle=q[0];c.fillRect(q[1],q[2],q[3],q[4])});return cv};
   /* 면 순서: +x(창가 냉색) · -x(벽+벽등) · +y(천장 조명 패널) · -y(바닥) · +z(앞벽) · -z(뒷벽) */
   var faces=[
-   cf('#a9a297',[['#8e9aa6',6,10,52,28]]),
-   cf('#b6ad9d',[['#e8cfa4',12,14,10,24],['#e8cfa4',42,14,10,24]]),
-   cf('#e8e2d6',[['#ffffff',6,6,20,20],['#ffffff',38,6,20,20],['#fff8ec',6,40,52,18]]),
-   cf('#5c564e'),
-   cf('#aca395',[['#fff1dc',16,6,32,14]]),
-   cf('#918a7e')
+   /* 12/20 웜톤 보정: 창가 청회색 #8e9aa6 제거 → 따뜻한 크림/호박 스튜디오 반사 */
+   cf('#b6a488',[['#e2c9a0',6,10,52,28]]),
+   cf('#c0aa8b',[['#f0c98f',12,14,10,24],['#f0c98f',42,14,10,24]]),
+   cf('#eedfc8',[['#fff8ea',6,6,20,20],['#fff8ea',38,6,20,20],['#ffefd6',6,40,52,18]]),
+   cf('#62533f'),
+   cf('#b5a183',[['#ffe9c8',16,6,32,14]]),
+   cf('#9d8b71')
   ];
   var cube=new THREE.CubeTexture(faces);cube.needsUpdate=true;
   ENV=cube;
@@ -7382,8 +7358,12 @@ if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const i
  [-3.6,3.6].forEach((x,i)=>addC('proto_chandelier_mezz_'+(i+1),x,-0.9,2.45,'2층 메자닌 천장(좌우 대칭 2)'));
  window.CINE_LIGHT_ANCHORS=AS;
  const wallExists=(x,y,z)=>{try{const rc=new THREE.Raycaster(new THREE.Vector3(x,y,z+.6),new THREE.Vector3(0,0,-1),0,1.0);rc.camera=C/* 12/20 최종: rc.camera=null 이면 스프라이트에서 Sprite.raycast 가 던져 wallExists 가 항상 false 였음 */;const hs=rc.intersectObjects(S.children,true);return hs.some(h=>h.object&&h.object.isMesh&&h.object.material&&h.object.material.visible!==false&&!(h.object.userData&&(h.object.userData.act||h.object.userData.proto)));}catch(e){return false}};
+ /* 12/20 추가(서인님 「따뜻한 포인트광·비네트 부재」): 앵커마다 은은한 웜톤 방사형 글로우 스프라이트(#ffd79a · AdditiveBlending · depthWrite:false · opacity .28~.38) — 무거운 점광은 늘리지 않음 */
+ const GLOW_S=new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false});
+ const GLOW_C=new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.31,blending:THREE.AdditiveBlending,depthWrite:false});
  const buildSconce=a=>{const g=new THREE.Group();g.name=a.name;g.userData.anchor=a;g.userData.proto='wall_sconce';g.position.set(a.x,a.y,a.z);g.rotation.y=a.ry;S.add(g);
   /* 12/20 최종(서인님): 「자리 잡아놓은 조명이 말도 안되게 작아」 → 벽등 전체 1.6배(기존 0.39×0.24m → 약 0.62×0.38m) */g.scale.setScalar(1.6);
+  const gl=new THREE.Sprite(GLOW_S);gl.position.set(0,.09,.13);gl.scale.set(1.05,1.05,1);gl.renderOrder=8;gl.name=a.name+'_glow';g.add(gl);
   const bp=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.026,20),BRASS_A);bp.rotation.x=Math.PI/2;bp.position.z=.013;g.add(bp);
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.05,12),BRASS_A);hub.rotation.x=Math.PI/2;hub.position.z=.05;g.add(hub);
   [-1,1].forEach(s=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.15,.015),BRASS_A);arm.position.set(s*.045,0,.085);arm.rotation.z=-s*.62;g.add(arm);
@@ -7397,6 +7377,7 @@ if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const i
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,.10,16),BRASS_A);cap.position.y=-.05;g.add(cap);
   const ch=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,L-.24,6),BRASS_A);ch.position.y=-L/2+.02;g.add(ch);
   const fx=new THREE.Group();fx.position.y=-L;fx.scale.setScalar(FX);g.add(fx);
+  const gl=new THREE.Sprite(GLOW_C);gl.position.set(0,.12,0);gl.scale.set(2.0,2.0,1);gl.renderOrder=8;gl.name=a.name+'_glow';fx.add(gl);
   const hub=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),BRASS_A);hub.position.y=.10;fx.add(hub);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.03,10,40),BRASS_A);ring.rotation.x=Math.PI/2;fx.add(ring);
   const dome=new THREE.Mesh(new THREE.SphereGeometry(.23,20,12,0,Math.PI*2,0,Math.PI*.5),OPAL_DS);dome.rotation.x=Math.PI;dome.position.y=.02;fx.add(dome);
@@ -7459,5 +7440,21 @@ AS.forEach(a=>{try{if(a.kind==='sconce'){if(a.needWall&&!wallExists(a.x,a.y,a.z)
   if(SD.hit){try{const i=INTER.indexOf(SD.hit);if(SD.open>.35&&i>=0)INTER.splice(i,1);else if(SD.open<=.35&&i<0)INTER.push(SD.hit)}catch(e){}}
  })(last);
 }catch(e){console.warn('lobby-final-unified',e)}})();
+</script>
+<script id="warm1965-lobby-20261220">/* 12/20 서인님: ① 옛 흰 구슬 샹들리에(qa13-crystal-chandelier) 메시 제거 → 새 proto_chandelier_* 만 남김. 안에 있던 따뜻한 점광 1개는 로비 중앙 샹들리에 아래 점광으로 유지(색 0xffd49e·1.25배)해 1·2층 조도가 꺼지지 않게 함.
+   ② 옛 천장 직부등(qa15-flush-ceiling-light — 새 proto_chandelier_* 와 자리가 겹침: z 4.3/4.4 · 11.2/11.0 · -1/-0.9) 메시만 숨기고 점광은 유지.
+   ③ 웜 다크 비네트 CSS 레이어(pointer-events:none · 중앙 투명 · 모서리 rgba(28,16,8,.22)) — 상영관(body.inhall)에서는 표시하지 않음. */
+(function(){try{
+ if(typeof S==='undefined'||typeof THREE==='undefined'||window.__WARM1965)return;
+ const W={oldChandelier:0,oldFlush:0,centerLight:null,vignette:0};
+ const cl=S.getObjectByName('warm-center-chandelier-light');
+ if(cl){W.centerLight=cl;try{const p=(typeof LP_PLS!=='undefined'&&LP_PLS.find(q=>q.l===cl));if(p)p.c.setHex(0xffd49e);cl.intensity*=1.25;if(cl.userData&&cl.userData.i!=null)cl.userData.i*=1.25}catch(e){}}
+ W.oldChandelier=1;/* 옛 흰 샹들리에 메시는 생성부(575행)에서 만들지 않음 */
+ const hideFlush=()=>S.traverse(o=>{if(o.name!=='qa15-flush-ceiling-light')return;o.userData.oldCeilingHidden=1;o.traverse(c=>{if(c!==o&&!c.isLight&&c.visible!==false){c.visible=false;W.oldFlush++}})});
+ hideFlush();setTimeout(hideFlush,1200);setTimeout(hideFlush,4000);/* 직부등 메시(그룹 내 모든 비-발광 자손 — 스프라이트 포함) 숨기고 점광은 유지 */
+ try{if(!document.getElementById('cine-warm-vignette')){const st=document.createElement('style');st.textContent='#cine-warm-vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 46%,rgba(28,16,8,0) 52%,rgba(28,16,8,.07) 74%,rgba(28,16,8,.22) 100%)}body.inhall #cine-warm-vignette{display:none}';document.head.appendChild(st);
+  const v=document.createElement('div');v.id='cine-warm-vignette';v.setAttribute('aria-hidden','true');const cv=R.domElement;if(cv&&cv.parentNode===document.body)cv.insertAdjacentElement('afterend',v);else document.body.appendChild(v);W.vignette=1}}catch(e){}
+ window.__WARM1965=W;
+}catch(e){console.warn('warm1965',e)}})();
 </script>
 </body></html>

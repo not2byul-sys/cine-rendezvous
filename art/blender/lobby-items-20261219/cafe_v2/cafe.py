@@ -21,7 +21,7 @@ def tex(name, path, rough=.45, alpha=False):
         except Exception: pass
     return m
 MT = dict(wood=tex('walnut', BUV+'buvette_mahogany_grain.png'), marble=tex('counter_marble', BUV+'buvette_marble.png', .3), brass=flat('brass_antique', '#a2854a', .4, 1),
-          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v5_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_hole_2k.png', .5, True),
+          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v5_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_half_2k.png', .5, True),
           pic_cside=tex('pic_backbar_side', OUT+'tex_cab_side.png'), pic_bside=tex('pic_base_side', OUT+'tex_base_side.png'), pic_end=tex('pic_counter_end', OUT+'tex_counter_end.png'))
 K = 3.47/(3332-535); CX0 = 1932                   # 12/20 04:20: marble 3.47 m wide = the buvette's marble; KC = the counter's own vertical scale (0.95 m)
 KC = .95/(2075-1350)                                  # image px -> metres; image x of the counter centre
@@ -58,14 +58,16 @@ BODY, PICS = 'static_cafe_body', 'static_cafe_pics'
 # ---------------- front counter ----------------
 YF, YB = -1.165, -.565; ZT = .95                   # total depth 2.33 m = the buvette's
 BX0, BX1 = X(602), X(3263)                              # wooden body behind the picture
-HX0, HX1 = X(1900), X(2950)                           # gap in the counter for the 3D glass case taken from the old café
-box(BODY, 'wood', BX0+.01, HX0, YF+.006, YB, 0, ZT-.035); box(BODY, 'wood', HX1, BX1-.01, YF+.006, YB, 0, ZT-.035)
+HX0, HX1 = X(1900), X(2950)                           # old gap (full-width case)
+HC = HX0+.65                                           # 12/20 04:44: the glass case is half width (0.65 m); the counter runs on to its right
+ZCB = .405                                             # case glass starts here; below it the counter's own wood
+box(BODY, 'wood', BX0+.01, HX0, YF+.006, YB, 0, ZT-.035); box(BODY, 'wood', HC, BX1-.01, YF+.006, YB, 0, ZT-.035); box(BODY, 'wood', HX0, HC, YF+.006, YB, 0, ZCB)
 n = 12; RR = (YB-YF+.06)/2; cy = (YF-.03+YB+.03)/2; MX0, MX1 = X(535)+RR, X(3332)-RR    # marble slab with round outer ends, split at the glass case
 def slab(xa, xb, round_left, round_right):
     P = ([(xb+RR*math.sin(math.pi*k/n), cy-RR*math.cos(math.pi*k/n)) for k in range(n+1)] if round_right else [(xb, cy-RR), (xb, cy+RR)]) + \
         ([(xa-RR*math.sin(math.pi*k/n), cy+RR*math.cos(math.pi*k/n)) for k in range(n+1)] if round_left else [(xa, cy+RR), (xa, cy-RR)])
     m = len(P); raw(BODY, 'marble', [(x, y, ZT-.035) for x, y in P]+[(x, y, ZT) for x, y in P], [tuple(range(m-1, -1, -1)), tuple(range(m, 2*m))]+[(i, (i+1) % m, (i+1) % m+m, i+m) for i in range(m)])
-slab(MX0, HX0, True, False); slab(HX1, MX1, False, True)
+slab(MX0, HX0, True, False); slab(HC, MX1, False, True)
 H = lambda py: (2075-py)*KC
 quad(PICS, 'pic_cnt', (X(520), YF-.037, 0), (X(3345), YF-.037, 0), (X(3345), YF-.037, H(1350)), (X(520), YF-.037, H(1350)))   # just in front of the marble edge
 for s in (-1, 1):                                       # counter ends: the reference side view
@@ -129,11 +131,35 @@ def take(region, shift, name):
     for o in keep: o.select_set(True)
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = name; return j
 cx_case = (HX0+HX1)/2
-case = take((-.995, .30, -1.36, -.55, -.01, 1.75), (cx_case+.35, YF+1.35, 0), 'static_cafe_case'); objs.append(case)
+DECOR = ('pastry', 'pastry2', 'white', 'choc', 'cream', 'steel_c')
+def take_case():
+    before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/items/cafe.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
+    import bmesh
+    R = (-1.005, .31, -1.37, -.54, ZCB-.005, 1.75); keep = []
+    for o in new:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(R[2*i] <= f.calc_center_median()[i] <= R[2*i+1] for i in range(3))], context='FACES')
+        if bm.verts:
+            xs = [v.co.x for v in bm.verts]; deco = o.data.materials and o.data.materials[0].name.split('.')[0] in DECOR and max(xs)-min(xs) < .45   # shelves (white, full width) are not decor
+            if min(xs) > -.35 and deco: bm.clear()                                   # right-half pastries / plates go
+            elif min(xs) < -.35 < max(xs) and deco: bm.clear()                        # the cake dome straddling the middle goes
+            else:
+                for v in bm.verts:
+                    if v.co.x > -.35: v.co.x -= .65                                   # frame, glass, shelves: right half pulled in
+            bmesh.ops.translate(bm, vec=Vector((cx_case+.35, YF+1.35, 0)), verts=bm.verts)
+        o.matrix_world = Matrix.Identity(4); bm.to_mesh(o.data); bm.free()
+        if len(o.data.polygons): keep.append(o)
+    for o in [o for o in scn.objects if o not in before and o not in keep]: bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in keep: o.select_set(True)
+    bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = 'static_cafe_case'; return j
+case = take_case(); objs.append(case)
+esp = take((-.63, .23, .70, 1.26, .94, 1.65), (HC+.49+.2, (YF+YB)/2-.98, ZT-.95), 'static_cafe_espresso'); objs.append(esp)
+grd = take((.29, .56, .83, 1.13, .94, 1.66), (HX0-.2-.42, (YF+YB)/2-.98, ZT-.95), 'static_cafe_grinder'); objs.append(grd)
 import bmesh
-bm = bmesh.new(); bm.from_mesh(case.data); mats = case.data.materials
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if mats[f.material_index].name.startswith('steel_c')], context='FACES'); bm.to_mesh(case.data); bm.free()   # the old café's metal jar stood inside this region
-esp = take((-.63, .23, .70, 1.26, .94, 1.65), (X(1905)+.2, CUY-.01-1.235, ZB-.95), 'static_cafe_espresso'); objs.append(esp)
+for ob_ in (esp, grd):                                   # one stray face of the old café's counter top came along with each - drop it
+    bm = bmesh.new(); bm.from_mesh(ob_.data); ms_ = ob_.data.materials
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if ms_[f.material_index].name.startswith('stone_c')], context='FACES'); bm.to_mesh(ob_.data); bm.free()
 # brushed stainless on the machine's steel (12/20 04:22): procedural streak image, UVs along the long axis of each face
 im = bpy.data.images.load(OUT+'brushed_steel_512.jpg'); im.pack()
 for m in esp.data.materials:

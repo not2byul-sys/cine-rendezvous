@@ -123,30 +123,3 @@ elif ITEM=='chesterfield':
     for sx in (-1,1):
         for sy in (-1,1): lathe([(0,0),(.035,0),(.05,.03),(.045,.07),(.03,.1),(0,.1)],M['wdk'],16,loc=(sx*(hx-.1),sy*(hy-.1),0))
     render('chesterfield',3.6,.4,az=35,el=33,res=(1000,650))
-elif ITEM=='tree':
-    random.seed(7)
-    G=[flat('g%d'%k,c,.85) for k,c in enumerate(['#17381f','#1f4a2a','#285a31','#1b4226'])]
-    lathe([(0,0),(.4,0),(.42,.02),(.42,.07),(.4,.09),(0,.09)],M['walnut'],40); lathe([(0,.09),(.05,.09),(.04,.5),(0,.5)],M['wdk'],12)
-    H0,H1=.3,2.08; R0=.86
-    lathe([(0,H0),(R0*.55,H0+.02),(.02,H1-.02),(0,H1)],G[0],20)
-    T=18
-    for t in range(T):
-        f=t/(T-1); z=H0+.12+(H1-H0-.22)*f; L=R0*(1-f*.9)+.04; n=max(7,int(26-18*f))
-        for k in range(n):
-            a=2*math.pi*(k+.5*(t%2))/n+random.uniform(-.1,.1); droop=math.radians(random.uniform(10,24)); Lk=L*random.uniform(.8,1.08)
-            for (da,sc,ln) in ((0,1,1),(.22,.6,.62),(-.22,.6,.62)):                                   # main shoot + two side twigs
-                bpy.ops.mesh.primitive_cone_add(vertices=5,radius1=(.05+.035*(1-f))*sc,radius2=0,depth=Lk*ln,location=(0,0,0)); o=bpy.context.active_object; o.scale=(1,.5,1); fin(o,random.choice(G),0)
-                aa=a+da; d=Vector((math.cos(aa)*math.cos(droop),math.sin(aa)*math.cos(droop),-math.sin(droop))); o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o.location=tuple(d*(Lk*ln*.5+.02)+Vector((0,0,z)))
-    def surf(f,a,k=.93):
-        z=H0+.12+(H1-H0-.22)*f; r=(R0*(1-f*.9)+.04)*k*math.cos(math.radians(17)); return (r*math.cos(a),r*math.sin(a),z-(R0*(1-f*.9)+.04)*k*math.sin(math.radians(17)))
-    for s in range(2):                                                                                # two gold garlands winding down
-        pts=[surf(1-q/160*.95-.03,2*math.pi*(q/160*3.2)+s*math.pi,.9+.06*math.cos(q*.55)) for q in range(161)]
-        pts=[(x,y,z-.035*abs(math.sin(q*.275))) for q,(x,y,z) in enumerate(pts)]; tube_path(pts,.022,M['gold'],6)
-    for i in range(40):
-        f=random.uniform(.03,.9); a=random.uniform(0,2*math.pi); sphere(random.choice((.03,.035,.04))*(1-.3*f),surf(f,a,1.0),random.choice((M['red'],M['red'],M['gold'],M['ornw'])),(1,1,1),12)
-    V=[];F=[]                                                                                        # five-point star
-    for k in range(10): r=.11 if k%2==0 else .045; a=math.radians(90+36*k); V+=[(r*math.cos(a),-.012,H1+.1+r*math.sin(a)),(r*math.cos(a),.012,H1+.1+r*math.sin(a))]
-    V+=[(0,-.03,H1+.1),(0,.03,H1+.1)]
-    for k in range(10): i=2*k; j=2*((k+1)%10); F+=[(20,i,j),(21,j+1,i+1),(i,i+1,j+1,j)]
-    mesh_from(V,F,M['gold'],0,'star'); cyl(.012,.06,(0,0,H1+.0),(0,0,0),M['gold'],0,8)
-    render('tree',2.9,1.1,az=30,el=12,res=(700,900))

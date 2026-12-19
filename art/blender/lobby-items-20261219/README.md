@@ -5,18 +5,21 @@
 ## 무엇이 들어 있나
 - `lib.py` — 공용 도구(재질, 상자·회전체·관 만들기, 같은 각도 렌더, glb 내보내기)
 - `items_a.py` — 잡지 거치대(rack), 비스트로 테이블·의자(bistro), 디저트 진열대(pastry)
-- `items_c.py` — 가죽 소파(chesterfield), 원형 소파·러그(borne), 카페 카운터+뒤 진열장(cafe), 트리(tree) — **최신본**
+- `items_c.py` — 가죽 소파(chesterfield), 원형 소파·러그(borne), 카페 카운터+뒤 진열장(cafe) — **최신본**
+- `xmas_tree_1965/` — **새 트리(12/19 21:53 서인님 확정)**. 아래 별도 설명. 예전 트리(모델·참고 그림·제작 코드)는 서인님 지시로 삭제했다.
 - `items_b.py` — 위 4종의 첫 시도(구버전, 참고용)
 - `booth_billetterie_preview.py` — 매표소 미리보기 렌더
 - `booth_billetterie_rebake_PAUSED.py` — 매표소를 더 밝고 선명하게 다시 굽는 설정. **12/19 21:13 서인님 지시로 중단, 결과물 없음.** 게임의 매표소는 `art/blender/booth_billetterie.py` 로 구운 것 그대로.
 - `reference/` — 서인님이 주신 참고 그림
 - `compare/` — 참고 그림과 나란히 놓은 비교 그림(시간순: 7종 1차 → 4종 수정 → 3종 수정 → 피클 피드백 반영)
-- `models/` — 내보낸 glb. **질감을 굽지 않은 상태**(재질이 수식이라 게임에 넣으면 민색). 트리 약 12만 · 소파 약 3.9만 삼각형으로 게임용으로는 무겁다.
+- `models/` — 내보낸 glb. **질감을 굽지 않은 상태**(재질이 수식이라 게임에 넣으면 민색). 소파 약 3.9만 삼각형으로 게임용으로는 무겁다.
+- `compare/` 의 예전 비교 그림에는 삭제한 예전 트리가 다른 아이템과 함께 찍혀 있다(그림은 기록용으로 남김).
 
 ## 다시 만들기
 ```
 pip install bpy --break-system-packages
-ITEM=chesterfield python3 items_c.py   # borne | cafe | tree
+ITEM=chesterfield python3 items_c.py   # borne | cafe
+python3 xmas_tree_1965/tree65.py        # 새 트리
 ITEM=rack python3 items_a.py           # bistro | pastry
 ```
 스크립트 안의 `/tmp/items/` 경로는 실행 환경에 맞게 바꿔야 한다.
@@ -26,6 +29,16 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 
 ## 남은 차이(12/19 21시 기준)
 - 가죽 소파: 누빔이 참고 그림보다 얕다. 가죽 얼룩·광택이 약하다.
-- 트리: 바늘잎이 아니라 넓은 잎처럼 보인다. 줄장식이 구슬 줄처럼 보인다.
 - 카페: 뒤 4단 진열장은 참고 그림에 없고 서인님 요청으로 추가(1단 선반 복귀 여부 미정). CAFÉ 글자 획이 붙어 보인다.
 - 원형 소파: 가운데 등받이가 참고 그림보다 둥글고 낮다.
+
+## 새 트리 `xmas_tree_1965/` (게임 미적용 · 굽기 전)
+- `xmas_tree_1965.glb` (2.2MB) · `tree65.py` (제작 스크립트) · `reference_4view.png` (서인님 4방향 참고 그림) · `preview-vs-reference.jpg` (참고 정면/측면과 모델 정면/측면/상단)
+- 크기: 별 끝까지 약 2.4m, 지름 약 1.4m. 따뜻한 올리브그린.
+- 오브젝트(점등식 연동용으로 분리, join 금지):
+  - `tree_body` — 전나무 본체 · 황동 받침 · 금색 구슬 갈런드 · 방울 78개(루비/진주/골드) · 선물 상자 5개 — 37,065 삼각형, 재질 14개
+  - `tree_star` — 꼭대기 5각 별(기준점 = 별 중심) — 20 삼각형
+  - `tree_lights`(빈 부모) 아래 `tree_light_001` ~ `tree_light_180` — 바닥→꼭대기 한 줄 나선, 번호가 클수록 높다(0.38m → 2.02m) — 각 8 삼각형, 재질 `tree_light` 공유
+  - 합계 38,525 삼각형
+- 선물 상자는 지시서의 4개가 아니라 참고 그림 정면에 보이는 5개(버건디 · 크라프트 · 그린 · 크림 · 그린).
+- 남은 차이: 리본 매듭이 둥근 덩어리처럼 보임, 잎이 참고 그림만큼 촘촘하지 않음.

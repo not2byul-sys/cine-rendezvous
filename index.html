@@ -186,7 +186,7 @@ function kitchen(items,p){const u=[...new Set(items)];return `<div class="kit"><
 const josa=w=>{const c=w.trim().slice(-1).charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'이':'가';return '이(가)'};
 function doneMsg(name,ms=1700){return new Promise(res=>{let d=$('done');if(!d){d=document.createElement('div');d.id='done';document.body.appendChild(d)}d.innerHTML=`<div class="db">✅ ${name}${josa(name)} 지급되었습니다</div>`;d.hidden=false;d.style.opacity=1;setTimeout(()=>{d.style.opacity=0;setTimeout(()=>{d.hidden=true;res()},300)},ms)})}
 /* ---------- renderer ---------- */
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));{/* 사용성 139 · 164: 그래픽(WebGL) 화면이 끊기면 안내 없이 멈춘 것처럼 보였음 — 끊김을 알리고, 저절로 돌아오면 이어서, 10초 안에 안 돌아오면 새로고침을 권함 */let lostT=0;const cv=R.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('화면을 다시 불러오는 중이에요',10000)}catch(_){}clearTimeout(lostT);lostT=setTimeout(()=>{try{window.UI545.modal.open({notice:true,title:'화면이 멈췄어요',description:'그래픽 화면이 응답하지 않아요. 새로고침하면 지금 위치에서 다시 시작해요.',buttons:[{label:'기다리기'},{label:'새로고침',primary:true,onClick:()=>location.reload()}]})}catch(_){try{toast('화면이 멈췄어요. 새로고침해 주세요',8000)}catch(__){}}},10000)},false);cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);try{toast('화면이 다시 이어졌어요')}catch(_){}},false)}{const ov=document.createElement('div');ov.id='qa276dim';ov.style.cssText='position:fixed;inset:0;background:#000;opacity:.05;pointer-events:none';document.body.prepend(ov)}/* QA276: 캔버스 CSS 필터(매 프레임 합성 비용) 대신 같은 5% 어둡게 덮개 *//* QA258: 공간은 5% 어둡게 복귀(캐릭터·상호작용 사물은 셰이더에서 보정) *//* 3D 극장 공간만 기존 대비 5% 어둡게, HUD·팝업은 유지 */document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));/* 460 조명 시험(12/19): ACESFilmic 톤매핑 + 부드러운 그림자(PCFSoft) */R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;{/* 사용성 139 · 164: 그래픽(WebGL) 화면이 끊기면 안내 없이 멈춘 것처럼 보였음 — 끊김을 알리고, 저절로 돌아오면 이어서, 10초 안에 안 돌아오면 새로고침을 권함 */let lostT=0;const cv=R.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('화면을 다시 불러오는 중이에요',10000)}catch(_){}clearTimeout(lostT);lostT=setTimeout(()=>{try{window.UI545.modal.open({notice:true,title:'화면이 멈췄어요',description:'그래픽 화면이 응답하지 않아요. 새로고침하면 지금 위치에서 다시 시작해요.',buttons:[{label:'기다리기'},{label:'새로고침',primary:true,onClick:()=>location.reload()}]})}catch(_){try{toast('화면이 멈췄어요. 새로고침해 주세요',8000)}catch(__){}}},10000)},false);cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);try{toast('화면이 다시 이어졌어요')}catch(_){}},false)}{const ov=document.createElement('div');ov.id='qa276dim';ov.style.cssText='position:fixed;inset:0;background:#000;opacity:.05;pointer-events:none';document.body.prepend(ov)}/* QA276: 캔버스 CSS 필터(매 프레임 합성 비용) 대신 같은 5% 어둡게 덮개 *//* QA258: 공간은 5% 어둡게 복귀(캐릭터·상호작용 사물은 셰이더에서 보정) *//* 3D 극장 공간만 기존 대비 5% 어둡게, HUD·팝업은 유지 */document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x1a0d12);S.fog=new THREE.Fog(0x1a0d12,60,170);
 const C=new THREE.PerspectiveCamera(45,1,.1,300);
 /* 벽 포스터·스틸 이미지(제공 이미지 13종, JPEG 내장) */var WALLIMG={"01": "qa95_assets/img-bad9bd6fab.jpg", "02": "qa95_assets/img-79c715dd6c.jpg", "03": "qa95_assets/img-6fc6a01dc2.jpg", "04": "qa95_assets/img-34c725eca2.jpg", "05": "qa95_assets/img-588be44e0b.jpg", "06": "qa95_assets/img-db95a6e36b.jpg", "07": "qa95_assets/img-797dca0ada.jpg", "08": "qa95_assets/img-568366f1fd.jpg", "09": "qa95_assets/img-695b5046ab.jpg", "10": "qa95_assets/img-eae7091807.jpg", "11": "qa95_assets/img-331aca9a96.jpg", "12": "qa95_assets/img-957fc909fc.jpg", "13": "qa95_assets/img-88344f82dd.jpg"};
@@ -199,8 +199,8 @@ try{if(localStorage.getItem('aic.wallrev')!=='13'){localStorage.removeItem('aic.
 function qa359Occ(c,s){/* QA359: 말풍선도 앞 물체에 가려짐 — 나와 대화 상대는 항상 보임 */try{const m=s.material;m.depthWrite=false;m.depthTest=!(c===me||ACTOR_SESSION&&ACTOR_SESSION.target===c)}catch(e){}return s}
 function qa78Bubble(c,s){const t=c.getObjectByName('avatar-tag'),tv=t&&t.visible!==false,tH=t&&t.userData.px?t.userData.px[1]*(1-2*((t.userData.pad||[0,0])[1])):27,gap=tv?4+tH+6:6/* QA409: 말풍선은 이름표 바로 위, 이름표 없으면 머리 바로 위 */;if(!s.userData.px){let base=t?t.position.y:(c.userData&&c.userData.headTop)||2.1,k=.01;try{const W_=new THREE.Vector3();c.getWorldPosition(W_);W_.y+=base;const d=Math.max(.5,C.position.distanceTo(W_)),ppu=innerHeight/(2*d*Math.tan(C.fov*Math.PI/360)),ws=c.getWorldScale(new THREE.Vector3()).y||1;k=1/ppu/ws}catch(e){}s.position.y=base+gap*k+s.scale.y/2;if(s.parent!==c)c.add(s);return}s.position.y=t?t.position.y:(c.userData&&c.userData.headTop)||2.2;s.center.set(.5,-gap/s.userData.px[1]);c.add(qa359Occ(c,s));qa78Scale(s)}
 let seatedHall=0,QA85_CINE=false;var FOVT=0,QA171BL=0;const V171=new THREE.Vector3();function rs(ev){const f0=C.fov;R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=seatedHall?(C.aspect<1?62:44)/* QA128: 관람 화각을 좁혀 원근 왜곡↓ */:(C.aspect<1?70:56);/* QA85: 관람 시점은 기준 버전(스크린 폭 14.2)과 같은 크기로 보이도록 시야각을 좁힘 */if(QA85_CINE)C.fov=2*Math.atan(Math.tan(C.fov*Math.PI/360)*SCW/14.2)*180/Math.PI;FOVT=C.fov;/* QA171: 앉아 있을 때는 화각을 한 번에 바꾸지 않고 천천히 */try{if(!(ev&&ev.type==='resize')&&me&&me.userData.seat&&me.userData.seat.kind==='cine'&&f0)C.fov=f0}catch(e){}C.updateProjectionMatrix()}addEventListener('resize',rs);rs();/* Safari viewport can settle after window resize; keep drawing buffer aligned without stretching canvas. */{let frame=0;const syncWorldSize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>.01)return;const size=R.getSize(new THREE.Vector2());if(size.x!==innerWidth||size.y!==innerHeight)rs({type:'resize'})})};window.visualViewport?.addEventListener('resize',syncWorldSize);addEventListener('pageshow',syncWorldSize)}
-S.add(new THREE.HemisphereLight(0xf1eee6,0x697783,.74));
-const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
+S.add(new THREE.HemisphereLight(0xf6f2eb,0xcdc6bc,.74));/* 460: 중립 웜화이트 */
+const dl=new THREE.DirectionalLight(0xfffaf3,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
 const PL=(c,i,x,y,z,d=26)=>{const l=new THREE.PointLight(c,i*.55,d);l.position.set(x,y,z);S.add(l);return l};
 PL(0xffd6a0,1.0,0,7.2,7.5,26);PL(0xffd9a8,.6,-5,3.5,4.5,14);PL(0xffd9a8,.6,5,3.5,4.5,14);PL(0xffe0b0,.45,-6,4,11.5,12);PL(0xffd0a0,.5,6.5,4,14.7,12);PL(0xffe0b0,.45,-6,4,15.5,12);PL(0xffd9a0,.55,0,6.6,-1,12);PL(0xffd9a0,.35,0,6.6,-3.2,10);
 function boxUV(g,w,h,d,t){const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++){const [a,b]=D[f],sw=b>a*1.6;for(let k=0;k<4;k++){const i=f*4+k,u=uv.getX(i),v=uv.getY(i);sw?uv.setXY(i,v*b/t,u*a/t):uv.setXY(i,u*a/t,v*b/t)}}uv.needsUpdate=true}
@@ -1294,7 +1294,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
 }
 /* 공간 전환: 로비 ↔ 상영관 (한 번에 한 공간만 렌더) */
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
-const LOBBY_HEMI=.756,LOBBY_DL=.1575,LOBBY_HC=0xf2e1cf,LOBBY_DC=0xffe3c2/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
+const LOBBY_HEMI=.34,LOBBY_DL=1.35,LOBBY_HC=0xf6f2eb,LOBBY_DC=0xfffaf3/* 460 조명 시험(12/19): 노란 셀로판지 제거 — 중립 웜화이트 반구광·직사광(예전 0xf2e1cf · 0xffe3c2, HEMMI .756 · DL .1575) + 그림자가 보이도록 직사광 비중을 올리고 반구광을 낮춤 */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
 /* QA74: 로비 조명 관리자 — 밝기(50~150%)는 로비 조명 세기와 로비 재질의 자체 발색분에, 색온도(2700~6500K, 켰을 때만)는 조명색과 자체 발색분에 곱함. 100%·색온도 끔 = 지금 로비 그대로 */
 const LP_PLS=[];let LP_PREV=1;
 function LP_kRGB(K){const t=K/100,r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592),g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492),b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;return [r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)}
@@ -1305,7 +1305,7 @@ function LP_atmos(){const b=LP_LIGHT.b,t=LP_tint();LP_MATS.forEach(m=>{const u=m
 function showSpace(k){document.body.classList.toggle('inhall',typeof k==='number'&&k>0);if(k===space)return;const first=space<0;space=k;OBS=null;
  if(k>0&&typeof k==='number'){if(BGM.ctx&&BGM.g){const at=BGM.ctx.currentTime;BGM.g.gain.cancelScheduledValues(at);BGM.g.gain.setValueAtTime(0,at)}}else if(!first)BGM.vol();
  CFG.HALLS.forEach(h=>{const on=h.id===k;HALLG[h.id].forEach(o=>{if(o.isLight)o.intensity=on?HALLN[h.id].pli*HDIM:0;else o.visible=on})});
- window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:0xa8998a);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
+ window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:0xcdc6bc);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
  if((k>0||k==='B')&&!LSAVE){/* 12/11 오류 수정: 벽이 카메라 잘라내기로 숨겨진 순간에 다른 공간으로 넘어가면 '숨김'이 저장돼, 돌아왔을 때 벽·매대 뒤판이 계속 안 보였음(아지트 바로 가기로 드러남) → 저장 전에 잘라내기를 먼저 푼다 */try{if(typeof cutClear==='function'&&typeof CUTL!=='undefined'&&CUTL)cutClear()}catch(e){}LSAVE=S.children.filter(o=>!HSET.has(o)&&o!==me).map(o=>[o,o.visible,o.isLight?o.intensity:0]);LSAVE.forEach(([o,v,i])=>{if(o.isLight){if(!o.isHemisphereLight&&!o.isDirectionalLight)o.intensity=0}else o.visible=false})}
  else if(k===0&&LSAVE){LSAVE.forEach(([o,v,i])=>{if(o.isLight)o.intensity=i;else o.visible=v});LSAVE=null}
  if(k===0)LP_lights();
@@ -4312,7 +4312,7 @@ setTimeout(cutBuild,0);
 /* Increase only lobby fixture output by ten percent; hall/club lighting stays independent. */
 S.children.forEach(o=>{if(o.isLight&&!o.isHemisphereLight&&!o.isDirectionalLight&&!HSET.has(o)&&Math.abs(o.position.x)<=LW+.5&&o.position.z>=LB-.5&&o.position.z<=LD+.5){o.intensity*=.8676635;o.color.setHex(0xffeed8);if(o.userData.i!=null)o.userData.i*=.8676635}});
 /* Neutral white lobby sources and visible bulb/halo surfaces. */
-window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(0xa8998a);dl.color.setHex(LOBBY_DC);
+window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(0xcdc6bc);dl.color.setHex(LOBBY_DC);
 S.children.forEach(root=>{if(HSET.has(root)||root===me)return;root.traverse(o=>{if(!o.material||(!o.isMesh&&!o.isSprite))return;const pos=o.getWorldPosition(new THREE.Vector3());if(Math.abs(pos.x)>LW+.5||pos.z<LB-.5||pos.z>LD+.5||pos.y<2.3)return;const m=o.material;if(Array.isArray(m)||!m.color)return;const c=m.color;if((m.isMeshBasicMaterial||m.isSpriteMaterial)&&c.r>.7&&c.g>.48&&c.b<c.g*.91){o.material=m.clone();o.material.color.setHex(0xffe3c2)}})});
 /* Club-only warm, dimmed atmosphere. */
 CLUBG.forEach(o=>{if(o.isLight){o.color.setHex(0xffd9b3);o.intensity*=.85;if(o.userData.i!=null)o.userData.i*=.85}});
@@ -7202,5 +7202,86 @@ if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const i
  st.position.y+=dy;if(st.userData.floorOffset!=null)st.userData.floorOffset+=dy;if(st.userData.home){st.userData.home.y+=dy}
  try{LP_atmos()}catch(e){}try{if(typeof cutBuild==='function')cutBuild()}catch(e){}});
 }catch(e){console.warn('shell1965-textures',e)}})();
+</script>
+<script id="cine460-light-filmic">/* 460 조명 시험(12/19 서인님: 노란 셀로판지 → 세련된 웜화이트 + 그림자): ACESFilmic 톤매핑·노출과 PCFSoft 그림자 스위치는 renderer 생성부, 중립 웜화이트 색·강도는 LOBBY_HC/LOBBY_DC/LOBBY_HEMI/LOBBY_DL 에서 바꿈.
+   이 스크립트는 ① 경량 프로시저럴 스튜디오 환경 큐브(외부 CDN 없음)를 로비의 황동·유리·가죽·금속(Phong) 재질 반사로 얹고 ② 주 방향광 dl 에 부드러운 접지 그림자(PCFSoft · 1024)를 켜서 로비 바닥·벽이 그림자를 받고 가구·캐릭터·cafe.glb·매표소가 그림자를 드리우게 한다.
+   위치·모델·재질 색·동작은 그대로. 문제가 생기면 이 스크립트와 renderer 3줄만 되돌리면 원래 조명. */
+(function(){try{
+ if(typeof THREE==='undefined'||typeof R==='undefined'||typeof S==='undefined'||typeof dl==='undefined')return;
+ var V=new THREE.Vector3(),B3=new THREE.Box3(),SZ=new THREE.Vector3(),CT=new THREE.Vector3();
+ /* ---------- ① 가벼운 반사 환경맵: 순수 프로시저럴 스튜디오 환경 큐브(외부 CDN 없음) ----------
+   r128 MeshPhongMaterial 은 PMREM(CubeUV) 텍스처에서 프래그먼트 문법 오류가 나서(CubeUV 반사는 Standard 재질 전용) 6면 큐브 텍스처로 굽는다. */
+ var ENV=null;
+ try{
+  var S6=64,HDR=function(r,g,b){var c=new THREE.Color();c.setRGB(r,g,b);return c};
+  var cf=function(bg,strips){var cv=document.createElement('canvas');cv.width=cv.height=S6;var c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,S6,S6);if(strips)strips.forEach(function(q){c.fillStyle=q[0];c.fillRect(q[1],q[2],q[3],q[4])});return cv};
+  /* 면 순서: +x(창가 냉색) · -x(벽+벽등) · +y(천장 조명 패널) · -y(바닥) · +z(앞벽) · -z(뒷벽) */
+  var faces=[
+   cf('#a9a297',[['#8e9aa6',6,10,52,28]]),
+   cf('#b6ad9d',[['#e8cfa4',12,14,10,24],['#e8cfa4',42,14,10,24]]),
+   cf('#e8e2d6',[['#ffffff',6,6,20,20],['#ffffff',38,6,20,20],['#fff8ec',6,40,52,18]]),
+   cf('#5c564e'),
+   cf('#aca395',[['#fff1dc',16,6,32,14]]),
+   cf('#918a7e')
+  ];
+  var cube=new THREE.CubeTexture(faces);cube.needsUpdate=true;
+  ENV=cube;
+ }catch(e){console.warn('460 env',e)}
+ var N_ENV=0,N_CAST=0,N_RECV=0;
+ function inLobby(o){o.getWorldPosition(V);return V.x>-11&&V.x<11&&V.z>-14&&V.z<22}
+ function envFor(root){
+  if(!ENV||!root||!root.traverse)return;
+  root.traverse(function(o){
+   if(!o.isMesh||!o.material||!inLobby(o))return;
+   var ms=Array.isArray(o.material)?o.material:[o.material];
+   ms.forEach(function(m){
+    if(!m||!m.isMeshPhongMaterial||m.envMap)return;
+    var glass=m.transparent&&m.opacity<.7;
+    var metal=!!(m.userData&&m.userData.metal)||m.shininess>=24;
+    var leather=!glass&&m.shininess>=12;
+    if(!(glass||metal||leather))return;
+    m.envMap=ENV;
+    if(glass){m.combine=THREE.AddOperation;m.reflectivity=.42}
+    else{m.combine=THREE.MultiplyOperation;m.reflectivity=metal?.5:.36}/* r128 Phong 은 envMapIntensity 대신 reflectivity 로 세기 조절(0.35~0.55) */
+    m.needsUpdate=true;N_ENV++;
+   });
+  });
+ }
+ /* ---------- ② 부드러운 접지 그림자 ---------- */
+ var SHADOW_ON=false;
+ function shadowSetup(){
+  if(SHADOW_ON)return;
+  dl.castShadow=true;
+  var sc=dl.shadow.camera;
+  sc.left=-18;sc.right=18;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=65;sc.updateProjectionMatrix();
+  dl.shadow.mapSize.set(1024,1024);
+  dl.shadow.bias=-0.0006;dl.shadow.normalBias=0.02;
+  SHADOW_ON=true;
+ }
+ function shadowFor(root){
+  if(!root||!root.traverse)return;
+  root.traverse(function(o){
+   if(!o.isMesh||!o.material||!inLobby(o))return;
+   var m=Array.isArray(o.material)?o.material[0]:o.material;
+   if(!m||m.visible===false)return;
+   if(m.colorWrite===false||(m.transparent&&m.opacity<.35)||m.isMeshBasicMaterial||m.isSpriteMaterial){o.castShadow=false;return}
+   if(!o.receiveShadow){o.receiveShadow=true;N_RECV++}
+   if(o.castShadow)return;
+   B3.setFromObject(o);if(B3.isEmpty())return;B3.getSize(SZ);B3.getCenter(CT);
+   var big=Math.max(SZ.x,SZ.y,SZ.z);
+   /* 큰 구조물(벽·천장·슬라브)과 2층 높이의 것(샹들리에·천장등)은 드리우지 않음 — 접지 그림자는 바닥 가까이의 가구·캐릭터·모델만 */
+   if(big>5.2||big<.14||CT.y>4.5||B3.min.y>4.3)return;
+   o.castShadow=true;N_CAST++;
+  });
+ }
+ function decorate(root){try{envFor(root)}catch(e){}try{shadowFor(root)}catch(e){}}
+ try{shadowSetup();decorate(S)}catch(e){console.warn('460 decorate',e)}
+ /* ③ 로비 1층 바닥(대리석 체커)의 자체 발광 비중을 낮춘다: 자체 발광 58% + 조명 반영 42% → 42% + 58%. 셀로판지처럼 납작하게 떠 보이던 바닥이 방향광 그림자를 받고 체커 무늬 대비도 살아난다. 밝기·색온도 관리자(LP_atmos)와 맞도록 userData.lp 도 함께 갱신 */
+ try{var FLIT=.58;[[typeof fL0!=='undefined'?fL0:null,typeof fL0b!=='undefined'?fL0b:null]].forEach(function(pair){pair.forEach(function(fl_){if(!fl_||!fl_.material)return;var m=fl_.material;m.color.setScalar(FLIT);if(m.emissive)m.emissive.setScalar(1-FLIT);if(m.userData.lp){m.userData.lp.c=m.color.clone();m.userData.lp.e=m.emissive?m.emissive.clone():new THREE.Color(0,0,0)}m.needsUpdate=true})})}catch(e){console.warn('460 floor',e)}
+ /* 나중에 붙는 모델(cafe.glb · booth_billetterie.glb · lobby_shell.glb · salle1_door.glb · 새 캐릭터)도 같은 규칙으로 */
+ try{var _add=S.add;S.add=function(){var r=_add.apply(this,arguments);for(var i=0;i<arguments.length;i++){try{decorate(arguments[i])}catch(e){}}return r}}catch(e){}
+ [900,2600,6000,12000,20000,30000].forEach(function(ms){setTimeout(function(){decorate(S)},ms)});
+ window.__L460={env:!!ENV,mats:N_ENV,cast:N_CAST,recv:N_RECV,tone:R.toneMapping,exposure:R.toneMappingExposure};
+}catch(e){console.warn('460 light',e)}})();
 </script>
 </body></html>

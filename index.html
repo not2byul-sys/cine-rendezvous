@@ -2006,7 +2006,7 @@ function portalCheck(c,nx,nz){if(c!==me)return false;if(PORTAL_FADE)return true;
 /* 아이템 충돌: 배치 아이템(가구·화분·카트·자판기·매표소 등)과 매점 카운터 영역을 통과하지 못함(내 아바타만) */
 var OBS=null;const OBS_R=.26;function obsBuild(){OBS=[];const bx=new THREE.Box3(),add=(b,l,id)=>{const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<.08||d<.08||w>6||d>6||b.max.y-b.min.y<.02||b.max.y<.3)return;OBS.push([b.min.x-OBS_R,b.max.x+OBS_R,b.min.z-OBS_R,b.max.z+OBS_R,l,[b.min.x,b.max.x,b.min.z,b.max.z],id/* 84 재수정: 어느 배치 가구의 몸체인지(좌석 자기 가구 판정용) */])};
  (typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>{if(it.del||it.wall||it.ceil||it.id==='spawn')return;it.objs.forEach(e=>{const o=e.o;if(o.isSprite||o.isLight||(o.userData&&o.userData.act)||(o.material&&o.material.visible===false)||!o.visible&&!o.children.length)return;bx.setFromObject(o);if(bx.isEmpty())return;add(bx.clone(),bx.min.y>3?1:0,it.id)})});
- OBS.push([6.24,LW,13.24,18.04,0]);/* Art Pass 05: shop +.90 · 12/01 +.79 */OBS.push([6.24,LW,8.42,12.71,0]);OBS.push([6.24,LW,12.71,13.24,0]);/* 12/01: 두 가게 사이 벽등 간격은 걸어 들어가지 않게(틈에 갇힘 방지) *//* Art Pass 05: cafe +.90 · 12/01 매점 배율로 계단 쪽 끝 8.53 */OBS.push([8.0,LW,7.81,8.31,0]);/* 12/01: 화분(반지름 .25) 크기만 — 잎까지 막으면 계단 입구(7.73, 7.3)가 막힘 *//* Art Pass 05: cafe palm +.90 · 12/01 화분 중심 z 8.14 *//* Art Pass 02 통합: 매점 -0.25, 카페(.94배 · +0.65)·야자 화분이 옮겨간 만큼 충돌 범위도 같이 옮김(모양·위치는 그대로) */
+ /* QA590: 카페·매점을 좌측 벽으로 옮긴 만큼 충돌 상자도 같은 변환(x 미러 · z CAFÉ 23.6-z / 매점 24.2-z)으로 좌측 벽에 */OBS.push([-LW,-6.24,6.16,10.96,0]);/* 매점(CONSEISERIE) */OBS.push([-LW,-6.24,10.89,15.18,0]);/* 카페(CAFÉ) */OBS.push([-LW,-6.24,10.36,10.89,0]);/* 두 가게 이음매 */OBS.push([-8.9,-8.0,15.29,15.79,0]);/* 카페 야자 화분 *//* 12/01: 화분(반지름 .25) 크기만 — 잎까지 막으면 계단 입구(7.73, 7.3)가 막힘 *//* Art Pass 05: cafe palm +.90 · 12/01 화분 중심 z 8.14 *//* Art Pass 02 통합: 매점 -0.25, 카페(.94배 · +0.65)·야자 화분이 옮겨간 만큼 충돌 범위도 같이 옮김(모양·위치는 그대로) */
  if(typeof CLUBG!=='undefined')CLUBG.forEach(o=>{if(!o.visible||o.isLight||o.isSprite||o.userData?.displayName||o.material?.visible===false)return;bx.setFromObject(o);if(!bx.isEmpty()&&bx.min.y<2.1)add(bx.clone(),0)})}
 
 function blocked(x,z,l){if(!OBS){obsBuild();/* QA171: 객석 줄은 통과 못 함(가운데 복도·줄 사이 통로로만) */CFG.HALLS.forEach(h=>{const cx=HCX[h.id],far=hallSeatX(SEATS_PER_SIDE-1)+.75;for(let r=0;r<ROWS.length;r++){const z=SEAT_Z(r);[-1,1].forEach(sd=>{const a=cx+sd*.95,b=cx+sd*far;OBS.push([Math.min(a,b),Math.max(a,b),z-.4,z+.42,HL[h.id]])})}})}for(const b of OBS)if(b[4]===l&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
@@ -4155,7 +4155,7 @@ function layApply(it){OBS=null;const c=Math.cos(it.dr),sn=Math.sin(it.dr),cx=it.
  const FD=(it.dl||0)*4.2,ZN=zn=>(zn==='L0'||zn==='L1')?(it.lvl0+(it.dl||0)?'L1':'L0'):zn;it.lvl=it.lvl0+(it.dl||0);
  it.objs.forEach(e=>{const[x,z]=R(e.p.x,e.p.z);e.o.position.set(x,e.p.y+FD,z);e.o.quaternion.copy(LQ).multiply(e.q);if(it.id!=='spawn'&&e.o.layers.mask!==(it.del?2:1)){const L=it.del?1:0;e.o.traverse(n=>n.layers.set(L))}});
  it.spots.forEach(e=>{const[x,z]=R(e.x,e.z);e.s.x=x;e.s.z=z;e.s.y=(e.y||0)+FD;e.s.zone=ZN(e.zn);e.s.rot=e.r+it.dr;laySpotOff(e.s,it.del);const t=e.s.taken;if(t&&t!==LDEL){t.position.set(x,e.s.y,z);t.rotation.y=e.s.rot;t.userData.lvl=e.s.zone==='L1'?1:0}});
- it.pts.forEach(e=>{const[x,z]=R(e.x,e.z);e.pt.x=x;e.pt.z=z;if(e.zn)e.pt.zone=ZN(e.zn)});if((it.id==='gallery'||it.dup==='gallery'||it.id==='bookshelf')&&typeof doorPlace==='function')doorPlace();if(it.id==='booth'){const ck=LAYI.find(q=>q.id==='clock');if(ck&&(ck.dz!==it.dz)){ck.dz=it.dz;ck.cz=11.2;layApply(ck)}}}
+ it.pts.forEach(e=>{const[x,z]=R(e.x,e.z);e.pt.x=x;e.pt.z=z;if(e.zn)e.pt.zone=ZN(e.zn)});if((it.id==='gallery'||it.dup==='gallery'||it.id==='bookshelf')&&typeof doorPlace==='function')doorPlace();if(it.id==='booth'&&window.__QA590!=='lobby-relayout-1to1'){const ck=LAYI.find(q=>q.id==='clock');if(ck&&(ck.dz!==it.dz)){ck.dz=it.dz;ck.cz=11.2;layApply(ck)}}/* QA590: 매표소를 앞쪽으로 옮긴 뒤로는 벽시계가 따라 움직이지 않게 */}
 function layClamp(it){const W=LW-.3;let x=it.cx+it.dx,z=it.cz+it.dz;
  if(it.wall==='x'){x=it.cx;it.dr=0;z=Math.max(it.lo,Math.min(it.hi,z))}
  else if(it.wall==='z'){z=it.cz;it.dr=0;x=Math.max(it.lo,Math.min(it.hi,x))}
@@ -7027,7 +7027,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  /* 도착 확인: walkTo 의 after 는 목표 바로 앞에서 멈추면 불리지 않을 때가 있어, 경로가 끝나고 가까우면 직접 부른다(다른 곳을 누르면 취소) */
  let tok=0;const go=(pt,cb)=>{const my=++tok;if(Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<.6){cb();return}let done=false;const fire=()=>{if(done||my!==tok)return;done=true;cb()};walkTo(me,pt.x,pt.z,pt.zone,{after:fire});const t0=performance.now();const iv=setInterval(()=>{if(my!==tok||done){clearInterval(iv);return}const idle=!(me.userData.path&&me.userData.path.length),near=Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<1.0;if(idle&&near){clearInterval(iv);fire()}else if(idle&&!near&&performance.now()-t0>800){clearInterval(iv)}/* 도중에 다른 곳을 눌러 경로가 바뀌면 그만 */else if(performance.now()-t0>15000)clearInterval(iv)},150)};
  window.cineStaffTap=function(kind,pt){if(!me)return;const st=kind==='booth'?window.BOOTHST:VSTAFF[kind];if(!st||!pt){openPanel(kind);return}
-  /* 배치 보정(shTo · 저장 배치)으로 카운터가 옮겨져도 맞게 — 도착점은 직원 실제 위치에서 카운터 앞쪽(매점 · 카페 = -x 1.95m, 매표소 = +x 1.72m) */pt={x:st.position.x+(kind==='booth'?1.72:-1.95),z:st.position.z,zone:curZone(st)};
+  /* 배치 보정(shTo · 저장 배치)으로 카운터가 옮겨져도 맞게 — 도착점은 직원 실제 위치에서 카운터 앞쪽(매점 · 카페 = -x 1.95m, 매표소 = +x 1.72m) */pt=kind==='booth'?{x:st.position.x,z:st.position.z-1.72,zone:curZone(st)}/* QA590: 매표소는 앞벽 쪽에서 -z 를 향하도록 돌려 좌표를 옮김 */:{x:st.position.x+(st.position.x<0?1.95:-1.95),z:st.position.z,zone:curZone(st)};
   try{dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);
   const arrive=()=>{if(!me)return;const th=Math.atan2(st.position.x-me.position.x,st.position.z-me.position.z);me.rotation.y=th;faceCam(st.position);
    const line=greet()+(kind==='booth'?'':' 무엇을 드릴까요?');try{(typeof sayB==='function'?sayB:say)(st,line,6)}catch(e){try{say(st,line)}catch(_){}}
@@ -7162,4 +7162,164 @@ dress(WMAT,WT,.32,1);
 }
 }catch(e){console.warn('shell1965-textures',e)}})();
 </script>
+<script id="qa590-lobby-relayout-1to1">
+/* QA590 (2026-12-19 로비 배치도 기준): 기존 로비 아이템 재배치 + 캐릭터 키 1:1 비율 스케일.
+   - 새 모델·텍스처·굽기 없음. 기존 LAYI(가구·소품)와 카운터·매표소의 위치·회전·배율 수치만 조정.
+   - 기준자 H = 1.60m: 서 있는 캐릭터 머리끝 높이(아바타 배율 .8303×.9=.747 · 머리끝 로컬 2.135 × .747 = 1.595).
+   - 카페 바·매점 카운터는 LAYI 밖의 정적 오브젝트라 월드 좌표(180° 회전 + 이동)를 직접 옮기고,
+     충돌(OBS)은 obsBuild 쪽 고정 상자도 같은 변환으로 좌측 벽에 맞췄다. */
+(function(){
+ 'use strict';
+ try{
+  if(typeof LAYI==='undefined'||typeof layApply!=='function'||typeof THREE==='undefined')return;
+  var PI=Math.PI;
+  window.__QA590='lobby-relayout-1to1';
+  function G(id){for(var i=0;i<LAYI.length;i++)if(LAYI[i].id===id)return LAYI[i];return null}
+  /* 아이템 전체를 기준 중심(cx,cz)·바닥(1층 0 · 2층 4.2) 기준으로 k배 — 위치·배율·앉는 자리·상호작용 지점 포함.
+     e.p·spots·pts 는 layEnd 때의 기준 좌표(배치 오프셋 dx/dz 적용 전)라 그 기준으로 함께 줄이고 layApply 로 반영한다. */
+  function scaleItem(it,k){
+    if(!it)return;
+    var cx=it.cx, cz=it.cz, ay=(it.lvl?4.2:0);
+    it.objs.forEach(function(e){var o=e.o;
+      e.p.set(cx+(e.p.x-cx)*k, ay+(e.p.y-ay)*k, cz+(e.p.z-cz)*k);
+      if(!o.isLight)o.scale.multiplyScalar(k);
+    });
+    it.spots.forEach(function(e){
+      e.x=cx+(e.x-cx)*k; e.z=cz+(e.z-cz)*k; e.y=ay+(e.y-ay)*k;
+      if(e.s.seatHeight!=null)e.s.seatHeight*=k;
+      if(e.s.seatFront!=null)e.s.seatFront*=k;
+    });
+    it.pts.forEach(function(e){e.x=cx+(e.x-cx)*k; e.z=cz+(e.z-cz)*k;});
+    if(it.py!=null)it.py=ay+(it.py-ay)*k;
+    layApply(it);
+  }
+  /* 소파 세트에 함께 붙은 타원 커피테이블(첫 오브젝트=소파 그룹, 나머지=테이블 부품)만 따로 키워 상판 높이를 맞춤 */
+  function liftTable(it,f){
+    if(!it||!it.objs.length)return;
+    var ay=(it.lvl?4.2:0), parts=[];
+    it.objs.forEach(function(e){if(e.o!==it.objs[0].o)parts.push(e)});
+    if(!parts.length)return;
+    var b=new THREE.Box3(); parts.forEach(function(e){try{b.expandByObject(e.o)}catch(_){}});
+    if(b.isEmpty())return;
+    var ax=(b.min.x+b.max.x)/2-it.dx, az=(b.min.z+b.max.z)/2-it.dz;
+    parts.forEach(function(e){var o=e.o;
+      e.p.set(ax+(e.p.x-ax)*f, ay+(e.p.y-ay)*f, az+(e.p.z-az)*f);
+      o.scale.multiplyScalar(f);
+    });
+    layApply(it);
+  }
+  function place(it,x,z,rot){
+    if(!it)return;
+    if(rot!=null)it.dr=rot;
+    it.dx=x-it.cx; it.dz=z-it.cz;
+    layApply(it);
+  }
+
+  /* ── 1) 1:1 크기 (H=1.60m) ─────────────────────────────────────────── */
+  scaleItem(G('leather-sofa'), .741);  liftTable(G('leather-sofa'), 1.164);   /* 좌면 .583→.432(0.27H) · 커피테이블 상판 .371→.432 */
+  scaleItem(G('salon-sofa'), .741);    liftTable(G('salon-sofa'), 1.164);
+  scaleItem(G('leather-sofa-2'), .688); liftTable(G('leather-sofa-2'), 1.164); /* 2층 소파 좌면 .628→.432 */
+  scaleItem(G('lounge'), .720);         /* 암체어 좌면 .600→.432 · 잡지 테이블 상판 .58→.42 */
+  scaleItem(G('salon-lounge'), .720);
+  scaleItem(G('borne1'), .902);         /* 원형 소파 좌면 .479→.432 (등받이 1.64→1.48) */
+  ['cafe-table-1','ticket-side-table','lobby-table-2'].forEach(function(id){ scaleItem(G(id), .882); }); /* 상판 .78→.688(0.43H) · 의자 좌면 .49→.432 */
+  scaleItem(G('cafe0'), .79);           /* 2층 원탁 상판 .87→.688 */
+  scaleItem(G('booth'), .803);          /* 매표 부스 2.79→2.24 (1.40H) */
+  scaleItem(G('phonetbl'), .860);       /* 공중전화 박스 2.42→2.08 (1.30H) */
+  scaleItem(G('christmas-display'), .530); /* 크리스마스 트리 5.37→2.85 (1.78H) */
+  scaleItem(G('bookstand'), .576);      /* 낮은 잡지 꽂이 1.00→.58 */
+  scaleItem(G('coffee2'), .60);         /* 2층 커피 자판기 3.20→1.92 (1.20H) */
+  scaleItem(G('plant0'), .66); scaleItem(G('plant1'), .66); /* 입구 화분 2.28→1.50 (0.94H) */
+
+  /* ── 2) 재배치 (2026-12-19 배치도 → 게임 x/z) ───────────────────────── */
+  /* 좌측 벽 앞쪽(라운지): 공중전화 코너·가죽 소파는 자리 유지, 대기석(암체어 4) 세트를 라운지로, 트리는 소파와 카페 사이 */
+  place(G('lounge'), -4.6, 16.9, 0);
+  place(G('christmas-display'), -5.4, 14.7, 0);
+  /* 중앙 로비: 원형 버건디 소파 — 사방 보행 동선 확보 */
+  place(G('borne1'), 0, 11.0, 0);
+  /* 앞쪽(정문·매표소 쪽): 비스트로 세트 3곳 · 낮은 잡지 꽂이 · 화분 · 매표 부스 */
+  place(G('cafe-table-1'), -2.2, 18.4, 0);          /* 라운지 옆 작은 원형 비스트로 + 의자 2 */
+  var lt2=G('lobby-table-2'); if(lt2){ lt2.del=false; place(lt2, 2.0, 18.3, 0); } /* 12/11 삭제 상태였던 로비 테이블을 세 번째 비스트로로 복원 */
+  place(G('ticket-side-table'), 4.2, 16.3, 0);       /* 정문 오른쪽 비스트로 + 의자 2 (리플릿 꽂이 포함) */
+  place(G('bookstand'), -1.2, 19.15, PI);            /* 낮은 잡지 꽂이 — 정문 오른쪽 벽에 등지고 실내 쪽 */
+  place(G('plant0'), -3.9, 19.25, 0);
+  place(G('plant1'), 6.2, 19.0, 0);
+  /* 매표 부스: 앞쪽 오른쪽(계단 아래)으로 — 반원 카운터 개구부가 실내(-z)를 향하도록 90° 회전 */
+  var bt=G('booth'), ck=G('clock');
+  if(bt){
+    place(bt, 4.5, 18.8, PI/2);
+    /* 매표원 좌석(home)은 layApply 가 옮겨 주지 않으므로 실제 의자 위치에 맞춰 둔다(QA447 추적 간격이 두 번 밀지 않게) */
+    try{
+      if(window.BOOTHST&&BOOTHST.userData&&BOOTHST.userData.home){
+        var s2=null;
+        bt.objs.forEach(function(e){var p=e.o.geometry&&e.o.geometry.parameters; if(!s2&&p&&p.radiusTop!=null&&Math.abs(p.radiusTop-.23)<.02&&Math.abs(p.height-.055)<.02)s2=e.o;});
+        if(s2){ BOOTHST.userData.home.x=s2.position.x; BOOTHST.userData.home.z=s2.position.z; }
+        BOOTHST.userData.home.rot=(BOOTHST.userData.home.rot||0)+PI/2; BOOTHST.rotation.y=BOOTHST.userData.home.rot;
+      }
+    }catch(e){}
+    if(ck){ ck.dz=0; layApply(ck); } /* 시계는 좌측 벽 z 11.2 유지 (매표소 이동에 끌려가지 않음) */
+  }
+  /* 벽면 장식: 클래식 갤러리를 라운지 소파 위로 · COMING SOON 게시판은 비워진 오른쪽 벽으로 */
+  place(G('gallery'), -8.57, 16.7, 0);
+  place(G('bdL2'), 8.68, 14.0, PI);
+  /* 남는 소품: 화분2는 계단 입구 오른쪽 벽으로 · 휴지통도 오른쪽 벽으로 */
+  place(G('plant2'), 8.0, 7.0, 0);
+  place(G('trash0'), 8.4, 9.5, 0);
+
+  /* ── 3) 카페 바 · 매점 카운터(정적 오브젝트) → 좌측 벽 뒤쪽(라운지·트리 뒤) ─────────────
+     우측 벽(x+)에 손님 쪽(-x)을 향해 서 있던 두 카운터를 y축 180° 회전 + 이동해 좌측 벽(x-)에 붙이고,
+     배치도 순서(트리 → CAFÉ → CONSEISERIE)대로 CAFÉ 는 z 10.55~15.05, CONSEISERIE 는 z 5.95~10.50. */
+  var inItem=new Set(); LAYI.forEach(function(it){it.objs.forEach(function(e){inItem.add(e.o)})});
+  var QYPI=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), PI);
+  function sweep(zmin,zmax,mapZ){
+    S.children.forEach(function(o){
+      if(inItem.has(o))return;
+      var px=o.position.x, py=o.position.y, pz=o.position.z;
+      var cx=px, cy=py, cz=pz, miny=py, spanZ=0;
+      if(!o.isLight&&!o.isSprite){
+        var b=new THREE.Box3(); try{b.setFromObject(o);}catch(e){}
+        if(!b.isEmpty()){ cx=(b.min.x+b.max.x)/2; cy=(b.min.y+b.max.y)/2; cz=(b.min.z+b.max.z)/2; miny=b.min.y; spanZ=b.max.z-b.min.z; }
+      }
+      if(cx<=5.5)return;
+      if(spanZ>6)return;                        /* 벽·걸레받이 등 벽면 구조물은 그대로 */
+      if(cz<zmin||cz>zmax)return;
+      if(miny>4.0||cy>4.5)return;               /* 2층 것 제외 */
+      if(cz>13.1&&cz<13.7&&cy>2.5&&cx>8.3)return; /* 카페·매점 사이 벽등은 아래에서 따로 */
+      o.position.x=-px; o.position.z=mapZ(pz);
+      if(o.quaternion)o.quaternion.premultiply(QYPI);
+      var a=o.userData&&o.userData.act;
+      if(a&&a.pt){ a.pt.x=-a.pt.x; a.pt.z=mapZ(a.pt.z); }
+    });
+  }
+  sweep(7.4, 13.45, function(z){return 23.6-z;});   /* CAFÉ: 중심 z 10.80 → 12.80 */
+  sweep(13.45, 18.6, function(z){return 24.2-z;});  /* CONSEISERIE: 중심 z 15.975 → 8.225 */
+  /* 두 카운터 사이 벽등(조명·후광 포함)도 좌측 벽 새 이음매(z 10.53)로 */
+  S.children.forEach(function(o){
+    if(inItem.has(o))return;
+    if(o.position.x>8.2&&Math.abs(o.position.z-13.39)<0.2&&o.position.y>2.5&&o.position.y<4.2){
+      o.position.x=-o.position.x; o.position.z=10.53;
+      if(o.isGroup)o.rotation.y=-o.rotation.y;
+    }
+  });
+  try{ if(window.__STPT){ if(__STPT.cafe){__STPT.cafe.x=-__STPT.cafe.x; __STPT.cafe.z=23.6-__STPT.cafe.z;} if(__STPT.shop){__STPT.shop.x=-__STPT.shop.x; __STPT.shop.z=24.2-__STPT.shop.z;} } }catch(e){}
+
+  /* ── 4) 점등식 클릭 상자는 LAYI 밖에서 옛 트리 자리 기준으로 만들어져 함께 옮김 ── */
+  var tr=G('christmas-display');
+  if(tr&&typeof INTER!=='undefined'){
+    var tx=tr.cx+tr.dx, tz=tr.cz+tr.dz, k=.530;
+    for(var i=0;i<INTER.length;i++){ var h=INTER[i]; var a=h&&h.userData&&h.userData.act;
+      if(!a||!h.position)continue;
+      if(Math.abs(h.position.x+6.8)<.3&&Math.abs(h.position.z-14.47)<.3&&Math.abs(h.position.y-2.2)<.3){
+        h.position.set(tx, 2.2*k, tz); h.scale.setScalar(k);
+        if(a.pt){ a.pt.x=tx+3.4*k; a.pt.z=tz+.6*k; }
+      }
+    }
+  }
+
+  /* 충돌(OBS)은 다음 blocked() 때 새 배치로 다시 만든다 */
+  try{ OBS=null; }catch(e){}
+ }catch(e){ try{console.warn('qa590',e)}catch(_){} }
+})();
+</script>
+
 </body></html>

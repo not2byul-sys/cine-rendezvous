@@ -67,9 +67,9 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 - 빛·그림자는 굽지 않았다. 게임에서는 로비 조명을 받는다.
 - 0.34MB → 0.48MB. 삼각형 수 · 오브젝트 구조는 그대로.
 
-## salon_door (12/19 23:55)
+## salon_door (12/20 00:32, 2차 — 1차 모델은 교체됨)
 
-- `models/salon_door.glb` — 살롱 입구 양문(카탈로그 1번 문 기준, 명판 글자는 SALON). 폭 2.06 × 깊이 0.34 × 높이 3.00 m, 삼각형 16,352, 재질 5, 1.14 MB.
-- 부품: `static_salon_frame`(문틀 · 명판), `door_salon_L` / `door_salon_R`(문짝, 원점 = 경첩선 x ∓0.85). 유리는 불투명 젖빛 재질로 문짝에 포함.
-- 놓는 자리: 로비 뒷벽(z 2.0)의 문 자리 중심 x -5.9, 바닥 y 0, 정면이 로비(+z)를 보게. 벽 쪽은 `feat/salon-wall-door-20261219` 브랜치.
+- `models/salon_door.glb` — 살롱 입구 양문. 참고: `salon_door/reference_elevation.jpg`(왼쪽 문). 게임의 SALLE 1 문(`salle1_door.glb`)과 같은 크기: 문틀 폭 3.70(코니스 포함 3.83) × 높이 3.865 × 깊이 0.33 m, 문짝 열림 2.88 × 3.44. 삼각형 13,598, 재질 5, 0.94 MB.
+- 부품: `static_salon_frame`(문틀 · 명판 · 경첩), `door_salon_L` / `door_salon_R`(문짝, 원점 = 경첩선 x ∓1.44). 유리는 불투명 젖빛 텍스처로 문짝에 포함.
+- 놓는 자리: 로비 뒷벽(z 2.0) 문 자리 중심 x -5.9, 바닥 y 0, 정면이 로비(+z). 벽은 `feat/salon-wall-door-20261219`.
 - `salon_door/` — 제작 스크립트, 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음(index.html 미변경).

@@ -114,7 +114,7 @@ def build(name):
             vi = me.loops[li].vertex_index
             if UV[vi] is not None: ul.data[li].uv = UV[vi]; continue
             co = me.vertices[vi].co; nr = p.normal
-            g = Vector((0, 0, 1)) if abs(nr.z) < .7 else Vector((1, 0, 0)); a = nr.cross(g).normalized(); sc = 1.3 if nm == 'counter_marble' else (.42 if nm == 'walnut' else (.07 if nm.startswith('pastry_crust') else 1))
+            g = Vector((0, 0, 1)) if abs(nr.z) < .7 else Vector((1, 0, 0)); a = nr.cross(g).normalized(); sc = 1.3 if nm == 'counter_marble' else (.42 if nm == 'walnut' else (.07 if nm.startswith('pastry_crust') else (.3 if nm == 'machine_steel' else 1)))
             ul.data[li].uv = (co.dot(a)/sc, co.dot(g)/(1.5 if nm == 'walnut' else sc))
     return o
 # ---- 12/20 05:02: espresso grinder modelled on the one painted on the back bar; the painted one is replaced in the picture ----
@@ -127,20 +127,56 @@ def gmat(name, col, rough, metal=0, alpha=None):
         except Exception: pass
     return m
 MT.update(g_chrome=gmat('grinder_chrome', '#c9c9c6', .22, 1), g_glass=gmat('grinder_glass', '#8f9595', .15, 0, .10), g_beans=gmat('coffee_beans', '#3a2214', .6), g_lid=gmat('grinder_lid', '#1c1a18', .4), g_dark=gmat('grinder_dark', '#2a2724', .5))
-gx, gy, g0 = (LT0+LT1)/2, -.82, ZT                                           # 05:17: grinder on the left too, at the corner of the side table
-box(GR, 'brass', gx-.085, gx+.085, gy-.11, gy+.11, g0, g0+.035)                                    # foot
-raw(GR, 'brass', [(gx-.065, gy-.075, g0+.035), (gx+.065, gy-.075, g0+.035), (gx+.065, gy+.075, g0+.035), (gx-.065, gy+.075, g0+.035),
-                   (gx-.055, gy-.065, g0+.33), (gx+.055, gy-.065, g0+.33), (gx+.055, gy+.065, g0+.33), (gx-.055, gy+.065, g0+.33)],
-    [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])                       # tapered body
-box(GR, 'g_chrome', gx-.032, gx+.032, gy+.06, gy+.095, g0+.13, g0+.27)                                  # chute
-box(GR, 'g_dark', gx-.022, gx+.022, gy+.093, gy+.097, g0+.215, g0+.25)                                   # label plate
-box(GR, 'g_chrome', gx-.045, gx+.045, gy+.06, gy+.115, g0+.06, g0+.07)                                   # cup fork
-lathe(GR, 'g_chrome', [(0, .33), (.058, .33), (.058, .36), (.05, .37), (0, .37)], (gx, gy, g0), 24)            # collar
-lathe(GR, 'g_dark', [(.062, .345), (.066, .345), (.066, .355), (.062, .355)], (gx, gy, g0), 24)
-lathe(GR, 'g_glass', [(.045, .37), (.06, .40), (.08, .47), (.086, .55), (.086, .58)], (gx, gy, g0), 28)          # hopper
-lathe(GR, 'g_beans', [(0, .372), (.044, .372), (.058, .40), (.076, .46), (.074, .475), (0, .48)], (gx, gy, g0), 24)  # beans
-lathe(GR, 'g_lid', [(0, .605), (.08, .605), (.09, .595), (.09, .58), (0, .58)], (gx, gy, g0), 28)                  # lid
-lathe(GR, 'g_lid', [(0, .618), (.012, .618), (.012, .605), (0, .605)], (gx, gy, g0), 12)
+
+# ---- 12/20 06:09: espresso machine + grinder remade after the reference photo: compact stainless two-group machine with cup rail, small grinder beside it ----
+ES = 'static_cafe_espresso'
+MT.update(m_steel=tex('machine_steel', OUT+'brushed_steel_512.jpg', .3), m_black=flat('machine_black', '#151413', .45), m_face=flat('gauge_face', '#f2eee4', .4),
+          g_smoke=gmat('grinder_hopper', '#4a3020', .12, 0, .5))
+MT['m_steel'].node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
+MC = ((LT0+LT1)/2+.03, -.26, ZT)                     # machine centre on the side table; its front (local -y) turned to the barista aisle (+x)
+GC = ((LT0+LT1)/2+.07, .11, ZT)                       # grinder beside it, same facing
+def P(c, x, y, z): return (c[0]-y, c[1]+x, c[2]+z)    # local -> world, turned +90 deg about z
+def lbox(ob, mk, c, x0, x1, y0, y1, z0, z1):
+    V = [P(c, x, y, z) for (x, y, z) in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
+    raw(ob, mk, V, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+def lprism(ob, mk, c, prof, x0, x1):                   # side profile (y, z) extruded along local x
+    n = len(prof); V = [P(c, x0, y, z) for (y, z) in prof]+[P(c, x1, y, z) for (y, z) in prof]
+    raw(ob, mk, V, [tuple(range(n-1, -1, -1)), tuple(range(n, 2*n))]+[(i, (i+1) % n, (i+1) % n+n, i+n) for i in range(n)])
+def ldisc(ob, mk, c, x, z, r, y0, y1, m=20):         # cylinder along local y (faces the front)
+    V = [P(c, x+r*math.cos(2*math.pi*k/m), y0, z+r*math.sin(2*math.pi*k/m)) for k in range(m)]+[P(c, x+r*math.cos(2*math.pi*k/m), y1, z+r*math.sin(2*math.pi*k/m)) for k in range(m)]
+    raw(ob, mk, V, [tuple(range(m)), tuple(range(2*m-1, m-1, -1))]+[(k, (k+1) % m, (k+1) % m+m, k+m) for k in range(m)])
+def llathe(ob, mk, c, prof, x, y, seg=20): lathe(ob, mk, prof, P(c, x, y, 0), seg)
+def ltube(ob, mk, c, a, b, r, m=8): tube(ob, mk, P(c, *a), P(c, *b), r, m)
+c = MC                                                # machine 0.58 w x 0.44 d x 0.40 h (cups to 0.46)
+lbox(ES, 'm_steel', c, -.29, .29, -.22, .22, 0, .05)                                                       # plinth
+lbox(ES, 'm_steel', c, -.275, .275, -.225, -.12, .03, .055); lbox(ES, 'm_black', c, -.265, .265, -.22, -.125, .055, .06)   # drip tray + grate
+lprism(ES, 'm_steel', c, [(-.12, .05), (.21, .05), (.21, .37), (.19, .395), (-.17, .395), (-.2, .37), (-.2, .215), (-.12, .2)], -.29, .29)  # body: recessed under the groups, rounded top
+lbox(ES, 'm_black', c, -.25, .25, -.2015, -.199, .29, .35)                                                  # control strip
+for x in (-.14, .14):
+    ldisc(ES, 'm_steel', c, x, .32, .026, -.206, -.199); ldisc(ES, 'm_face', c, x, .32, .021, -.208, -.205)    # pressure gauges
+    for k in (-1, 1): lbox(ES, 'm_face', c, x+k*.05-.008, x+k*.05+.008, -.205, -.2, .31, .328)           # buttons
+    llathe(ES, 'm_steel', c, [(0, .17), (.04, .17), (.045, .2), (.045, .215), (0, .215)], x, -.165, 20)  # group head
+    llathe(ES, 'm_steel', c, [(0, .135), (.036, .135), (.038, .16), (0, .16)], x, -.165, 20)              # portafilter basket
+    ltube(ES, 'm_black', c, (x, -.2, .15), (x, -.31, .14), .011, 8)                                     # handle
+    llathe(ES, 'm_face', c, [(0, .062), (.022, .062), (.028, .11), (0, .105)], x, -.17, 14)              # cup under the spout
+ltube(ES, 'm_steel', c, (.27, -.14, .33), (.31, -.18, .12), .006, 6); ltube(ES, 'm_steel', c, (-.27, -.14, .33), (-.31, -.18, .14), .006, 6)   # steam / hot-water wands
+for y in (-.17, .16):                                                                                     # cup rail on top
+    lbox(ES, 'm_steel', c, -.27, .27, y, y+.01, .395, .42)
+for x in (-.27, .26): lbox(ES, 'm_steel', c, x, x+.01, -.17, .17, .395, .42)
+for i in range(5):
+    for j in range(2):
+        llathe(ES, 'p_plate', c, [(0, .395), (.024, .395), (.03, .44), (.026, .445), (0, .44)], -.2+.1*i, -.07+.13*j, 14)   # cups upside down on the warmer
+# grinder: 0.16 w x 0.22 d x 0.42 h, dark body, chrome collar, smoked hopper
+c = GC
+lbox(ES, 'm_steel', c, -.08, .08, -.11, .11, 0, .03)                                                       # foot
+llathe(ES, 'm_black', c, [(0, .03), (.06, .03), (.062, .22), (.05, .235), (0, .235)], 0, .02, 22)          # motor body
+lbox(ES, 'm_steel', c, -.025, .025, -.09, -.03, .12, .2)                                                    # chute
+lbox(ES, 'm_steel', c, -.04, .04, -.11, -.05, .06, .068)                                                    # cup fork
+llathe(ES, 'm_steel', c, [(0, .235), (.045, .235), (.045, .26), (0, .26)], 0, .02, 20)                      # collar
+llathe(ES, 'g_smoke', c, [(.03, .26), (.045, .29), (.075, .36), (.078, .4), (.078, .405)], 0, .02, 24)      # hopper
+llathe(ES, 'g_beans', c, [(0, .262), (.03, .262), (.045, .29), (.068, .345), (0, .35)], 0, .02, 20)
+llathe(ES, 'm_black', c, [(0, .42), (.07, .42), (.082, .412), (.082, .402), (0, .402)], 0, .02, 24)          # lid
+
 # ---- 12/20 05:17: glass pastry case standing on the counter (as the reference photo): brass frame, glass walls, two glass shelves, 3D pastries, cake dome on top ----
 CS = 'static_cafe_case'
 MT.update(p_plate=flat('plate_white', '#f3efe6', .35), p_gold=tex('pastry_crust', OUT+'crust_512.jpg', .5), p_brown=tex('pastry_crust_dark', OUT+'crust_dark_512.jpg', .55),   # 05:18: baked-crust texture (Dreamina) on the breads
@@ -176,7 +212,7 @@ dc = ((cx0+cx1)/2, (cy0+cy1)/2, zt)
 lathe(CS, 'brass', [(0, 0), (.13, 0), (.13, .012), (.03, .02), (.025, .06), (.12, .07), (.12, .078), (0, .078)], dc, 24)
 lathe(CS, 'p_cream', [(0, .078), (.085, .078), (.085, .14), (0, .14)], dc, 24); lathe(CS, 'p_berry', [(0, .138), (.085, .138), (.08, .148), (0, .15)], dc, 24)
 lathe(CS, 'g_glass', [(.115, .078), (.115, .16), (.1, .21), (.06, .24), (0, .25)], dc, 28); lathe(CS, 'brass', [(0, .25), (.015, .25), (.015, .27), (0, .275)], dc, 12)
-objs = [build(BODY), build(PICS), build(GR), build(CS)]
+objs = [build(BODY), build(PICS), build(ES), build(CS)]
 # ---- 3D parts from the old café (items_c.py ITEM=cafe): the glass pastry case (with its counter section) and the espresso machine ----
 def take(region, shift, name):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/items/cafe.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
@@ -216,7 +252,6 @@ def take_case():
     bpy.ops.object.select_all(action='DESELECT')
     for o in keep: o.select_set(True)
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = 'static_cafe_case'; return j
-esp = take((-.63, .23, .70, 1.26, .94, 1.65), ((LT0+LT1)/2-.02+.2, -.21-.98, ZT-.95), 'static_cafe_espresso'); objs.append(esp)
 # 12/20 04:51: the buvette's cash register (brass block + its front/side pictures) on the café front counter, left of the grinder
 def take_from(path, region, shift, name):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath=path); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
@@ -233,29 +268,6 @@ def take_from(path, region, shift, name):
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = name; return j
 reg = take_from('/tmp/arch/art/blender/lobby-items-20261219/models/buvette.glb', (-1.63, -1.21, -.97, -.65, .955, 1.34), (1.05+1.42, (YF+YB)/2+.81, ZT-.95), 'static_cafe_register'); objs.append(reg)
 import bmesh
-for ob_ in (esp,):                                   # one stray face of the old café's counter top came along with each - drop it
-    bm = bmesh.new(); bm.from_mesh(ob_.data); ms_ = ob_.data.materials
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if ms_[f.material_index].name.startswith('stone_c')], context='FACES'); bm.to_mesh(ob_.data); bm.free()
-# 12/20 04:56: the machine faces the barista (turned 180 deg about its own centre); the grinder 1.2x taller (scaled about its foot)
-def about(ob_, mat_):
-    bm = bmesh.new(); bm.from_mesh(ob_.data); vs = bm.verts
-    cx = (min(v.co.x for v in vs)+max(v.co.x for v in vs))/2; cy = (min(v.co.y for v in vs)+max(v.co.y for v in vs))/2; z0 = min(v.co.z for v in vs)
-    bmesh.ops.transform(bm, matrix=Matrix.Translation((cx, cy, z0)) @ mat_ @ Matrix.Translation((-cx, -cy, -z0)), verts=vs)
-    if mat_.determinant() < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    bm.to_mesh(ob_.data); bm.free()
-about(esp, Matrix.Rotation(math.pi/2, 4, 'Z'))      # 05:17: on the left side table, facing the barista aisle (+x)
-# brushed stainless on the machine's steel (12/20 04:22): procedural streak image, UVs along the long axis of each face
-im = bpy.data.images.load(OUT+'brushed_steel_512.jpg'); im.pack()
-for m in esp.data.materials:
-    if m and m.name.split('.')[0] in ('steel_c', 'steel', 'silver'):
-        nt = m.node_tree; b = [x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'][0]
-        for l in list(b.inputs['Base Color'].links): nt.links.remove(l)
-        t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Metallic'].default_value = 1.0; b.inputs['Roughness'].default_value = .32
-me = esp.data; ul = me.uv_layers[0] if me.uv_layers else me.uv_layers.new(name='UVMap')
-for p in me.polygons:
-    n = p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
-    for li in p.loop_indices:
-        c = me.vertices[me.loops[li].vertex_index].co; u, v = ((c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)); ul.data[li].uv = (u/.5, v/.5)
 # ---- 12/20 04:26: the painted wall lamps are gone from the picture; real single-arm sconces (lights/sconce.glb, one arm kept) on the four pilasters ----
 def sconce(px, side, i):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/lights/sconce.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']

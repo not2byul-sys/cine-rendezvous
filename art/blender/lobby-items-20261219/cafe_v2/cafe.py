@@ -21,7 +21,7 @@ def tex(name, path, rough=.45, alpha=False):
         except Exception: pass
     return m
 MT = dict(wood=tex('walnut', BUV+'buvette_mahogany_grain.png'), marble=tex('counter_marble', BUV+'buvette_marble.png', .3), brass=flat('brass_antique', '#a2854a', .4, 1),
-          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v8_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_half_2k.png', .5, True),
+          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v8_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_full_2k.png', .5, True),
           pic_cside=tex('pic_backbar_side', OUT+'tex_cab_side.png'), pic_bside=tex('pic_base_side', OUT+'tex_base_side.png'), pic_end=tex('pic_counter_end', OUT+'tex_counter_end.png'), pic_vit=tex('pic_vitrine', OUT+'tex_vitrine.jpg', 1.0))
 K = 3.47/(3332-535); CX0 = 1932                   # 12/20 04:20: marble 3.47 m wide = the buvette's marble; KC = the counter's own vertical scale (0.95 m)
 KC = .95/(2075-1350)                                  # image px -> metres; image x of the counter centre
@@ -61,13 +61,16 @@ BX0, BX1 = X(602), X(3263)                              # wooden body behind the
 HX0, HX1 = X(1900), X(2950)                           # old gap (full-width case)
 HC = HX0+.65                                           # 12/20 04:44: the glass case is half width (0.65 m); the counter runs on to its right
 ZCB = .405                                             # case glass starts here; below it the counter's own wood
-box(BODY, 'wood', BX0+.01, HX0, YF+.006, YB, 0, ZT-.035); box(BODY, 'wood', HC, BX1-.01, YF+.006, YB, 0, ZT-.035); box(BODY, 'wood', HX0, HC, YF+.006, YB, 0, ZCB)
+box(BODY, 'wood', BX0+.01, BX1-.01, YF+.006, YB, 0, ZT-.035)                     # 12/20 05:17: counter whole again - the pastry case stands on top
 n = 12; RR = (YB-YF+.06)/2; cy = (YF-.03+YB+.03)/2; MX0, MX1 = X(535)+RR, X(3332)-RR    # marble slab with round outer ends, split at the glass case
 def slab(xa, xb, round_left, round_right):
     P = ([(xb+RR*math.sin(math.pi*k/n), cy-RR*math.cos(math.pi*k/n)) for k in range(n+1)] if round_right else [(xb, cy-RR), (xb, cy+RR)]) + \
         ([(xa-RR*math.sin(math.pi*k/n), cy+RR*math.cos(math.pi*k/n)) for k in range(n+1)] if round_left else [(xa, cy+RR), (xa, cy-RR)])
     m = len(P); raw(BODY, 'marble', [(x, y, ZT-.035) for x, y in P]+[(x, y, ZT) for x, y in P], [tuple(range(m-1, -1, -1)), tuple(range(m, 2*m))]+[(i, (i+1) % m, (i+1) % m+m, i+m) for i in range(m)])
-slab(MX0, HX0, True, False); slab(HC, MX1, False, True)
+slab(MX0, MX1, True, True)
+# 12/20 05:17: side table on the left, inside (front counter -> back bar), for the espresso machine
+LT0, LT1 = BX0+.01, BX0+.61
+box(BODY, 'wood', LT0, LT1, YB, .215, 0, ZT-.035); box(BODY, 'marble', LT0-.02, LT1+.03, YB, .215, ZT-.035, ZT)
 H = lambda py: (2075-py)*KC
 quad(PICS, 'pic_cnt', (X(520), YF-.037, 0), (X(3345), YF-.037, 0), (X(3345), YF-.037, H(1350)), (X(520), YF-.037, H(1350)))   # just in front of the marble edge
 for s in (-1, 1):                                       # counter ends: the reference side view
@@ -111,10 +114,9 @@ def build(name):
             vi = me.loops[li].vertex_index
             if UV[vi] is not None: ul.data[li].uv = UV[vi]; continue
             co = me.vertices[vi].co; nr = p.normal
-            g = Vector((0, 0, 1)) if abs(nr.z) < .7 else Vector((1, 0, 0)); a = nr.cross(g).normalized(); sc = 1.3 if nm == 'counter_marble' else (.42 if nm == 'walnut' else 1)
+            g = Vector((0, 0, 1)) if abs(nr.z) < .7 else Vector((1, 0, 0)); a = nr.cross(g).normalized(); sc = 1.3 if nm == 'counter_marble' else (.42 if nm == 'walnut' else (.07 if nm.startswith('pastry_crust') else 1))
             ul.data[li].uv = (co.dot(a)/sc, co.dot(g)/(1.5 if nm == 'walnut' else sc))
     return o
-quad(PICS, 'pic_vit', (HX0+.02, -.75, ZCB+.02), (HC-.02, -.75, ZCB+.02), (HC-.02, -.75, 1.185), (HX0+.02, -.75, 1.185))   # snacks picture inside the case (Dreamina, 3:4)
 # ---- 12/20 05:02: espresso grinder modelled on the one painted on the back bar; the painted one is replaced in the picture ----
 GR = 'static_cafe_grinder'
 def gmat(name, col, rough, metal=0, alpha=None):
@@ -125,7 +127,7 @@ def gmat(name, col, rough, metal=0, alpha=None):
         except Exception: pass
     return m
 MT.update(g_chrome=gmat('grinder_chrome', '#c9c9c6', .22, 1), g_glass=gmat('grinder_glass', '#8f9595', .15, 0, .10), g_beans=gmat('coffee_beans', '#3a2214', .6), g_lid=gmat('grinder_lid', '#1c1a18', .4), g_dark=gmat('grinder_dark', '#2a2724', .5))
-gx, gy, g0 = HX0-.24, (YF+YB)/2, ZT
+gx, gy, g0 = (LT0+LT1)/2, -.82, ZT                                           # 05:17: grinder on the left too, at the corner of the side table
 box(GR, 'brass', gx-.085, gx+.085, gy-.11, gy+.11, g0, g0+.035)                                    # foot
 raw(GR, 'brass', [(gx-.065, gy-.075, g0+.035), (gx+.065, gy-.075, g0+.035), (gx+.065, gy+.075, g0+.035), (gx-.065, gy+.075, g0+.035),
                    (gx-.055, gy-.065, g0+.33), (gx+.055, gy-.065, g0+.33), (gx+.055, gy+.065, g0+.33), (gx-.055, gy+.065, g0+.33)],
@@ -139,7 +141,42 @@ lathe(GR, 'g_glass', [(.045, .37), (.06, .40), (.08, .47), (.086, .55), (.086, .
 lathe(GR, 'g_beans', [(0, .372), (.044, .372), (.058, .40), (.076, .46), (.074, .475), (0, .48)], (gx, gy, g0), 24)  # beans
 lathe(GR, 'g_lid', [(0, .605), (.08, .605), (.09, .595), (.09, .58), (0, .58)], (gx, gy, g0), 28)                  # lid
 lathe(GR, 'g_lid', [(0, .618), (.012, .618), (.012, .605), (0, .605)], (gx, gy, g0), 12)
-objs = [build(BODY), build(PICS), build(GR)]
+# ---- 12/20 05:17: glass pastry case standing on the counter (as the reference photo): brass frame, glass walls, two glass shelves, 3D pastries, cake dome on top ----
+CS = 'static_cafe_case'
+MT.update(p_plate=flat('plate_white', '#f3efe6', .35), p_gold=tex('pastry_crust', OUT+'crust_512.jpg', .5), p_brown=tex('pastry_crust_dark', OUT+'crust_dark_512.jpg', .55),   # 05:18: baked-crust texture (Dreamina) on the breads
+          p_cream=flat('pastry_cream', '#efe0bf', .6), p_berry=flat('pastry_berry', '#93253a', .45), p_choc=flat('pastry_choc', '#4a2a17', .5))
+cx0, cx1 = HX0+.01, HC-.01; cy0, cy1 = YF+.04, YB-.04; z0, zt = ZT, ZT+.45; t = .012
+box(CS, 'brass', cx0, cx1, cy0, cy1, z0, z0+.04)                                                        # plinth
+box(CS, 'p_cream', cx0+t, cx1-t, cy0+t, cy1-t, z0+.04, z0+.045)                                         # floor
+for (x, y) in ((cx0, cy0), (cx1-t, cy0), (cx0, cy1-t), (cx1-t, cy1-t)): box(CS, 'brass', x, x+t, y, y+t, z0+.04, zt)
+for (a0, a1, b0, b1) in ((cx0, cx1, cy0, cy0+t), (cx0, cx1, cy1-t, cy1), (cx0, cx0+t, cy0, cy1), (cx1-t, cx1, cy0, cy1)):
+    box(CS, 'brass', a0, a1, b0, b1, zt-.018, zt); box(CS, 'brass', a0, a1, b0, b1, z0+.04, z0+.052)
+box(CS, 'g_glass', cx0+t, cx1-t, cy0+.004, cy0+.008, z0+.052, zt-.018); box(CS, 'g_glass', cx0+t, cx1-t, cy1-.008, cy1-.004, z0+.052, zt-.018)
+box(CS, 'g_glass', cx0+.004, cx0+.008, cy0+t, cy1-t, z0+.052, zt-.018); box(CS, 'g_glass', cx1-.008, cx1-.004, cy0+t, cy1-t, z0+.052, zt-.018)
+box(CS, 'g_glass', cx0+t, cx1-t, cy0+t, cy1-t, zt-.006, zt-.002)                                        # top glass
+TIERS = (z0+.045, z0+.185, z0+.315)
+for zz in TIERS[1:]: box(CS, 'g_glass', cx0+t, cx1-t, cy0+t, cy1-t, zz-.008, zz)
+def blob(mk, c, r, h, seg=14):                                                                          # flattened ball
+    P = [(r*math.sin(math.pi*k/8), h*(1-math.cos(math.pi*k/8))/2) for k in range(9)]; P[0] = (0, 0); P[-1] = (0, h); lathe(CS, mk, P, c, seg)
+def plate(c, r=.062): lathe(CS, 'p_plate', [(0, 0), (r, 0), (r, .006), (r-.01, .008), (0, .008)], c, 20)
+def croissant(c, s=1.0):
+    for k, (dx, rr) in enumerate(((-.04, .012), (-.022, .017), (0, .021), (.022, .017), (.04, .012))):
+        blob('p_gold', (c[0]+dx*s, c[1]+abs(dx)*.5*s, c[2]), rr*s, rr*1.5*s)
+def tart(c): lathe(CS, 'p_gold', [(0, 0), (.042, 0), (.045, .02), (.04, .022), (0, .022)], c, 18); lathe(CS, 'p_berry', [(0, .016), (.036, .016), (.036, .024), (0, .026)], c, 18)
+def bun(c, mk='p_brown'): blob(mk, c, .03, .038)
+def eclair(c): box(CS, 'p_gold', c[0]-.045, c[0]+.045, c[1]-.012, c[1]+.012, c[2], c[2]+.018); box(CS, 'p_choc', c[0]-.043, c[0]+.043, c[1]-.010, c[1]+.010, c[2]+.018, c[2]+.024)
+xs = [cx0+(cx1-cx0)*f for f in (.2, .5, .8)]; ys = (cy0+.16, cy1-.14)
+for i, zz in enumerate(TIERS):
+    for x in xs:
+        for y in ys:
+            plate((x, y, zz)); p = (x, y, zz+.008)
+            [tart, croissant, bun][i](p) if not (i == 2 and y == ys[0]) else eclair(p)
+# cake dome on top
+dc = ((cx0+cx1)/2, (cy0+cy1)/2, zt)
+lathe(CS, 'brass', [(0, 0), (.13, 0), (.13, .012), (.03, .02), (.025, .06), (.12, .07), (.12, .078), (0, .078)], dc, 24)
+lathe(CS, 'p_cream', [(0, .078), (.085, .078), (.085, .14), (0, .14)], dc, 24); lathe(CS, 'p_berry', [(0, .138), (.085, .138), (.08, .148), (0, .15)], dc, 24)
+lathe(CS, 'g_glass', [(.115, .078), (.115, .16), (.1, .21), (.06, .24), (0, .25)], dc, 28); lathe(CS, 'brass', [(0, .25), (.015, .25), (.015, .27), (0, .275)], dc, 12)
+objs = [build(BODY), build(PICS), build(GR), build(CS)]
 # ---- 3D parts from the old café (items_c.py ITEM=cafe): the glass pastry case (with its counter section) and the espresso machine ----
 def take(region, shift, name):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/items/cafe.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
@@ -179,8 +216,7 @@ def take_case():
     bpy.ops.object.select_all(action='DESELECT')
     for o in keep: o.select_set(True)
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = 'static_cafe_case'; return j
-case = take_case(); objs.append(case)
-esp = take((-.63, .23, .70, 1.26, .94, 1.65), (HC+.49+.2, (YF+YB)/2-.98, ZT-.95), 'static_cafe_espresso'); objs.append(esp)
+esp = take((-.63, .23, .70, 1.26, .94, 1.65), ((LT0+LT1)/2-.02+.2, -.21-.98, ZT-.95), 'static_cafe_espresso'); objs.append(esp)
 # 12/20 04:51: the buvette's cash register (brass block + its front/side pictures) on the café front counter, left of the grinder
 def take_from(path, region, shift, name):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath=path); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
@@ -195,7 +231,7 @@ def take_from(path, region, shift, name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in keep: o.select_set(True)
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = name; return j
-reg = take_from('/tmp/arch/art/blender/lobby-items-20261219/models/buvette.glb', (-1.63, -1.21, -.97, -.65, .955, 1.34), (-1.0+1.42, (YF+YB)/2+.81, ZT-.95), 'static_cafe_register'); objs.append(reg)
+reg = take_from('/tmp/arch/art/blender/lobby-items-20261219/models/buvette.glb', (-1.63, -1.21, -.97, -.65, .955, 1.34), (1.05+1.42, (YF+YB)/2+.81, ZT-.95), 'static_cafe_register'); objs.append(reg)
 import bmesh
 for ob_ in (esp,):                                   # one stray face of the old café's counter top came along with each - drop it
     bm = bmesh.new(); bm.from_mesh(ob_.data); ms_ = ob_.data.materials
@@ -207,7 +243,7 @@ def about(ob_, mat_):
     bmesh.ops.transform(bm, matrix=Matrix.Translation((cx, cy, z0)) @ mat_ @ Matrix.Translation((-cx, -cy, -z0)), verts=vs)
     if mat_.determinant() < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(ob_.data); bm.free()
-about(esp, Matrix.Rotation(math.pi, 4, 'Z'))
+about(esp, Matrix.Rotation(math.pi/2, 4, 'Z'))      # 05:17: on the left side table, facing the barista aisle (+x)
 # brushed stainless on the machine's steel (12/20 04:22): procedural streak image, UVs along the long axis of each face
 im = bpy.data.images.load(OUT+'brushed_steel_512.jpg'); im.pack()
 for m in esp.data.materials:

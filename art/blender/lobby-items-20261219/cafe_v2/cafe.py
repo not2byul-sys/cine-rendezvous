@@ -21,8 +21,8 @@ def tex(name, path, rough=.45, alpha=False):
         except Exception: pass
     return m
 MT = dict(wood=tex('walnut', BUV+'buvette_mahogany_grain.png'), marble=tex('counter_marble', BUV+'buvette_marble.png', .3), brass=flat('brass_antique', '#a2854a', .4, 1),
-          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v5_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_half_2k.png', .5, True),
-          pic_cside=tex('pic_backbar_side', OUT+'tex_cab_side.png'), pic_bside=tex('pic_base_side', OUT+'tex_base_side.png'), pic_end=tex('pic_counter_end', OUT+'tex_counter_end.png'))
+          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v7_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_half_2k.png', .5, True),
+          pic_cside=tex('pic_backbar_side', OUT+'tex_cab_side.png'), pic_bside=tex('pic_base_side', OUT+'tex_base_side.png'), pic_end=tex('pic_counter_end', OUT+'tex_counter_end.png'), pic_vit=tex('pic_vitrine', OUT+'tex_vitrine.jpg', 1.0))
 K = 3.47/(3332-535); CX0 = 1932                   # 12/20 04:20: marble 3.47 m wide = the buvette's marble; KC = the counter's own vertical scale (0.95 m)
 KC = .95/(2075-1350)                                  # image px -> metres; image x of the counter centre
 X = lambda px: (px-CX0)*K
@@ -81,7 +81,7 @@ ZB = ZC-(1350-367)*K                                     # 12/20 04:13: no stret
 V_ = lambda py: ZB+(1350-py)*K
 box(BODY, 'wood', KX0, KX1, CBY, CB, 0, ZB-.035); box(BODY, 'marble', KX0-.02, KX1+.02, CBY-.03, CB, ZB-.035, ZB)
 box(BODY, 'wood', KX0, KX1, CUY, CB, ZB, ZC-.02)
-quad(PICS, 'pic_cab', (X(690), CUY-.004, V_(1352)), (X(3230), CUY-.004, V_(1352)), (X(3230), CUY-.004, V_(180)), (X(690), CUY-.004, V_(180)))
+quad(PICS, 'pic_cab', (X(690), CUY-.004, V_(1352)), (X(3230), CUY-.004, V_(1352)), (X(3230), CUY-.004, V_(100)), (X(690), CUY-.004, V_(100)))   # 12/20 04:56: picture 80 px taller so the crest is not cut
 for s in (-1, 1):
     x = KX0 if s < 0 else KX1; a, b = (CB, CUY) if s < 0 else (CUY, CB); a2, b2 = (CB, CBY) if s < 0 else (CBY, CB)
     quad(PICS, 'pic_cside', (x+s*.002, a, ZB), (x+s*.002, b, ZB), (x+s*.002, b, ZC-.02), (x+s*.002, a, ZC-.02))
@@ -114,6 +114,7 @@ def build(name):
             g = Vector((0, 0, 1)) if abs(nr.z) < .7 else Vector((1, 0, 0)); a = nr.cross(g).normalized(); sc = 1.3 if nm == 'counter_marble' else (.42 if nm == 'walnut' else 1)
             ul.data[li].uv = (co.dot(a)/sc, co.dot(g)/(1.5 if nm == 'walnut' else sc))
     return o
+quad(PICS, 'pic_vit', (HX0+.02, -.75, ZCB+.02), (HC-.02, -.75, ZCB+.02), (HC-.02, -.75, 1.185), (HX0+.02, -.75, 1.185))   # snacks picture inside the case (Dreamina, 3:4)
 objs = [build(BODY), build(PICS)]
 # ---- 3D parts from the old café (items_c.py ITEM=cafe): the glass pastry case (with its counter section) and the espresso machine ----
 def take(region, shift, name):
@@ -141,11 +142,12 @@ def take_case():
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(R[2*i] <= f.calc_center_median()[i] <= R[2*i+1] for i in range(3))], context='FACES')
         if bm.verts:
             xs = [v.co.x for v in bm.verts]; deco = o.data.materials and o.data.materials[0].name.split('.')[0] in DECOR and max(xs)-min(xs) < .45   # shelves (white, full width) are not decor
-            if min(xs) > -.35 and deco: bm.clear()                                   # right-half pastries / plates go
-            elif min(xs) < -.35 < max(xs) and deco: bm.clear()                        # the cake dome straddling the middle goes
+            mn_ = o.data.materials[0].name.split('.')[0] if o.data.materials else ''
+            if mn_ in DECOR: bm.clear()                                              # 12/20 04:54: all 3D pastries, plates and shelves go - a picture shows the stock
             else:
                 for v in bm.verts:
-                    if v.co.x > -.35: v.co.x -= .65                                   # frame, glass, shelves: right half pulled in
+                    if v.co.x > -.35: v.co.x -= .65                                   # frame, glass: right half pulled in
+                    if v.co.z > .95: v.co.z = .95+(v.co.z-.95)*(.25/.47)               # 12/20 04:54: lower - top at 1.20 m (was 1.42)
             bmesh.ops.translate(bm, vec=Vector((cx_case+.35, YF+1.35, 0)), verts=bm.verts)
         o.matrix_world = Matrix.Identity(4); bm.to_mesh(o.data); bm.free()
         if len(o.data.polygons): keep.append(o)
@@ -175,6 +177,14 @@ import bmesh
 for ob_ in (esp, grd):                                   # one stray face of the old café's counter top came along with each - drop it
     bm = bmesh.new(); bm.from_mesh(ob_.data); ms_ = ob_.data.materials
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if ms_[f.material_index].name.startswith('stone_c')], context='FACES'); bm.to_mesh(ob_.data); bm.free()
+# 12/20 04:56: the machine faces the barista (turned 180 deg about its own centre); the grinder 1.2x taller (scaled about its foot)
+def about(ob_, mat_):
+    bm = bmesh.new(); bm.from_mesh(ob_.data); vs = bm.verts
+    cx = (min(v.co.x for v in vs)+max(v.co.x for v in vs))/2; cy = (min(v.co.y for v in vs)+max(v.co.y for v in vs))/2; z0 = min(v.co.z for v in vs)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((cx, cy, z0)) @ mat_ @ Matrix.Translation((-cx, -cy, -z0)), verts=vs)
+    if mat_.determinant() < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(ob_.data); bm.free()
+about(esp, Matrix.Rotation(math.pi, 4, 'Z')); about(grd, Matrix.Scale(1.2, 4))
 # brushed stainless on the machine's steel (12/20 04:22): procedural streak image, UVs along the long axis of each face
 im = bpy.data.images.load(OUT+'brushed_steel_512.jpg'); im.pack()
 for m in esp.data.materials:

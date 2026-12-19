@@ -4,10 +4,15 @@
 import bpy, math, os
 from mathutils import Vector
 from PIL import Image, ImageFilter
-OUT = '/tmp/sdoor/'; REF = Image.open(os.environ.get('REF', '/mnt/user-data/uploads/76bc6fdb-image.png')).convert('RGB')
+OUT = '/tmp/sdoor/'
+class UpRef:
+    """12/20 02:47: reference used 4x upscaled (Real-ESRGAN x4plus); crop boxes stay in original-pixel coordinates"""
+    def __init__(s_, path, k): s_.im = Image.open(path).convert('RGB'); s_.k = k
+    def crop(s_, b): return s_.im.crop(tuple(int(v*s_.k) for v in b))
+REF = UpRef(os.environ.get('REF_UP', '/tmp/up/door_x4.png'), 4)
 bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
 HW, IN, ZL, TOP, D, T = 1.85, 1.44, 3.44, 3.865, .10, .025
-PPM = 400                                            # texture pixels per metre
+PPM = 640                                            # texture pixels per metre
 W, H = int(2*HW*PPM), int(TOP*PPM); tx = Image.new('RGB', (W, H))
 def put(crop, x0, x1, z0, z1):                       # a piece of the reference, placed by its position on the door (metres)
     a, b = int((x0+HW)*PPM), int((x1+HW)*PPM); c, d = int((TOP-z1)*PPM), int((TOP-z0)*PPM); tx.paste(REF.crop(crop).resize((b-a, d-c), Image.LANCZOS), (a, c))
@@ -15,7 +20,7 @@ put((178, 400, 468, 768), -IN, IN, 0, ZL)            # the two leaves: almost tr
 put((152, 400, 178, 768), -HW, -IN, 0, ZL); put((468, 400, 494, 768), IN, HW, 0, ZL)     # side casings (plain mouldings, widened to the game's casing)
 put((152, 336, 494, 372), -HW, HW, ZL, ZL+.355)      # frieze with the SALON plaque, cut to the height available (not squashed)
 put((152, 304, 494, 311), -HW, HW, ZL+.355, TOP)     # cornice
-tx = tx.filter(ImageFilter.UnsharpMask(radius=3, percent=90, threshold=2)); tx.save(OUT+'salon_door_photo.png')
+tx.save(OUT+'salon_door_photo.png')
 img = bpy.data.images.load(OUT+'salon_door_photo.png'); img.pack()
 m = bpy.data.materials.new('salon_door_photo'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = img; nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .45
 def obj(name, boxes, ox=0.0):

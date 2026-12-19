@@ -37,11 +37,15 @@ MT = dict(wv=tex('mahogany_upright', WOOD, .4), wx=tex('mahogany_along_x', WOOD,
           lit=flat('showcase_inside', '#e9dcba', .8, 0, '#4a4230'), globe=flat('globe_lamp', '#fbf3e2', .4, 0, '#d8ceb8'), glass=flat('buvette_glass', '#eef3f2', .03))
 # ---- flat graphics are image textures, not modelled lettering (12/20 02:14): the two boards are cut out of the reference sheet, the sign and the card are drawn at full sharpness
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-REF = Image.open(os.environ.get('REF', '/mnt/user-data/uploads/a9f4bc9f-image.png')).convert('RGB')
+class UpRef:
+    """12/20 02:47: the reference sheets are used 4x upscaled (Real-ESRGAN x4plus, art/blender/upscale/up.py); crop boxes stay in original-pixel coordinates"""
+    def __init__(s_, path, k): s_.im = Image.open(path).convert('RGB'); s_.k = k
+    def crop(s_, b): return s_.im.crop(tuple(int(v*s_.k) for v in b))
+REF = UpRef(os.environ.get('REF_UP', '/tmp/up/buv_ref_x4.png'), 4)
 def load(name, pil):
     pil.save(OUT+name+'.png'); im = bpy.data.images.load(OUT+name+'.png'); im.pack(); return im
 def cut(name, crop, k=8):
-    c = REF.crop(crop); c = c.resize((c.width*k, c.height*k), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=3, percent=120, threshold=2)); return load(name, c)
+    c = REF.crop(crop); c = c.resize(((crop[2]-crop[0])*k, (crop[3]-crop[1])*k), Image.LANCZOS); return load(name, c)
 def drawn(name, size, lines, bg='#e9dfc6', rule=None):
     im = Image.new('RGB', size, bg); d = ImageDraw.Draw(im); d.rectangle([10, 10, size[0]-11, size[1]-11], outline='#6b4a2e', width=4)
     for (txt, font, px, cy, col) in lines:
@@ -50,15 +54,15 @@ def drawn(name, size, lines, bg='#e9dfc6', rule=None):
     return load(name, im)
 def tarifs():
     """12/20 02:27: the year is taken off the price board - the title strip is repainted in slate and 'TARIFS' alone is set back in the middle"""
-    k = 8; c = REF.crop((458, 114, 532, 214)); c = c.resize((c.width*k, c.height*k), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=3, percent=120, threshold=2))
+    k = 8; c = REF.crop((458, 114, 532, 214)); c = c.resize((74*k, 100*k), Image.LANCZOS)
     word = c.crop(((471-458)*k, (117-114)*k, (499-458)*k, (131-114)*k)); slate = c.getpixel(((464-458)*k, (124-114)*k))
     ImageDraw.Draw(c).rectangle([(463-458)*k, (116-114)*k, (528-458)*k, (132-114)*k], fill=slate); c.paste(word, ((c.width-word.width)//2, (117-114)*k)); return load('pic_tarifs_board', c)
 MT['pic_slate'] = tex('pic_tarifs_board', tarifs(), .85); MT['pic_cork'] = tex('pic_programme_board', cut('pic_programme_board', (43, 114, 117, 214)), .9)
 MT['pic_sign'] = tex('pic_sign', drawn('pic_sign', (1760, 400), [('BUVETTE', 'LiberationSerif-Bold.ttf', 176, 168, '#3a2218'), ('CINÉMA  ·  COMPTOIR & BUFFET', 'LiberationSans-Bold.ttf', 58, 315, '#3a2218')]), .7)
 # 12/20 02:15: the upper three shelf rows of the back cabinet are the user's close-up of the reference (shelves, pilasters, arches and goods as one picture)
-_src = Image.open(os.environ.get('REF_CAB', '/mnt/user-data/uploads/691260d7-image.png')).convert('RGB')
+_src = UpRef(os.environ.get('REF_CAB_UP', '/tmp/up/cab_x4.png'), 4)
 # 12/20 02:27: the lowest row is hidden behind the counter goods in the reference, so it is a repeat of the third row (same picture, same style) instead of modelled goods
-_c = Image.new('RGB', (822, 347+103)); _c.paste(_src.crop((14, 45, 836, 392)), (0, 0)); _c.paste(_src.crop((14, 289, 836, 392)), (0, 347)); _c = _c.resize((_c.width*3, _c.height*3), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2))
+_c = Image.new('RGB', (822*4, (347+103)*4)); _c.paste(_src.crop((14, 45, 836, 392)), (0, 0)); _c.paste(_src.crop((14, 289, 836, 392)), (0, 347*4))
 MT['pic_cab'] = tex('pic_cabinet_shelves', load('pic_cabinet_shelves', _c), .6)
 # 12/20 02:21: counter front (panels + showcase), both arm sides and both cabinet sides are the reference views themselves, laid on flat faces
 MT['pic_front'] = tex('pic_counter_front', cut('pic_counter_front', (81, 278, 496, 377), 6), .5)

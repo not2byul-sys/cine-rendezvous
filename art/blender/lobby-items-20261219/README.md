@@ -96,3 +96,11 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 - **게임 좌표 그대로**: 발코니 끝 z 1.93, x -8.80~6.78, 바닥 y 4.2, 손잡이 윗면 y 5.21(지금 게임 난간과 같은 높이). 오른쪽 끝(x 6.78)은 `stair.glb` 의 위쪽 기둥(x 6.88) 바로 앞에서 끝남.
 - 부품: `static_balcony_rail`(철 난간살 · 세 칸마다 둥근 고리 · 원목 손잡이), `static_balcony_fascia`(바닥 끝 원목 띠, z 2.0~2.065 · y 3.86~4.23).
 - 제작 스크립트 `stair/balcony.py`, 비교 시트 `stair/balcony-rail-preview-vs-reference.jpg`. 게임에는 아직 연결하지 않음.
+
+## buvette (12/20 02:02)
+
+- `models/buvette.glb` — 매점 「CINÉ RENDEZ-VOUS · comptoir & buffet」. 참고: `buvette/reference_4view.jpg`. 삼각형 18,050, 재질 26, 1.16 MB.
+- 크기: 매대 폭 3.42(대리석 상판 3.47, 옆 게시판 포함 3.83) × 깊이 2.30 × 높이 2.47(전구 끝 2.70) m. 매대 높이 0.95(카페와 같음), 안쪽 통로 깊이 0.95, 통로 폭 2.32.
+- 원점 = 바닥 중심, 정면(손님 쪽) = +z(glTF), 뒷면은 평면 한 장(z -1.15), 배율 1.0, 바닥 y 0.
+- 부품: `static_buvette_body`, `static_buvette_glass`(진열장 앞유리 · 매대 위 유리 상자 · 사탕 병, 알파 유리).
+- `buvette/` — 제작 스크립트, 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음.

@@ -28,7 +28,7 @@ def nmat(name, c1, c2, scale=(6, 6, 6), noise=4.0, rough=0.7, bump=0.05, emit=0.
     if emit: b.inputs['Emission Color'].default_value = rgb(c2); b.inputs['Emission Strength'].default_value = emit
     return m
 M = dict(
-    plaster=nmat('plaster', '#dccaae', '#e9d9bf', noise=2.2, rough=0.9, bump=0.03),   # 12/19 23:19: brighter
+    plaster=nmat('plaster', '#eee8dc', '#fdf9f1', noise=2.2, rough=0.9, bump=0.03),   # 12/19 23:37: same cream as the ceiling (measured in game: ceiling #cec2b2, wall was #bea98d)
     stone=nmat('stone', '#c4aa86', '#d6be9a', noise=3.0, rough=0.85, bump=0.06, brick=(1.25, 0.46, (math.radians(90), 0, 0))),
     wood_v=nmat('wood_v', '#6a351d', '#955230', scale=(13, 13, 0.8), noise=3.2, rough=0.4, bump=0.1),
     wood_h=nmat('wood_h', '#6a351d', '#955230', scale=(0.8, 0.8, 13), noise=3.2, rough=0.4, bump=0.1),

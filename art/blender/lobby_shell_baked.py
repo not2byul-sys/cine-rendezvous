@@ -107,7 +107,8 @@ side(-1); side(1)
 
 # ---------------- back wall under the mezzanine (z = 2.0, facing +z) ----------------
 CUR[0] = 'back'
-for (x0, x1) in ((1.85, 6.84), (-3.0, -1.85)):
+box(-6.88, -4.92, 2.98, 3.88, 1.98, 2.02, M['plaster'])   # 12/19 23:55: salon entrance (x -8.8..-3.0) walled up, doorway 1.96 x 2.98 left at x -5.9 for salon_door.glb
+for (x0, x1) in ((1.85, 6.84), (-3.0, -1.85), (-8.8, -6.88), (-4.92, -3.0)):
     box(x0, x1, 0, 3.88, 1.98, 2.02, M['plaster']); box(x0, x1, 0, 1.2, 2.02, 2.07, M['wood_h']); box(x0, x1, 0, .2, 2.02, 2.13, M['wood_h'], .012); box(x0, x1, 1.2, 1.3, 2.02, 2.12, M['wood_h'], .014)
     n = max(1, round((x1 - x0) / 1.3)); wd = (x1 - x0) / n
     for k in range(n): box(x0 + k * wd + .12, x0 + (k + 1) * wd - .12, .32, 1.08, 2.07, 2.085, M['wood_h'], .01)

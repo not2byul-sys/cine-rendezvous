@@ -22,10 +22,17 @@ def wood_image(name,dark,light,seed,W=512,H=1024):
 def wood(name,dark,light,rough=.45,seed=1):
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; t=nt.nodes.new('ShaderNodeTexImage'); t.image=wood_image(name+'_grain',dark,light,seed)
     nt.links.new(t.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough; return m
-MT=dict(wood=wood('walnut','#4f2812','#8f5632',.45,7),wood_dk=wood('walnut_dark','#42200e','#75412a',.45,19),brass=flat('brass_antique','#a48a55',.4,1),marble=flat('counter_marble','#cdb090',.35),cream=flat('interior_cream','#e3d6b8',.8),
- cream_dk=flat('interior_cream_bead','#cdbb92',.75),floor=flat('interior_floor','#5a4030',.8),lamp=flat('dome_lamp','#fff0cf',.5,0,1.5),pink=flat('ticket_pink','#e3a8ae',.7),mint=flat('ticket_mint','#a8d3c2',.7),dark=flat('register_dark','#3a2f22',.5),
+def texf(name,path,rough):                 # 12/20 07:44: Dreamina textures (walnut from the booth reference, soft marble, cream panel)
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; im=bpy.data.images.load(path); im.pack(); t=nt.nodes.new('ShaderNodeTexImage'); t.image=im
+    nt.links.new(t.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough; return m
+TX='/tmp/booth2/tex/'
+MT=dict(wood=texf('walnut',TX+'walnut.jpg',.45),wood_dk=texf('walnut_dark',TX+'walnut_dark.jpg',.45),brass=flat('brass_antique','#a48a55',.4,1),marble=texf('counter_marble',TX+'marble.jpg',.35),cream=texf('interior_cream',TX+'cream.jpg',.8),
+ cream_dk=texf('interior_cream_bead',TX+'cream_dark.jpg',.75),floor=flat('interior_floor','#5a4030',.8),lamp=flat('dome_lamp','#fff0cf',.5,0,1.5),pink=flat('ticket_pink','#e3a8ae',.7),mint=flat('ticket_mint','#a8d3c2',.7),dark=flat('register_dark','#3a2f22',.5),
  glass=flat('booth_glass','#eef3f2',.03))
-gb=MT['glass'].node_tree.nodes['Principled BSDF']; gb.inputs['Transmission Weight'].default_value=1.0; gb.inputs['IOR'].default_value=1.05; gb.inputs['Alpha'].default_value=.25
+gb=MT['glass'].node_tree.nodes['Principled BSDF']; gnt=MT['glass'].node_tree   # glass: plain alpha (the game loader has no transmission) + a reflection-streak picture (RGBA)
+gim=bpy.data.images.load(TX+'glass_reflect.png'); gim.pack(); gt=gnt.nodes.new('ShaderNodeTexImage'); gt.image=gim; gnt.links.new(gt.outputs['Color'],gb.inputs['Base Color']); gnt.links.new(gt.outputs['Alpha'],gb.inputs['Alpha'])
+try: MT['glass'].blend_method='BLEND'
+except Exception: pass
 BUF={}; SM={}
 def add(mk,V,F,smooth=False):
     b=BUF.setdefault(mk,([],[],[])); o=len(b[0]); b[0].extend([tuple(v) for v in V]); b[1].extend([tuple(i+o for i in f) for f in F]); b[2].extend([smooth]*len(F))
@@ -105,7 +112,17 @@ band('wood',0,1,ZC,ZG1,0,0,caps=(0,0)); band('wood',2,3,ZC,ZG1,0,0,caps=(0,0)); 
 # ---- frieze + cornice + flat deck ----
 band('wood',0,3,ZG1,ZT,0,0,caps=(0,0)); band('wood_dk',0,3,ZG1,ZG1+.06,0,.04); band('wood_dk',0,3,ZF-.03,ZF+.04,0,.05); band('wood',0,3,ZF+.04,ZT,0,.11); band('wood_dk',0,3,ZT,ZR,0,.085)
 U=us(0,3); V=[tuple(P(u,.085)+Vector((0,0,ZR))) for u in U]; add('wood',V,[tuple(range(len(V)))])
-# ---- roof removed (12/20 04:18, 서인님): the booth ends at the flat deck on top of the cornice ----
+# ---- roof: shallow barrel running front-to-back, its front end leaning back (as in the side views) ----
+RW=140*K; RY0=YB+.07; RYF=-1.157*0+ (YM-B)+ (182-157)*K; RLEAN=33*K; n=28
+PR=[(RW*(-1+2*k/n), RISE*(1-(abs(-1+2*k/n))**2.1)**(1/1.8)) for k in range(n+1)]
+V=[];F=[]
+for (x,h) in PR: V+=[(x,RY0,ZR+h),(x,RYF+RLEAN*(h/RISE),ZR+h)]
+for k in range(n): i=k*2; F.append((i,i+1,i+3,i+2))
+add('wood',V,F,True)
+V=[(x,RY0,ZR+h) for (x,h) in PR]; add('wood',V,[tuple(range(len(V)))])                                   # flat back gable
+V=[(x,RYF+RLEAN*(h/RISE),ZR+h) for (x,h) in PR]; add('wood_dk',V,[tuple(range(len(V)-1,-1,-1))])         # leaning front face
+for (x,h) in (PR[0],PR[-1]): pass
+tube('wood_dk',[(x,RYF+RLEAN*(h/RISE)-.01,ZR+h+.012) for (x,h) in PR],.022,6); tube('wood_dk',[(x,RY0,ZR+h+.012) for (x,h) in PR],.022,6)
 # ---- back: one plain face (hidden against the wall) ----
 add('wood',[(-A-.085,YB,0),(A+.085,YB,0),(A+.085,YB,ZR),(-A-.085,YB,ZR)],[(3,2,1,0)])
 # ---- interior: cream walls with simple panel beads, floor, ceiling, dome lamp ----
@@ -205,8 +222,9 @@ body.select_set(True); bpy.context.view_layer.objects.active=body; bpy.ops.objec
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
 if not body.data.uv_layers: body.data.uv_layers.new(name='UVMap')
 wood_idx=[i for i,m in enumerate(body.data.materials) if m.name.startswith('walnut')]
+tex_idx=[i for i,m in enumerate(body.data.materials) if m.name.startswith(('walnut','counter_marble','interior_cream'))]
 bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.context.view_layer.objects.active=body
-for p in body.data.polygons: p.select=(p.material_index in wood_idx)
+for p in body.data.polygons: p.select=(p.material_index in tex_idx)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.cube_project(cube_size=1.0,correct_aspect=False,clip_to_bounds=False,scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
 uvl=body.data.uv_layers.active.data
 for p in body.data.polygons:
@@ -216,6 +234,10 @@ for p in body.data.polygons:
             u,v=uvl[li].uv
             if horiz: uvl[li].uv=(v/.6,u/1.2)        # tops: grain runs across the width
             else: uvl[li].uv=(u/.6,v/1.2)
+# glass: box-projected UVs (1 picture per 1.2 m) for the reflection streaks
+bpy.ops.object.select_all(action='DESELECT'); glass.select_set(True); bpy.context.view_layer.objects.active=glass
+if not glass.data.uv_layers: glass.data.uv_layers.new(name='UVMap')
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.cube_project(cube_size=1.2,correct_aspect=False,clip_to_bounds=False,scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 bb=[body.matrix_world@Vector(c) for c in body.bound_box]; xs=[v.x for v in bb]; ys=[v.y for v in bb]; zs=[v.z for v in bb]
 print('REPORT body',tris(body),'glass',tris(glass),'total',tris(body)+tris(glass),'mats',len(body.data.materials),'W %.3f D %.3f H %.3f zmin %.3f'%(max(xs)-min(xs),max(ys)-min(ys),max(zs)-min(zs),min(zs)))

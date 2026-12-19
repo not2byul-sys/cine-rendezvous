@@ -14,17 +14,23 @@ def rgb(h): h = h.lstrip('#'); return tuple(lin(int(h[i:i + 2], 16) / 255) for i
 
 # ---------- materials ----------
 def wood(name, dark, light, horizontal=False, rough=0.36):
-    """12/20 03:37: Dreamina walnut texture (seamless, 1024 px = 0.6 m) instead of procedural noise; the old dark/light pair now only tints it"""
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
-    tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sep.inputs['Vector'])
-    com = N.new('ShaderNodeCombineXYZ'); mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 1/0.6; mv = N.new('ShaderNodeMath'); mv.operation = 'MULTIPLY'; mv.inputs[1].default_value = 1/0.6
-    if horizontal: L.new(sep.outputs['Z'], mu.inputs[0]); L.new(sep.outputs['X'], mv.inputs[0])
-    else: L.new(sep.outputs['X'], mu.inputs[0]); L.new(sep.outputs['Z'], mv.inputs[0])
-    L.new(mu.outputs[0], com.inputs['X']); L.new(mv.outputs[0], com.inputs['Y'])
-    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load('art/blender/textures/walnut_1024.jpg'); L.new(com.outputs['Vector'], t.inputs['Vector'])
-    k = 1.6*(sum(rgb(dark)[:3])+sum(rgb(light)[:3]))/2/(3*.12)                  # darker pairs give a darker tint
-    mx = N.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs['Fac'].default_value = 1.0; mx.inputs['Color2'].default_value = (min(1, k*1.05), min(1, k*.82), min(1, k*.68), 1)   # warm reddish walnut like the old door
-    L.new(t.outputs['Color'], mx.inputs['Color1']); L.new(mx.outputs['Color'], b.inputs['Base Color'])
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (0.9, 14, 14) if horizontal else (14, 14, 0.9)
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 3.2; n1.inputs['Detail'].default_value = 9; n1.inputs['Roughness'].default_value = 0.62; n1.inputs['Distortion'].default_value = 1.1
+    L.new(mp.outputs['Vector'], n1.inputs['Vector'])
+    n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 21; n2.inputs['Detail'].default_value = 4
+    L.new(mp.outputs['Vector'], n2.inputs['Vector'])
+    mix = N.new('ShaderNodeMath'); mix.operation = 'ADD'; mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 0.35
+    L.new(n2.outputs['Fac'], mul.inputs[0]); L.new(n1.outputs['Fac'], mix.inputs[0]); L.new(mul.outputs[0], mix.inputs[1])
+    cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements
+    e[0].position = 0.42; e[0].color = rgb(dark); e[1].position = 0.86; e[1].color = rgb(light)
+    mid = cr.color_ramp.elements.new(0.62); mid.color = tuple((a + b2) / 2 for a, b2 in zip(rgb(dark), rgb(light)))
+    L.new(mix.outputs[0], cr.inputs['Fac']); L.new(cr.outputs['Color'], b.inputs['Base Color'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.12; bp.inputs['Distance'].default_value = 0.004
+    L.new(mix.outputs[0], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
     b.inputs['Roughness'].default_value = rough
     try: b.inputs['Coat Weight'].default_value = 0.25; b.inputs['Coat Roughness'].default_value = 0.18
     except Exception: pass
@@ -111,23 +117,18 @@ t.data.materials.append(M['brass']); t.name = 'signtext'; PARTS['frame'].append(
 
 # ---------- LEAVES (flat slab, dark glass porthole, slim pulls, brass kick plate) ----------
 def leaf(group, x0, x1, meet):
-    """12/20 03:54: the leaf face (wood, round window, kick plate) is the elevation photo; only the brass pulls stay modelled"""
     a_, b_ = min(x0, x1), max(x0, x1); F = -.10; cx = (a_ + b_) / 2
-    box(group, 'slab', a_, b_, .014, 3.44, -.20, F, M['leaf_photo'], .004)
+    box(group, 'slab', a_, b_, .014, 3.44, -.20, F, M['leaf'], .008)
+    pu = 2.36
+    cyl(group, 'glass', cx, pu, F + .003, .255, .008, M['glass'], verts=40)
+    torus(group, 'ring_outer', cx, pu, F + .010, .275, .030, M['brass'])
+    torus(group, 'ring_inner', cx, pu, F + .016, .240, .011, M['brass'])
+    box(group, 'kick', a_ + .02, b_ - .02, .03, .43, F, F + .007, M['brass_satin'], .003)
     hx = meet - .10 if meet > cx else meet + .10
     cyl(group, 'pull', hx, 1.55, F + .062, .015, .56, M['brass'], axis='u', bevel=.005, verts=16)
     for hu in (1.35, 1.75):
         cyl(group, 'standoff', hx, hu, F + .034, .010, .056, M['brass'], verts=12)
         cyl(group, 'rose', hx, hu, F + .010, .026, .006, M['brass'], bevel=.002, verts=16)
-def photo_mat():
-    m = bpy.data.materials.new('leaf_photo'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
-    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], sp.inputs['Vector'])
-    mu = N.new('ShaderNodeMapRange'); mu.inputs['From Min'].default_value = -1.44; mu.inputs['From Max'].default_value = 1.44; L.new(sp.outputs['X'], mu.inputs['Value'])
-    mv = N.new('ShaderNodeMapRange'); mv.inputs['From Min'].default_value = .014; mv.inputs['From Max'].default_value = 3.44; L.new(sp.outputs['Z'], mv.inputs['Value'])
-    cb = N.new('ShaderNodeCombineXYZ'); L.new(mu.outputs['Result'], cb.inputs['X']); L.new(mv.outputs['Result'], cb.inputs['Y'])
-    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load('art/blender/textures/salle1_leaves_photo.png'); t.extension = 'EXTEND'; L.new(cb.outputs['Vector'], t.inputs['Vector']); L.new(t.outputs['Color'], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = .4; return m
-M['leaf_photo'] = photo_mat()
 leaf('leafL', -1.44, -.003, -.003)
 leaf('leafR', .003, 1.44, .003)
 
@@ -215,7 +216,6 @@ b = bm_.node_tree.nodes['Principled BSDF']; tn = bm_.node_tree.nodes.new('Shader
 bm_.node_tree.links.new(tn.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 1.0
 for o in objs:
     o.data.materials.clear(); o.data.materials.append(bm_)
-for o in objs: o.name = {'frame': 'static_salle1_frame', 'leafL': 'door_salle1_L', 'leafR': 'door_salle1_R'}.get(o.name, o.name)   # names the game and the model check expect
 bpy.ops.object.select_all(action='DESELECT')
 for o in objs: o.select_set(True)
 tris = sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)

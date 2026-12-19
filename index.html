@@ -7140,24 +7140,17 @@ dress(WMAT,WT,.32,1);
 }
 
 /* 06 로비 옆벽 — 기준 이미지(12/19 서인님 cine-3d-frontal-empty · 3D 최종 뷰): 바닥~2층 선(4.2m) 원목 패널 + 바닥~천장 기둥 + 2층 선 띠.
-   창문 벽(x=-LW)에는 칸마다 아래 큰 창과 위 작은 창(검은 철제 난간)을 벽 앞에 붙인다. 벽은 뚫지 않는다(좌표 · 충돌 그대로).
-   유리는 낮빛을 내는 실제 광원이라 Basic, 나머지는 공통 조명을 받는 기존 원목 재질(FRAME). */
-{const TOP=8.7,BAND=4.2,F=LW-.15/* 벽 안쪽 면 */,ZS=[2.3,6.7,11.1,15.5,19.72],ZC=(LD+LB)/2,ZL=LD-LB,IRON=0x1c1614;
+   12/19 서인님: 좌측 벽(x=-LW) 창문 제거 — 양쪽 옆벽 모두 같은 원목 패널·몰딩으로 채운다(창틀·유리·낮빛 패널·철제 난간 없음). 벽은 뚫지 않는다(좌표 · 충돌 그대로).
+   나머지는 공통 조명을 받는 기존 원목 재질(FRAME). */
+{const TOP=8.7,BAND=4.2,F=LW-.15/* 벽 안쪽 면 */,ZS=[2.3,6.7,11.1,15.5,19.72],ZC=(LD+LB)/2,ZL=LD-LB;
  const WD=mat(FRAME).clone();WD.color.setRGB(1.36,1.22,1.07)/* 기준 이미지의 밝고 따뜻한 호두나무 톤 — 기존 원목 무늬를 그대로 쓰고 색만 올림 */;const W=(w,h,d,x,y,z)=>{const g=new THREE.BoxGeometry(w,h,d);if(WD.userData.tile)boxUV(g,w,h,d,WD.userData.tile);const m=new THREE.Mesh(g,WD);m.position.set(x,y,z);S.add(m);return m};
- const sky=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#d9e8f6');gr.addColorStop(.5,'#e4ecf0');gr.addColorStop(1,'#d8d4c8');g.fillStyle=gr;g.fillRect(0,0,256,256);g.fillStyle='rgba(196,186,168,.85)';[[0,120,70,136],[60,150,56,106],[110,105,80,151],[185,140,71,116]].forEach(r=>g.fillRect(...r));g.fillStyle='rgba(120,124,128,.38)';for(let k=0;k<40;k++)g.fillRect(6+(k%8)*31,132+((k/8)|0)*24,9,13);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})})();
  const mold=(s,zc,w,y0,y1)=>{const x=s*(F-.1),t=.06;W(.05,t,w,x,y0+t/2,zc);W(.05,t,w,x,y1-t/2,zc);W(.05,y1-y0,t,x,(y0+y1)/2,zc-w/2+t/2);W(.05,y1-y0,t,x,(y0+y1)/2,zc+w/2-t/2)};
- const win=(zc,w,y0,y1,nv,nh)=>{const h=y1-y0,gl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),sky);gl.position.set(-(F-.1),(y0+y1)/2,zc);gl.rotation.y=Math.PI/2;S.add(gl);
-  const x=-(F-.13),t=.13;W(.16,t,w+t*2,x,y0-t/2,zc);W(.16,t,w+t*2,x,y1+t/2,zc);W(.16,h,t,x,(y0+y1)/2,zc-w/2-t/2);W(.16,h,t,x,(y0+y1)/2,zc+w/2+t/2);
-  for(let k=1;k<=nv;k++)W(.08,h,.06,x,(y0+y1)/2,zc-w/2+w*k/(nv+1));for(let k=1;k<=nh;k++)W(.08,.06,w,x,y0+h*k/(nh+1),zc);
-  W(.2,.07,w+.5,-(F-.16),y0-t-.035,zc)/* 창턱 */};
  [-1,1].forEach(s=>{
   W(.08,BAND,ZL,s*(F-.04),BAND/2,ZC);W(.18,.3,ZL,s*(F-.09),BAND+.05,ZC);W(.14,.24,ZL,s*(F-.07),.12,ZC);
   ZS.forEach(z=>{W(.2,TOP,.5,s*(F-.1),TOP/2,z);W(.28,.5,.64,s*(F-.14),.25,z);W(.28,.3,.64,s*(F-.14),TOP-.15,z)});
   for(let i=0;i<ZS.length-1;i++){const z0=ZS[i]+.25,z1=ZS[i+1]-.25,zc=(z0+z1)/2,w=z1-z0;
    mold(s,zc,w-.5,.36,1.02);
-   if(s<0&&i>0){win(zc,w-.9,1.3,3.75,2,1);win(zc,1.9,5.3,7.9,1,2);
-    const xr=-(F-.24);B(.04,.05,2.1,IRON,xr,6.15,zc);B(.04,.05,2.1,IRON,xr,5.34,zc);for(let k=0;k<9;k++)B(.03,.8,.03,IRON,xr,5.75,zc-1+k*.25)}
-   else mold(s,zc,w-.5,1.3,3.85)}});
+   mold(s,zc,w-.5,1.3,3.85)}});
  try{if(typeof cutBuild==='function')cutBuild()}catch(e){}
 }
 }catch(e){console.warn('shell1965-textures',e)}})();

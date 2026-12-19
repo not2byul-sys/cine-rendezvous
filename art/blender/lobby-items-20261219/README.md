@@ -99,7 +99,7 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 
 ## buvette (12/20 02:02)
 
-- `models/buvette.glb` — 매점 「CINÉ RENDEZ-VOUS · comptoir & buffet」. 참고: `buvette/reference_4view.jpg`. 삼각형 2,960, 재질 33, 텍스처 20장, 0.97 MB.
+- `models/buvette.glb` — 매점 「BUVETTE · comptoir & buffet」(12/20 02:37 간판 이름 변경, 참고 이미지는 CINÉ RENDEZ-VOUS). 참고: `buvette/reference_4view.jpg`. 삼각형 2,960, 재질 33, 텍스처 20장, 0.97 MB.
 - 크기: 매대 폭 3.42(대리석 상판 3.47, 옆 게시판 포함 3.83) × 깊이 2.30 × 높이 2.47(전구 끝 2.70) m. 매대 높이 0.95(카페와 같음), 안쪽 통로 깊이 0.95, 통로 폭 2.32.
 - 원점 = 바닥 중심, 정면(손님 쪽) = +z(glTF), 뒷면은 평면 한 장(z -1.15), 배율 1.0, 바닥 y 0.
 - 부품: `static_buvette_body`, `static_buvette_glass`(진열장 앞유리 · 매대 위 유리 상자 · 사탕 병, 알파 유리).

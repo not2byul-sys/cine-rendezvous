@@ -54,7 +54,7 @@ def tarifs():
     word = c.crop(((471-458)*k, (117-114)*k, (499-458)*k, (131-114)*k)); slate = c.getpixel(((464-458)*k, (124-114)*k))
     ImageDraw.Draw(c).rectangle([(463-458)*k, (116-114)*k, (528-458)*k, (132-114)*k], fill=slate); c.paste(word, ((c.width-word.width)//2, (117-114)*k)); return load('pic_tarifs_board', c)
 MT['pic_slate'] = tex('pic_tarifs_board', tarifs(), .85); MT['pic_cork'] = tex('pic_programme_board', cut('pic_programme_board', (43, 114, 117, 214)), .9)
-MT['pic_sign'] = tex('pic_sign', drawn('pic_sign', (1760, 400), [('CINÉ RENDEZ-VOUS', 'LiberationSerif-Bold.ttf', 146, 170, '#3a2218'), ('CINÉMA  ·  COMPTOIR & BUFFET', 'LiberationSans-Bold.ttf', 58, 315, '#3a2218')]), .7)
+MT['pic_sign'] = tex('pic_sign', drawn('pic_sign', (1760, 400), [('BUVETTE', 'LiberationSerif-Bold.ttf', 176, 168, '#3a2218'), ('CINÉMA  ·  COMPTOIR & BUFFET', 'LiberationSans-Bold.ttf', 58, 315, '#3a2218')]), .7)
 # 12/20 02:15: the upper three shelf rows of the back cabinet are the user's close-up of the reference (shelves, pilasters, arches and goods as one picture)
 _src = Image.open(os.environ.get('REF_CAB', '/mnt/user-data/uploads/691260d7-image.png')).convert('RGB')
 # 12/20 02:27: the lowest row is hidden behind the counter goods in the reference, so it is a repeat of the third row (same picture, same style) instead of modelled goods

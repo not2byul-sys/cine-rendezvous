@@ -73,3 +73,11 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 - 부품: `static_salon_frame`(문틀 · 명판 · 경첩), `door_salon_L` / `door_salon_R`(문짝, 원점 = 경첩선 x ∓1.44). 유리는 불투명 젖빛 텍스처로 문짝에 포함.
 - 놓는 자리: 로비 뒷벽(z 2.0) 문 자리 중심 x -5.9, 바닥 y 0, 정면이 로비(+z). 벽은 `feat/salon-wall-door-20261219`.
 - `salon_door/` — 제작 스크립트, 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음(index.html 미변경).
+
+## lights (12/20 00:55)
+
+- `models/chandelier.glb` — 황동 5등 샹들리에. 폭 1.50 × 깊이 1.44 × 높이 1.86 m(사슬 0.6 m 포함), 삼각형 18,760, 재질 2, 0.48 MB. 원점 = 천장 고정점, 아래로 매달림(y 0 ~ -1.86).
+  부품: `static_chandelier_body`(황동), `static_chandelier_glass`(유백 갓 5개 + 아래 볼, 자체 발광 재질).
+- `models/sconce.glb` — 황동 2등 벽등. 폭 0.61 × 돌출 0.34 × 높이 0.35 m, 삼각형 12,152, 재질 2, 0.27 MB. 원점 = 벽판 중심(벽면), 정면 = +z(glTF).
+  부품: `static_sconce_body`, `static_sconce_glass`(세로 홈 튤립 갓 2개, 자체 발광 재질).
+- `lights/` — 제작 스크립트(`WHICH=chandelier|sconce python3 lights.py`), 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음. 실제 조명(빛)은 들어 있지 않고 모양만 있음.

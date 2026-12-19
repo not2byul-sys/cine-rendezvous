@@ -208,7 +208,27 @@ def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 bb=[body.matrix_world@Vector(c) for c in body.bound_box]; xs=[v.x for v in bb]; ys=[v.y for v in bb]; zs=[v.z for v in bb]
 print('REPORT body',tris(body),'glass',tris(glass),'total',tris(body)+tris(glass),'mats',len(body.data.materials),'W %.3f D %.3f H %.3f zmin %.3f'%(max(xs)-min(xs),max(ys)-min(ys),max(zs)-min(zs),min(zs)))
 print('DIMS counter %.2f glass %.2f-%.2f frieze_top %.2f inner_w %.2f inner_d %.2f'%(ZC+.05,ZG0,ZG1,ZT,2*A-.1,YB-(YM-B)-.1))
+
+def flatten_for_export():
+    """glTF cannot carry Blender's procedural wood grain: replace it by the grain's mid colour so the file is brown (not white) before baking. Returns what to re-link."""
+    saved=[]
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        b=m.node_tree.nodes.get('Principled BSDF')
+        if not b: continue
+        inp=b.inputs['Base Color']
+        if inp.is_linked:
+            l=inp.links[0]; src=l.from_socket; node=l.from_node; col=None
+            if node.type=='VALTORGB':
+                e=node.color_ramp.elements; col=[(e[0].color[i]+e[len(e)-1].color[i])/2 for i in range(3)]+[1.0]
+            m.node_tree.links.remove(l)
+            if col: inp.default_value=col
+            saved.append((m,src,inp))
+    return saved
+_sv=flatten_for_export()
 bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); glass.select_set(True); bpy.ops.export_scene.gltf(filepath='/tmp/booth2/billetterie_v2.glb',export_format='GLB',use_selection=True,export_apply=True,export_yup=True); print('GLB',os.path.getsize('/tmp/booth2/billetterie_v2.glb'))
+for (m_,src_,inp_) in _sv: m_.node_tree.links.new(src_,inp_)
+if os.environ.get('NORENDER'): raise SystemExit(0)
 # ---- previews: front, left side, back ----
 bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,0)); g=bpy.context.active_object; g.data.materials.append(flat('ground','#f1ecdf',.95))
 w=bpy.data.worlds.new('w'); scn.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs['Color'].default_value=rgb('#f1ecdf'); bg.inputs['Strength'].default_value=.9

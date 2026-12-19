@@ -54,7 +54,14 @@ MT['pic_card'] = tex('pic_glaces_card', drawn('pic_glaces_card', (480, 340), [('
 # 12/20 02:15: the upper three shelf rows of the back cabinet are the user's close-up of the reference (shelves, pilasters, arches and goods as one picture)
 _c = Image.open('/mnt/user-data/uploads/691260d7-image.png').convert('RGB').crop((14, 45, 836, 392)); _c = _c.resize((_c.width*3, _c.height*3), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2))
 MT['pic_cab'] = tex('pic_cabinet_shelves', load('pic_cabinet_shelves', _c), .6)
+# 12/20 02:21: counter front (panels + showcase), both arm sides and both cabinet sides are the reference views themselves, laid on flat faces
+MT['pic_front'] = tex('pic_counter_front', cut('pic_counter_front', (81, 278, 496, 377), 6), .5)
+MT['pic_left'] = tex('pic_counter_left', cut('pic_counter_left', (138, 709, 422, 810), 6), .5); MT['pic_right'] = tex('pic_counter_right', cut('pic_counter_right', (729, 709, 1013, 810), 6), .5)
+MT['pic_cabl'] = tex('pic_cabinet_left', cut('pic_cabinet_left', (140, 512, 203, 700), 6), .5); MT['pic_cabr'] = tex('pic_cabinet_right', cut('pic_cabinet_right', (947, 512, 1011, 700), 6), .5)
 PIC = {}
+def pic4(mk, o, pu, pv):
+    """a picture on any flat quad: o = its bottom-left corner, pu = bottom-right, pv = top-left (seen from outside)"""
+    o, pu, pv = Vector(o), Vector(pu), Vector(pv); PIC[MT[mk].name] = (o, pu-o, pv-o); raw(mk, [o, pu, pu+pv-o, pv], [(0, 1, 2, 3)])
 def pic(mk, x0, x1, y, z0, z1):
     """a picture on a quad facing the front; its UVs are taken from the quad itself"""
     M = XF[0]; o = M @ Vector((x0, y, z0)); PIC[MT[mk].name] = (o, (M @ Vector((x1, y, z0)))-o, (M @ Vector((x0, y, z1)))-o); raw(mk, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 1, 2, 3)])
@@ -103,45 +110,12 @@ def ushape(mk, z0, z1, o=0.0, oi=0.0, front=True):
         P = [(cx, cy)]+[(cx+s*rr*math.sin(math.pi/2*k/n), cy-rr*math.cos(math.pi/2*k/n)) for k in range(n+1)]
         vprism(mk, P if s > 0 else P[::-1], z0, z1)
 SX = 1.135; SD = .42; Z0, Z1 = .41, .84
-ushape('brass', 0, .115, .012, .012); ushape('wv', .115, Z0-.02); ushape('wv', Z0-.02, Z1+.02, front=False); ushape('wv', Z1+.02, .90); ushape('marble', .90, .95, .028, .02)
+ushape('brass', 0, .115, .012, .012); ushape('wv', .115, .90); ushape('marble', .90, .95, .028, .02)
 for s in (-1, 1): box('brass', s*(XI-.004), s*(HX+.004), YI-.001, YB, .115, .13)   # brass edge of the plinth is carried on a hair above the kick
-# front: piers with a raised panel, showcase between them, panel band under the showcase
+# front and arm sides: the reference views as pictures (no modelled panels, showcase or goods behind them)
+pic('pic_front', -(HX-R), HX-R, YF-.004, .115, .90)
+pic4('pic_left', (-HX-.004, YB, .115), (-HX-.004, YF+R, .115), (-HX-.004, YB, .90)); pic4('pic_right', (HX+.004, YF+R, .115), (HX+.004, YB, .115), (HX+.004, YF+R, .90))
 yf = YF
-for s in (-1, 1):
-    a, b = s*(SX+.07), s*(HX-R-.02)
-    for (p, q, z0, z1) in ((a, b, .21, .235), (a, b, .80, .825), (a, a+s*.025, .235, .80), (b-s*.025, b, .235, .80)): box('wx' if abs(p-q) > .1 else 'wv', p, q, yf-.014, yf, z0, z1)
-    box('wv', a+s*.06, b-s*.06, yf-.008, yf, .28, .755); box('brass', s*(SX+.012), s*(SX+.052), yf-.01, yf, .845, .885)        # raised field; brass rosette at the head of the pier
-box('wx', -SX, SX, yf-.012, yf, .135, .16); box('wx', -SX, SX, yf-.012, yf, .375, .40)
-for i in range(4):
-    a = -SX+.03+i*(2*SX-.06)/4; b = a+(2*SX-.06)/4-.03; box('wv', a+.03, b-.03, yf-.007, yf, .185, .35)
-    for (p, q, z0, z1) in ((a, b, .165, .18), (a, b, .355, .37)): box('wx', p, q, yf-.012, yf, z0, z1)
-# showcase: 4 lit bays behind one sheet of glass, brass frame
-box('lit', -SX, SX, yf+SD-.006, yf+SD, Z0, Z1); box('lit', -SX, SX, yf+.012, yf+SD, Z1-.006, Z1)                 # open-fronted lit interior: back and ceiling (the floor follows)
-for s_ in (-1, 1): box('lit', s_*(SX-.006), s_*SX, yf+.012, yf+SD, Z0, Z1)
-raw('lit', [(-SX, yf+.012, Z0+.002), (SX, yf+.012, Z0+.002), (SX, yf+SD, Z0+.002), (-SX, yf+SD, Z0+.002)], [(0, 1, 2, 3)])
-for (p, q, z0, z1) in ((-SX, SX, Z0-.02, Z0), (-SX, SX, Z1, Z1+.02)): box('brass', p, q, yf-.016, yf+.014, z0, z1)
-for i in range(5): x = -SX+i*2*SX/4; box('brass', x-.011, x+.011, yf-.016, yf+.014, Z0, Z1)
-box('glass', -SX, SX, yf-.006, yf-.002, Z0, Z1)
-GOOD = [('tan', 'choc', 'tan'), ('choc', 'red', 'choc'), ('choc', 'pink', 'tan'), ('pink', 'mint', 'yellow')]
-for i in range(4):
-    a = -SX+i*2*SX/4+.03; w = 2*SX/4-.06
-    for tier, zt in enumerate((Z0+.03, Z0+.215)):
-        box('tray', a, a+w, yf+.05, yf+.36, zt, zt+.012); box('brass', a, a+w, yf+.05, yf+.36, zt-.004, zt)
-        for r_ in range(2):
-            for k in range(6):
-                x = a+.04+k*(w-.08)/5; y = yf+.12+r_*.14; mk = GOOD[i][(k+tier+r_) % 3]
-                if i == 3: cyl(mk, (x, y), .028, zt+.012, zt+.04, 8)                 # macarons
-                elif i == 0 and tier == 1: lathe('tan', [(0, 0), (.022, .075), (0, .075)], (x, y, zt+.012), 8)   # cones
-                else: box(mk, x-.026, x+.026, y-.026, y+.026, zt+.012, zt+.04)       # chocolates, pastries
-        box('paper', a+w/2-.03, a+w/2+.03, yf+.03, yf+.034, zt+.012, zt+.045)        # price ticket
-# arm sides: three panels, brass rosettes at the heads of the stiles
-for s in (-1, 1):
-    x = s*HX; ys = [YF+R+.02, -.36, .40, YB-.02]
-    for j in range(3):
-        a, b = ys[j]+.05, ys[j+1]-.05
-        for (p, q, z0, z1) in ((a, b, .21, .235), (a, b, .80, .825), (a, a+.025, .235, .80), (b-.025, b, .235, .80)): box('wy' if abs(p-q) > .1 else 'wv', x, x+s*.014, p, q, z0, z1)
-        box('wv', x, x+s*.008, a+.06, b-.06, .28, .755)
-    for yy in ys[1:3]: box('brass', x, x+s*.01, yy-.02, yy+.02, .845, .885)
 # ---------------- back cabinet ----------------
 CX, CY0, CYB, CB = 1.25, YB-.51, YB-.67, YB                       # half width, front of the upper carcass, front of the lower base
 box('wv', -XI, XI, CYB, CB, .115, .90); box('marble', -XI+.02, XI-.02, CYB-.02, CB-.02, .90, .95); box('brass', -XI, XI, CYB-.012, CYB, 0, .115)
@@ -152,8 +126,7 @@ box('inner', -CX, CX, CB-.02, CB, ZC0, 2.40)                       # flat back
 for x in (-DV, DV): box('inner', x-.025, x+.025, CY0+.02, CB-.02, ZC0, 2.36)
 for s in (-1, 1):                                                 # panelled wooden sides
     box('wv', s*(CX-.05), s*CX, CY0-.012, CB, ZC0, 2.40); box('inner', s*(CX-.052), s*(CX-.05), CY0+.02, CB-.02, ZC0, 2.36)
-    for (p, q, z0, z1) in ((CY0+.05, CB-.06, 1.1, 1.125), (CY0+.05, CB-.06, 2.25, 2.275), (CY0+.05, CY0+.075, 1.125, 2.25), (CB-.085, CB-.06, 1.125, 2.25)): box('wy' if abs(p-q) > .1 else 'wv', s*CX, s*(CX+.012), p, q, z0, z1)
-    box('wv', s*CX, s*(CX+.006), CY0+.11, CB-.12, 1.17, 2.2)
+pic4('pic_cabl', (-CX-.004, CB, ZC0), (-CX-.004, CY0-.012, ZC0), (-CX-.004, CB, 2.40)); pic4('pic_cabr', (CX+.004, CY0-.012, ZC0), (CX+.004, CB, ZC0), (CX+.004, CY0-.012, 2.40))
 box('inner', -CX+.05, CX-.05, CY0+.02, CB-.02, 2.36, 2.40)
 box('wx', -CX+.05, CX-.05, CY0-.012, CB-.02, 1.306, 1.334)       # the one modelled shelf: everything above it is the picture
 for x in (-CX+.035, CX-.035, -DV, DV):                             # pilasters on the face, brass capitals

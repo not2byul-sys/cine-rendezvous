@@ -99,9 +99,10 @@ ITEM=rack python3 items_a.py           # bistro | pastry
 
 ## buvette (12/20 02:02)
 
-- `models/buvette.glb` — 매점 「CINÉ RENDEZ-VOUS · comptoir & buffet」. 참고: `buvette/reference_4view.jpg`. 삼각형 7,498, 재질 25, 텍스처 7장, 0.93 MB.
+- `models/buvette.glb` — 매점 「CINÉ RENDEZ-VOUS · comptoir & buffet」. 참고: `buvette/reference_4view.jpg`. 삼각형 4,298, 재질 28, 텍스처 12장, 0.95 MB.
 - 크기: 매대 폭 3.42(대리석 상판 3.47, 옆 게시판 포함 3.83) × 깊이 2.30 × 높이 2.47(전구 끝 2.70) m. 매대 높이 0.95(카페와 같음), 안쪽 통로 깊이 0.95, 통로 폭 2.32.
 - 원점 = 바닥 중심, 정면(손님 쪽) = +z(glTF), 뒷면은 평면 한 장(z -1.15), 배율 1.0, 바닥 y 0.
 - 부품: `static_buvette_body`, `static_buvette_glass`(진열장 앞유리 · 매대 위 유리 상자 · 사탕 병, 알파 유리).
 - `buvette/` — 제작 스크립트, 참고 이미지, 비교 시트. 게임에는 아직 연결하지 않음.
 - 12/20 02:14~02:15: 평면 그래픽은 모델링 대신 이미지 텍스처로 교체 — 뒤 진열장 위 3단(선반 · 기둥 · 아치 · 상품)은 `buvette/reference_cabinet_closeup.jpg` 를 그대로 입힘, 양옆 게시판 2장은 참고 4면도에서 잘라 입힘, 간판 · GLACES 카드는 선명하게 새로 그린 이미지. 스크립트는 참고 이미지 2장(`REF` 환경변수 · 근접 이미지 경로)이 필요. 미리보기 `buvette/buvette-textured-preview.jpg`.
+- 12/20 02:21: 매대 앞면(판벽 + 4칸 진열장) · 양 옆면 · 뒤 진열장 양 옆면도 참고 4면도의 해당 면을 잘라 평면에 입힘(모델링한 판벽 · 진열장 속 과자 · 앞유리는 뺌). 입체로 남은 것: 둥근 앞 모서리, 대리석 상판, 황동 발판, 매대 위 소품, 뒤 진열장 맨 아래 칸, 간판 블록 · 처마 · 전구.

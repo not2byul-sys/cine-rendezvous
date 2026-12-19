@@ -21,7 +21,7 @@ def tex(name, path, rough=.45, alpha=False):
         except Exception: pass
     return m
 MT = dict(wood=tex('walnut', BUV+'buvette_mahogany_grain.png'), marble=tex('counter_marble', BUV+'buvette_marble.png', .3), brass=flat('brass_antique', '#a2854a', .4, 1),
-          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v7_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_half_2k.png', .5, True),
+          leather=flat('stool_leather', '#6e2420', .55), pic_cab=tex('pic_backbar_front', OUT+'tex_cabinet_v8_2k.png', .5, True), pic_cnt=tex('pic_counter_front', OUT+'tex_counter_half_2k.png', .5, True),
           pic_cside=tex('pic_backbar_side', OUT+'tex_cab_side.png'), pic_bside=tex('pic_base_side', OUT+'tex_base_side.png'), pic_end=tex('pic_counter_end', OUT+'tex_counter_end.png'), pic_vit=tex('pic_vitrine', OUT+'tex_vitrine.jpg', 1.0))
 K = 3.47/(3332-535); CX0 = 1932                   # 12/20 04:20: marble 3.47 m wide = the buvette's marble; KC = the counter's own vertical scale (0.95 m)
 KC = .95/(2075-1350)                                  # image px -> metres; image x of the counter centre
@@ -115,7 +115,31 @@ def build(name):
             ul.data[li].uv = (co.dot(a)/sc, co.dot(g)/(1.5 if nm == 'walnut' else sc))
     return o
 quad(PICS, 'pic_vit', (HX0+.02, -.75, ZCB+.02), (HC-.02, -.75, ZCB+.02), (HC-.02, -.75, 1.185), (HX0+.02, -.75, 1.185))   # snacks picture inside the case (Dreamina, 3:4)
-objs = [build(BODY), build(PICS)]
+# ---- 12/20 05:02: espresso grinder modelled on the one painted on the back bar; the painted one is replaced in the picture ----
+GR = 'static_cafe_grinder'
+def gmat(name, col, rough, metal=0, alpha=None):
+    m = flat(name, col, rough, metal)
+    if alpha is not None:
+        m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = alpha
+        try: m.blend_method = 'BLEND'
+        except Exception: pass
+    return m
+MT.update(g_chrome=gmat('grinder_chrome', '#c9c9c6', .22, 1), g_glass=gmat('grinder_glass', '#8f9595', .15, 0, .10), g_beans=gmat('coffee_beans', '#3a2214', .6), g_lid=gmat('grinder_lid', '#1c1a18', .4), g_dark=gmat('grinder_dark', '#2a2724', .5))
+gx, gy, g0 = HX0-.24, (YF+YB)/2, ZT
+box(GR, 'brass', gx-.085, gx+.085, gy-.11, gy+.11, g0, g0+.035)                                    # foot
+raw(GR, 'brass', [(gx-.065, gy-.075, g0+.035), (gx+.065, gy-.075, g0+.035), (gx+.065, gy+.075, g0+.035), (gx-.065, gy+.075, g0+.035),
+                   (gx-.055, gy-.065, g0+.33), (gx+.055, gy-.065, g0+.33), (gx+.055, gy+.065, g0+.33), (gx-.055, gy+.065, g0+.33)],
+    [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])                       # tapered body
+box(GR, 'g_chrome', gx-.032, gx+.032, gy+.06, gy+.095, g0+.13, g0+.27)                                  # chute
+box(GR, 'g_dark', gx-.022, gx+.022, gy+.093, gy+.097, g0+.215, g0+.25)                                   # label plate
+box(GR, 'g_chrome', gx-.045, gx+.045, gy+.06, gy+.115, g0+.06, g0+.07)                                   # cup fork
+lathe(GR, 'g_chrome', [(0, .33), (.058, .33), (.058, .36), (.05, .37), (0, .37)], (gx, gy, g0), 24)            # collar
+lathe(GR, 'g_dark', [(.062, .345), (.066, .345), (.066, .355), (.062, .355)], (gx, gy, g0), 24)
+lathe(GR, 'g_glass', [(.045, .37), (.06, .40), (.08, .47), (.086, .55), (.086, .58)], (gx, gy, g0), 28)          # hopper
+lathe(GR, 'g_beans', [(0, .372), (.044, .372), (.058, .40), (.076, .46), (.074, .475), (0, .48)], (gx, gy, g0), 24)  # beans
+lathe(GR, 'g_lid', [(0, .605), (.08, .605), (.09, .595), (.09, .58), (0, .58)], (gx, gy, g0), 28)                  # lid
+lathe(GR, 'g_lid', [(0, .618), (.012, .618), (.012, .605), (0, .605)], (gx, gy, g0), 12)
+objs = [build(BODY), build(PICS), build(GR)]
 # ---- 3D parts from the old café (items_c.py ITEM=cafe): the glass pastry case (with its counter section) and the espresso machine ----
 def take(region, shift, name):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath='/tmp/items/cafe.glb'); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
@@ -157,7 +181,6 @@ def take_case():
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = 'static_cafe_case'; return j
 case = take_case(); objs.append(case)
 esp = take((-.63, .23, .70, 1.26, .94, 1.65), (HC+.49+.2, (YF+YB)/2-.98, ZT-.95), 'static_cafe_espresso'); objs.append(esp)
-grd = take((.29, .56, .83, 1.13, .94, 1.66), (HX0-.2-.42, (YF+YB)/2-.98, ZT-.95), 'static_cafe_grinder'); objs.append(grd)
 # 12/20 04:51: the buvette's cash register (brass block + its front/side pictures) on the café front counter, left of the grinder
 def take_from(path, region, shift, name):
     before = set(scn.objects); bpy.ops.import_scene.gltf(filepath=path); new = [o for o in scn.objects if o not in before and o.type == 'MESH']
@@ -174,7 +197,7 @@ def take_from(path, region, shift, name):
     bpy.context.view_layer.objects.active = keep[0]; bpy.ops.object.join(); j = bpy.context.active_object; j.name = name; return j
 reg = take_from('/tmp/arch/art/blender/lobby-items-20261219/models/buvette.glb', (-1.63, -1.21, -.97, -.65, .955, 1.34), (-1.0+1.42, (YF+YB)/2+.81, ZT-.95), 'static_cafe_register'); objs.append(reg)
 import bmesh
-for ob_ in (esp, grd):                                   # one stray face of the old café's counter top came along with each - drop it
+for ob_ in (esp,):                                   # one stray face of the old café's counter top came along with each - drop it
     bm = bmesh.new(); bm.from_mesh(ob_.data); ms_ = ob_.data.materials
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if ms_[f.material_index].name.startswith('stone_c')], context='FACES'); bm.to_mesh(ob_.data); bm.free()
 # 12/20 04:56: the machine faces the barista (turned 180 deg about its own centre); the grinder 1.2x taller (scaled about its foot)
@@ -184,7 +207,7 @@ def about(ob_, mat_):
     bmesh.ops.transform(bm, matrix=Matrix.Translation((cx, cy, z0)) @ mat_ @ Matrix.Translation((-cx, -cy, -z0)), verts=vs)
     if mat_.determinant() < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(ob_.data); bm.free()
-about(esp, Matrix.Rotation(math.pi, 4, 'Z')); about(grd, Matrix.Scale(1.2, 4))
+about(esp, Matrix.Rotation(math.pi, 4, 'Z'))
 # brushed stainless on the machine's steel (12/20 04:22): procedural streak image, UVs along the long axis of each face
 im = bpy.data.images.load(OUT+'brushed_steel_512.jpg'); im.pack()
 for m in esp.data.materials:

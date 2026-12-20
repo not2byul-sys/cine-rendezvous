@@ -7566,7 +7566,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  cineModel('lobby_ceiling').then(m=>{if(!m)return;try{window.cineOrigApply(m.root)}catch(e){}m.root.name='lobby-ceiling-glb';m.root.position.set(0,0,0);m.root.traverse(o=>{if(o.isMesh){o.userData.lobbyCeil=1;o.raycast=()=>{};
    /* 12/21 06:59 서인님 「보관소 fix/lobby-ceiling-grey-20261220 적용」: 그 수정의 천장 규칙 — 천장은 위로 비추는 빛이 없어 조명만 받으면 회색 → 조명 비율 .45 + 자체 발광 .70(원래 색 그대로), 톤매핑 제외 */
    const src=o.material,map=src.map||null,base=map?new THREE.Color(1,1,1):(src.color?src.color.clone():new THREE.Color(1,1,1));const nm=new THREE.MeshLambertMaterial({map,color:base.clone().multiplyScalar(.45),emissive:base.clone().multiplyScalar(.70),emissiveMap:map,side:src.side});nm.name=src.name;nm.toneMapped=false;nm.userData.keep=1;o.material=nm}});S.add(m.root);if(window.LOBBY_CEIL_FLAT)LOBBY_CEIL_FLAT.visible=false}).catch(()=>{});
- const POS=[[-6,17,1,7.25],[6,17,1,7.25],[-6,11,1,7.25],[6,11,1,7.25],[-6,5,1,7.25],[6,5,1,7.25],[-6,-1,.8,8.05],[6,-1,.8,8.05]];
+ const POS=[[0,11,1,7.25]/* 12/21 07:01 서인님 「천장 정 가운데는 예전에 삭제했던 샹들리에」: 로비 한가운데 로제트(0, 11) — 옛 중앙 샹들리에(chandelier.glb, 같은 크기) */,[-6,17,1,7.25],[6,17,1,7.25],[-6,11,1,7.25],[6,11,1,7.25],[-6,5,1,7.25],[6,5,1,7.25],[-6,-1,.8,8.05],[6,-1,.8,8.05]];
  cineModel('chandelier').then(m=>{if(!m)return;try{window.cineOrigApply(m.root)}catch(e){}
   const bm=m.root.getObjectByName('static_chandelier_body');
   POS.forEach(([x,z,k,top],i)=>{const g=new THREE.Group();g.name='lobby-chandelier-'+i;g.position.set(x,top,z);S.add(g);

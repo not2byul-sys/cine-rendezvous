@@ -216,8 +216,18 @@ window.cineSofaMat=(function(){const _c=new Map();return function(src){if(!src)r
  let mm;if(/glass/i.test(nm)){mm=new THREE.MeshPhongMaterial({color:new THREE.Color(.90,.94,.91),map:t,transparent:true,opacity:.32,shininess:110,specular:0xffffff,depthWrite:false})}
  else{const metal=/brass|gold|bronze|copper|chrome|steel|metal/i.test(nm)||(src.metalness||0)>.5;mm=new THREE.MeshPhongMaterial({color:src.color?src.color.clone():new THREE.Color(1,1,1),map:t,shininess:metal?72:30,specular:metal?0x8a6a2e:0x241a12});if(metal)mm.userData.metal=1;try{clayify(mm)}catch(e){}}
  const em=src.emissive&&(src.emissive.r+src.emissive.g+src.emissive.b)>.03;if(em){mm.emissive=src.emissive.clone().multiplyScalar(src.emissiveIntensity!=null?src.emissiveIntensity:1);if(src.emissiveMap)mm.emissiveMap=src.emissiveMap}else if(mm.emissive)mm.emissive.setRGB(0,0,0);
- mm.side=THREE.DoubleSide;mm.name=nm;try{if(window.qa258Patch&&!mm.transparent)window.qa258Patch(mm)}catch(e){}_c.set(src,mm);return mm}})();
+ mm.shininess=Math.min(mm.shininess,CINE_SHIN_MAX);mm.side=THREE.DoubleSide;mm.name=nm;try{if(window.qa258Patch&&!mm.transparent)window.qa258Patch(mm)}catch(e){}_c.set(src,mm);return mm}})();
 window.cineSofaApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSofaMat):window.cineSofaMat(o.material)});
+/* 12/20 13:04 서인님 공통 조건: 가죽 소파·캐릭터·화분·매점·카페·원형소파·살롱 문·상영관 문·매표소·책장 = Phong · 클레이 질감 · QA258 보정 · 광택 최대 15 */
+const CINE_SHIN_MAX=15;
+window.cineUnifyMat=(function(){const _c=new Map();return function(src){if(!src||src.visible===false||src.isMeshBasicMaterial||src.userData.unified)return src;if(!(src.isMeshPhongMaterial||src.isMeshLambertMaterial||src.isMeshStandardMaterial))return src;if(_c.has(src))return _c.get(src);
+ const n=new THREE.MeshPhongMaterial({color:src.color?src.color.clone():new THREE.Color(1,1,1),map:src.map||null,emissive:src.emissive?src.emissive.clone():new THREE.Color(0,0,0),emissiveMap:src.emissiveMap||null,emissiveIntensity:src.emissiveIntensity!=null?src.emissiveIntensity:1,transparent:src.transparent,opacity:src.opacity,alphaTest:src.alphaTest||0,depthWrite:src.depthWrite,side:src.side,shininess:Math.min(src.shininess!=null?src.shininess:7,CINE_SHIN_MAX),specular:src.specular?src.specular.clone():new THREE.Color(0x111111)});
+ n.name=src.name;n.userData=Object.assign({},src.userData);delete n.userData.qa258;delete n.userData.lp;n.userData.unified=1;
+ try{if(CLAY_DONE.has(src)||src.userData.clay)CLAY_DONE.add(n);else clayify(n)}catch(e){}n.shininess=Math.min(n.shininess,CINE_SHIN_MAX);
+ try{if(window.qa258Patch&&!n.transparent)window.qa258Patch(n)}catch(e){}_c.set(src,n);return n}})();
+window.cineUnifyApply=root=>{if(root)root.traverse(o=>{if(o.isMesh&&o.material&&!o.isInstancedMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineUnifyMat):window.cineUnifyMat(o.material)})};
+window.cineUnifyLay=()=>{if(typeof LAYI==='undefined')return;['leather-sofa','leather-sofa-2','salon-sofa','plant0','plant1','plant2','plant3','plant4','plant5','bookshelf','booth'].forEach(id=>{const it=LAYI.find(i=>i.id===id);if(it)it.objs.forEach(e=>{if(!e.o.isSprite&&!e.o.isLight)window.cineUnifyApply(e.o)})})};
+setTimeout(()=>{try{window.cineUnifyLay()}catch(e){console.warn('unify',e)}},1200);setTimeout(()=>{try{window.cineUnifyLay()}catch(e){}},5000);
 window.cineSalonApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSalonMat):window.cineSalonMat(o.material)});
 S.add(new THREE.HemisphereLight(0xf1eee6,0x697783,.74));
 const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
@@ -1295,7 +1305,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
    const drop=o=>{if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose()};
    code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop));
    /* 12/20(서인님): SALLE 1 문 탈색(연분홍 회색) 수정 — 구운 텍스처(door_bake, 목재 rgb 130,90,72 의 밝은 분홍빛 갈색)를 MeshBasic(무조명) + ACESFilmic 이 연분홍 회색으로 탈색시켰음. media/models/salle1_door.glb 안 구운 텍스처를 목재→짙고 따뜻한 월넛·황동→앤틱 황동으로 보정해 교체(런타임 변환 없음). */
-   window.cineSalonApply(m.root);/* 12/20 11:40 서인님: 무조명(MeshBasic) → 살롱 문·매표소와 같은 재질 규칙 */
+   window.cineSofaApply(m.root);/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) */
    const k=1/dg.scale.x;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   pL=plane(1,1.5,POST(h),lx-3.7,2.0,dzr+.05);pR=plane(1,1.5,POST(h),lx+3.7,2.0,dzr+.05);pL.visible=pR.visible=false;
   st=mk('올드 톰',0x7a1f3d,{staff:true,ch:'S03'});st.position.set(-2.7,0,BF+1.1);st.rotation.y=0}
@@ -4276,7 +4286,7 @@ if(window.cineModel)cineModel('borne').then(m=>{if(!m)return;try{
  const it=LAYI.find(i=>i.id==='borne1');if(!it||it.del)return;const root=m.root;
  const _bc=new Map(),_bf=src=>{if(_bc.has(src))return _bc.get(src);const nm=src.name||'';let c=src.color?src.color.clone():new THREE.Color(1,1,1);const ro=src.roughness!=null?src.roughness:.6;let mm;
   if(nm==='walnut')c.setRGB(.202,.063,.017);/* 블렌더 절차 목재는 glb 에 색이 빠져 흰색(기본값)으로 온다 → lib.py walnut(#6b3a1e~#8e5430) 중간색으로 채움 */
-  if(nm==='walnut'&&src.color)src.color.copy(c);mm=window.cineSalonMat(src);/* 12/20 11:33: 살롱 문·매표소와 같은 재질 규칙 */
+  if(nm==='walnut'&&src.color)src.color.copy(c);mm=window.cineSofaMat(src);/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) */
   _bc.set(src,mm);return mm};
  root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(_bf):_bf(o.material)});
  it.objs.forEach(e=>{const o=e.o;if(o.isMesh&&o.material&&o.material.visible!==false){o.visible=false;if(o.parent)o.parent.remove(o)}});/* 기존 코드 소파 보이는 메쉬만 숨김 — 보이지 않는 앉는 자리 상자 6개는 유지 */
@@ -4381,7 +4391,7 @@ function softenSurface(m){if(!m||typeof m!=='object'||SOFT_MATERIALS.has(m)||m.u
 const CLAY_DONE=new WeakSet();function clayify(m){if(!m||typeof m!=='object'||CLAY_DONE.has(m)||m.userData&&m.userData.keep)return;CLAY_DONE.add(m);if(!(m.isMeshPhongMaterial||m.isMeshLambertMaterial)||m.transparent)return;const metal=m.isMeshPhongMaterial&&m.userData.metal;if(m.isMeshPhongMaterial&&!metal){m.shininess=Math.min(m.shininess,7);if(m.specular)m.specular.multiplyScalar(.3)}if(m.color){/* QA483: 맑지만 튀지 않게 — 채도를 조금 낮추고 어두운 색을 들어 올리며 누런 기를 덜어 냄(전에는 색을 0.9배로 눌러 어두웠음) */const c=m.color,l=.3*c.r+.59*c.g+.11*c.b,S=.86;let r=l+(c.r-l)*S,g=l+(c.g-l)*S,b=l+(c.b-l)*S;r=.05+r*.93;g=.05+g*.93;b=.055+b*.94;const mm=(r+g)/2;if(b<mm)b+=(mm-b)*.22;c.setRGB(r,g,b)}if(m.emissive)m.emissive.multiplyScalar(metal?.8:.5);m.needsUpdate=true}
 /* 12/20 12:41 서인님 「캐릭터도 가죽 소파와 똑같이」: 캐릭터(로비·상영관 NPC · 내 캐릭터 · 다른 사람)의 Phong/Lambert 재질을 가죽 소파와 같은 '클레이 Phong(자체 발광 없음 · 셰이더 수정 없음)'으로 교체. 새로 생기는 캐릭터도 0.8초마다 확인해 교체 */
 (function(){const CH=new Map();const conv=m=>{if(m&&m.userData.sofaLike&&!m.userData.qa258&&window.qa258Patch){try{window.qa258Patch(m)}catch(e){}}/* 일찍 바뀐 재질도 소파와 같은 QA258 보정 */if(!m||m.userData.sofaLike||m.isMeshBasicMaterial||!(m.isMeshPhongMaterial||m.isMeshLambertMaterial))return m;if(CH.has(m))return CH.get(m);
- const n=new THREE.MeshPhongMaterial({color:m.color?m.color.clone():new THREE.Color(1,1,1),map:m.map||null,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite,shininess:Math.min(m.shininess!=null?m.shininess:7,7),specular:(m.specular?m.specular.clone():new THREE.Color(0x111111)).multiplyScalar(.3)});
+ const n=new THREE.MeshPhongMaterial({color:m.color?m.color.clone():new THREE.Color(1,1,1),map:m.map||null,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite,shininess:Math.min(m.shininess!=null?m.shininess:7,7,CINE_SHIN_MAX),specular:(m.specular?m.specular.clone():new THREE.Color(0x111111)).multiplyScalar(.3)});
  n.name=m.name;n.userData=Object.assign({},m.userData,{sofaLike:1,clay:1,c325:1});delete n.userData.qa258;n.emissive.setRGB(0,0,0);try{CLAY_DONE.add(n)}catch(e){}try{if(window.qa258Patch)window.qa258Patch(n)}catch(e){}/* 가죽 소파와 같은 QA258 보정 */CH.set(m,n);return n};
  const sweep=()=>{if(typeof S==='undefined')return;S.children.forEach(r=>{if(!r.userData||!r.userData.legs)return;r.traverse(o=>{if(!o.isMesh||!o.material)return;o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})})};
  window.cineCharSofaLike=sweep;setInterval(sweep,800)})();
@@ -7294,7 +7304,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  it.objs.forEach(e=>{const o=e.o;if(o===st||o.isSprite||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;bb.expandByObject(o);const P=o.geometry&&o.geometry.parameters;if(o.isMesh&&P&&P.radiusTop===.23&&P.height===.055)seat=o});
  if(bb.isEmpty()||!seat)return;const cz=seat.position.z,cx=Math.max(bb.min.x,-LW+.2)+.2+1.2/* 새 매표소(billetterie_v2 가로 3.10 · 깊이 2.51): 뒷면이 옛 부스 뒷면 자리에 오게 */,sx=cx-.14;
  it.objs.forEach(e=>{const o=e.o;if(o===st||o===seat||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;/* 누름 영역 */drop(o)});
- const root=m.root;/* 12/20 11:29: 재질 살롱 문 기준(cineSalonApply)으로 교체 — 보관소 최신판 58b7af8 텍스처는 그대로 */window.cineSalonApply(root);
+ const root=m.root;/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) — 보관소 최신판 58b7af8 텍스처는 그대로 */window.cineSofaApply(root);
  root.position.set(cx,0,cz);root.rotation.y=Math.PI/2;S.add(root);root.userData._lay=seat.userData._lay;it.objs.push({o:root,p:root.position.clone().sub(new THREE.Vector3(it.dx||0,0,it.dz||0)),q:root.quaternion.clone()});
  const dy=.45-seat.position.y;seat.position.x=sx;seat.position.y=.45;const se=it.objs.find(e=>e.o===seat);if(se){se.p.x=sx-(it.dx||0);se.p.y=.45}
  st.position.y+=dy;if(st.userData.floorOffset!=null)st.userData.floorOffset+=dy;if(st.userData.home){st.userData.home.y+=dy}
@@ -7333,7 +7343,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  window.cineModel('salon_door').then(m=>{if(!m)return;try{
   const fr=m.root.getObjectByName('static_salon_frame'),ml=m.root.getObjectByName('door_salon_L'),mr=m.root.getObjectByName('door_salon_R');if(!fr||!ml||!mr)return;
   /* glTF MeshStandardMaterial → Phong (r128 Phong 이 460 환경 큐브 envMap 대상) */
-  window.cineSalonApply(m.root);/* 공용 살롱 문 재질 변환(위 cineSalonMat) */
+  window.cineSofaApply(m.root);/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) */
   m.root.name='salon-door-glb';m.root.userData.salonDoor=1;m.root.position.set(DX,0,DZ);m.root.rotation.y=0;/* local +z(문 앞면)이 로비(+z) 쪽 */
   SD.left=ml;SD.right=mr;
   S.add(m.root);/* 460 조명 S.add 후크 → envMap·receiveShadow/castShadow 적용(유리 낱장은 opacity<.35 라 그림자 제외) */

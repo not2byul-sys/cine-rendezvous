@@ -376,9 +376,8 @@ wsegX(LB,LD,0,4.3,-LW,MU2);wsegX(LB,LD,4.3,8.8,-LW,MU2);B(.1,.2,LD-BF,FRAME,-LW+
 wsegX(LB,LD,0,4.3,LW,MU2);wsegX(LB,LD,4.3,8.8,LW,MU2);B(.1,.2,LD,FRAME,LW-.24,.1,LD/2);B(.1,.25,BF-LB,FRAME,LW-.24,4.32,(BF+LB)/2);
 /* 앞벽 */
 {/* QA81: 창이 벽 전체 폭이라 앞벽은 창 위쪽만 남음 */const fh=5.6*Math.sqrt(1.3);wseg(-LW,LW,fh,8.8,LD,MU2,.3)}
-/* 천장: 머스터드 평천장 + 크라운 몰딩 + 메달리온 */
-{const CY=8.8;{const cm=B(2*LW+.8,.3,LD-LB+.8,0xd9aa52,0,CY+.15,(LD+LB)/2);cm.material=new THREE.MeshLambertMaterial({map:PLAS,color:0x666666,emissive:0xbac1cd,emissiveMap:PLAS});cm.material.userData.keep=1;LP_MATS.push(cm.material)/* QA56: 크림색 천장 → QA326: 노란 기 없는 아이보리(조명분 .56→.40, 발색을 푸른 쪽으로 보정) */}const CRN=0xe9dfd0;TM[CRN]=new THREE.MeshLambertMaterial({color:new THREE.Color(LOBBY_PALETTE.ceilingTrim.color).multiplyScalar(.45),emissive:new THREE.Color(LOBBY_PALETTE.ceilingTrim.color).multiplyScalar(.58)});TM[CRN].userData.keep=1;LP_MATS.push(TM[CRN]);B(2*LW,.3,.36,CRN,0,CY-.15,LB+.25);B(2*LW,.3,.36,CRN,0,CY-.15,LD-.25);B(.36,.3,LD-LB,CRN,-LW+.25,CY-.15,(LD+LB)/2);B(.36,.3,LD-LB,CRN,LW-.25,CY-.15,(LD+LB)/2);B(2*LW,.08,.08,0xd8ccb4,0,CY-.36,LB+.45);B(2*LW,.08,.08,0xd8ccb4,0,CY-.36,LD-.45);
- [LB+3,5.2,10.2].forEach(z=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.06,24),TM[CRN]/* QA326: 천장 몰딩과 같은 재질 — 조명만 받는 재질이라 아이보리 천장에서 갈색 원반처럼 보였음 */);m.position.set(0,CY-.03,z);S.add(m)})}
+/* 천장: 평천장(우물천장 모델이 받아지면 숨김) */
+{const CY=8.8;{const cm=B(2*LW+.8,.3,LD-LB+.8,0xd9aa52,0,CY+.15,(LD+LB)/2);window.LOBBY_CEIL_FLAT=cm;cm.material=new THREE.MeshLambertMaterial({map:PLAS,color:0x666666,emissive:0xbac1cd,emissiveMap:PLAS});cm.material.userData.keep=1;LP_MATS.push(cm.material)/* QA56: 크림색 천장 → QA326: 노란 기 없는 아이보리(조명분 .56→.40, 발색을 푸른 쪽으로 보정) */}const CRN=0xe9dfd0;TM[CRN]=new THREE.MeshLambertMaterial({color:new THREE.Color(LOBBY_PALETTE.ceilingTrim.color).multiplyScalar(.45),emissive:new THREE.Color(LOBBY_PALETTE.ceilingTrim.color).multiplyScalar(.58)});TM[CRN].userData.keep=1;LP_MATS.push(TM[CRN]);/* 12/21 06:42 서인님 「천장만 3D 모델링한 거 보관소에 있으면 적용」: 크라운 몰딩 · 메달리온 원반 삭제 — 우물천장 모델(lobby_ceiling.glb · 코니스 · 보 · 로제트)이 대신함(로비 조명 블록 cine-lobby-lights) */}
 const glassM=new THREE.MeshPhongMaterial({color:0xdde8ea,transparent:true,opacity:.14,depthWrite:false,shininess:90,specular:0xffffff});
 /* QA73: 정문 유리만 따로(매표소·진열장 유리는 그대로) */const LP_GLASS=glassM.clone();LP_MATS.push(LP_GLASS);
 function LP_paint(){const c=LP_CUR,col=h=>new THREE.Color(h),K=()=>new THREE.Color(0,0,0);
@@ -606,43 +605,8 @@ const LOBBY_K=1/* 12/19 서인님: 아이템 크기 원래 100% 기준 복원 �
  let ax=c.x,az=c.z;if(bb.max.x>LW-.6)ax=bb.max.x;else if(bb.min.x<-LW+.6)ax=bb.min.x;if(bb.max.z>LD-.6)az=bb.max.z;else if(bb.min.z<BF+.6)az=bb.min.z/* 벽에 붙은 것은 벽 쪽을 기준으로 */;shScale(m,LOBBY_K,ax,Math.max(0,bb.min.y),az);LOBBY_KD.add(id)}
 function hitbox(x,y,z,w,h,d,act){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.act=act;S.add(m);INTER.push(m);return m}
 const CHD=[];function chandelier(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(.55);S.add(g);CHD.push(g);B(.08,1.4,.08,BR,0,.7,0,g);B(.5,.2,.5,BR,0,0,0,g);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,m=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xfff0c8}));m.position.set(Math.cos(a)*.9,.25,Math.sin(a)*.9);g.add(m);B(.06,.06,.9,BR,Math.cos(a)*.45,.1,Math.sin(a)*.45,g).rotation.y=-a+Math.PI/2}}
-/* QA10_REFERENCE_1: QA13 reference crystal chandelier, lowered 1.15m. */
-{const fixture=new THREE.Group();fixture.name='qa13-crystal-chandelier';fixture.userData.alwaysVisible=true;fixture.position.set(0,6.70,8.05);S.add(fixture);CHD.push(fixture);
- const brass=new THREE.MeshPhongMaterial({color:0xbda477,shininess:95,specular:0xfff2cf});
- const crystal=new THREE.MeshPhongMaterial({color:0xfff4df,transparent:true,opacity:.68,shininess:125,specular:0xffffff,depthWrite:false});
- const flame=new THREE.MeshBasicMaterial({color:0xffe9bd,toneMapped:false});/* QA84: 전구에 불빛(후광) */
- /* QA325: 천장에 번지는 따뜻한 빛 */{const w=new THREE.Mesh(new THREE.CircleGeometry(3.9,32),new THREE.MeshBasicMaterial({map:haloTex,color:0xffb866,transparent:true,opacity:.29/* QA326: 10% 밝게, 더 넓고 완만하게 */,blending:THREE.AdditiveBlending,depthWrite:false}));w.rotation.x=Math.PI/2;w.position.y=2.07/* 천장(8.8m) 바로 아래 */;w.renderOrder=8;fixture.add(w)}
- const mesh=(geo,material,x,y,z)=>{const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);fixture.add(o);return o};
- const beadG=new THREE.SphereGeometry(.033,7,5),dropG=new THREE.SphereGeometry(.072,8,6);
- const beadPositions=[];const bead=(x,y,z)=>beadPositions.push([x,y,z]);
- const strand=(ax,ay,az,bx,by,bz,sag,n=16)=>{for(let j=0;j<=n;j++){const t=j/n;bead(ax+(bx-ax)*t,ay+(by-ay)*t-Math.sin(t*Math.PI)*sag,az+(bz-az)*t)}};
- for(let j=0;j<13;j++){const ring=mesh(new THREE.TorusGeometry(.047,.012,5,10),brass,0,.10+j*.135,0);ring.rotation.y=j%2?Math.PI/2:0}
- mesh(new THREE.SphereGeometry(.20,16,10),crystal,0,-.03,0).scale.set(1,.45,1);
- mesh(new THREE.CylinderGeometry(.035,.055,1.25,12),brass,0,-.72,0);
- mesh(new THREE.SphereGeometry(.30,20,12),crystal,0,-1.27,0).scale.y=.40;
- for(let k=0;k<6;k++){const a=k*Math.PI/3,x=Math.cos(a)*1.03,z=Math.sin(a)*1.03;
-  const points=[new THREE.Vector3(0,-1.22,0),new THREE.Vector3(x*.46,-1.55,z*.46),new THREE.Vector3(x*.94,-1.30,z*.94),new THREE.Vector3(x,-.92,z)];
-  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),28,.023,7,false),brass,0,0,0);
-  const dish=mesh(new THREE.SphereGeometry(.23,18,9,0,Math.PI*2,Math.PI/2,Math.PI/2),crystal,x,-.93,z);dish.scale.y=.36;
-  mesh(new THREE.CylinderGeometry(.043,.052,.30,12),brass,x,-.73,z);
-  const bulb=mesh(new THREE.SphereGeometry(.087,12,10),flame,x,-.48,z);bulb.scale.set(.68,1.65,.68);{const h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));h.position.copy(bulb.position);h.position.y+=.02;h.scale.setScalar(.95);h.renderOrder=9;bulb.parent.add(h);EMG.push({h,b:.8,f:1.2+Math.random()})}
-  strand(0,-.08,0,x,-.94,z,.14,24);
-  const na=a+Math.PI/3,nx=Math.cos(na)*1.03,nz=Math.sin(na)*1.03;strand(x,-1.02,z,nx,-1.02,nz,.50,22);
-  const drop=mesh(dropG,crystal,x,-1.43,z);drop.scale.set(.62,1.65,.62);strand(x,-.98,z,x,-1.30,z,0,7);
-  const mx=(x+nx)*.5,mz=(z+nz)*.5;const low=mesh(dropG,crystal,mx,-1.76,mz);low.scale.set(.66,1.7,.66);
- }
- const fin=mesh(dropG,crystal,0,-1.90,0);fin.scale.set(.7,2.1,.7);strand(0,-1.35,0,0,-1.72,0,0,9);
- const beads=new THREE.InstancedMesh(beadG,crystal,beadPositions.length),dummy=new THREE.Object3D();beadPositions.forEach(([x,y,z],i)=>{dummy.position.set(x,y,z);dummy.updateMatrix();beads.setMatrixAt(i,dummy.matrix)});fixture.add(beads);
- const light=new THREE.PointLight(0xffe4b4,1.05,10,2);light.position.set(0,-.85,0);light.userData.i=1.05;fixture.add(light);
-}
-/* 유백색 유리 볼 펜던트 */
-[[LB+3,1.6],[4.25,2.4],[11.15,2.4],[15.8,2.2]].forEach(([cz,L],pi_)=>{const m_=layBeg();const g=new THREE.Group();g.position.set(0,8.8,cz);S.add(g);const BRM_=new THREE.MeshPhongMaterial({color:BR,shininess:80,specular:0x887744});
- /* QA15: 샹들리에 외 천장등은 모두 줄·봉 없는 직부등 */if(true){const flushLight=pi_>0;const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,28),BRM_);ring.position.y=-.03;g.add(ring);const dm=new THREE.Mesh(new THREE.SphereGeometry(.44,24,12,0,Math.PI*2,Math.PI*.5,Math.PI*.5),new THREE.MeshBasicMaterial({color:0xfff3df,side:THREE.DoubleSide}));dm.scale.y=.42;dm.position.y=-.05;g.add(dm);const fn=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),BRM_);fn.position.y=-.24;g.add(fn);const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffdcaa,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false}));hl.position.y=-.25;hl.scale.setScalar(2.6);g.add(hl);if(flushLight){const bulbLight=new THREE.PointLight(0xffe6bc,.45,5.2,2);bulbLight.position.y=-.35;bulbLight.userData.i=.45;bulbLight.name='qa15-flush-light';g.add(bulbLight)}g.name='qa15-flush-ceiling-light';layEnd(m_,'pend'+pi_,pi_?'천장 직부등':'천장 직부등 (2층)',pi_?0:1,{ceil:1});return}CHD.push(g);
- const cn=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.08,14),BRM_);cn.position.y=-.04;g.add(cn);const rod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,L,6),BRM_);rod.position.y=-L/2;g.add(rod);
- const cap=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.12,14),BRM_);cap.position.y=-L-.04;g.add(cap);
- const bowl=new THREE.Mesh(new THREE.SphereGeometry(.42,22,12,0,Math.PI*2,Math.PI*.5,Math.PI*.5),new THREE.MeshBasicMaterial({color:0xfff3df,side:THREE.DoubleSide}));bowl.position.y=-L-.1;g.add(bowl);
- const top=new THREE.Mesh(new THREE.CylinderGeometry(.3,.42,.1,22,1,true),new THREE.MeshBasicMaterial({color:0xf6e8d0,side:THREE.DoubleSide}));top.position.y=-L-.06;g.add(top);const fin=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),BRM_);fin.position.y=-L-.55;g.add(fin);
- const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffdcaa,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}));hl.position.y=-L-.3;hl.scale.setScalar(3.2);g.add(hl);const bulbLight=new THREE.PointLight(0xffe6bc,.45,4.6,2);bulbLight.position.y=-L-.27;bulbLight.userData.i=.45;g.add(bulbLight);layEnd(m_,'pend'+pi_,'펜던트 조명',0,{ceil:1})});
+/* 12/21 06:42: 로비 중앙 크리스털 샹들리에(코드) 삭제 — 우물천장 로제트마다 chandelier.glb(cine-lobby-lights) */
+/* 12/21 06:42: 천장 직부등(pend0~3) 삭제 — 샹들리에로 정리 */
 /* ---------- CINEMA 입구 구조물 + 쌍계단 + 2층 발코니 ---------- */
 /* 12/11 칸반 47(서인님 Figma 배치도 · 살롱): 왼쪽 벽 덩어리(x -8.8~-1.8)를 문 옆 기둥(x -3.75~-1.8)만 남기고 열어, 2층 복도 아래(z -3.9~2)를 살롱 공간으로. 로비와 살롱 사이는 벽 없이 열림(위쪽 보만). 가구는 넣지 않고 공간만. */
 B(1.2,3.88,BF,MU2,-2.4,1.94,BF/2);B(7.0,3.88,BF,MU2,5.3,1.94,BF/2);
@@ -690,7 +654,7 @@ B(17.6,.28,.12,FRAME,0,4.04,BF+.06);B(3.6,3.88,BF-1.1,FRAME,0,1.94,(BF-1.1)/2);B
 {/* 12/21 03:56 서인님 「상영관 문 위 검은색 삭제」: 코드 벽(로비 벽 재질 14856268)의 SALLE 1 입구(폭 3.6 · 높이 3.88)를 70% 문(폭 2.59 · 높이 2.71)에 맞게 옆·위를 벽으로 채움 — 문 위로 보이던 뒤쪽 검은 판이 가려짐 */const K_=window.CINE_DOOR_K||.7,hw=1.85*K_,dh=3.87*K_,WK=14856268,z0=BF-.85,zc=BF-.4125/* 12/21 06:31 서인님 「1층 문 사이니지 쪽 홈 — 2층처럼」: 채움 벽 앞면이 로비 벽면(z BF+.025)보다 2.5cm 들어가 홈처럼 보이던 것 → 앞면을 벽면과 같게(깊이 .875) */;B(1.8-hw,3.88,.875,WK,(1.8+hw)/2,1.94,zc);B(1.8-hw,3.88,.875,WK,-(1.8+hw)/2,1.94,zc);B(2*hw,3.88-dh,.875,WK,0,(3.88+dh)/2,zc);B(2*hw,dh-2.42,.69,WK,0,(dh+2.42)/2,BF-.505)/* 04:28 서인님 「아직 검은색」: 문틀 윗부분(명판 칸)은 뚫려 있어 뒤 검은 판이 보였음 → 문짝 윗선(2.42)부터 문틀 위까지 문짝 뒤쪽(z 1.15~1.84)에 벽을 채움 */}
 const case65=S.userData.case65=[B(3.5,.32,.3,FRAME,0,3.72,BF+.1)];[-1,1].forEach(s=>{case65.push(B(.28,3.7,.3,FRAME,s*1.6,1.85,BF+.1));/* 12/11 15:35 서인님 참고 이미지: 입구 폭 4.4 → 3.5, 입구 바로 옆 벽에 벽등 + 꽃 협탁 */if(s>0)B(4.8,.2,.08,FRAME,s*4.2,.1,BF+.04)/* 12/11: 살롱 개구부 쪽에는 걸레받이 없음 */;
  /* 12/11 15:33 서인님: 상영관 입구를 줄여 살롱 쪽 벽을 더 넓게 엶 — 벽에 붙어 열려 있던 마호가니 문짝(양쪽)을 없애고 입구는 커튼 + 문틀만 */
- /* 튤립 벽등 */{const m_=layBeg();const sx0=s*2.4;sconce(sx0,2.55,BF+.02,0);halo(sx0,2.8,BF+.3,0xffd9a0,1.3,.5);layEnd(m_,'scf'+s,'벽등 (1관 정면)',0,{wall:'z',lo:-6,hi:6})}
+ /* 튤립 벽등 */{const m_=layBeg();const sx0=s*2.4;sconce(sx0,2.55,BF+.02,0);{const g=SCONCES[SCONCES.length-1];g.traverse(o=>{if(o.isMesh&&o.material===sconce.W.m)o.material=window.LOBBY_SCW||(window.LOBBY_SCW=new THREE.MeshBasicMaterial({map:haloTex,color:0xffb060,transparent:true,opacity:.165,blending:THREE.AdditiveBlending,depthWrite:false}))})}halo(sx0,2.8,BF+.3,0xffd9a0,1.3,.25)/* 12/21 06:42: 광도 절반 */;layEnd(m_,'scf'+s,'벽등 (1관 정면)',0,{wall:'z',lo:-6,hi:6})}
  /* 협탁 + 수국 화병 */const m2_=layBeg();const tx=s*2.4,tz=BF+.42;B(.6,.05,.45,WD,tx,.8,tz);B(.56,.12,.41,WD2,tx,.7,tz);[[-.25,-.18],[.25,-.18],[-.25,.18],[.25,.18]].forEach(([a,b])=>B(.04,.78,.04,WD,tx+a,.39,tz+b));
  const v=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.36,10),mat(0x9db8a6));v.position.set(tx,1.0,tz);S.add(v);for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.09,7,5),mat(i%3?0xf0b8b8:0xf7e2d8));f.position.set(tx+Math.cos(i)*.13*(i?1:0),1.28+(i%2)*.05,tz+Math.sin(i)*.13*(i?1:0));S.add(f)}layEnd(m2_,'side'+s,'협탁 · 화병',0)});
 /* Figma 38:82 — decorative leaves use the existing gate pivots and materials. */
@@ -717,7 +681,7 @@ const _stair0=S.children.length;stairs(ST.x2,ST.x3);window.STAIR_OLD=S.children.
 [[ST.x2,ST.x3]].forEach(([a,b])=>{const Ln=ST.z1-ST.z0,m=B(b-a,.14,Math.hypot(Ln,4.2),0,(a+b)/2,2.1,(ST.z0+ST.z1)/2);m.rotation.x=Math.atan2(4.2,Ln);m.visible=false;m.userData.zone='S';m.userData.stair=1;floors.push(m)});
 /* 발코니 난간 */
 window.BAL0=S.children.length;for(let x=-8.7;x<=ST.x2-.09;x+=.2)B(.03,.9,.03,MET,x,4.68,BF-.1);B(ST.x2+8.8,.1,.14,MET,(ST.x2-8.8)/2,5.16,BF-.1);B(ST.x2+8.8,.04,.05,MET,(ST.x2-8.8)/2,4.3,BF-.1);{B(.1,1.0,.1,MET,-8.85,4.7,BF-.1);const b_=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b_.position.set(-8.85,5.28,BF-.1);S.add(b_)}[-6.15,ST.x2-.05].forEach(x=>{B(.1,1.0,.1,MET,x,4.7,BF-.1);const b=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b.position.set(x,5.28,BF-.1);S.add(b)});window.BAL_OLD=S.children.slice(window.BAL0);/* 12/20: balcony_rail.glb 교체 때 걷어낼 옛 코드 난간 */
-[-1,1].forEach(s=>{let m_=layBeg();sconce(s*7.95,5.7,LB+.1,0);halo(s*7.95,5.95,LB+.35,0xffd9a0,1.3,.5);layEnd(m_,'scb'+s,'벽등 (2층 뒷벽)',1,{wall:'z',lo:-LW+.6,hi:LW-.6});m_=layBeg();sconce(s*(LW-.24),5.9,LB+3,-s*Math.PI/2,1);halo(s*(LW-.55),6.15,LB+3,0xffd9a0,1.2,.45);layEnd(m_,'scu'+s,'벽등 (2층 옆벽)',1,{wall:'x',lo:LB+.4,hi:LD-.4})});
+/* 12/21 06:42: 2층 뒷벽·옆벽 벽등(scb · scu)은 「벽등」 블록(1·2층 같은 규칙)으로 옮김 */
 /* hall doors, posters, staff per hall */
 /* ---- 상영관 문 장식: 암막커튼 + 레트로 비상등 ---- */
 function drape(x0,x1,y0,y1,z,tie){const w=x1-x0,h=y1-y0,n=Math.max(3,Math.round(w/.13));for(let i=0;i<n;i++){const o=i%2;B(w/n+.012,h,.07,o?0x3b1424:0x24091a,x0+(i+.5)*w/n,(y0+y1)/2,z+(o?.05:-.02))}}
@@ -1429,7 +1393,14 @@ function openAlicePosterInfo(){const u=window.UI545;if(u&&u.hallFilm&&u.openFilm
 const currentPosterCv=document.createElement('canvas');currentPosterCv.width=512;currentPosterCv.height=640;const currentPosterTex=new THREE.CanvasTexture(currentPosterCv);
 {const m_=layBeg();frame(ALICE_POSTER_TEX,1.6,2.4,4.9,6.3,LB+.29,0);hitbox(4.9,6.3,LB+.42,1.9,2.65,.38,{ctx:'영화 정보',fn:openAlicePosterInfo,pt:{x:4.9,z:LB+1.2,zone:'L1'}});layEnd(m_,'alicePosterL1','앨리스의 저녁 포스터 (2층)',1,{wall:'z',lo:-LW+1.5,hi:LW-1.5})}
 /* 벽등 */
-[[LW-.24,6.65,-Math.PI/2],[LW-.24,LD-.8,-Math.PI/2]].forEach(([x,z,r],i)=>{const m_=layBeg();sconce(x,2.9,z,r);halo(x+(x<0?.3:-.3),3.15,z,0xffd9a0,1.3,.5);layEnd(m_,'scs'+i,'벽등 (옆벽)',0,{wall:'x',lo:BF+.5,hi:LD-.5})});
+/* 12/21 06:42 서인님 「벽등 광도 절반 · 너무 불규칙 — 참고 이미지처럼 1·2층 재배치」: 로비·2층 벽등을 이 한 곳에서 같은 규칙으로
+   1층 옆벽(서·동) = 높이 4.6m(포스터·책장·매표소·전화박스 위) · z 7 / 12 / 17 에 좌우 대칭
+   2층 뒷벽 = SALLE 2 문 양옆(x ±2.6) · 2층 옆벽 = z −2 좌우 대칭, 모두 2층 바닥에서 2.2m(y 6.4)
+   점광 0.06(옛 0.08~0.16) · 광륜 0.25(옛 0.5) · 벽 번짐 판 0.165(옛 0.33) — 옛 벽등(옆벽 2 · 2층 뒷벽/옆벽 4 · 카페와 매점 사이 1 · 높이 제각각 5)은 삭제 */
+{const SCW=window.LOBBY_SCW||(window.LOBBY_SCW=new THREE.MeshBasicMaterial({map:haloTex,color:0xffb060,transparent:true,opacity:.165,blending:THREE.AdditiveBlending,depthWrite:false}));
+ const L1=[7,12,17].flatMap(z=>[[-LW+.24,4.6,z,Math.PI/2,0,'1층 서쪽 벽',{wall:'x',lo:BF+.5,hi:LD-.5}],[LW-.24,4.6,z,-Math.PI/2,0,'1층 동쪽 벽',{wall:'x',lo:BF+.5,hi:LD-.5}]]);
+ const L2=[[-2.6,6.4,LB+.1,0,1,'2층 뒷벽',{wall:'z',lo:-LW+.6,hi:LW-.6}],[2.6,6.4,LB+.1,0,1,'2층 뒷벽',{wall:'z',lo:-LW+.6,hi:LW-.6}],[-LW+.24,6.4,-2,Math.PI/2,1,'2층 옆벽',{wall:'x',lo:LB+.4,hi:BF-.4}],[LW-.24,6.4,-2,-Math.PI/2,1,'2층 옆벽',{wall:'x',lo:LB+.4,hi:BF-.4}]];
+ L1.concat(L2).forEach(([x,y,z,ry,lv,nm,opt],i)=>{const m_=layBeg();sconce(x,y,z,ry,2);const g=SCONCES[SCONCES.length-1];g.traverse(o=>{if(o.isMesh&&o.material===sconce.W.m)o.material=SCW});const nx=Math.sin(ry)*.3,nz=Math.cos(ry)*.3;halo(x+nx,y+.22,z+nz,0xffd9a0,1.2,.25);const pl=new THREE.PointLight(0xffe3c2,.06,4.5,2);pl.position.set(x+nx,y+.2,z+nz);S.add(pl);layEnd(m_,'wl'+i,'벽등 ('+nm+')',lv,opt)})}
 const _lB=layBeg();/* 02 매표소: 둥근 마호가니 유리 부스 (TICKETS · ADMISSION · 황동 벨) */
 {const cx=-8.1/* QA196: 매표소를 벽 쪽으로 0.6 들임 */,cz=8.25/* 12/19 통합: 매표소·트리·화분을 책장 없어진 우측(−z)으로 이동(10.75→7.35) · 12/20 15:24 서인님: 트리 쪽으로 0.9m(7.35→8.25) */,r=1.55,a0=0,al=Math.PI,MT=TM[WAL];const cyl=(rt,rb,h,y,m,open=true)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,40,1,open,a0,al),m);o.position.set(cx,y,cz);S.add(o);return o};
  const wm=new THREE.MeshPhongMaterial({map:MAHO.clone(),shininess:30,specular:0x2a2018,side:THREE.DoubleSide});wm.map.needsUpdate=true;wm.map.repeat.set(4,1);
@@ -1687,7 +1658,7 @@ const _mCafe=shMark();const _shopObjs=S.children.slice(_mShop[0],_mCafe[0]);/* 1
   if(hbs[0]){const hb=hbs[0],w=K*.95,h=1.32,d=K*4.49;hb.geometry=new THREE.BoxGeometry(w,h,d);hb.position.set(X0+w/2,h/2,PZ)}
   if(hbs[1]){const hb=hbs[1];hb.geometry=new THREE.BoxGeometry(1,2.1,1);hb.position.set(sx,1.05,sz)}
  }catch(e){console.warn('cafe glb',e)}})}
-/* 카페와 매점 사이 벽등 */{const z=13.39/* 12/11 칸반 47: 옮긴 두 가게 사이 간격 가운데 */;sconce(LW-.24,3.0,z,-Math.PI/2,2);halo(LW-.54,3.25,z,0xffe3c2,1.3,.4);const lamp=new THREE.PointLight(0xffe3c2,.16,5,2);lamp.position.set(LW-.55,3.22,z);S.add(lamp);}
+/* 12/21 06:42: 카페와 매점 사이 벽등 삭제(동쪽 벽 벽등은 「벽등」 블록에서 z 7 · 12 · 17) */
 /* Art Pass 07: café cream tables and four Thonet 209 cane-seat armchairs. */
 [[4.74,9.17],[4.74,11.87]].forEach(([x,z],i)=>{const m_=layBeg(),GD=qaCM(0xe2b35c,26),CR=qaCM(0xf7ecd9,14),TW_=mat(0x5b3422),BS_=mat(0xc9a24a),WB_=mat(0x8a5a34)/* 12/01: 매점 앞 원탁(ticket-side-table)과 같은 색 · 같은 줄 x */,put=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);S.add(o);return o};
  put(new THREE.CylinderGeometry(.42,.42,.036,40),TW_,x,.75,z);put(new THREE.TorusGeometry(.42,.014,10,40),TW_,x,.75,z).rotation.x=Math.PI/2;put(new THREE.CylinderGeometry(.16,.07,.07,20),BS_,x,.69,z);
@@ -4437,11 +4408,7 @@ function cutApply(cam,p,hid,zn){if(!CUTL)return;const out={};
 function cutClear(){fL0b.visible=false;fL0.visible=true;if(!CUTL)return;CUTL.lobby.concat(...Object.values(CUTL.hall)).forEach(([o])=>cutSet(o,false));CUTL.street.forEach(o=>cutSet(o,false))}
 setTimeout(cutBuild,0);
 
-/* Additional low-output fixtures at the marked lobby walls and ceiling. */
-[[-LW+.22,4.85,14.25,Math.PI/2],[-LW+.22,6.45,6.6,Math.PI/2],[-5.5,7.35,LB+.16,0],[6.65,7.35,LB+.16,0]].forEach(([x,y,z,ry])=>{sconce(x,y,z,ry,2);const nx=Math.sin(ry)*.3,nz=Math.cos(ry)*.3;halo(x+nx,y+.18,z+nz,0xffe3c2,1.05,.25);const l=new THREE.PointLight(0xffe3c2,.13,4.5,2);l.position.set(x+nx,y+.2,z+nz);S.add(l)});
-[[-LW+.22,4.85,17.1,Math.PI/2]/* 12/01: 매점 오른쪽 벽등(LW-.22, z 18.15) 제거 — 옮긴 매점과 겹침 */].forEach(([x,y,z,ry])=>{sconce(x,y,z,ry,2);halo(x+(x<0?.3:-.3),y+.22,z,0xffe3c2,1.1,.3);const l=new THREE.PointLight(0xffe3c2,x>0?.30:.14,5,2);l.position.set(x+(x<0?.3:-.3),y+.22,z);S.add(l)});
-[[-3.6,8.58,8.6],[3.6,8.58,8.6]].forEach(([x,y,z])=>{const trim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.06,32),mat(0x9c8056));trim.position.set(x,y,z);S.add(trim);const diffuser=new THREE.Mesh(new THREE.SphereGeometry(.255,24,12),new THREE.MeshBasicMaterial({color:0xffe8cd}));diffuser.scale.y=.22;diffuser.position.set(x,y-.04,z);S.add(diffuser);const l=new THREE.PointLight(0xffe3c2,.18,9,2);l.position.set(x,y-.22,z);S.add(l)});
-{const x=6.7,z=13.2;B(.014,1.45,.014,0x9c8056,x,8.075,z);const shade=new THREE.Mesh(new THREE.CylinderGeometry(.18,.43,.25,32,1,true),new THREE.MeshPhongMaterial({color:0x8a7048,side:THREE.DoubleSide,shininess:55}));shade.position.set(x,7.26,z);S.add(shade);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,20,12),new THREE.MeshBasicMaterial({color:0xffe8cd}));bulb.position.set(x,7.13,z);S.add(bulb);const l=new THREE.PointLight(0xffe3c2,.32,7,2);l.position.set(x,6.95,z);S.add(l)}
+/* 12/21 06:42 서인님 「벽등 불규칙 · 천장등 정리」: 높이 제각각이던 벽등 5개 · 천장 작은 원형등 2개 · 줄 달린 갓 펜던트 1개 삭제 */
 /* Increase only lobby fixture output by ten percent; hall/club lighting stays independent. */
 S.children.forEach(o=>{if(o.isLight&&!o.isHemisphereLight&&!o.isDirectionalLight&&!HSET.has(o)&&Math.abs(o.position.x)<=LW+.5&&o.position.z>=LB-.5&&o.position.z<=LD+.5){o.intensity*=.8676635;o.color.setHex(0xffeed8);if(o.userData.i!=null)o.userData.i*=.8676635}});
 /* Neutral white lobby sources and visible bulb/halo surfaces. */
@@ -4749,7 +4716,6 @@ function endFilm(){try{const sc=curSc||(curSp&&curS(curSp.hall));const id=sc&&sc
 window.QA21={data,watched,pull,plaques,endFilm,curFilm,sat,rate:(id,yes)=>push(yes?'like':'dislike',id),toggle:id=>push(data(id).liked?'unlike':'like',id),like:id=>{if(!data(id).liked)push('like',id)},openReview:id=>{if(!window.CINE_REVIEWS_VISIBLE)return;openId=id;PANELS.tt()},get online(){return online}};
 })();
 </script>
-<script id="qa38-chandelier">/* QA38: 중앙 샹들리에 15% 축소 — 천장에 매달린 윗부분 높이는 그대로 */(function(){const f=S.getObjectByName('qa13-crystal-chandelier');if(!f)return;f.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(f),top=b.max.y,k=.85;f.scale.multiplyScalar(k);f.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(f);f.position.y+=top-b2.max.y})();</script>
 <link rel="stylesheet" href="ui545/legacy-inline/02-before-pattern-dialog.css">
 <script id="qa40-avatar-picker">
 /* QA40: 캐릭터 10종(피그마 Avatar 50 – Retro Cast 170:649에서 선별) + 닉네임 변경 */
@@ -6939,7 +6905,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
   const registerHit=hitbox(BCX,.66,BCZ-.6,1.65,.34,1.04,registerAct);registerHit.name='club-members-register-hit';registerHit.userData.questZone='B';registerHit.userData.prio=1;
   cover.userData.act=registerAct;cover.userData.questZone='B';cover.userData.prio=1;INTER.push(cover);CLUBG.push(book,registerHit);HSET.add(book);HSET.add(registerHit);book.visible=registerHit.visible=space==='B';
   // A discreet, locked service door on the upstairs side wall; no map marker or arrow.
-  /* 12/21 02:44 서인님: 루프탑 출입문을 2층 왼쪽 벽 → 오른쪽 계단 쪽 벽으로. 퀘스트 잠김은 그대로(운영), 테스트 배포 주소(8자리.cine-rendezvous.pages.dev)·localhost·?roof=open 에서는 바로 열림 → 3층 */const RDZ=1.15/* 계단 위 끝(z 2) 바로 옆 · 가죽 소파·벽등(z -2.9~0.5)을 피해서 */;window.ROOF_DOOR2F={x:LW-1.35,z:RDZ};const roofOpen=()=>{try{return phase()==='rooftop'||/^[0-9a-f]{8}\.cine-rendezvous\.pages\.dev$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]roof=open\b/.test(location.search)}catch(e){return false}};
+  /* 12/21 02:44 서인님: 루프탑 출입문을 2층 왼쪽 벽 → 오른쪽 계단 쪽 벽으로. 퀘스트 잠김은 그대로(운영), 테스트 배포 주소(8자리.cine-rendezvous.pages.dev)·localhost·?roof=open 에서는 바로 열림 → 3층 */const RDZ=.05/* 12/21 06:43 서인님 「루프탑 가는 문 좀 더 좌측」: 1.15 → 0.05(동쪽 벽을 보고 왼쪽 = −z) · 벽등(z −2) 과 겹치지 않게 */;window.ROOF_DOOR2F={x:LW-1.35,z:RDZ};const roofOpen=()=>{try{return phase()==='rooftop'||/^[0-9a-f]{8}\.cine-rendezvous\.pages\.dev$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]roof=open\b/.test(location.search)}catch(e){return false}};
   const door=new THREE.Group();door.name='roof-service-door';door.position.set(LW-.20,4.2,RDZ);door.rotation.y=-Math.PI/2;S.add(door);
   mesh(new THREE.BoxGeometry(1.08,2.30,.11),0x49382d,0,1.15,0,door);
   mesh(new THREE.BoxGeometry(.88,2.13,.04),0x5c4b3c,0,1.10,.077,door);
@@ -7527,12 +7493,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  }catch(e){console.warn('buvette glb',e)}}).catch(()=>{});
  /* 로비 중앙 샹들리에(옛 코드 qa13-crystal-chandelier) · 로비 벽등(옛 코드 sconce) — 형상 메시만 chandelier.glb · sconce.glb 로 바꾸고 점광 · 광륜 · 벽 번짐 판은 그대로 */
  const glowKeep=o=>o.isSprite||o.isLight||(o.material&&o.material.map===haloTex);
- CINE_PURGE.push(()=>{const f=S.getObjectByName('qa13-crystal-chandelier');if(f){const L=[];f.traverse(o=>{if(o.isMesh&&!glowKeep(o))L.push(o)});L.forEach(o=>{if(o.parent)o.parent.remove(o)})}const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2;(window.SCONCES||[]).forEach(g=>{if(!inL(g.position))return;const L=[];g.traverse(o=>{if(o.isMesh&&!glowKeep(o))L.push(o)});L.forEach(o=>{if(o.parent)o.parent.remove(o)})})});/* 12/20: 옛 크리스털 샹들리에 · 로비 벽등 형상 제거(빛 · 광륜은 그대로) */
- if(window.cineModel)cineModel('chandelier').then(m=>{if(!m)return;const f=S.getObjectByName('qa13-crystal-chandelier');if(!f)return;
-  f.updateMatrixWorld(true);const lamp=f.localToWorld(new THREE.Vector3(0,-.7*f.scale.y,0)).y,top=lamp+1.4,root=m.root;/* 유리 갓 중심(-1.4)이 옛 전구 높이에 오게 */
-  f.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});
-  window.cineOrigApply(root);/* 12/20 14:47: 보관소 원본 재질 */root.position.set(f.position.x,top,f.position.z);S.add(root);
-  const bm=root.getObjectByName('static_chandelier_body'),rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,8.8-top,6),bm&&bm.material);rod.position.set(f.position.x,top+(8.8-top)/2,f.position.z);S.add(rod)/* 모델 끝(천장 쪽)에서 천장(y 8.8)까지 이음 줄 */}).catch(()=>{});
+ CINE_PURGE.push(()=>{const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2;(window.SCONCES||[]).forEach(g=>{if(!inL(g.position))return;const L=[];g.traverse(o=>{if(o.isMesh&&!glowKeep(o))L.push(o)});L.forEach(o=>{if(o.parent)o.parent.remove(o)})})});/* 12/20: 옛 크리스털 샹들리에 · 로비 벽등 형상 제거(빛 · 광륜은 그대로) */
  if(window.cineModel)cineModel('sconce').then(m=>{if(!m)return;const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2;
   (window.SCONCES||[]).forEach(g=>{if(!inL(g.position)||g.userData.glb)return;g.userData.glb=1;g.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});window.cineOrigApply(m.root);/* 12/20 14:47 */const c=m.root.clone(true);c.name='sconce-glb';g.add(c)})}).catch(()=>{});
  /* 12/21 03:40 서인님: 계단 이전 버전으로 — stair.glb 교체·옛 코드 계단 제거를 하지 않음(옛 코드 계단 그대로) */
@@ -7594,6 +7555,25 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  /* 12/21 04:23 서인님 「정문 창틀 옆면 사선 줄무늬」: 정문 격자창의 가로대(두께 .06·깊이 .14)가 세로 창살과 같은 면(z 19.93)에 겹침 → 가로대를 실내 쪽(−z)으로 2.5cm 띄움(한 번만) */{const bb=new THREE.Box3();S.children.forEach(o=>{if(!o.isMesh||o.userData.zf)return;bb.setFromObject(o);if(bb.isEmpty())return;const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y,d=bb.max.z-bb.min.z;if(bb.min.z>19.9&&bb.max.z<20.1&&Math.abs(d-.14)<.02&&h<.09&&w>3){o.position.z-=.025;o.userData.zf=1}})}
  sweep();let n=0;const iv=setInterval(()=>{try{sweep()}catch(e){}if(++n>=10){clearInterval(iv);setInterval(()=>{try{sweep()}catch(e){}},5000)}},2000);
 }catch(e){console.warn('cine shadow',e)}})();
+</script>
+<script id="cine-lobby-lights-20261221">
+/* 12/21 06:42 서인님 「천장등 첨부(1965 로비 참고 이미지)처럼 전체 정리 · 천장 3D 모델 보관소에 있으면 적용」
+   ① 천장: 보관소 feat/lobby-ceiling-coffered-20261220 의 우물천장 lobby_ceiling.glb(게임 좌표 그대로 · 보 3×4칸 · 코니스 · 로제트 12) 를 원점에 — 받아지면 옛 평천장 판을 숨김
+   ② 천장등: 참고 이미지처럼 황동 샹들리에를 좌우 두 줄로 — 로제트 x ±6 · z 5 / 11 / 17(1층 위) + z −1(2층 발코니 위, 0.8배 · 더 높게). 옛 중앙 샹들리에·직부등·작은 원형등·갓 펜던트는 삭제됨
+   전체 빛의 양은 예전과 비슷하게(샹들리에 하나 0.35 × 8 ≈ 옛 합계 3.2) */
+(function(){try{
+ if(!window.cineModel)return;
+ cineModel('lobby_ceiling').then(m=>{if(!m)return;try{window.cineOrigApply(m.root)}catch(e){}m.root.name='lobby-ceiling-glb';m.root.position.set(0,0,0);m.root.traverse(o=>{if(o.isMesh){o.userData.lobbyCeil=1;o.raycast=()=>{}}});S.add(m.root);if(window.LOBBY_CEIL_FLAT)LOBBY_CEIL_FLAT.visible=false}).catch(()=>{});
+ const POS=[[-6,17,1,7.25],[6,17,1,7.25],[-6,11,1,7.25],[6,11,1,7.25],[-6,5,1,7.25],[6,5,1,7.25],[-6,-1,.8,8.05],[6,-1,.8,8.05]];
+ cineModel('chandelier').then(m=>{if(!m)return;try{window.cineOrigApply(m.root)}catch(e){}
+  const bm=m.root.getObjectByName('static_chandelier_body');
+  POS.forEach(([x,z,k,top],i)=>{const g=new THREE.Group();g.name='lobby-chandelier-'+i;g.position.set(x,top,z);S.add(g);
+   const c=m.root.clone(true);c.scale.setScalar(k);g.add(c);
+   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,8.8-top,6),bm&&bm.material);rod.position.set(0,(8.8-top)/2,0);g.add(rod);
+   const lampY=-1.4*k,pl=new THREE.PointLight(0xffe4b4,.35,10,2);pl.position.set(0,lampY,0);pl.userData.i=.35;g.add(pl);
+   const h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));h.position.set(0,lampY,0);h.scale.setScalar(2.4*k);h.renderOrder=9;g.add(h);
+   const w=new THREE.Mesh(new THREE.CircleGeometry(2.6*k,32),new THREE.MeshBasicMaterial({map:haloTex,color:0xffb866,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));w.rotation.x=Math.PI/2;w.position.y=8.78-top;w.renderOrder=8;g.add(w)/* 천장에 번지는 빛 */})}).catch(()=>{});
+}catch(e){console.warn('lobby lights',e)}})();
 </script>
 <script id="cine-reveal-20261221">
 /* 12/21 06:10 서인님 「옛 코드 화면을 거쳐 지금 화면으로 넘어옴」: 화면(캔버스)은 모든 스크립트가 끝나고(문서 끝) 로비 바닥·벽 이미지가 다 받아진 뒤에 보이게. 이미지가 늦으면 6초 뒤 그냥 보임 */

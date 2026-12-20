@@ -7416,7 +7416,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const P=new THREE.Mesh(new THREE.PlaneGeometry(17.4,32),new THREE.ShadowMaterial({opacity:.32,depthWrite:false}));
  P.name='cine-shadow-catcher';P.rotation.x=-Math.PI/2;P.position.set(0,.012,4);P.receiveShadow=true;P.renderOrder=1;P.userData.noObs=1;P.userData.noPick=1;S.add(P);
  const bx=new THREE.Box3();
- function sweep(){const lobby=(typeof space==='undefined'||space===0);P.visible=lobby;dl.castShadow=lobby;
+ let lastOn=null;function sweep(){const lobby=(typeof space==='undefined'||space===0);P.visible=lobby;dl.castShadow=lobby;if(lastOn!==lobby){P.material.needsUpdate=true;lastOn=lobby}/* 그림자 켜짐이 바뀌면 받이 면 셰이더를 다시 만듦(안 하면 처음 만든 '그림자 없음' 셰이더가 남음 — 실측) */
   S.traverse(o=>{if(!o.isMesh||o===P)return;if(o.receiveShadow)o.receiveShadow=false;if(o.userData.shC)return;o.userData.shC=1;
    bx.setFromObject(o);if(bx.isEmpty())return;const big=(bx.max.x-bx.min.x)>9||(bx.max.z-bx.min.z)>9;
    o.castShadow=!big&&bx.min.y<4&&bx.max.y<5&&bx.max.x>-9.2&&bx.min.x<9.2&&bx.max.z>-12.5&&bx.min.z<20.5})}

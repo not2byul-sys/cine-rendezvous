@@ -7590,7 +7590,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   for(let i=0;i<p.count;i++){nv.fromBufferAttribute(nr,i).applyMatrix3(nm).normalize();if(nv.z<.9)continue;v3.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);uv.setXY(i,v3.x/UT,Math.min(1,Math.max(0,v3.y/3.88)))}uv.needsUpdate=true});
  /* ② 2층 옆벽 하단 패널 */
  [-1,1].forEach(s=>{const L=(typeof BF!=='undefined'?BF:2)-(typeof LB!=='undefined'?LB:-4),Y0=4.3,H=8.8-Y0/* 2층 뒷벽 상자(y 4.3~8.8)와 같은 세로 규칙 */,g=new THREE.PlaneGeometry(L,H),p=g.attributes.position,uv=g.attributes.uv;
-  const m=new THREE.Mesh(g,W);m.name='l2-side-wall-'+(s<0?'w':'e');m.rotation.y=-s*Math.PI/2;m.position.set(s*(LW-.006),Y0+H/2,(BF+LB)/2);m.updateMatrixWorld(true);
+  const m=new THREE.Mesh(g,W);m.name='l2-side-wall-'+(s<0?'w':'e');m.rotation.y=-s*Math.PI/2;m.position.set(s*(LW-.206),Y0+H/2,(BF+LB)/2)/* 벽 안쪽 면 x ±8.80 바로 앞(LW 9.0) */;m.updateMatrixWorld(true);
   for(let i=0;i<p.count;i++){v3.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);uv.setXY(i,v3.z/UT,(v3.y-Y0)/H)}uv.needsUpdate=true;S.add(m)});
 }catch(e){console.warn('wall seams',e)}};setTimeout(run,2200)})();
 </script>

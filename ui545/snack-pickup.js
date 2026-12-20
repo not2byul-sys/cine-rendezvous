@@ -10,7 +10,7 @@
   const prepareSeconds=k=>PREP_SECONDS[k]??3;
   const AUTO_STORE_MS=60000;
   const COPY=Object.freeze({
-    order:'주문하기 🥐',greeting:'어서오세요!\n어떤 걸로 드릴까요?',choose:'메뉴 선택',
+    order:'주문하기',greeting:'어서오세요!\n어떤 걸로 드릴까요?',choose:'메뉴 선택',
     preparing:'간식을 준비할게요! 화면 상단에서 확인하실 수 있어요.',
     autoStored:'수령하지 않은 간식을 가방에 넣어드렸어요.'
   });

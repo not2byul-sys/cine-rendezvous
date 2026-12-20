@@ -236,12 +236,6 @@ window.cineUnifyLay=()=>{if(typeof LAYI==='undefined')return;['leather-sofa','le
  P2L.set(m,n);return n};
  const sweep=()=>{if(typeof S==='undefined')return;S.traverse(o=>{if((o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)&&o.material){if(Array.isArray(o.material)){if(o.material.some(x=>x&&x.isMeshPhongMaterial))o.material=o.material.map(window.cinePhong2Lambert)}else if(o.material.isMeshPhongMaterial)o.material=window.cinePhong2Lambert(o.material)}})};
  window.cinePhongSweep=sweep;let k=0;const tick=()=>{try{sweep()}catch(e){console.warn('phong sweep',e)}k++;setTimeout(tick,k<10?2000:5000)};setTimeout(tick,1500)})();
-/* 12/20 13:29 서인님 「캐릭터 · 매점 · 카페를 Basic(조명 안 받음)으로」: 같은 색·무늬·투명도를 가진 MeshBasicMaterial 로 교체 */
-window.cineToBasic=(function(){const _c=new Map();return function(m){if(!m||m.isMeshBasicMaterial||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial))return m;if(_c.has(m))return _c.get(m);
- const em=m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.03;const col=em?m.color.clone().add(m.emissive):m.color.clone();
- const n=new THREE.MeshBasicMaterial({color:col,map:m.map||null,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite,side:m.side,visible:m.visible,toneMapped:m.toneMapped});
- n.name=m.name;n.userData=Object.assign({},m.userData,{basic:1});_c.set(m,n);return n}})();
-window.cineBasicApply=root=>{if(root)root.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(window.cineToBasic):window.cineToBasic(o.material)})};
 window.cineSalonApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSalonMat):window.cineSalonMat(o.material)});
 S.add(new THREE.HemisphereLight(0xf1eee6,0x697783,.74));
 const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
@@ -1656,7 +1650,7 @@ const _mCafe=shMark();const _shopObjs=S.children.slice(_mShop[0],_mCafe[0]);/* 1
   try{if(window.QA106_GROUPS&&window.QA106_GROUPS.some(G=>!G.dead&&G.list.some(o=>_co.indexOf(o)>=0)))window.qa106Undo()}catch(e){}
   /* 12/20 12:50: 재질 가죽 소파 기준(cineSofaApply) */
   const root=m.root;
-  try{window.cineSofaApply(root);window.cineBasicApply(root)}catch(e){}/* 12/20 13:29: Basic(조명 안 받음) */root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
+  try{window.cineSofaApply(root)}catch(e){}root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
   /* 직원은 새 카운터 안(ㅁ자 안쪽 바닥 y=0)으로 — 예전 0.3 단 없음 */
   const st=VSTAFF.cafe,sx=PX+.1,sz=PZ;/* 통로(뒤 진열장 앞면 -0.76 ~ 카운터 뒷면 0.6) 가운데 */if(st){st.position.set(sx,0,sz);st.userData.floorOffset=0;st.rotation.y=-Math.PI/2}
   /* 누름 영역: 새 모델의 카운터 앞면·직원 자리에 맞춤(동작·걸어갈 자리 pt 는 그대로) */
@@ -4404,9 +4398,9 @@ function softenSurface(m){if(!m||typeof m!=='object'||SOFT_MATERIALS.has(m)||m.u
 /* QA59: 소프트 클레이 질감 — 번들거림을 없애고 자체 발광을 줄여 과한 노출을 낮춤. 면의 방향에 따른 부드러운 음영이 남아 점토처럼 보임. 금속 장식과 팔레트 재질(벽·바닥·문틀)은 제외 */
 const CLAY_DONE=new WeakSet();function clayify(m){if(!m||typeof m!=='object'||CLAY_DONE.has(m)||m.userData&&m.userData.keep)return;CLAY_DONE.add(m);if(!(m.isMeshPhongMaterial||m.isMeshLambertMaterial)||m.transparent)return;const metal=m.isMeshPhongMaterial&&m.userData.metal;if(m.isMeshPhongMaterial&&!metal){m.shininess=Math.min(m.shininess,7);if(m.specular)m.specular.multiplyScalar(.3)}if(m.color){/* QA483: 맑지만 튀지 않게 — 채도를 조금 낮추고 어두운 색을 들어 올리며 누런 기를 덜어 냄(전에는 색을 0.9배로 눌러 어두웠음) */const c=m.color,l=.3*c.r+.59*c.g+.11*c.b,S=.86;let r=l+(c.r-l)*S,g=l+(c.g-l)*S,b=l+(c.b-l)*S;r=.05+r*.93;g=.05+g*.93;b=.055+b*.94;const mm=(r+g)/2;if(b<mm)b+=(mm-b)*.22;c.setRGB(r,g,b)}if(m.emissive)m.emissive.multiplyScalar(metal?.8:.5);m.needsUpdate=true}
 /* 12/20 12:41 서인님 「캐릭터도 가죽 소파와 똑같이」 → 13:19 「캐릭터 Phong 제거 · Lambert」: 캐릭터(NPC · 유저 아바타)의 재질을 클레이 Lambert(자체 발광 없음 · 셰이더 수정 없음)로 교체. 새로 생기는 캐릭터도 0.8초마다 확인해 교체 */
-(function(){const CH=new Map();const conv=m=>{if(!m||m.isMeshBasicMaterial||!(m.isMeshPhongMaterial||m.isMeshLambertMaterial))return m;if(CH.has(m))return CH.get(m);
- const n=new THREE.MeshBasicMaterial({color:m.color?m.color.clone():new THREE.Color(1,1,1),map:m.map||null,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite});/* 12/20 13:29 서인님: 캐릭터는 Basic(조명 안 받음) — 13:19 Lambert 를 교체 */
- n.name=m.name;n.userData=Object.assign({},m.userData,{sofaLike:1,clay:1,c325:1,basic:1});delete n.userData.qa258;try{CLAY_DONE.add(n)}catch(e){}CH.set(m,n);return n};
+(function(){const CH=new Map();const conv=m=>{if(!m||(m.userData.sofaLike&&m.isMeshLambertMaterial)||m.isMeshBasicMaterial||!(m.isMeshPhongMaterial||m.isMeshLambertMaterial))return m;if(CH.has(m))return CH.get(m);
+ const n=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():new THREE.Color(1,1,1),map:m.map||null,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite});/* 12/20 13:19 서인님: 캐릭터는 Phong 대신 Lambert(무광 · 반짝임 없음) */
+ n.name=m.name;n.userData=Object.assign({},m.userData,{sofaLike:1,clay:1,c325:1});delete n.userData.qa258;n.emissive.setRGB(0,0,0);try{CLAY_DONE.add(n)}catch(e){}CH.set(m,n);return n};
  const sweep=()=>{if(typeof S==='undefined')return;S.children.forEach(r=>{if(!r.userData||!r.userData.legs)return;r.traverse(o=>{if(!o.isMesh||!o.material)return;o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})})};
  window.cineCharSofaLike=sweep;setInterval(sweep,800)})();
 function clayObject(root){root.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(clayify)})}
@@ -5728,7 +5722,7 @@ html body.qa220h #act button svg,html body.qa220h #act button i{display:none!imp
 <!-- 12/20 13:10 서인님: QA258 보정(캐릭터·매표소·매점·의자/소파 조명색 중화) 전부 제거 -->
 <script id="qa262-chartone">/* QA262: 캐릭터 색 보정 — 모든 캐릭터(내 캐릭터 포함) 한 가지 수치 · 관리자에서 미리보기 3명으로 조정 */
 (function(){const C1=new THREE.Color(),C2=new THREE.Color();
- window.charTone=root=>{root.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.userData&&m.userData.print){m.color.setScalar(CTONE.surf);if(m.emissive)m.emissive.setScalar(m.userData.sofaLike?0:CTONE.emis);return}const cb=m&&m.userData&&m.userData.cb;if(cb==null||!m.emissive)return;const b=VRAW.has(cb)?VIV(VRAW.get(cb)):cb;C1.set(b);m.color.copy(C1).multiplyScalar(CTONE.surf);if(m.userData.sofaLike){m.emissive.setRGB(0,0,0);m.shininess=Math.min(CTONE.shin,7)}/* 12/20 12:47 서인님: 캐릭터 = 가죽 소파 조명 규칙(자체 발광 0) */else{m.emissive.copy(C1).multiplyScalar(CTONE.emis);m.shininess=CTONE.shin}})})};
+ window.charTone=root=>{root.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.userData&&m.userData.print){m.color.setScalar(CTONE.surf);m.emissive.setScalar(m.userData.sofaLike?0:CTONE.emis);return}const cb=m&&m.userData&&m.userData.cb;if(cb==null||!m.emissive)return;const b=VRAW.has(cb)?VIV(VRAW.get(cb)):cb;C1.set(b);m.color.copy(C1).multiplyScalar(CTONE.surf);if(m.userData.sofaLike){m.emissive.setRGB(0,0,0);m.shininess=Math.min(CTONE.shin,7)}/* 12/20 12:47 서인님: 캐릭터 = 가죽 소파 조명 규칙(자체 발광 0) */else{m.emissive.copy(C1).multiplyScalar(CTONE.emis);m.shininess=CTONE.shin}})})};
  const allAv=()=>{const L=[];S.traverse(o=>{if(o.userData&&o.userData.legs&&o.userData.displayName!==undefined)L.push(o)});return L};
  const applyAll=()=>{allAv().forEach(a=>{try{charTone(a)}catch(e){}});PV.forEach(a=>charTone(a))};
  const F=[['sat','채도',1,1.6,.05,v=>'×'+v.toFixed(2)],['cap','채도 상한',.5,.9,.01,v=>Math.round(v*100)+'%'],['pull','밝기 모음',0,.3,.01,v=>Math.round(v*100)+'%'],['surf','표면색',.5,1.2,.05,v=>'×'+v.toFixed(2)],['emis','자체 발광',0,.4,.01,v=>Math.round(v*100)+'%'],['shin','광택',0,30,1,v=>String(v)],['expo','캐릭터 밝기',.9,1.25,.01,v=>Math.round(v*100)+'%']];
@@ -7380,7 +7374,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  if(window.cineModel)cineModel('buvette').then(m=>{if(!m)return;try{
   const keep=o=>o.isLight||(o.userData&&(o.userData.act||o.userData.legs)),PX=8.78+.05-1.15,PZ=15.98;
   dropOld(_shopObjs.filter(o=>!keep(o)));
-  const root=m.root;window.cineSofaApply(root);window.cineBasicApply(root);/* 12/20 13:29: Basic(조명 안 받음) */root.name='buvette-glb';root.rotation.y=-Math.PI/2;root.position.set(PX,0,PZ);S.add(root);
+  const root=m.root;window.cineSofaApply(root);/* 12/20 12:50: 가죽 소파 기준 */root.name='buvette-glb';root.rotation.y=-Math.PI/2;root.position.set(PX,0,PZ);S.add(root);
   const st=VSTAFF.shop;if(st){st.position.set(PX+.04,0,PZ);st.userData.floorOffset=0}/* 통로(뒤 장 앞 -0.47 ~ 카운터 뒷면 0.55) 가운데 */
   const hbs=_shopObjs.filter(o=>o.userData&&o.userData.act);
   if(hbs[0]){const hb=hbs[0];hb.geometry=new THREE.BoxGeometry(.9,1.0,3.8);hb.position.set(6.95,.5,PZ)}

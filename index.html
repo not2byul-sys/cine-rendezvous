@@ -262,10 +262,12 @@ function sign(txt,w,h,x,y,z,ry=0,bg='#f1e1b9',fg='#3a1f33',p=S){const fs=Math.mi
 /* ---------- palette ---------- */
 const AM=0xf0dc9a,OR=0xe9a8b4,PK=0xe9a8b4,PKD=0xdc8da2,SG=0x9db58a,SGD=0x6f9470,HW=0xd29a2e,WD=0x6b3a20,WD2=0x8a5a34,BG=0x7a1830,GN=0x2f5b45,CR=0xf6ecc8,TL=0x8fae8a,BR=0xc9a24a,DK=0x2a1418;
 /* ---------- geometry constants (1 unit = 1 m, 도면 X-16 = world x, 도면 Z = world z) ---------- */
-const LW=9,LD=20,ST={x0:-8.8,x1:-6.2,x2:6.85/* 12/21 07:36 서인님 「계단 사이즈 이전으로(12/19)」: 6.42 → 6.85 */,x3:9.0,z0:2.0,z1:5.8}/* 12/21 03:54 서인님: 계단 가로폭 20% 넓힘(2.15 → 2.58m, 로비 쪽으로 x2 6.85 → 6.42) *//* 12/11 칸반 47(Figma 배치도): 계단을 오른쪽 벽에 붙이고(x 6.65~8.8 → 6.85~9.0) 길이를 0.6m 줄여 앞 공간 확보(z1 6.4 → 5.8) */,STX=(ST.x2+ST.x3)/2,DOORX={1:0,2:0},HCX={1:200,2:300,3:400},HZ={H1:1,H2:2},H_BASE={1:0,2:4.2},HL={1:0,2:1},HX=8.5/* QA171: 스크린 15% 확대에 맞춰 관 폭도 넓힘 *//* QA127: 상영관 폭 20% 확장(스크린도 비례 20% — 좌석 블록보다 넓게) */;/* QA19: 레퍼런스 비율 — 좌석 블록 바로 옆에 벽 */
+/* 12/21 07:57 서인님 「2층 높이 4.2 → 4.6m · 계단 길이·발코니·살롱 앞방 천장도 같이」: 2층 바닥 높이 한 곳에서(L2Y). 만들어 둔 2층 물체는 문서 끝 lobby-l2-lift 가 0.4m 올림 */
+var L2Y=4.6,L2D=L2Y-4.2;
+const LW=9,LD=20,ST={x0:-8.8,x1:-6.2,x2:6.85/* 12/21 07:36 서인님 「계단 사이즈 이전으로(12/19)」: 6.42 → 6.85 */,x3:9.0,z0:2.0,z1:6.16/* 12/21 07:57: 2층 4.6m 에 맞춰 계단 길이 3.8 → 4.16(기울기 그대로) */}/* 12/21 03:54 서인님: 계단 가로폭 20% 넓힘(2.15 → 2.58m, 로비 쪽으로 x2 6.85 → 6.42) *//* 12/11 칸반 47(Figma 배치도): 계단을 오른쪽 벽에 붙이고(x 6.65~8.8 → 6.85~9.0) 길이를 0.6m 줄여 앞 공간 확보(z1 6.4 → 5.8) */,STX=(ST.x2+ST.x3)/2,DOORX={1:0,2:0},HCX={1:200,2:300,3:400},HZ={H1:1,H2:2},H_BASE={1:0,2:L2Y},HL={1:0,2:1},HX=8.5/* QA171: 스크린 15% 확대에 맞춰 관 폭도 넓힘 *//* QA127: 상영관 폭 20% 확장(스크린도 비례 20% — 좌석 블록보다 넓게) */;/* QA19: 레퍼런스 비율 — 좌석 블록 바로 옆에 벽 */
 const BF=2.0,BW=BF,LB=-4,GATE={1:{x:0,z:BF+1.2,tz:BF-.15,zone:'L0'},2:{x:0,z:LB+1.3,tz:LB+.05,zone:'L1'}},EXIT={1:{x:0,z:BF+2.4,l:0},2:{x:0,z:LB+2.0,l:1}};/* LB: 로비 뒷벽(2층 복도 깊이 BF-LB = 6m, 그 아래 1층은 1관 내부) */
 /* 왼쪽 계단 제거(11/7) → 계단은 오른쪽 하나 */const inStair=(x,z)=>z>=ST.z0&&z<=ST.z1&&x>=ST.x2&&x<=ST.x3;
-const stairY=z=>Math.max(0,Math.min(4.2,4.2*(ST.z1-z)/(ST.z1-ST.z0)));
+const stairY=z=>Math.max(0,Math.min(L2Y,L2Y*(ST.z1-z)/(ST.z1-ST.z0)));
 const BCX=500,BCZ=0,CBW=9,CBD=7.5,CBH=6.4;const PCX=700,PCZ=0,PW=4.2,PD=3.4,PH=3.6/* QA199: 영사실을 넓혀 카메라가 머리에 붙지 않게 */;/* QA166: 1관 영사실(별도 좌표 공간, 아지트에서 문으로) *//* 지하 영화클럽 아지트(별도 좌표 공간) */
 const RCX=800,RCZ=0,RIW=8,RRW=9,RD=5/* 12/21 02:44 서인님: 3층 라운지(왼쪽 x 792~800) + 루프탑(오른쪽 800~809) — 별도 좌표 공간, 구역 'R' */;const KCX=600,KCZ=0,KW=2.1,KD=7.5,KH=3.2/* 12/11 칸반 52: 아지트 지하 복도(별도 좌표 공간) */;function zoneOf(x,z,l){if(l===0&&x>RCX-RIW+.1&&x<RCX+RRW-.1&&Math.abs(z-RCZ)<RD-.1)return'R';if(l===0&&Math.abs(x-KCX)<KW-.1&&Math.abs(z-KCZ)<KD-.1)return'K';if(l===0&&Math.abs(x-PCX)<PW-.1&&Math.abs(z-PCZ)<PD-.1)return'P';if(l===0&&Math.abs(x-BCX)<CBW-.1&&Math.abs(z-BCZ)<CBD-.1)return'B';if(inStair(x,z))return'S';
  for(const k of[1,2])if(Math.abs(x-HCX[k])<HX-.2&&z<0&&z>-18.5&&l===HL[k])return'H'+k;
@@ -673,12 +675,12 @@ function salleLeaf65(g,dir,h,sx){
  B(.05,.38,.075,GOLDT,dir*1.62,h*.51,.117,g);
 }
 /* Burgundy stair runner */
-function stairs(x0,x1){const w=x1-x0,n=16,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=Math.atan2(4.2,Ln);
- for(let k=0;k<n;k++){const h=4.2*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */B(.05,h,d+.01,'lpSide',x0-.02,h/2,zc)}
+function stairs(x0,x1){const w=x1-x0,n=18/* 12/21 07:57: 16 → 18칸(한 칸 높이 ≈ .26 유지) */,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=Math.atan2(L2Y,Ln);
+ for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */B(.05,h,d+.01,'lpSide',x0-.02,h/2,zc)}
  B(.07,.2,Ln,FRAME,x0-.05,.1,cz);
- [x0,x1].forEach(sx=>{const r=B(.11,.09,Math.hypot(Ln,4.2),MET,sx,3.0,cz);r.rotation.x=ang;for(let z=ST.z0+.12;z<ST.z1-.1;z+=.2)B(.03,.92,.03,MET,sx,stairY(z)+.48,z);const r2=B(.04,.04,Math.hypot(Ln,4.2),MET,sx,2.2,cz);r2.rotation.x=ang;B(.1,1.15,.1,MET,sx,.58,ST.z1-.12);const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),BRM);cap.position.set(sx,1.22,ST.z1-.12);S.add(cap)})}
+ [x0,x1].forEach(sx=>{const r=B(.11,.09,Math.hypot(Ln,L2Y),MET,sx,3.0+L2D/2,cz);r.rotation.x=ang;for(let z=ST.z0+.12;z<ST.z1-.1;z+=.2)B(.03,.92,.03,MET,sx,stairY(z)+.48,z);const r2=B(.04,.04,Math.hypot(Ln,L2Y),MET,sx,2.2+L2D/2,cz);r2.rotation.x=ang;B(.1,1.15,.1,MET,sx,.58,ST.z1-.12);const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),BRM);cap.position.set(sx,1.22,ST.z1-.12);S.add(cap)})}
 const _stair0=S.children.length;stairs(ST.x2,ST.x3);window.STAIR_OLD=S.children.slice(_stair0);
-[[ST.x2,ST.x3]].forEach(([a,b])=>{const Ln=ST.z1-ST.z0,m=B(b-a,.14,Math.hypot(Ln,4.2),0,(a+b)/2,2.1,(ST.z0+ST.z1)/2);m.rotation.x=Math.atan2(4.2,Ln);m.visible=false;m.userData.zone='S';m.userData.stair=1;floors.push(m)});
+[[ST.x2,ST.x3]].forEach(([a,b])=>{const Ln=ST.z1-ST.z0,m=B(b-a,.14,Math.hypot(Ln,L2Y),0,(a+b)/2,L2Y/2,(ST.z0+ST.z1)/2);m.rotation.x=Math.atan2(L2Y,Ln);m.visible=false;m.userData.zone='S';m.userData.stair=1;floors.push(m)});
 /* 발코니 난간 */
 window.BAL0=S.children.length;for(let x=-8.7;x<=ST.x2-.09;x+=.2)B(.03,.9,.03,MET,x,4.68,BF-.1);B(ST.x2+8.8,.1,.14,MET,(ST.x2-8.8)/2,5.16,BF-.1);B(ST.x2+8.8,.04,.05,MET,(ST.x2-8.8)/2,4.3,BF-.1);{B(.1,1.0,.1,MET,-8.85,4.7,BF-.1);const b_=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b_.position.set(-8.85,5.28,BF-.1);S.add(b_)}[-6.15,ST.x2-.05].forEach(x=>{B(.1,1.0,.1,MET,x,4.7,BF-.1);const b=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b.position.set(x,5.28,BF-.1);S.add(b)});window.BAL_OLD=S.children.slice(window.BAL0);
 /* 12/21 06:42: 2층 뒷벽·옆벽 벽등(scb · scu)은 「벽등」 블록(1·2층 같은 규칙)으로 옮김 */
@@ -2084,7 +2086,7 @@ function move(c,nx,nz){if(c!==me&&c.userData.npc&&npcAtBoard(nx,nz,c.userData.lv
  if((c===me||u.npc&&!u.counterStaff&&!u.remote)&&(nz_==='L0'||nz_==='L1'||nz_==='B'||nz_==='R')&&!LAYED){const L=nz_==='L1'?1:0;if(blocked(nx,nz,L)&&!blocked(ox,oz,L)){if(!blocked(nx,oz,L))nz=oz;else if(!blocked(ox,nz,L))nx=ox;else return false}}
  /* 19.1: only autonomous NPC roaming; existing scripted/player movement is unchanged. */if(c!==me&&u.npc&&u.roamActive&&!u.counterStaff&&!u.remote&&!u.seat&&!u.sitAnim&&!LAYED&&['L0','L1','B'].includes(nz_)&&typeof qa11NpcPeerClear==='function'&&!qa11NpcPeerClear(c,nx,nz,nz_,lvl))return false;
  u.lvl=lvl;c.position.x=nx;c.position.z=nz;return true}
-function targetY(c){const u=c.userData,x=c.position.x,z=c.position.z;if(inStair(x,z))return stairY(z);let hy_=0;try{const zn_=zoneOf(x,z,u.lvl);if(zn_&&zn_[0]==='H')hy_=HRZ}catch(e){}return u.lvl*4.2+(u.floorOffset||0)+hy_/* QA228: 상영관 바닥 높이 */}
+function targetY(c){const u=c.userData,x=c.position.x,z=c.position.z;if(inStair(x,z))return stairY(z);let hy_=0;try{const zn_=zoneOf(x,z,u.lvl);if(zn_&&zn_[0]==='H')hy_=HRZ}catch(e){}return u.lvl*L2Y+(u.floorOffset||0)+hy_/* QA228: 상영관 바닥 높이 */}
 const SPEED=3.4,STAIR_K=1/1.5/* 12/21 06:40 서인님 「계단 오르는 속도 조금 느리게 — 걸음의 1.5배」: 계단 위에서는 같은 거리를 걷는 시간이 1.5배 */,stairK=c=>{try{return inStair(c.position.x,c.position.z)?STAIR_K:1}catch(e){return 1}};
 function npcAtBoard(x,z,lvl){return HALL_BOARDS.some(b=>{if((b.h.id===2?1:0)!==lvl)return false;const bounds=new THREE.Box3().setFromObject(b.g);return x>bounds.min.x-.32&&x<bounds.max.x+.32&&z>bounds.min.z-.32&&z<bounds.max.z+.32})}
 function clearNpcFromBoard(c){const u=c.userData;if(!u.npc||u.seat||!npcAtBoard(c.position.x,c.position.z,u.lvl))return;const x=c.position.x,z=c.position.z,zn=curZone(c);for(let r=.65;r<=2;r+=.35)for(let k=0;k<16;k++){const a=k*Math.PI/8,nx=x+Math.sin(a)*r,nz=z+Math.cos(a)*r;if(!npcAtBoard(nx,nz,u.lvl)&&zoneOf(nx,nz,u.lvl)===zn&&!blocked(nx,nz,u.lvl)){c.position.set(nx,c.position.y,nz);u.path=[];u.spot=null;u.after=null;u.roamHome=c.position.clone();return}}}
@@ -2733,7 +2735,7 @@ function alignSpaceCamera(c){releaseSeatCamera();camYaw=camYawS=c.rotation.y;cam
 /* 12/21 03:37 서인님 「공간 이동 직후 카메라 바로 앞에 서 있음」: 문으로 들어오거나 나온 뒤 — 캐릭터는 바라보는 쪽으로 약 2.2m(막히면 더 짧게) 저절로 걸어 들어가고, 카메라는 도착 자리에서 1.5초 멈춘 채 캐릭터를 바라봄 → 거리가 자연스럽게 벌어진 뒤 다시 따라감 */
 /* 12/21 04:54 서인님 「입장할 때 카메라 컷이 바뀌면서 정면에서 문으로 들어가는 화면」: 상영관 입장 걸음이 입구(GATE) 7.5m 안에 들어오면
    문 정면(입구 앞 5.4m · 눈높이 1.95m)에서 문을 바라보는 고정 시점으로 한 번에 전환(컷). 상영관에 들어서면(구역 H) · 걸음이 멈춘 채 1.5초 · 25초가 지나면 원래 카메라로 컷 */
-function cineShotStart(hid){const g=GATE[hid];if(!g)return;const l=g.zone==='L1'?1:0,y0=l*4.2;window.CAM_SHOT={lvl:l,gx:g.x,gz:g.z,p:new THREE.Vector3(g.x+.9,y0+1.95,g.z+5.4),l:new THREE.Vector3(g.x,y0+1.25,g.z-1.0),until:performance.now()+25000,on:0,idle:0}}
+function cineShotStart(hid){const g=GATE[hid];if(!g)return;const l=g.zone==='L1'?1:0,y0=l*L2Y;window.CAM_SHOT={lvl:l,gx:g.x,gz:g.z,p:new THREE.Vector3(g.x+.9,y0+1.95,g.z+5.4),l:new THREE.Vector3(g.x,y0+1.25,g.z-1.0),until:performance.now()+25000,on:0,idle:0}}
 function cineShot(zn){const s=window.CAM_SHOT;if(!s||!me)return null;const now=performance.now(),u=me.userData;const end=()=>{window.CAM_SHOT=null;if(s.on)snapCam=true;return null};if(now>s.until||(zn&&zn[0]==='H'))return end();
  if(!s.on){if((u.lvl||0)!==s.lvl||Math.hypot(me.position.x-s.gx,me.position.z-s.gz)>7.5)return null;s.on=1}
  if(!(u.path&&u.path.length)&&!PORTAL_FADE){if(!s.idle)s.idle=now;else if(now-s.idle>1500)return end()}else s.idle=0;return s}
@@ -4244,7 +4246,7 @@ var LAYED=false;const LAYK='aic.layout';let LSEL=null,LDRAG=null,LSNAP=null,LHLP
 const LQ=new THREE.Quaternion(),LYA=new THREE.Vector3(0,1,0),lray=new THREE.Raycaster(),lv2=new THREE.Vector2(),LDEL={userData:{},position:new THREE.Vector3()};lray.layers.enable(2);
 function laySpotOff(sp,off){if(off){const t=sp.taken;if(t&&t!==LDEL&&t!==me)standUp(t,true);sp.taken=LDEL}else if(sp.taken===LDEL)sp.taken=null}
 function layApply(it){OBS=null;const c=Math.cos(it.dr),sn=Math.sin(it.dr),cx=it.cx,cz=it.cz,R=(x,z)=>[cx+c*(x-cx)+sn*(z-cz)+it.dx,cz-sn*(x-cx)+c*(z-cz)+it.dz];LQ.setFromAxisAngle(LYA,it.dr);
- const FD=(it.dl||0)*4.2,ZN=zn=>(zn==='L0'||zn==='L1')?(it.lvl0+(it.dl||0)?'L1':'L0'):zn;it.lvl=it.lvl0+(it.dl||0);
+ const FD=(it.dl||0)*L2Y,ZN=zn=>(zn==='L0'||zn==='L1')?(it.lvl0+(it.dl||0)?'L1':'L0'):zn;it.lvl=it.lvl0+(it.dl||0);
  it.objs.forEach(e=>{const[x,z]=R(e.p.x,e.p.z);e.o.position.set(x,e.p.y+FD,z);e.o.quaternion.copy(LQ).multiply(e.q);if(it.id!=='spawn'&&e.o.layers.mask!==(it.del?2:1)){const L=it.del?1:0;e.o.traverse(n=>n.layers.set(L))}});
  it.spots.forEach(e=>{const[x,z]=R(e.x,e.z);e.s.x=x;e.s.z=z;e.s.y=(e.y||0)+FD;e.s.zone=ZN(e.zn);e.s.rot=e.r+it.dr;laySpotOff(e.s,it.del);const t=e.s.taken;if(t&&t!==LDEL){t.position.set(x,e.s.y,z);t.rotation.y=e.s.rot;t.userData.lvl=e.s.zone==='L1'?1:0}});
  it.pts.forEach(e=>{const[x,z]=R(e.x,e.z);e.pt.x=x;e.pt.z=z;if(e.zn)e.pt.zone=ZN(e.zn)});if((it.id==='gallery'||it.dup==='gallery'||it.id==='bookshelf')&&typeof doorPlace==='function')doorPlace();if(it.id==='booth'){const ck=LAYI.find(q=>q.id==='clock');if(ck&&(ck.dz!==it.dz)){ck.dz=it.dz;ck.cz=8.7;layApply(ck)}}}
@@ -4372,8 +4374,8 @@ function layRay(e){lv2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1
 function layPick(e){layRay(e);const objs=[];LAYI.forEach(it=>{if(!it.del)it.objs.forEach(q=>objs.push(q.o))});const hs=lray.intersectObjects(objs,true);for(const h of hs){if(h.point.y>8.5)continue;let o=h.object;while(o&&!o.userData._lay)o=o.parent;if(o)return o.userData._lay}return null}
 function layPlane(e,y){layRay(e);const p=new THREE.Vector3();return lray.ray.intersectPlane(new THREE.Plane(LYA,-y),p)?p:null}
 const layEv=e=>LAYED&&(e.target===R.domElement||e.target.id==='shield');
-addEventListener('pointerdown',e=>{if(!layEv(e))return;e.stopImmediatePropagation();e.preventDefault();const it=layPick(e);LSEL=it;if(it){const p=layPlane(e,it.py+(it.dl||0)*4.2);if(p)LDRAG={it,ox:p.x-(it.cx+it.dx),oz:p.z-(it.cz+it.dz)}}layHelpers()},true);
-addEventListener('pointermove',e=>{if(!LAYED)return;if(LDRAG){e.stopImmediatePropagation();const it=LDRAG.it,p=layPlane(e,it.py+(it.dl||0)*4.2);if(!p)return;it.dx=p.x-LDRAG.ox-it.cx;it.dz=p.z-LDRAG.oz-it.cz;layClamp(it);layApply(it);layHelpers()}else if(layEv(e))e.stopImmediatePropagation()},true);
+addEventListener('pointerdown',e=>{if(!layEv(e))return;e.stopImmediatePropagation();e.preventDefault();const it=layPick(e);LSEL=it;if(it){const p=layPlane(e,it.py+(it.dl||0)*L2Y);if(p)LDRAG={it,ox:p.x-(it.cx+it.dx),oz:p.z-(it.cz+it.dz)}}layHelpers()},true);
+addEventListener('pointermove',e=>{if(!LAYED)return;if(LDRAG){e.stopImmediatePropagation();const it=LDRAG.it,p=layPlane(e,it.py+(it.dl||0)*L2Y);if(!p)return;it.dx=p.x-LDRAG.ox-it.cx;it.dz=p.z-LDRAG.oz-it.cz;layClamp(it);layApply(it);layHelpers()}else if(layEv(e))e.stopImmediatePropagation()},true);
 ['pointerup','pointercancel','click','dblclick','wheel'].forEach(t=>addEventListener(t,e=>{if(!LAYED)return;if(t==='pointerup'||t==='pointercancel')LDRAG=null;if(layEv(e)){e.stopImmediatePropagation()}},{capture:true,passive:false}));
 function layRot(d){if(!LSEL||LSEL.wall)return;LSEL.dr+=d*Math.PI/12;layClamp(LSEL);layApply(LSEL);layHelpers()}
 function layDupSel(){if(!LSEL||LSEL.noDup)return;const src=LSEL.dup?LAYI.find(i=>i.id===LSEL.dup):LSEL;if(!src)return;const d={dx:LSEL.dx+1.2,dz:LSEL.dz+1.2,dr:LSEL.dr,dl:LSEL.dl||0};LSEL=layDup(src,src.id+'#'+(LDN++),d);layHelpers()}
@@ -7008,7 +7010,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
  /* ---------- 드나들기 ---------- */
  const fade=(fn)=>{const f=$('fade');if(!f){fn();return}f.style.transition='opacity .28s ease-in';f.style.opacity=1;setTimeout(()=>{try{fn()}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .5s ease-out';f.style.opacity=0}))}},300)};
  window.roofEnter=()=>{if(!me)return;fade(()=>{me.position.set(HX0+.15+1.25/2,0,HZ0-.55);me.userData.lvl=0;me.userData.path=[];me.rotation.y=Math.PI;camYaw=camYawS=Math.PI;try{camDist=camDistT=5.2}catch(e){}snapCam=true;try{cineArrive(me)}catch(e){}try{hudUpd()}catch(e){}})};
- window.roofExit=()=>{if(!me)return;const D=window.ROOF_DOOR2F||{x:LW-1.35,z:-.6};fade(()=>{me.position.set(D.x,4.2,D.z);me.userData.lvl=1;me.userData.path=[];me.rotation.y=-Math.PI/2;camYaw=camYawS=-Math.PI/2;snapCam=true;try{cineArrive(me)}catch(e){}try{hudUpd()}catch(e){}})};
+ window.roofExit=()=>{if(!me)return;const D=window.ROOF_DOOR2F||{x:LW-1.35,z:-.6};fade(()=>{me.position.set(D.x,L2Y,D.z);me.userData.lvl=1;me.userData.path=[];me.rotation.y=-Math.PI/2;camYaw=camYawS=-Math.PI/2;snapCam=true;try{cineArrive(me)}catch(e){}try{hudUpd()}catch(e){}})};
  /* 문 열림(가까이 2.4m) */let last=performance.now();(function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!DR.root||!me)return;const near=curZone(me)==='R'&&Math.hypot(me.position.x-RCX,me.position.z)<2.4?1:0;DR.open+=(near-DR.open)*Math.min(1,dt*4.2);if(DR.L)DR.L.rotation.y=DR.open*1.42;if(DR.R)DR.R.rotation.y=-DR.open*1.42})(last);
  try{OBS=null}catch(e){}
 }catch(e){console.warn('roof-3f',e)}})();
@@ -7576,6 +7578,37 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    const w=new THREE.Mesh(new THREE.CircleGeometry(2.6*k,32),new THREE.MeshBasicMaterial({map:haloTex,color:0xffb866,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));w.rotation.x=Math.PI/2;w.position.y=8.78-top;w.renderOrder=8;g.add(w)/* 천장에 번지는 빛 */})}).catch(()=>{});
 }catch(e){console.warn('lobby lights',e)}})();
 </script>
+<script id="lobby-l2-lift-20261221">
+/* 12/21 07:57 서인님 「2층 4.2 → 4.6m(계단 길이·발코니·살롱 앞방 천장 같이)」: 2층 높이 L2Y 를 바꾸면 움직임(캐릭터 높이·계단·배치 편집)은 코드가 그 값을 쓰고,
+   이미 지어진 2층 물체는 여기서 한 번에 L2D(0.4m)만큼 옮긴다. 규칙(로비 2층 범위 |x|<9.4 · z −4.6~2.6 · 옆벽은 로비 전체):
+   ① 2층 위에 놓인 것(바닥 y ≥ 4.12 · 꼭대기 ≤ 8.6) → +0.4   ② 2층 바닥판·발코니 띠(y 3.55~4.26) → +0.4
+   ③ 1층 발코니 아래 벽·살롱 앞방 벽(꼭대기 3.6~3.96, 벽처럼 얇고 넓은 것) → 바닥은 그대로 두고 위만 +0.4로 늘림 · 얇은 천장판/몰딩은 +0.4
+   ④ 2층 벽(y 4.3 → 8.8) → 위는 그대로, 아래만 4.7 로   ⑤ 1층 옆·뒷벽(0 → 4.3) → 4.7 까지 늘림
+   천장 모델 · 샹들리에 · 2층 천장등 · 계단(코드가 L2Y 로 다시 지음) · 캐릭터(매 프레임 높이 계산)는 제외. 나중에 받아지는 모델도 같은 규칙(①②) */
+(function(){try{
+ if(!(window.L2D>0))return;const D=L2D,bb=new THREE.Box3(),c=new THREE.Vector3();
+ const skip=o=>!o||o.userData&&o.userData.legs||/lobby-ceiling-glb|lobby-chandelier|lobby-flush-2f/.test(o.name||'')||(window.STAIR_OLD||[]).includes(o)||o.userData&&o.userData.stair;
+ const inF=(x,z)=>Math.abs(x)<9.4&&z>-4.6&&z<2.6,inL=(x,z)=>Math.abs(x)<9.4&&z>-4.6&&z<20.6;
+ const layE=new Map();(typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>it.objs.forEach(e=>layE.set(e.o,e)));
+ const mv=(o,dy)=>{o.position.y+=dy;const e=layE.get(o);if(e)e.p.y+=dy};
+ const stretch=(o,y0,y1,n0,n1)=>{const k=(n1-n0)/(y1-y0);o.scale.y*=k;o.position.y=n0+(o.position.y-y0)*k;const e=layE.get(o);if(e)e.p.y=o.position.y};
+ const one=(o,late)=>{if(skip(o))return 0;if(o.isLight||o.isSprite||o.isCamera){const p=o.position;if(inF(p.x,p.z)&&p.y>=4.12&&p.y<=8.6){mv(o,D);return 1}return 0}
+  o.updateMatrixWorld(true);bb.setFromObject(o);if(bb.isEmpty())return 0;bb.getCenter(c);const y0=bb.min.y,y1=bb.max.y,sx=bb.max.x-bb.min.x,sz=bb.max.z-bb.min.z,thin=Math.min(sx,sz)<.9&&Math.max(sx,sz)>1;
+  if(inF(c.x,c.z)&&y0>=4.12&&y1<=8.6){mv(o,D);return 1}
+  if(inF(c.x,c.z)&&y0>=3.55&&y1<=4.26&&y1>=3.95&&y1-y0<.75){mv(o,D);return 1}
+  if(late)return 0;
+  if(inF(c.x,c.z)&&y1>=3.6&&y1<=3.96){if(y1-y0<.25){mv(o,D);return 1}if(thin&&y0<3.4){stretch(o,y0,y1,y0,y1+D);return 1}return 0}
+  if(inF(c.x,c.z)&&y0>=3.85&&y0<4.05&&y1>4.3&&y1<=8.6){stretch(o,y0,y1,y0+D,y1);return 1}
+  if(inL(c.x,c.z)&&y0>=4.25&&y0<=4.35&&y1>=8.7&&y1<=8.85){stretch(o,y0,y1,y0+D,y1);return 1}
+  if(inL(c.x,c.z)&&(Math.abs(c.x)>8.5||c.z<-3.5)&&y0<=.05&&y1>=4.25&&y1<=4.35){stretch(o,y0,y1,y0,y1+D);return 1}
+  return 0};
+ let cnt=0;S.children.slice().forEach(o=>{cnt+=one(o,false)});
+ (typeof SPOTS!=='undefined'?SPOTS:[]).forEach(q=>{if(q.zone==='L1'&&inF(q.x,q.z)){q.y=(q.y||0)+D}});(typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>it.spots.forEach(e=>{if(e.zn==='L1')e.y=(e.y||0)+D}));
+ if(typeof fL1!=='undefined'&&fL1)fL1.updateMatrixWorld(true);
+ window.L2LIFT={n:cnt};
+ /* 나중에 받아지는 모델(2층 난간 · 2층 문 등) */const add0=S.add.bind(S),t0=performance.now();S.add=function(...a){const r=add0(...a);try{if(performance.now()-t0<90000)a.forEach(o=>{if(o&&o.parent===S)one(o,true)})}catch(e){}return r};
+}catch(e){console.warn('l2 lift',e)}})();
+</script>
 <script id="lobby-wall-seams-20261221">
 /* 12/21 07:36 서인님 「벽에 경계가 생기는 것 수정 · 2층 계단 위 벽 하단 패널과 상영관 문 쪽 프레임이 안 맞음」
    ① 1층 앞벽(z 2 · 살롱 벽 ~ 1관 문 ~ 동쪽 벽): 조각마다 앞면 깊이가 2.000 · 2.025 · 2.030 으로 달라 단차가 보이고, 무늬(UV)를 조각마다 따로 계산해 이음이 끊겼던 것
@@ -7585,11 +7618,11 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const W=(typeof TM!=='undefined')&&TM[0xa47b55];if(!W||!W.map||!W.map.image){if(n<40)setTimeout(run,500);return}
  const UT=4.3,FZ=2.03,v3=new THREE.Vector3(),nv=new THREE.Vector3(),nm=new THREE.Matrix3();
  const mats=new Set([W]);if(window.SALON_FRONT)mats.add(SALON_FRONT.m.material);
- S.children.forEach(o=>{if(!o.isMesh||!mats.has(o.material)||!o.geometry.attributes.uv)return;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o);if(b.max.z<1.96||b.max.z>2.06||b.min.x<-9.3||b.max.x>9.3||b.min.y>3.5||b.max.y>4.1)return;const dz=FZ-b.max.z;if(Math.abs(dz)>.001&&Math.abs(dz)<.05){o.position.z+=dz;o.updateMatrixWorld(true)}
+ S.children.forEach(o=>{if(!o.isMesh||!mats.has(o.material)||!o.geometry.attributes.uv)return;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o);if(b.max.z<1.96||b.max.z>2.06||b.min.x<-9.3||b.max.x>9.3||b.min.y>3.5||b.max.y>4.1+(window.L2D||0))return;const dz=FZ-b.max.z;if(Math.abs(dz)>.001&&Math.abs(dz)<.05){o.position.z+=dz;o.updateMatrixWorld(true)}
   const g=o.geometry,p=g.attributes.position,uv=g.attributes.uv,nr=g.attributes.normal;nm.getNormalMatrix(o.matrixWorld);
-  for(let i=0;i<p.count;i++){nv.fromBufferAttribute(nr,i).applyMatrix3(nm).normalize();if(nv.z<.9)continue;v3.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);uv.setXY(i,v3.x/UT,Math.min(1,Math.max(0,v3.y/3.88)))}uv.needsUpdate=true});
+  for(let i=0;i<p.count;i++){nv.fromBufferAttribute(nr,i).applyMatrix3(nm).normalize();if(nv.z<.9)continue;v3.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);uv.setXY(i,v3.x/UT,Math.min(1,Math.max(0,v3.y/(3.88+(window.L2D||0)))))}uv.needsUpdate=true});
  /* ② 2층 옆벽 하단 패널 */
- [-1,1].forEach(s=>{const L=(typeof BF!=='undefined'?BF:2)-(typeof LB!=='undefined'?LB:-4),Y0=4.3,H=8.8-Y0/* 2층 뒷벽 상자(y 4.3~8.8)와 같은 세로 규칙 */,g=new THREE.PlaneGeometry(L,H),p=g.attributes.position,uv=g.attributes.uv;
+ [-1,1].forEach(s=>{const L=(typeof BF!=='undefined'?BF:2)-(typeof LB!=='undefined'?LB:-4),Y0=4.3+(window.L2D||0),H=8.8-Y0/* 2층 뒷벽 상자(y 4.3~8.8)와 같은 세로 규칙 */,g=new THREE.PlaneGeometry(L,H),p=g.attributes.position,uv=g.attributes.uv;
   const m=new THREE.Mesh(g,W);m.name='l2-side-wall-'+(s<0?'w':'e');m.rotation.y=-s*Math.PI/2;m.position.set(s*(LW-.206),Y0+H/2,(BF+LB)/2)/* 벽 안쪽 면 x ±8.80 바로 앞(LW 9.0) */;m.updateMatrixWorld(true);
   for(let i=0;i<p.count;i++){v3.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);uv.setXY(i,v3.z/UT,(v3.y-Y0)/H)}uv.needsUpdate=true;S.add(m)});
 }catch(e){console.warn('wall seams',e)}};setTimeout(run,2200)})();

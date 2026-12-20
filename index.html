@@ -4393,7 +4393,7 @@ $('layfile').onchange=()=>{const f=$('layfile').files[0];if(!f)return;f.text().t
 var CUTL=null;
 const cutC=o=>{if(o.isMesh&&o.geometry&&!o.children.length){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)}const b=new THREE.Box3().setFromObject(o);return b.isEmpty()?o.position.clone():b.getCenter(new THREE.Vector3())};
 function cutBuild(){S.updateMatrixWorld(true);const keep=o=>o&&o!==fL0b&&!o.isInstancedMesh&&(o.visible||o._cut)&&!o.isLight&&!(o.userData&&o.userData.legs)&&o!==me;CUTL={lobby:[],street:[],hall:{}};
- S.children.forEach(o=>{if(HSET.has(o)||!keep(o))return;const p=cutC(o);if(p.z>LD+.35||p.z<LB-.35||Math.abs(p.x)>LW+.35){CUTL.street.push(o);return}
+ S.children.forEach(o=>{if(HSET.has(o)||!keep(o))return;const p=cutC(o);if(typeof RCX!=='undefined'&&Math.abs(p.x-RCX)<40)return/* 12/21: 3층 라운지·루프탑은 잘라내기 대상 아님(로비 밖 '거리'로 묶여 통째로 숨던 것) */;if(p.z>LD+.35||p.z<LB-.35||Math.abs(p.x)>LW+.35){CUTL.street.push(o);return}
   const w=[];if(Math.abs(p.x-LW)<.8)w.push('x+');if(Math.abs(p.x+LW)<.8)w.push('x-');if(Math.abs(p.z-LD)<.6)w.push('z+');if(Math.abs(p.z-LB)<.6)w.push('z-');if(p.z<BF+.35)w.push('f');if(w.length)CUTL.lobby.push([o,w])});
  CFG.HALLS.forEach(h=>{const cx=HCX[h.id],L=[];(HALLG[h.id]||[]).forEach(o=>{if(o===(HALLN[h.id]||{}).flb||o.isInstancedMesh||o.isLight||o.isSprite||(o.userData&&(o.userData.legs||o.userData.hnpc||o.userData.nocut)))return;const c=cutC(o),dx=c.x-cx,z=c.z,w=[];if(Math.abs(dx-HX)<.9)w.push('x+');if(Math.abs(dx+HX)<.9)w.push('x-');if(z<-17.2)w.push('z-');if(z>-.9)w.push('z+');if(w.length)L.push([o,w])});CUTL.hall[h.id]=L})}
 function cutSet(o,h){if(h){if(o.visible)o.visible=false;o._cut=true}else if(o._cut){o.visible=true;o._cut=false}}
@@ -4435,7 +4435,7 @@ S.traverse(o=>{if(o.isPointLight){o.intensity*=.82;if(o.userData.i!=null)o.userD
 /* QA50: 로비 바닥 조도 차이 완화 — 점광원을 더 멀리, 더 완만하게 퍼지게 하고 세기는 낮춤 */
 /* QA95: 조명 예산 — ① 로비의 넓고 약한 채움 점광원(세기≤.16·거리≥12, 또는 세기≤.05)은 끔(밝기 영향 미미) ② 점광원은 지금 있는 공간(로비·각 상영관·아지트)의 것만 셰이더에 포함 */
 var QA95=window.QA95={off:new Set(),add:0}/* 채움광 23개를 꺼도 화면 평균 밝기 변화가 0~5%(측정)라 보정 없음 */;
-function qa95Space(o){const v=o.getWorldPosition(new THREE.Vector3());if(v.x>400)return 'B';if(v.x>150){let best=null,bd=1e9;Object.keys(HALLN).forEach(id=>{const H=HALLN[id],d=Math.abs((H.cx!=null?H.cx:v.x)-v.x);if(d<bd){bd=d;best=+id}});return best}return 0}
+function qa95Space(o){const v=o.getWorldPosition(new THREE.Vector3());if(typeof RCX!=='undefined'&&Math.abs(v.x-RCX)<40)return 0/* 12/21: 3층은 로비 공간(0) */;if(v.x>400)return 'B';if(v.x>150){let best=null,bd=1e9;Object.keys(HALLN).forEach(id=>{const H=HALLN[id],d=Math.abs((H.cx!=null?H.cx:v.x)-v.x);if(d<bd){bd=d;best=+id}});return best}return 0}
 function qa95Budget(){let sum=0;S.traverse(o=>{if(!o.isPointLight||qa95Space(o)!==0)return;let tree=false;for(let q=o;q;q=q.parent)if(q.name==='qa13-tree'||q.userData&&q.userData.isTree)tree=true;if(tree||o.intensity<=0)return;if((o.intensity<=.16&&o.distance>=12)||o.intensity<=.05){QA95.off.add(o);sum+=o.intensity;o.visible=false}});QA95.add=sum;qa95LightVis()}
 function qa95LightVis(){S.traverse(o=>{if(!o.isLight||o.isHemisphereLight||o.isDirectionalLight||o.isAmbientLight)return;const sp=o.userData.qa95sp!==undefined?o.userData.qa95sp:(o.userData.qa95sp=qa95Space(o));o.visible=!QA95.off.has(o)&&sp===space})}
 {const _ss=showSpace;showSpace=function(k){_ss(k);try{qa95LightVis()}catch(e){}}}

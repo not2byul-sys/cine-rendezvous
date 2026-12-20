@@ -7257,8 +7257,17 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const restore=()=>{window.CINE183DARK=0};window.cineLights183Restore=restore;
  let darkAt=0;const start=async(sp)=>{const hid=sp.hall;if(window.CINE183DARK!==hid){window.CINE183DARK=hid;darkAt=performance.now()}await new Promise(r=>setTimeout(r,Math.max(0,3000-(performance.now()-darkAt))))/* 3초간 서서히 소등(상영관 조명 루프) · 311: 앉을 때 이미 끄기 시작했으면 남은 시간만 */;if(!(me&&me.userData.seat===sp))return;try{A.qa219play()}catch(e){}};
  const eatPick=c=>{if(!c)return;try{if(c.idx>=0){if(typeof EAT!=='undefined'&&EAT){/* 224: 먹는 중이면 바로 바꾸기 · 같은 간식뿐이면 안내 */if(!(window.cineEatSwap&&cineEatSwap(c.k)))toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요')}else startEat(c.idx)}}catch(e){}if(c.em){S4.set(me,c.em);try{window.cineSnack184Send&&cineSnack184Send(c.em)}catch(e){}}}/* 191: 고른 내 간식을 먹기 시작 + 이름표 위 간식 말풍선 */;
- const ask=sp=>{if(busy||!(window.UI545&&UI545.openSnackPick))return;busy=true;UI545.openSnackPick(c=>{busy=false;if(!(me&&me.userData.seat===sp))return;picked=sp.hall;if(c)eatPick(c);else toast('영화가 시작합니다.');start(sp)},{mode:'seat'})};
- /* 192: 상영관 독바 「간식」 = 같은 간식 창 */{const _eat=A.qa219eat;A.qa219eat=()=>{if(window.UI545&&UI545.openSnackPick&&me&&inHall(me)){UI545.openSnackPick(eatPick,{mode:'dock'});return}return _eat&&_eat()}}
+ const ask=sp=>{if(busy||!(window.UI545&&UI545.openViewGuide))return;busy=true;UI545.openViewGuide(()=>{busy=false;if(!(me&&me.userData.seat===sp))return;picked=sp.hall;start(sp)})}/* 12/21 06:17 서인님: 착석 → 간식 고르는 창 대신 관람 안내창(「관람 시작」) → 소등 → 뉴스 */;
+ /* 12/21 06:17 서인님 「상영관에서 간식 누르면 먹을 수 있는 간식 이모티콘들이 리액션처럼」: 독바 「간식」 = 리액션과 같은 이모지 드롭다운. 목록 = 내가 가진 간식(종류별 하나 · 꽃 제외) — 누르면 먹기 시작 + 이름표 위 간식 말풍선 */
+ {const _eat=A.qa219eat;let pop=null;const close=()=>{if(pop){pop.remove();pop=null;document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc)}};
+  const out=e=>{if(pop&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-a="qa219eat"]')))close()},esc=e=>{if(e.key==='Escape')close()};
+  A.qa219eat=()=>{if(!(me&&inHall(me)))return _eat&&_eat();if(pop){close();return}
+   let ord=[];try{ord=qa117Ord().filter(([it])=>!isFlower(it.k))}catch(e){}const seen=new Set(),L=[];ord.forEach(([it,i])=>{if(seen.has(it.k))return;seen.add(it.k);let em='';try{em=IT[it.k][0]}catch(e){}if(em)L.push({k:it.k,idx:i,em,name:(IT[it.k]||[])[1]||''})});
+   if(!L.length){toast('구매한 간식이 없어요.');return}
+   pop=document.createElement('div');pop.className='cine-hud-dropdown cine-hud-dropdown--emoji';pop.setAttribute('role','menu');pop.setAttribute('aria-label','간식');
+   L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cine-hud-emoji';b.setAttribute('role','menuitem');b.setAttribute('aria-label',c.name);b.title=c.name;b.textContent=c.em;b.onclick=ev=>{ev.stopPropagation();close();eatPick(c)};pop.append(b)});
+   document.body.append(pop);setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',esc)},0)};
+  setInterval(()=>{if(pop&&!(me&&me.userData.seat&&me.userData.seat.kind==='cine'))close()},500)}
  const _s=sit;window.sit=function(c,sp){const r=_s.apply(this,arguments);try{if(c===me&&sp&&sp.kind==='cine'&&window.CINE183DARK!==sp.hall){window.CINE183DARK=sp.hall;darkAt=performance.now()}/* 311: 앉는 순간 소등 시작 */}catch(e){}try{if(c===me&&sp&&sp.kind==='cine'&&!curSp&&picked!==sp.hall)setTimeout(()=>{if(me.userData.seat===sp&&!curSp)ask(sp)},700)}catch(e){}return r};
  setInterval(()=>{try{if(!me)return;if(!inHall(me)){if(me.userData.snack184){S4.set(me,null);try{window.cineSnack184Send&&cineSnack184Send('')}catch(e){}}picked=0;restore()}else if(!me.userData.seat&&!curSp)restore();S.children.forEach(o=>{if(o!==me&&o.userData&&o.userData.remote&&o.userData.snack184&&!inHall(o))S4.set(o,null)})}catch(e){}},500)})();
 </script>

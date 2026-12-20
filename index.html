@@ -1331,14 +1331,14 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
    code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop));
    /* 12/20(서인님): SALLE 1 문 탈색(연분홍 회색) 수정 — 구운 텍스처(door_bake, 목재 rgb 130,90,72 의 밝은 분홍빛 갈색)를 MeshBasic(무조명) + ACESFilmic 이 연분홍 회색으로 탈색시켰음. media/models/salle1_door.glb 안 구운 텍스처를 목재→짙고 따뜻한 월넛·황동→앤틱 황동으로 보정해 교체(런타임 변환 없음). */
    window.cineOrigApply(m.root);/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) */
-   {const d=fr.getObjectByName('static_salle1_digit2');if(d&&d.parent)d.parent.remove(d)}/* 1층 명판은 숫자 1만 */const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
+   {const d=fr.getObjectByName('static_salle1_digit2');if(d)d.visible=false}/* 1층 명판은 숫자 1만(2층이 이 부품을 복제해 가므로 지우지 않고 숨김) */const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   pL=plane(1,1.5,POST(h),lx-3.7,2.0,dzr+.05);pR=plane(1,1.5,POST(h),lx+3.7,2.0,dzr+.05);pL.visible=pR.visible=false;
   st=mk('올드 톰',0x7a1f3d,{staff:true,ch:'S03'});st.position.set(-2.7,0,BF+1.1);st.rotation.y=0}
  else{B(3.6,3.2,.15,0x0e0709,lx,base+1.6,dzr-.45);
   /* 12/21 01:07 서인님 「1·2층 상영관 문은 같아야 해」: 2층 코드 문(밀어 여는 문짝·프레임 상자)을 1층과 같은 블렌더 문(salle1_door.glb)·같은 크기(70%)로 교체 */
   dg=new THREE.Group();dg.position.set(lx,base,dzr+.05);S.add(dg);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_,K_)}
   dL=new THREE.Group();dR=new THREE.Group();dL.position.set(-1.8,0,0);dR.position.set(1.8,0,0);dg.add(dL,dR);
-  if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;/* 1층 문이 먼저 부품을 옮겨 가므로, 옮겨진 1층 부품을 복제(재질 공유) */const g_=n=>{const o=m.root.getObjectByName(n)||S.getObjectByName(n);return o&&o.clone(true)},fr=g_('static_salle1_frame'),ml=g_('door_salle1_L'),mr=g_('door_salle1_R');if(!fr||!ml||!mr)return;/* 2층 문틀 명판 숫자: salle1_door.glb 안 숫자 부품(static_salle1_digit1/2) 중 2만 남김 */{const d=fr.getObjectByName('static_salle1_digit1');if(d&&d.parent)d.parent.remove(d)}const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
+  if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;/* 1층 문이 먼저 부품을 옮겨 가므로, 옮겨진 1층 부품을 복제(재질 공유) */const g_=n=>{const o=m.root.getObjectByName(n)||S.getObjectByName(n);return o&&o.clone(true)},fr=g_('static_salle1_frame'),ml=g_('door_salle1_L'),mr=g_('door_salle1_R');if(!fr||!ml||!mr)return;/* 2층 문틀 명판 숫자: salle1_door.glb 안 숫자 부품(static_salle1_digit1/2) 중 2만 남김 */{const d=fr.getObjectByName('static_salle1_digit1');if(d&&d.parent)d.parent.remove(d);const d2=fr.getObjectByName('static_salle1_digit2');if(d2)d2.visible=true}const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   plaque('SALLE '+id,2.0,lx,base+3.87*(window.CINE_DOOR_K||1)+.28,dzr+.27);
   /* The opening is clear behind the sliding doors. */
   pL=plane(1.0,1.5,POST(h),lx-3.75,base+2.0,dzr+.28);pR=plane(1.0,1.5,POST(h),lx+3.75,base+2.0,dzr+.28);

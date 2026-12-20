@@ -7576,6 +7576,24 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    const w=new THREE.Mesh(new THREE.CircleGeometry(2.6*k,32),new THREE.MeshBasicMaterial({map:haloTex,color:0xffb866,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));w.rotation.x=Math.PI/2;w.position.y=8.78-top;w.renderOrder=8;g.add(w)/* 천장에 번지는 빛 */})}).catch(()=>{});
 }catch(e){console.warn('lobby lights',e)}})();
 </script>
+<script id="lobby-wall-seams-20261221">
+/* 12/21 07:36 서인님 「벽에 경계가 생기는 것 수정 · 2층 계단 위 벽 하단 패널과 상영관 문 쪽 프레임이 안 맞음」
+   ① 1층 앞벽(z 2 · 살롱 벽 ~ 1관 문 ~ 동쪽 벽): 조각마다 앞면 깊이가 2.000 · 2.025 · 2.030 으로 달라 단차가 보이고, 무늬(UV)를 조각마다 따로 계산해 이음이 끊겼던 것
+      → 앞면을 모두 z 2.03 에 맞추고, 앞면 무늬를 세계 좌표 한 규칙(가로 x/4.3m · 세로 바닥 0 → 3.88m)으로 다시 계산
+   ② 2층 옆벽(서·동, z −4 ~ 2)은 위 벽 상자가 무늬 크림 구간만 써서 징두리가 없었음 → 2층 뒷벽과 같은 규칙(y 4.3 → 8.8)의 벽면으로 */
+(function(){let n=0;const run=()=>{n++;try{
+ const W=window.TM&&TM[0xa47b55];if(!W||!W.map||!W.map.image){if(n<40)setTimeout(run,500);return}
+ const UT=4.3,FZ=2.03,v3=new THREE.Vector3(),nv=new THREE.Vector3(),nm=new THREE.Matrix3();
+ const mats=new Set([W]);if(window.SALON_FRONT)mats.add(SALON_FRONT.m.material);
+ S.children.forEach(o=>{if(!o.isMesh||!mats.has(o.material)||!o.geometry.attributes.uv)return;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o);if(b.max.z<1.96||b.max.z>2.06||b.min.x<-9.3||b.max.x>9.3||b.min.y>3.5||b.max.y>4.1)return;const dz=FZ-b.max.z;if(Math.abs(dz)>.001&&Math.abs(dz)<.05){o.position.z+=dz;o.updateMatrixWorld(true)}
+  const g=o.geometry,p=g.attributes.position,uv=g.attributes.uv,nr=g.attributes.normal;nm.getNormalMatrix(o.matrixWorld);
+  for(let i=0;i<p.count;i++){nv.fromBufferAttribute(nr,i).applyMatrix3(nm).normalize();if(nv.z<.9)continue;v3.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);uv.setXY(i,v3.x/UT,Math.min(1,Math.max(0,v3.y/3.88)))}uv.needsUpdate=true});
+ /* ② 2층 옆벽 하단 패널 */
+ [-1,1].forEach(s=>{const L=(typeof BF!=='undefined'?BF:2)-(typeof LB!=='undefined'?LB:-4),Y0=4.3,H=8.8-Y0/* 2층 뒷벽 상자(y 4.3~8.8)와 같은 세로 규칙 */,g=new THREE.PlaneGeometry(L,H),p=g.attributes.position,uv=g.attributes.uv;
+  const m=new THREE.Mesh(g,W);m.name='l2-side-wall-'+(s<0?'w':'e');m.rotation.y=-s*Math.PI/2;m.position.set(s*(LW-.006),Y0+H/2,(BF+LB)/2);m.updateMatrixWorld(true);
+  for(let i=0;i<p.count;i++){v3.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);uv.setXY(i,v3.z/UT,(v3.y-Y0)/H)}uv.needsUpdate=true;S.add(m)});
+}catch(e){console.warn('wall seams',e)}};setTimeout(run,2200)})();
+</script>
 <script id="cine-reveal-20261221">
 /* 12/21 06:10 서인님 「옛 코드 화면을 거쳐 지금 화면으로 넘어옴」: 화면(캔버스)은 모든 스크립트가 끝나고(문서 끝) 로비 바닥·벽 이미지가 다 받아진 뒤에 보이게. 이미지가 늦으면 6초 뒤 그냥 보임 */
 (function(){const t0=performance.now(),cv=R.domElement,ok=()=>LOBBYT.image&&LOBBYT.image.complete!==false&&PANELT.image&&PANELT.image.complete!==false;

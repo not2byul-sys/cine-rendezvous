@@ -4374,7 +4374,7 @@ const CLAY_DONE=new WeakSet();function clayify(m){if(!m||typeof m!=='object'||CL
 /* 12/20 12:41 서인님 「캐릭터도 가죽 소파와 똑같이」: 캐릭터(로비·상영관 NPC · 내 캐릭터 · 다른 사람)의 Phong/Lambert 재질을 가죽 소파와 같은 '클레이 Phong(자체 발광 없음 · 셰이더 수정 없음)'으로 교체. 새로 생기는 캐릭터도 0.8초마다 확인해 교체 */
 (function(){const CH=new Map();const conv=m=>{if(!m||m.userData.sofaLike||m.isMeshBasicMaterial||!(m.isMeshPhongMaterial||m.isMeshLambertMaterial))return m;if(CH.has(m))return CH.get(m);
  const n=new THREE.MeshPhongMaterial({color:m.color?m.color.clone():new THREE.Color(1,1,1),map:m.map||null,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite,shininess:Math.min(m.shininess!=null?m.shininess:7,7),specular:(m.specular?m.specular.clone():new THREE.Color(0x111111)).multiplyScalar(.3)});
- n.name=m.name;n.userData=Object.assign({},m.userData,{sofaLike:1,clay:1,c325:1,qa258:1});n.emissive.setRGB(0,0,0);try{CLAY_DONE.add(n)}catch(e){}CH.set(m,n);return n};
+ n.name=m.name;n.userData=Object.assign({},m.userData,{sofaLike:1,clay:1,c325:1});delete n.userData.qa258;n.emissive.setRGB(0,0,0);try{CLAY_DONE.add(n)}catch(e){}try{if(window.qa258Patch)window.qa258Patch(n)}catch(e){}/* 가죽 소파와 같은 QA258 보정 */CH.set(m,n);return n};
  const sweep=()=>{if(typeof S==='undefined')return;S.children.forEach(r=>{if(!r.userData||!r.userData.legs)return;r.traverse(o=>{if(!o.isMesh||!o.material)return;o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})})};
  window.cineCharSofaLike=sweep;setInterval(sweep,800)})();
 function clayObject(root){root.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(clayify)})}
@@ -5707,11 +5707,12 @@ html body.qa220h #act button svg,html body.qa220h #act button i{display:none!imp
    if(big<5&&hb.some(b=>b.containsPoint(c)))T.add(o);else if(big<2.6&&c.y<1.4&&sp.some(s=>Math.hypot(s.x-c.x,s.z-c.z)<.85&&Math.abs((s.y||0)-bb.min.y)<.6))T.add(o)});
   T.forEach(o=>fix(o,true));window.QA258N=T.size};
  if(typeof INTER!=='undefined'&&typeof SPOTS!=='undefined')setTimeout(run,0);
+ window.qa258Patch=m=>patch(m,U);/* 12/20 12:47: 캐릭터도 의자·소파와 같은 QA258 보정을 받게 */
 })();
 </script>
 <script id="qa262-chartone">/* QA262: 캐릭터 색 보정 — 모든 캐릭터(내 캐릭터 포함) 한 가지 수치 · 관리자에서 미리보기 3명으로 조정 */
 (function(){const C1=new THREE.Color(),C2=new THREE.Color();
- window.charTone=root=>{root.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.userData&&m.userData.print){m.color.setScalar(CTONE.surf);m.emissive.setScalar(CTONE.emis);return}const cb=m&&m.userData&&m.userData.cb;if(cb==null||!m.emissive)return;const b=VRAW.has(cb)?VIV(VRAW.get(cb)):cb;C1.set(b);m.color.copy(C1).multiplyScalar(CTONE.surf);m.emissive.copy(C1).multiplyScalar(CTONE.emis);m.shininess=CTONE.shin})})};
+ window.charTone=root=>{root.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.userData&&m.userData.print){m.color.setScalar(CTONE.surf);m.emissive.setScalar(m.userData.sofaLike?0:CTONE.emis);return}const cb=m&&m.userData&&m.userData.cb;if(cb==null||!m.emissive)return;const b=VRAW.has(cb)?VIV(VRAW.get(cb)):cb;C1.set(b);m.color.copy(C1).multiplyScalar(CTONE.surf);if(m.userData.sofaLike){m.emissive.setRGB(0,0,0);m.shininess=Math.min(CTONE.shin,7)}/* 12/20 12:47 서인님: 캐릭터 = 가죽 소파 조명 규칙(자체 발광 0) */else{m.emissive.copy(C1).multiplyScalar(CTONE.emis);m.shininess=CTONE.shin}})})};
  const allAv=()=>{const L=[];S.traverse(o=>{if(o.userData&&o.userData.legs&&o.userData.displayName!==undefined)L.push(o)});return L};
  const applyAll=()=>{allAv().forEach(a=>{try{charTone(a)}catch(e){}});PV.forEach(a=>charTone(a))};
  const F=[['sat','채도',1,1.6,.05,v=>'×'+v.toFixed(2)],['cap','채도 상한',.5,.9,.01,v=>Math.round(v*100)+'%'],['pull','밝기 모음',0,.3,.01,v=>Math.round(v*100)+'%'],['surf','표면색',.5,1.2,.05,v=>'×'+v.toFixed(2)],['emis','자체 발광',0,.4,.01,v=>Math.round(v*100)+'%'],['shin','광택',0,30,1,v=>String(v)],['expo','캐릭터 밝기',.9,1.25,.01,v=>Math.round(v*100)+'%']];

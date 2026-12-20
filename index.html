@@ -236,7 +236,7 @@ const CINE_WARM6={tint:new THREE.Color(1,.82,.64),k:.06};/* 12/20 13:50 서인�
 window.CINE_PURGE={list:[],done:false,push(f){if(this.done){try{f()}catch(e){console.warn('purge',e)}}else this.list.push(f)},run(){if(this.done)return;this.done=true;this.list.forEach(f=>{try{f()}catch(e){console.warn('purge',e)}})}};
 document.addEventListener('DOMContentLoaded',()=>window.CINE_PURGE.run());
 S.add(new THREE.HemisphereLight(0xf1eee6,0x697783,.74));
-const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,16,13)/* 12/20 13:50: 앞쪽 왼쪽 위(조금 낮춰 앞면에 더 닿게) */;/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
+const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,16,13)/* 12/20 13:50: 앞쪽 왼쪽 위(조금 낮춰 앞면에 더 닿게) */;/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xdfddd9/* 12/21 00:03: #fff1e0 → 채도 20%·8% 어둡게 */,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
 const PL=(c,i,x,y,z,d=26)=>{const l=new THREE.PointLight(c,i*.55,d);l.position.set(x,y,z);S.add(l);return l};
 PL(0xffd6a0,1.0,0,7.2,7.5,26);PL(0xffd9a8,.6,-5,3.5,4.5,14);PL(0xffd9a8,.6,5,3.5,4.5,14);PL(0xffe0b0,.45,-6,4,11.5,12);PL(0xffd0a0,.5,6.5,4,14.7,12);PL(0xffe0b0,.45,-6,4,15.5,12);PL(0xffd9a0,.55,0,6.6,-1,12);PL(0xffd9a0,.35,0,6.6,-3.2,10);
 function boxUV(g,w,h,d,t){const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++){const [a,b]=D[f],sw=b>a*1.6;for(let k=0;k<4;k++){const i=f*4+k,u=uv.getX(i),v=uv.getY(i);sw?uv.setXY(i,v*b/t,u*a/t):uv.setXY(i,u*a/t,v*b/t)}}uv.needsUpdate=true}
@@ -1338,18 +1338,20 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
 }
 /* 공간 전환: 로비 ↔ 상영관 (한 번에 한 공간만 렌더) */
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
-const LOBBY_HEMI=.79,LOBBY_DL=.368/* 12/20 13:50 서인님 「다시 맞춘 값」: 실측 반구광 .75 · 주광 .35(밝기 배율 .95 반영) */,LOBBY_HC=0xfff0e0,LOBBY_DC=0xfff2e4,LOBBY_GC=0xb39478/* 하늘 #fff0e0 · 주광 #fff2e4 · 바닥 #b39478 */,LOBBY_HC_OLD=0xf2e1cf/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
+const LOBBY_HEMI=.79,LOBBY_DL=.368/* 12/20 13:50 서인님 「다시 맞춘 값」: 실측 반구광 .75 · 주광 .35(밝기 배율 .95 반영) */,LOBBY_HC=0xfff0e0,LOBBY_DC=0xfff2e4,LOBBY_GC=0x8f8984/* 하늘 #fff0e0 · 주광 #fff2e4 · 바닥 #b39478 → 12/21 00:03 서인님: 채도 20%·8% 어둡게 = #8f8984 */,LOBBY_HC_OLD=0xf2e1cf/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
 /* QA74: 로비 조명 관리자 — 밝기(50~150%)는 로비 조명 세기와 로비 재질의 자체 발색분에, 색온도(2700~6500K, 켰을 때만)는 조명색과 자체 발색분에 곱함. 100%·색온도 끔 = 지금 로비 그대로 */
-const LP_PLS=[];let LP_PREV=1;const LP_DESAT=.5;/* 로비 조명등 빛 채도 낮춤 비율(0=원래 · 1=무채색) */
+const LP_PLS=[];let LP_PREV=1;const LP_DESAT=.5;
+/* 12/21 00:03 서인님 「자연스럽다 — 고정」: 로비 빛 색 = 지금 색의 채도 20% · 밝기 92%(8% 어둡게). 반구광·주광·조명등·보조광 최종 색에 적용 */
+const LP_GRADE={s:.2,v:.92};function LP_lightGrade(c){const h={};c.getHSL(h);c.setHSL(h.h,h.s*LP_GRADE.s,h.l);return c.multiplyScalar(LP_GRADE.v)}/* 로비 조명등 빛 채도 낮춤 비율(0=원래 · 1=무채색) */
 function LP_kRGB(K){const t=K/100,r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592),g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492),b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;return [r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)}
 function LP_tint(){const k=LP_LIGHT.k;if(!k)return new THREE.Color(1,1,1);const a=LP_kRGB(k),n=LP_kRGB(4500),v=a.map((x,i)=>x/n[i]),mx=Math.max(...v);return new THREE.Color(...v.map(x=>1+(x/mx-1)*.7))}
-function LP_lights(){if(space!==0||LSAVE||!LP_PLS.ready)return;const b=LP_LIGHT.b*(window.QA102_LF||1)/* QA102: 상영 리듬 배율 */,t=LP_tint(),f=b/LP_PREV;HEMI.intensity=LOBBY_HEMI*b;HEMI.color.setHex(LOBBY_HC).multiply(t);dl.color.setHex(LOBBY_DC).multiply(t);LP_PLS.forEach(p=>{if(f!==1){p.l.intensity*=f;if(p.l.userData.i!=null)p.l.userData.i*=f}p.l.color.copy(p.c).multiply(t)});LP_PREV=b}
+function LP_lights(){if(space!==0||LSAVE||!LP_PLS.ready)return;const b=LP_LIGHT.b*(window.QA102_LF||1)/* QA102: 상영 리듬 배율 */,t=LP_tint(),f=b/LP_PREV;HEMI.intensity=LOBBY_HEMI*b;LP_lightGrade(HEMI.color.setHex(LOBBY_HC).multiply(t));LP_lightGrade(dl.color.setHex(LOBBY_DC).multiply(t));LP_PLS.forEach(p=>{if(f!==1){p.l.intensity*=f;if(p.l.userData.i!=null)p.l.userData.i*=f}LP_lightGrade(p.l.color.copy(p.c).multiply(t))});LP_PREV=b}
 /* QA102: 상영 리듬에 맞춰 로비 조명 — 상영 중엔 조금 어둡게(78%), 끝나면 천천히 원래대로 */window.QA102_LF=1;setInterval(()=>{let on=false;try{const n=nowS();on=Object.keys(ODS||{}).some(k=>{const q=ODS[k];return q&&!q.idle&&n>=q.start&&n<q.end})}catch(e){}const tg=on?.78:1,cur=window.QA102_LF;if(Math.abs(tg-cur)<.005)return;window.QA102_LF=cur+Math.sign(tg-cur)*Math.min(.015,Math.abs(tg-cur));try{LP_lights()}catch(e){}},250);
 function LP_atmos(){const b=LP_LIGHT.b,t=LP_tint();LP_MATS.forEach(m=>{const u=m.userData.lp||(m.userData.lp={c:m.color.clone(),e:m.emissive?m.emissive.clone():new THREE.Color(0,0,0)});m.color.copy(u.c);if(m.emissive)m.emissive.copy(u.e).multiplyScalar(b).multiply(t)});LP_lights()}
 function showSpace(k){document.body.classList.toggle('inhall',typeof k==='number'&&k>0);if(k===space)return;const first=space<0;space=k;OBS=null;
  if(k>0&&typeof k==='number'){if(BGM.ctx&&BGM.g){const at=BGM.ctx.currentTime;BGM.g.gain.cancelScheduledValues(at);BGM.g.gain.setValueAtTime(0,at)}}else if(!first)BGM.vol();
  CFG.HALLS.forEach(h=>{const on=h.id===k;HALLG[h.id].forEach(o=>{if(o.isLight)o.intensity=on?HALLN[h.id].pli*HDIM:0;else o.visible=on})});
- window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:LOBBY_GC);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
+ window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:LOBBY_GC);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);if(!(k==='B'||k>0)){LP_lightGrade(HEMI.color);LP_lightGrade(dl.color)}/* 12/21 00:03 로비 빛 색 보정 */HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
  if((k>0||k==='B')&&!LSAVE){/* 12/11 오류 수정: 벽이 카메라 잘라내기로 숨겨진 순간에 다른 공간으로 넘어가면 '숨김'이 저장돼, 돌아왔을 때 벽·매대 뒤판이 계속 안 보였음(아지트 바로 가기로 드러남) → 저장 전에 잘라내기를 먼저 푼다 */try{if(typeof cutClear==='function'&&typeof CUTL!=='undefined'&&CUTL)cutClear()}catch(e){}LSAVE=S.children.filter(o=>!HSET.has(o)&&o!==me).map(o=>[o,o.visible,o.isLight?o.intensity:0]);LSAVE.forEach(([o,v,i])=>{if(o.isLight){if(!o.isHemisphereLight&&!o.isDirectionalLight)o.intensity=0}else o.visible=false})}
  else if(k===0&&LSAVE){LSAVE.forEach(([o,v,i])=>{if(o.isLight)o.intensity=i;else o.visible=v});LSAVE=null}
  if(k===0)LP_lights();
@@ -4391,7 +4393,7 @@ setTimeout(cutBuild,0);
 /* Increase only lobby fixture output by ten percent; hall/club lighting stays independent. */
 S.children.forEach(o=>{if(o.isLight&&!o.isHemisphereLight&&!o.isDirectionalLight&&!HSET.has(o)&&Math.abs(o.position.x)<=LW+.5&&o.position.z>=LB-.5&&o.position.z<=LD+.5){o.intensity*=.8676635;o.color.setHex(0xffeed8);if(o.userData.i!=null)o.userData.i*=.8676635}});
 /* Neutral white lobby sources and visible bulb/halo surfaces. */
-window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(LOBBY_GC);dl.color.setHex(LOBBY_DC);
+window.QA258W=true;LP_lightGrade(HEMI.color.setHex(LOBBY_HC));HEMI.groundColor.setHex(LOBBY_GC);LP_lightGrade(dl.color.setHex(LOBBY_DC));
 S.children.forEach(root=>{if(HSET.has(root)||root===me)return;root.traverse(o=>{if(!o.material||(!o.isMesh&&!o.isSprite))return;const pos=o.getWorldPosition(new THREE.Vector3());if(Math.abs(pos.x)>LW+.5||pos.z<LB-.5||pos.z>LD+.5||pos.y<2.3)return;const m=o.material;if(Array.isArray(m)||!m.color)return;const c=m.color;if((m.isMeshBasicMaterial||m.isSpriteMaterial)&&c.r>.7&&c.g>.48&&c.b<c.g*.91){o.material=m.clone();o.material.color.setHex(0xffe3c2)}})});
 /* Club-only warm, dimmed atmosphere. */
 CLUBG.forEach(o=>{if(o.isLight){o.color.setHex(0xffd9b3);o.intensity*=.85;if(o.userData.i!=null)o.userData.i*=.85}});
@@ -7400,5 +7402,25 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  if(window.cineModel)cineModel('stair').then(m=>{if(!m)return;(window.STAIR_OLD||[]).forEach(o=>{if(o.parent)o.parent.remove(o)});window.STAIR_OLD=[];
   window.cineOrigApply(m.root);/* 12/20 14:47: 보관소 원본 재질 */S.add(m.root);try{LP_atmos()}catch(e){}}).catch(()=>{});
 }catch(e){console.warn('lobby-items-glb',e)}})();
+</script>
+<script id="cine-shadow-20261221">
+/* 12/21 00:00 서인님 「자연스럽다 — 고정」: 로비 바닥에 은은하고 넓게 번지는 그림자.
+   주광(dl, 왼쪽 앞 위)만 그림자를 만들고, 바닥 위 그림자 받이 면(그림자만 그림 · 진하기 32%)에만 드리움.
+   그림자 맵 1024 · 번짐 반경 6(넓고 부드럽게). 벽·가구 위에는 그림자를 받지 않음(receiveShadow 끔). 상영관 안에서는 끔. */
+(function(){try{
+ if(typeof R==='undefined'||typeof S==='undefined'||typeof dl==='undefined')return;
+ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+ dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.radius=6;dl.shadow.bias=-0.001;
+ const sc=dl.shadow.camera;sc.left=-14;sc.right=14;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=60;sc.updateProjectionMatrix();
+ if(!dl.target.parent)S.add(dl.target);dl.target.position.set(0,0,5);dl.target.updateMatrixWorld();
+ const P=new THREE.Mesh(new THREE.PlaneGeometry(17.4,32),new THREE.ShadowMaterial({opacity:.32,depthWrite:false}));
+ P.name='cine-shadow-catcher';P.rotation.x=-Math.PI/2;P.position.set(0,.012,4);P.receiveShadow=true;P.renderOrder=1;P.userData.noObs=1;P.userData.noPick=1;S.add(P);
+ const bx=new THREE.Box3();
+ function sweep(){const lobby=(typeof space==='undefined'||space===0);P.visible=lobby;dl.castShadow=lobby;
+  S.traverse(o=>{if(!o.isMesh||o===P)return;if(o.receiveShadow)o.receiveShadow=false;if(o.userData.shC)return;o.userData.shC=1;
+   bx.setFromObject(o);if(bx.isEmpty())return;const big=(bx.max.x-bx.min.x)>9||(bx.max.z-bx.min.z)>9;
+   o.castShadow=!big&&bx.min.y<4&&bx.max.y<5&&bx.max.x>-9.2&&bx.min.x<9.2&&bx.max.z>-12.5&&bx.min.z<20.5})}
+ sweep();let n=0;const iv=setInterval(()=>{try{sweep()}catch(e){}if(++n>=10){clearInterval(iv);setInterval(()=>{try{sweep()}catch(e){}},5000)}},2000);
+}catch(e){console.warn('cine shadow',e)}})();
 </script>
 </body></html>

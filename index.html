@@ -1740,7 +1740,7 @@ function popCart(x,z,rot,y=0,zn='L0'){const g=new THREE.Group();g.position.set(x
  plane(.56,.15,art(240,64,(c,w,h)=>{c.fillStyle='#c0232e';c.fillRect(0,0,w,h);c.fillStyle='#f3d06a';c.font='bold 40px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('POP-CORN',w/2,h/2+2)}),0,1.79,.235,0,g);
  /* 선반 위 콜라병 + 팝콘 상자 */{const bm=new THREE.MeshPhongMaterial({color:0x3a1a14,transparent:true,opacity:.85,shininess:90,specular:0xffffff});for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.17,8),bm);b.position.set(.52+(i%2)*.07,1.09,-.12+(i>>1)*.08);g.add(b);const r=new THREE.Mesh(new THREE.CylinderGeometry(.031,.031,.04,8),mat(0xc0232e));r.position.set(b.position.x,1.08,b.position.z);g.add(r)}}popTub(.68,1.0,.1,.32,g);
  hitbox(x,y+1.1,z,1.4,2.0,1.2,{ctx:'팝콘 받기',info:'갓 튀긴 팝콘이 담긴 빨간 팝콘 카트예요.',fn:()=>openPanel('vend','pop5'),pt:{x:x+Math.sin(rot)*1.3,z:z+Math.cos(rot)*1.3,zone:zn}});return g}
-/* 매점과 겹치지 않게 2층 발코니 왼쪽 벽(벽등 아래)으로 */{let m_=layBeg();/* QA457: 2층 팝콘 카트 삭제 *//* 커피 자판기(2층 왼쪽 벽) */{const X0=-LW+.6,Z0=-1.0+1.45,n0=S.children.length;retroBox(X0,Z0,.95,1.75,0xf3ad84/* QA262: 2층 커피 자판기 살구색 */,'COFFEE','#5a3424',Math.PI/2);for(let i=n0;i<S.children.length;i++)S.children[i].position.y+=4.2;hitbox(X0,4.2+1.2,Z0,.9,2.4,1,{fn:()=>openPanel('vchoice'),pt:{x:X0+1.3,z:Z0,zone:'L1'}})}layEnd(m_,'coffee2','커피 자판기 (2층)',1)}
+/* 매점과 겹치지 않게 2층 발코니 왼쪽 벽(벽등 아래)으로 */{let m_=layBeg();/* QA457: 2층 팝콘 카트 삭제 *//* 12/21 07:15 서인님 「자판기 아지트로」: 커피 자판기를 2층 왼쪽 벽 → 아지트 동쪽 벽(x 508.5 · z 5, 빈 벽 구간 z 3.5~6.5)으로. 배치 id 도 새로(clubCoffee) — 옛 2층 저장 배치값이 따라오지 않게 */{const X0=508.5-.6,Z0=5.0;retroBox(X0,Z0,.95,1.75,0xf3ad84/* QA262: 커피 자판기 살구색 */,'COFFEE','#5a3424',-Math.PI/2);hitbox(X0,1.2,Z0,.9,2.4,1,{fn:()=>openPanel('vchoice'),pt:{x:X0-1.3,z:Z0,zone:'B'}})}layEnd(m_,'clubCoffee','커피 자판기 (아지트)',0)}
 /* 왼쪽 벽 「클래식 영화 갤러리」(레퍼런스: 벽 위 큰 포스터 2 + 초록 펠트 유리 진열장 속 작은 포스터 6 + 간이 의자·탁자)
    ※ 실제 영화 포스터는 저작권이 있어 1940~50년대 포스터 양식을 본뜬 가상의 작품으로 직접 그림 */
 const VPOST=[['VELVET SKIES','#c8452f','#f6d36b','couple','A ROMANCE IN TECHNICOLOR'],['HARBOR OF DREAMS','#1f4e79','#f2e6c8','ship','THE VOYAGE OF A LIFETIME'],['THE CRIMSON EXPRESS','#2b2b33','#e8483a','train','MYSTERY ON THE NIGHT LINE'],['BEYOND THE DUNES','#d9893a','#3a1f14','horse','AN EPIC ADVENTURE'],['SILVER DANCER','#3d2a5c','#f0d9a0','dancer','MUSIC · LOVE · STARLIGHT'],['CITY OF SHADOWS','#151a22','#e9c46a','skyline','A FILM NOIR'],['WINGS OVER RIVIERA','#3f8fb5','#fff3d6','plane','HIGH ABOVE THE BLUE COAST'],['MONTE ROSA GRAND PRIX','#e9e1cc','#b3202e','car','SPEED · GLORY · 1957']];
@@ -6623,7 +6623,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 </script>
 <script id="qa306-photo">/* QA306: 사진 찍기 장소 확대 + NPC와 같이 사진찍기 = 동행(따라오다가 원하는 곳에서 촬영) */
 (function(){
- const IDS=['gallery','booth','bdL2','bdR2','lounge','salon-lounge','salon-sofa','ttb','popcart','coffee2','phonetbl','bookstand','clock','qa102arch','lobby-table-2','ticket-side-table'];
+ const IDS=['gallery','booth','bdL2','bdR2','lounge','salon-lounge','salon-sofa','ttb','popcart','clubCoffee','phonetbl','bookstand','clock','qa102arch','lobby-table-2','ticket-side-table'];
  window.qa306Spot=function(){try{if(!me)return false;const z=curZone(me);if(z==='B')return true;if(z!=='L0'&&z!=='L1')return false;const lv=z==='L1'?1:0,x=me.position.x,zz=me.position.z;
    for(const it of LAYI){if(!it||it.del||!IDS.includes(String(it.id).replace(/~\d+$/,''))||(it.lvl|0)!==lv||it.cx==null)continue;if(Math.hypot(it.cx+(it.dx||0)-x,it.cz+(it.dz||0)-zz)<3)return true}
    for(const n of ['donatebox','donatebox1','donatebox2']){const o=S.getObjectByName(n);if(o&&Math.abs(o.position.y-me.position.y)<1.5&&Math.hypot(o.position.x-x,o.position.z-zz)<2.6)return true}
@@ -7565,8 +7565,20 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  if(!window.cineModel)return;
  cineModel('lobby_ceiling').then(m=>{if(!m)return;try{window.cineOrigApply(m.root)}catch(e){}m.root.name='lobby-ceiling-glb';m.root.position.set(0,0,0);m.root.traverse(o=>{if(o.isMesh){o.userData.lobbyCeil=1;o.raycast=()=>{};
    /* 12/21 06:59 서인님 「보관소 fix/lobby-ceiling-grey-20261220 적용」: 그 수정의 천장 규칙 — 천장은 위로 비추는 빛이 없어 조명만 받으면 회색 → 조명 비율 .45 + 자체 발광 .70(원래 색 그대로), 톤매핑 제외 */
-   const src=o.material,map=src.map||null,base=map?new THREE.Color(1,1,1):(src.color?src.color.clone():new THREE.Color(1,1,1));const nm=new THREE.MeshLambertMaterial({map,color:base.clone().multiplyScalar(.45),emissive:base.clone().multiplyScalar(.70),emissiveMap:map,side:src.side});nm.name=src.name;nm.toneMapped=false;nm.userData.keep=1;o.material=nm}});S.add(m.root);if(window.LOBBY_CEIL_FLAT)LOBBY_CEIL_FLAT.visible=false}).catch(()=>{});
- const POS=[[0,11,1,7.25]/* 12/21 07:01 서인님 「천장 정 가운데는 예전에 삭제했던 샹들리에」: 로비 한가운데 로제트(0, 11) — 옛 중앙 샹들리에(chandelier.glb, 같은 크기) */,[-6,17,1,7.25],[6,17,1,7.25],[-6,11,1,7.25],[6,11,1,7.25],[-6,5,1,7.25],[6,5,1,7.25],[-6,-1,.8,8.05],[6,-1,.8,8.05]];
+   const src=o.material;let map=src.map||null;const base=map?new THREE.Color(1,1,1):(src.color?src.color.clone():new THREE.Color(1,1,1));
+   /* 12/21 07:15 서인님 「천장 명암 지금보다 절반으로 연하게 · 부드럽게」: ① 조명 비율 .45 → .225(면마다 다른 밝기 차이 절반) · 자체 발광 .70 → .87(전체 밝기는 그대로)
+      ② 텍스처(천장 판의 구운 그림자 · 장식 띠 음영)의 명암 대비도 절반 — 평균색 쪽으로 50% 당김 */
+   if(map&&map.image){try{const im=map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const cx=cv.getContext('2d');cx.drawImage(im,0,0);const D=cx.getImageData(0,0,cv.width,cv.height),d=D.data;let s=[0,0,0],k=0;for(let q=0;q<d.length;q+=16){s[0]+=d[q];s[1]+=d[q+1];s[2]+=d[q+2];k++}s=s.map(v=>v/k);const ref=src.name==='ceiling_field'?[Math.max(...s),Math.max(...s),Math.max(...s)]:s;for(let q=0;q<d.length;q+=4){d[q]=d[q]+(ref[0]-d[q])*.5;d[q+1]=d[q+1]+(ref[1]-d[q+1])*.5;d[q+2]=d[q+2]+(ref[2]-d[q+2])*.5}cx.putImageData(D,0,0);const t=new THREE.CanvasTexture(cv);t.wrapS=map.wrapS;t.wrapT=map.wrapT;t.repeat.copy(map.repeat);t.offset.copy(map.offset);t.flipY=map.flipY;t.encoding=map.encoding;t.anisotropy=map.anisotropy;map=t}catch(e){}}
+   const nm=new THREE.MeshLambertMaterial({map,color:base.clone().multiplyScalar(.225),emissive:base.clone().multiplyScalar(.87),emissiveMap:map,side:src.side});nm.name=src.name;nm.toneMapped=false;nm.userData.keep=1;o.material=nm}});S.add(m.root);if(window.LOBBY_CEIL_FLAT)LOBBY_CEIL_FLAT.visible=false}).catch(()=>{});
+ const POS=[[0,11,1,7.25]/* 12/21 07:01 서인님 「천장 정 가운데는 예전에 삭제했던 샹들리에」: 로비 한가운데 로제트(0, 11) — 옛 중앙 샹들리에(chandelier.glb, 같은 크기) */,[-6,17,1,7.25],[6,17,1,7.25],[-6,11,1,7.25],[6,11,1,7.25],[-6,5,1,7.25],[6,5,1,7.25]];/* 12/21 07:15 서인님 「2층은 천장 붙박이 조명」: 2층 발코니 위(z −1) 샹들리에 2개 → 아래 직부등 */
+/* 2층(발코니 위 z −1 로제트 x ±6 · 가운데 0) 천장 붙박이 조명 — 황동 테 + 유백 유리 반구 + 광륜 · 점광 .3 */
+ const BRF=new THREE.MeshPhongMaterial({color:0xbda477,shininess:80,specular:0x887744}),DOM=new THREE.MeshBasicMaterial({color:0xfff3df,side:THREE.DoubleSide});
+ [[-6,-1],[0,-1],[6,-1]].forEach(([x,z],i)=>{const g=new THREE.Group();g.name='lobby-flush-2f-'+i;g.position.set(x,8.74,z);S.add(g);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.05,28),BRF);ring.position.y=-.02;g.add(ring);
+  const dm=new THREE.Mesh(new THREE.SphereGeometry(.38,24,12,0,Math.PI*2,Math.PI*.5,Math.PI*.5),DOM);dm.scale.y=.42;dm.position.y=-.04;g.add(dm);
+  const fn=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),BRF);fn.position.y=-.21;g.add(fn);
+  const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffdcaa,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false}));hl.position.y=-.22;hl.scale.setScalar(2.2);g.add(hl);
+  const pl=new THREE.PointLight(0xffe6bc,.3,6,2);pl.position.y=-.35;pl.userData.i=.3;g.add(pl)});
  cineModel('chandelier').then(m=>{if(!m)return;try{window.cineOrigApply(m.root)}catch(e){}
   const bm=m.root.getObjectByName('static_chandelier_body');
   POS.forEach(([x,z,k,top],i)=>{const g=new THREE.Group();g.name='lobby-chandelier-'+i;g.position.set(x,top,z);S.add(g);

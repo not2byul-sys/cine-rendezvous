@@ -1645,17 +1645,17 @@ const _mCafe=shMark();const _shopObjs=S.children.slice(_mShop[0],_mCafe[0]);/* 1
 {const _co=[],_ch=[];for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(o.isLight||(o.userData&&(o.userData.act||o.userData.legs)))_ch.push(o);else _co.push(o)}
  CINE_PURGE.push(()=>{_co.forEach(o=>{if(o.parent)o.parent.remove(o)})});/* 12/20: 옛 코드 카페 형상 제거 */
  if(window.cineModel)cineModel('cafe').then(m=>{if(!m)return;try{
-  const K=.85,KY=.935,PX=8.78+.05-K*1.859,PZ=10.74,X0=PX-K*1.385;/* 12/20 14:56 서인님: 카페를 처음 블렌더 카페(cafe.glb · 65aa361)로 되돌림 — 그때 배치 그대로(K=가로·깊이 배율 · KY=세로 · 뒤판 local z -1.859 를 우측 벽에 5cm 묻음 · 정면 local z 1.385). wood_r·wood_rd 빠진 색은 glb 안에 채움 *//* 12/20: cafe_rendezvous.glb(보관소 12/20 06:14) — 뒷면 local z -1.16 을 우측 벽(x 8.78)에 5cm 묻고, 카운터 앞면 local z 1.2 → x 6.47. 가로 3.5 · PZ 10.74 중심 *//* 12/20 최종 통합: K=.85,KY=.935 → 원본 1:1(K=1,KY=1 · 가로 약 3.3m) · PX: 뒤판(local z -1.859)을 우측 벽 안쪽 면(x 8.78)에 5cm 묻힘 · PZ: 기존 카운터 중심 z 10.74 · X0: 모델 정면(local z 1.385) → x 5.586 */
+  const K=.85,KY=.935,PX=8.78+.05-K*1.859,PZ=10.74-.72/* 15:12 서인님: 왼쪽(계단 쪽)으로 바닥 타일 한 칸(0.72 m) */,X0=PX-K*.825;/* 15:07 서인님: 앞 매대를 안으로(앞 튀어나옴 = 매점 2.28 m · 정면 local z .825), 뒤 커피머신 테이블 제거, 매점처럼 가로로 길게(3.9 m) *//* 12/20 14:56 서인님: 카페를 처음 블렌더 카페(cafe.glb · 65aa361)로 되돌림 — 그때 배치 그대로(K=가로·깊이 배율 · KY=세로 · 뒤판 local z -1.859 를 우측 벽에 5cm 묻음 · 정면 local z 1.385). wood_r·wood_rd 빠진 색은 glb 안에 채움 *//* 12/20: cafe_rendezvous.glb(보관소 12/20 06:14) — 뒷면 local z -1.16 을 우측 벽(x 8.78)에 5cm 묻고, 카운터 앞면 local z 1.2 → x 6.47. 가로 3.5 · PZ 10.74 중심 *//* 12/20 최종 통합: K=.85,KY=.935 → 원본 1:1(K=1,KY=1 · 가로 약 3.3m) · PX: 뒤판(local z -1.859)을 우측 벽 안쪽 면(x 8.78)에 5cm 묻힘 · PZ: 기존 카운터 중심 z 10.74 · X0: 모델 정면(local z 1.385) → x 5.586 */
   _co.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});/* 장면에서 빼고 숨김 — QA106 정적 병합(2.5초 뒤)이 숨긴 원본까지 합쳐 다시 보여 주는 것을 막음 */
   try{if(window.QA106_GROUPS&&window.QA106_GROUPS.some(G=>!G.dead&&G.list.some(o=>_co.indexOf(o)>=0)))window.qa106Undo()}catch(e){}
   /* 12/20 14:18: 원본 색 그대로(cineOrigApply) */
   const root=m.root;
   try{window.cineOrigApply(root)}catch(e){}root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
   /* 직원은 새 카운터 안(ㅁ자 안쪽 바닥 y=0)으로 — 예전 0.3 단 없음 */
-  const st=VSTAFF.cafe,sx=PX+K*.05,sz=PZ+K*.15;if(st){st.position.set(sx,0,sz);st.userData.floorOffset=0;st.rotation.y=-Math.PI/2}
+  const st=VSTAFF.cafe,sx=PX+K*.7,sz=PZ+K*.15;/* 앞 매대 뒤 ~ 뒤 진열장 앞 통로 가운데 */if(st){st.position.set(sx,0,sz);st.userData.floorOffset=0;st.rotation.y=-Math.PI/2}
   /* 누름 영역: 새 모델의 카운터 앞면·직원 자리에 맞춤(동작·걸어갈 자리 pt 는 그대로) */
   const hbs=_ch.filter(o=>o.userData&&o.userData.act);
-  if(hbs[0]){const hb=hbs[0],w=K*.95,h=1.32,d=K*3.52;hb.geometry=new THREE.BoxGeometry(w,h,d);hb.position.set(X0+w/2,h/2,PZ)}
+  if(hbs[0]){const hb=hbs[0],w=K*.95,h=1.32,d=K*4.49;hb.geometry=new THREE.BoxGeometry(w,h,d);hb.position.set(X0+w/2,h/2,PZ)}
   if(hbs[1]){const hb=hbs[1];hb.geometry=new THREE.BoxGeometry(1,2.1,1);hb.position.set(sx,1.05,sz)}
  }catch(e){console.warn('cafe glb',e)}})}
 /* 카페와 매점 사이 벽등 */{const z=13.39/* 12/11 칸반 47: 옮긴 두 가게 사이 간격 가운데 */;sconce(LW-.24,3.0,z,-Math.PI/2,2);halo(LW-.54,3.25,z,0xffe3c2,1.3,.4);const lamp=new THREE.PointLight(0xffe3c2,.16,5,2);lamp.position.set(LW-.55,3.22,z);S.add(lamp);}

@@ -199,17 +199,7 @@ try{if(localStorage.getItem('aic.wallrev')!=='13'){localStorage.removeItem('aic.
 function qa359Occ(c,s){/* QA359: 말풍선도 앞 물체에 가려짐 — 나와 대화 상대는 항상 보임 */try{const m=s.material;m.depthWrite=false;m.depthTest=!(c===me||ACTOR_SESSION&&ACTOR_SESSION.target===c)}catch(e){}return s}
 function qa78Bubble(c,s){const t=c.getObjectByName('avatar-tag'),tv=t&&t.visible!==false,tH=t&&t.userData.px?t.userData.px[1]*(1-2*((t.userData.pad||[0,0])[1])):27,gap=tv?4+tH+6:6/* QA409: 말풍선은 이름표 바로 위, 이름표 없으면 머리 바로 위 */;if(!s.userData.px){let base=t?t.position.y:(c.userData&&c.userData.headTop)||2.1,k=.01;try{const W_=new THREE.Vector3();c.getWorldPosition(W_);W_.y+=base;const d=Math.max(.5,C.position.distanceTo(W_)),ppu=innerHeight/(2*d*Math.tan(C.fov*Math.PI/360)),ws=c.getWorldScale(new THREE.Vector3()).y||1;k=1/ppu/ws}catch(e){}s.position.y=base+gap*k+s.scale.y/2;if(s.parent!==c)c.add(s);return}s.position.y=t?t.position.y:(c.userData&&c.userData.headTop)||2.2;s.center.set(.5,-gap/s.userData.px[1]);c.add(qa359Occ(c,s));qa78Scale(s)}
 let seatedHall=0,QA85_CINE=false;var FOVT=0,QA171BL=0;const V171=new THREE.Vector3();function rs(ev){const f0=C.fov;R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=seatedHall?(C.aspect<1?62:44)/* QA128: 관람 화각을 좁혀 원근 왜곡↓ */:(C.aspect<1?70:56);/* QA85: 관람 시점은 기준 버전(스크린 폭 14.2)과 같은 크기로 보이도록 시야각을 좁힘 */if(QA85_CINE)C.fov=2*Math.atan(Math.tan(C.fov*Math.PI/360)*SCW/14.2)*180/Math.PI;FOVT=C.fov;/* QA171: 앉아 있을 때는 화각을 한 번에 바꾸지 않고 천천히 */try{if(!(ev&&ev.type==='resize')&&me&&me.userData.seat&&me.userData.seat.kind==='cine'&&f0)C.fov=f0}catch(e){}C.updateProjectionMatrix()}addEventListener('resize',rs);rs();/* Safari viewport can settle after window resize; keep drawing buffer aligned without stretching canvas. */{let frame=0;const syncWorldSize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>.01)return;const size=R.getSize(new THREE.Vector2());if(size.x!==innerWidth||size.y!==innerHeight)rs({type:'resize'})})};window.visualViewport?.addEventListener('resize',syncWorldSize);addEventListener('pageshow',syncWorldSize)}
-/* 12/20 11:27 서인님: 보관소 최신 3D 재질을 살롱 문 기준으로 통일 — 살롱 문 변환(glTF PBR → Phong · 텍스처 선형 · 황동 반사 · 젖빛 유리)을 공용 함수로 */
-const CINE_COZY={tint:new THREE.Color(1.10,1.04,.93)};/* 오브제 코지 톤: tint=색 배율(R·G·B) */
-window.cineSalonMat=(function(){const _c=new Map();return function(src){if(!src)return src;if(_c.has(src))return _c.get(src);const nm=src.name||'';const c=src.color?src.color.clone():new THREE.Color(1,1,1);const t=src.map||null;let mm;
- if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}
- const em=src.emissive&&(src.emissive.r+src.emissive.g+src.emissive.b)>.03;
- if(/glass/i.test(nm)){mm=new THREE.MeshPhongMaterial({color:new THREE.Color(.90,.94,.91),map:t,transparent:true,opacity:.32,shininess:110,specular:0xffffff,depthWrite:false})}
- else if(/brass|gold|bronze|copper|chrome|steel|metal/i.test(nm)||(src.metalness||0)>.5){mm=new THREE.MeshPhongMaterial({color:c,map:t,shininess:72,specular:0x8a6a2e,emissive:c.clone().multiplyScalar(.07)});mm.userData.metal=1}
- else{const ro=src.roughness!=null?src.roughness:.5;mm=new THREE.MeshPhongMaterial({color:c,map:t,shininess:Math.round((1-ro)*44),specular:0x241a12});if(nm==='plaque_letters')mm.emissive=c.clone().multiplyScalar(.15)}
- if(em){mm.emissive=src.emissive.clone().multiplyScalar(src.emissiveIntensity!=null?src.emissiveIntensity:1);if(src.emissiveMap)mm.emissiveMap=src.emissiveMap}/* 전구·갓처럼 스스로 빛나는 면은 빛 그대로 */
- else if(!mm.transparent){mm.color.multiply(CINE_COZY.tint)}/* 12/20 11:47 서인님 「밝고 따뜻하고 아늑하게」: 색을 따뜻하게 살짝 올림(tint). 12:41 그늘 채움 자체 발광(fill)은 제거 */
- mm.side=THREE.DoubleSide;mm.name=nm;_c.set(src,mm);return mm}})();
+
 /* 12/20 12:50 서인님 「매점·카페 조명 세팅을 가죽 소파와 동일하게」: 가죽 소파와 같은 규칙 — 클레이 Phong(광택 ≤7 · 반사 30% · 클레이 색 보정) · 자체 발광 0(전구·갓처럼 스스로 빛나는 면만 빛 유지) · QA258 보정. 코지 톤 없음 */
 window.cineSofaMat=(function(){const _c=new Map();return function(src){if(!src)return src;if(_c.has(src))return _c.get(src);const nm=src.name||'';const t=src.map||null;
  if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}
@@ -241,7 +231,6 @@ const CINE_WARM6={tint:new THREE.Color(1,.82,.64),k:.06};/* 12/20 13:50 서인�
 /* 12/20 14:01 서인님 「보이는 예전 코드를 제거」: 블렌더 3D 로 바뀐 옛 코드 3D(보이는 형상)를 모델 로드를 기다리지 않고 시작할 때 장면에서 뺌. 누름 영역·앉는 자리·직원·조명은 그대로 */
 window.CINE_PURGE={list:[],done:false,push(f){if(this.done){try{f()}catch(e){console.warn('purge',e)}}else this.list.push(f)},run(){if(this.done)return;this.done=true;this.list.forEach(f=>{try{f()}catch(e){console.warn('purge',e)}})}};
 document.addEventListener('DOMContentLoaded',()=>window.CINE_PURGE.run());
-window.cineSalonApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSalonMat):window.cineSalonMat(o.material)});
 S.add(new THREE.HemisphereLight(0xf1eee6,0x697783,.74));
 const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,16,13)/* 12/20 13:50: 앞쪽 왼쪽 위(조금 낮춰 앞면에 더 닿게) */;/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
 const PL=(c,i,x,y,z,d=26)=>{const l=new THREE.PointLight(c,i*.55,d);l.position.set(x,y,z);S.add(l);return l};
@@ -4629,7 +4618,7 @@ if(window.cineModel)cineModel('xmas_tree_1965').then(m=>{if(!m)return;try{
  const tree=S.getObjectByName('lobby-christmas-display');if(!tree||!tree.userData.qa13BindGLB)return;const root=m.root;
  const _tc=new Map(),_tf=src=>{if(_tc.has(src))return _tc.get(src);const nm=src.name||'';let c=src.color?src.color.clone():new THREE.Color(1,1,1);const ro=src.roughness!=null?src.roughness:.6;let mm;
   if(nm==='tree_light'){mm=new THREE.MeshBasicMaterial({color:c,toneMapped:false})}
-  else{mm=window.cineSalonMat(src)}/* 12/20 11:33: 살롱 문·매표소와 같은 재질 규칙 */
+  else{mm=window.cineSofaMat(src)}/* 12/20 14:10 서인님: 캐릭터와 같은 규칙(클레이 · Lambert · 따뜻한 발광 6%) */
   _tc.set(src,mm);return mm};
  root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(_tf):_tf(o.material)});
  root.name='xmas-tree-1965-glb';root.scale.setScalar(1.6);root.position.set(0,0,0);root.rotation.y=0;tree.add(root);
@@ -7380,7 +7369,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const dropOld=list=>{list.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});/* QA106 정적 병합이 숨긴 원본까지 합쳐 다시 보여 주는 것을 막음 */try{if(window.QA106_GROUPS&&window.QA106_GROUPS.some(G=>!G.dead&&G.list.some(o=>list.indexOf(o)>=0)))window.qa106Undo()}catch(e){}};
  /* 2층 발코니 난간: balcony_rail.glb(게임 좌표 그대로 x -8.80~6.78 · z 1.93 · 손잡이 y 5.21) */
  CINE_PURGE.push(()=>{dropOld(window.BAL_OLD||[])});/* 12/20: 옛 코드 난간 제거 */
- if(window.cineModel)cineModel('balcony_rail').then(m=>{if(!m)return;dropOld(window.BAL_OLD||[]);window.cineSalonApply(m.root);S.add(m.root)}).catch(()=>{});
+ if(window.cineModel)cineModel('balcony_rail').then(m=>{if(!m)return;dropOld(window.BAL_OLD||[]);window.cineSofaApply(m.root);/* 12/20 14:10: 캐릭터와 같은 규칙 */S.add(m.root)}).catch(()=>{});
  /* 매점: buvette.glb — 옛 코드 매점의 정적 형상을 걷어내고 같은 자리(우측 벽 · 중심 z 15.98)에. 직원 미스 모지 · 누름 영역 · 조명은 그대로 */
  CINE_PURGE.push(()=>{dropOld(_shopObjs.filter(o=>!(o.isLight||(o.userData&&(o.userData.act||o.userData.legs)))))});/* 12/20: 옛 코드 매점 형상 제거 */
  if(window.cineModel)cineModel('buvette').then(m=>{if(!m)return;try{
@@ -7397,13 +7386,13 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  if(window.cineModel)cineModel('chandelier').then(m=>{if(!m)return;const f=S.getObjectByName('qa13-crystal-chandelier');if(!f)return;
   f.updateMatrixWorld(true);const lamp=f.localToWorld(new THREE.Vector3(0,-.7*f.scale.y,0)).y,top=lamp+1.4,root=m.root;/* 유리 갓 중심(-1.4)이 옛 전구 높이에 오게 */
   f.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});
-  window.cineSalonApply(root);root.position.set(f.position.x,top,f.position.z);S.add(root);
+  window.cineSofaApply(root);/* 12/20 14:10: 캐릭터와 같은 규칙 */root.position.set(f.position.x,top,f.position.z);S.add(root);
   const bm=root.getObjectByName('static_chandelier_body'),rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,8.8-top,6),bm&&bm.material);rod.position.set(f.position.x,top+(8.8-top)/2,f.position.z);S.add(rod)/* 모델 끝(천장 쪽)에서 천장(y 8.8)까지 이음 줄 */}).catch(()=>{});
  if(window.cineModel)cineModel('sconce').then(m=>{if(!m)return;const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2;
-  (window.SCONCES||[]).forEach(g=>{if(!inL(g.position)||g.userData.glb)return;g.userData.glb=1;g.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});window.cineSalonApply(m.root);const c=m.root.clone(true);c.name='sconce-glb';g.add(c)})}).catch(()=>{});
+  (window.SCONCES||[]).forEach(g=>{if(!inL(g.position)||g.userData.glb)return;g.userData.glb=1;g.traverse(o=>{if(o.isMesh&&!glowKeep(o))o.visible=false});window.cineSofaApply(m.root);/* 12/20 14:10 */const c=m.root.clone(true);c.name='sconce-glb';g.add(c)})}).catch(()=>{});
  CINE_PURGE.push(()=>{(window.STAIR_OLD||[]).forEach(o=>{if(o.parent)o.parent.remove(o)})});/* 12/20: 옛 코드 계단 형상 제거 */
  if(window.cineModel)cineModel('stair').then(m=>{if(!m)return;(window.STAIR_OLD||[]).forEach(o=>{if(o.parent)o.parent.remove(o)});window.STAIR_OLD=[];
-  window.cineSalonApply(m.root);/* 12/20 11:33: 살롱 문·매표소 기준 */S.add(m.root);try{LP_atmos()}catch(e){}}).catch(()=>{});
+  window.cineSofaApply(m.root);/* 12/20 14:10: 캐릭터와 같은 규칙 */S.add(m.root);try{LP_atmos()}catch(e){}}).catch(()=>{});
 }catch(e){console.warn('lobby-items-glb',e)}})();
 </script>
 </body></html>

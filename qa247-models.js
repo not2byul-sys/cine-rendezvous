@@ -39,9 +39,11 @@
     cache[name] = getManifest().then(function (man) {
       var e = man && man[name];
       if (!e || !e.file) return null;
+      window.CINE_MODELS_PENDING = (window.CINE_MODELS_PENDING || 0) + 1; /* 12/20 입장 가림막: 불러오는 중인 모델 수 */
       return new Promise(function (res) {
-        loader.load(e.file, function (g) { res(hooks(g.scene)); }, undefined, function (err) {
-          console.warn('[247] 모델 불러오기 실패 → 코드 3D 사용:', name, err && err.message); res(null);
+        var done = function (v) { window.CINE_MODELS_PENDING = Math.max(0, (window.CINE_MODELS_PENDING || 1) - 1); res(v); };
+        loader.load(e.file, function (g) { done(hooks(g.scene)); }, undefined, function (err) {
+          console.warn('[247] 모델 불러오기 실패 → 코드 3D 사용:', name, err && err.message); done(null);
         });
       });
     });

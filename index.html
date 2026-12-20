@@ -54,6 +54,16 @@ window.qa340Run=(box,done)=>{const bar=box.querySelector('.b i'),n=box.querySele
 <div id="join" hidden><div class="jt-wrap" id="jtw"><div class="jt jt2" id="tk" data-state="empty"><img class="jt14-paper" src="qa14_assets/join-plain.svg" alt="" aria-hidden="true"><img class="jt14-punched-paper" src="qa14_assets/join-half-r.svg" alt="" aria-hidden="true"><i class="jt2-f1"></i><i class="jt2-f2"></i><div class="jt2-face"><div class="jt-q">어떤 영화를 좋아하세요?</div><div class="jt2-field"><input id="nick" class="jt-in" placeholder="닉네임" maxlength="14" autocomplete="off" aria-label="닉네임"></div><div class="jt2-opts"><label class="jt2-ck jt14-random"><input type="checkbox" id="nrand"><span class="jt14-check" aria-hidden="true"><img class="jt14-off" src="qa14_assets/check-empty.svg" alt=""><img class="jt14-on" src="qa14_assets/check-checked.svg" alt=""></span><span>랜덤 선택</span></label><label class="jt2-ck jt14-save"><input type="checkbox" id="nsave"><span class="jt14-check" aria-hidden="true"><img class="jt14-off" src="qa14_assets/check-empty.svg" alt=""><img class="jt14-on" src="qa14_assets/check-checked.svg" alt=""></span><span>저장</span></label></div><button id="go" class="jt2-go">ENTER</button></div><span id="no" hidden>1/500</span><div id="dt" hidden></div><div id="dots" hidden></div></div></div></div></div>
 <script id="qa105-settings-pull">/* QA105: 관리자 설정을 서버에서 받아 이 브라우저 저장에 반영(바뀐 경우만) — 실패하면 기존 저장 그대로 */(function(){if(location.protocol==='file:')return;try{const x=new XMLHttpRequest();x.open('GET','/api/settings',false);x.send();if(x.status!==200)return;const r=JSON.parse(x.responseText);window.QA105_REMOTE={rev:r.rev||0,writable:!!r.writable};if(!r.ok||!r.rev||String(r.rev)===localStorage.getItem('aic.cfgRev'))return;Object.keys(r.data||{}).forEach(k=>{try{localStorage.setItem(k,JSON.stringify(r.data[k]))}catch(e){}});localStorage.setItem('aic.cfgRev',String(r.rev))}catch(e){}})()</script>
 <script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script><script src="vendor/meshopt_decoder.js"></script><script src="qa247-models.js"></script><!-- 247: 블렌더 제작 3D(.glb) 불러오기 · 없으면 코드 3D 그대로 --><!-- QA98: three.js r128을 같은 서버에서 제공(외부 CDN 의존 제거) -->
+<script id="cine-model-fx-20261220">/* 12/20 4단계: GLB 후처리 도구 — 환경 큐브 · 목재 색 배율(모델 로드 콜백이 어느 시점에 불려도 쓸 수 있게 이른 위치에 둠) */
+(function(){
+ /* 12/20 4단계: 따뜻한 크림/호박 환경 큐브(외부 CDN 없음) — 새 GLB 의 PBR 재질(황동 등 금속)이 검게 나오지 않게 반사로 얹음. metalness 는 모델 원래 값 그대로 */
+const ENV=(()=>{try{const S6=64,cf=(bg,st)=>{const cv=document.createElement('canvas');cv.width=cv.height=S6;const c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,S6,S6);(st||[]).forEach(q=>{c.fillStyle=q[0];c.fillRect(q[1],q[2],q[3],q[4])});return cv};
+  const t=new THREE.CubeTexture([cf('#b6a488',[['#e2c9a0',6,10,52,28]]),cf('#c0aa8b',[['#f0c98f',12,14,10,24],['#f0c98f',42,14,10,24]]),cf('#eedfc8',[['#fff8ea',6,6,20,20],['#fff8ea',38,6,20,20],['#ffefd6',6,40,52,18]]),cf('#62533f'),cf('#b5a183',[['#ffe9c8',16,6,32,14]]),cf('#9d8b71')]);t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t}catch(e){return null}})();
+ window.cineMetalFix=root=>root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(m&&m.isMeshStandardMaterial&&ENV&&!m.envMap){m.envMap=ENV;m.envMapIntensity=.8;m.needsUpdate=true}})});
+ /* 목재 색 배율(텍스처는 그대로, material.color 만 곱함) — 월넛 계열로 통일 */
+ window.cineWoodTint=(root,rgb,re)=>root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(m&&m.color&&re.test(m.name||'')&&!m.userData.woodTinted){m.userData.woodTinted=1;m.color.multiply(new THREE.Color(rgb[0],rgb[1],rgb[2]))}})});
+})();
+</script>
 <script src="multiplayer-config.js"></script>
 <script id="config">
 /* =====================================================
@@ -186,7 +196,7 @@ function kitchen(items,p){const u=[...new Set(items)];return `<div class="kit"><
 const josa=w=>{const c=w.trim().slice(-1).charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'이':'가';return '이(가)'};
 function doneMsg(name,ms=1700){return new Promise(res=>{let d=$('done');if(!d){d=document.createElement('div');d.id='done';document.body.appendChild(d)}d.innerHTML=`<div class="db">✅ ${name}${josa(name)} 지급되었습니다</div>`;d.hidden=false;d.style.opacity=1;setTimeout(()=>{d.style.opacity=0;setTimeout(()=>{d.hidden=true;res()},300)},ms)})}
 /* ---------- renderer ---------- */
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));/* 460 조명 시험(12/19): ACESFilmic 톤매핑 + 부드러운 그림자(PCFSoft) */R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;/* 12/20 웜톤 보정: 1.05 → 1.02 */R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;{/* 사용성 139 · 164: 그래픽(WebGL) 화면이 끊기면 안내 없이 멈춘 것처럼 보였음 — 끊김을 알리고, 저절로 돌아오면 이어서, 10초 안에 안 돌아오면 새로고침을 권함 */let lostT=0;const cv=R.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('화면을 다시 불러오는 중이에요',10000)}catch(_){}clearTimeout(lostT);lostT=setTimeout(()=>{try{window.UI545.modal.open({notice:true,title:'화면이 멈췄어요',description:'그래픽 화면이 응답하지 않아요. 새로고침하면 지금 위치에서 다시 시작해요.',buttons:[{label:'기다리기'},{label:'새로고침',primary:true,onClick:()=>location.reload()}]})}catch(_){try{toast('화면이 멈췄어요. 새로고침해 주세요',8000)}catch(__){}}},10000)},false);cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);try{toast('화면이 다시 이어졌어요')}catch(_){}},false)}{const ov=document.createElement('div');ov.id='qa276dim';ov.style.cssText='position:fixed;inset:0;background:#000;opacity:.05;pointer-events:none';document.body.prepend(ov)}/* QA276: 캔버스 CSS 필터(매 프레임 합성 비용) 대신 같은 5% 어둡게 덮개 *//* QA258: 공간은 5% 어둡게 복귀(캐릭터·상호작용 사물은 셰이더에서 보정) *//* 3D 극장 공간만 기존 대비 5% 어둡게, HUD·팝업은 유지 */document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));/* 12/20 온·냉 대비: ACESFilmic 톤매핑 · 노출 1.0 */R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;/* 이름표 · 말풍선 등 UI 스프라이트(가산 혼합 광륜 제외)는 톤매핑 제외 */{const _SM=THREE.SpriteMaterial;THREE.SpriteMaterial=class extends _SM{constructor(p){super(p);if(!p||p.blending!==THREE.AdditiveBlending)this.toneMapped=false}}}{/* 사용성 139 · 164: 그래픽(WebGL) 화면이 끊기면 안내 없이 멈춘 것처럼 보였음 — 끊김을 알리고, 저절로 돌아오면 이어서, 10초 안에 안 돌아오면 새로고침을 권함 */let lostT=0;const cv=R.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('화면을 다시 불러오는 중이에요',10000)}catch(_){}clearTimeout(lostT);lostT=setTimeout(()=>{try{window.UI545.modal.open({notice:true,title:'화면이 멈췄어요',description:'그래픽 화면이 응답하지 않아요. 새로고침하면 지금 위치에서 다시 시작해요.',buttons:[{label:'기다리기'},{label:'새로고침',primary:true,onClick:()=>location.reload()}]})}catch(_){try{toast('화면이 멈췄어요. 새로고침해 주세요',8000)}catch(__){}}},10000)},false);cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);try{toast('화면이 다시 이어졌어요')}catch(_){}},false)}{const ov=document.createElement('div');ov.id='qa276dim';ov.style.cssText='position:fixed;inset:0;background:#000;opacity:.05;pointer-events:none';document.body.prepend(ov)}/* QA276: 캔버스 CSS 필터(매 프레임 합성 비용) 대신 같은 5% 어둡게 덮개 *//* QA258: 공간은 5% 어둡게 복귀(캐릭터·상호작용 사물은 셰이더에서 보정) *//* 3D 극장 공간만 기존 대비 5% 어둡게, HUD·팝업은 유지 */document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x1a0d12);S.fog=new THREE.Fog(0x1a0d12,60,170);
 const C=new THREE.PerspectiveCamera(45,1,.1,300);
 /* 벽 포스터·스틸 이미지(제공 이미지 13종, JPEG 내장) */var WALLIMG={"01": "qa95_assets/img-bad9bd6fab.jpg", "02": "qa95_assets/img-79c715dd6c.jpg", "03": "qa95_assets/img-6fc6a01dc2.jpg", "04": "qa95_assets/img-34c725eca2.jpg", "05": "qa95_assets/img-588be44e0b.jpg", "06": "qa95_assets/img-db95a6e36b.jpg", "07": "qa95_assets/img-797dca0ada.jpg", "08": "qa95_assets/img-568366f1fd.jpg", "09": "qa95_assets/img-695b5046ab.jpg", "10": "qa95_assets/img-eae7091807.jpg", "11": "qa95_assets/img-331aca9a96.jpg", "12": "qa95_assets/img-957fc909fc.jpg", "13": "qa95_assets/img-88344f82dd.jpg"};
@@ -199,8 +209,8 @@ try{if(localStorage.getItem('aic.wallrev')!=='13'){localStorage.removeItem('aic.
 function qa359Occ(c,s){/* QA359: 말풍선도 앞 물체에 가려짐 — 나와 대화 상대는 항상 보임 */try{const m=s.material;m.depthWrite=false;m.depthTest=!(c===me||ACTOR_SESSION&&ACTOR_SESSION.target===c)}catch(e){}return s}
 function qa78Bubble(c,s){const t=c.getObjectByName('avatar-tag'),tv=t&&t.visible!==false,tH=t&&t.userData.px?t.userData.px[1]*(1-2*((t.userData.pad||[0,0])[1])):27,gap=tv?4+tH+6:6/* QA409: 말풍선은 이름표 바로 위, 이름표 없으면 머리 바로 위 */;if(!s.userData.px){let base=t?t.position.y:(c.userData&&c.userData.headTop)||2.1,k=.01;try{const W_=new THREE.Vector3();c.getWorldPosition(W_);W_.y+=base;const d=Math.max(.5,C.position.distanceTo(W_)),ppu=innerHeight/(2*d*Math.tan(C.fov*Math.PI/360)),ws=c.getWorldScale(new THREE.Vector3()).y||1;k=1/ppu/ws}catch(e){}s.position.y=base+gap*k+s.scale.y/2;if(s.parent!==c)c.add(s);return}s.position.y=t?t.position.y:(c.userData&&c.userData.headTop)||2.2;s.center.set(.5,-gap/s.userData.px[1]);c.add(qa359Occ(c,s));qa78Scale(s)}
 let seatedHall=0,QA85_CINE=false;var FOVT=0,QA171BL=0;const V171=new THREE.Vector3();function rs(ev){const f0=C.fov;R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=seatedHall?(C.aspect<1?62:44)/* QA128: 관람 화각을 좁혀 원근 왜곡↓ */:(C.aspect<1?70:56);/* QA85: 관람 시점은 기준 버전(스크린 폭 14.2)과 같은 크기로 보이도록 시야각을 좁힘 */if(QA85_CINE)C.fov=2*Math.atan(Math.tan(C.fov*Math.PI/360)*SCW/14.2)*180/Math.PI;FOVT=C.fov;/* QA171: 앉아 있을 때는 화각을 한 번에 바꾸지 않고 천천히 */try{if(!(ev&&ev.type==='resize')&&me&&me.userData.seat&&me.userData.seat.kind==='cine'&&f0)C.fov=f0}catch(e){}C.updateProjectionMatrix()}addEventListener('resize',rs);rs();/* Safari viewport can settle after window resize; keep drawing buffer aligned without stretching canvas. */{let frame=0;const syncWorldSize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>.01)return;const size=R.getSize(new THREE.Vector2());if(size.x!==innerWidth||size.y!==innerHeight)rs({type:'resize'})})};window.visualViewport?.addEventListener('resize',syncWorldSize);addEventListener('pageshow',syncWorldSize)}
-S.add(new THREE.HemisphereLight(0xf5e7d2,0xb99e82,.74));/* 460 중립 웜화이트 → 12/20 1965 파리 백열등(웜 크림 하늘·호박 바닥) */
-const dl=new THREE.DirectionalLight(0xfffaf3,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
+S.add(new THREE.HemisphereLight(0xf4e3c8,0x9c948c,.74));/* 12/20 온·냉 대비: 하늘 #f4e3c8 · 바닥 #9c948c */
+const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
 const PL=(c,i,x,y,z,d=26)=>{const l=new THREE.PointLight(c,i*.55,d);l.position.set(x,y,z);S.add(l);return l};
 PL(0xffd6a0,1.0,0,7.2,7.5,26);PL(0xffd9a8,.6,-5,3.5,4.5,14);PL(0xffd9a8,.6,5,3.5,4.5,14);PL(0xffe0b0,.45,-6,4,11.5,12);PL(0xffd0a0,.5,6.5,4,14.7,12);PL(0xffe0b0,.45,-6,4,15.5,12);PL(0xffd9a0,.55,0,6.6,-1,12);PL(0xffd9a0,.35,0,6.6,-3.2,10);
 function boxUV(g,w,h,d,t){const uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++){const [a,b]=D[f],sw=b>a*1.6;for(let k=0;k<4;k++){const i=f*4+k,u=uv.getX(i),v=uv.getY(i);sw?uv.setXY(i,v*b/t,u*a/t):uv.setXY(i,u*a/t,v*b/t)}}uv.needsUpdate=true}
@@ -571,9 +581,35 @@ const LOBBY_K=1/* 12/19 서인님: 아이템 크기 원래 100% 기준 복원 �
  let ax=c.x,az=c.z;if(bb.max.x>LW-.6)ax=bb.max.x;else if(bb.min.x<-LW+.6)ax=bb.min.x;if(bb.max.z>LD-.6)az=bb.max.z;else if(bb.min.z<BF+.6)az=bb.min.z/* 벽에 붙은 것은 벽 쪽을 기준으로 */;shScale(m,LOBBY_K,ax,Math.max(0,bb.min.y),az);LOBBY_KD.add(id)}
 function hitbox(x,y,z,w,h,d,act){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.act=act;S.add(m);INTER.push(m);return m}
 const CHD=[];function chandelier(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(.55);S.add(g);CHD.push(g);B(.08,1.4,.08,BR,0,.7,0,g);B(.5,.2,.5,BR,0,0,0,g);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,m=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:0xfff0c8}));m.position.set(Math.cos(a)*.9,.25,Math.sin(a)*.9);g.add(m);B(.06,.06,.9,BR,Math.cos(a)*.45,.1,Math.sin(a)*.45,g).rotation.y=-a+Math.PI/2}}
-/* 12/20(서인님): 옛 흰 구슬/와이어프레임 샹들리에(qa13-crystal-chandelier) 제거 — 새 proto_chandelier_* 만 남김.
-   무거운 다중 점광 없이, 그 안에 있던 따뜻한 점광 1개만 로비 중앙 샹들리에 아래 PointLight(0xffd49e)로 유지해 1·2층 조도가 꺼지지 않게 함. */
-{const light=new THREE.PointLight(0xffd49e,1.05,10,2);light.position.set(0,6.29,8.05);light.userData.i=1.05;light.name='warm-center-chandelier-light';S.add(light)}
+/* QA10_REFERENCE_1: QA13 reference crystal chandelier, lowered 1.15m. */
+{const fixture=new THREE.Group();fixture.name='qa13-crystal-chandelier';fixture.userData.alwaysVisible=true;fixture.position.set(0,6.70,8.05);S.add(fixture);CHD.push(fixture);
+ const brass=new THREE.MeshPhongMaterial({color:0xbda477,shininess:95,specular:0xfff2cf});
+ const crystal=new THREE.MeshPhongMaterial({color:0xfff4df,transparent:true,opacity:.68,shininess:125,specular:0xffffff,depthWrite:false});
+ const flame=new THREE.MeshBasicMaterial({color:0xffe9bd,toneMapped:false});/* QA84: 전구에 불빛(후광) */
+ /* QA325: 천장에 번지는 따뜻한 빛 */{const w=new THREE.Mesh(new THREE.CircleGeometry(3.9,32),new THREE.MeshBasicMaterial({map:haloTex,color:0xffb866,transparent:true,opacity:.29/* QA326: 10% 밝게, 더 넓고 완만하게 */,blending:THREE.AdditiveBlending,depthWrite:false}));w.rotation.x=Math.PI/2;w.position.y=2.07/* 천장(8.8m) 바로 아래 */;w.renderOrder=8;fixture.add(w)}
+ const mesh=(geo,material,x,y,z)=>{const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);fixture.add(o);return o};
+ const beadG=new THREE.SphereGeometry(.033,7,5),dropG=new THREE.SphereGeometry(.072,8,6);
+ const beadPositions=[];const bead=(x,y,z)=>beadPositions.push([x,y,z]);
+ const strand=(ax,ay,az,bx,by,bz,sag,n=16)=>{for(let j=0;j<=n;j++){const t=j/n;bead(ax+(bx-ax)*t,ay+(by-ay)*t-Math.sin(t*Math.PI)*sag,az+(bz-az)*t)}};
+ for(let j=0;j<13;j++){const ring=mesh(new THREE.TorusGeometry(.047,.012,5,10),brass,0,.10+j*.135,0);ring.rotation.y=j%2?Math.PI/2:0}
+ mesh(new THREE.SphereGeometry(.20,16,10),crystal,0,-.03,0).scale.set(1,.45,1);
+ mesh(new THREE.CylinderGeometry(.035,.055,1.25,12),brass,0,-.72,0);
+ mesh(new THREE.SphereGeometry(.30,20,12),crystal,0,-1.27,0).scale.y=.40;
+ for(let k=0;k<6;k++){const a=k*Math.PI/3,x=Math.cos(a)*1.03,z=Math.sin(a)*1.03;
+  const points=[new THREE.Vector3(0,-1.22,0),new THREE.Vector3(x*.46,-1.55,z*.46),new THREE.Vector3(x*.94,-1.30,z*.94),new THREE.Vector3(x,-.92,z)];
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),28,.023,7,false),brass,0,0,0);
+  const dish=mesh(new THREE.SphereGeometry(.23,18,9,0,Math.PI*2,Math.PI/2,Math.PI/2),crystal,x,-.93,z);dish.scale.y=.36;
+  mesh(new THREE.CylinderGeometry(.043,.052,.30,12),brass,x,-.73,z);
+  const bulb=mesh(new THREE.SphereGeometry(.087,12,10),flame,x,-.48,z);bulb.scale.set(.68,1.65,.68);{const h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));h.position.copy(bulb.position);h.position.y+=.02;h.scale.setScalar(.95);h.renderOrder=9;bulb.parent.add(h);EMG.push({h,b:.8,f:1.2+Math.random()})}
+  strand(0,-.08,0,x,-.94,z,.14,24);
+  const na=a+Math.PI/3,nx=Math.cos(na)*1.03,nz=Math.sin(na)*1.03;strand(x,-1.02,z,nx,-1.02,nz,.50,22);
+  const drop=mesh(dropG,crystal,x,-1.43,z);drop.scale.set(.62,1.65,.62);strand(x,-.98,z,x,-1.30,z,0,7);
+  const mx=(x+nx)*.5,mz=(z+nz)*.5;const low=mesh(dropG,crystal,mx,-1.76,mz);low.scale.set(.66,1.7,.66);
+ }
+ const fin=mesh(dropG,crystal,0,-1.90,0);fin.scale.set(.7,2.1,.7);strand(0,-1.35,0,0,-1.72,0,0,9);
+ const beads=new THREE.InstancedMesh(beadG,crystal,beadPositions.length),dummy=new THREE.Object3D();beadPositions.forEach(([x,y,z],i)=>{dummy.position.set(x,y,z);dummy.updateMatrix();beads.setMatrixAt(i,dummy.matrix)});fixture.add(beads);
+ const light=new THREE.PointLight(0xffe4b4,1.05,10,2);light.position.set(0,-.85,0);light.userData.i=1.05;fixture.add(light);
+}
 /* 유백색 유리 볼 펜던트 */
 [[LB+3,1.6],[4.25,2.4],[11.15,2.4],[15.8,2.2]].forEach(([cz,L],pi_)=>{const m_=layBeg();const g=new THREE.Group();g.position.set(0,8.8,cz);S.add(g);const BRM_=new THREE.MeshPhongMaterial({color:BR,shininess:80,specular:0x887744});
  /* QA15: 샹들리에 외 천장등은 모두 줄·봉 없는 직부등 */if(true){const flushLight=pi_>0;const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,28),BRM_);ring.position.y=-.03;g.add(ring);const dm=new THREE.Mesh(new THREE.SphereGeometry(.44,24,12,0,Math.PI*2,Math.PI*.5,Math.PI*.5),new THREE.MeshBasicMaterial({color:0xfff3df,side:THREE.DoubleSide}));dm.scale.y=.42;dm.position.y=-.05;g.add(dm);const fn=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),BRM_);fn.position.y=-.24;g.add(fn);const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xffdcaa,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false}));hl.position.y=-.25;hl.scale.setScalar(2.6);g.add(hl);if(flushLight){const bulbLight=new THREE.PointLight(0xffe6bc,.45,5.2,2);bulbLight.position.y=-.35;bulbLight.userData.i=.45;bulbLight.name='qa15-flush-light';g.add(bulbLight)}g.name='qa15-flush-ceiling-light';layEnd(m_,'pend'+pi_,pi_?'천장 직부등':'천장 직부등 (2층)',pi_?0:1,{ceil:1});return}CHD.push(g);
@@ -636,10 +672,10 @@ function stairs(x0,x1){const w=x1-x0,n=16,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=
  for(let k=0;k<n;k++){const h=4.2*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 */B(.05,h,d+.01,'lpSide',x0-.02,h/2,zc)}
  B(.07,.2,Ln,FRAME,x0-.05,.1,cz);
  [x0,x1].forEach(sx=>{const r=B(.11,.09,Math.hypot(Ln,4.2),MET,sx,3.0,cz);r.rotation.x=ang;for(let z=ST.z0+.12;z<ST.z1-.1;z+=.2)B(.03,.92,.03,MET,sx,stairY(z)+.48,z);const r2=B(.04,.04,Math.hypot(Ln,4.2),MET,sx,2.2,cz);r2.rotation.x=ang;B(.1,1.15,.1,MET,sx,.58,ST.z1-.12);const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),BRM);cap.position.set(sx,1.22,ST.z1-.12);S.add(cap)})}
-stairs(ST.x2,ST.x3);
+const _stair0=S.children.length;stairs(ST.x2,ST.x3);window.STAIR_OLD=S.children.slice(_stair0);/* 12/20: stair.glb 로 교체할 때 걷어낼 옛 계단 메시(보이지 않는 이동 판정 면 floors 는 별도라 그대로) */
 [[ST.x2,ST.x3]].forEach(([a,b])=>{const Ln=ST.z1-ST.z0,m=B(b-a,.14,Math.hypot(Ln,4.2),0,(a+b)/2,2.1,(ST.z0+ST.z1)/2);m.rotation.x=Math.atan2(4.2,Ln);m.visible=false;m.userData.zone='S';m.userData.stair=1;floors.push(m)});
 /* 발코니 난간 */
-for(let x=-8.7;x<=ST.x2-.09;x+=.2)B(.03,.9,.03,MET,x,4.68,BF-.1);B(ST.x2+8.8,.1,.14,MET,(ST.x2-8.8)/2,5.16,BF-.1);B(ST.x2+8.8,.04,.05,MET,(ST.x2-8.8)/2,4.3,BF-.1);{B(.1,1.0,.1,MET,-8.85,4.7,BF-.1);const b_=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b_.position.set(-8.85,5.28,BF-.1);S.add(b_)}[-6.15,ST.x2-.05].forEach(x=>{B(.1,1.0,.1,MET,x,4.7,BF-.1);const b=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b.position.set(x,5.28,BF-.1);S.add(b)});
+window.BAL0=S.children.length;for(let x=-8.7;x<=ST.x2-.09;x+=.2)B(.03,.9,.03,MET,x,4.68,BF-.1);B(ST.x2+8.8,.1,.14,MET,(ST.x2-8.8)/2,5.16,BF-.1);B(ST.x2+8.8,.04,.05,MET,(ST.x2-8.8)/2,4.3,BF-.1);{B(.1,1.0,.1,MET,-8.85,4.7,BF-.1);const b_=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b_.position.set(-8.85,5.28,BF-.1);S.add(b_)}[-6.15,ST.x2-.05].forEach(x=>{B(.1,1.0,.1,MET,x,4.7,BF-.1);const b=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),BRM);b.position.set(x,5.28,BF-.1);S.add(b)});window.BAL_OLD=S.children.slice(window.BAL0);/* 12/20: balcony_rail.glb 교체 때 걷어낼 옛 코드 난간 */
 [-1,1].forEach(s=>{let m_=layBeg();sconce(s*7.95,5.7,LB+.1,0);halo(s*7.95,5.95,LB+.35,0xffd9a0,1.3,.5);layEnd(m_,'scb'+s,'벽등 (2층 뒷벽)',1,{wall:'z',lo:-LW+.6,hi:LW-.6});m_=layBeg();sconce(s*(LW-.24),5.9,LB+3,-s*Math.PI/2,1);halo(s*(LW-.55),6.15,LB+3,0xffd9a0,1.2,.45);layEnd(m_,'scu'+s,'벽등 (2층 옆벽)',1,{wall:'x',lo:LB+.4,hi:LD-.4})});
 /* hall doors, posters, staff per hall */
 /* ---- 상영관 문 장식: 암막커튼 + 레트로 비상등 ---- */
@@ -1222,7 +1258,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
   const tie=B(.75,.2,.12,VEL2,cx+sg*Math.min(SCW/2+.8,hx-.45),base+2.1,-17.05);const tb=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),BRM);tb.position.set(cx+sg*Math.min(SCW/2+1.15,hx-.1),base+2.1,-16.98);S.add(tb)});
  B(2*hx-.4,HH-(SCY+SCH/2+.3),.5,WD,cx,base+(HH+SCY+SCH/2+.3)/2,-17.2).material=new THREE.MeshLambertMaterial({map:PLAS,color:0x9c8470/* QA144: 회반죽 벽 어둡게 */});B(2*hx-.4,.08,.55,BRM_C,cx,base+SCY+SCH/2+.3,-17.2);
  B(2*hx-.6,.12,.6,BRM_C,cx,base+HH-.18,-17.2);
- const cv=document.createElement('canvas');cv.width=512;cv.height=288;const tex=new THREE.CanvasTexture(cv);const scr=new THREE.Mesh(new THREE.PlaneGeometry(SCW,SCH),new THREE.MeshBasicMaterial({map:tex}));scr.position.set(cx,base+SCY,SCZ);S.add(scr);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=288;const tex=new THREE.CanvasTexture(cv);const scr=new THREE.Mesh(new THREE.PlaneGeometry(SCW,SCH),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));/* 12/20: 상영 스크린은 톤매핑 제외 */scr.position.set(cx,base+SCY,SCZ);S.add(scr);
  const pl=PL(0xffe8c0,2.2,cx,base+HH-.6,-9,40);
  const rr=(w,h,d,r,bv)=>{const sh=new THREE.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);const g=new THREE.ExtrudeGeometry(sh,{depth:d-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv*.9,bevelSegments:3,curveSegments:6});g.translate(0,0,-(d-2*bv)/2);g.computeVertexNormals();return g};
  /* QA19: 레퍼런스 좌석 — 둥근 벨벳 등받이·쿠션 + 목재 팔걸이 측판 */
@@ -1249,7 +1285,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
    const drop=o=>{if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose()};
    code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop));
    /* 12/20(서인님): SALLE 1 문 탈색(연분홍 회색) 수정 — 구운 텍스처(door_bake, 목재 rgb 130,90,72 의 밝은 분홍빛 갈색)를 MeshBasic(무조명) + ACESFilmic 이 연분홍 회색으로 탈색시켰음. media/models/salle1_door.glb 안 구운 텍스처를 목재→짙고 따뜻한 월넛·황동→앤틱 황동으로 보정해 교체(런타임 변환 없음). */
-   m.root.traverse(o=>{if(!o.isMesh)return;const t=o.material.map;if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=new THREE.MeshBasicMaterial({map:t})});
+   m.root.traverse(o=>{if(!o.isMesh)return;const t=o.material.map;if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}try{cineMetalFix(o);cineWoodTint(o,[.72,.64,.58],/^/)}catch(e){}});/* 12/20 4단계: 모델 자체 재질 그대로(색 배율만) */
    const k=1/dg.scale.x;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   pL=plane(1,1.5,POST(h),lx-3.7,2.0,dzr+.05);pR=plane(1,1.5,POST(h),lx+3.7,2.0,dzr+.05);pL.visible=pR.visible=false;
   st=mk('올드 톰',0x7a1f3d,{staff:true,ch:'S03'});st.position.set(-2.7,0,BF+1.1);st.rotation.y=0}
@@ -1275,7 +1311,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
 }
 /* 공간 전환: 로비 ↔ 상영관 (한 번에 한 공간만 렌더) */
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
-const LOBBY_HEMI=.27,LOBBY_DL=1.38,LOBBY_HC=0xf5e7d2,LOBBY_DC=0xffe6c4/* 12/20(서인님): 잿빛 형광등 톤 → 1965 파리 극장 3200~3500K 전구빛(웜 크림·호박). 반구광 .34→.27 · 직사광 1.35→1.38 · 노출 1.05→1.02 — 명암 대비·온기 확보(노란 셀로판지 아님) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
+const LOBBY_HEMI=1.0,LOBBY_DL=.5/* 12/20: 자체 발광을 낮춘 만큼 실제 조명(반구광 .756→1.0 · 주광 .1575→.5)으로 채움 */,LOBBY_HC=0xf4e3c8,LOBBY_DC=0xffe3ba/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
 /* QA74: 로비 조명 관리자 — 밝기(50~150%)는 로비 조명 세기와 로비 재질의 자체 발색분에, 색온도(2700~6500K, 켰을 때만)는 조명색과 자체 발색분에 곱함. 100%·색온도 끔 = 지금 로비 그대로 */
 const LP_PLS=[];let LP_PREV=1;
 function LP_kRGB(K){const t=K/100,r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592),g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492),b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;return [r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)}
@@ -1286,7 +1322,7 @@ function LP_atmos(){const b=LP_LIGHT.b,t=LP_tint();LP_MATS.forEach(m=>{const u=m
 function showSpace(k){document.body.classList.toggle('inhall',typeof k==='number'&&k>0);if(k===space)return;const first=space<0;space=k;OBS=null;
  if(k>0&&typeof k==='number'){if(BGM.ctx&&BGM.g){const at=BGM.ctx.currentTime;BGM.g.gain.cancelScheduledValues(at);BGM.g.gain.setValueAtTime(0,at)}}else if(!first)BGM.vol();
  CFG.HALLS.forEach(h=>{const on=h.id===k;HALLG[h.id].forEach(o=>{if(o.isLight)o.intensity=on?HALLN[h.id].pli*HDIM:0;else o.visible=on})});
- window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:0xb99e82);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
+ window.QA258W=!(k==='B'||k>0);HEMI.color.setHex(k==='B'?0xffdfbd:k>0?0xffe4bc:LOBBY_HC);HEMI.groundColor.setHex(k==='B'?0x66523e:k>0?0x9a7a5e:0x9c948c);dl.color.setHex(k==='B'?0xffdfbd:k>0?0xffeccc:LOBBY_DC);HEMI.intensity=k==='B'?.3145:k>0?.28:LOBBY_HEMI*LP_LIGHT.b;CLUBG.forEach(o=>{if(o.isLight)o.intensity=k==='B'?o.userData.i:0;o.visible=k==='B'});
  if((k>0||k==='B')&&!LSAVE){/* 12/11 오류 수정: 벽이 카메라 잘라내기로 숨겨진 순간에 다른 공간으로 넘어가면 '숨김'이 저장돼, 돌아왔을 때 벽·매대 뒤판이 계속 안 보였음(아지트 바로 가기로 드러남) → 저장 전에 잘라내기를 먼저 푼다 */try{if(typeof cutClear==='function'&&typeof CUTL!=='undefined'&&CUTL)cutClear()}catch(e){}LSAVE=S.children.filter(o=>!HSET.has(o)&&o!==me).map(o=>[o,o.visible,o.isLight?o.intensity:0]);LSAVE.forEach(([o,v,i])=>{if(o.isLight){if(!o.isHemisphereLight&&!o.isDirectionalLight)o.intensity=0}else o.visible=false})}
  else if(k===0&&LSAVE){LSAVE.forEach(([o,v,i])=>{if(o.isLight)o.intensity=i;else o.visible=v});LSAVE=null}
  if(k===0)LP_lights();
@@ -1535,7 +1571,7 @@ const stM=mk('미스 모지',0xd9691f,{staff:true,ch:'S02'});stM.userData.counte
 /* Depth reduction on world X, keeping wall, staff scale and front access points. */
 function qaCounterDepth(m,k=.8){const ax=LW,tx=new THREE.Matrix4().makeScale(k,1,1);tx.setPosition(ax*(1-k),0,0);for(let i=m[0];i<S.children.length;i++){const o=S.children[i];if(o.userData?.legs||o.isLight||o.isSprite)o.position.x=ax+(o.position.x-ax)*k;else{o.updateMatrix();o.applyMatrix4(tx)}}}
 qaCounterDepth(_mShop);qaClay(_mShop[0]);/* 12/11 칸반 47(Figma 배치도): 매점을 입구 쪽으로 — 평면 중심 z 15.98 */{const bb=new THREE.Box3();for(let i=_mShop[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs)&&!o.name)bb.expandByObject(o)}if(!bb.isEmpty())shTo(_mShop,0,15.98-(bb.min.z+bb.max.z)/2)}
-const _mCafe=shMark();
+const _mCafe=shMark();const _shopObjs=S.children.slice(_mShop[0],_mCafe[0]);/* 12/20: 매점(코드) 객체 — buvette.glb 교체 때 걷어냄 */
 {const cx=7.0,z0=7.1,z1=11.3,L=z1-z0,zc=(z0+z1)/2,HB=.92,TOP=HB+.095,BX=LW-.5,BW=.5,RY=Math.PI/2;
  const WINE=qaCM(0x8e2d3a),WINE2=qaCM(0x76222f),WINE3=qaCM(0xa33d49),GOLD=qaCM(0xe2b35c,26),CREAM=qaCM(0xf7ecd9,14),GRN=qaCM(0x6fae58),GRN2=qaCM(0x4f9150),PINK=qaCM(0xf3a9c2),PINK2=qaCM(0xf9cbd9),TERRA=qaCM(0xd98b5c),SLV=qaCM(0xdfe4ea,45),DK=qaCM(0x3a302e),BRN=qaCM(0x6a4332),GLS=new THREE.MeshPhongMaterial({color:0xf2f7f5,transparent:true,opacity:.22,shininess:45,depthWrite:false}),GLOW=new THREE.MeshBasicMaterial({color:0xfff1d6});
  const rb=qaRB,rx=(w,h,d,r,m,x,y,z)=>{const o=rb(w,h,d,r,m,x,y,z);o.rotation.y=RY;return o}/* 넓은 면이 손님 쪽(-x)을 보는 판 */,cy=(rt,rb_,h,m,x,y,z,seg=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb_,h,seg),m);o.position.set(x,y,z);S.add(o);return o},sp=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);S.add(o);return o};
@@ -1580,24 +1616,18 @@ const _mCafe=shMark();
 {const bb=new THREE.Box3();for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs))bb.expandByObject(o)}const c=bb.getCenter(new THREE.Vector3());shScale(_mCafe,1/* 12/19 서인님: 아이템 100% 크기 복원(QA245 축소 배율 폐지). 12/01: 매점과 같은 배율 · 12/11 칸반 47: 매점과 크기 통일 */,bb.max.x,0,c.z);shTo(_mCafe,0,1.55-(bb.max.z-c.z)*LOBBY_K*.06/* 커진 만큼 계단 쪽으로 — 매점 쪽 끝은 그대로 */-.08/* 12/01: 벽 중앙 정렬 */)}/* Art Pass 05: same +.90m as shop */qaCounterDepth(_mCafe);/* 12/11 칸반 47(Figma 배치도): 카페를 계단에서 떼어 입구 쪽으로 */{const bb=new THREE.Box3();for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(!o.isSprite&&!o.isLight&&!(o.userData&&o.userData.legs)&&!o.name)bb.expandByObject(o)}if(!bb.isEmpty())shTo(_mCafe,0,13.05-bb.max.z)/* 매점 쪽 끝을 z 13.05 에(Figma 카페 상자 아래 끝) — 매점(13.6~)과 0.55m 간격 */}
 /* 12/19 프리뷰: 블렌더 카페 media/models/cafe.glb — 로드에 성공하면 기존 코드 카페(_mCafe)의 정적 지오메트리만 숨기고 같은 자리에 모델을 놓는다. 로드 실패 시 기존 코드 카페 그대로(대체 경로). 직원 미스 콜레트·누름 hitbox·__STPT.cafe·OBS 충돌은 그대로. */
 {const _co=[],_ch=[];for(let i=_mCafe[0];i<S.children.length;i++){const o=S.children[i];if(o.isLight||(o.userData&&(o.userData.act||o.userData.legs)))_ch.push(o);else _co.push(o)}
- if(window.cineModel)cineModel('cafe').then(m=>{if(!m)return;try{
-  const K=1,KY=1,PX=8.78+.05-K*1.859,PZ=10.74,X0=PX-K*1.385;/* 12/20 최종 통합: K=.85,KY=.935 → 원본 1:1(K=1,KY=1 · 가로 약 3.3m) · PX: 뒤판(local z -1.859)을 우측 벽 안쪽 면(x 8.78)에 5cm 묻힘 · PZ: 기존 카운터 중심 z 10.74 · X0: 모델 정면(local z 1.385) → x 5.586 */
+ if(window.cineModel)cineModel('cafe_rendezvous').then(m=>{if(!m)return;try{
+  const K=1,KY=1,PX=8.78+.05-1.16,PZ=10.74,X0=PX-1.2;/* 12/20: cafe_rendezvous.glb(보관소 12/20 06:14) — 뒷면 local z -1.16 을 우측 벽(x 8.78)에 5cm 묻고, 카운터 앞면 local z 1.2 → x 6.47. 가로 3.5 · PZ 10.74 중심 *//* 12/20 최종 통합: K=.85,KY=.935 → 원본 1:1(K=1,KY=1 · 가로 약 3.3m) · PX: 뒤판(local z -1.859)을 우측 벽 안쪽 면(x 8.78)에 5cm 묻힘 · PZ: 기존 카운터 중심 z 10.74 · X0: 모델 정면(local z 1.385) → x 5.586 */
   _co.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});/* 장면에서 빼고 숨김 — QA106 정적 병합(2.5초 뒤)이 숨긴 원본까지 합쳐 다시 보여 주는 것을 막음 */
   try{if(window.QA106_GROUPS&&window.QA106_GROUPS.some(G=>!G.dead&&G.list.some(o=>_co.indexOf(o)>=0)))window.qa106Undo()}catch(e){}
-  const _mc=new Map(),_fm=src=>{if(_mc.has(src))return _mc.get(src);const nm=src.name||'';let c=src.color?src.color.clone():new THREE.Color(1,1,1);const ro=src.roughness!=null?src.roughness:.6;let m;
-   /* wood_r·wood_rd 는 블렌더 절차 노이즈 재질이라 glb 에 색이 빠져 흰색(기본값)으로 온다 → lib.py 의 wood() 색(짙은쪽~밝은쪽 사이)으로 채움 */
-   if(nm==='wood_r')c.setRGB(.375,.145,.062);else if(nm==='wood_rd')c.setRGB(.275,.098,.04);/* 12/20 최종 통합 톤 보정: 짙은 갈색 → 한 톤 밝고 따뜻한 월넛(옛 wood_r .30,.074,.022 / wood_rd .205,.048,.014) */
-   else if(nm==='stone_c')c.setRGB(.585,.505,.405);/* 12/20 최종 통합 톤 보정: 회갈색 상판 → 밝은 웜 베이지(옛 .392,.310,.254) */
-   if(nm==='glass'){m=new THREE.MeshPhongMaterial({color:new THREE.Color(.93,.96,.97),transparent:true,opacity:.16,shininess:110,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide})}/* 12/20 최종 통합: 맑은 유리(opacity .22→.16 · 더 밝은 반사) */
-   else{m=ro>=.75?new THREE.MeshLambertMaterial({color:c}):new THREE.MeshPhongMaterial({color:c,shininess:Math.round((1-ro)*48),specular:(nm==='gold_c'?0x7a5a22:(nm==='steel_c'||nm==='frame_c')?0x77726a:0x1a1512)});if(nm==='gold_c'){m.color.multiplyScalar(.92);m.emissive=c.clone().multiplyScalar(.06)}m.side=THREE.DoubleSide}
-   _mc.set(src,m);return m};
-  const root=m.root;root.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(_fm):_fm(o.material)});
-  root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
+  /* 모델 자체 재질 그대로(코드로 덮어쓰지 않음) */
+  const root=m.root;
+  try{cineMetalFix(root);cineWoodTint(root,[2.6,2.8,2.5],/^walnut/)}catch(e){}root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
   /* 직원은 새 카운터 안(ㅁ자 안쪽 바닥 y=0)으로 — 예전 0.3 단 없음 */
-  const st=VSTAFF.cafe,sx=PX+K*.05,sz=PZ+K*.15;if(st){st.position.set(sx,0,sz);st.userData.floorOffset=0;st.rotation.y=-Math.PI/2}
+  const st=VSTAFF.cafe,sx=PX+.1,sz=PZ;/* 통로(뒤 진열장 앞면 -0.76 ~ 카운터 뒷면 0.6) 가운데 */if(st){st.position.set(sx,0,sz);st.userData.floorOffset=0;st.rotation.y=-Math.PI/2}
   /* 누름 영역: 새 모델의 카운터 앞면·직원 자리에 맞춤(동작·걸어갈 자리 pt 는 그대로) */
   const hbs=_ch.filter(o=>o.userData&&o.userData.act);
-  if(hbs[0]){const hb=hbs[0],w=K*.95,h=1.32,d=K*3.52;hb.geometry=new THREE.BoxGeometry(w,h,d);hb.position.set(X0+w/2,h/2,PZ)}
+  if(hbs[0]){const hb=hbs[0],w=K*.95,h=1.32,d=K*3.5;hb.geometry=new THREE.BoxGeometry(w,h,d);hb.position.set(X0+w/2,h/2,PZ)}
   if(hbs[1]){const hb=hbs[1];hb.geometry=new THREE.BoxGeometry(1,2.1,1);hb.position.set(sx,1.05,sz)}
  }catch(e){console.warn('cafe glb',e)}})}
 /* 카페와 매점 사이 벽등 */{const z=13.39/* 12/11 칸반 47: 옮긴 두 가게 사이 간격 가운데 */;sconce(LW-.24,3.0,z,-Math.PI/2,2);halo(LW-.54,3.25,z,0xffe3c2,1.3,.4);const lamp=new THREE.PointLight(0xffe3c2,.16,5,2);lamp.position.set(LW-.55,3.22,z);S.add(lamp);}
@@ -4249,7 +4279,8 @@ if(window.cineModel)cineModel('borne').then(m=>{if(!m)return;try{
   for(let i=0;i<6;i++){const n=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),brass);n.position.set(k*(W/2-.15),.2+i*.075,D/2+.012);g.add(n)}});
  for(let i=0;i<=40;i++){const n=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),brass);n.position.set(-W/2+.04+(W-.08)*i/40,.16,D/2+.008);g.add(n)}/* 황동 징 */
  for(let j=0;j<3;j++)for(let i=0;i<(j%2?8:9);i++){const bt=new THREE.Mesh(new THREE.SphereGeometry(.017,8,6),lea);bt.position.set(-(W-.5)/2+.06+(i+(j%2?.5:0))*((W-.62)/8),.47+j*.13,-D/2+.255);g.add(bt)}/* 단추 */
- [-.72,0,.72].forEach(o=>{const cu=rb(.7,.15,.64,o,.44,.08,lea,.06);const sx=x+Math.cos(rot)*o,sz=z-Math.sin(rot)*o;addSpot({x:sx,y:0,z:sz,rot,zone,kind:'sofa',taken:null},cu)});}
+ [-.72,0,.72].forEach(o=>{const cu=rb(.7,.15,.64,o,.44,.08,lea,.06);const sx=x+Math.cos(rot)*o,sz=z-Math.sin(rot)*o;addSpot({x:sx,y:0,z:sz,rot,zone,kind:'sofa',taken:null},cu)});
+}
  const wood=new THREE.MeshPhongMaterial({color:0x6b3f22,shininess:60,specular:0x3a2414}),tx=TX_,tz=Z_;const top=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.045,40),wood);top.scale.set(.62,1,1);top.position.set(tx,.42,tz);S.add(top);
  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.022,.012,.4,10),wood);l.position.set(tx+a*.17,.2,tz+b*.3);l.rotation.z=a*.12;l.rotation.x=-b*.12;S.add(l)});
  const ash=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.03,20),new THREE.MeshPhongMaterial({color:0xc9a24a,shininess:90}));ash.position.set(tx,.458,tz-.12);S.add(ash);
@@ -4315,7 +4346,7 @@ setTimeout(cutBuild,0);
 /* Increase only lobby fixture output by ten percent; hall/club lighting stays independent. */
 S.children.forEach(o=>{if(o.isLight&&!o.isHemisphereLight&&!o.isDirectionalLight&&!HSET.has(o)&&Math.abs(o.position.x)<=LW+.5&&o.position.z>=LB-.5&&o.position.z<=LD+.5){o.intensity*=.8676635;o.color.setHex(0xffeed8);if(o.userData.i!=null)o.userData.i*=.8676635}});
 /* Neutral white lobby sources and visible bulb/halo surfaces. */
-window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(0xb99e82);dl.color.setHex(LOBBY_DC);
+window.QA258W=true;HEMI.color.setHex(LOBBY_HC);HEMI.groundColor.setHex(0x9c948c);dl.color.setHex(LOBBY_DC);
 S.children.forEach(root=>{if(HSET.has(root)||root===me)return;root.traverse(o=>{if(!o.material||(!o.isMesh&&!o.isSprite))return;const pos=o.getWorldPosition(new THREE.Vector3());if(Math.abs(pos.x)>LW+.5||pos.z<LB-.5||pos.z>LD+.5||pos.y<2.3)return;const m=o.material;if(Array.isArray(m)||!m.color)return;const c=m.color;if((m.isMeshBasicMaterial||m.isSpriteMaterial)&&c.r>.7&&c.g>.48&&c.b<c.g*.91){o.material=m.clone();o.material.color.setHex(0xffe3c2)}})});
 /* Club-only warm, dimmed atmosphere. */
 CLUBG.forEach(o=>{if(o.isLight){o.color.setHex(0xffd9b3);o.intensity*=.85;if(o.userData.i!=null)o.userData.i*=.85}});
@@ -7104,7 +7135,7 @@ function cine304Hold(c,t){const S_=typeof ACTOR_SESSION!=='undefined'?ACTOR_SESS
 </script>
 <script id="cine326-tone">/* 326(12/16 16:47 서인님 「샹들리에 · 벽등과 그 주변은 빼고 공간 전체 조명색을 절반 덜어내기」 → 결정: 로비 전체(살롱 · 라운지 · 카페)의 전체빛(반구광) · 방향광의 누런 색만 절반 덜기 · 밝기는 그대로 · 상영관은 그대로).
    점광(샹들리에 · 벽등 · 탁상등)은 손대지 않아 그 주변은 지금 색 그대로. 메인 화면을 그릴 때만 바꾸고 그린 뒤 되돌려 다른 조명 코드와 미리보기에는 영향 없음 */
-(function(){if(typeof S==='undefined'||typeof THREE==='undefined')return;const K=0,sv=[],L=[];/* 12/20: 460 웜톤(12/20)에서는 누런 기 절반 줄이기(326 K=.5)를 적용하지 않음 — K .5→0 */
+(function(){if(typeof S==='undefined'||typeof THREE==='undefined')return;const K=.5,sv=[],L=[];
  const desat=c=>{const y=.2126*c.r+.7152*c.g+.0722*c.b;c.r+=(y-c.r)*K;c.g+=(y-c.g)*K;c.b+=(y-c.b)*K};
  const lights=()=>{if(L.length)return L;S.traverse(o=>{if(o.isHemisphereLight||o.isDirectionalLight||o.isPointLight)L.push(o)});return L}/* 328(12/16 18:11 서인님 「로비 조명 노란 끼 절반」 → 샹들리에 · 벽등 · 탁상등(점광) 빛도 같은 방식으로 절반) */;
  const ob=S.onBeforeRender,oa=S.onAfterRender;
@@ -7220,107 +7251,24 @@ if(window.cineModel)cineModel('lobby_shell').then(m=>{if(!m)return;const parts=[
   if(/glass/.test(o.name)){/* 유리 한 덩어리를 벽별로 나눔: 창문 벽 유리는 바깥이 없어 낮빛을 내는 불투명 유리, 정문 유리는 거리가 비치는 투명 유리 */
    o.updateMatrixWorld(true);o.geometry.applyMatrix4(o.matrixWorld);o.position.set(0,0,0);o.quaternion.set(0,0,0,1);o.scale.set(1,1,1);const g=o.geometry,p=g.attributes.position,ix=g.index?Array.from(g.index.array):[...Array(p.count).keys()],W=[],E=[];for(let k=0;k<ix.length;k+=3){(p.getX(ix[k])<-8&&p.getZ(ix[k])<19.5?W:E).push(ix[k],ix[k+1],ix[k+2])}
    if(W.length){const gw=g.clone();gw.setIndex(W);const mw=new THREE.Mesh(gw,new THREE.MeshBasicMaterial({color:0xe3ebef}));mw.name='glass_shell_west';mw.position.x=.02/* 유리를 창틀 안쪽 깊이로(뒤판과 겹쳐 깜빡이지 않게) */;S.add(mw)}g.setIndex(E);o.material=new THREE.MeshBasicMaterial({color:0xb9c6cf,transparent:true,opacity:.3,depthWrite:false})}
-  else{if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=LP_mat(t,1,{roughness:.9},.42,1);o.material.userData.tile=null}
+  else{if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}/* 12/20 서인님: 벽 자체 발광 .58→.22 · 조명 받는 비율 .42→.75 — 실제 조명·그림자가 먹게. 색 = 따뜻한 버터 크림(B 를 낮춤) */o.material=LP_mat(t,1,{roughness:.9},.75,1);o.material.color.setRGB(.75,.75*.95,.75*.76);o.material.emissive.setRGB(.22,.22*.945,.22*.70);o.material.userData.tile=null}
   o.matrixAutoUpdate=true;S.add(o)});
  try{LP_atmos()}catch(e){}try{if(typeof cutBuild==='function')cutBuild()}catch(e){}});
 /* 08 매표소 교체(12/19 12:41 서인님 「응, 교체해줘」) — 참고 그림(아이템 카탈로그의 BILLETTERIE)을 재서 만든 블렌더 모델 media/models/booth_billetterie.glb.
    가로 2.4 · 깊이 1.18 · 처마 2.06 · 카운터 0.83(캐릭터 키 1.7 기준). 벽과 같은 재질(LP_mat) — 로비 조명 · 관리자 밝기를 그대로 받는다.
    덧대지 않고 교체: 옛 둥근 유리 부스의 보이는 조각(몸통 · 유리 · 글자 · 발권기 · 책상 · 의자 다리)은 장면에서 빼고, 눌렀을 때 동작(보이지 않는 누름 영역)과 매표원은 그대로.
    매표원은 새 부스 안 낮은 의자에 앉는다(창구 높이에 상반신이 보이게 의자 높이 1.0 → 0.45). 모델이 없으면 옛 부스 그대로. */
-if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const it=LAYI.find(i=>i.id==='booth'),st=window.BOOTHST;if(!it||it.del||!st)return;
+if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=LAYI.find(i=>i.id==='booth'),st=window.BOOTHST;if(!it||it.del||!st)return;
  S.updateMatrixWorld(true);const bb=new THREE.Box3(),drop=o=>{if(o.parent)o.parent.remove(o)};let seat=null;
  it.objs.forEach(e=>{const o=e.o;if(o===st||o.isSprite||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;bb.expandByObject(o);const P=o.geometry&&o.geometry.parameters;if(o.isMesh&&P&&P.radiusTop===.23&&P.height===.055)seat=o});
- if(bb.isEmpty()||!seat)return;const cz=seat.position.z,cx=Math.max(bb.min.x,-LW+.2)+.2+.64,sx=cx-.14;
+ if(bb.isEmpty()||!seat)return;const cz=seat.position.z,cx=Math.max(bb.min.x,-LW+.2)+.2+1.2/* 새 매표소(billetterie_v2 가로 3.10 · 깊이 2.51): 뒷면이 옛 부스 뒷면 자리에 오게 */,sx=cx-.14;
  it.objs.forEach(e=>{const o=e.o;if(o===st||o===seat||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;/* 누름 영역 */drop(o)});
- const root=m.root;root.traverse(o=>{if(!o.isMesh)return;const t=o.material.map;if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}o.material=LP_mat(t,1,{roughness:.8},.42,1);o.material.userData.tile=null});
+ const root=m.root;/* 모델 자체 재질 그대로(12/20 보관소 최신판 58b7af8: 지붕 + 호두나무·대리석·크림 패널 텍스처) */cineMetalFix(root);cineWoodTint(root,[1.9,2.1,2.1],/walnut/);
  root.position.set(cx,0,cz);root.rotation.y=Math.PI/2;S.add(root);root.userData._lay=seat.userData._lay;it.objs.push({o:root,p:root.position.clone().sub(new THREE.Vector3(it.dx||0,0,it.dz||0)),q:root.quaternion.clone()});
  const dy=.45-seat.position.y;seat.position.x=sx;seat.position.y=.45;const se=it.objs.find(e=>e.o===seat);if(se){se.p.x=sx-(it.dx||0);se.p.y=.45}
  st.position.y+=dy;if(st.userData.floorOffset!=null)st.userData.floorOffset+=dy;if(st.userData.home){st.userData.home.y+=dy}
  try{LP_atmos()}catch(e){}try{if(typeof cutBuild==='function')cutBuild()}catch(e){}});
 }catch(e){console.warn('shell1965-textures',e)}})();
-</script>
-<script id="cine460-light-filmic">/* 460 조명 시험(12/19 서인님: 노란 셀로판지 → 세련된 웜화이트 + 그림자): ACESFilmic 톤매핑·노출과 PCFSoft 그림자 스위치는 renderer 생성부, 중립 웜화이트 색·강도는 LOBBY_HC/LOBBY_DC/LOBBY_HEMI/LOBBY_DL 에서 바꿈.
-   이 스크립트는 ① 경량 프로시저럴 스튜디오 환경 큐브(외부 CDN 없음)를 로비의 황동·유리·가죽·금속(Phong) 재질 반사로 얹고 ② 주 방향광 dl 에 부드러운 접지 그림자(PCFSoft · 1024)를 켜서 로비 바닥·벽이 그림자를 받고 가구·캐릭터·cafe.glb·매표소가 그림자를 드리우게 한다.
-   위치·모델·재질 색·동작은 그대로. 문제가 생기면 이 스크립트와 renderer 3줄만 되돌리면 원래 조명. */
-(function(){try{
- if(typeof THREE==='undefined'||typeof R==='undefined'||typeof S==='undefined'||typeof dl==='undefined')return;
- var V=new THREE.Vector3(),B3=new THREE.Box3(),SZ=new THREE.Vector3(),CT=new THREE.Vector3();
- /* ---------- ① 가벼운 반사 환경맵: 순수 프로시저럴 스튜디오 환경 큐브(외부 CDN 없음) ----------
-   r128 MeshPhongMaterial 은 PMREM(CubeUV) 텍스처에서 프래그먼트 문법 오류가 나서(CubeUV 반사는 Standard 재질 전용) 6면 큐브 텍스처로 굽는다. */
- var ENV=null;
- try{
-  var S6=64,HDR=function(r,g,b){var c=new THREE.Color();c.setRGB(r,g,b);return c};
-  var cf=function(bg,strips){var cv=document.createElement('canvas');cv.width=cv.height=S6;var c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,S6,S6);if(strips)strips.forEach(function(q){c.fillStyle=q[0];c.fillRect(q[1],q[2],q[3],q[4])});return cv};
-  /* 면 순서: +x(창가 냉색) · -x(벽+벽등) · +y(천장 조명 패널) · -y(바닥) · +z(앞벽) · -z(뒷벽) */
-  var faces=[
-   /* 12/20 웜톤 보정: 창가 청회색 #8e9aa6 제거 → 따뜻한 크림/호박 스튜디오 반사 */
-   cf('#b6a488',[['#e2c9a0',6,10,52,28]]),
-   cf('#c0aa8b',[['#f0c98f',12,14,10,24],['#f0c98f',42,14,10,24]]),
-   cf('#eedfc8',[['#fff8ea',6,6,20,20],['#fff8ea',38,6,20,20],['#ffefd6',6,40,52,18]]),
-   cf('#62533f'),
-   cf('#b5a183',[['#ffe9c8',16,6,32,14]]),
-   cf('#9d8b71')
-  ];
-  var cube=new THREE.CubeTexture(faces);cube.needsUpdate=true;
-  ENV=cube;
- }catch(e){console.warn('460 env',e)}
- var N_ENV=0,N_CAST=0,N_RECV=0;
- function inLobby(o){o.getWorldPosition(V);return V.x>-11&&V.x<11&&V.z>-14&&V.z<22}
- function envFor(root){
-  if(!ENV||!root||!root.traverse)return;
-  root.traverse(function(o){
-   if(!o.isMesh||!o.material||!inLobby(o))return;
-   var ms=Array.isArray(o.material)?o.material:[o.material];
-   ms.forEach(function(m){
-    if(!m||!m.isMeshPhongMaterial||m.envMap)return;
-    var glass=m.transparent&&m.opacity<.7;
-    var metal=!!(m.userData&&m.userData.metal)||m.shininess>=24;
-    var leather=!glass&&m.shininess>=12;
-    if(!(glass||metal||leather))return;
-    m.envMap=ENV;
-    if(glass){m.combine=THREE.AddOperation;m.reflectivity=.42}
-    else{m.combine=THREE.MultiplyOperation;m.reflectivity=metal?.5:.36}/* r128 Phong 은 envMapIntensity 대신 reflectivity 로 세기 조절(0.35~0.55) */
-    m.needsUpdate=true;N_ENV++;
-   });
-  });
- }
- /* ---------- ② 부드러운 접지 그림자 ---------- */
- var SHADOW_ON=false;
- function shadowSetup(){
-  if(SHADOW_ON)return;
-  dl.castShadow=true;
-  var sc=dl.shadow.camera;
-  sc.left=-18;sc.right=18;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=65;sc.updateProjectionMatrix();
-  dl.shadow.mapSize.set(1024,1024);
-  dl.shadow.bias=-0.0006;dl.shadow.normalBias=0.02;
-  SHADOW_ON=true;
- }
- function shadowFor(root){
-  if(!root||!root.traverse)return;
-  root.traverse(function(o){
-   if(!o.isMesh||!o.material||!inLobby(o))return;
-   var m=Array.isArray(o.material)?o.material[0]:o.material;
-   if(!m||m.visible===false)return;
-   if(m.colorWrite===false||(m.transparent&&m.opacity<.35)||m.isMeshBasicMaterial||m.isSpriteMaterial){o.castShadow=false;return}
-   if(!o.receiveShadow){o.receiveShadow=true;N_RECV++}
-   if(o.castShadow)return;
-   B3.setFromObject(o);if(B3.isEmpty())return;B3.getSize(SZ);B3.getCenter(CT);
-   var big=Math.max(SZ.x,SZ.y,SZ.z);
-   /* 큰 구조물(벽·천장·슬라브)과 2층 높이의 것(샹들리에·천장등)은 드리우지 않음 — 접지 그림자는 바닥 가까이의 가구·캐릭터·모델만 */
-   if(big>5.2||big<.14||CT.y>4.5||B3.min.y>4.3)return;
-   o.castShadow=true;N_CAST++;
-  });
- }
- function decorate(root){try{envFor(root)}catch(e){}try{shadowFor(root)}catch(e){}}
- window.__L460_decorate=decorate;/* 최종 통합: 살롱 문 등 나중에 따로 붙는 모델도 같은 규칙으로 */
- try{shadowSetup();decorate(S)}catch(e){console.warn('460 decorate',e)}
- /* ③ 로비 1층 바닥(대리석 체커)의 자체 발광 비중을 낮춘다: 자체 발광 58% + 조명 반영 42% → 42% + 58%. 셀로판지처럼 납작하게 떠 보이던 바닥이 방향광 그림자를 받고 체커 무늬 대비도 살아난다. 밝기·색온도 관리자(LP_atmos)와 맞도록 userData.lp 도 함께 갱신 */
- try{var FLIT=.58;[[typeof fL0!=='undefined'?fL0:null,typeof fL0b!=='undefined'?fL0b:null]].forEach(function(pair){pair.forEach(function(fl_){if(!fl_||!fl_.material)return;var m=fl_.material;m.color.setScalar(FLIT);if(m.emissive)m.emissive.setScalar(1-FLIT);if(m.userData.lp){m.userData.lp.c=m.color.clone();m.userData.lp.e=m.emissive?m.emissive.clone():new THREE.Color(0,0,0)}m.needsUpdate=true})})}catch(e){console.warn('460 floor',e)}
- /* 나중에 붙는 모델(cafe.glb · booth_billetterie.glb · lobby_shell.glb · salle1_door.glb · 새 캐릭터)도 같은 규칙으로 */
- try{var _add=S.add;S.add=function(){var r=_add.apply(this,arguments);for(var i=0;i<arguments.length;i++){try{decorate(arguments[i])}catch(e){}}return r}}catch(e){}
- [900,2600,6000,12000,20000,30000].forEach(function(ms){setTimeout(function(){decorate(S)},ms)});
- window.__L460={env:!!ENV,mats:N_ENV,cast:N_CAST,recv:N_RECV,tone:R.toneMapping,exposure:R.toneMappingExposure};
-}catch(e){console.warn('460 light',e)}})();
 </script>
 <script id="salon-fixes-20261220">/* 12/20 서인님: 살롱 수정 묶음 — ① 책장(TRAP)→아지트 진입(문이 살롱 벽 마감에 묻히던 문제, 위 TRAP 위치 참고) ② 살롱 위쪽 2층 틈새 마감 ③ 살롱 원목 패널 → 로비 월넛 톤(살롱 블록 SALK/SALDK) ④ 조명 앵커 프로토타입(window.CINE_LIGHT_ANCHORS) */
 (function(){try{
@@ -7336,69 +7284,7 @@ if(window.cineModel)cineModel('booth_billetterie').then(m=>{if(!m)return;const i
  boxAt(CL,GW,1.66,.26,WM,GCX,4.77,-3.93,'salon-gap-closure-mat');/* x -9.0~-1.7 · y 3.94~5.60 · z -4.06~-3.80 (보·천장과 겹치게 잡아 틈 0) */
  boxAt(CL,GW,.11,.05,WD,GCX,4.14,-3.775,'salon-gap-closure-base');/* 보 상단 걸레받이 띠 y 4.085~4.195 */
  boxAt(CL,GW,.12,.06,WD,GCX,5.30,-3.77,'salon-gap-closure-crown');/* 천장 몰딩 띠 y 5.24~5.36 */
- /* ---------- ④ 조명 앵커 프로토타입 ----------
-  포토로타입 자리표시자: 대략 크기·위치만. window.CINE_LIGHT_ANCHORS 각 항목 name(proto_wall_sconce_* / proto_chandelier_*)을
-  그대로 .glb 모델로 바꿔 끼우면 됨. 무거운 실시간 PointLight 는 추가하지 않고 발광 재질(emissive / MeshBasic)만 사용. */
- const BRASS_A=new THREE.MeshPhongMaterial({color:0xb8893a,shininess:70,specular:0x6a5426,emissive:0x2a1c08});
- const OPAL_DS=new THREE.MeshPhongMaterial({color:0xfff0da,emissive:0xc9a676,shininess:14,specular:0x554433,side:THREE.DoubleSide});
- const BULB_B=new THREE.MeshBasicMaterial({color:0xfff3dc});
- const WX=LW-.40,WZ=BF+.03,BZ=LB+.21,SY1=3.62,SYD=3.42,SY2=6.35;
- const ZW1=[5.0,8.6,13.4,17.0],ZW2=[-2.95,0.05],AS=[];
- const addS=(name,x,y,z,ry,note,opt)=>{const a={kind:'sconce',name,x:+x.toFixed(3),y:+y.toFixed(3),z:+z.toFixed(3),ry:+ry.toFixed(4),note};if(opt)Object.assign(a,opt);AS.push(a)};
- ZW1.forEach((z,i)=>{addS('proto_wall_sconce_west1_'+i,-WX,SY1,z,Math.PI/2,'1F 서쪽 벽 몰딩 칸 중앙');addS('proto_wall_sconce_east1_'+i,WX,SY1,z,-Math.PI/2,'1F 동쪽 벽 몰딩 칸 중앙')});
- addS('proto_wall_sconce_salle1_L',-2.45,SYD,WZ,0,'SALLE 1 문 왼쪽');
- addS('proto_wall_sconce_salle1_R',2.45,SYD,WZ,0,'SALLE 1 문 오른쪽');
- addS('proto_wall_sconce_salon_L',-8.27,SYD,WZ,0,'SALON 문 왼쪽 — 새 살롱 입구 벽(폭 3.66 문틀 밖 왼쪽 벽 중앙)',{needWall:1});/* 12/20 최종 통합: 옛 x -7.55 는 3.66m 문틀 안 → 벽 조각(x -8.8~-7.73) 중앙 -8.27 로 비킴 */
- addS('proto_wall_sconce_salon_R',-3.53,SYD,WZ,0,'SALON 문 오른쪽 — 새 살롱 입구 벽(폭 3.66 문틀 밖 오른쪽 벽 중앙)',{needWall:1});/* 12/20 최종 통합: 옛 x -4.25 는 3.66m 문틀 안 → 벽 조각(x -4.07~-3.0) 중앙 -3.53 로 비킴 */
- addS('proto_wall_sconce_salle2_L',-2.15,SY2,BZ,0,'2F SALLE 2 문 왼쪽');
- addS('proto_wall_sconce_salle2_R',2.15,SY2,BZ,0,'2F SALLE 2 문 오른쪽');
- ZW2.forEach((z,i)=>{addS('proto_wall_sconce_west2_'+i,-WX,SY2,z,Math.PI/2,'2F 서쪽 벽 패널 중앙');addS('proto_wall_sconce_east2_'+i,WX,SY2,z,-Math.PI/2,'2F 동쪽 벽 패널 중앙')});
- const addC=(name,x,z,drop,note)=>AS.push({kind:'chandelier',name,x:+x.toFixed(3),y:8.8,z:+z.toFixed(3),ry:0,drop,note});
- [4.4,11.0,17.6].forEach((z,i)=>addC('proto_chandelier_main_'+(i+1),0,z,2.25,'로비 메인 천장(대칭 3)'));
- [-3.6,3.6].forEach((x,i)=>addC('proto_chandelier_mezz_'+(i+1),x,-0.9,2.45,'2층 메자닌 천장(좌우 대칭 2)'));
- window.CINE_LIGHT_ANCHORS=AS;
- const wallExists=(x,y,z)=>{try{const rc=new THREE.Raycaster(new THREE.Vector3(x,y,z+.6),new THREE.Vector3(0,0,-1),0,1.0);rc.camera=C/* 12/20 최종: rc.camera=null 이면 스프라이트에서 Sprite.raycast 가 던져 wallExists 가 항상 false 였음 */;const hs=rc.intersectObjects(S.children,true);return hs.some(h=>h.object&&h.object.isMesh&&h.object.material&&h.object.material.visible!==false&&!(h.object.userData&&(h.object.userData.act||h.object.userData.proto)));}catch(e){return false}};
- /* 12/20 추가(서인님 「따뜻한 포인트광·비네트 부재」): 앵커마다 은은한 웜톤 방사형 글로우 스프라이트(#ffd79a · AdditiveBlending · depthWrite:false · opacity .28~.38) — 무거운 점광은 늘리지 않음 */
- const GLOW_S=new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false});
- const GLOW_C=new THREE.SpriteMaterial({map:haloTex,color:0xffd79a,transparent:true,opacity:.31,blending:THREE.AdditiveBlending,depthWrite:false});
- const buildSconce=a=>{const g=new THREE.Group();g.name=a.name;g.userData.anchor=a;g.userData.proto='wall_sconce';g.position.set(a.x,a.y,a.z);g.rotation.y=a.ry;S.add(g);
-  /* 12/20 최종(서인님): 「자리 잡아놓은 조명이 말도 안되게 작아」 → 벽등 전체 1.6배(기존 0.39×0.24m → 약 0.62×0.38m) */g.scale.setScalar(1.6);
-  const gl=new THREE.Sprite(GLOW_S);gl.position.set(0,.09,.13);gl.scale.set(1.05,1.05,1);gl.renderOrder=8;gl.name=a.name+'_glow';g.add(gl);
-  const bp=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.026,20),BRASS_A);bp.rotation.x=Math.PI/2;bp.position.z=.013;g.add(bp);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.05,12),BRASS_A);hub.rotation.x=Math.PI/2;hub.position.z=.05;g.add(hub);
-  [-1,1].forEach(s=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.15,.015),BRASS_A);arm.position.set(s*.045,0,.085);arm.rotation.z=-s*.62;g.add(arm);
-   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.012,12),BRASS_A);foot.position.set(s*.135,.02,.115);g.add(foot);
-   const cup=new THREE.Mesh(new THREE.CylinderGeometry(.062,.038,.10,14,1,true),OPAL_DS);cup.position.set(s*.135,.075,.115);g.add(cup);
-   const bl=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),BULB_B);bl.position.set(s*.135,.095,.115);g.add(bl)});
-  return g};
- const buildChandelier=a=>{const g=new THREE.Group();g.name=a.name;g.userData.anchor=a;g.userData.proto='chandelier';g.position.set(a.x,a.y,a.z);g.rotation.y=a.ry||0;S.add(g);
-  /* 12/20 최종(서인님): 샹들리에 장식부(링·오팔 돔·5구 컵) 1.4배(지름 Ø1.10 → Ø1.54m). 줄 길이(drop)는 그대로라 매달린 높이는 유지 */
-  const L=a.drop||2.2,FX=1.4;
-  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,.10,16),BRASS_A);cap.position.y=-.05;g.add(cap);
-  const ch=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,L-.24,6),BRASS_A);ch.position.y=-L/2+.02;g.add(ch);
-  const fx=new THREE.Group();fx.position.y=-L;fx.scale.setScalar(FX);g.add(fx);
-  const gl=new THREE.Sprite(GLOW_C);gl.position.set(0,.12,0);gl.scale.set(2.0,2.0,1);gl.renderOrder=8;gl.name=a.name+'_glow';fx.add(gl);
-  const hub=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),BRASS_A);hub.position.y=.10;fx.add(hub);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.03,10,40),BRASS_A);ring.rotation.x=Math.PI/2;fx.add(ring);
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(.23,20,12,0,Math.PI*2,0,Math.PI*.5),OPAL_DS);dome.rotation.x=Math.PI;dome.position.y=.02;fx.add(dome);
-  for(let i=0;i<5;i++){const t=i/5*Math.PI*2,cx=Math.cos(t)*.52,cz=Math.sin(t)*.52;
-   const sp=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.02),BRASS_A);sp.position.set(cx*.5,.02,cz*.5);sp.rotation.y=-t;fx.add(sp);
-   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.012,12),BRASS_A);foot.position.set(cx,.03,cz);fx.add(foot);
-   const cup=new THREE.Mesh(new THREE.CylinderGeometry(.065,.042,.13,14,1,true),OPAL_DS);cup.position.set(cx,.105,cz);fx.add(cup);
-   const bl=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),BULB_B);bl.position.set(cx,.125,cz);fx.add(bl)};
-  return g};
-AS.forEach(a=>{try{if(a.kind==='sconce'){if(a.needWall&&!wallExists(a.x,a.y,a.z)){a.skipped=true;return}buildSconce(a)}else buildChandelier(a)}catch(e){}});
- /* 12/20 최종 통합: 새 로비 벽(lobby_shell.glb — 살롱 입구 벽)은 비동기 로드라 이 스크립트 평가 시점엔 아직 없다. 벽이 붙은 뒤 필요 벽 감지 앵커를 다시 확인해 만든다(최대 30초). */
- const buildNeed=()=>AS.forEach(a=>{if(!(a.kind==='sconce'&&a.needWall&&a.skipped))return;if(!wallExists(a.x,a.y,a.z))return;a.skipped=false;try{buildSconce(a)}catch(e){}});
- if(AS.some(a=>a.needWall&&a.skipped)){let tries=0;const iv=setInterval(()=>{tries++;try{buildNeed()}catch(e){}if(!AS.some(a=>a.needWall&&a.skipped)||tries>60)clearInterval(iv)},500)}
- /* 기존 로비(1·2층) 벽·천장의 옛 코드 벽등(모양·빛 점) 숨김 — 새 앵커 자리표시자로 대체 */
- const inLobby=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2;
- const LGT=[];S.traverse(o=>{if(o.isPointLight)LGT.push(o)});
- const SPR=[];S.traverse(o=>{if(o.isSprite&&o.material&&o.material.map===haloTex)SPR.push(o)});
- (window.SCONCES||[]).forEach(g=>{const p=g.position;if(!inLobby(p)||g.userData.oldLobbyHidden)return;g.userData.oldLobbyHidden=1;g.visible=false;g.traverse(o=>{if(o.isLight)o.visible=false});
-  LGT.forEach(l=>{if(Math.hypot(l.position.x-p.x,l.position.z-p.z)<1.0&&Math.abs(l.position.y-p.y)<1.3){l.visible=false;if(window.QA95&&QA95.off)QA95.off.add(l)}});
-  SPR.forEach(sp=>{if(Math.hypot(sp.position.x-p.x,sp.position.z-p.z)<.8&&Math.abs(sp.position.y-p.y)<.8)sp.visible=false})});
- window.SALON_FIXES={closure:CL,anchors:AS,hideOldSconces:(window.SCONCES||[]).filter(g=>g.userData.oldLobbyHidden).length};
+ window.SALON_FIXES={closure:CL};
 }catch(e){console.warn('salon-fixes-20261220',e)}})();
 </script>
 <script id="lobby-final-unified-20261220">/* 12/20 최종 통합: 클로드 리사이즈 살롱 문(media/models/salon_door.glb v2 — static_salon_frame · door_salon_L/R)을 새 살롱 개구부(x -5.9, z 2.0)에 장착한다.
@@ -7422,7 +7308,7 @@ AS.forEach(a=>{try{if(a.kind==='sconce'){if(a.needWall&&!wallExists(a.x,a.y,a.z)
    else if(nm==='brass_antique'){mm=new THREE.MeshPhongMaterial({color:c,shininess:72,specular:0x8a6a2e,emissive:c.clone().multiplyScalar(.07)});mm.userData.metal=1}
    else{const ro=src.roughness!=null?src.roughness:.5;mm=new THREE.MeshPhongMaterial({color:c,map:t,shininess:Math.round((1-ro)*44),specular:0x241a12});if(nm==='plaque_letters')mm.emissive=c.clone().multiplyScalar(.15)}
    mm.side=THREE.DoubleSide;_dc.set(src,mm);return mm};
-  m.root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(_df):_df(o.material)});
+  /* 12/20 4단계: 모델 자체 재질 그대로(코드 Phong 변환 제거) — 환경 큐브만 얹음 */try{cineMetalFix(m.root);cineWoodTint(m.root,[1.8,1.6,1.5],/./)}catch(e){}
   m.root.name='salon-door-glb';m.root.userData.salonDoor=1;m.root.position.set(DX,0,DZ);m.root.rotation.y=0;/* local +z(문 앞면)이 로비(+z) 쪽 */
   SD.left=ml;SD.right=mr;
   S.add(m.root);/* 460 조명 S.add 후크 → envMap·receiveShadow/castShadow 적용(유리 낱장은 opacity<.35 라 그림자 제외) */
@@ -7441,20 +7327,86 @@ AS.forEach(a=>{try{if(a.kind==='sconce'){if(a.needWall&&!wallExists(a.x,a.y,a.z)
  })(last);
 }catch(e){console.warn('lobby-final-unified',e)}})();
 </script>
-<script id="warm1965-lobby-20261220">/* 12/20 서인님: ① 옛 흰 구슬 샹들리에(qa13-crystal-chandelier) 메시 제거 → 새 proto_chandelier_* 만 남김. 안에 있던 따뜻한 점광 1개는 로비 중앙 샹들리에 아래 점광으로 유지(색 0xffd49e·1.25배)해 1·2층 조도가 꺼지지 않게 함.
-   ② 옛 천장 직부등(qa15-flush-ceiling-light — 새 proto_chandelier_* 와 자리가 겹침: z 4.3/4.4 · 11.2/11.0 · -1/-0.9) 메시만 숨기고 점광은 유지.
-   ③ 웜 다크 비네트 CSS 레이어(pointer-events:none · 중앙 투명 · 모서리 rgba(28,16,8,.22)) — 상영관(body.inhall)에서는 표시하지 않음. */
+<script id="lobby-items-glb-20261220">/* 12/20 서인님: 로비 아이템 교체(PR #60 기준) — billetterie_v2 · chandelier · sconce · stair · chesterfield.
+   ① cineLpConv: 질감 없는 단색 GLB 재질도 로비 재질(LP_mat · 관리자 밝기·색온도 적용)로 바꾸는 공용 변환(유리·발광은 별도).
+   ② 계단: 옛 코드 계단(window.STAIR_OLD)을 걷어내고 stair.glb(게임 좌표 그대로)를 얹는다. 이동 판정(ST · inStair · stairY · 보이지 않는 floors 면)은 그대로.
+   chesterfield 는 qa260Sofa, billetterie_v2 는 08 매표소 교체부에 있다. 모델이 없으면 모두 옛 형상 그대로. (12/20: 조명 · 벽 재질은 PR #60 이전 상태로 되돌림 — chandelier · sconce 교체 · 천장 정리 제거) */
 (function(){try{
- if(typeof S==='undefined'||typeof THREE==='undefined'||window.__WARM1965)return;
- const W={oldChandelier:0,oldFlush:0,centerLight:null,vignette:0};
- const cl=S.getObjectByName('warm-center-chandelier-light');
- if(cl){W.centerLight=cl;try{const p=(typeof LP_PLS!=='undefined'&&LP_PLS.find(q=>q.l===cl));if(p)p.c.setHex(0xffd49e);cl.intensity*=1.25;if(cl.userData&&cl.userData.i!=null)cl.userData.i*=1.25}catch(e){}}
- W.oldChandelier=1;/* 옛 흰 샹들리에 메시는 생성부(575행)에서 만들지 않음 */
- const hideFlush=()=>S.traverse(o=>{if(o.name!=='qa15-flush-ceiling-light')return;o.userData.oldCeilingHidden=1;o.traverse(c=>{if(c!==o&&!c.isLight&&c.visible!==false){c.visible=false;W.oldFlush++}})});
- hideFlush();setTimeout(hideFlush,1200);setTimeout(hideFlush,4000);/* 직부등 메시(그룹 내 모든 비-발광 자손 — 스프라이트 포함) 숨기고 점광은 유지 */
- try{if(!document.getElementById('cine-warm-vignette')){const st=document.createElement('style');st.textContent='#cine-warm-vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 46%,rgba(28,16,8,0) 52%,rgba(28,16,8,.07) 74%,rgba(28,16,8,.22) 100%)}body.inhall #cine-warm-vignette{display:none}';document.head.appendChild(st);
-  const v=document.createElement('div');v.id='cine-warm-vignette';v.setAttribute('aria-hidden','true');const cv=R.domElement;if(cv&&cv.parentNode===document.body)cv.insertAdjacentElement('afterend',v);else document.body.appendChild(v);W.vignette=1}}catch(e){}
- window.__WARM1965=W;
-}catch(e){console.warn('warm1965',e)}})();
+ window.cineLpConv=function(mat,lit){const n=mat.name||'',map=mat.map,em=mat.emissive&&(mat.emissive.r+mat.emissive.g+mat.emissive.b)>.1;
+  if(/glass/.test(n)&&!em){return new THREE.MeshBasicMaterial({color:0xdfe8e6,transparent:true,opacity:.22,depthWrite:false})}
+  if(em)return new THREE.MeshBasicMaterial({color:0xfff0cf});
+  if(map){if(R.outputEncoding===THREE.LinearEncoding)map.encoding=THREE.LinearEncoding;map.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);map.needsUpdate=true}
+  const m=LP_mat(map,1,{roughness:.8},lit,1);if(!map){m.color.copy(mat.color).multiplyScalar(lit);m.emissive.copy(mat.color).multiplyScalar(1-lit)}
+  m.userData.tile=null;delete m.userData.lp;return m};
+ /* ③ 12/20 보관소 최신본 교체 — 모델 자체 재질 그대로(코드로 덮어쓰지 않음). 모델이 없으면 옛 코드 형상 그대로 */
+ const dropOld=list=>{list.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});/* QA106 정적 병합이 숨긴 원본까지 합쳐 다시 보여 주는 것을 막음 */try{if(window.QA106_GROUPS&&window.QA106_GROUPS.some(G=>!G.dead&&G.list.some(o=>list.indexOf(o)>=0)))window.qa106Undo()}catch(e){}};
+ /* 2층 발코니 난간: balcony_rail.glb(게임 좌표 그대로 x -8.80~6.78 · z 1.93 · 손잡이 y 5.21) */
+ if(window.cineModel)cineModel('balcony_rail').then(m=>{if(!m)return;dropOld(window.BAL_OLD||[]);cineMetalFix(m.root);S.add(m.root)}).catch(()=>{});
+ /* 매점: buvette.glb — 옛 코드 매점의 정적 형상을 걷어내고 같은 자리(우측 벽 · 중심 z 15.98)에. 직원 미스 모지 · 누름 영역 · 조명은 그대로 */
+ if(window.cineModel)cineModel('buvette').then(m=>{if(!m)return;try{
+  const keep=o=>o.isLight||(o.userData&&(o.userData.act||o.userData.legs)),PX=8.78+.05-1.15,PZ=15.98;
+  dropOld(_shopObjs.filter(o=>!keep(o)));
+  const root=m.root;cineMetalFix(root);cineWoodTint(root,[2.7,3.0,2.7],/mahogany|walnut/);root.name='buvette-glb';root.rotation.y=-Math.PI/2;root.position.set(PX,0,PZ);S.add(root);
+  const st=VSTAFF.shop;if(st){st.position.set(PX+.04,0,PZ);st.userData.floorOffset=0}/* 통로(뒤 장 앞 -0.47 ~ 카운터 뒷면 0.55) 가운데 */
+  const hbs=_shopObjs.filter(o=>o.userData&&o.userData.act);
+  if(hbs[0]){const hb=hbs[0];hb.geometry=new THREE.BoxGeometry(.9,1.0,3.8);hb.position.set(6.95,.5,PZ)}
+ }catch(e){console.warn('buvette glb',e)}}).catch(()=>{});
+ /* ⑤ 12/20 옛 조명 정리 + 실물 등(chandelier.glb 4개 · sconce.glb) */
+ const haloOf=(col,op,sc)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(sc,sc,1);sp.renderOrder=8;return sp};
+ const lampTune=root=>root.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(!m)return;if(/opal|glass/.test(m.name)){m.emissive.setHex(0xffe4b0);m.emissiveIntensity=1.1;o.userData.glass=1}else if(m.emissive)m.emissive.setHex(0)/* 황동 프레임은 비발광 */})});
+ const glassBox=(g,half)=>{const bx=new THREE.Box3(),v=new THREE.Vector3();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.userData.glass||!o.isMesh)return;o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);g.worldToLocal(v);if(!half||Math.sign(v.x)===half)bx.expandByPoint(v)}});return bx};
+ /* 옛 조명 숨김: qa13-crystal-chandelier · 계단 위 원뿔 펜던트(x 6.7 · z 13.2) · qa15-flush-ceiling-light 판 · 천장 둥근 평면 직부등(Ø1.4 · x 0)과 매립등(x ±3.6 · z 8.6). 이들이 달고 있던 점광은 끄고 새 샹들리에로 옮김 */
+ const OLDL=new Set(),hideOld=()=>{S.updateMatrixWorld(true);
+  const f=S.getObjectByName('qa13-crystal-chandelier');if(f&&!f.userData.oldOff){f.userData.oldOff=1;f.traverse(o=>{if(o.isLight)OLDL.add(o)})}if(f)f.traverse(o=>{if(o.isMesh||o.isSprite)o.visible=false});/* 가시성 토글(CHD)이 그룹을 다시 켜므로 자식까지 */
+  S.traverse(o=>{if(o.name==='qa15-flush-ceiling-light'){if(!o.userData.oldOff){o.userData.oldOff=1;o.traverse(c=>{if(c.isLight)OLDL.add(c)})}o.traverse(c=>{if(c.isMesh||c.isSprite)c.visible=false})}});
+  S.children.forEach(o=>{if(!o.isMesh||o.userData.proto||!o.visible)return;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());if(b.isEmpty()||Math.abs(c.x)>9)return;const gt=o.geometry&&o.geometry.type;
+   const pend=Math.abs(c.x-6.7)<.05&&Math.abs(c.z-13.2)<.05&&c.y>7&&c.y<8.5,disc=gt==='CylinderGeometry'&&c.y>8.5&&c.y<8.85&&((Math.abs(sz.x-1.4)<.02&&Math.abs(c.x)<.05)||(Math.abs(Math.abs(c.x)-3.6)<.05&&Math.abs(c.z-8.6)<.05)),dot=gt==='SphereGeometry'&&Math.abs(Math.abs(c.x)-3.6)<.05&&Math.abs(c.z-8.6)<.05&&c.y>8.4;
+   if(pend||disc||dot)o.visible=false});
+  S.traverse(o=>{if(o.isPointLight&&Math.abs(o.position.x-6.7)<1&&Math.abs(o.position.z-13.2)<1&&o.position.y>6)OLDL.add(o)});
+  OLDL.forEach(l=>{if(!l.userData.oldKept){l.userData.oldKept=l.intensity}l.visible=false;l.intensity=0;if(l.userData.i!=null)l.userData.i=0;try{QA95.off.add(l)}catch(e){}})};
+ hideOld();{let n=0;const iv=setInterval(()=>{hideOld();if(++n>40)clearInterval(iv)},1000)}
+ /* 새 샹들리에 2×2: 2층 메자닌 앞 좌·우 (x ±4.5 · z 3.5) + 1층 메인 좌·우 (x ±4.5 · z 11.5) */
+ window.CHAND_POS=[[-4.5,3.5],[4.5,3.5],[-4.5,11.5],[4.5,11.5]];
+ if(window.cineModel)cineModel('chandelier').then(m=>{if(!m)return;lampTune(m.root);cineMetalFix(m.root);
+  const old=[...OLDL],tot=old.reduce((a,l)=>a+(l.userData.oldKept||0),0),ref=old.find(l=>l.distance>0)||old[0],TOP=7.6/* 모델 원점(천장 고정점) 높이 — 유리 갓 중심 약 y 6.2 */,bm=m.root.getObjectByName('static_chandelier_body');
+  window.CHAND_POS.forEach(([x,z],i)=>{const c=m.root.clone(true);c.name='chandelier-glb-'+(i+1);c.position.set(x,TOP,z);S.add(c);
+   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,8.8-TOP,6),bm&&bm.material);rod.position.set(x,TOP+(8.8-TOP)/2,z);S.add(rod);
+   const gb=glassBox(c).getCenter(new THREE.Vector3()),gc=new THREE.Vector3(x,TOP+gb.y,z+gb.z),h=haloOf(0xffd79a,.31,2.0);h.position.copy(gc);h.name='chandelier-glow-'+(i+1);S.add(h);
+   if(tot>0){const l=new THREE.PointLight(ref?ref.color.getHex():0xffd49e,tot/4,ref?ref.distance:0,ref?ref.decay:1);l.position.set(x,gc.y+.15,z);l.userData.i=l.intensity;l.name='chandelier-light-'+(i+1);S.add(l);try{LP_PLS.push({l,c:l.color.clone()})}catch(e){}}})}).catch(()=>{});
+ /* 로비 벽등: 옛 코드 벽등 자리에 sconce.glb — 뒷면 원판을 lobby_shell 벽면에 밀착, 갓만 #ffe4b0 발광, 광륜은 갓에 맞춤 */
+ if(window.cineModel)cineModel('sconce').then(m=>{if(!m)return;lampTune(m.root);cineMetalFix(m.root);const inL=p=>Math.abs(p.x)<9.35&&p.z>-4.25&&p.z<20.3&&p.y<8.7&&p.y>1.2,list=[];
+  (window.SCONCES||[]).forEach(g=>{if(!inL(g.position)||g.userData.glb)return;g.userData.glb=1;list.push(g)});
+  /* 벽 배치 아이템(layBeg/layEnd 'wall')의 메시·스프라이트는 새 lobby_shell 이 뜰 때 한꺼번에 걷히므로(옛 벽 장식 제거), 벽등 모델·광륜은 비어 있으면 다시 얹는다 */
+  const hasMesh=o=>{let n=0;o.traverse(c=>{if(c.isMesh)n++});return n>0},build=g=>{const cur=g.getObjectByName('sconce-glb');if(cur&&hasMesh(cur))return;if(cur)g.remove(cur);g.children.filter(c=>c.userData.sconceHalo).forEach(c=>g.remove(c));
+   g.traverse(o=>{if(o.isMesh&&!(o.material&&o.material.map===haloTex))o.visible=false});
+   const c=m.root.clone(true);c.name='sconce-glb';g.add(c);g.updateMatrixWorld(true);
+   const b1=glassBox(g,-1).getCenter(new THREE.Vector3()),b2=glassBox(g,1).getCenter(new THREE.Vector3());[b1,b2].forEach(p=>{const h=haloOf(0xffd79a,.34,1.0);h.userData.sconceHalo=1;h.position.copy(p);g.add(h)});
+   const P=g.position;S.traverse(o=>{if(o.isSprite&&o.visible&&o.material&&o.material.map===haloTex&&o.parent===S&&Math.hypot(o.position.x-P.x,o.position.z-P.z)<.8&&Math.abs(o.position.y-P.y)<.8)o.visible=false})};
+  list.forEach(build);
+  const rc=new THREE.Raycaster(),nrm=new THREE.Vector3(),done=new Set(),snap=()=>{S.updateMatrixWorld(true);list.forEach(g=>{if(done.has(g))return;nrm.set(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y));rc.set(g.position.clone().addScaledVector(nrm,.5),nrm.clone().negate());rc.far=1.2;rc.camera=C;
+    const hs=rc.intersectObjects(S.children,true).filter(h=>h.object.isMesh&&h.object.visible&&!h.object.userData.glass&&h.object.material&&h.object.material.visible!==false&&!(h.object.material.blending===THREE.AdditiveBlending)&&!(()=>{let p=h.object;while(p){if(p===g||p.userData&&(p.userData.sconce||p.userData.legs))return true;p=p.parent}return false})()),h=hs[0];
+    if(h&&/^static_shell/.test(h.object.name)){g.position.addScaledVector(nrm,.5-h.distance+.005);done.add(g)}})};/* 벽 뒷면에서 0.5cm */
+  snap();{let n=0;const iv=setInterval(()=>{list.forEach(build);snap();if(++n>60)clearInterval(iv)},1000)}}).catch(()=>{});
+ /* ⑥ 12/20 그림자: PCFSoftShadowMap 1024 · 그림자는 주광(dl) 1개만 · 받는 것은 바닥(fL0 · fL0b)만 · 드리우는 것은 바닥 가까이의 가구·캐릭터·모델(큰 구조물·2층 높이는 제외) */
+ try{R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;dl.castShadow=true;const sc=dl.shadow.camera;sc.left=-18;sc.right=18;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=65;sc.updateProjectionMatrix();dl.shadow.mapSize.set(1024,1024);dl.shadow.bias=-.0006;dl.shadow.normalBias=.02;
+  [fL0,fL0b].forEach(f=>{f.receiveShadow=true});
+  const B3=new THREE.Box3(),SZ=new THREE.Vector3(),CT=new THREE.Vector3(),inL=o=>{o.getWorldPosition(CT);return CT.x>-11&&CT.x<11&&CT.z>-14&&CT.z<22};
+  const decorate=root=>{if(!root||!root.traverse)return;root.traverse(o=>{if(!o.isMesh||o.castShadow||o===fL0||o===fL0b||!o.material||!inL(o))return;{let p=o;while(p){if(p.name==='qa17-snow')return;p=p.parent}}const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.visible===false||m.colorWrite===false||(m.transparent&&m.opacity<.35)||m.isMeshBasicMaterial||m.isSpriteMaterial||o.isInstancedMesh&&false)return;
+   B3.setFromObject(o);if(B3.isEmpty())return;B3.getSize(SZ);B3.getCenter(CT);const big=Math.max(SZ.x,SZ.y,SZ.z);if(big>5.2||big<.35||CT.y>3.2||B3.min.y>3.0)return;o.castShadow=true/* 휴대폰 부담을 줄이려 작은 장식(<.35m)과 2층 높이는 제외 */})};
+  window.__LOBBY_SHADOW=decorate;decorate(S);[900,2600,6000,12000,20000,30000].forEach(ms=>setTimeout(()=>decorate(S),ms));
+  const _add=S.add;S.add=function(){const r=_add.apply(this,arguments);for(let i=0;i<arguments.length;i++){try{decorate(arguments[i])}catch(e){}}return r};
+  S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})});
+  /* 느린 기기(휴대폰 등) 보호: 켠 지 4초 뒤 3초간 프레임을 재서 22fps 미만이면 그림자를 자동으로 끔(?shadow=1 이면 항상 켬) */
+  if(!/[?&]shadow=1/.test(location.search))setTimeout(()=>{let n=0;const t0=performance.now(),f=()=>{if(document.hidden){n=0;requestAnimationFrame(f);return}n++;if(performance.now()-t0<3000)requestAnimationFrame(f);else if(n/3<22){R.shadowMap.enabled=false;dl.castShadow=false;S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})});window.__SHADOW_OFF=n/3}};requestAnimationFrame(f)},4000)}catch(e){console.warn('shadow',e)}
+ /* ④ 12/20 재질 톤: 천장 평면 · 천장 몰딩 · 바닥 — 자체 발광을 .20~.22 로 낮추고 조명 받는 비율을 .75~.78 로(실제 조명·그림자가 먹게). 천장 = 벽보다 한 톤 맑은 아이보리(#f2ede5 계열) */
+ const toneMat=(m,lit,emi,tn)=>{if(!m||!m.color)return;m.color.setRGB(lit*tn[0],lit*tn[1],lit*tn[2]);if(m.emissive)m.emissive.setRGB(emi*tn[0],emi*tn[1],emi*tn[2]);delete m.userData.lp};
+ try{const IVO=[1.05,1.08,1.14]/* 크림 플라스터 맵(#e7dbc6) 위에 곱해 #f2ede5 쪽으로 */,ceilM=S.children.filter(o=>o.isMesh&&o.material&&o.material.map===PLAS&&o.material.emissiveMap===PLAS)[0];
+  if(ceilM)toneMat(ceilM.material,.80,.34,IVO);
+  const CRNM=TM[0xe9dfd0];if(CRNM)toneMat(CRNM,.80,.34,[.97,.955,.92]);
+  [fL0,fL0b].forEach(f=>toneMat(f.material,.75,.22,[1,.985,.95]));
+  LP_atmos()}catch(e){console.warn('tone',e)}
+ if(window.cineModel)cineModel('stair').then(m=>{if(!m)return;(window.STAIR_OLD||[]).forEach(o=>{if(o.parent)o.parent.remove(o)});window.STAIR_OLD=[];
+  m.root.traverse(o=>{if(o.isMesh)o.material=window.cineLpConv(o.material,.42)});S.add(m.root);try{LP_atmos()}catch(e){}}).catch(()=>{});
+}catch(e){console.warn('lobby-items-glb',e)}})();
 </script>
 </body></html>

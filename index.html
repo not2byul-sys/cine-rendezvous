@@ -210,6 +210,14 @@ window.cineSalonMat=(function(){const _c=new Map();return function(src){if(!src)
  if(em){mm.emissive=src.emissive.clone().multiplyScalar(src.emissiveIntensity!=null?src.emissiveIntensity:1);if(src.emissiveMap)mm.emissiveMap=src.emissiveMap}/* 전구·갓처럼 스스로 빛나는 면은 빛 그대로 */
  else if(!mm.transparent){mm.color.multiply(CINE_COZY.tint)}/* 12/20 11:47 서인님 「밝고 따뜻하고 아늑하게」: 색을 따뜻하게 살짝 올림(tint). 12:41 그늘 채움 자체 발광(fill)은 제거 */
  mm.side=THREE.DoubleSide;mm.name=nm;_c.set(src,mm);return mm}})();
+/* 12/20 12:50 서인님 「매점·카페 조명 세팅을 가죽 소파와 동일하게」: 가죽 소파와 같은 규칙 — 클레이 Phong(광택 ≤7 · 반사 30% · 클레이 색 보정) · 자체 발광 0(전구·갓처럼 스스로 빛나는 면만 빛 유지) · QA258 보정. 코지 톤 없음 */
+window.cineSofaMat=(function(){const _c=new Map();return function(src){if(!src)return src;if(_c.has(src))return _c.get(src);const nm=src.name||'';const t=src.map||null;
+ if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}
+ let mm;if(/glass/i.test(nm)){mm=new THREE.MeshPhongMaterial({color:new THREE.Color(.90,.94,.91),map:t,transparent:true,opacity:.32,shininess:110,specular:0xffffff,depthWrite:false})}
+ else{const metal=/brass|gold|bronze|copper|chrome|steel|metal/i.test(nm)||(src.metalness||0)>.5;mm=new THREE.MeshPhongMaterial({color:src.color?src.color.clone():new THREE.Color(1,1,1),map:t,shininess:metal?72:30,specular:metal?0x8a6a2e:0x241a12});if(metal)mm.userData.metal=1;try{clayify(mm)}catch(e){}}
+ const em=src.emissive&&(src.emissive.r+src.emissive.g+src.emissive.b)>.03;if(em){mm.emissive=src.emissive.clone().multiplyScalar(src.emissiveIntensity!=null?src.emissiveIntensity:1);if(src.emissiveMap)mm.emissiveMap=src.emissiveMap}else if(mm.emissive)mm.emissive.setRGB(0,0,0);
+ mm.side=THREE.DoubleSide;mm.name=nm;try{if(window.qa258Patch&&!mm.transparent)window.qa258Patch(mm)}catch(e){}_c.set(src,mm);return mm}})();
+window.cineSofaApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSofaMat):window.cineSofaMat(o.material)});
 window.cineSalonApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSalonMat):window.cineSalonMat(o.material)});
 S.add(new THREE.HemisphereLight(0xf1eee6,0x697783,.74));
 const dl=new THREE.DirectionalLight(0xfff2dc,.26);dl.position.set(-8,20,14);/* QA453: 사람 앞면이 어두워 역광처럼 보여 — 카메라 쪽에서 비추는 약한 보조 조명(상영관 안에서는 끔) */try{const fl=new THREE.DirectionalLight(0xfff1e0,.22);S.add(fl);S.add(fl.target);const o_=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o_&&o_.apply(this,arguments)}catch(e){}try{if(typeof C==='undefined'||cam!==C||typeof me==='undefined'||!me)return;const z=String(curZone(me)||'');fl.intensity=z[0]==='H'?0:.22;fl.position.copy(C.position);fl.target.position.set(me.position.x,me.position.y+1.2,me.position.z);fl.updateMatrixWorld();fl.target.updateMatrixWorld()}catch(e){}}}catch(e){};S.add(dl);
@@ -1622,9 +1630,9 @@ const _mCafe=shMark();const _shopObjs=S.children.slice(_mShop[0],_mCafe[0]);/* 1
   const K=1,KY=1,PX=8.78+.05-1.16,PZ=10.74,X0=PX-1.2;/* 12/20: cafe_rendezvous.glb(보관소 12/20 06:14) — 뒷면 local z -1.16 을 우측 벽(x 8.78)에 5cm 묻고, 카운터 앞면 local z 1.2 → x 6.47. 가로 3.5 · PZ 10.74 중심 *//* 12/20 최종 통합: K=.85,KY=.935 → 원본 1:1(K=1,KY=1 · 가로 약 3.3m) · PX: 뒤판(local z -1.859)을 우측 벽 안쪽 면(x 8.78)에 5cm 묻힘 · PZ: 기존 카운터 중심 z 10.74 · X0: 모델 정면(local z 1.385) → x 5.586 */
   _co.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});/* 장면에서 빼고 숨김 — QA106 정적 병합(2.5초 뒤)이 숨긴 원본까지 합쳐 다시 보여 주는 것을 막음 */
   try{if(window.QA106_GROUPS&&window.QA106_GROUPS.some(G=>!G.dead&&G.list.some(o=>_co.indexOf(o)>=0)))window.qa106Undo()}catch(e){}
-  /* 12/20 11:33: 재질 살롱 문·매표소 기준(cineSalonApply) */
+  /* 12/20 12:50: 재질 가죽 소파 기준(cineSofaApply) */
   const root=m.root;
-  try{window.cineSalonApply(root)}catch(e){}root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
+  try{window.cineSofaApply(root)}catch(e){}root.name='cafe-glb';root.userData.cafeGLB=1;root.rotation.y=-Math.PI/2;root.scale.set(K,KY,K);root.position.set(PX,0,PZ);S.add(root);
   /* 직원은 새 카운터 안(ㅁ자 안쪽 바닥 y=0)으로 — 예전 0.3 단 없음 */
   const st=VSTAFF.cafe,sx=PX+.1,sz=PZ;/* 통로(뒤 진열장 앞면 -0.76 ~ 카운터 뒷면 0.6) 가운데 */if(st){st.position.set(sx,0,sz);st.userData.floorOffset=0;st.rotation.y=-Math.PI/2}
   /* 누름 영역: 새 모델의 카운터 앞면·직원 자리에 맞춤(동작·걸어갈 자리 pt 는 그대로) */
@@ -7364,7 +7372,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  if(window.cineModel)cineModel('buvette').then(m=>{if(!m)return;try{
   const keep=o=>o.isLight||(o.userData&&(o.userData.act||o.userData.legs)),PX=8.78+.05-1.15,PZ=15.98;
   dropOld(_shopObjs.filter(o=>!keep(o)));
-  const root=m.root;window.cineSalonApply(root);root.name='buvette-glb';root.rotation.y=-Math.PI/2;root.position.set(PX,0,PZ);S.add(root);
+  const root=m.root;window.cineSofaApply(root);/* 12/20 12:50: 가죽 소파 기준 */root.name='buvette-glb';root.rotation.y=-Math.PI/2;root.position.set(PX,0,PZ);S.add(root);
   const st=VSTAFF.shop;if(st){st.position.set(PX+.04,0,PZ);st.userData.floorOffset=0}/* 통로(뒤 장 앞 -0.47 ~ 카운터 뒷면 0.55) 가운데 */
   const hbs=_shopObjs.filter(o=>o.userData&&o.userData.act);
   if(hbs[0]){const hb=hbs[0];hb.geometry=new THREE.BoxGeometry(.9,1.0,3.8);hb.position.set(6.95,.5,PZ)}

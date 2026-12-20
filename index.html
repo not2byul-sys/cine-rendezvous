@@ -1320,9 +1320,9 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
  /* ===== 로비 쪽 입구 (1관: CINEMA 커튼 · 2관: 2층 발코니 문) ===== */
  let dg,dL,dR,pL,pR,st,gz=GATE[id];
  if(id===1){dg=new THREE.Group();dg.position.set(lx,0,dzr-.15);S.add(dg);dL=new THREE.Group();dR=new THREE.Group();dL.position.set(-1.8,0,0);dR.position.set(1.8,0,0);dg.add(dL,dR);
-  salleLeaf65(dL,1,3.45,.8);salleLeaf65(dR,-1,3.45,.8);dg.scale.x=.8/* 12/11: 입구 폭 축소 */;
+  salleLeaf65(dL,1,3.45,.8);salleLeaf65(dR,-1,3.45,.8);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_,K_)}/* 12/11: 입구 폭 축소 · 12/21: 문 전체 70%(1·2층 같은 크기) */;
   const code65=[B(3.04,.38,.18,0x6e1424,lx,3.31,dzr-.03),B(3.04,.06,.2,BR,lx,3.1,dzr-.02),
-  plaque('SALLE 1',2.0,lx,3.72,dzr+.27)/* 12/11 서인님: HALL → SALLE(프랑스어 상영관) */];
+  plaque('SALLE 1',2.0,lx,3.87*(window.CINE_DOOR_K||1)+.28,dzr+.27)/* 12/11 서인님: HALL → SALLE(프랑스어 상영관) */];
   /* Figma 38:82 — SALLE 1 문을 블렌더 모델(media/models/salle1_door.glb · 빛을 구운 텍스처 1장)로 교체. 모델이 없거나 실패하면 위의 코드 문을 그대로 쓴다(247 대체 경로).
      문짝은 기존 dL · dR 에 그대로 붙여 여닫기 동작을 유지하고, 좌표 · 크기 · 충돌 · 클릭은 건드리지 않는다. 조명 추가 없음(MeshBasic = 구운 빛 그대로). */
   CINE_PURGE.push(()=>{const drop=o=>{if(o.parent&&!/^(door|static)_salle1/.test(o.name||''))o.parent.remove(o)};code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop))});/* 12/20: 옛 코드 SALLE 1 문 제거(14:47: 먼저 붙은 블렌더 문짝은 남김 — 문짝이 사라지던 것 수정) */
@@ -1331,15 +1331,15 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
    code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop));
    /* 12/20(서인님): SALLE 1 문 탈색(연분홍 회색) 수정 — 구운 텍스처(door_bake, 목재 rgb 130,90,72 의 밝은 분홍빛 갈색)를 MeshBasic(무조명) + ACESFilmic 이 연분홍 회색으로 탈색시켰음. media/models/salle1_door.glb 안 구운 텍스처를 목재→짙고 따뜻한 월넛·황동→앤틱 황동으로 보정해 교체(런타임 변환 없음). */
    window.cineOrigApply(m.root);/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) */
-   const k=1/dg.scale.x;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
+   const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   pL=plane(1,1.5,POST(h),lx-3.7,2.0,dzr+.05);pR=plane(1,1.5,POST(h),lx+3.7,2.0,dzr+.05);pL.visible=pR.visible=false;
   st=mk('올드 톰',0x7a1f3d,{staff:true,ch:'S03'});st.position.set(-2.7,0,BF+1.1);st.rotation.y=0}
  else{B(3.6,3.2,.15,0x0e0709,lx,base+1.6,dzr-.45);
-  dg=new THREE.Group();const dh=3.0,fc=WAL;dg.position.set(lx,base,dzr+.05);S.add(dg);
+  /* 12/21 01:07 서인님 「1·2층 상영관 문은 같아야 해」: 2층 코드 문(밀어 여는 문짝·프레임 상자)을 1층과 같은 블렌더 문(salle1_door.glb)·같은 크기(70%)로 교체 */
+  dg=new THREE.Group();dg.position.set(lx,base,dzr+.05);S.add(dg);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_,K_)}
   dL=new THREE.Group();dR=new THREE.Group();dL.position.set(-1.8,0,0);dR.position.set(1.8,0,0);dg.add(dL,dR);
-  salleLeaf65(dL,1,dh-.05,1);salleLeaf65(dR,-1,dh-.05,1);B(3.8,.38,.18,0x6e1424,0,dh-.16,.08,dg);B(3.8,.06,.2,BR,0,dh-.37,.09,dg);
-  B(.24,dh+.24,.5,fc,-1.92,(dh+.24)/2,0,dg);B(.24,dh+.24,.5,fc,1.92,(dh+.24)/2,0,dg);B(4.08,.24,.5,fc,0,dh+.22,0,dg);
-  plaque('SALLE '+id,2.0,lx,base+3.62,dzr+.3);
+  if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;const r=m.root.clone(true),fr=r.getObjectByName('static_salle1_frame'),ml=r.getObjectByName('door_salle1_L'),mr=r.getObjectByName('door_salle1_R');if(!fr||!ml||!mr)return;window.cineOrigApply(r);const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
+  plaque('SALLE '+id,2.0,lx,base+3.87*(window.CINE_DOOR_K||1)+.28,dzr+.27);
   /* The opening is clear behind the sliding doors. */
   pL=plane(1.0,1.5,POST(h),lx-3.75,base+2.0,dzr+.28);pR=plane(1.0,1.5,POST(h),lx+3.75,base+2.0,dzr+.28);
   pL.visible=pR.visible=false;
@@ -1348,7 +1348,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
  {const guide=()=>{const t=nowS(),has=TK.some(k=>k.hall===id&&k.end>t&&t>=k.start-CFG.EARLY);if(me)st.rotation.y=Math.atan2(me.position.x-st.position.x,me.position.z-st.position.z);
     if(has){/* 198(12/14 서인님): 「티켓을 보여주세요」 + 기본 NPC 팝오버 맨 위 「티켓 주기」 */say(st,'티켓을 보여주세요 🎫');st.userData.ticketHall=id;try{dismissActor();const u=st.userData;ACTOR_SESSION={target:st,phase:'menu',saved:{path:[...(u.path||[])],spot:u.spot,after:u.after,roamActive:u.roamActive}};showActorMenu(st,true)}catch(e){}}else qa17NoTicket(st)};
   const gpt={x:gz.x,z:gz.z,zone:gz.zone};
-  if(id===1)hitbox(0,1.7,dzr-.1,3.6,3.4,.6,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt});else hitbox(lx,base+1.6,dzr+.15,3.8,3.2,.7,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt});
+  {const K_=window.CINE_DOOR_K||1,dw=3.7*K_,dh=3.87*K_;if(id===1)hitbox(0,dh/2,dzr-.1,dw,dh,.6,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt});else hitbox(lx,base+dh/2,dzr+.15,dw,dh,.7,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt})}/* 12/21: 문 70% 에 맞춘 누름 영역 */
   window.__guide198[id]=guide;
   hitbox(st.position.x,base+1,st.position.z,1.4,2.2,1.4,{fn:guide,pt:id===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'}})}
  HALLN[id]={fl,flb,dw:DW,cx,lx,dz:dzr,base,cv,tex,scr,seats,IC,IB,posters:[pL,pR],dL,dR,sec:0,pass:0,pl,pli:pl.intensity,slide:true};DOORS[id]=dg;
@@ -1356,6 +1356,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
 }
 /* 공간 전환: 로비 ↔ 상영관 (한 번에 한 공간만 렌더) */
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
+window.CINE_DOOR_K=.7/* 12/21 01:07 서인님: 살롱·상영관 문 3.87m → 2.71m(캐릭터 대비 과대) — 벽 구멍(lobby_shell.glb)도 같은 크기로 줄임 */;
 const LOBBY_HEMI=.79,LOBBY_DL=.368/* 12/20 13:50 서인님 「다시 맞춘 값」: 실측 반구광 .75 · 주광 .35(밝기 배율 .95 반영) */,LOBBY_HC=0xfff0e0,LOBBY_DC=0xfff2e4,LOBBY_GC=0x8f8984/* 하늘 #fff0e0 · 주광 #fff2e4 · 바닥 #b39478 → 12/21 00:03 서인님: 채도 20%·8% 어둡게 = #8f8984 */,LOBBY_HC_OLD=0xf2e1cf/* QA326: 로비 반구광·직사광 색 — 노란 기를 조금 뺌(예전 0xfff0e0 · 0xffe3c2) */;/* QA71: 로비 조도 +5% *//* QA56: 중립에 가까운 부드러운 조명 *//* QA45: 부드럽고 따뜻한 로비 — 직사광 줄이고 간접광 올림 *//* 로비 조명: 처음 값 */const HDIM=.4,HEMI=S.children.find(o=>o.isHemisphereLight);
 /* QA74: 로비 조명 관리자 — 밝기(50~150%)는 로비 조명 세기와 로비 재질의 자체 발색분에, 색온도(2700~6500K, 켰을 때만)는 조명색과 자체 발색분에 곱함. 100%·색온도 끔 = 지금 로비 그대로 */
 const LP_PLS=[];let LP_PREV=1;const LP_DESAT=.5;
@@ -4424,7 +4425,7 @@ const CLAY_DONE=new WeakSet();function clayify(m){if(!m||typeof m!=='object'||CL
 (function(){const CH=new Map();const conv=m=>{if(!m||(m.userData.sofaLike&&m.isMeshLambertMaterial)||m.isMeshBasicMaterial||!(m.isMeshPhongMaterial||m.isMeshLambertMaterial))return m;if(CH.has(m))return CH.get(m);
  const n=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():new THREE.Color(1,1,1),map:m.map||null,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||0,depthWrite:m.depthWrite});/* 12/20 13:19 서인님: 캐릭터는 Phong 대신 Lambert(무광 · 반짝임 없음) */
  n.name=m.name;n.userData=Object.assign({},m.userData,{sofaLike:1,clay:1,c325:1});delete n.userData.qa258;n.emissive.setRGB(0,0,0);try{CLAY_DONE.add(n)}catch(e){}CH.set(m,n);return n};
- const sweep=()=>{if(typeof S==='undefined')return;S.children.forEach(r=>{if(!r.userData||!r.userData.legs)return;r.traverse(o=>{if(!o.isMesh||!o.material)return;o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})})};
+ const sweep=()=>{if(typeof S==='undefined')return;S.children.forEach(r=>{if(!r.userData||!r.userData.legs)return;if(typeof HSET!=='undefined'&&HSET.has(r))return/* 12/21 01:07 서인님: 상영관 안은 12/19 조명·재질 그대로 — 상영관 객석 관객은 교체하지 않음 */;r.traverse(o=>{if(!o.isMesh||!o.material)return;o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})})};
  window.cineCharSofaLike=sweep;setInterval(sweep,800)})();
 function clayObject(root){root.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(clayify)})}
 function softenObject(root){if(root&&root.userData&&root.userData.legs)clayObject(root);root.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.isMeshPhongMaterial&&m.shininess>=70&&!SOFT_MATERIALS.has(m))m.userData.metal=1;softenSurface(m)});if(o.isSprite&&o.material&&o.material.map===haloTex){o.material.opacity*=.78;o.scale.multiplyScalar(1.10)}})}
@@ -7361,12 +7362,12 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   const fr=m.root.getObjectByName('static_salon_frame'),ml=m.root.getObjectByName('door_salon_L'),mr=m.root.getObjectByName('door_salon_R');if(!fr||!ml||!mr)return;
   /* glTF MeshStandardMaterial → Phong (r128 Phong 이 460 환경 큐브 envMap 대상) */
   window.cineOrigApply(m.root);/* 12/20 13:04: 공통 조건(가죽 소파 규칙 · 광택 ≤15) */
-  m.root.name='salon-door-glb';m.root.userData.salonDoor=1;m.root.position.set(DX,0,DZ);m.root.rotation.y=0;/* local +z(문 앞면)이 로비(+z) 쪽 */
+  m.root.name='salon-door-glb';m.root.userData.salonDoor=1;m.root.position.set(DX,0,DZ);m.root.rotation.y=0;m.root.scale.setScalar(window.CINE_DOOR_K||1)/* 12/21 01:07: 문 70% · 벽 구멍도 같이 줄임 */;/* local +z(문 앞면)이 로비(+z) 쪽 */
   SD.left=ml;SD.right=mr;
   S.add(m.root);/* 460 조명 S.add 후크 → envMap·receiveShadow/castShadow 적용(유리 낱장은 opacity<.35 라 그림자 제외) */
   try{if(window.__L460_decorate)window.__L460_decorate(m.root)}catch(e){}
   SD.root=m.root;apply();
-  try{if(typeof hitbox==='function'){const hb=hitbox(DX,1.92,DZ+.02,3.70,3.80,.42,{fn:()=>{openSalonDoor(4.5)},pt:{x:DX,z:DZ+.9,zone:'L0'}});hb.name='salon-door-hit';SD.hit=hb}}catch(e){}
+  try{if(typeof hitbox==='function'){const K_=window.CINE_DOOR_K||1,hb=hitbox(DX,1.935*K_,DZ+.02,3.78*K_,3.87*K_,.42,{fn:()=>{openSalonDoor(4.5)},pt:{x:DX,z:DZ+.9,zone:'L0'}});hb.name='salon-door-hit';SD.hit=hb}}catch(e){}
  }catch(e){console.warn('salon door glb',e)}});
  /* 근접 자동 여닫힘 + 부드러운 회전 */
  let last=performance.now();

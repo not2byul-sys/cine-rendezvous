@@ -7401,8 +7401,8 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  /* ④ 12/20 재질 톤: 천장 평면 · 천장 몰딩 · 바닥 — 자체 발광을 .20~.22 로 낮추고 조명 받는 비율을 .75~.78 로(실제 조명·그림자가 먹게). 천장 = 벽보다 한 톤 맑은 아이보리(#f2ede5 계열) */
  const toneMat=(m,lit,emi,tn)=>{if(!m||!m.color)return;m.color.setRGB(lit*tn[0],lit*tn[1],lit*tn[2]);if(m.emissive)m.emissive.setRGB(emi*tn[0],emi*tn[1],emi*tn[2]);delete m.userData.lp};
  try{const IVO=[1.05,1.08,1.14]/* 크림 플라스터 맵(#e7dbc6) 위에 곱해 #f2ede5 쪽으로 */,ceilM=S.children.filter(o=>o.isMesh&&o.material&&o.material.map===PLAS&&o.material.emissiveMap===PLAS)[0];
-  if(ceilM)toneMat(ceilM.material,.45,.70,IVO)/* 12/20 10:26 서인님 「천장 회색」: 천장은 위로 비추는 빛이 없어 조명 비율만으론 회색 — 자체 발광을 예전 수준(.70)으로 되돌려 아이보리가 그대로 보이게 */;
-  const CRNM=TM[0xe9dfd0];if(CRNM)toneMat(CRNM,.45,.70,[.97,.955,.92]);
+  if(ceilM){toneMat(ceilM.material,.45,.70,IVO);ceilM.material.toneMapped=false;ceilM.material.needsUpdate=true}/* ACES 가 밝은 면을 눌러 회색으로 보이므로 천장만 톤매핑 제외 *//* 12/20 10:26 서인님 「천장 회색」: 천장은 위로 비추는 빛이 없어 조명 비율만으론 회색 — 자체 발광을 예전 수준(.70)으로 되돌려 아이보리가 그대로 보이게 */;
+  const CRNM=TM[0xe9dfd0];if(CRNM){toneMat(CRNM,.45,.70,[.97,.955,.92]);CRNM.toneMapped=false;CRNM.needsUpdate=true}
   [fL0,fL0b].forEach(f=>toneMat(f.material,.75,.22,[1,.985,.95]));
   LP_atmos()}catch(e){console.warn('tone',e)}
  if(window.cineModel)cineModel('stair').then(m=>{if(!m)return;(window.STAIR_OLD||[]).forEach(o=>{if(o.parent)o.parent.remove(o)});window.STAIR_OLD=[];

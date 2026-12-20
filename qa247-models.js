@@ -12,6 +12,11 @@
       .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
     return manifest;
   }
+  /* 12/20: 처음 로딩 화면이 3D 모델·무늬 이미지가 다 불러와질 때까지 기다리도록 진행 상태를 알림 */
+  (function () { var M = THREE.DefaultLoadingManager, L = 0, T = 0, p0 = M.onProgress, s0 = M.onStart;
+    M.onStart = function (u, l, t) { L = l; T = t; if (s0) s0.apply(this, arguments); };
+    M.onProgress = function (u, l, t) { L = l; T = t; if (p0) p0.apply(this, arguments); };
+    window.CINE_ASSETS_BUSY = function () { return (window.CINE_MODELS_PENDING || 0) > 0 || L < T; }; })();
   var loader = new THREE.GLTFLoader();
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
 

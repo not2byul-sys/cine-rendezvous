@@ -7404,19 +7404,21 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 }catch(e){console.warn('lobby-items-glb',e)}})();
 </script>
 <script id="cine-shadow-20261221">
-/* 12/21 00:00 서인님 「자연스럽다 — 고정」: 로비 바닥에 은은하고 넓게 번지는 그림자.
-   주광(dl, 왼쪽 앞 위)만 그림자를 만들고, 바닥 위 그림자 받이 면(그림자만 그림 · 진하기 32%)에만 드리움.
-   그림자 맵 1024 · 번짐 반경 6(넓고 부드럽게). 벽·가구 위에는 그림자를 받지 않음(receiveShadow 끔). 상영관 안에서는 끔. */
+/* 12/21 서인님: 로비 바닥에 은은하고 넓게 번지는 그림자(00:00) · 더 짧고 더 연하게(00:26).
+   그림자 전용 빛(세기 0 — 밝기·색에는 영향 없음)을 거의 머리 위(-2.5, 22, 8)에 두어 그림자를 짧게, 바닥 위 그림자 받이 면에만 진하기 22%로.
+   주광(dl)은 그림자를 만들지 않음. 그림자 맵 1024 · 번짐 반경 6. 벽·가구 위에는 그림자를 받지 않음. 상영관 안에서는 끔. */
 (function(){try{
- if(typeof R==='undefined'||typeof S==='undefined'||typeof dl==='undefined')return;
+ if(typeof R==='undefined'||typeof S==='undefined')return;
  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
- dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.radius=6;dl.shadow.bias=-0.001;
- const sc=dl.shadow.camera;sc.left=-14;sc.right=14;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=60;sc.updateProjectionMatrix();
- if(!dl.target.parent)S.add(dl.target);dl.target.position.set(0,0,5);dl.target.updateMatrixWorld();
- const P=new THREE.Mesh(new THREE.PlaneGeometry(17.4,32),new THREE.ShadowMaterial({opacity:.32,depthWrite:false}));
+ const L=new THREE.DirectionalLight(0xffffff,0);L.name='cine-shadow-light';L.position.set(-2.5,22,8);L.castShadow=true;
+ L.shadow.mapSize.set(1024,1024);L.shadow.radius=6;L.shadow.bias=-0.001;
+ const sc=L.shadow.camera;sc.left=-14;sc.right=14;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=60;sc.updateProjectionMatrix();
+ S.add(L);S.add(L.target);L.target.position.set(0,0,5);L.target.updateMatrixWorld();
+ if(typeof dl!=='undefined')dl.castShadow=false;
+ const P=new THREE.Mesh(new THREE.PlaneGeometry(17.4,32),new THREE.ShadowMaterial({opacity:.22,depthWrite:false}));
  P.name='cine-shadow-catcher';P.rotation.x=-Math.PI/2;P.position.set(0,.012,4);P.receiveShadow=true;P.renderOrder=1;P.userData.noObs=1;P.userData.noPick=1;S.add(P);
- const bx=new THREE.Box3();
- let lastOn=null;function sweep(){const lobby=(typeof space==='undefined'||space===0);P.visible=lobby;dl.castShadow=lobby;if(lastOn!==lobby){P.material.needsUpdate=true;lastOn=lobby}/* 그림자 켜짐이 바뀌면 받이 면 셰이더를 다시 만듦(안 하면 처음 만든 '그림자 없음' 셰이더가 남음 — 실측) */
+ const bx=new THREE.Box3();let lastOn=null;
+ function sweep(){const lobby=(typeof space==='undefined'||space===0);P.visible=lobby;L.castShadow=lobby;if(lastOn!==lobby){P.material.needsUpdate=true;lastOn=lobby}/* 그림자 켜짐이 바뀌면 받이 면 셰이더를 다시 만듦(안 하면 처음 만든 '그림자 없음' 셰이더가 남음 — 실측) */
   S.traverse(o=>{if(!o.isMesh||o===P)return;if(o.receiveShadow)o.receiveShadow=false;if(o.userData.shC)return;o.userData.shC=1;
    bx.setFromObject(o);if(bx.isEmpty())return;const big=(bx.max.x-bx.min.x)>9||(bx.max.z-bx.min.z)>9;
    o.castShadow=!big&&bx.min.y<4&&bx.max.y<5&&bx.max.x>-9.2&&bx.min.x<9.2&&bx.max.z>-12.5&&bx.min.z<20.5})}

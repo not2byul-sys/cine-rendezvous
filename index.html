@@ -7248,12 +7248,22 @@ if(window.cineModel)cineModel('lobby_shell').then(m=>{if(!m)return;const parts=[
    가로 2.4 · 깊이 1.18 · 처마 2.06 · 카운터 0.83(캐릭터 키 1.7 기준). 벽과 같은 재질(LP_mat) — 로비 조명 · 관리자 밝기를 그대로 받는다.
    덧대지 않고 교체: 옛 둥근 유리 부스의 보이는 조각(몸통 · 유리 · 글자 · 발권기 · 책상 · 의자 다리)은 장면에서 빼고, 눌렀을 때 동작(보이지 않는 누름 영역)과 매표원은 그대로.
    매표원은 새 부스 안 낮은 의자에 앉는다(창구 높이에 상반신이 보이게 의자 높이 1.0 → 0.45). 모델이 없으면 옛 부스 그대로. */
+/* 12/20 11:27 서인님: 보관소 최신 3D 재질을 살롱 문 기준으로 통일 — 살롱 문 변환(glTF PBR → Phong · 텍스처 선형 · 황동 반사 · 젖빛 유리)을 공용 함수로 */
+window.cineSalonMat=(function(){const _c=new Map();return function(src){if(!src)return src;if(_c.has(src))return _c.get(src);const nm=src.name||'';const c=src.color?src.color.clone():new THREE.Color(1,1,1);const t=src.map||null;let mm;
+ if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}
+ const em=src.emissive&&(src.emissive.r+src.emissive.g+src.emissive.b)>.03;
+ if(/glass/i.test(nm)){mm=new THREE.MeshPhongMaterial({color:new THREE.Color(.90,.94,.91),map:t,transparent:true,opacity:.32,shininess:110,specular:0xffffff,depthWrite:false})}
+ else if(/brass|gold|bronze|copper|chrome|steel|metal/i.test(nm)||(src.metalness||0)>.5){mm=new THREE.MeshPhongMaterial({color:c,map:t,shininess:72,specular:0x8a6a2e,emissive:c.clone().multiplyScalar(.07)});mm.userData.metal=1}
+ else{const ro=src.roughness!=null?src.roughness:.5;mm=new THREE.MeshPhongMaterial({color:c,map:t,shininess:Math.round((1-ro)*44),specular:0x241a12});if(nm==='plaque_letters')mm.emissive=c.clone().multiplyScalar(.15)}
+ if(em){mm.emissive=src.emissive.clone().multiplyScalar(src.emissiveIntensity!=null?src.emissiveIntensity:1);if(src.emissiveMap)mm.emissiveMap=src.emissiveMap}/* 전구·갓처럼 스스로 빛나는 면은 빛 그대로 */
+ mm.side=THREE.DoubleSide;mm.name=nm;_c.set(src,mm);return mm}})();
+window.cineSalonApply=root=>root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(window.cineSalonMat):window.cineSalonMat(o.material)});
 if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=LAYI.find(i=>i.id==='booth'),st=window.BOOTHST;if(!it||it.del||!st)return;
  S.updateMatrixWorld(true);const bb=new THREE.Box3(),drop=o=>{if(o.parent)o.parent.remove(o)};let seat=null;
  it.objs.forEach(e=>{const o=e.o;if(o===st||o.isSprite||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;bb.expandByObject(o);const P=o.geometry&&o.geometry.parameters;if(o.isMesh&&P&&P.radiusTop===.23&&P.height===.055)seat=o});
  if(bb.isEmpty()||!seat)return;const cz=seat.position.z,cx=Math.max(bb.min.x,-LW+.2)+.2+1.2/* 새 매표소(billetterie_v2 가로 3.10 · 깊이 2.51): 뒷면이 옛 부스 뒷면 자리에 오게 */,sx=cx-.14;
  it.objs.forEach(e=>{const o=e.o;if(o===st||o===seat||o.isLight)return;if(o.isMesh&&o.material&&o.material.visible===false)return;/* 누름 영역 */drop(o)});
- const root=m.root;/* 모델 자체 재질 그대로(12/20 보관소 최신판 58b7af8: 지붕 + 호두나무·대리석·크림 패널 텍스처) */cineMetalFix(root);
+ const root=m.root;/* 12/20 11:29: 재질 살롱 문 기준(cineSalonApply)으로 교체 — 보관소 최신판 58b7af8 텍스처는 그대로 */window.cineSalonApply(root);
  root.position.set(cx,0,cz);root.rotation.y=Math.PI/2;S.add(root);root.userData._lay=seat.userData._lay;it.objs.push({o:root,p:root.position.clone().sub(new THREE.Vector3(it.dx||0,0,it.dz||0)),q:root.quaternion.clone()});
  const dy=.45-seat.position.y;seat.position.x=sx;seat.position.y=.45;const se=it.objs.find(e=>e.o===seat);if(se){se.p.x=sx-(it.dx||0);se.p.y=.45}
  st.position.y+=dy;if(st.userData.floorOffset!=null)st.userData.floorOffset+=dy;if(st.userData.home){st.userData.home.y+=dy}
@@ -7292,13 +7302,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  window.cineModel('salon_door').then(m=>{if(!m)return;try{
   const fr=m.root.getObjectByName('static_salon_frame'),ml=m.root.getObjectByName('door_salon_L'),mr=m.root.getObjectByName('door_salon_R');if(!fr||!ml||!mr)return;
   /* glTF MeshStandardMaterial → Phong (r128 Phong 이 460 환경 큐브 envMap 대상) */
-  const _dc=new Map(),_df=src=>{if(_dc.has(src))return _dc.get(src);const nm=src.name||'';const c=src.color?src.color.clone():new THREE.Color(1,1,1);const t=src.map||null;let mm;
-   if(t){if(R.outputEncoding===THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);t.needsUpdate=true}
-   if(nm==='frosted_glass'){mm=new THREE.MeshPhongMaterial({color:new THREE.Color(.90,.94,.91),map:t,transparent:true,opacity:.32,shininess:110,specular:0xffffff,depthWrite:false})}
-   else if(nm==='brass_antique'){mm=new THREE.MeshPhongMaterial({color:c,shininess:72,specular:0x8a6a2e,emissive:c.clone().multiplyScalar(.07)});mm.userData.metal=1}
-   else{const ro=src.roughness!=null?src.roughness:.5;mm=new THREE.MeshPhongMaterial({color:c,map:t,shininess:Math.round((1-ro)*44),specular:0x241a12});if(nm==='plaque_letters')mm.emissive=c.clone().multiplyScalar(.15)}
-   mm.side=THREE.DoubleSide;_dc.set(src,mm);return mm};
-  m.root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(_df):_df(o.material)});
+  window.cineSalonApply(m.root);/* 공용 살롱 문 재질 변환(위 cineSalonMat) */
   m.root.name='salon-door-glb';m.root.userData.salonDoor=1;m.root.position.set(DX,0,DZ);m.root.rotation.y=0;/* local +z(문 앞면)이 로비(+z) 쪽 */
   SD.left=ml;SD.right=mr;
   S.add(m.root);/* 460 조명 S.add 후크 → envMap·receiveShadow/castShadow 적용(유리 낱장은 opacity<.35 라 그림자 제외) */

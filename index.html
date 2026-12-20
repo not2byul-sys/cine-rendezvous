@@ -2610,7 +2610,7 @@ async function qa24Enter(tk,opt198){if(!tk||QA24_BUSY)return;QA24_BUSY=true;try{
 let ENTER_TK=null;
 /* QA17: 티켓 없이 검표원 → 말풍선 안내 + 하단 네비 위 '매표소 가기' 버튼 */let QA17_NOTK=false;/* QA260: 다른 곳을 누르거나 움직이면 '매표소 가기' 칩 사라짐 */{const off=()=>{if(QA17_NOTK){QA17_NOTK=false;try{hudUpd()}catch(e){}}};addEventListener('pointerdown',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#ctxbar')))off()},true);addEventListener('keydown',e=>{if(/^(Arrow|Key[WASD])/.test(e.code))off()},true)}
 function qa17NoTicket(st){if(st)say(st,'티켓이 없네요. 매표소에서 티켓을 구입해 주세요.',6);QA17_NOTK=true;if(typeof hudUpd==='function')hudUpd()}
-function qa17GoBooth(){QA17_NOTK=false;hudUpd();const h=globalThis.QA17_BOOTH;if(h&&me)approachObject(h.userData.act,h)}
+function qa17GoBooth(){QA17_NOTK=false;hudUpd();if(!me)return;/* 12/21 06:29 서인님 「매표소 가기 누르면 매표소로」: QA17_BOOTH 는 좌표 객체(userData.act 없음)라 approachObject 가 바로 돌아가 아무 일도 없던 것 → 로비 매표소 클릭 칸(cineStaffTap('booth'))을 찾아 같은 방식으로 걸어가 매표 */const h=INTER.find(o=>o.userData&&o.userData.act&&o.parent&&/cineStaffTap\('booth'/.test(String(o.userData.act.fn))&&o.userData.act.pt&&o.userData.act.pt.zone==='L0');if(h){approachObject(h.userData.act,h);return}const p=globalThis.QA17_BOOTH;if(p)walkTo(me,p.x,p.z,p.zone)}
 /* QA142: 입장 후 마지막 줄 바로 뒤 가운데 통로에서 스크린 정면 — 조금 높고 멀리서 객석 전체가 보이게 */
 function qa142View(){if(!me)return;me.rotation.y=Math.PI;camYaw=Math.PI;yawV=0;camPitchT=.24;camDistT=5.6/* QA216: 입장 기본 뷰 = 맨 뒤에서 스크린 전체와 객석이 한눈에(뒷벽에서 멈춤) */}
 function enterHall(id){refTK();closePanel();if(!me)return;const tk=TK.find(k=>k.id===id),t=nowS();if(tk&&HALLN[tk.hall])hallChan(tk.hall);

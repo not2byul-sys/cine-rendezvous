@@ -16,7 +16,7 @@
 | models/salon_door.glb | 살롱 문 | 0.66 MB |
 | models/sconce.glb | 벽등 | 0.33 MB |
 | models/stair.glb | 계단 | 0.93 MB |
-| models/lounge_set.glb | 응접실 소파 세트 (게임 미배치) — 3인 가죽 소파 · 가죽 1인 의자 2 · 초록 1인 의자 2 · 타원 테이블 · 스탠드 · 꽃병 · 러그, 한 파일. 앉는 자리 빈 점 7개 seat_sofa_1~3(높이 0.515) · seat_chair_1~4(0.48) | 2.25 MB |
+| models/lounge_set.glb | 응접실 소파 세트 (게임 미배치) — 3인 가죽 소파 · 가죽 1인 의자 2 · 초록 쉘 의자 2 · 타원 테이블 · 스탠드 · 장미 꽃병 · 러그(3.94 × 3.23 m), 한 파일. PBR(Base Color · Normal · Roughness · AO, 확장 기능 없음), 삼각형 8,888. 앉는 자리 빈 점 7개 seat_sofa_1~3(0.515) · seat_chair_1~4(0.48) | 6.18 MB |
 | xmas_tree_1965/xmas_tree_1965.glb | 크리스마스 트리 | 2.19 MB |
 
 - 지운 것: 예전 카페(cafe.glb), 가죽 소파(chesterfield.glb — 게임은 코드 소파로 롤백), 빌드 스크립트 · 텍스처 · 참고 그림 · 비교 그림 · 작업 기록.

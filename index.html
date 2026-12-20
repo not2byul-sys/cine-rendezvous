@@ -1338,7 +1338,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
   /* 12/21 01:07 서인님 「1·2층 상영관 문은 같아야 해」: 2층 코드 문(밀어 여는 문짝·프레임 상자)을 1층과 같은 블렌더 문(salle1_door.glb)·같은 크기(70%)로 교체 */
   dg=new THREE.Group();dg.position.set(lx,base,dzr+.05);S.add(dg);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_,K_)}
   dL=new THREE.Group();dR=new THREE.Group();dL.position.set(-1.8,0,0);dR.position.set(1.8,0,0);dg.add(dL,dR);
-  if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;const r=m.root.clone(true),fr=r.getObjectByName('static_salle1_frame'),ml=r.getObjectByName('door_salle1_L'),mr=r.getObjectByName('door_salle1_R');if(!fr||!ml||!mr)return;window.cineOrigApply(r);const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
+  if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;/* 1층 문이 먼저 부품을 옮겨 가므로, 옮겨진 1층 부품을 복제(재질 공유) */const g_=n=>{const o=m.root.getObjectByName(n)||S.getObjectByName(n);return o&&o.clone(true)},fr=g_('static_salle1_frame'),ml=g_('door_salle1_L'),mr=g_('door_salle1_R');if(!fr||!ml||!mr)return;const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   plaque('SALLE '+id,2.0,lx,base+3.87*(window.CINE_DOOR_K||1)+.28,dzr+.27);
   /* The opening is clear behind the sliding doors. */
   pL=plane(1.0,1.5,POST(h),lx-3.75,base+2.0,dzr+.28);pR=plane(1.0,1.5,POST(h),lx+3.75,base+2.0,dzr+.28);

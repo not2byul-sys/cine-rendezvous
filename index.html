@@ -1307,7 +1307,7 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
   plaque('SALLE 1',2.0,lx,3.72,dzr+.27)/* 12/11 서인님: HALL → SALLE(프랑스어 상영관) */];
   /* Figma 38:82 — SALLE 1 문을 블렌더 모델(media/models/salle1_door.glb · 빛을 구운 텍스처 1장)로 교체. 모델이 없거나 실패하면 위의 코드 문을 그대로 쓴다(247 대체 경로).
      문짝은 기존 dL · dR 에 그대로 붙여 여닫기 동작을 유지하고, 좌표 · 크기 · 충돌 · 클릭은 건드리지 않는다. 조명 추가 없음(MeshBasic = 구운 빛 그대로). */
-  CINE_PURGE.push(()=>{const drop=o=>{if(o.parent)o.parent.remove(o)};code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop))});/* 12/20: 옛 코드 SALLE 1 문 제거 */
+  CINE_PURGE.push(()=>{const drop=o=>{if(o.parent&&!/^(door|static)_salle1/.test(o.name||''))o.parent.remove(o)};code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop))});/* 12/20: 옛 코드 SALLE 1 문 제거(14:47: 먼저 붙은 블렌더 문짝은 남김 — 문짝이 사라지던 것 수정) */
   if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;const fr=m.root.getObjectByName('static_salle1_frame'),ml=m.root.getObjectByName('door_salle1_L'),mr=m.root.getObjectByName('door_salle1_R');if(!fr||!ml||!mr)return;
    const drop=o=>{if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose()};
    code65.concat(S.userData.case65||[]).forEach(drop);[dL,dR].forEach(g=>g.children.slice().forEach(drop));

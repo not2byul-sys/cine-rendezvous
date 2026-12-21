@@ -41,10 +41,11 @@ function discard(x){safe(()=>{
 });notify('버렸어요');safe(()=>hudUpd())}
 
 /* ── 화면 ─────────────────────────────────────────────── */
-const tabSpec={bag:[['snack','간식'],['ticket','티켓'],['notebook','수첩']],notebook:[['etc','소품'],['people','카드'],['fav','좋아하는 영화'],['wish','보고 싶은 영화'],['wrap','패키지'],['photo','사진첩']]};
-const titleMap={bag:'가방',notebook:'수집함',film:'상영작 안내'};
+/* 12/22 02:56 서인님: 독바 가방 · 수집함 · 수첩을 셋으로 — 가방 = 간식 · 티켓 · 사진첩 / 수집함 = 카드 · 패키지 · 소품(소문은 이 자리지만 이번 버전 숨김) / 수첩 = 친구 · 좋아하는 영화 · 보고 싶은 영화. 상영관 독바는 가방만 */
+const tabSpec={bag:[['snack','간식'],['ticket','티켓'],['photo','사진첩']],notebook:[['people','카드'],['wrap','패키지'],['etc','소품']/* ,['things','소문'] — 이번 버전 숨김 */],diary:[['friends','친구'],['fav','좋아하는 영화'],['wish','보고 싶은 영화']]};
+const titleMap={bag:'가방',notebook:'수집함',diary:'수첩',film:'상영작 안내'};
 const emptyMap={snack:'간식이 없어요.',ticket:'티켓이 없어요.',photo:'찍은 사진이 없어요.',people:'아직 수집한 카드가 없어요.',etc:'아직 수집한 소품이 없어요.',things:'NPC에게 말을 걸면 들은 소문과 힌트가 적혀요.',reviews:'아직 남긴 영화 감상기록이 없어요.',friends:'NPC에게 「친구가 되고 싶어요」라고 말해 보세요.',wrap:'아직 수집한 패키지가 없어요.',fav:'NPC에게 좋아하는 영화를 물어보세요.',wish:'NPC에게 좋아하는 영화를 물어보세요.'};
-let kind='bag',tab='snack',noteTab='things';const remembered={bag:'snack',notebook:'etc'};const isNote=k=>k==='things'||k==='reviews'||k==='friends'/* 12/21: 수첩 친구 */;
+let kind='bag',tab='snack',noteTab='things';const remembered={bag:'snack',notebook:'people',diary:'friends'};const isNote=()=>false/* 12/22 02:56: 가방 안 수첩(소문 · 친구) 2뎁스 없앰 — 수첩은 독바 단독 */;const listTab=k=>k==='things'||k==='friends';
 const ticketArt=t=>window.cinemaTicketPreview({hall:t.hn||'',title:t.title||''},U.ticketView?U.ticketView(t):t);
 function picture(item,fit='contain'){const wrap=E('div','iv-image');wrap.dataset.fit=fit;
  if(item.kind==='ticket'){wrap.classList.add('vc-entry','shared-ticket-art');wrap.append(ticketArt(item.ticket));return wrap}
@@ -103,12 +104,13 @@ function renderPick(){const p=pick;if(!p)return;
  modal.open({reuse:true,listPattern:'inventory',title:p.title||'초대장 건네기',description:p.description||'보여 줄 초대장을 골라 주세요.',content:root,
   buttons:[{label:'취소',cancel:true},{label:'건네기',primary:true,disabled:!p.sel,onClick:()=>{if(pick!==p||!p.sel)return false;pick=null;if(modal.close('pick-give'))safe(()=>p.onGive());return false}}],
   onClose:r=>{if(pick===p){pick=null;if(r!=='pick-give')safe(()=>p.onCancel&&p.onCancel())}}})}
-function show(k,chosen){gift=null;safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':'tt');render()}
+function show(k,chosen){gift=null;safe(()=>closePanel());safe(()=>qa270.close());kind=k;tab=chosen||remembered[k]||null;if(tab==='notebook')tab=noteTab;if(tab==='reviews')tab='things';if(isNote(tab)){kind='bag';noteTab=tab}if(tabSpec[kind]&&!tabSpec[kind].some(([id])=>id===tab))tab=remembered[kind]||tabSpec[kind][0][0]/* 다른 곳으로 옮겨진 탭으로 들어오면 그 화면의 기본 탭 */;if(tab)remembered[kind]=tab;U.setActive(kind==='bag'?'bag':kind==='notebook'?'book':kind==='diary'?'diary':'tt');render()}
 function render(focusTab){
  if(kind==='film'){const content=E('div','vc-inventory iv-film-list cine-screenings');renderFilms(content);modal.open({reuse:true,contentPattern:true,title:'상영작 정보',description:'현재 극장에서 상영 중인 작품을 만나보세요',content,buttons:[]});return}
  const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind=kind;root.dataset.tab=tab||'';
  const tabs=E('div','iv-tabs cine-tabs');tabs.setAttribute('role','tablist');
  for(const [id,name] of tabSpec[kind]){const b=B(name,e=>{tab=id==='notebook'?noteTab:id;remembered[kind]=tab;render(e.detail===0)});b.classList.add('cine-tab');b.dataset.type='pill';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id||(id==='notebook'&&isNote(tab))));tabs.append(b)}root.append(tabs);
+ if(listTab(tab))root.classList.add('cine-notebook');
  if(kind==='bag'&&isNote(tab)){root.classList.add('cine-notebook');{/* 12/21 21:56 서인님: 수첩 안 「소문 · 친구」 */const sub=E('div','cine-notebook__parts')/* 12/21 22:01 서인님 「모달의 2뎁스 메뉴는 캐릭터 설정 참고」: 1뎁스 = 알약 탭(cine-tab pill), 2뎁스 = 캐릭터 설정의 부위 칩(cine-chip · aria-pressed) */;sub.setAttribute('aria-label','수첩 종류');for(const [id,name] of [['things','소문'],['friends','친구']]){const b=B(name,()=>{tab=id;noteTab=id;remembered.bag=id;render()});b.classList.add('cine-chip');b.setAttribute('aria-pressed',String(tab===id));sub.append(b)}root.append(sub)}/* 12/12 00:26 서인님: 수첩의 「소문」 서브탭 제목 삭제(소문 하나뿐) */}
  const content=E('div','iv-content');root.append(content);const arr=data[tab]?data[tab]():[];
  if(tab==='reviews'){if(!arr.length)content.append(emptyState(tab));else{const list=E('div','iv-memos vc-my-reviews');for(const item of arr){const m=E('article','vc-my-review'),head=E('div','vc-my-head');head.append(E('b','',item.title),E('small','',item.date));m.append(head,E('div','vc-rating-display','★'.repeat(item.rating)+'☆'.repeat(5-item.rating)+'  '+item.rating+'.0'));if(item.text)m.append(E('p','',item.text));m.append(B('기록 수정',()=>safe(()=>U.editReview(item)),'vc-review-edit'));list.append(m)}content.append(list)}}
@@ -165,8 +167,9 @@ function renderFilms(root){for(const f of films()){const card=E('article','cine-
 U.inv={open:show,openGift,openPick,render,overlay,detail,picture,data,films,armGiftRegistration,isOpen:()=>modal.isOpen()&&!!modal.element.querySelector('.vc-inventory')};
 /* 운영 진입점을 새 화면으로 — 잠금 안내(QA342)처럼 앞단에서 감싼 동작은 그대로 거친다 */
 safe(()=>{U._prodBag=window.qa270.openBag;U._prodBook=window.qa270.openBook;
- window.qa270.openBag=t=>{if(t==='photo')show('notebook','photo');else show('bag',t&&t!=='etc'?t:null)};
- window.qa270.openBook=t=>{if(t==='things')show('bag','things');else show('notebook',t==='people'?'people':t==='etc'?'etc':null)};
+ window.qa270.openBag=t=>{if(t==='etc')show('notebook','etc');else show('bag',t||null)};
+ window.qa270.openBook=t=>{if(t==='friends'||t==='fav'||t==='wish')show('diary',t);else show('notebook',t==='people'?'people':t==='etc'?'etc':t==='wrap'?'wrap':null)};
+ window.qa270.openDiary=t=>show('diary',t||null)/* 12/22 02:56: 수첩(친구 · 좋아하는 영화 · 보고 싶은 영화) */;
  const _c=window.qa270.close;window.qa270.close=function(){if(U.inv.isOpen())modal.close('programmatic');return _c.apply(this,arguments)};
  const _tt=PANELS.tt;U._prodTT=_tt;PANELS.tt=function(){show('film')};A.tt=()=>PANELS.tt()});
 })();

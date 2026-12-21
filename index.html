@@ -7827,8 +7827,12 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    const arrive=()=>{fu.castGhost=0;fu.roamHome=new THREE.Vector3(home.x,0,home.z);fu.roamNext=performance.now()/1000+6+Math.random()*10;if(sp&&!sp.taken){try{sit(fresh,sp)}catch(e){}}};
    try{walkTo(fresh,home.x,home.z,home.zone,{avoidFurniture:true,after:arrive})}catch(e){arrive()}setTimeout(()=>{if(fu.castGhost){fu.castGhost=0;if(sp&&!sp.taken)try{sit(fresh,sp)}catch(e){}}},40000)};
   try{walkTo(actor,DOOR.x,DOOR.z,'L0',{avoidFurniture:true,after:out})}catch(e){out()}setTimeout(out,25000)};
+ /* 12/21 22:19 서인님 「한 번에 바뀌는 비율은 전체의 10% — 10명이면 1명 나가고 1명 들어옴」: 교체 차례(10분)마다 새로 쌓인 교체 목록 중 로비 인물 10%(최소 1명) · 상영관 객석 인물 10%만 남김. 접속 직후 첫 배치는 그대로 */
+ const trim=()=>{const fresh=castPending.filter(p=>!p._seen);if(!fresh.length)return;const keep=castPending.filter(p=>p._seen);
+  const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const L=fresh.filter(p=>p.actor&&lobby(p.actor)),O=fresh.filter(p=>!(p.actor&&lobby(p.actor))),k=x=>x.length?Math.max(1,Math.round(x.length*.1)):0;
+  const pick=sh(L).slice(0,k(L)).concat(sh(O).slice(0,k(O)));pick.forEach(p=>p._seen=1);castPending=keep.concat(pick)};
  const orig=window.flushCastRotation;if(typeof orig!=='function')return;
- window.flushCastRotation=function(){if(!ready)return orig.apply(this,arguments);
+ window.flushCastRotation=function(){if(!ready){castPending.forEach(p=>p._seen=1);return orig.apply(this,arguments)}trim();
   castPending=castPending.filter(p=>{const a=p.actor;if(!a||!a.parent)return false;if(busy.has(a))return true;if(lobby(a)&&a.visible){const u=a.userData,near=me&&curZone(me)===curZone(a)&&a.position.distanceTo(me.position)<2.5;if(u.giftEating||u.storyUntil>performance.now()/1000||a===GIFT_TARGET||u.b||near||(typeof ACTOR_SESSION!=='undefined'&&ACTOR_SESSION&&ACTOR_SESSION.target===a))return true;swap(a,p.name);return false}return true});
   return orig.apply(this,arguments)};
 })();

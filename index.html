@@ -5690,6 +5690,12 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
   const fm=QA459FILM[x.n]||(CI(x.n).match(/[《〈]([^》〉]+)[》〉]/)||[])[1]||'',d=new Date(x.t||Date.now()),ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
   const rows=[['직업',JOB[x.n]||(kind_==='STAFF'?'극장 직원':'관객')],['출연',fm||(kind_==='STAFF'?'씨네 랑데뷰 식구':'씨네 랑데뷰 단골')],['만남',ds+' · '+(x.place||'씨네 랑데뷰 로비')]];
   x.src=await compose(x.n,por,x.no||cardNo(x.n),x.place||'씨네 랑데뷰 로비',kind_,{rows});x.v=QA459FILM[x.n]?3:2;return true}
+ /* 12/22 03:14 서인님 「모달 안 카드는 그림 글자 말고 코드 글자로」: 카드 앞면 글자(번호 · 이름 · 별 · 항목)를 화면 글자로 그리기 위한 값 — 카드 그림을 만들 때와 같은 규칙 */
+ window.cineCardMeta=x=>{try{if(!x||!x.n)return null;const nm=x.n,sn=(window.QA305STAR||{})[nm]||hash(nm)%3+1,stars='☆'.repeat(Math.max(0,3-sn))+'★'.repeat(sn);
+  if(x.film){const fm=window.cineFilmMeta&&cineFilmMeta(nm,x.from);return fm?{code:fm.code,name:nm,stars,rows:fm.rows}:null}
+  const st=/영사기사|직원|우브뢰즈|자닌|모지|퍼재컬리/.test(nm),kind_=st?'STAFF':/[〈《][^〉》]+[〉》]\s*\(\d{4}\)/.test(CI(nm))&&!/^(미시즈|미스 모지|올드 톰)/.test(nm)?'FILM':'PARIS';
+  const fm=QA459FILM[nm]||(CI(nm).match(/[《〈]([^》〉]+)[》〉]/)||[])[1]||'',d=new Date(x.t||Date.now()),ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+  return {code:({FILM:'F',PARIS:'P',STAFF:'S'}[kind_])+String(x.no||cardNo(nm)).padStart(2,'0'),name:nm,stars,rows:[['직업',JOB[nm]||(kind_==='STAFF'?'극장 직원':'관객')],['출연',fm||(kind_==='STAFF'?'씨네 랑데뷰 식구':'씨네 랑데뷰 단골')],['만남',ds+' · '+(x.place||'씨네 랑데뷰 로비')]]}}catch(e){return null}};
  window.qa282Remake=async()=>{try{const L=list();let ch=0;{/* QA459: 예전 「영사기사 로베르」 카드는 「셜록 영사기사」 카드로 */const i=L.findIndex(x=>x.n==='영사기사 로베르');if(i>=0){if(L.some(x=>x.n==='셜록 영사기사'))L.splice(i,1);else{L[i].n='셜록 영사기사';L[i].v=0}ch++}}for(const x of L){if(x.item||x.v===(QA459FILM[x.n]?3:2))continue;if(await remake(x))ch++}if(ch)save();return ch}catch(e){return 0}};
  setTimeout(()=>{try{qa282Remake()}catch(e){}},7000);
 
@@ -7753,6 +7759,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  /* 12/22 03:11 서인님 「카드 그림 자리엔 이미지를 넣을 거라 기존 그림 표시(상징 오브제 이모지 · 제목 · 오브제 글) 일괄 제거」: 포스터 파일이 없으면 빈 그림(카드 배경색만) */
  const art=f=>{const cv=document.createElement('canvas');cv.width=640;cv.height=660;return cv.toDataURL('image/png')};
  window.cineFilmArt=art;
+ window.cineFilmMeta=(t,from)=>{const f=FILMS.find(q=>q[0]===t);if(!f)return null;const [,y,c,,ch]=f;return {code:'M'+String(FILMS.indexOf(f)+1).padStart(2,'0'),rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from||'']]}}/* 12/22 03:14: 카드 앞면 글자를 화면 글자로 */;
  /* 12/22 03:11: 이미 모은 씨네필 카드도 새 규칙(그림 자리 비움 · 포스터 있으면 포스터)으로 한 번 다시 만듦(art2 표시) */
  setTimeout(()=>{try{['fav','wish'].forEach(kind=>{const L=J(KEY[kind],[]);let todo=L.filter(x=>x&&x.n&&!x.art2);todo.forEach(x=>{const f=FILMS.find(q=>q[0]===x.n);if(!f){x.art2=1;return}const [t,y,c,o,ch]=f,no=FILMS.indexOf(f)+1;posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',x.from||'']]})).then(src=>{const L2=J(KEY[kind],[]),r=L2.find(z=>z.n===x.n);if(r){r.src=src;r.art2=1;W(KEY[kind],L2)}}).catch(()=>{})})})}catch(e){}},4000);
  /* 12/21 22:22~22:23 서인님 「친구 정보에 좋아하는 영화 · 그러면 무작위 규칙이 바뀌겠지」: 물을 때마다 무작위 → NPC마다 정해진 한 편(이름으로 고정). 친구 목록에도 같은 영화 */

@@ -11,7 +11,7 @@
 /* 12/11 칸반 56(서인님 제보): 수집함의 카드 그림(740×1040)은 슬롯(189:256)보다 조금 길쭉해 양옆에 매체 바탕색 띠가 생기고, 그 위로 슬롯 모서리가 한 번 더 잘려 이중 테두리 · 찌글거림으로 보였다 → 그림 카드는 그림 비율 그대로, 바탕 없음 */
 .cine-special-media[data-kind="card-front"]:has(>img){background:transparent}
 /* 147(Rev04): 카드 미획득 슬롯 — 획득 카드와 같은 card-front 비율(370:520) · R16(슬롯) · 가운데 ? · Burgundy700 / White55%. 삭제 · 선택 없음 */
-.iv-locked>.cine-special-media[data-kind="card-front"]{align-items:center;background:var(--ds-pal-primary-700);color:var(--ds-color-semantic-text-slot-placeholder)}
+.iv-locked>.cine-special-media[data-kind="card-front"]{align-items:center;background:var(--ds-pal-primary-700);color:var(--cine-slot-locked-mark-color)/* 12/22 03:12 서인님: 물음표 더 흐리게 */}
 .cine-special-media__card-front{box-sizing:border-box;display:flex;flex-direction:column;gap:4.142cqw;width:100%;min-height:138.08cqw;padding:5.407cqw 5.678cqw 6.489cqw;border-radius:calc(var(--ds-dim-artwork-card-front-radius) * 1cqw);background:var(--cine-bubble-bg);color:var(--color-foundation-141414-100)}
 .cine-special-media__card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:0;min-height:7.407cqw}
 .cine-special-media__card-heading{display:flex;align-items:flex-start;gap:2.7037cqw;min-width:0}
@@ -19,6 +19,7 @@
 .cine-special-media__card-name{font:var(--type-weight-bold) var(--cine-type-artwork-card-name-size)/var(--cine-type-artwork-card-name-line) var(--cine-type-artwork-family-pretendard);letter-spacing:var(--cine-type-artwork-card-name-tracking);color:#121212}
 .cine-special-media__stars{font:var(--ds-type-artwork-card-star-weight) calc(var(--ds-type-artwork-card-star-size) * 1cqw)/var(--cine-type-artwork-auto-line) var(--cine-type-artwork-family-pretendard);letter-spacing:var(--cine-type-artwork-stars-tracking);flex:none}
 .cine-special-media__image{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+/* 12/22 03:14: 저장된 카드 이미지(370×520)에서 그림 부분만 — 가로 = 그림 폭(328), 세로는 그림 가운데 정사각 */.cine-special-media__image--crop{background-repeat:no-repeat;background-size:112.805% auto;background-position:50% 35.21%}
 .cine-special-media__facts{display:flex;flex-direction:column;gap:0;margin:0;font:var(--ds-type-artwork-card-fact-weight) calc(var(--ds-type-artwork-card-fact-size) * 1cqw)/var(--ds-type-artwork-card-fact-line-height) var(--cine-type-artwork-family-pretendard);color:#161616;border-bottom:.27037cqw solid #484848}
 .cine-special-media__fact{display:flex;align-items:center;justify-content:space-between;min-height:7.19174cqw;gap:0}
 .cine-special-media__facts dd{margin:0;text-align:right;overflow-wrap:anywhere}

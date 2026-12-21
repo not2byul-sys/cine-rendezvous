@@ -7665,11 +7665,16 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 <script id="npc-separation-20261221">
 /* 12/21 08:24 서인님 「NPC 겹치는 것 해결」: 서 있는(앉지 않은) NPC 끼리 · NPC 와 내 캐릭터가 같은 층에서 0.62m 안으로 들어오면 서로 밀어냄
    — 매 0.05초, 겹친 만큼의 절반씩(내 캐릭터는 밀지 않고 NPC 만), 벽·가구 충돌 칸(blocked)으로는 밀지 않음 · 앉은 사람 · 자리로 걸어가는 중인 마지막 0.3m 는 제외 */
-(function(){const R=.62;const tick=()=>{try{if(typeof NPCS==='undefined'||!me)return;const L=NPCS.filter(c=>c&&c.visible&&c.parent&&!c.userData.seat);const all=L.concat([me]);
- for(let i=0;i<L.length;i++){const a=L[i],ua=a.userData;for(let j=0;j<all.length;j++){const b=all[j];if(b===a||(j<L.length&&j<=i))continue;const ub=b.userData;if((ua.lvl||0)!==(ub.lvl||0)||ub.seat)continue;
-  let dx=a.position.x-b.position.x,dz=a.position.z-b.position.z,d=Math.hypot(dx,dz);if(d>=R)continue;if(d<1e-4){dx=Math.random()-.5;dz=Math.random()-.5;d=Math.hypot(dx,dz)}
-  const push=(R-d)*(b===me?1:.5),nx=dx/d*push,nz=dz/d*push,mv=(c,sx,sz)=>{const x=c.position.x+sx,z=c.position.z+sz;let ok=true;try{ok=!blocked(x,z,c.userData.lvl||0)&&zoneOf(x,z,c.userData.lvl||0)===zoneOf(c.position.x,c.position.z,c.userData.lvl||0)}catch(e){}if(ok){c.position.x=x;c.position.z=z}};
-  mv(a,nx,nz);if(b!==me)mv(b,-nx,-nz)}}}catch(e){}};setInterval(tick,50)})();
+(function(){const R=.9/* 12/21 22:13 서인님 「NPC 끼리는 무조건 일정 거리 · 유저 캐릭터는 예외」: .62 → .9(어깨폭 0.8 + 여유) · 내 캐릭터 · 다른 유저는 대상 아님 · 앉은 NPC 는 움직이지 않는 장애물로 */
+ const tick=()=>{try{if(typeof NPCS==='undefined'||!me)return;const A=NPCS.filter(c=>c&&c.visible&&c.parent&&c!==me&&!c.userData.remote);
+  const free=c=>!c.userData.seat&&!c.userData.sitAnim;
+  const mv=(c,sx,sz)=>{const L_=c.userData.lvl||0,x=c.position.x+sx,z=c.position.z+sz;let ok=true;try{ok=!blocked(x,z,L_)&&zoneOf(x,z,L_)===zoneOf(c.position.x,c.position.z,L_)}catch(e){}if(ok){c.position.x=x;c.position.z=z;return true}
+   /* 막히면 옆 방향으로 미끄러짐 */const ax=c.position.x+sz,az=c.position.z-sx;try{if(!blocked(ax,az,L_)&&zoneOf(ax,az,L_)===zoneOf(c.position.x,c.position.z,L_)){c.position.x=ax;c.position.z=az;return true}}catch(e){}return false};
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],fa=free(a),fb=free(b);if(!fa&&!fb)continue;if((a.userData.lvl||0)!==(b.userData.lvl||0))continue;
+   let dx=a.position.x-b.position.x,dz=a.position.z-b.position.z,d=Math.hypot(dx,dz);if(d>=R)continue;if(d<1e-4){dx=Math.random()-.5;dz=Math.random()-.5;d=Math.hypot(dx,dz)}
+   const ov=R-d,ux=dx/d,uz=dz/d;
+   if(fa&&fb){const okA=mv(a,ux*ov*.5,uz*ov*.5),okB=mv(b,-ux*ov*.5,-uz*ov*.5);if(!okA&&okB)mv(b,-ux*ov*.5,-uz*ov*.5);else if(okA&&!okB)mv(a,ux*ov*.5,uz*ov*.5)}
+   else if(fa)mv(a,ux*ov,uz*ov);else mv(b,-ux*ov,-uz*ov)}}catch(e){}};setInterval(tick,50)})();
 </script>
 <script id="cine-film-talk-20261221">
 /* 12/21 08:39 서인님: NPC 팝오버 「어떤 영화를 좋아하세요?」(인사하기 바로 아래) → 「이유가 뭔가요?」 → 「와, 그 영화 저도 좋아해요 / 저도 보고 싶어요 / 제 취향은 아니네요」.
@@ -7805,6 +7810,27 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   setTimeout(()=>{g.userData.friendBusy=0;if(ACTOR_SESSION!==s_||!g.visible)return;try{if(!g.userData.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}
    try{sayB(g,R[Math.random()*R.length|0],5)}catch(e){}const L=list();if(!L.some(x=>x.n===n)){L.push({n,t:Date.now()});W('aic.friends',L);fillFace(n)}
    setTimeout(()=>{try{toast(n+'님과 친구가 되었어요 · 수첩 「친구」')}catch(e){}},900);try{showActorMenu(g,true)}catch(e){}},1500)}});
+})();
+</script>
+<script id="npc-door-cast-20261221">
+/* 12/21 22:13 서인님 「한번 입장해서 생긴 NPC 는 문밖으로 나가야 사라지고, 새 NPC 는 반드시 문으로 들어오게(유저 캐릭터는 예외)」
+   10분마다 바뀌는 출연진(castPending) 중 로비(1 · 2층) 인물은 그 자리에서 바뀌지 않고: ① 앉아 있으면 일어나 정문(z 19.4)까지 걸어 나감 → 문 앞에서 사라짐
+   ② 새 인물이 정문에서 나타나 원래 인물의 자리(의자면 그 의자)로 걸어 들어감. 상영관 객석 인물(보이지 않는 관 안)은 예전처럼 그 자리에서 교체.
+   처음 접속할 때 이미 로비에 있는 출연진은 그대로(입장 전 상태). 길을 못 찾으면 25초 뒤 문에서 바로 교체. */
+(function(){const DOOR={x:0,z:(typeof LD!=='undefined'?LD:20)-.6};let ready=false;setTimeout(()=>{ready=true},4000);
+ const lobby=c=>{const u=c.userData;if(u.hnpc||u.remote||u.counterStaff||u.staff||u.resident)return false;let z='';try{z=curZone(c)}catch(e){}return z==='L0'||z==='L1'||z==='S'};
+ const busy=new Set();
+ const swap=(actor,name)=>{busy.add(actor);const u=actor.userData,sp=u.seat,home=sp?{x:sp.x,z:sp.z,zone:sp.zone}:{x:(u.roamHome||actor.position).x,z:(u.roamHome||actor.position).z,zone:(()=>{try{return curZone(actor)}catch(e){return 'L0'}})()};
+  u.castGhost=1;u.roamActive=false;try{if(sp)standUp(actor,true)}catch(e){}
+  let done=false;const out=()=>{if(done)return;done=true;actor.position.set(DOOR.x,actor.position.y,DOOR.z);let fresh=null;try{fresh=replaceCastActor(actor,name)}catch(e){console.warn('cast door',e)}busy.delete(actor);if(!fresh)return;
+   const fu=fresh.userData;fu.castGhost=1;fu.roamActive=false;if(fu.seat){try{fu.seat.taken=null}catch(e){}fu.seat=null}fresh.position.set(DOOR.x,0,DOOR.z);fu.lvl=0;fresh.rotation.y=Math.PI;
+   const arrive=()=>{fu.castGhost=0;fu.roamHome=new THREE.Vector3(home.x,0,home.z);fu.roamNext=performance.now()/1000+6+Math.random()*10;if(sp&&!sp.taken){try{sit(fresh,sp)}catch(e){}}};
+   try{walkTo(fresh,home.x,home.z,home.zone,{avoidFurniture:true,after:arrive})}catch(e){arrive()}setTimeout(()=>{if(fu.castGhost){fu.castGhost=0;if(sp&&!sp.taken)try{sit(fresh,sp)}catch(e){}}},40000)};
+  try{walkTo(actor,DOOR.x,DOOR.z,'L0',{avoidFurniture:true,after:out})}catch(e){out()}setTimeout(out,25000)};
+ const orig=window.flushCastRotation;if(typeof orig!=='function')return;
+ window.flushCastRotation=function(){if(!ready)return orig.apply(this,arguments);
+  castPending=castPending.filter(p=>{const a=p.actor;if(!a||!a.parent)return false;if(busy.has(a))return true;if(lobby(a)&&a.visible){const u=a.userData,near=me&&curZone(me)===curZone(a)&&a.position.distanceTo(me.position)<2.5;if(u.giftEating||u.storyUntil>performance.now()/1000||a===GIFT_TARGET||u.b||near||(typeof ACTOR_SESSION!=='undefined'&&ACTOR_SESSION&&ACTOR_SESSION.target===a))return true;swap(a,p.name);return false}return true});
+  return orig.apply(this,arguments)};
 })();
 </script>
 <script id="cine-reveal-20261221">

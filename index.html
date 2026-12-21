@@ -7710,6 +7710,8 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   x.fillStyle='#3b2a1a';x.font=`700 44px ${SF}`;x.fillText('《'+t+'》',320,488,500);x.fillStyle='#7a5a3a';x.font=`500 26px ${KR}`;const O=items(o);x.fillText(O.length?O.slice(0,2).join(' · '):y+' · '+c,320,548,500);
   return cv.toDataURL('image/png')};
  window.cineFilmArt=art;
+ /* 12/21 21:55 서인님 「영화 카드에 실제 포스터」: media/film-posters/M001.jpg … M143.jpg(리스트 순번 · 세로 2:3 권장)가 있으면 그 포스터를 카드 앞면에, 없으면 오브제 그림 */
+ const posterArt=f=>new Promise(res=>{const no=String(FILMS.indexOf(f)+1).padStart(3,'0'),im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=640;cv.height=660;const x=cv.getContext('2d'),s=Math.max(640/im.width,660/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(640-w)/2,(660-h)/2,w,h);res(cv.toDataURL('image/jpeg',.9))}catch(e){res(art(f))}};im.onerror=()=>res(art(f));im.src='media/film-posters/M'+no+'.jpg'});window.cineFilmPoster=posterArt;
  /* 팝오버 버튼(인사하기 바로 아래) */
  window.cineFilmBtns=(g,bt)=>{try{const u=g&&g.userData;if(!u||u.remote)return '';const st=u.cineFilm||{step:0};
   if(st.step===1)return bt('cineFilmWhy','','이유가 뭔가요?');
@@ -7723,7 +7725,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const award=(g,kind)=>{const st=g.userData.cineFilm,f=st&&st.f;if(!f)return;const [t,y,c,o,ch]=f,L=cineFilmCards.list(kind);if(L.some(x=>x.n===t)){try{toast('이미 모은 영화 카드예요')}catch(e){}return}
   const no=FILMS.indexOf(f)+1,from=g.userData.displayName||'',why=st.why||'';
   const back=`${from}${ga(from)} 이 영화를 좋아하는 이유\n“${why}”\n\n개봉 ${y} · ${c}\n상징 ${clean(o)||'—'}\n등장인물 ${clean(ch)}`;
-  qa255Compose(t,art(f),0,'',null,{pre:'M',no,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]}).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back});cineFilmCards.set(kind,L2)}
+  posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]})).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back});cineFilmCards.set(kind,L2)}
    const tab=kind==='fav'?'좋아하는 영화':'보고 싶은 영화',U=window.UI545;
    if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['닫기',()=>{try{toast('수집함 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
    else try{toast('씨네필 카드를 얻었어요 · 수집함 「'+tab+'」')}catch(e){}

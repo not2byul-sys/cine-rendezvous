@@ -171,4 +171,6 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 .cine-speech .cine-speech-emo{font-size:.82em;line-height:1;vertical-align:.04em}
 
 /* 12/21 22:00 서인님: 수첩 친구 프로필 — 동그란 썸네일 */
-.cine-friend-avatar{flex:none;width:calc(var(--ds-dim-primitive-number-6) * 8px);height:calc(var(--ds-dim-primitive-number-6) * 8px);border-radius:50%;object-fit:cover;background:var(--ds-color-semantic-overlay-detail);align-self:center}
+/* 12/21 22:24 서인님 「프로필 원형 썸네일 20% 키움 · 크기를 토큰으로」: 48 → 58(57.6 반올림) */
+:root{--cine-friend-avatar-size:calc(var(--ds-dim-primitive-number-58) * 1px)}
+.cine-friend-avatar{flex:none;width:var(--cine-friend-avatar-size);height:var(--cine-friend-avatar-size);border-radius:50%;object-fit:cover;background:var(--ds-color-semantic-overlay-detail);align-self:center}

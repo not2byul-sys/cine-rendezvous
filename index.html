@@ -7239,6 +7239,10 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
 </script>
 <script id="cine206-sound">/* 206(12/15 02:52 서인님): 상영관에 들어오면 영화 소리는 항상 켜짐(지난번에 껐어도) — 아지트는 기존대로 들어오면 소리를 켬(clubEnter) */
 (function(){let LZ='';setInterval(()=>{try{if(!me)return;const z=String(curZone(me));if(z!==LZ){const was=LZ;LZ=z;if(z[0]==='H'&&was[0]!=='H'&&ytMuted){$('snd').onclick();try{hudUpd()}catch(_){}}}}catch(e){}},300)})();
+/* 12/22 01:34 서인님 「1관 입장 · 착석 · 영화 시작해도 소리 안 남」: 본편은 인트로가 끝난 뒤(누른 순간이 아닌 때) 소리를 켜고 재생하는데, 브라우저가 '사용자가 직접 누르지 않은 소리 재생'을 막으면 소리가 안 남(추정).
+   상영관 안에서 처음 누르는 순간(자리 누르기 · 관람 시작 등)에 본편 영상 요소를 소리 켠 채 한 번 재생했다 바로 멈춰, 이후 본편 소리 재생이 허용되게 해 둠(영상 요소 하나 · 상영관마다 한 번) */
+(function(){let done=false;const unlock=()=>{try{if(done||!me||String(curZone(me))[0]!=='H'||typeof vf==='undefined'||!vf||!vf.paused)return;done=true;const m=vf.muted,t=vf.currentTime;vf.muted=false;const r=vf.play();const back=()=>{try{vf.pause();vf.muted=m;try{vf.currentTime=t}catch(_){}}catch(_){}}/* 누르기 전 상태(멈춤 · 소리 상태 · 위치) 그대로 되돌림 */;if(r&&r.then)r.then(back,()=>{done=false;vf.muted=m});else back()}catch(e){}};addEventListener('click',unlock)/* 누른 처리(자리 앉기 · 관람 시작)가 끝난 뒤 같은 누름 안에서 */;
+ let LZ2='';setInterval(()=>{try{const z=me?String(curZone(me)):'';if(z!==LZ2){if(z[0]!=='H')done=false;LZ2=z}}catch(e){}},500)})();
 </script>
 <script id="cine205-ytui">/* 205(12/15 02:52 서인님): 스크린에 마우스를 올리면(기존 QA78) · 모바일은 누르면 유튜브 재생 막대가 보이게 — 누르면 4초 동안 가림막을 풀고 화면 전체를 보여 줌(그 사이 다시 누르면 유튜브 조작). 스크린 밖 터치는 195 */
 (function(){const c=document.getElementById('cine'),sh=document.getElementById('shield');if(!c||!sh)return;let t=0;const on=()=>{c.classList.add('cine-yt-ui');clearTimeout(t);t=setTimeout(()=>c.classList.remove('cine-yt-ui'),3000)};
@@ -7640,6 +7644,8 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   if(inL(c.x,c.z)&&y0>=4.25&&y0<=4.35&&y1>=8.7&&y1<=8.85){stretch(o,y0,y1,y0+D,TOP);return 1}/* ④ */
   if(inL(c.x,c.z)&&y0<=.05&&y1>=8.7&&y1<=8.85){stretch(o,y0,y1,y0,TOP);return 1}/* ⑥ */
   if(inL(c.x,c.z)&&(Math.abs(c.x)>8.5||c.z<-3.5)&&y0<=.05&&y1>=4.25&&y1<=4.35){stretch(o,y0,y1,y0,y1+D);return 1}/* ⑤ */
+  /* ⑧ 12/22 01:34 서인님 「극장 위 구멍(층고 높이면서)」: 정문 쪽 위 벽(y 6.38 → 8.8)처럼 옛 천장(8.8)에서 끝나는 윗벽 → 위만 천장(10.28)까지. 세로 무늬 밀도는 그대로(UV 를 늘린 만큼 반복) */
+  if(inL(c.x,c.z)&&y0>4.4&&y0<8.3&&y1>=8.7&&y1<=8.85&&o.isMesh&&o.geometry){const k=(TOP-y0)/(y1-y0);stretch(o,y0,y1,y0,TOP);try{const m=o.material,map=m&&!Array.isArray(m)&&m.map;if(map&&map.wrapT===THREE.RepeatWrapping){const g=o.geometry=o.geometry.clone(),uv=g.attributes.uv,nr=g.attributes.normal;for(let i=0;i<uv.count;i++)if(Math.abs(nr.getY(i))<.5)uv.setY(i,uv.getY(i)*k);uv.needsUpdate=true}}catch(e){}return 1}
   return 0};
  let cnt=0;S.children.slice().forEach(o=>{cnt+=one(o,false)});
  (typeof SPOTS!=='undefined'?SPOTS:[]).forEach(q=>{if(q.zone==='L1'&&inF(q.x,q.z)){q.y=(q.y||0)+D}});(typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>it.spots.forEach(e=>{if(e.zn==='L1')e.y=(e.y||0)+D}));

@@ -7942,8 +7942,8 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const meta=(d,t,x)=>({code:d[0],name:d[1],stars:'',rows:x&&x.arc?[['카드',x.arc],['장소',x.place||d[2]],['발견',ymd(t)]]:[['장소',x&&x.place||d[2]],['순간',d[3]],['발견',ymd(t)]]});
  const BUSY=new Set();
  function show(d,src){const go=()=>{if(window.QA_TREE_ON||document.querySelector('dialog[open]')){setTimeout(go,1000);return}const U=window.UI545;
-   if(U&&U.inv)U.inv.overlay({kind:'card',item:true,disc:1,title:d[1],n:d[1],src},{reward:true,title:'「'+d[1]+'」을 발견했어요.',back:d[4],backTitle:d[1],buttons:[['받기',()=>{try{toast('수집함 「발견」에 넣었어요')}catch(e){}},true]]});
-   else try{toast('「'+d[1]+'」을 발견했어요 · 수집함 「발견」')}catch(e){}};go()}
+   if(U&&U.inv)U.inv.overlay({kind:'card',item:true,disc:1,title:d[1],n:d[1],src},{reward:true,title:'「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요.',back:d[4],backTitle:d[1],buttons:[['받기',()=>{try{toast('수집함 「발견」에 넣었어요')}catch(e){}},true]]});
+   else try{toast('「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요 · 수집함 「발견」')}catch(e){}};go()}
  const mk_=(d,t,ex)=>Promise.resolve(typeof qa255Compose==='function'?qa255Compose(d[1],blank(),0,'',null,{pre:'D',no:+d[0].slice(1),fill:true,noStars:1,rows:meta(d,t,ex).rows}):blank()).catch(()=>blank());
  function award(id,ex){const d=def(id);if(!d||BUSY.has(id)||J().some(x=>x.id===id))return false;BUSY.add(id);const t=Date.now();ex=ex||{};
   mk_(d,t,ex).then(src=>{const L=J();if(!L.some(x=>x.id===id)){L.push({id,src,t,v:2,...ex});W(L)}BUSY.delete(id);show(d,src)});return true}

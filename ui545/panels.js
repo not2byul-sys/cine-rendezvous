@@ -79,7 +79,7 @@ U.showFilmEnd=showFilmEnd;
 void endShown;
 
 /* ── 매점 · 카페 · 꽃 · 아지트 바: 같은 주문 화면. 품목 · 광고 · 받기 흐름은 운영(opanel → A.obuy) 그대로 ── */
-const ORDER_TITLE={shop:'매점 주문',cafe:'카페 주문',vendor:'꽃 주문',ouv:'간식 주문',cbcafe:'아지트 카페 주문',cbwine:'와인 바 주문',cbsnack:'스낵 바 주문'};
+const ORDER_TITLE={shop:'매점 주문',cafe:'카페 주문',vendor:'꽃 주문',ouv:'안내원에게 간식구매하기'/* 12/22 02:47 서인님 */,cbcafe:'아지트 카페 주문',cbwine:'와인 바 주문',cbsnack:'스낵 바 주문'};
 if(typeof opanel==='function'&&typeof openCinemaOrder==='function'){const _op=opanel;U._prodOpanel=_op;
  opanel=function(v){if(!safe(()=>MENU[v],null))return _op.apply(this,arguments);if(v==='ouv'&&safe(()=>snackPurchaseBlocked(),true)){notify('상영 중에는 간식을 구매할 수 없어요');return}
   if(ORD&&ORD.st!=='compose')return _op.apply(this,arguments);/* 진행 중 주문 안내 · 바로 받기는 운영 처리 */

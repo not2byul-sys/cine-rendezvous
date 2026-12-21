@@ -364,7 +364,7 @@ const WAINS=0xa47b55,LINEN=0xa47b56,FRAME=0x65432f,WH=1.15,LPW=LOBBY_PALETTE.wal
    파일 끝의 shell1965-textures 가 이미지 텍스처로 다시 덮었음 → 그 사이 프레임에 옛 무늬가 보였음. 코드 그림을 지우고 처음부터 같은 이미지로 */
 const LP_DRAW={},PANELT=new THREE.TextureLoader().load('assets/1965-shell/02-wall-cream-mahogany-512.png');PANELT.wrapS=PANELT.wrapT=THREE.RepeatWrapping;
 const FRAMET=TXR(512,512,LP_DRAW.frame=(c,W,H)=>{const r=rng(67);c.fillStyle=LPF.base;c.fillRect(0,0,W,H);for(let k=0;k<150;k++){const x0=r()*W,amp=1+r()*5,ph=r()*6.3,f=(1+(r()*3|0))*Math.PI*2/H;c.strokeStyle=LP_a(r()<.55?LPF.grainDark:LPF.grainLight,.1+r()*.22);c.lineWidth=.6+r()*2;c.beginPath();for(let y=0;y<=H;y+=8){const x=x0+Math.sin(y*f+ph)*amp;y?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}});
-TM[WAINS]=LP_mat(PANELT,LPW.panelWidthMeters*8,LPW,.32,.9975)/* QA71: +5% */;/* QA73: 팔레트 색 그대로 쓰도록 이전 색 보정(QA57·61)은 뺌 */TM[LINEN]=TM[WAINS];TM[MU2]=TM[WAINS];/* 1·2층 로비 벽, 계단 옆 삼각 벽, 계단 챌판이 모두 같은 패널 */
+TM[WAINS]=LP_mat(PANELT,LPW.panelWidthMeters*8,LPW,.32,.9975)/* QA71: +5% */;/* QA73: 팔레트 색 그대로 쓰도록 이전 색 보정(QA57·61)은 뺌 */TM[LINEN]=TM[WAINS];TM[MU2]=TM[WAINS];TM.stairWood=TMm(WALNUT,2.6)/* 12/21 21:51 서인님 「계단 텍스처 패턴이 잘못 들어감」: 계단 칸은 벽 재질(크림+징두리 그림이 칸마다 눌려 찍힘) 대신 월넛 나무결 */;TM.stairWood.userData.keep=1;/* 1·2층 로비 벽, 계단 옆 삼각 벽, 계단 챌판이 모두 같은 패널 */
 TM[FRAME]=LP_mat(FRAMET,1.3,LPF,.42,.945);/* QA56: 계단·발코니 난간은 짙은 버건디 */TM[MET]=new THREE.MeshPhongMaterial({color:0x2b1711,emissive:0x281611,shininess:18,specular:0x140c0a});TM[MET].userData.keep=1;
 /* QA73: 계단 디딤판 금색 · 계단 옆판 · 매표소·매점 상판과 몸체는 로비 전용 재질(다른 공간과 공유하지 않음) */const GOLDT='lpGold';TM[GOLDT]=new THREE.MeshPhongMaterial({color:0xdeb967,shininess:30,specular:0x3a2c14});TM[GOLDT].userData.keep=1;TM.lpSide=LP_flat();TM.lpTop=LP_flat();TM.lpBody=LP_flat(.42,.97);TM.lpBody.side=THREE.DoubleSide;[TM[CARP1],TM[CARP2]].forEach(m=>m.userData.keep=1);LP_MATS.push(TM[CARP1],TM[CARP2],TM[MET],TM[GOLDT]);
 /* 12/21 06:10: 로비 바닥도 같은 이유 — 코드로 그린 체커 캔버스 삭제, 처음부터 대리석 체커 이미지(512 = 2.88m) */
@@ -676,7 +676,7 @@ function salleLeaf65(g,dir,h,sx){
 }
 /* Burgundy stair runner */
 function stairs(x0,x1){const w=x1-x0,n=20/* 12/21 20:40: 2층 5.14m → 20칸(한 칸 높이 ≈ .26 유지 · 계단 크기 조정은 다음 단계) */,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=Math.atan2(L2Y,Ln);
- for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */0/* 12/21 21:44 서인님: 칸마다 두께 있는 옆판 상자 대신 아래 한 장의 평면 */}
+ for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,'stairWood',(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */0/* 12/21 21:44 서인님: 칸마다 두께 있는 옆판 상자 대신 아래 한 장의 평면 */}
  {/* 12/21 21:44 서인님 「계단 왼쪽이 모델링 벽에 파묻힌 것 같음 — 두께 있는 벽 대신 같은 무늬를 기본 면에 입혀 두께감은 줄이고 비주얼은 유지」:
      칸마다 쌓던 옆판 상자(0.05m · 20개 · 계단 끝과 1cm 겹침)를 지우고, 같은 재질(TM.lpSide)의 계단 모양 평면 한 장을 계단 끝면(x0) 바로 바깥에 붙임 */
   const sh=new THREE.Shape(),d=Ln/n;sh.moveTo(ST.z1,0);for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,za=ST.z1-d*k,zb=ST.z1-d*(k+1);sh.lineTo(za,h);sh.lineTo(zb,h)}sh.lineTo(ST.z0,0);sh.closePath();

@@ -263,8 +263,8 @@ function sign(txt,w,h,x,y,z,ry=0,bg='#f1e1b9',fg='#3a1f33',p=S){const fs=Math.mi
 const AM=0xf0dc9a,OR=0xe9a8b4,PK=0xe9a8b4,PKD=0xdc8da2,SG=0x9db58a,SGD=0x6f9470,HW=0xd29a2e,WD=0x6b3a20,WD2=0x8a5a34,BG=0x7a1830,GN=0x2f5b45,CR=0xf6ecc8,TL=0x8fae8a,BR=0xc9a24a,DK=0x2a1418;
 /* ---------- geometry constants (1 unit = 1 m, 도면 X-16 = world x, 도면 Z = world z) ---------- */
 /* 12/21 07:57 서인님 「2층 높이 4.2 → 4.6m · 계단 길이·발코니·살롱 앞방 천장도 같이」: 2층 바닥 높이 한 곳에서(L2Y). 만들어 둔 2층 물체는 문서 끝 lobby-l2-lift 가 0.4m 올림 */
-var L2Y=4.6,L2D=L2Y-4.2;
-const LW=9,LD=20,ST={x0:-8.8,x1:-6.2,x2:6.85/* 12/21 07:36 서인님 「계단 사이즈 이전으로(12/19)」: 6.42 → 6.85 */,x3:9.0,z0:2.0,z1:6.16/* 12/21 07:57: 2층 4.6m 에 맞춰 계단 길이 3.8 → 4.16(기울기 그대로) */}/* 12/21 03:54 서인님: 계단 가로폭 20% 넓힘(2.15 → 2.58m, 로비 쪽으로 x2 6.85 → 6.42) *//* 12/11 칸반 47(Figma 배치도): 계단을 오른쪽 벽에 붙이고(x 6.65~8.8 → 6.85~9.0) 길이를 0.6m 줄여 앞 공간 확보(z1 6.4 → 5.8) */,STX=(ST.x2+ST.x3)/2,DOORX={1:0,2:0},HCX={1:200,2:300,3:400},HZ={H1:1,H2:2},H_BASE={1:0,2:L2Y},HL={1:0,2:1},HX=8.5/* QA171: 스크린 15% 확대에 맞춰 관 폭도 넓힘 *//* QA127: 상영관 폭 20% 확장(스크린도 비례 20% — 좌석 블록보다 넓게) */;/* QA19: 레퍼런스 비율 — 좌석 블록 바로 옆에 벽 */
+var L2Y=5.14,L2D=L2Y-4.2,CEILY=10.28,CEILD=CEILY-8.8;/* 12/21 20:40 서인님 「층고·로비 전체 높이 같이 수정 — 3D 원본은 두고 코드로 임시」: 캐릭터=140cm 기준 현실 비율 → 1층 층고 4.2 → 5.14m · 2층 층고 4.6 → 5.14m · 로비 전체 8.8 → 10.28m(천장 +1.48m). */
+const LW=9,LD=20,ST={x0:-8.8,x1:-6.2,x2:6.85/* 12/21 07:36 서인님 「계단 사이즈 이전으로(12/19)」: 6.42 → 6.85 */,x3:9.0,z0:2.0,z1:6.65/* 12/21 20:40: 2층 5.14m 에 맞춰 계단 길이 3.8 → 4.65(기울기 그대로) */}/* 12/21 03:54 서인님: 계단 가로폭 20% 넓힘(2.15 → 2.58m, 로비 쪽으로 x2 6.85 → 6.42) *//* 12/11 칸반 47(Figma 배치도): 계단을 오른쪽 벽에 붙이고(x 6.65~8.8 → 6.85~9.0) 길이를 0.6m 줄여 앞 공간 확보(z1 6.4 → 5.8) */,STX=(ST.x2+ST.x3)/2,DOORX={1:0,2:0},HCX={1:200,2:300,3:400},HZ={H1:1,H2:2},H_BASE={1:0,2:L2Y},HL={1:0,2:1},HX=8.5/* QA171: 스크린 15% 확대에 맞춰 관 폭도 넓힘 *//* QA127: 상영관 폭 20% 확장(스크린도 비례 20% — 좌석 블록보다 넓게) */;/* QA19: 레퍼런스 비율 — 좌석 블록 바로 옆에 벽 */
 const BF=2.0,BW=BF,LB=-4,GATE={1:{x:0,z:BF+1.2,tz:BF-.15,zone:'L0'},2:{x:0,z:LB+1.3,tz:LB+.05,zone:'L1'}},EXIT={1:{x:0,z:BF+2.4,l:0},2:{x:0,z:LB+2.0,l:1}};/* LB: 로비 뒷벽(2층 복도 깊이 BF-LB = 6m, 그 아래 1층은 1관 내부) */
 /* 왼쪽 계단 제거(11/7) → 계단은 오른쪽 하나 */const inStair=(x,z)=>z>=ST.z0&&z<=ST.z1&&x>=ST.x2&&x<=ST.x3;
 const stairY=z=>Math.max(0,Math.min(L2Y,L2Y*(ST.z1-z)/(ST.z1-ST.z0)));
@@ -675,7 +675,7 @@ function salleLeaf65(g,dir,h,sx){
  B(.05,.38,.075,GOLDT,dir*1.62,h*.51,.117,g);
 }
 /* Burgundy stair runner */
-function stairs(x0,x1){const w=x1-x0,n=18/* 12/21 07:57: 16 → 18칸(한 칸 높이 ≈ .26 유지) */,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=Math.atan2(L2Y,Ln);
+function stairs(x0,x1){const w=x1-x0,n=20/* 12/21 20:40: 2층 5.14m → 20칸(한 칸 높이 ≈ .26 유지 · 계단 크기 조정은 다음 단계) */,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=Math.atan2(L2Y,Ln);
  for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */B(.05,h,d+.01,'lpSide',x0-.02,h/2,zc)}
  B(.07,.2,Ln,FRAME,x0-.05,.1,cz);
  [x0,x1].forEach(sx=>{const r=B(.11,.09,Math.hypot(Ln,L2Y),MET,sx,3.0+L2D/2,cz);r.rotation.x=ang;for(let z=ST.z0+.12;z<ST.z1-.1;z+=.2)B(.03,.92,.03,MET,sx,stairY(z)+.48,z);const r2=B(.04,.04,Math.hypot(Ln,L2Y),MET,sx,2.2+L2D/2,cz);r2.rotation.x=ang;B(.1,1.15,.1,MET,sx,.58,ST.z1-.12);const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),BRM);cap.position.set(sx,1.22,ST.z1-.12);S.add(cap)})}
@@ -1289,14 +1289,14 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
  /* 12/21 18:12 서인님 「살롱 문 높이만큼 상영관 문을 높이고, 그 위에 사이니지 — SALON 만큼 잘 보이게 · 2층도 똑같이」
     문틀 높이는 살롱 문틀과 같은 2.71m 였지만, 상영관 문틀이 벽에서 0.3m 앞으로 나와 있어 위에서 내려다보는 카메라에선 윗변이 더 낮아 보였음(렌더로 확인) → 높이만 1.07배(문틀 2.90m).
     문틀 안의 작은 숫자 명판은 숨기고, 문틀 위 벽에 살롱 명판과 같은 황동 타원 사이니지(진한 갈색 굵은 글씨 · 1.7×0.42m)를 새로 닮. */
- const SALLE_KY=1.07;
+ const SALLE_KY=1.07,LBASE=id===1?0:4.2/* 12/21 20:40: 로비 쪽 2층 문 · 간판 · 누름 영역은 옛 2층 높이(4.2)로 짓고, 문서 끝 lobby-l2-lift 가 L2Y 로 한꺼번에 올림(두 번 올라가지 않게) */;
  {const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const c=cv.getContext('2d'),W=1024,H=256,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3d98c');g.addColorStop(.45,'#c99a3c');g.addColorStop(1,'#8a6420');
   c.fillStyle='#5b3d14';c.beginPath();c.ellipse(W/2,H/2,W/2-4,H/2-4,0,0,Math.PI*2);c.fill();c.fillStyle=g;c.beginPath();c.ellipse(W/2,H/2,W/2-16,H/2-16,0,0,Math.PI*2);c.fill();
   c.strokeStyle='rgba(90,60,20,.75)';c.lineWidth=5;c.beginPath();c.ellipse(W/2,H/2,W/2-34,H/2-30,0,0,Math.PI*2);c.stroke();
   c.fillStyle='#2e1d0c';c.textAlign='center';c.textBaseline='middle';c.font="800 132px 'Didot','Bodoni 72','Playfair Display',Georgia,serif";c.fillText('SALLE '+id,W/2,H/2+6,W-200);
   const t=new THREE.CanvasTexture(cv);t.anisotropy=8;try{t.encoding=THREE.sRGBEncoding}catch(e){}
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.425),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));sg.name='salle-sign-'+id;
-  const yb=(id===1?0:base)+2.71*SALLE_KY+.06/* 18:30: 문틀 윗면 작은 명판(모델에 붙어 있음)을 가리며 문틀 위에 얹힘 */;sg.position.set(lx,yb,(id===1?dzr+.08:dzr+.05)+.15+.14/* 문틀 앞면(+.34)보다 0.02 앞 — 원점 기준 dg.z+.15 앞면 .19 */);S.add(sg)}
+  const yb=(id===1?0:LBASE)+2.71*SALLE_KY+.06/* 18:30: 문틀 윗면 작은 명판(모델에 붙어 있음)을 가리며 문틀 위에 얹힘 */;sg.position.set(lx,yb,(id===1?dzr+.08:dzr+.05)+.15+.14/* 문틀 앞면(+.34)보다 0.02 앞 — 원점 기준 dg.z+.15 앞면 .19 */);S.add(sg)}
  let dg,dL,dR,pL,pR,st,gz=GATE[id];
  if(id===1){dg=new THREE.Group();dg.position.set(lx,0,dzr+.08/* 12/21 08:55: 1층 벽면은 이음매 수정으로 z 2.03(2층 벽면보다 3cm 앞) → 문틀이 벽에서 나온 길이를 2층과 똑같이(벽면 뒤 1.3cm부터 · 앞으로 0.325m) 맞추려고 +.08 *//* 12/21 08:46 서인님 「2층이랑 수치 똑같이」: 2층 문(dzr+.05)과 같은 값 — 08:21 의 −.03 도 여전히 안으로 들어가 보였음 */);S.add(dg);dL=new THREE.Group();dR=new THREE.Group();dL.position.set(-1.8,0,0);dR.position.set(1.8,0,0);dg.add(dL,dR);
   salleLeaf65(dL,1,3.45,.8);salleLeaf65(dR,-1,3.45,.8);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_*SALLE_KY,K_)}/* 12/21 18:12: 높이만 SALLE_KY *//* 12/11: 입구 폭 축소 · 12/21: 문 전체 70%(1·2층 같은 크기) */;
@@ -1313,23 +1313,23 @@ function buildHall(h){const id=h.id,cx=HCX[id],lx=DOORX[id],dzr=id===1?BF:LB,bas
    ['static_salle1_digit1','static_salle1_digit2'].forEach(k=>{const d=fr.getObjectByName(k);if(d)d.visible=false});/* 12/21 18:12: 숫자는 위 사이니지로 *//* 1층 명판은 숫자 1만(2층이 이 부품을 복제해 가므로 지우지 않고 숨김) */const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   pL=plane(1,1.5,POST(h),lx-3.7,2.0,dzr+.05);pR=plane(1,1.5,POST(h),lx+3.7,2.0,dzr+.05);pL.visible=pR.visible=false;
   st=mk('올드 톰',0x7a1f3d,{staff:true,ch:'S03'});st.position.set(-2.7,0,BF+1.1);st.rotation.y=0}
- else{B(3.6,3.2,.15,0x0e0709,lx,base+1.6,dzr-.45);
+ else{B(3.6,3.2,.15,0x0e0709,lx,LBASE+1.6,dzr-.45);
   /* 12/21 01:07 서인님 「1·2층 상영관 문은 같아야 해」: 2층 코드 문(밀어 여는 문짝·프레임 상자)을 1층과 같은 블렌더 문(salle1_door.glb)·같은 크기(70%)로 교체 */
-  dg=new THREE.Group();dg.position.set(lx,base,dzr+.05);S.add(dg);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_*SALLE_KY,K_)}/* 12/21 18:12: 1층과 같은 높이 */
+  dg=new THREE.Group();dg.position.set(lx,LBASE,dzr+.05);S.add(dg);{const K_=window.CINE_DOOR_K||1;dg.scale.set(.8*K_,K_*SALLE_KY,K_)}/* 12/21 18:12: 1층과 같은 높이 */
   dL=new THREE.Group();dR=new THREE.Group();dL.position.set(-1.8,0,0);dR.position.set(1.8,0,0);dg.add(dL,dR);
   if(window.cineModel)cineModel('salle1_door').then(m=>{if(!m)return;/* 1층 문이 먼저 부품을 옮겨 가므로, 옮겨진 1층 부품을 복제(재질 공유) */const g_=n=>{const o=m.root.getObjectByName(n)||S.getObjectByName(n);return o&&o.clone(true)},fr=g_('static_salle1_frame'),ml=g_('door_salle1_L'),mr=g_('door_salle1_R');if(!fr||!ml||!mr)return;/* 2층 문틀 명판 숫자: salle1_door.glb 안 숫자 부품(static_salle1_digit1/2) 중 2만 남김 */{const d=fr.getObjectByName('static_salle1_digit1');if(d&&d.parent)d.parent.remove(d);const d2=fr.getObjectByName('static_salle1_digit2');if(d2)d2.visible=false/* 12/21 18:12: 숫자는 문 위 사이니지로 */}const k=1/.8;[[fr,dg,.15],[ml,dL,0],[mr,dR,0]].forEach(([o,par,z])=>{o.position.set(0,0,z);o.scale.x=k;par.add(o);o.matrixAutoUpdate=true;o.updateMatrix()})});
   /* 12/21 03:52 서인님: 2층 상영관 버건디 간판(SALLE 2) 삭제 — 문틀 명판(SALLE 2)만 */
   /* The opening is clear behind the sliding doors. */
-  pL=plane(1.0,1.5,POST(h),lx-3.75,base+2.0,dzr+.28);pR=plane(1.0,1.5,POST(h),lx+3.75,base+2.0,dzr+.28);
+  pL=plane(1.0,1.5,POST(h),lx-3.75,LBASE+2.0,dzr+.28);pR=plane(1.0,1.5,POST(h),lx+3.75,LBASE+2.0,dzr+.28);
   pL.visible=pR.visible=false;
   st=mk('맥스',0x7a1f3d,{staff:true,ch:'S03'})/* QA353: 2관 검표원은 《선셋 대로》의 맥스 */;st.position.set(-2.9,base,LB+1.5);st.rotation.y=Math.PI/2}
  st.userData.lvl=HL[id];st.userData.tgY=base;st.userData.ticketHall=id/* 198 */;STAFF[id]=st;window.__guide198=window.__guide198||{};
  {const guide=()=>{const t=nowS(),has=TK.some(k=>k.hall===id&&k.end>t&&t>=k.start-CFG.EARLY);if(me)st.rotation.y=Math.atan2(me.position.x-st.position.x,me.position.z-st.position.z);
     if(has){/* 198(12/14 서인님): 「티켓을 보여주세요」 + 기본 NPC 팝오버 맨 위 「티켓 주기」 */say(st,'입장하시겠어요?')/* 12/21 04:22 서인님 */;st.userData.ticketHall=id;try{dismissActor();const u=st.userData;ACTOR_SESSION={target:st,phase:'menu',saved:{path:[...(u.path||[])],spot:u.spot,after:u.after,roamActive:u.roamActive}};showActorMenu(st,true)}catch(e){}}else qa17NoTicket(st)};
   const gpt={x:gz.x,z:gz.z,zone:gz.zone};
-  {const K_=window.CINE_DOOR_K||1,dw=3.7*K_,dh=3.87*K_;if(id===1)hitbox(0,dh/2,dzr-.1,dw,dh,.6,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt});else hitbox(lx,base+dh/2,dzr+.15,dw,dh,.7,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt})}/* 12/21: 문 70% 에 맞춘 누름 영역 */
+  {const K_=window.CINE_DOOR_K||1,dw=3.7*K_,dh=3.87*K_;if(id===1)hitbox(0,dh/2,dzr-.1,dw,dh,.6,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt});else hitbox(lx,LBASE+dh/2,dzr+.15,dw,dh,.7,{fn:()=>walkTo(me,HCX[id],-3.4,'H'+id),pt:gpt})}/* 12/21: 문 70% 에 맞춘 누름 영역 */
   window.__guide198[id]=guide;
-  hitbox(st.position.x,base+1,st.position.z,1.4,2.2,1.4,{fn:guide,pt:id===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'}})}
+  hitbox(st.position.x,(id===1?0:LBASE)+1,st.position.z,1.4,2.2,1.4,{fn:guide,pt:id===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'}})}
  HALLN[id]={fl,flb,dw:DW,cx,lx,dz:dzr,base,cv,tex,scr,seats,IC,IB,posters:[pL,pR],dL,dR,sec:0,pass:0,pl,pli:pl.intensity,slide:true};DOORS[id]=dg;
  seats.forEach((s,i)=>{IC.userData['s'+i]=s});
 }
@@ -7599,34 +7599,40 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 }catch(e){console.warn('lobby lights',e)}})();
 </script>
 <script id="lobby-l2-lift-20261221">
-/* 12/21 07:57 서인님 「2층 4.2 → 4.6m(계단 길이·발코니·살롱 앞방 천장 같이)」: 2층 높이 L2Y 를 바꾸면 움직임(캐릭터 높이·계단·배치 편집)은 코드가 그 값을 쓰고,
-   이미 지어진 2층 물체는 여기서 한 번에 L2D(0.4m)만큼 옮긴다. 규칙(로비 2층 범위 |x|<9.4 · z −4.6~2.6 · 옆벽은 로비 전체):
-   ① 2층 위에 놓인 것(바닥 y ≥ 4.12 · 꼭대기 ≤ 8.6) → +0.4   ② 2층 바닥판·발코니 띠(y 3.55~4.26) → +0.4
-   ③ 1층 발코니 아래 벽·살롱 앞방 벽(꼭대기 3.6~3.96, 벽처럼 얇고 넓은 것) → 바닥은 그대로 두고 위만 +0.4로 늘림 · 얇은 천장판/몰딩은 +0.4
-   ④ 2층 벽(y 4.3 → 8.8) → 위는 그대로, 아래만 4.7 로   ⑤ 1층 옆·뒷벽(0 → 4.3) → 4.7 까지 늘림
-   천장 모델 · 샹들리에 · 2층 천장등 · 계단(코드가 L2Y 로 다시 지음) · 캐릭터(매 프레임 높이 계산)는 제외. 나중에 받아지는 모델도 같은 규칙(①②) */
+/* 12/21 07:57 → 20:40 서인님 「층고 · 로비 전체 높이 같이 수정(캐릭터 = 현실 140cm 기준) · 3D 원본은 두고 코드로 임시」
+   2층 바닥 높이 L2Y(4.2 → 5.14) · 천장 CEILY(8.8 → 10.28). 움직임(캐릭터 높이 · 계단 · 배치 편집 · 2관 바닥 · 루프탑 출구)은 코드가 L2Y 를 쓰고,
+   이미 지어진 물체는 여기서 규칙대로 한 번에 옮기거나 늘린다(D = L2D 0.94 · T = CEILD 1.48). 로비 범위 |x|<9.4 · z −4.6~20.6, 2층 범위 z −4.6~2.6.
+   ① 2층 위에 놓인 것(바닥 y ≥ 4.12 · 꼭대기 ≤ 8.6) → +D   ② 2층 바닥판 · 발코니 띠(y 3.55~4.26) → +D
+   ③ 1층 발코니 아래 벽 · 살롱 앞방 벽(꼭대기 3.6~3.96, 얇고 넓은 것) → 바닥은 그대로, 위만 +D 로 늘림 · 얇은 천장판/몰딩은 +D
+   ④ 2층 벽(y 4.3 → 8.8) → 4.3+D → 10.28 로   ⑤ 1층 옆 · 뒷벽(0 → 4.3) → 4.3+D 까지   ⑥ 로비 큰 벽(0 → 8.8) → 0 → 10.28
+   ⑦ 천장 모델 · 천장 몰딩(바닥 y ≥ 8.3) · 샹들리에 · 2층 천장등 → +T
+   계단은 코드가 L2Y 로 다시 지음(20칸 · 길이 4.65m), 캐릭터는 매 프레임 높이 계산. 나중에 받아지는 모델도 같은 규칙(① ② ⑦). 3D 원본 파일은 고치지 않음. */
 (function(){try{
- if(!(window.L2D>0))return;const D=L2D,bb=new THREE.Box3(),c=new THREE.Vector3();
- const skip=o=>!o||o.userData&&o.userData.legs||/lobby-ceiling-glb|lobby-chandelier|lobby-flush-2f/.test(o.name||'')||(window.STAIR_OLD||[]).includes(o)||o.userData&&o.userData.stair;
+ if(!(window.L2D>0))return;const D=L2D,T=window.CEILD||0,TOP=8.8+T,bb=new THREE.Box3(),c=new THREE.Vector3();
+ const ceilN=o=>/lobby-ceiling-glb|lobby-chandelier|lobby-flush-2f/.test(o&&o.name||'');
+ const skip=o=>!o||o.userData&&o.userData.legs||(window.STAIR_OLD||[]).includes(o)||o.userData&&o.userData.stair;
  const inF=(x,z)=>Math.abs(x)<9.4&&z>-4.6&&z<2.6,inL=(x,z)=>Math.abs(x)<9.4&&z>-4.6&&z<20.6;
  const layE=new Map();(typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>it.objs.forEach(e=>layE.set(e.o,e)));
- const mv=(o,dy)=>{o.position.y+=dy;const e=layE.get(o);if(e)e.p.y+=dy};
- const stretch=(o,y0,y1,n0,n1)=>{const k=(n1-n0)/(y1-y0);o.scale.y*=k;o.position.y=n0+(o.position.y-y0)*k;const e=layE.get(o);if(e)e.p.y=o.position.y};
- const one=(o,late)=>{if(skip(o))return 0;if(o.isLight||o.isSprite||o.isCamera){const p=o.position;if(inF(p.x,p.z)&&p.y>=4.12&&p.y<=8.6){mv(o,D);return 1}return 0}
+ const mv=(o,dy)=>{o.position.y+=dy;const e=layE.get(o);if(e)e.p.y+=dy;if(o.matrixAutoUpdate===false)o.updateMatrix()};
+ const stretch=(o,y0,y1,n0,n1)=>{const k=(n1-n0)/(y1-y0);o.scale.y*=k;o.position.y=n0+(o.position.y-y0)*k;const e=layE.get(o);if(e)e.p.y=o.position.y;if(o.matrixAutoUpdate===false)o.updateMatrix()};
+ const one=(o,late)=>{if(skip(o))return 0;if(ceilN(o)){mv(o,T);return 1}
+  if(o.isLight||o.isSprite||o.isCamera){const p=o.position;if(inF(p.x,p.z)&&p.y>=4.12&&p.y<=8.6){mv(o,D);return 1}if(inL(p.x,p.z)&&p.y>8.6&&p.y<9.2){mv(o,T);return 1}return 0}
   o.updateMatrixWorld(true);bb.setFromObject(o);if(bb.isEmpty())return 0;bb.getCenter(c);const y0=bb.min.y,y1=bb.max.y,sx=bb.max.x-bb.min.x,sz=bb.max.z-bb.min.z,thin=Math.min(sx,sz)<.9&&Math.max(sx,sz)>1;
+  if(inL(c.x,c.z)&&y0>=8.3&&y1<=9.4){mv(o,T);return 1}/* ⑦ */
   if(inF(c.x,c.z)&&y0>=4.12&&y1<=8.6){mv(o,D);return 1}
   if(inF(c.x,c.z)&&y0>=3.55&&y1<=4.26&&y1>=3.95&&y1-y0<.75){mv(o,D);return 1}
   if(late)return 0;
   if(inF(c.x,c.z)&&y1>=3.6&&y1<=3.96){if(y1-y0<.25){mv(o,D);return 1}if(thin&&y0<3.4){stretch(o,y0,y1,y0,y1+D);return 1}return 0}
-  if(inF(c.x,c.z)&&y0>=3.85&&y0<4.05&&y1>4.3&&y1<=8.6){stretch(o,y0,y1,y0+D,y1);return 1}
-  if(inL(c.x,c.z)&&y0>=4.25&&y0<=4.35&&y1>=8.7&&y1<=8.85){stretch(o,y0,y1,y0+D,y1);return 1}
-  if(inL(c.x,c.z)&&(Math.abs(c.x)>8.5||c.z<-3.5)&&y0<=.05&&y1>=4.25&&y1<=4.35){stretch(o,y0,y1,y0,y1+D);return 1}
+  if(inF(c.x,c.z)&&y0>=3.85&&y0<4.05&&y1>4.3&&y1<=8.6){stretch(o,y0,y1,y0+D,y1+(y1>8.3?T:D));return 1}
+  if(inL(c.x,c.z)&&y0>=4.25&&y0<=4.35&&y1>=8.7&&y1<=8.85){stretch(o,y0,y1,y0+D,TOP);return 1}/* ④ */
+  if(inL(c.x,c.z)&&y0<=.05&&y1>=8.7&&y1<=8.85){stretch(o,y0,y1,y0,TOP);return 1}/* ⑥ */
+  if(inL(c.x,c.z)&&(Math.abs(c.x)>8.5||c.z<-3.5)&&y0<=.05&&y1>=4.25&&y1<=4.35){stretch(o,y0,y1,y0,y1+D);return 1}/* ⑤ */
   return 0};
  let cnt=0;S.children.slice().forEach(o=>{cnt+=one(o,false)});
  (typeof SPOTS!=='undefined'?SPOTS:[]).forEach(q=>{if(q.zone==='L1'&&inF(q.x,q.z)){q.y=(q.y||0)+D}});(typeof LAYI!=='undefined'?LAYI:[]).forEach(it=>it.spots.forEach(e=>{if(e.zn==='L1')e.y=(e.y||0)+D}));
  if(typeof fL1!=='undefined'&&fL1)fL1.updateMatrixWorld(true);
  window.L2LIFT={n:cnt};
- /* 나중에 받아지는 모델(2층 난간 · 2층 문 등) */const add0=S.add.bind(S),t0=performance.now();S.add=function(...a){const r=add0(...a);try{if(performance.now()-t0<90000)a.forEach(o=>{if(o&&o.parent===S)one(o,true)})}catch(e){}return r};
+ /* 나중에 받아지는 모델(천장 · 샹들리에 · 2층 난간 · 2층 문 등) */const add0=S.add.bind(S),t0=performance.now();S.add=function(...a){const r=add0(...a);try{if(performance.now()-t0<90000)a.forEach(o=>{if(o&&o.parent===S)one(o,true)})}catch(e){}return r};
 }catch(e){console.warn('l2 lift',e)}})();
 </script>
 <script id="lobby-wall-seams-20261221">
@@ -7642,7 +7648,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   const g=o.geometry,p=g.attributes.position,uv=g.attributes.uv,nr=g.attributes.normal;nm.getNormalMatrix(o.matrixWorld);
   for(let i=0;i<p.count;i++){nv.fromBufferAttribute(nr,i).applyMatrix3(nm).normalize();if(nv.z<.9)continue;v3.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);uv.setXY(i,v3.x/UT,Math.min(1,Math.max(0,v3.y/(3.88+(window.L2D||0)))))}uv.needsUpdate=true});
  /* ② 2층 옆벽 하단 패널 */
- [-1,1].forEach(s=>{const L=(typeof BF!=='undefined'?BF:2)-(typeof LB!=='undefined'?LB:-4),Y0=4.3+(window.L2D||0),H=8.8-Y0/* 2층 뒷벽 상자(y 4.3~8.8)와 같은 세로 규칙 */,g=new THREE.PlaneGeometry(L,H),p=g.attributes.position,uv=g.attributes.uv;
+ [-1,1].forEach(s=>{const L=(typeof BF!=='undefined'?BF:2)-(typeof LB!=='undefined'?LB:-4),Y0=4.3+(window.L2D||0),H=(window.CEILY||8.8)-Y0/* 12/21 20:40: 천장 10.28 까지 *//* 2층 뒷벽 상자(y 4.3~8.8)와 같은 세로 규칙 */,g=new THREE.PlaneGeometry(L,H),p=g.attributes.position,uv=g.attributes.uv;
   const m=new THREE.Mesh(g,W);m.name='l2-side-wall-'+(s<0?'w':'e');m.rotation.y=-s*Math.PI/2;m.position.set(s*(LW-.206),Y0+H/2,(BF+LB)/2)/* 벽 안쪽 면 x ±8.80 바로 앞(LW 9.0) */;m.updateMatrixWorld(true);
   for(let i=0;i<p.count;i++){v3.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);uv.setXY(i,v3.z/UT,(v3.y-Y0)/H)}uv.needsUpdate=true;S.add(m)});
 }catch(e){console.warn('wall seams',e)}};setTimeout(run,2200)})();
@@ -7743,8 +7749,8 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 /* 12/21 08:55 서인님 「1층 상영관 문이 여전히 안으로 들어가 보임」: 문 위 벽이 여러 상자(문 위 상자 2.59m · 양옆 1.2m)로 이어져 상자 경계 줄과 가로줄이 보여 문 둘레가 움푹한 홈처럼 보였음(추정 → 렌더로 줄 확인).
    문 위 · 양옆을 벽 재질(같은 UV 규칙 u=x/4.3 · v=y/3.88)의 평면 한 장으로 덮음: x −2.4~2.4 · y 0~3.88 · z 2.036, 문짝이 열리는 자리(x ±1.01 · y < 2.41)는 구멍. 문틀(앞면 z 2.34)은 이 판보다 앞이라 그대로 보임. */
 (function(){const tryIt=()=>{let wm=null;const rc=new THREE.Raycaster();rc.set(new THREE.Vector3(-2,3.2,6),new THREE.Vector3(0,0,-1));const ms=[];S.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.visible!==false&&!o.material.transparent&&o.geometry&&o.geometry.type==='BoxGeometry')ms.push(o)});const h=rc.intersectObjects(ms,false)[0];if(h&&Math.abs(h.point.z-2.03)<.02)wm=h.object.material;if(!wm)return false;
- const X0=-3.06,X1=3.06/* 12/21 18:12: 살롱 벽 끝(x −3.0)의 세로 줄까지 덮음 */,Y0=0,Y1=3.88,DX=1.01,DH=2.41,sh=new THREE.Shape();sh.moveTo(X0,Y0);sh.lineTo(-DX,Y0);sh.lineTo(-DX,DH);sh.lineTo(DX,DH);sh.lineTo(DX,Y0);sh.lineTo(X1,Y0);sh.lineTo(X1,Y1);sh.lineTo(X0,Y1);sh.closePath();
- const g=new THREE.ShapeGeometry(sh),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/4.3,p.getY(i)/3.88);uv.needsUpdate=true;g.computeVertexNormals();
+ const X0=-3.06,X1=3.06/* 12/21 18:12: 살롱 벽 끝(x −3.0)의 세로 줄까지 덮음 */,Y0=0,Y1=3.88+(window.L2D||0)/* 20:40: 1층 층고 */,DX=1.01,DH=2.62,sh=new THREE.Shape();sh.moveTo(X0,Y0);sh.lineTo(-DX,Y0);sh.lineTo(-DX,DH);sh.lineTo(DX,DH);sh.lineTo(DX,Y0);sh.lineTo(X1,Y0);sh.lineTo(X1,Y1);sh.lineTo(X0,Y1);sh.closePath();
+ const g=new THREE.ShapeGeometry(sh),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/4.3,p.getY(i)/(3.88+(window.L2D||0)));uv.needsUpdate=true;g.computeVertexNormals();
  const m=new THREE.Mesh(g,wm);m.name='salle1-wall-clean';m.position.set(0,0,2.036);S.add(m);return true};
  let n=0;const iv=setInterval(()=>{if(tryIt()||++n>20)clearInterval(iv)},1000)})();
 </script>

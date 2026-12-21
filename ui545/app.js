@@ -194,7 +194,7 @@ function openSnackPick(cb,opt){opt=opt||{};const seat=opt.mode!=='dock';let done
  modal.open({listPattern:'content',title:seat?'간식과 함께 영화를 보시겠어요?'/* 271(12/16 01:20 서인님) */:'간식',description:seat?'기다리는 동안 간식을 골라 보세요.':'상영되는 동안 드실 간식을 골라 보세요.',content/* 268: 상영 전 간식 창 닫기 X 복구 */,buttons:seat?[{label:'괜찮아요',onClick:()=>{fin(null)}},{label:'선택했어요',primary:true,disabled:true/* 271: 고르기 전 비활성 */,onClick:()=>{if(!pick)return false;fin(pick.v)}}]:[{label:'닫기',onClick:()=>{fin(null)}}],onClose:()=>fin(null)})}
 /* 12/21 06:17 서인님: 착석 때 간식 고르는 창 → 다음 흐름 안내창(「관람 시작」을 누르면 상영 시작, 닫아도 시작) */
 function openViewGuide(cb){let done=false;const fin=()=>{if(done)return;done=true;safe(()=>cb())};
- modal.open({notice:true,motion:'soft'/* 12/22 02:27 서인님: 부드럽게 뜨고 · 누르면 부드럽게 사라짐 */,align:'center',hideClose:true/* 12/22 06:34 서인님: 중앙 정렬 얼럿 · X 없음 */,title:'영화 관람을 시작합니다',description:'아래 메뉴를 누르시면 간식을 드시거나 리액션을 하면서 관람하실 수 있어요. 즐거운 관람 되세요.',buttons:[ok('관람 시작',()=>{fin()})],onClose:()=>fin()})}
+ modal.open({notice:true,motion:'soft'/* 12/22 02:27 서인님: 부드럽게 뜨고 · 누르면 부드럽게 사라짐 */,align:'center',hideClose:true/* 12/22 06:34 서인님: 중앙 정렬 얼럿 · X 없음 */,title:'영화 관람을 시작합니다',description:'아래 메뉴를 통해서 간식을 드시거나\n리액션을 하면서 관람하실 수 있어요. 즐거운 관람 되세요.'/* 12/22 06:38 서인님: 문구 · 줄바꿈 */,buttons:[ok('관람 시작',()=>{fin()})],onClose:()=>fin()})}
 U.openSnackPick=openSnackPick;U.openViewGuide=openViewGuide;U.openSettings=openSettings;U.openHelp=openHelp;
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();

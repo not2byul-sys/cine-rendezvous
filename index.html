@@ -1877,7 +1877,7 @@ function thonet209Chair(x,z,rot,y=0,zone='L0'){
  }
  tube([[-.28,.70,.18],[-.30,.72,.04],[-.275,.77,-.15],[-.195,.83,-.28],[0,.85,-.325],[.195,.83,-.28],[.275,.77,-.15],[.30,.72,.04],[.28,.70,.18]],.025);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.184,.013,8,36),wood);ring.rotation.x=Math.PI/2;ring.position.y=.25;g.add(ring);
- addSpot({x,y,z,rot,zone,kind:'chair',taken:null},seat);return g;
+ addSpot({x,y,z,rot,zone,kind:'chair',taken:null,window:zone==='L0'?1:0/* 12/22: 정문 창가 토넷 의자 = 창가 자리(발견 카드) */},seat);return g;
 }
  /* QA11: a leaflet table beside the ticket booth, included in furniture navigation. */
 {const m_=layBeg(),x=4.4,z=16.6/* QA58: 매점 앞쪽(주문 동선 밖)으로 이동 */;const top=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.055,24),mat(0x5b3422));top.position.set(x,.73,z);S.add(top);B(.07,.7,.07,BR,x,.35,z);B(.5,.035,.5,WD2,x,.025,z);/* QA195: 테이블 위 종이는 상영작이 아니라 매점 메뉴판 */const mDraw=(c,W,H)=>{c.fillStyle='#f6eedd';c.fillRect(0,0,W,H);c.strokeStyle='#7a1f30';c.lineWidth=3;c.strokeRect(8,8,W-16,H-16);c.strokeStyle='#c9a24a';c.lineWidth=1.5;c.strokeRect(14,14,W-28,H-28);c.fillStyle='#3e1810';c.textAlign='center';c.font='italic 700 34px Georgia,serif';c.fillText('Buvette',W/2,54);c.font='600 13px Georgia,serif';c.fillText('— LA CARTE · 1965 —',W/2,76);c.font='15px "Noto Sans KR",sans-serif';c.textAlign='left';(()=>{try{return MENU.shop}catch(e){return []}})().forEach((k,i)=>{const y=110+i*30,n=(IT[k]&&IT[k][1])||k;c.fillStyle='#3e1810';c.fillText(n,26,y);c.fillStyle='#c9a24a';for(let dx=26+c.measureText(n).width+8;dx<W-34;dx+=7)c.fillRect(dx,y-4,2,2)});c.textAlign='center';c.fillStyle='#7a1f30';c.font='italic 13px Georgia,serif';c.fillText('Commandez au comptoir',W/2,H-24)},mTx=art(256,336,mDraw);[0,1800].forEach(t=>setTimeout(()=>{try{const cv=mTx.image;mDraw(cv.getContext('2d'),cv.width,cv.height);mTx.needsUpdate=true}catch(e){}},t))/* 메뉴·이름 준비 뒤 다시 그림 */;const leaflet=plane(.26,.34,mTx,x,.765,z,0);leaflet.rotation.x=-Math.PI/2;hitbox(x,.6,z,.72,1.1,.72,{fn:()=>openPanel('shop'),pt:{x:x-.9,z:z-.7,zone:'L0'}/* 12/19 통합: 정문 창가로 옮긴 테이블 앞 북서쪽 빈 자리(4.6, 17.6) — 옛 pt(x+1,z)는 화분 자리와 겹침 */});thonet209Chair(x-.85,z,Math.PI/2);thonet209Chair(x+.85,z,-Math.PI/2);/* 12/20 최종(서인님): 정문 창가와 나란히 「의자 — 테이블 — 의자」(x축 방향, rotY ±π/2) */layEnd(m_,'ticket-side-table','매점 앞 테이블 · 의자 2개',0)}
@@ -2407,7 +2407,7 @@ const BGM={on:store.get('aic.bgm')!==0,ctx:null,g:null,t:0,bar:0,timer:null,
 /* 12/13 서인님: 알림 토스트 = Figma Type=Toast(521:1110 「👜 가방에 넣었어요」)처럼 글 앞에 이모지 하나. 내용에 맞는 것을 고르고, 맞는 게 없으면 💬 */
 function cineToastEmoji(t){const R=[[/가방|넣었|담았/,'👜'],[/선물|답례|건넸|건넨/,'🎁'],[/사진|찍/,'📷'],[/티켓|입장|펀칭|관람권/,'🎟️'],[/잠겨|잠긴|열쇠|비밀문/,'🔒'],[/수첩|적었|메모/,'📒'],[/호감|친분|친구/,'💗'],[/꽃/,'💐'],[/정답|축하|완료|획득/,'🎉'],[/주문|먹|마셨|간식|커피/,'☕'],[/영상|상영|영화/,'🎬'],[/소리|음악/,'🎵'],[/미션|퀴즈/,'🧩'],[/좌석|앉/,'💺'],[/공유|링크|복사/,'🔗'],[/저장|불러/,'💾'],[/없어요|못|안 돼|다시|실패|아직/,'💡']];for(const [re,e] of R)if(re.test(t))return e;return '💬'}
 /* 165(12/14 서인님 시안 승인): 일반 5초 · 확인용 10초 + 우측 X · 필수 조치(저장 실패 등) 수동 종료. 시간은 토큰(motion/notice-toast/*), 분류는 알림 의미(문구) 기준 */
-function cineToastKind(t){const s=String(t||'');const tv=n=>{try{const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));return isFinite(v)&&v>0?v:null}catch(e){return null}};/* 165 재수정(GPT 7699907603 ④): 저장 지속성 경고 · 멈춤도 필수 조치(자동 닫힘 없음) */if(/저장에 실패|저장 권한이 만료|저장하지 못|서버에 저장하지|저장 공간이 부족|이 브라우저에만 저장|이 접속 동안만 보관|기록이 사라질 수|화면이 멈췄어요/.test(s))return {kind:'sticky',close:true,ms:0};/* 165 재수정 ③: 단계가 바뀌는 중요한 진행 안내는 확인용(친분 +1 같은 단순 반복은 일반) */if(/새 미션|수첩에 적었|수첩에 넣었|수집함에 넣었|단서|전할 말을 들었|가까워졌|초대장 지급|초대장을 (확인|가방)|문이 열|정답!|이미 쓰는 아이디|선물을 받지 못|다시 시도해 주세요|화면을 다시 불러오는/.test(s))return {kind:'confirm',close:true,ms:tv('--ds-dim-motion-notice-toast-confirm-duration')||10000};return {kind:'normal',close:false,ms:tv('--ds-dim-motion-notice-toast-duration')||5000}}
+function cineToastKind(t){const s=String(t||'');/* 12/22 04:15 서인님 「획득 · 아이템 알림은 확인 후 X 로 꺼야 꺼지게」: 자동으로 사라지지 않고 X 로만 닫힘 */if(/가방|수첩 「|수첩에|수집함|획득|얻었|받았어요|선물했|선물을 받|찜해|찜한|카드를|카드예요|모은|샀어요|구매했|넣었어요|담았어요|발견했어요/.test(s)&&!/가까운 빈 바닥/.test(s))return {kind:'sticky',close:true,ms:0};const tv=n=>{try{const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));return isFinite(v)&&v>0?v:null}catch(e){return null}};/* 165 재수정(GPT 7699907603 ④): 저장 지속성 경고 · 멈춤도 필수 조치(자동 닫힘 없음) */if(/저장에 실패|저장 권한이 만료|저장하지 못|서버에 저장하지|저장 공간이 부족|이 브라우저에만 저장|이 접속 동안만 보관|기록이 사라질 수|화면이 멈췄어요/.test(s))return {kind:'sticky',close:true,ms:0};/* 165 재수정 ③: 단계가 바뀌는 중요한 진행 안내는 확인용(친분 +1 같은 단순 반복은 일반) */if(/새 미션|수첩에 적었|수첩에 넣었|수집함에 넣었|단서|전할 말을 들었|가까워졌|초대장 지급|초대장을 (확인|가방)|문이 열|정답!|이미 쓰는 아이디|선물을 받지 못|다시 시도해 주세요|화면을 다시 불러오는/.test(s))return {kind:'confirm',close:true,ms:tv('--ds-dim-motion-notice-toast-confirm-duration')||10000};return {kind:'normal',close:false,ms:tv('--ds-dim-motion-notice-toast-duration')||5000}}
 /* 165 재수정 ②: 짧게 끝나야 하는 반복 이동 안내만 정해 둔 시간 그대로, 나머지 일반 알림은 5초 */const CINE_TOAST_SHORT=/가까운 빈 바닥을 눌러/;
 /* 165 재수정 ①: 다음 알림 꺼내기 — 모달 · 점등식 중엔 일반은 버리고 확인용 · 필수는 남겨 뒀다가 끝나면 보여 줌 */
 function cineToastNext(){const q=toast._q||[];const busy=!!(window.QA_TREE_ON||document.querySelector('dialog[open]'));for(let i=q.length-1;i>=0;i--){if(cineToastKind(q[i][0]).kind==='normal'&&(busy||Date.now()-q[i][2]>4000))q.splice(i,1)}if(!q.length)return;if(busy){window.cineToastWake&&cineToastWake();return}/* 필수(닫힘 없음)는 맨 뒤 — 뒤에 온 확인용 · 일반을 계속 막지 않게 */let i=q.findIndex(x=>cineToastKind(x[0]).kind!=='sticky');if(i<0)i=0;const n=q.splice(i,1)[0];toast._drain=true;try{toast(n[0],n[1])}finally{toast._drain=false}}
@@ -6451,7 +6451,7 @@ window.qa406Dice=function(nm,done){let busy=false,spin=.7,av=null,seed=nm,top=2,
 </script>
 <script id="qa341-save">/* QA341: 아이디 + 비밀번호 4자리로 진행 저장. 같은 브라우저 저장은 그대로 두고, 등록한 사람만 서버에도 올린다 */
 (function(){
- const KEYS=['aic.friends'/* 12/21 */,'aic.favlooks'/* 12/22 찜한 패션 */,'aic.cinefav','aic.cinewish'/* 12/21: 씨네필 카드 */,'aic.marieCross'/* 12/13: 마리 십자말 */,'aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */,'aic.tickets'/* 12/05 사용자 결정: 티켓도 계정별로 저장·교체 */,'aic.visitorNo'/* 칸반 97: 방문객 고유번호도 계정과 함께 */,'aic.cross'/* 12/12 칸반 71: 아지트 십자말풀이 오늘 푼 기록도 계정별 */,'aic.clubDoor'/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금도 계정별 저장·교체 — 빠지면 계정을 바꿔도 이전 계정의 해금이 남고 다른 기기에서 복원되지 않음 */];
+ const KEYS=['aic.friends'/* 12/21 */,'aic.discover'/* 12/22 발견 카드 */,'aic.tkissued','aic.favlooks'/* 12/22 찜한 패션 */,'aic.cinefav','aic.cinewish'/* 12/21: 씨네필 카드 */,'aic.marieCross'/* 12/13: 마리 십자말 */,'aic.cards','aic.keeps','aic.wraps','aic.meet','aic.memos','aic.club','aic.quiz','aic.visits','aic.cardday','aic.nick','aic.rooftopQuest','aic.openchoc'/* QA485: 첫 방문 기념 초콜릿 지급 기록 */,'aic.tickets'/* 12/05 사용자 결정: 티켓도 계정별로 저장·교체 */,'aic.visitorNo'/* 칸반 97: 방문객 고유번호도 계정과 함께 */,'aic.cross'/* 12/12 칸반 71: 아지트 십자말풀이 오늘 푼 기록도 계정별 */,'aic.clubDoor'/* 12/11 칸반 52 P0(ChatGPT 독립 QA #9 7612995796): 지하 복도 문 해금도 계정별 저장·교체 — 빠지면 계정을 바꿔도 이전 계정의 해금이 남고 다른 기기에서 복원되지 않음 */];
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
  const acct=()=>J('aic.acct',null),snap=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});try{o.held=JSON.stringify(HELD.map(x=>({k:x.k,left:x.left,g:x.gift?1:undefined/* 225 */})))}catch(e){}return o};
  const post=async(b,quiet)=>{const vis=!quiet&&b.op!=='save'&&window.QA356;if(vis)QA356.show();try{const r=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'net'}}finally{if(vis)QA356.hide()}};
@@ -7917,5 +7917,46 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 /* 12/21 06:10 서인님 「옛 코드 화면을 거쳐 지금 화면으로 넘어옴」: 화면(캔버스)은 모든 스크립트가 끝나고(문서 끝) 로비 바닥·벽 이미지가 다 받아진 뒤에 보이게. 이미지가 늦으면 6초 뒤 그냥 보임 */
 (function(){const t0=performance.now(),cv=R.domElement,ok=()=>LOBBYT.image&&LOBBYT.image.complete!==false&&PANELT.image&&PANELT.image.complete!==false;
  const go=()=>{if(!ok()&&performance.now()-t0<6000){setTimeout(go,80);return}cv.style.transition='opacity .25s';cv.style.opacity=''};go()})();
+</script>
+<script id="cine-discover-20261222">
+/* 12/22 04:13 서인님: 수집함 「발견」 — 극장을 돌아다니며 모으는 무형의 경험 · 공감각 카드(D01~D09). 카드 그림 칸은 비워 둠(이미지는 나중에) · 저장 aic.discover */
+(function(){try{
+ const DEF=[
+  ['D01','파리 거리의 겨울 찬 공기','정문','문을 열었을 때','정문 유리문이 열리자 1965년 파리의 겨울바람이 코끝을 스쳤어요.'],
+  ['D02','잉크가 엇나가 찍힌 티켓','매표소','열 번째 티켓','열 번째로 받은 티켓은 도장이 살짝 비껴 찍혀 나왔어요. 세상에 하나뿐인 티켓이에요.'],
+  ['D03','깊은 에스프레소의 향','창가 자리','커피를 들고 앉았을 때','창가 자리에 앉아 커피를 드니, 진한 에스프레소 향이 천천히 퍼졌어요.'],
+  ['D04','김서린 유리창','정문 창가','저녁 · 밤에 창을 만졌을 때','차가운 바깥과 따뜻한 로비 사이, 유리창에 하얀 김이 서려 있어요.'],
+  ['D05','나른한 빈티지 극장의 오후 햇살','정문 창가','낮에 창을 만졌을 때','먼지 낀 유리창으로 들어온 오후 햇살이 로비 바닥에 길게 누웠어요.'],
+  ['D06','사람들의 설렘','로비 트리','점등식','트리에 불이 켜지는 순간, 로비의 모든 사람이 같은 숨을 들이쉬었어요.'],
+  ['D07','오래된 서가의 먼지','아지트 책장','책장을 만졌을 때','책장을 쓸어 보니 오래된 종이 냄새와 먼지가 손끝에 남았어요.'],
+  ['D08','영화 중 맛보는 에스키모의 맛','상영관','상영 중 에스키모를 먹을 때','어두운 객석에서 베어 문 에스키모, 차갑고 달콤한 맛이 영화와 함께 녹아요.'],
+  ['D09','낭만이 절정에 이르는 에펠탑의 점등식','루프탑','에펠탑이 반짝일 때','정각, 에펠탑이 반짝이기 시작했어요. 파리의 밤이 가장 낭만적인 순간이에요.']];
+ const KEY='aic.discover',J=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){return []}},W=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+ const blank=(()=>{let u='';return()=>{if(u)return u;const c=document.createElement('canvas');c.width=640;c.height=660;const x=c.getContext('2d');x.fillStyle='#efe7d8';x.fillRect(0,0,640,660);u=c.toDataURL('image/png');return u}})();
+ const ymd=t=>{const d=new Date(t||Date.now());return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
+ const def=id=>DEF.find(d=>d[0]===id);
+ const meta=(d,t)=>({code:d[0],name:d[1],stars:'',rows:[['장소',d[2]],['순간',d[3]],['발견',ymd(t)]]});
+ const BUSY=new Set();
+ function show(d,src){const go=()=>{if(window.QA_TREE_ON||document.querySelector('dialog[open]')){setTimeout(go,1000);return}const U=window.UI545;
+   if(U&&U.inv)U.inv.overlay({kind:'card',item:true,disc:1,title:d[1],n:d[1],src},{reward:true,title:'「'+d[1]+'」을 발견했어요.',back:d[4],backTitle:d[1],buttons:[['받기',()=>{try{toast('수집함 「발견」에 넣었어요')}catch(e){}},true]]});
+   else try{toast('「'+d[1]+'」을 발견했어요 · 수집함 「발견」')}catch(e){}};go()}
+ function award(id){const d=def(id);if(!d||BUSY.has(id)||J().some(x=>x.id===id))return false;BUSY.add(id);const t=Date.now();
+  Promise.resolve(typeof qa255Compose==='function'?qa255Compose(d[1],blank(),0,'',null,{pre:'D',no:+d[0].slice(1),fill:true,rows:meta(d,t).rows}):blank()).catch(()=>blank()).then(src=>{const L=J();if(!L.some(x=>x.id===id)){L.push({id,src,t});W(L)}BUSY.delete(id);show(d,src)});return true}
+ window.cineDiscover={DEF,award,list:()=>{const L=J();return L.map(x=>{const d=def(x.id);return d?{id:x.id,src:x.src,t:x.t,title:d[1],desc:d[4],meta:meta(d,x.t),place:d[2]+' · '+d[3]}:null}).filter(Boolean)},total:DEF.length};
+ /* D01 정문 */const hookDoor=()=>{const o=window.entryDoorPlay;if(typeof o!=='function'){setTimeout(hookDoor,1000);return}if(o.__disc)return;const w=function(){const r=o.apply(this,arguments);try{if(me&&curZone(me)==='L0')setTimeout(()=>award('D01'),1200)}catch(e){}return r};w.__disc=1;window.entryDoorPlay=w};hookDoor();
+ /* D02 열 번째 티켓 */try{const ob=API.buyTicket;API.buyTicket=function(){const r=ob.apply(this,arguments);try{if(r&&r.ok){const k=(+localStorage.getItem('aic.tkissued')||0)+1;localStorage.setItem('aic.tkissued',String(k));if(k===10)setTimeout(()=>award('D02'),600)}}catch(e){}return r}}catch(e){}
+ /* D03 커피 들고 창가 자리 */try{const os=sit;sit=function(c,sp){const r=os.apply(this,arguments);try{if(c===me&&sp&&sp.window&&HELD.some(h=>/^(americano|espresso|latte|coffee)$/.test(h.k)))setTimeout(()=>award('D03'),900)}catch(e){}return r}}catch(e){}
+ /* D04 · D05 정문 창 */try{const k=QA15_FRONT_SCALE,FW=LW/k-.075,ws=FW-.075-1.66;[-1,1].forEach(sd=>{const cx=sd*(1.66+ws/2)*k;hitbox(cx,2.25*k,LD-.05,ws*k,3.15*k,.25,{ctx:'창가 보기',info:'정문 통유리창이에요.',fn:()=>{const day=typeof DAYF!=='undefined'&&DAYF>=.45;award(day?'D05':'D04')},pt:{x:cx,z:LD-1.1,zone:'L0'}})})}catch(e){console.warn('disc window',e)}
+ /* D06 트리 점등식 */setInterval(()=>{try{if(window.QA_TREE_ON&&me&&curZone(me)==='L0')award('D06')}catch(e){}},1000);
+ /* D07 아지트 책장(로비 간행물 책장 = 비밀문) */const hookShelf=()=>{const s=window.SHELF,a=s&&s.hb&&s.hb.userData.act;if(!a){setTimeout(hookShelf,1000);return}if(a.__disc)return;const of=a.fn;a.fn=function(){try{award('D07')}catch(e){}return of&&of.apply(this,arguments)};a.__disc=1};hookShelf();
+ /* D08 상영 중 에스키모 */try{const oe=startEat;startEat=function(i){let ok=false;try{const ed=HELD.map((x,j)=>j);const it=HELD[i==null?0:i];const z=me&&curZone(me);ok=!!(it&&it.k==='glacier'&&z&&z[0]==='H'&&typeof curSp!=='undefined'&&curSp&&!(typeof CINE_DONE!=='undefined'&&CINE_DONE))}catch(e){}const r=oe.apply(this,arguments);if(ok)setTimeout(()=>award('D08'),1500);return r}}catch(e){}
+ /* D09 에펠탑 반짝임: 실제 파리처럼 밤(하늘 어두움) 매 정각부터 5분. 루프탑(오른쪽 절반)에 나가 있으면 발견 · 강제 확인용 window.cineEiffelSparkle(true|false|null) */
+ let FORCE=null,SP=null;const tower=()=>{let t=null;try{S.traverse(o=>{if(!t&&o.name==='eiffel')t=o})}catch(e){}return t};
+ const build=()=>{const E=tower();if(!E)return null;const prof=[[11,0],[8.6,6],[6.3,13],[4.4,19],[3.1,26],[2.2,34],[1.5,42],[.95,50],[.55,58],[.3,64],[.12,69],[0,72]];const R=y=>{for(let i=1;i<prof.length;i++)if(y<=prof[i][1]){const a=prof[i-1],b=prof[i],f=(y-a[1])/((b[1]-a[1])||1);return a[0]+(b[0]-a[0])*f}return 0};
+  const G=new THREE.Group();G.name='eiffel-sparkle';G.visible=false;const groups=[];for(let g=0;g<4;g++){const P=[];for(let i=0;i<110;i++){const y=Math.pow(Math.random(),1.4)*70,r=R(y)*(1.02),a=Math.random()*Math.PI*2;P.push(Math.cos(a)*r,y,Math.sin(a)*r)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const m=new THREE.PointsMaterial({color:0xfff6d8,size:1.1,sizeAttenuation:true,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});const p=new THREE.Points(geo,m);G.add(p);groups.push(p)}E.add(G);return {G,groups}};
+ const on=()=>{if(FORCE!=null)return FORCE;try{const h=nyNow(),mm=(h%1)*60;return (typeof DAYF!=='undefined'&&DAYF<.45)&&mm<5}catch(e){return false}};
+ window.cineEiffelSparkle=v=>{FORCE=v};
+ setInterval(()=>{try{const a=on();if(!SP&&a)SP=build();if(!SP)return;SP.G.visible=a;if(a){SP.groups.forEach(p=>p.visible=Math.random()<.55);if(me&&curZone(me)==='R'&&me.position.x>RCX+.3)award('D09')}}catch(e){}},90);
+}catch(e){console.warn('cine-discover',e)}})();
 </script>
 </body></html>

@@ -1104,12 +1104,12 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
  if(hs==='curly'){const ht_=!!o.hat/* QA197: 모자 쓰면 정수리 컬은 빼고 옆 컬만 모자 아래로 */;for(let k=0;k<14;k++){const a=k/14*Math.PI*2,r=.43;const b=add(new THREE.SphereGeometry(ht_?.15:.17,10,8),hm,Math.cos(a)*r*(Math.sin(a)>.4?.85:1),1.82+Math.sin(k*1.7)*.05-(Math.sin(a)>.4?.06:0),Math.sin(a)*r*.95-.03);}if(!ht_)for(let k=0;k<6;k++)add(new THREE.SphereGeometry(.18,10,8),hm,(k-2.5)*.12,2.0,(k%2)*.1-.05)}
  /* QA160: 복고 헤어 — 20~70년대. 모자를 쓰면 높이 솟는 부분은 생략 */{const E=(r,x,y,z,sx,sy,sz,rz)=>{const m=add(new THREE.SphereGeometry(r,16,12),hm,x,y,z);m.scale.set(sx,sy,sz);if(rz)m.rotation.z=rz;return m},hat=!!o.hat;
   if(hs==='pomp'&&!hat){E(.3,0,2.06,.2,1.05,.6,.85);E(.26,0,2.1,-.08,1.15,.5,1)}/* 50s 퐁파두르 */
-  if(hs==='slick'){E(.3,-.1,2.02,.22,1.25,.3,.7,.18);E(.47,0,1.86,-.12,1.04,.62,1)}/* 30s 가르마 슬릭백 */
+  if(hs==='slick'){if(!hat)E(.3,-.1,2.02,.22,1.25,.3,.7,.18)/* 12/22 03:43: 모자 쓰면 솟는 앞머리 생략(모자 뚫림) */;E(.47,0,1.86,-.12,1.04,.62,1)}/* 30s 가르마 슬릭백 */
   if(hs==='lowbun'){E(.235,0,1.43,-.36,1.05,.96,.72);E(.175,0,1.36,-.49,1.05,.83,.85)}/* 낮은 쉬뇽: 목덜미에 연결 */
-  if(hs==='flip'){[-1,1].forEach(sx=>E(.16,sx*.5,1.2,-.02,1.25,.5,1.4,sx*-.5));E(.3,0,1.98,.25,1.2,.35,.6)}/* 60s 플립 보브 */
-  if(hs==='mop'){E(.42,0,1.92,.22,1.05,.42,.62);E(.5,0,1.86,-.06,1.06,.72,1.02)}/* 60s 모프톱 */
+  if(hs==='flip'){[-1,1].forEach(sx=>E(.16,sx*.5,1.2,-.02,1.25,.5,1.4,sx*-.5));if(!hat)E(.3,0,1.98,.25,1.2,.35,.6)}/* 60s 플립 보브 */
+  if(hs==='mop'){if(!hat)E(.42,0,1.92,.22,1.05,.42,.62);E(.5,0,1.86,-.06,1.06,.72,1.02)}/* 60s 모프톱 */
   if(hs==='afro'){if(hat)E(.55,0,1.66,-.12,1.1,.8,1.02)/* QA197: 모자 쓰면 모자 아래로 눌린 아프로 */;else E(.62,0,1.98,-.14,1.04,1,1)}/* 70s 아프로 */
-  if(hs==='bun'){E(.2,0,1.72,-.52,1,1,.85);E(.28,.08,1.98,.24,1.2,.34,.62,-.2)}/* 40s 쉬뇽 */
+  if(hs==='bun'){E(.2,0,1.72,-.52,1,1,.85);if(!hat)E(.28,.08,1.98,.24,1.2,.34,.62,-.2)}/* 40s 쉬뇽 */
   if(hs==='pony'){E(.2,0,1.92,-.44,1,1,1);E(.18,0,1.52,-.6,.9,2,.8);add(new THREE.TorusGeometry(.1,.025,6,14),M(0xb3202e),0,1.86,-.5).rotation.x=Math.PI/2.4}/* 60s 하이 포니테일 */}
  if(o.long&&hs!=='wavy'){const lh=add(new THREE.SphereGeometry(.5,18,12),hm,0,1.42,-.22);lh.scale.set(1.05,1.05,.62)}
  /* Hair/hat fit: keep the full visible hairline and side/back volume. Only trim vertices that would cross the actual crown of the selected hat. */
@@ -4875,7 +4875,7 @@ async function qa40Open(entry){if(!me||QA66.open)return;QA66.open=true;try{close
  try{if(!document.getElementById('qa66-font')){const l=document.createElement('link');l.id='qa66-font';l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css';document.head.appendChild(l)}}catch(e){}
  try{const {openAvatarEditor}=await import(window.UI545?'./ui545/editor.js':'./editor/editor.js')/* QA484: V5.45 편집 창 */,name=me.userData.displayName||'관객',sv=qa40Saved()||{id:'auto',c:{}},th=qa40Thumbs();
     const autoId=String(sv.id).startsWith('auto')?sv.id:'auto';if(QA40.autoKey!==autoId+'|'+name){QA40.autoKey=autoId+'|'+name;QA40.autoImg=qa40Render([qa66Base(autoId,name)])[0]||''}
-  /* QA422: 스타일 탭 대신 — 1970년대 파리 스타일을 입은 캐릭터를 캐릭터 목록에 섞어 둠 */const SC=qa422StyleChars(name),plain=LOOK10.map(L=>({id:L.id,label:L.n,image:th[L.id]})),mix=[];plain.forEach((c,i)=>{mix.push(c);if(SC[i])mix.push(SC[i])});mix.push(...SC.slice(plain.length));
+  /* QA422: 스타일 탭 대신 — 1970년대 파리 스타일을 입은 캐릭터를 캐릭터 목록에 섞어 둠 */const SC=qa422StyleChars(name),plain=LOOK10.filter(L=>L.id!=='winter-dress-02'/* 12/22 03:45 서인님: 머스터드 코듀로이 원피스는 개성이 약해 목록에서 뺌(이미 입은 사람은 그대로) */).map(L=>({id:L.id,label:L.n,image:th[L.id]})),mix=[];plain.forEach((c,i)=>{mix.push(c);if(SC[i])mix.push(SC[i])});mix.push(...SC.slice(plain.length));
   const characters=[{id:autoId,label:'기본 캐릭터',image:QA40.autoImg},...mix];const favorites=(()=>{const F=cineFavList();if(!F.length)return [];const ids=F.map(x=>'fav~'+encodeURIComponent(x.n)),im=qa40Render(ids.map(id=>winterWardrobe(qa44Build(id,{},name))));return F.map((x,i)=>({id:ids[i],label:x.n,image:im[i]}))})()/* 12/22 03:36 서인님: 캐릭터 설정 「찜한 패션」 */;
   await openAvatarEditor({patterns:qa381Chips(),styles:null,characters,favorites,initial:qa66Draft(sv.id,sv.c,name),baseline:qa66Draft(sv.id,{},name),renderPreview:qa66Preview,disposePreview:qa66Dispose,save:qa66Save,entry:entry==='name'?'name':'character',/* 12/04: 캐릭터 전환 시 이전 캐릭터의 기본 모자가 남던 문제 — 캐릭터별 기본 소품을 편집기에 알려 준다 */naturalItems:id=>{const n=qa66Nat(qa66Base(id,name));return {glasses:n.gl,hat:n.hat,bag:n.bag,shoes:n.shoes}}});qa66Shield()}
  catch(e){QA66.open=false;console.warn('avatar editor',e);try{toast('캐릭터 꾸미기 창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')}catch(_){}}}

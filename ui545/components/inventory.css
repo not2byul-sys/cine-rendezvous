@@ -110,7 +110,7 @@
 /* 12/21 22:10 서인님: 수첩 친구 — 친분도(관계명 · 게이지). 숨긴 HUD 와 같은 점수(QA50AFF) */
 .cine-friend-aff{color:var(--ds-pal-primary-900);display:flex;align-items:center;gap:var(--spacing-8);margin-block:calc(var(--ds-dim-primitive-number-4) * 1px)}
 .cine-friend-aff__stage{flex:none;font-size:var(--type-size-12);font-weight:var(--type-weight-medium)}
-.cine-friend-aff__gauge{flex:1 1 auto;max-width:calc(var(--ds-dim-primitive-number-6) * 20px);height:var(--spacing-6);border-radius:var(--cine-pill-radius);background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
+.cine-friend-aff__gauge{flex:none;width:calc(var(--ds-dim-primitive-number-6) * 20px)/* 12/22 01:37 서인님: 0점이어도 게이지 바탕 바가 보이게 — 내용 없는 게이지가 한 줄 배치에서 0 폭으로 줄던 것 */;height:var(--spacing-6);border-radius:var(--cine-pill-radius);background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
 .cine-friend-aff__fill{display:block;height:100%;border-radius:inherit;background:currentColor}
 
 /* 12/21 22:20 서인님: 친구 줄 = 프로필(왼쪽) + 이름 · 친분도 · 소개(오른쪽) 가로 정렬 */

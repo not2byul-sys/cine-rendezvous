@@ -1,3 +1,5 @@
+/* 12/22 01:34 서인님 규칙 변경: 공통 토큰은 Figma 원본이 없어도 먼저 만든다 → 이 파일(공통 토큰 · 모든 화면이 읽음)에 등록하고, Figma 에는 나중에 역으로 등록한다(일정은 서인님이 정함).
+   Figma 에 등록되어 생성 원천(r3)에 들어오면 생성 파일 tokens.css 로 옮기고 여기서 지운다. 생성 파일 tokens.css 는 지금처럼 손으로 고치지 않는다. */
 /* 임시 호환층(생성 파일 tokens.css 밖에서 관리). 12/14 칸반 142: 공통 딤드(#10080C 80% · blur 6)는 생성 원천으로 옮겨 이 파일에서 뺐다. */
 /* 12/12 #9 7652468138 · 칸반 89(서인님 지시): 플로팅 UI 바깥 그림자 시멘틱 조합 — 기존 생성 토큰만 묶는다(값 새로 만들지 않음).
    생성기에 시멘틱 그림자가 들어오면 이 두 줄을 지우고 그 이름으로 바꾼다. */
@@ -16,3 +18,5 @@
 :root{--cine-interaction-easing:ease-out}
 /* 12/14 칸반 141(Modal 가이드 v1.1): 모달 바깥 그림자 0 16 60 0 #130B0B 26% — 생성 토큰(effect offset 16 · blur 60 · color 130b0b-26)만 묶는다. 생성기에 시멘틱 그림자가 들어오면 그 이름으로 옮긴다. */
 :root{--shadow-modal:var(--effect-offset-0) var(--effect-offset-16) var(--effect-blur-60) var(--effect-spread-0) var(--effect-color-130b0b-26)}
+/* 12/22 01:34 · 12/21 22:24 서인님: 수첩 친구 프로필 원형 썸네일 크기(48 → 58, 20% 키움) — Figma 역등록 대기 */
+:root{--cine-friend-avatar-size:calc(var(--ds-dim-primitive-number-58) * 1px)}

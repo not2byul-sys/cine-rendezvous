@@ -7760,13 +7760,17 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const art=f=>{const cv=document.createElement('canvas');cv.width=640;cv.height=660;return cv.toDataURL('image/png')};
  window.cineFilmArt=art;
  window.cineFilmMeta=(t,from)=>{const f=FILMS.find(q=>q[0]===t);if(!f)return null;const [,y,c,,ch]=f;return {code:'M'+String(FILMS.indexOf(f)+1).padStart(2,'0'),rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from||'']]}}/* 12/22 03:14: 카드 앞면 글자를 화면 글자로 */;
- /* 12/22 03:11 · 03:19: 이미 모은 씨네필 카드도 새 규칙(그림 자리 비움 · 포스터 있으면 포스터)으로 한 번 다시 만듦(art4 표시 — 03:19 테스트용 포스터 넣은 뒤 다시) */
- setTimeout(()=>{try{['fav','wish'].forEach(kind=>{const L=J(KEY[kind],[]);let todo=L.filter(x=>x&&x.n&&!x.art4);todo.forEach(x=>{const f=FILMS.find(q=>q[0]===x.n);if(!f){x.art4=1;return}const [t,y,c,o,ch]=f,no=FILMS.indexOf(f)+1;posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',x.from||'']]})).then(src=>{const L2=J(KEY[kind],[]),r=L2.find(z=>z.n===x.n);if(r){r.src=src;r.art4=1;W(KEY[kind],L2)}}).catch(()=>{})})})}catch(e){}},4000);
+ /* 12/22 03:11 · 03:19: 이미 모은 씨네필 카드도 새 규칙(그림 자리 비움 · 포스터 있으면 포스터)으로 한 번 다시 만듦(art5 표시 — 03:19 테스트용 포스터 넣은 뒤 다시) */
+ setTimeout(()=>{try{['fav','wish'].forEach(kind=>{const L=J(KEY[kind],[]);let todo=L.filter(x=>x&&x.n&&!x.art5);todo.forEach(x=>{const f=FILMS.find(q=>q[0]===x.n);if(!f){x.art5=1;return}const [t,y,c,o,ch]=f,no=FILMS.indexOf(f)+1;posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',x.from||'']]})).then(src=>{const L2=J(KEY[kind],[]),r=L2.find(z=>z.n===x.n);if(r){r.src=src;r.art5=1;W(KEY[kind],L2)}}).catch(()=>{})})})}catch(e){}},4000);
  /* 12/21 22:22~22:23 서인님 「친구 정보에 좋아하는 영화 · 그러면 무작위 규칙이 바뀌겠지」: 물을 때마다 무작위 → NPC마다 정해진 한 편(이름으로 고정). 친구 목록에도 같은 영화 */
  const favOf=nm=>{let h=2166136261;for(const ch of String(nm||'')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return FILMS[h%FILMS.length]};
  window.cineFavFilm=nm=>{const f=favOf(nm);return f?f[0]:''};
  /* 12/21 21:55 서인님 「영화 카드에 실제 포스터」: media/film-posters/M001.jpg … M143.jpg(리스트 순번 · 세로 2:3 권장)가 있으면 그 포스터를 카드 앞면에, 없으면 오브제 그림 */
- const posterArt=f=>new Promise(res=>{const no=String(FILMS.indexOf(f)+1).padStart(3,'0'),im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=640;cv.height=660;const x=cv.getContext('2d'),s=Math.max(640/im.width,660/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(640-w)/2,(660-h)/2,w,h);res(cv.toDataURL('image/jpeg',.9))}catch(e){res(art(f))}};im.onerror=()=>res(art(f));im.src='media/film-posters/M'+no+'.jpg'});window.cineFilmPoster=posterArt;
+ const posterArt=f=>new Promise(res=>{const no=String(FILMS.indexOf(f)+1).padStart(3,'0'),im=new Image();im.onload=()=>{try{/* 12/22 03:29 서인님 「좌우는 꽉 차게 · 위아래는 크롭」: 포스터 파일 가장자리의 흰 · 검은 여백 줄을 먼저 잘라 낸 뒤, 가로를 칸 폭에 맞추고 위아래를 가운데 기준으로 자름 */
+   const t=document.createElement('canvas');t.width=im.width;t.height=im.height;const tx=t.getContext('2d');tx.drawImage(im,0,0);const D=tx.getImageData(0,0,t.width,t.height).data,W_=t.width,H_=t.height;
+   const flat=(i0,step,len)=>{let r0=D[i0],g0=D[i0+1],b0=D[i0+2],bad=0;for(let k=0;k<len;k++){const i=i0+k*step;if(Math.abs(D[i]-r0)+Math.abs(D[i+1]-g0)+Math.abs(D[i+2]-b0)>48)bad++}const lum=(r0+g0+b0)/3;return bad<len*.04&&(lum>225||lum<22)};
+   let L_=0,R_=W_-1,T_=0,B_=H_-1;const lim=.12;while(L_<W_*lim&&flat(L_*4,W_*4,H_))L_++;while(R_>W_*(1-lim)&&flat(R_*4,W_*4,H_))R_--;while(T_<H_*lim&&flat(T_*W_*4,4,W_))T_++;while(B_>H_*(1-lim)&&flat(B_*W_*4,4,W_))B_--;
+   const sw=R_-L_+1,sh=B_-T_+1,cv=document.createElement('canvas');cv.width=640;cv.height=660;const x=cv.getContext('2d'),s=Math.max(640/sw,660/sh),w=sw*s,h=sh*s;x.drawImage(t,L_,T_,sw,sh,(640-w)/2,(660-h)/2,w,h);res(cv.toDataURL('image/jpeg',.9))}catch(e){res(art(f))}};im.onerror=()=>res(art(f));im.src='media/film-posters/M'+no+'.jpg'});window.cineFilmPoster=posterArt;
  /* 팝오버 버튼(인사하기 바로 아래) */
  window.cineFilmBtns=(g,bt)=>{try{const u=g&&g.userData;if(!u||u.remote)return '';const st=u.cineFilm||{step:0};
   if(st.step===1)return bt('cineFilmWhy','','이유가 뭔가요?');
@@ -7780,7 +7784,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const award=(g,kind)=>{const st=g.userData.cineFilm,f=st&&st.f;if(!f)return;const [t,y,c,o,ch]=f,L=cineFilmCards.list(kind);if(L.some(x=>x.n===t)){try{toast('이미 모은 영화 카드예요')}catch(e){}return}
   const no=FILMS.indexOf(f)+1,from=g.userData.displayName||'',why=st.why||'';
   const back=`${from}${ga(from)} 이 영화를 좋아하는 이유\n“${why}”\n\n개봉 ${y} · ${c}\n상징 ${clean(o)||'—'}\n등장인물 ${clean(ch)}`;
-  posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]})).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back,art4:1});cineFilmCards.set(kind,L2)}
+  posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]})).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back,art5:1});cineFilmCards.set(kind,L2)}
    const tab=kind==='fav'?'좋아하는 영화':'보고 싶은 영화',U=window.UI545;
    if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['받기'/* 12/22 03:11 서인님: 닫기 → 받기 */,()=>{try{toast('수첩 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
    else try{toast('씨네필 카드를 얻었어요 · 수첩 「'+tab+'」')}catch(e){}

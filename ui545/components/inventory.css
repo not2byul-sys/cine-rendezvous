@@ -103,3 +103,6 @@
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"]):focus-visible{outline:2px solid var(--ds-color-semantic-border-strong);outline-offset:-2px}
 .cine-slot:is([data-variant="editor"],[data-variant="editor-character"])[aria-pressed="true"]{outline:var(--ds-dim-slot-selected-ring-width) solid var(--ds-color-semantic-slot-selected-ring);outline-offset:calc(var(--ds-dim-slot-selected-ring-width) * -1)} /* 143: 슬롯 공통 Selected */
 @media(max-width:760px){.cine-slot[data-variant="editor-character"]{height:112px}.cine-slot[data-variant="editor-character"] .cine-slot__media{height:96px}}
+
+/* 12/21 22:01 서인님: 모달 2뎁스 메뉴 = 캐릭터 설정의 부위 칩 줄(.cine-editor-options__parts)과 같은 배치 */
+.cine-notebook__parts{display:flex;flex-wrap:wrap;gap:calc(var(--ds-dim-primitive-number-4) * 1px)/* 캐릭터 설정 칩 간격(editor-chip-gap 4) */;padding:var(--spacing-0)}

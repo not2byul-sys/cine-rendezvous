@@ -7763,6 +7763,30 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const m=new THREE.Mesh(g,wm);m.name='salle1-wall-clean';m.position.set(0,0,2.036);S.add(m);return true};
  let n=0;const iv=setInterval(()=>{if(tryIt()||++n>20)clearInterval(iv)},1000)})();
 </script>
+<script id="stair-wall-notch-20261221">
+/* 12/21 21:50 서인님 「계단 오른쪽이 모델링 벽에 파묻힘 — 두꺼운 벽 대신 같은 무늬를 기본 벽면에 입혀 두께감을 줄이고 비주얼은 유지」
+   동쪽 벽은 0.4m 두께 상자(안쪽 면 x 8.8)인데 계단은 x 9.0 까지라 오른쪽 0.2m 가 벽 속에 들어가 있었음.
+   → 동쪽 벽 상자를 숨기고, 같은 재질 · 같은 무늬 배치(상자 안쪽 면의 UV 를 그대로 옮김)의 얇은 면으로 바꿈.
+     계단 구간(z 2.0~5.8)만 면을 x 9.0 으로 0.2m 물려 계단 전체 폭이 보이게, 그 앞뒤 끝은 같은 무늬의 짧은 옆면으로 이음. 그 구간 벽 포스터도 0.2m 같이 물림. */
+(function(){let tries=0;const run=()=>{tries++;try{
+ const Z0=ST.z0,Z1=ST.z1,XI=LW-.2,XO=LW,boxes=[];
+ S.children.forEach(o=>{if(!o.isMesh||!o.visible||!o.geometry||o.geometry.type!=='BoxGeometry')return;const b=new THREE.Box3().setFromObject(o);if(Math.abs(b.min.x-XI)<.02&&b.max.x>XO+.1&&b.min.z<-3&&b.max.z>19&&o.material&&o.material.map)boxes.push([o,b])});
+ if(boxes.length<1){if(tries<30)setTimeout(run,700);return}
+ const v=new THREE.Vector3(),nm=new THREE.Matrix3(),nv=new THREE.Vector3();
+ boxes.forEach(([o,b])=>{o.updateMatrixWorld(true);const g=o.geometry,p=g.attributes.position,uv=g.attributes.uv,nr=g.attributes.normal;nm.getNormalMatrix(o.matrixWorld);const pts=[];
+  for(let i=0;i<p.count;i++){nv.fromBufferAttribute(nr,i).applyMatrix3(nm).normalize();if(nv.x>-.9)continue;v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);pts.push([v.z,v.y,uv.getX(i),uv.getY(i)])}
+  if(pts.length<4)return;const zs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),za=Math.min(...zs),zb=Math.max(...zs),ya=Math.min(...ys),yb=Math.max(...ys);
+  const P=(z,y)=>pts.find(q=>Math.abs(q[0]-z)<1e-3&&Math.abs(q[1]-y)<1e-3);const p00=P(za,ya),p10=P(zb,ya),p01=P(za,yb);if(!p00||!p10||!p01)return;
+  const U=(z,y)=>p00[2]+(p10[2]-p00[2])*(z-za)/(zb-za)+(p01[2]-p00[2])*(y-ya)/(yb-ya),Vv=(z,y)=>p00[3]+(p10[3]-p00[3])*(z-za)/(zb-za)+(p01[3]-p00[3])*(y-ya)/(yb-ya);
+  const quad=(A,B,C,D,uvf)=>{const g2=new THREE.BufferGeometry(),pos=[...A,...B,...C,...A,...C,...D],u=[A,B,C,A,C,D].flatMap(uvf);g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g2.computeVertexNormals();const m=new THREE.Mesh(g2,o.material);m.name='east-wall-face';S.add(m);return m};
+  const face=(x,z0,z1)=>quad([x,ya,z0],[x,ya,z1],[x,yb,z1],[x,yb,z0],q=>[U(q[2],q[1]),Vv(q[2],q[1])])/* 안쪽(−x)을 봄 */;
+  const lo=Math.max(za,-1e9);face(XI,za,Z0);face(XO,Z0,Z1);face(XI,Z1,zb);
+  /* 계단 구간 앞뒤 짧은 옆면(0.2m) — 같은 무늬 */quad([XI,ya,Z0],[XO,ya,Z0],[XO,yb,Z0],[XI,yb,Z0],q=>[U(Z0+(q[0]-XI),q[1]),Vv(Z0,q[1])]);quad([XO,ya,Z1],[XI,ya,Z1],[XI,yb,Z1],[XO,yb,Z1],q=>[U(Z1-(q[0]-XI),q[1]),Vv(Z1,q[1])]);
+  o.visible=false});
+ /* 계단 구간 동쪽 벽 포스터도 0.2m 벽 쪽으로 */try{LAYI.forEach(it=>{if(it.del)return;const b=new THREE.Box3();it.objs.forEach(e=>e.o&&b.expandByObject(e.o));if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3());if(b.min.x>XI-.12&&b.max.x<XI+.05&&c.z>Z0&&c.z<Z1){it.objs.forEach(e=>{e.o.position.x+=.2;e.p.x+=.2;if(e.o.matrixAutoUpdate===false)e.o.updateMatrix()})}})}catch(e){}
+ window.STAIR_NOTCH=boxes.length;
+}catch(e){console.warn('stair wall notch',e)}};setTimeout(run,2600)})();
+</script>
 <script id="cine-reveal-20261221">
 /* 12/21 06:10 서인님 「옛 코드 화면을 거쳐 지금 화면으로 넘어옴」: 화면(캔버스)은 모든 스크립트가 끝나고(문서 끝) 로비 바닥·벽 이미지가 다 받아진 뒤에 보이게. 이미지가 늦으면 6초 뒤 그냥 보임 */
 (function(){const t0=performance.now(),cv=R.domElement,ok=()=>LOBBYT.image&&LOBBYT.image.complete!==false&&PANELT.image&&PANELT.image.complete!==false;

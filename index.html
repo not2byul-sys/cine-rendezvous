@@ -7676,6 +7676,32 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    if(fa&&fb){const okA=mv(a,ux*ov*.5,uz*ov*.5),okB=mv(b,-ux*ov*.5,-uz*ov*.5);if(!okA&&okB)mv(b,-ux*ov*.5,-uz*ov*.5);else if(okA&&!okB)mv(a,ux*ov*.5,uz*ov*.5)}
    else if(fa)mv(a,ux*ov,uz*ov);else mv(b,-ux*ov,-uz*ov)}}catch(e){}};setInterval(tick,50)})();
 </script>
+<script id="npc-detour-20261222">
+/* 12/22 00:33 서인님 「움직이는 NPC 앞에 다른 NPC 가 있으면 돌아서 가게 · 절대 계속 보행하지 않게 · 아이템도 피해서」
+   걷는 NPC(유저 · 다른 유저 제외)가 다음 지점으로 가는 길 앞 1.8m 안, 몸 옆 0.85m 안에 다른 NPC(서 있든 앉아 있든)가 있으면
+   ① 그 NPC 옆 1.0m(안 되면 1.4m)로 비켜 가는 지점을 길 맨 앞에 끼움 — 비켜 가는 지점과 그 앞뒤 길이 벽 · 가구 · 소품 칸(blocked)이거나 다른 NPC 와 가까우면 반대쪽
+   ② 양쪽 다 막히면 그 자리에 멈춰 기다림(걷기 동작 멈춤). 4초 넘게 막히면 산책 중인 NPC 는 목적지를 포기하고 다른 곳을 고름(정문으로 나가는 중인 인물은 계속 기다림 · 25초 뒤 문 교체 규칙 그대로)
+   가구 · 소품은 기존 길찾기(qa11Route)가 이미 피해 감 — 비켜 가는 지점도 같은 칸 검사를 거침 */
+(function(){const LOOK=1.8,SIDE=.85,DET=[1.0,1.4];
+ const others=c=>NPCS.filter(o=>o&&o!==c&&o!==me&&o.visible&&o.parent&&!o.userData.remote&&(o.userData.lvl||0)===(c.userData.lvl||0));
+ const free=(x,z,l,c,zn)=>{try{if(blocked(x,z,l))return false;if(zn&&zoneOf(x,z,l)!==zn&&!(zn==='L0'&&zoneOf(x,z,l)==null))return false}catch(e){return false}return !others(c).some(o=>Math.hypot(o.position.x-x,o.position.z-z)<.75)};
+ const lineFree=(ax,az,bx,bz,l)=>{for(let i=1;i<=8;i++){const f=i/8;try{if(blocked(ax+(bx-ax)*f,az+(bz-az)*f,l))return false}catch(e){return false}}return true};
+ const ahead=c=>{const u=c.userData,w=u.path[0];if(!w||w.tp)return null;const dx=w.x-c.position.x,dz=w.z-c.position.z,d=Math.hypot(dx,dz);if(d<.2)return null;const ux=dx/d,uz=dz/d,lim=Math.min(LOOK,d+(u.path.length>1?.4:-.35));let best=null;
+  for(const o of others(c)){const rx=o.position.x-c.position.x,rz=o.position.z-c.position.z,al=rx*ux+rz*uz,la=rx*uz-rz*ux;if(al<.15||al>lim||Math.abs(la)>SIDE)continue;if(!best||al<best.al)best={o,al,la}}return best&&{...best,ux,uz}};
+ const tick=()=>{try{if(typeof NPCS==='undefined')return;const now=performance.now()/1000;
+  for(const c of NPCS){if(!c||c===me||!c.visible||!c.parent)continue;const u=c.userData;if(u.remote||u.seat||u.sitAnim||u.standAnim||!u.path||!u.path.length){u.npcWait=0;continue}
+   const L=u.lvl||0,zn=zoneOf(c.position.x,c.position.z,L),hit=ahead(c);if(!hit){if(u.npcWait){u.npcWait=0}continue}
+   const {o,al,la,ux,uz}=hit,w=u.path[0];let wp=null;
+   for(const k of DET){const pref=la>0?[-1,1]:[1,-1]/* 장애물이 치우친 반대쪽부터 */;for(const s of pref){const px=o.position.x+uz*k*s,pz=o.position.z-ux*k*s;
+     if(free(px,pz,L,c,zn)&&lineFree(c.position.x,c.position.z,px,pz,L)&&lineFree(px,pz,w.x,w.z,L)){wp={x:px,z:pz,npcDetour:1};break}}if(wp)break}
+   if(wp){if(u.path[0]&&u.path[0].npcDetour)u.path[0]=wp;else u.path.unshift(wp);u.npcWait=0;continue}
+   /* 돌아갈 곳이 없으면 멈춰 기다림 */if(!u.npcWait)u.npcWait=now;
+   if(now-u.npcWait>4&&u.roamActive&&!u.castGhost){u.path=[];u.after=null;u.spot=null;u.roamActive=false;u.walkVel=0;u.npcWait=0}}}catch(e){}};
+ setInterval(tick,100);
+ /* 기다리는 동안은 걸음을 멈춤(제자리 대기 동작) */
+ const orig=window.upd;if(typeof orig==='function')window.upd=function(c,dt,t){const u=c&&c.userData;if(u&&u.npcWait&&c!==me&&u.path&&u.path.length&&!u.seat){u.walkVel=0;try{const h=ahead(c);if(h){const a=Math.atan2(h.ux,h.uz);turnToward(c,a,dt)}idlePose(c,dt)}catch(e){}return}return orig.apply(this,arguments)};
+ window.NPC_DETOUR=1})();
+</script>
 <script id="cine-film-talk-20261221">
 /* 12/21 08:39 서인님: NPC 팝오버 「어떤 영화를 좋아하세요?」(인사하기 바로 아래) → 「이유가 뭔가요?」 → 「와, 그 영화 저도 좋아해요 / 저도 보고 싶어요 / 제 취향은 아니네요」.
    영화는 노션 「소스용 영화 리스트」(1920–1999 · 순위표 전체)에서 물을 때마다 무작위. 좋아해요 · 보고 싶어요 → 씨네필 카드(앞면 = 그 영화의 상징 오브제 그림 · 제목 · 개봉 · 등장인물 · 추천한 사람)를

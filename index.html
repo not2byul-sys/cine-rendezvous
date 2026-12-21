@@ -676,7 +676,13 @@ function salleLeaf65(g,dir,h,sx){
 }
 /* Burgundy stair runner */
 function stairs(x0,x1){const w=x1-x0,n=20/* 12/21 20:40: 2층 5.14m → 20칸(한 칸 높이 ≈ .26 유지 · 계단 크기 조정은 다음 단계) */,Ln=ST.z1-ST.z0,cz=(ST.z0+ST.z1)/2,ang=Math.atan2(L2Y,Ln);
- for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */B(.05,h,d+.01,'lpSide',x0-.02,h/2,zc)}
+ for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,d=Ln/n,zc=ST.z1-d*(k+.5);B(w,h,d+.01,MU2,(x0+x1)/2,h/2,zc);B(w-.5,.05,d*.98,k%2?CARP1:CARP2,(x0+x1)/2,h+.02,zc);B(w-.5,.03,.03,GOLDT,(x0+x1)/2,h+.05,zc+d*.47);/* QA55: 계단 아래 삼각 벽도 같은 세로 패널 · 12/21 07:36 서인님 「계단 이전 디자인 · 그제(12/19) 버전으로」 — 12/19 계단 코드 그대로 복구 */0/* 12/21 21:44 서인님: 칸마다 두께 있는 옆판 상자 대신 아래 한 장의 평면 */}
+ {/* 12/21 21:44 서인님 「계단 왼쪽이 모델링 벽에 파묻힌 것 같음 — 두께 있는 벽 대신 같은 무늬를 기본 면에 입혀 두께감은 줄이고 비주얼은 유지」:
+     칸마다 쌓던 옆판 상자(0.05m · 20개 · 계단 끝과 1cm 겹침)를 지우고, 같은 재질(TM.lpSide)의 계단 모양 평면 한 장을 계단 끝면(x0) 바로 바깥에 붙임 */
+  const sh=new THREE.Shape(),d=Ln/n;sh.moveTo(ST.z1,0);for(let k=0;k<n;k++){const h=L2Y*(k+1)/n,za=ST.z1-d*k,zb=ST.z1-d*(k+1);sh.lineTo(za,h);sh.lineTo(zb,h)}sh.lineTo(ST.z0,0);sh.closePath();
+  const g=new THREE.ShapeGeometry(sh),p=g.attributes.position;for(let i=0;i<p.count;i++){const zz=p.getX(i),yy=p.getY(i);p.setXYZ(i,0,yy,zz)}p.needsUpdate=true;g.computeVertexNormals();
+  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getZ(i)-ST.z0)/Ln,p.getY(i)/L2Y);uv.needsUpdate=true;
+  const m=new THREE.Mesh(g,TM.lpSide);m.position.set(x0-.003,0,0);m.material.side=THREE.DoubleSide;m.name='stair-side-panel';S.add(m)}
  B(.07,.2,Ln,FRAME,x0-.05,.1,cz);
  [x0,x1].forEach(sx=>{const r=B(.11,.09,Math.hypot(Ln,L2Y),MET,sx,3.0+L2D/2,cz);r.rotation.x=ang;for(let z=ST.z0+.12;z<ST.z1-.1;z+=.2)B(.03,.92,.03,MET,sx,stairY(z)+.48,z);const r2=B(.04,.04,Math.hypot(Ln,L2Y),MET,sx,2.2+L2D/2,cz);r2.rotation.x=ang;B(.1,1.15,.1,MET,sx,.58,ST.z1-.12);const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),BRM);cap.position.set(sx,1.22,ST.z1-.12);S.add(cap)})}
 const _stair0=S.children.length;stairs(ST.x2,ST.x3);window.STAIR_OLD=S.children.slice(_stair0);

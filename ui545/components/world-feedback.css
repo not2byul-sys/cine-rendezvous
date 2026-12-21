@@ -166,3 +166,6 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 
 /* 243(12/15 19:35 서인님 · 산사 참고): 진행 안내 글자 — 배경 없는 흰 글자(그림자)만, 화면 위쪽 가운데. 누르지 않음 */
 .cine-hint-text{position:fixed;left:50%;top:calc(var(--ds-rsp-hud-edge) + var(--spacing-64));transform:translateX(-50%);z-index:20;max-width:calc(100vw - 2 * var(--ds-rsp-hud-edge));color:var(--ds-p-color-ffffff);font-family:var(--ds-type-semantic-notice-toast-font-family);font-size:var(--ds-type-semantic-notice-toast-font-size);line-height:var(--ds-type-semantic-notice-toast-line-height);font-weight:var(--ds-type-semantic-notice-toast-font-weight);text-align:center;white-space:nowrap;filter:var(--shadow-floating-soft-drop);pointer-events:none}
+
+/* 12/21 21:06 서인님: 글자와 함께 쓰인 이모지는 글자 크기(이모지 글꼴이 한글보다 커 보여 0.82em) · 이모지만 있는 말풍선은 .cine-speech--emoji 그대로 */
+.cine-speech .cine-speech-emo{font-size:.82em;line-height:1;vertical-align:.04em}

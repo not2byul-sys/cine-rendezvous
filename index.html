@@ -8026,7 +8026,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 (function(){try{
  const ok=g=>{const u=g&&g.userData;if(!u||u.remote||!u.displayName||g===me)return false;if(u.staff||u.counterStaff||u.trayVendor||u.buff||u.hnpc||u.static)return false;const z=curZone(g);return z&&z[0]!=='H'};
  window.cineSitBtn=(g,bt)=>ok(g)&&!g.userData.sitMate?bt('actorSitTogether','','같이 앉을래요?'):'';
- const pair=()=>{const T=window.cineTables||[],z=curZone(me);let best=null;for(const t of T){if(t.zone!==z)continue;/* 빈 자리가 모자라면 그 테이블에 혼자 앉아 쉬던 NPC 가 자리를 비켜 줌(사람 · 직원 · 같이 앉은 NPC 는 그대로) */const movable=c=>c&&c!==me&&!c.userData.remote&&!c.userData.sitMate&&!c.userData.static&&!c.userData.staff&&!c.userData.counterStaff;const fr=t.sps.filter(s=>!s.npcClaim&&(!s.taken||movable(s.taken)));if(fr.length<2)continue;let pb=null;for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){const d=Math.hypot(fr[i].x-fr[j].x,fr[i].z-fr[j].z),busy=(fr[i].taken?1:0)+(fr[j].taken?1:0);if(!pb||busy<pb.busy||busy===pb.busy&&d>pb.d)pb={a:fr[i],b:fr[j],d,busy}}const dm=Math.hypot(t.x-me.position.x,t.z-me.position.z)+pb.busy*6;if(!best||dm<best.dm)best={...pb,dm}}return best};
+ const pair=()=>{const T=window.cineTables||[],z=curZone(me);let best=null;for(const t of T){if(t.zone!==z)continue;/* 빈 자리가 모자라면 그 테이블에 혼자 앉아 쉬던 NPC 가 자리를 비켜 줌(사람 · 직원 · 같이 앉은 NPC 는 그대로) */const movable=c=>c&&c!==me&&!c.userData.remote&&!c.userData.sitMate&&!c.userData.static&&!c.userData.staff&&!c.userData.counterStaff;const fr=t.sps.filter(s=>!s.npcClaim&&(!s.taken||movable(s.taken)));if(fr.length<2)continue;let pb=null;for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){const d=Math.hypot(fr[i].x-fr[j].x,fr[i].z-fr[j].z),busy=(fr[i].taken?1:0)+(fr[j].taken?1:0),face=Math.abs(Math.atan2(Math.sin(fr[i].rot-fr[j].rot),Math.cos(fr[i].rot-fr[j].rot)))>2.3/* 서로 마주 보는 두 자리 */;if(!face)continue;if(!pb||busy<pb.busy||busy===pb.busy&&d>pb.d)pb={a:fr[i],b:fr[j],d,busy}}if(!pb)continue;const dm=Math.hypot(t.x-me.position.x,t.z-me.position.z)+pb.busy*6;if(!best||dm<best.dm)best={...pb,dm}}return best};
  A.actorSitTogether=()=>{const g=ACTOR_SESSION&&ACTOR_SESSION.target;if(!ok(g)||!me)return;try{sayB(me,'같이 앉을래요?',2.4)}catch(e){}
   setTimeout(()=>{let p=0,S1=10;try{p=QA50AFF.pts(g.userData.displayName);S1=QA50AFF.S1||10}catch(e){}
    if(p<S1/2){try{sayB(g,'다음에요. 조금 더 친해지면 같이 앉아요.',5)}catch(e){}return}
@@ -8034,12 +8034,16 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    try{sayB(g,'좋아요, 같이 앉아요!',4)}catch(e){}const ab=[pr.a,pr.b].sort((x,y)=>Math.hypot(x.x-me.position.x,x.z-me.position.z)-Math.hypot(y.x-me.position.x,y.z-me.position.z)),mine=ab[0],hers=ab[1];
    [mine,hers].forEach(s=>{const o=s.taken;if(o&&o!==me&&o!==g){try{standUp(o)}catch(e){}o.userData.roamNext=(o.userData._tNow||0)+1}});const u=g.userData;u.sitMate=1;u.giftPauseUntil=1e12/* 같이 앉아 있는 동안 혼자 거닐지 않음 */;u.roamActive=false;u.path=[];u.after=null;hers.npcClaim=g;
    try{dismissActor()}catch(e){}try{if(me.userData.seat)standUp(me,true)}catch(e){}goSit(mine);
-   setTimeout(()=>{try{if(g.userData.seat)standUp(g,true);walkToSpot(g,hers)}catch(e){}},400);
+   setTimeout(()=>{try{if(g.userData.seat)standUp(g,true);npcSit(g,hers)}catch(e){}},400);
    const iv=setInterval(()=>{if(!g.userData.sitMate){clearInterval(iv);return}if(g.userData.seat===hers){clearInterval(iv);hers.npcClaim=null;try{hudUpd()}catch(e){}}},500);setTimeout(()=>clearInterval(iv),40000)},1500)};
  /* 내 캐릭터: 자리 앞이 탁자 · 벽에 막혀 길이 안 나오면 자리 둘레의 빈 바닥으로 걸어가 앉음, 그래도 길이 없고 가까우면 바로 앉음 */
  const goSit=sp=>{const L=sp.zone==='L1'?1:0;let best=null;for(const r of [.95,1.2,1.45])for(let k=0;k<24;k++){const a=k/24*Math.PI*2,x=sp.x+Math.sin(a)*r,z=sp.z+Math.cos(a)*r;let okp=false;try{okp=!blocked(x,z,L)&&zoneOf(x,z,L)===sp.zone}catch(e){}if(!okp)continue;const d=Math.abs(Math.atan2(Math.sin(a-sp.rot),Math.cos(a-sp.rot)))+r*.3;if(!best||d<best.d)best={x,z,d}}
   const done=()=>{try{if(!sp.taken||sp.taken===me){me.userData.pendingSeat=null;NEARSP=null;sit(me,sp);hudUpd()}}catch(e){}};
   if(!best){done();return}walkTo(me,best.x,best.z,sp.zone,{after:done});if(!me.userData.path||!me.userData.path.length){if(Math.hypot(me.position.x-sp.x,me.position.z-sp.z)<2.6)done();else goSpot(sp)}};
+ /* NPC: 자리 둘레 빈 바닥까지 길찾기(qa11Route) → 앉기. 길이 없거나 8초 안에 못 앉으면 그 자리에 바로 앉음 */
+ const npcSit=(c,sp)=>{const u=c.userData,L=sp.zone==='L1'?1:0;let best=null;for(const r of [.95,1.2,1.45])for(let k=0;k<24;k++){const a=k/24*Math.PI*2,x=sp.x+Math.sin(a)*r,z=sp.z+Math.cos(a)*r;let okp=false;try{okp=!blocked(x,z,L)&&zoneOf(x,z,L)===sp.zone}catch(e){}if(!okp)continue;const d=Math.abs(Math.atan2(Math.sin(a-sp.rot),Math.cos(a-sp.rot)))+r*.3;if(!best||d<best.d)best={x,z,d}}
+  const done=()=>{if(!u.sitMate||u.seat)return;if(sp.taken&&sp.taken!==c)return;try{u.path=[];u.after=null;sit(c,sp)}catch(e){}};let route=null;try{route=best&&typeof qa11Route==='function'?qa11Route(c,best.x,best.z,sp.zone):best&&[{x:best.x,z:best.z}]}catch(e){}
+  if(route&&route.length){u.path=route;u.after=done}else done();setTimeout(done,8000)};
  window.cineSitEnd=g=>{const u=g.userData;u.sitMate=0;u.giftPauseUntil=0;try{if(u.seat)standUp(g)}catch(e){}u.roamNext=(u._tNow||0)+4;setTimeout(()=>{try{hudUpd()}catch(e){}},300)};
 }catch(e){console.warn('sit-together',e)}})();
 </script>

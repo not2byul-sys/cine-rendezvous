@@ -8033,9 +8033,13 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    const pr=pair();if(!pr){try{sayB(g,'지금은 빈 테이블이 없네요. 다음에 같이 앉아요.',5)}catch(e){}return}
    try{sayB(g,'좋아요, 같이 앉아요!',4)}catch(e){}const ab=[pr.a,pr.b].sort((x,y)=>Math.hypot(x.x-me.position.x,x.z-me.position.z)-Math.hypot(y.x-me.position.x,y.z-me.position.z)),mine=ab[0],hers=ab[1];
    const u=g.userData;u.sitMate=1;u.giftPauseUntil=1e12/* 같이 앉아 있는 동안 혼자 거닐지 않음 */;u.roamActive=false;u.path=[];u.after=null;hers.npcClaim=g;
-   try{dismissActor()}catch(e){}try{if(me.userData.seat)standUp(me,true)}catch(e){}try{goSpot(mine)}catch(e){}
+   try{dismissActor()}catch(e){}try{if(me.userData.seat)standUp(me,true)}catch(e){}goSit(mine);
    setTimeout(()=>{try{if(g.userData.seat)standUp(g,true);walkToSpot(g,hers)}catch(e){}},400);
    const iv=setInterval(()=>{if(!g.userData.sitMate){clearInterval(iv);return}if(g.userData.seat===hers){clearInterval(iv);hers.npcClaim=null;try{hudUpd()}catch(e){}}},500);setTimeout(()=>clearInterval(iv),40000)},1500)};
+ /* 내 캐릭터: 자리 앞이 탁자 · 벽에 막혀 길이 안 나오면 자리 둘레의 빈 바닥으로 걸어가 앉음, 그래도 길이 없고 가까우면 바로 앉음 */
+ const goSit=sp=>{const L=sp.zone==='L1'?1:0;let best=null;for(const r of [.95,1.2,1.45])for(let k=0;k<24;k++){const a=k/24*Math.PI*2,x=sp.x+Math.sin(a)*r,z=sp.z+Math.cos(a)*r;let okp=false;try{okp=!blocked(x,z,L)&&zoneOf(x,z,L)===sp.zone}catch(e){}if(!okp)continue;const d=Math.abs(Math.atan2(Math.sin(a-sp.rot),Math.cos(a-sp.rot)))+r*.3;if(!best||d<best.d)best={x,z,d}}
+  const done=()=>{try{if(!sp.taken||sp.taken===me){me.userData.pendingSeat=null;NEARSP=null;sit(me,sp);hudUpd()}}catch(e){}};
+  if(!best){done();return}walkTo(me,best.x,best.z,sp.zone,{after:done});if(!me.userData.path||!me.userData.path.length){if(Math.hypot(me.position.x-sp.x,me.position.z-sp.z)<2.6)done();else goSpot(sp)}};
  window.cineSitEnd=g=>{const u=g.userData;u.sitMate=0;u.giftPauseUntil=0;try{if(u.seat)standUp(g)}catch(e){}u.roamNext=(u._tNow||0)+4;setTimeout(()=>{try{hudUpd()}catch(e){}},300)};
 }catch(e){console.warn('sit-together',e)}})();
 </script>

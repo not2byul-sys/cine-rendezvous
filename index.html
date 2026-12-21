@@ -3919,8 +3919,12 @@ function clubVid(active=false){
    CLV.addEventListener('loadeddata',()=>{errorSkips=0});
    CLV.addEventListener('ended',()=>{
     CLUBI=(CLUBI+1)%CLUBQUEUE.length;
-    CLVSRC=clubUrl();CLV.src=CLVSRC;CLV.load();
-    const r=CLV.play();if(r&&r.catch)r.catch(()=>{});
+    /* 12/22 04:48 서인님: 영상 사이마다 「Outtake #1」「Outtake #2」… 자막 화면을 잠깐 보여 주고 다음 장면으로 */
+    const go=()=>{CLVSRC=clubUrl();CLV.src=CLVSRC;CLV.load();const r=CLV.play();if(r&&r.catch)r.catch(()=>{})};
+    try{window.__outN=(window.__outN||0)+1;const N=window.__outN,cv=document.createElement('canvas');cv.width=1280;cv.height=720;const x=cv.getContext('2d');x.fillStyle='#0b0908';x.fillRect(0,0,1280,720);for(let i=0;i<2600;i++){const v=40+Math.random()*60|0;x.fillStyle=`rgba(${v},${v},${v},.12)`;x.fillRect(Math.random()*1280,Math.random()*720,2,2)}
+     x.textAlign='center';x.textBaseline='middle';x.fillStyle='#efe3c8';x.font='italic 400 112px "Libre Bodoni","Playfair Display",Georgia,serif';x.fillText('Outtake #'+N,640,340);x.fillStyle='rgba(239,227,200,.55)';x.font='500 28px "Jost","Helvetica Neue",Arial,sans-serif';try{x.letterSpacing='8px'}catch(e){}x.fillText('CINE CLUB',640,450);
+     const t=new THREE.CanvasTexture(cv);t.encoding=R.outputEncoding;const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});const prev=CLUBSCR.userData.outMat;CLUBSCR.userData.outMat=m;CLUBSCR.material=m;if(prev){prev.map&&prev.map.dispose();prev.dispose()}
+     setTimeout(go,2400)}catch(e){go()}
    });
    let altTried='';
    CLV.addEventListener('error',()=>{

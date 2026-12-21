@@ -7722,7 +7722,14 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
  const ahead=c=>{const u=c.userData,w=u.path[0];if(!w||w.tp)return null;const dx=w.x-c.position.x,dz=w.z-c.position.z,d=Math.hypot(dx,dz);if(d<.2)return null;const ux=dx/d,uz=dz/d,lim=Math.min(LOOK,d+(u.path.length>1?.4:-.35));let best=null;
   for(const o of others(c)){const rx=o.position.x-c.position.x,rz=o.position.z-c.position.z,al=rx*ux+rz*uz,la=rx*uz-rz*ux;if(al<.15||al>lim||Math.abs(la)>SIDE)continue;if(!best||al<best.al)best={o,al,la}}return best&&{...best,ux,uz}};
  const tick=()=>{try{if(typeof NPCS==='undefined')return;const now=performance.now()/1000;
-  for(const c of NPCS){if(!c||c===me||!c.visible||!c.parent)continue;const u=c.userData;if(u.remote||u.seat||u.sitAnim||u.standAnim||!u.path||!u.path.length){u.npcWait=0;continue}
+  for(const c of NPCS){if(!c||c===me||!c.visible||!c.parent)continue;const u=c.userData;if(u.remote||u.seat||u.sitAnim||u.standAnim||!u.path||!u.path.length){u.npcWait=0;u.npcStuck=0;u.npcStuckN=0;u.npcStk=null;continue}
+   /* 12/22 03:55 서인님(영상: 꽃 파는 소녀가 소파 앞에서 제자리 걸음): 길이 있는데 1.2초 동안 0.08m 도 못 나아가면(가구 · 벽 · 사람에 막힘) 「막힘」 — 지금 지점을 버리고 다음 지점으로, 마지막 지점이면 산책은 포기 · 나가는 인물은 제자리 대기(걷기 동작 멈춤) */
+   if(u.interactionPause||u.giftEating||u.npcWait||(typeof cine304Hold==='function'&&(()=>{try{return cine304Hold(c,now)}catch(e){return false}})())){u.npcStk=null}/* 일부러 멈춘 상태(대화 · 먹기 · 비켜 기다림)는 막힘으로 세지 않음 */else{const k=u.npcStk;if(!k||Math.hypot(c.position.x-k.x,c.position.z-k.z)>.08){u.npcStk={x:c.position.x,z:c.position.z,t:now};if(u.npcStuck){u.npcStuck=0}}
+    else if(now-k.t>1.2){u.npcStk={x:c.position.x,z:c.position.z,t:now};u.npcStuckN=(u.npcStuckN||0)+1;
+     if(u.path.length>1&&u.npcStuckN<4)u.path.shift();
+     else if(u.roamActive&&!u.castGhost){u.path=[];u.after=null;u.spot=null;u.roamActive=false;u.walkVel=0;u.npcStuck=0;u.npcStuckN=0;u.npcWait=0;continue}
+     else{u.npcStuck=now}}}
+   if(u.npcStuck)continue/* 막혀서 기다리는 중 — 제자리 대기 동작(아래 upd) */;
    const L=u.lvl||0,zn=zoneOf(c.position.x,c.position.z,L),hit=ahead(c);if(!hit){if(u.npcWait){u.npcWait=0}continue}
    const {o,al,la,ux,uz}=hit,w=u.path[0];let wp=null;
    for(const k of DET){const pref=la>0?[-1,1]:[1,-1]/* 장애물이 치우친 반대쪽부터 */;for(const s of pref){const px=o.position.x+uz*k*s,pz=o.position.z-ux*k*s;
@@ -7732,7 +7739,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
    if(now-u.npcWait>4&&u.roamActive&&!u.castGhost){u.path=[];u.after=null;u.spot=null;u.roamActive=false;u.walkVel=0;u.npcWait=0}}}catch(e){}};
  setInterval(tick,100);
  /* 기다리는 동안은 걸음을 멈춤(제자리 대기 동작) */
- const orig=window.upd;if(typeof orig==='function')window.upd=function(c,dt,t){const u=c&&c.userData;if(u&&u.npcWait&&c!==me&&u.path&&u.path.length&&!u.seat){u.walkVel=0;try{const h=ahead(c);if(h){const a=Math.atan2(h.ux,h.uz);turnToward(c,a,dt)}idlePose(c,dt)}catch(e){}return}return orig.apply(this,arguments)};
+ const orig=window.upd;if(typeof orig==='function')window.upd=function(c,dt,t){const u=c&&c.userData;if(u&&(u.npcWait||u.npcStuck)&&c!==me&&u.path&&u.path.length&&!u.seat){if(u.npcStuck&&performance.now()/1000-u.npcStuck>3){u.npcStuck=0;u.npcStk=null}/* 3초 기다린 뒤 다시 시도 */u.walkVel=0;try{const h=ahead(c);if(h){const a=Math.atan2(h.ux,h.uz);turnToward(c,a,dt)}idlePose(c,dt)}catch(e){}return}return orig.apply(this,arguments)};
  window.NPC_DETOUR=1})();
 </script>
 <script id="cine-film-talk-20261221">

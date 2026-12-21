@@ -69,7 +69,7 @@ html.ui545 body .tc3.ui545-tc3.ex{opacity:.62!important}
 
 /* ── 5. 운영 공용 창(#pn) → 공통 모달 껍데기 ─────────────── */
 /* 관리자 창(.leg)은 건드리지 않는다 */
-html.ui545 body #pn#pn#pn#pn:not(.leg){--modal-bg:var(--cine-burgundy);--modal-ink:var(--cine-modal-ink,#f6f0ea);--modal-muted:var(--cine-modal-muted,#c6b6b8);--modal-secondary:var(--cine-modal-secondary,#39252c);--modal-primary:var(--ds-color-semantic-surface-light);--modal-primary-ink:var(--cine-modal-primary-ink,#211317);--modal-border:rgba(240,233,220,.3);position:fixed!important;inset:0!important;z-index:20;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px 12px!important;box-sizing:border-box!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg){--modal-bg:var(--cine-burgundy);--modal-ink:var(--cine-modal-ink,#f6f0ea);--modal-muted:var(--cine-modal-muted,#c6b6b8);--modal-secondary:var(--cine-modal-secondary,#39252c);--modal-primary:var(--ds-color-semantic-surface-light);--modal-primary-ink:var(--cine-modal-primary-ink,#211317);--modal-border:rgba(240,233,220,.3);position:fixed!important;inset:0!important;z-index:20;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px 12px!important;box-sizing:border-box!important;background:var(--ds-color-semantic-overlay-detail)!important;-webkit-backdrop-filter:blur(var(--cine-detail-blur))!important;backdrop-filter:blur(3px)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg)[hidden]{display:none!important}
 /* 매표소 · 주문은 크림 테마 */
 html.ui545 body #pn#pn#pn#pn:not(.leg) .pbox{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;width:min(480px,100%)!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:calc(100dvh - 32px)!important;box-sizing:border-box!important;padding:0!important;border:1px solid var(--modal-border)!important;border-radius:24px!important;outline:0!important;background:var(--modal-bg)!important;color:var(--modal-ink)!important;box-shadow:0 16px 60px #130b0b42!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);animation:vc-enter .16s ease-out}
@@ -157,7 +157,7 @@ html.ui545 body #pn#pn#pn#pn:not(.leg) .pin:not(:has(>.ui545-pn-foot)):not(:has(
 /* ── 10. 후원 안내(운영 #qa266): 213(12/15 06:01 서인님) 운영 버전 시트로 되돌림 — 스타일은 공통 .cine-sheet-glass(modal-master.css, sheet/glass 토큰) ── */
 
 /* ── 11. 영화클럽 초대장: 운영 초대장 그림 그대로, 획득 화면(전체 덮개)으로 ── */
-html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){background:rgba(16,8,12,.86)!important}
+html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card){background:var(--ds-color-semantic-overlay-detail)!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .pbox{width:min(400px,100%)!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .pin{align-items:center!important;padding:0!important}
 html.ui545 body #pn#pn#pn#pn:not(.leg):has(.iv2-card) .phd{justify-content:center!important;margin:0 0 20px!important;min-height:0!important}
@@ -211,7 +211,7 @@ html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .qa372c .fm{width:1
 html.ui545 body #qa338v:where(:not([data-cine-pattern]))[id] .qa372c .fm>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 
 /* ── 14. 사진을 찍었어요(운영 #qa68photo) → 공통 모달 ─── */
-html.ui545 body #qa68photo[id]{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;background:rgba(20,12,15,.5)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html.ui545 body #qa68photo[id]{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;background:var(--ds-color-semantic-overlay-detail)!important;-webkit-backdrop-filter:blur(var(--cine-detail-blur))!important;backdrop-filter:blur(3px)!important}
 html.ui545 body #qa68photo[id][hidden]{display:none!important}
 html.ui545 body #qa68photo[id] .ph-content{position:relative!important;width:min(440px,100%)!important;max-height:calc(100dvh - 32px)!important;box-sizing:border-box!important;margin:0!important;padding:22px 24px 24px!important;border:var(--stroke-width-1) solid var(--ds-color-semantic-border-default)!important;border-radius:24px!important;background:var(--cine-burgundy)!important;color:var(--cine-modal-ink,#f6f0ea)!important;box-shadow:0 16px 60px #130b0b42!important;display:flex!important;flex-direction:column!important;gap:16px!important;overflow:auto!important;font:var(--type-weight-regular) var(--type-size-14)/var(--type-line-height-21) var(--type-family-ui)}
 html.ui545 body #qa68photo[id] .ph-header{display:block!important;padding:0 44px 0 0!important;margin:0!important;text-align:left!important}
@@ -287,7 +287,7 @@ html body #qa338v:where(:not([data-cine-pattern]))[id].qa406.q422{
   --entry-cta-bottom:calc(var(--spacing-80) + env(safe-area-inset-bottom,0px))/* 301(12/16 07:25 서인님): 바닥에서 80 */;
   position:fixed!important;inset:0!important;display:block!important;box-sizing:border-box!important;
   padding:0!important;gap:0!important;
-  --cine-detail-backdrop:var(--ds-color-semantic-entry-overlay)/* 248: 공통 딤 규칙(!important)이 이 값을 읽어 90% 로 */;background:var(--ds-color-semantic-entry-overlay);backdrop-filter:blur(var(--cine-detail-blur));-webkit-backdrop-filter:blur(var(--cine-detail-blur));/* 158 A안: blur6 · 248(12/15 서인님): 딤 #10080C 90% */
+  --cine-detail-backdrop:var(--ds-color-semantic-overlay-detail)/* 12/21 21:42 서인님 「모든 딤드 = 잠깐 쉬고 있어요 수치」: 90% → 공통 80% */;background:var(--ds-color-semantic-overlay-detail);backdrop-filter:blur(var(--cine-detail-blur));-webkit-backdrop-filter:blur(var(--cine-detail-blur));/* 158 A안: blur6 · 248(12/15 서인님): 딤 #10080C 90% */
 
   font-family:var(--type-family-ui);overflow:hidden;
 }

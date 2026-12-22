@@ -8086,7 +8086,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   const sit=typeof cineSitBtn==='function'?cineSitBtn(g,bt):'',fav=typeof cineFavBtn==='function'?cineFavBtn(g,bt):'';
   const friend=st==='known'&&!u.trayVendor&&typeof cineFriendBtn==='function'?cineFriendBtn(g,bt):'',praise=praised(g)?'':bt('actorPraise','','패션이 멋져요');
   if(u.trayVendor){/* 12/22 12:34 서인님 「꽃 파는 소녀도 미션 NPC 로 분리」(피그잼 미션 NPC): step1 인사하기(인사 + 미션 대사) → step2 미션(꽃을 사고 싶어요 · 기존 구매 흐름) · 패션이 멋져요. 대화 · 자기소개 · 영화 · 친구 없음 */
-   if(d.step<=1)return bt('dlgMissionGreet','','인사하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:43 서인님: 「꽃을 사고 싶어요」는 항상 — 인사 전에도, 꽃을 산 뒤 다시 말을 걸어도 */;return bt('actorUse','','꽃을 사고 싶어요')+praise+fav}
+   if(d.step<=1)return bt('dlgMissionGreet','','인사하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:43 서인님: 「꽃을 사고 싶어요」는 항상 — 인사 전에도, 꽃을 산 뒤 다시 말을 걸어도 */;return bt('dlgMissionTalk','','대화 이어가기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:49 서인님: 꽃 파는 소녀는 「패션이 멋져요」 없음 · 인사하기 → 대화 이어가기 */}
   if(d.step<=1)return bt('dlgGreet','',st==='first'?'첫 인사하기':'안부인사')+sit;
   if(d.step===2){const film=st==='friend'?(()=>{const t=window.cineFavFilm&&cineFavFilm(n);return t?bt('cineFilmHear','','《'+t+'》에 대해 듣기'):''})():bt('dlgFilmAsk','','어떤 영화를 좋아하세요?');
    return bt('dlgTalk','',st==='first'?'대화 이어가기':'대화하기')+sit+film+praise+fav+friend}
@@ -8106,6 +8106,9 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
     else setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2000)},
   dlgMissionGreet:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgMissionGreet');sayB(me,pick(['안녕하세요!','안녕하세요, 꽃이 참 예쁘네요.']),2.4);
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);sayB(g,pick(['안녕하세요! 꽃 사세요. 장미 한 송이면 마음을 전할 수 있어요.','어서 와요! 오늘 아침에 들어온 꽃이에요. 소중한 사람에게 한 송이 어때요?','반가워요. 향기로 알 수 있어요, 이 장미가 제일 싱싱해요. 하나 골라 보세요.']),6);step(g,2);setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
+  dlgMissionTalk:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgMissionTalk');sayB(me,pick(['더 들려주세요.','꽃 이야기 더 해 주세요.','그래요?']),2.2);
+   const L=['장미는 아침에 들여와요. 이슬이 마르기 전 향기가 제일 좋거든요.','앞은 잘 안 보여도 손끝으로 알아요. 꽃잎이 단단한 게 싱싱한 꽃이에요.','로비에 꽃을 기다리는 사람이 있대요. 장미 한 송이면 마음이 전해질 거예요.','꽃을 사 주시면 극장에 대한 좋은 정보를 알려 드릴게요.','꽃다발은 특별한 날에, 한 송이는 수줍은 날에 어울려요.','이 극장에선 꽃을 든 사람이 늘 누군가를 기다리고 있어요.'];
+   setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);u.flowerTalkI=((u.flowerTalkI==null?-1:u.flowerTalkI)+1)%L.length/* 다 말하면 처음부터 반복 */;const t=L[u.flowerTalkI];sayB(g,t,Math.max(5,Math.min(12,t.length/8)));setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
   dlgTalk:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData;lock('dlgTalk');
    try{const dx=g.position.x-me.position.x,dz=g.position.z-me.position.z,dd=Math.hypot(dx,dz);if(dd>1.5&&!me.userData.seat&&!u.remote){const k=(dd-1.2)/dd,tx=me.position.x+dx*k,tz=me.position.z+dz*k;if(zoneOf(tx,tz,me.userData.lvl||0)===curZone(me)&&!(typeof blocked==='function'&&blocked(tx,tz,me.userData.lvl||0)))walkTo(me,tx,tz,curZone(me),{after:()=>{me.rotation.y=Math.atan2(g.position.x-me.position.x,g.position.z-me.position.z)}})}}catch(e){}/* 12/13: 대화하기 = 조금 더 가까이 */
    sayB(me,pick(['이야기 나눠도 될까요?','어떤 분인지 궁금해요.','여기엔 어떻게 오셨어요?','요즘 어떻게 지내세요?']),2.4);u.qaMorePending=true;u.qaTalkedSes=ACTOR_SESSION;step(g,3);qa421Tell(g,'',1500)},

@@ -131,8 +131,12 @@ const blockedBy = (cols, x, y, z) => rampY(x, z).some(v => v > y + .5 && v < y +
 const ground = (x, y, z) => { let g = -Infinity; rampY(x, z).forEach(v => { if (v <= y + .5 && v > g) g = v }); FLOORS.forEach(f => { if (f.y <= y + .5 && f.y > g && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) g = f.y }); return g };
 
 /* ---------- 캐릭터 · 입력 ---------- */
-const pg = new THREE.CylinderGeometry(CR, CR, CH, 16), P = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0x888888 })); P.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), LINE)); S.add(P);
-const sp = anchorByName('spawn_entry'), pos = new THREE.Vector3(sp.x, sp.y, sp.z); let yaw = sp.face + Math.PI, pitch = .5, dist = 6;
+/* 12/22 22:29 서인님 「캐릭터 원통을 실제 게임 캐릭터로」: 게임의 기본 손님 캐릭터(mk · 닉네임 '관객' 기본 차림)를 그대로 GLB 로 뽑아 models/character.glb 로 씀.
+   P = 발바닥 기준 그룹. 키 1.40m(CH)에 맞춰 비율 유지 자동 배율 · 바닥 가운데 정렬. 게임과 같이 모델 앞 = +Z, 걷는 방향으로 돌림. 못 읽으면 원통 그대로 */
+const pg = new THREE.CylinderGeometry(CR, CR, CH, 16), P = new THREE.Group(), PC = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0x888888 })); PC.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), LINE)); PC.position.y = CH / 2; P.add(PC); S.add(P);
+new THREE.GLTFLoader().load('models/character.glb', gl => { const o = gl.scene, inner = new THREE.Group(); inner.add(o); let b = new THREE.Box3().setFromObject(inner); const sc = CH / Math.max(b.max.y - b.min.y, 1e-6); inner.scale.setScalar(sc);
+  b = new THREE.Box3().setFromObject(inner); const c = b.getCenter(new THREE.Vector3()); inner.position.set(-c.x, -b.min.y, -c.z); o.traverse(m => { if (m.isMesh) { m.userData.isChar = 1; m.castShadow = false } }); P.add(inner); PC.visible = false; window.__charH = +(new THREE.Box3().setFromObject(inner).getSize(new THREE.Vector3()).y).toFixed(3) }, undefined, () => {});
+const sp = anchorByName('spawn_entry'), pos = new THREE.Vector3(sp.x, sp.y, sp.z); let yaw = sp.face + Math.PI, pitch = .5, dist = 6; P.rotation.y = sp.face; /* 첫 화면은 게임처럼 뒷모습 */
 const K = {}; let MOVING = null;
 addEventListener('keydown', e => { K[e.key.toLowerCase()] = true; if (e.key === 'Escape') { MOVING = null; menu.style.display = 'none' } }); addEventListener('keyup', e => { K[e.key.toLowerCase()] = false });
 let goal = null, path = [], cool = 0, FADING = false;
@@ -149,11 +153,22 @@ function findPath(from, to, near) { const CS = .25, near_ = COL.filter(c => c.ki
 
 /* ---------- 카메라(결정 ③): 벽 · 가구 충돌 박스에 광선 → 앞으로 당김(최소 1.2m, 더 눌리면 머리 위) · 위층 바닥 · 천장은 반투명 ---------- */
 const crc = new THREE.Raycaster(), cdir = new THREE.Vector3(), tgt = new THREE.Vector3();
+/* 12/22 22:35 서인님 「카메라가 공간 밖을 벗어나지 않게 — 공간 해금 게임이라 지금 열려 있는 공간 안에서만」:
+   카메라 위치를 캐릭터가 있는 방의 안쪽 상자(벽에서 0.25m · 바닥 위 0.3m ~ 천장 아래 0.25m)로 가둠.
+   한쪽이 트인 방(open: 2층 ↔ 로비 1층 등)은 트인 쪽으로 맞닿은 방 상자까지 합쳐서 그 안에서만 움직임. 천장 없는 방(루프탑)은 바닥 위 5m 까지 */
+const CAM_IN = .25, roomAt = (x, y, z) => W.rooms.filter(r => x >= r.rect[0] - .05 && x <= r.rect[1] + .05 && z >= r.rect[2] - .05 && z <= r.rect[3] + .05 && y >= r.floor - .6 && y < r.floor + (r.height || 5) - .1).sort((a, b) => b.floor - a.floor)[0];
+const camBox = r => [r.rect[0] + CAM_IN, r.rect[1] - CAM_IN, r.floor + .3, r.floor + (r.height || 5) - CAM_IN, r.rect[2] + CAM_IN, r.rect[3] - CAM_IN];
+const EDGE = { '-x': r => ['x', r.rect[0]], '+x': r => ['x', r.rect[1]], '-z': r => ['z', r.rect[2]], '+z': r => ['z', r.rect[3]] };
+const opensTo = (a, b) => (a.open || []).some(s => { const [ax, v] = EDGE[s](a), w = ax === 'x' ? [b.rect[0], b.rect[1]] : [b.rect[2], b.rect[3]]; return w.some(e => Math.abs(e - v) < .05) && (ax === 'x' ? Math.min(a.rect[3], b.rect[3]) > Math.max(a.rect[2], b.rect[2]) : Math.min(a.rect[1], b.rect[1]) > Math.max(a.rect[0], b.rect[0])) });
+const sameLevel = (a, b) => Math.min(a.floor + (a.height || 5), b.floor + (b.height || 5)) > Math.max(a.floor, b.floor) + .5; /* 높이가 겹치는 방끼리만(2층 ↔ 1층 살롱처럼 층이 다른 방은 제외) */
+const camBoxes = r => [r, ...W.rooms.filter(o => o !== r && sameLevel(r, o) && (opensTo(r, o) || opensTo(o, r)))].map(camBox);
+const clampCam = v => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return; let best = null, bd = Infinity;
+  camBoxes(r).forEach(([x0, x1, y0, y1, z0, z1]) => { const q = new THREE.Vector3(Math.min(Math.max(v.x, x0), x1), Math.min(Math.max(v.y, y0), y1), Math.min(Math.max(v.z, z0), z1)), d = q.distanceToSquared(v); if (d < bd) { bd = d; best = q } }); v.copy(best) };
 function updCam() { tgt.set(pos.x, pos.y + 1.05, pos.z); cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
   const hits = COL.filter(c => c.mesh && c.kind === 'box').map(c => c.mesh).concat(ITEMS.filter(i => i.col).map(i => i.m));
   const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); C.position.copy(tgt).addScaledVector(cdir, d);
   if (h && h.distance - .2 < 1.2) C.position.y = Math.max(C.position.y, tgt.y + Math.sqrt(Math.max(0, 1.44 - (h.distance - .2) ** 2)));
-  C.lookAt(tgt);
+  clampCam(C.position); C.lookAt(tgt);
   SLABS.forEach(s => { const above = s.y > pos.y + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? .15 : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
 
 /* ---------- 매 프레임 ---------- */
@@ -177,15 +192,15 @@ function frame(dt) {
   }
   DOORS.forEach(D => { const near = Math.abs(pos.y - D.y0) < 1.5 && Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) < 2.3 ? 1 : 0; if (near && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 } D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
-  P.position.set(pos.x, pos.y + CH / 2, pos.z); updCam() }
+  P.position.set(pos.x, pos.y, pos.z); updCam() }
 
 /* ---------- 누르기: 바닥 · 문 = 걷기 · 물건 = 메뉴(크기 확인 · 이동 · 삭제) ---------- */
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip'); let drag = null, moved = 0;
-const pickables = () => { const o = []; S.traverse(m => { if (m.isMesh && m !== P && m !== TM.r1 && !(m.material && m.material.opacity < .5)) { for (let x = m; x; x = x.parent) if (!x.visible) return; o.push(m) } }); return o };
+const pickables = () => { const o = []; S.traverse(m => { if (m.isMesh && m !== PC && !m.userData.isChar && m !== TM.r1 && !(m.material && m.material.opacity < .5)) { for (let x = m; x; x = x.parent) if (!x.visible) return; o.push(m) } }); return o };
 R.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = 0 });
 addEventListener('pointerup', e => { if (drag && moved < 6 && e.target === R.domElement) tap(e); drag = null });
 addEventListener('pointermove', e => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } hover(e) });
-R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(60, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
+R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 function tap(e) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = rc.intersectObjects(pickables(), false)[0]; if (!h) return;
   if (MOVING) { const it = MOVING; MOVING = null; it.p.x = +h.point.x.toFixed(2); it.p.z = +h.point.z.toFixed(2); const r = W.rooms.find(r => h.point.x >= r.rect[0] && h.point.x <= r.rect[1] && h.point.z >= r.rect[2] && h.point.z <= r.rect[3] && Math.abs(r.floor - h.point.y) < .6); if (r) it.p.room = r.id; rebuild(it); save(); toast(it.c.name + ' 이동'); return }
@@ -230,7 +245,7 @@ btn('배치 목록 내보내기', () => { const a = document.createElement('a');
 btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
 const help = document.createElement('div'); help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px'; help.textContent = '바닥 · 문 누르기 = 걷기 / 물건 누르기 = 크기 확인 · 이동 · 삭제 / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
-window.__box = { stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>

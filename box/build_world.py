@@ -521,6 +521,8 @@ for s in stairs:
 bal = next(x for x in rooms if x["id"] == "balcony")
 catalog["rail_balcony"] = S_("2층 난간(로비 쪽 트인 면 전체 · 계단 자리 포함 길이)", stairs[0]["x0"] - bal["rect"][0], 1.1, .2, "railing", "balcony")
 P.append({"id": "rail_balcony", "kind": "rail_balcony", "room": "balcony", "x": r2((bal["rect"][0] + stairs[0]["x0"]) / 2), "z": bal["rect"][3], "rot": 0, "note": "구조물 · 앞 = 2층 안쪽(-Z)"})
+# 12/23 06:01 「양쪽으로 한 개씩 더」: 정문 앞 카페 좌석 2 → 4 (바깥쪽, 테이블 간격 2.5m). 기존 id 가 밀리지 않게 여기서 추가
+cafe_set("lobby", -6.92, 20.8); cafe_set("lobby", 7.39, 20.88)
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

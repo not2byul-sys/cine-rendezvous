@@ -6141,7 +6141,7 @@ html body #pn .pbox{--sf:${c.pSf};--ln:${c.pLn};--ik:${c.pIk}}`};
   vO.set(p.x,hy,p.z);vD.set(ox,oy,oz).multiplyScalar(1/full);rc.set(vO,vD);rc.near=.3;rc.far=len+.25;let d=Infinity;const hs=rc.intersectObjects(ARM,false);for(const h of hs){if(vis(h.object)){d=h.distance;break}}
   const MIND=1.3/* QA290: 아무리 막혀도 이보다 가까이는 안 당김 — 카메라가 캐릭터 안으로 들어가던 문제 */;
   let t=tt;if(d<len+.25)t=Math.max(MIND/full,Math.min(tt,(d-.28)/full));const now=performance.now(),dt=Math.min(.5,(now-(window.__qa279t||now))/1000);window.__qa279t=now;if(t<LAST)LAST=t;else LAST+=(t-LAST)*(1-Math.exp(-dt*5));
-  const out=Math.min(tt,LAST);show(full*out);return out}catch(e){return tt}};
+  const out=Math.min(tt,LAST)/* 12/22 13:09 노션 C-07: 없는 함수 show() 호출이 매번 오류 → catch 로 빠져 스프링 암이 한 번도 적용되지 않던 것(카메라가 화분 · 매표소 부스 · 트리 안으로 들어감). 호출 삭제 */;return out}catch(e){return tt}};
  /* 막힌 자리 → 가까운 빈자리 */const ok=(x,z,l)=>!blocked(x,z,l)&&![[.28,0],[-.28,0],[0,.28],[0,-.28]].some(([a,b])=>blocked(x+a,z+b,l));
  window.qa279Free=(x,z,l=0)=>{if(ok(x,z,l))return {x,z};for(let r=.3;r<=4;r+=.3)for(let i=0;i<20;i++){const a=i/20*Math.PI*2,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(typeof zoneOf==='function'&&zoneOf(X,Z,l)!==zoneOf(x,z,l))continue;if(ok(X,Z,l))return {x:X,z:Z}}return {x,z}};
  let stuck=0;setInterval(()=>{try{if(!me||LAYED)return;const u=me.userData,zn=curZone(me);if(u.seat||u.sitAnim||!/^L/.test(zn)||(u.path&&u.path.length)){stuck=0;return}const l=u.lvl||0;if(blocked(me.position.x,me.position.z,l)){if(++stuck>=3){const q=qa279Free(me.position.x,me.position.z,l);me.position.x=q.x;me.position.z=q.z;stuck=0}}else stuck=0}catch(e){}},500);

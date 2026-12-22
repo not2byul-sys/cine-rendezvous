@@ -49,6 +49,7 @@ doors = [
   {"id": "door_club_exit",     "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 5.6, "w": 1.3, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
 ]
 portals = {  # 도착 표시점(위치 · 바라보는 방향)
+  "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
   "portal_club_in": [506.5, F1, 4.7, -1.57], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
@@ -122,6 +123,22 @@ catalog = {
   "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
   "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 3.15, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
 }
+# 12/23 01:25 서인님 「정문 리스 · 살롱 = 영화애호가 토론 + 와인 + 대기 · 실제 형태 말고 실제 치수 · 조명 표시」. 조명 = 노랑, 리스 = 초록(박스 구분용)
+LIGHT, GREEN = "#ffd45a", "#6f9a63"
+catalog.update({
+  "wreath":       {**C("리스 장식(정문)", .8, .8, .1, wall=True, col=False), "tint": GREEN},
+  "wine_bar":     C("와인 바 카운터", 2.6, 1.1, .6),
+  "wine_rack":    C("와인 랙(뒷벽 진열장)", 2.4, 2.0, .4),
+  "wine_fridge":  C("와인 셀러(냉장)", .6, 1.6, .6),
+  "bar_stool":    C("바 스툴", .38, .75, .38, 'cylinder', anchors=[{**seat("1", 0, 0, .75), "back": True}]),
+  "table_high":   C("스탠딩 테이블", .6, 1.05, .6, 'cylinder'),
+  "salon_screen": C("토론용 스크린(80인치)", 1.8, 1.05, .05, wall=True, col=False),
+  "pendant_big":  {**C("조명 · 펜던트(토론석, 줄 포함)", .7, 1.6, .7, 'cylinder', col=False), "tint": LIGHT},
+  "pendant_bar":  {**C("조명 · 바 펜던트(줄 포함)", .3, 1.5, .3, 'cylinder', col=False), "tint": LIGHT},
+  "table_lamp":   {**C("조명 · 테이블 램프", .3, .45, .3, 'cylinder', col=False), "tint": LIGHT},
+})
+for k in ("floor_lamp", "wall_lamp", "chandelier", "chandelier_big"): catalog[k]["tint"] = LIGHT
+
 for k, v in catalog.items():
   v["model"] = f"models/{k}.glb"
   v.setdefault("rotY", 0)  # GLB 앞뒤 방향 맞춤(라디안, y축). 박스 앞 = -Z. 들여올 때 이 값만큼 돌린 뒤 자동 배율 · 바닥 가운데 정렬
@@ -139,6 +156,7 @@ for k, v in catalog.items():
 #   ⑦ 같은 층 바닥 물건끼리 겹침 0 (러그 · 샹들리에 · 벽걸이는 제외) — check_layout.py 로 확인(겹침 · 벽 관통 · 통로 막힘)
 import math
 P = []
+SEQ = [0]                                                  # 물건 번호(id) — 살롱을 바꿔도 다른 물건 id 가 그대로이게(user_moves 가 id 로 찾음)
 GRP = [None]  # 12/22 22:45 서인님 「의자 세트 같은 건 하나를 옮기면 같이 묶어서」: with group("이름") 안에서 놓은 물건은 같은 group 값 → 하나 옮기면 다 같이 옮겨짐
 class group:
   n = 0
@@ -146,7 +164,8 @@ class group:
   def __enter__(self): GRP[0] = self.id
   def __exit__(self, *a): GRP[0] = None
 def put(kind, room, x, z, rot=0, y=None, note=""):
-  P.append({"id": f"{kind}_{len(P)+1:03d}", "kind": kind, "room": room, "x": r2(x), "z": r2(z), "rot": r2(rot), **({"y": r2(y)} if y is not None else {}), **({"note": note} if note else {}), **({"group": GRP[0]} if GRP[0] else {})})
+  SEQ[0] += 1
+  P.append({"id": f"{kind}_{SEQ[0]:03d}", "kind": kind, "room": room, "x": r2(x), "z": r2(z), "rot": r2(rot), **({"y": r2(y)} if y is not None else {}), **({"note": note} if note else {}), **({"group": GRP[0]} if GRP[0] else {})})
 def face(dx, dz): return math.atan2(-dx, -dz)          # 앞(-Z)이 (dx, dz) 방향을 보게 하는 rot
 FACE = {"+x": face(1, 0), "-x": face(-1, 0), "+z": face(0, 1), "-z": face(0, -1)}
 INWARD = {"-x": "+x", "+x": "-x", "-z": "+z", "+z": "-z"}
@@ -213,12 +232,7 @@ put("chandelier_big", "lobby", 0, sz(7.1), y=9.0 - .1 - .8)                     
 for x, z in ((-6, 17), (6, 17), (-6, 11), (6, 11), (-6, 5), (6, 5)): put("chandelier", "lobby", sxl(g(x)), sz(g(z)), y=9.0 - .1 - .56)
 
 # ── 살롱 (안쪽 x -7.6..-1.76 · z -10.4..1.65 / 문 z 1.75)
-scx, scz = -4.68, -6.5
-with group("salon_table"):
-  put("table_oval", "salon", scx, scz)
-  for sx_ in (-1, 1):
-    for dz in (-.55, .55): put("chair_lounge", "salon", scx + sx_ * (.55 + TBL_GAP + .4), scz + dz, face(-sx_, 0))
-on_wall("bookstand", "salon", "-z", -2.6)
+SEQ[0] += 6                                                # 예전 살롱 물건 6개의 번호 자리(새 살롱은 아래 「살롱」에서)
 
 # ── 로비 2층 (안쪽 x -7.775..7.775 · z -3.4..1.65 / 2관 문 x -1.15..1.15 · 3층 계단 x 1.8..6.3 뒷벽)
 cafe_set("balcony", -4.9, -0.35)
@@ -293,6 +307,46 @@ on_wall("trophy", "club", "-x", 5.0)
 on_wall("trash_bin", "club", "-x", 5.525 + GAP + .2)
 on_wall("tree_mini", "club", "+z", 497.7)
 # 지하 복도 · 영사실은 빈 방(게임에 걸어 들어가는 문 없음)
+
+# ---------- 살롱(안쪽 x -7.6..-1.76 · z -10.4..1.65 / 문 z 1.75): 문 쪽 = 대기, 가운데 = 토론, 안쪽 = 와인 ----------
+# 대기: 서쪽 3인 소파 + 커피 테이블, 동쪽 1인 소파 2 + 협탁
+with group("salon_wait_w"):
+  on_wall("sofa_chester3", "salon", "-x", -1.2)
+  put("table_coffee", "salon", -5.75, -1.2, FACE["+x"])
+with group("salon_wait_e"):
+  for z in (-.35, -2.15): on_wall("sofa_chester1", "salon", "+x", z)
+  on_wall("side_table_vase", "salon", "+x", -1.25)
+  put("table_lamp", "salon", -2.01, -1.25, y=1.1 + .225)
+on_wall("coat_stand", "salon", "+z", -2.15); on_wall("umbrella_stand", "salon", "+z", -2.65)
+on_wall("floor_lamp", "salon", "-x", -2.55)
+# 토론: 타원 테이블 + 라운지 체어 4 + 러그 + 펜던트 · 스크린 · 영화책장
+with group("salon_table"):
+  put("table_oval", "salon", -4.68, -5.1)
+  for sx_ in (-1, 1):
+    for dz in (-.55, .55): put("chair_lounge", "salon", -4.68 + sx_ * (.55 + .6 + .4), -5.1 + dz, face(-sx_, 0))
+  put("rug", "salon", -4.68, -5.1)
+  put("pendant_big", "salon", -4.68, -5.1, y=3.9 - .8)
+on_wall("salon_screen", "salon", "-x", -5.1, y=2.0)
+on_wall("bookcase", "salon", "+x", -3.4)
+on_wall("board", "salon", "+x", -6.2, y=1.6, note="이번 주 토론작")
+# 와인: 뒷벽 랙 · 셀러, 직원 통로 0.8m, 바 + 스툴 4, 스탠딩 테이블
+with group("salon_bar"):
+  put("wine_bar", "salon", -4.95, -8.85, FACE["+z"])
+  for x in (-5.9, -5.27, -4.63, -4.0): put("bar_stool", "salon", x, -8.26)
+  for x in (-5.75, -4.95, -4.15): put("pendant_bar", "salon", x, -8.85, y=3.9 - .75)
+on_wall("wine_rack", "salon", "-z", -4.95)
+on_wall("wine_fridge", "salon", "-z", -3.3)
+on_wall("bookstand", "salon", "-z", -2.6)
+put("table_high", "salon", -2.4, -7.6)
+on_wall("record_player", "salon", "-x", -7.6)
+on_wall("plant_large", "salon", "-z", -7.05); on_wall("plant_small", "salon", "+x", -9.0)
+# 벽 장식 · 조명
+on_wall("gallery", "salon", "+x", -1.25, y=2.3)
+for z in (-.6, -1.8): on_wall("poster", "salon", "-x", z, y=1.9)
+for z in (.6, -3.4, -8.9): on_wall("wall_lamp", "salon", "-x", z, y=2.5)
+for z in (.3, -3.0, -8.6): on_wall("wall_lamp", "salon", "+x", z, y=2.5)
+put("chandelier", "salon", -4.68, -1.2, y=3.9 - .56)
+on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
 
 # ---------- 서인님이 「배치 편집」으로 직접 옮긴 자리(user_moves.json · 3층 확장 전 좌표) → 지금 좌표로 바꿔 덮어씀 ----------
 UM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_moves.json")))

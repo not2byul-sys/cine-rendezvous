@@ -108,14 +108,14 @@ const railGeo = c => { const sh = new THREE.Shape(), d = c.d, H = c.h, rh = c.rh
   const g = new THREE.ExtrudeGeometry(sh, { depth: c.w, bevelEnabled: false }); g.translate(0, -H / 2, -c.w / 2); g.rotateY(-Math.PI / 2); return g };
 function buildItem(p) { if (CAT[p.kind] && CAT[p.kind].struct) return null; /* 구조물(벽 · 바닥 · 천장 · 문틀 · 계단 본체 · 2층 난간)은 코드가 그린 모양이 대신함 — GLB 가 오면 교체 */
   const c = CAT[p.kind], y0 = itemY(p), geo = c.shape === 'cylinder' ? new THREE.CylinderGeometry(c.w / 2, c.w / 2, Math.max(c.h, .01), 20) : c.shape === 'rail' ? railGeo(c) : new THREE.BoxGeometry(c.w, Math.max(c.h, .01), c.d);
-  const m = addMesh(geo, null, 'item', { name: c.name, w: c.w, h: c.h, d: c.d, p }); m.position.set(p.x, y0 + c.h / 2, p.z); m.rotation.y = p.rot || 0; PICK.push(m);
+  const m = addMesh(geo, c.tint ? new THREE.MeshLambertMaterial(/^(pendant|chandelier)/.test(p.kind) ? { color: c.tint, transparent: true, opacity: .5, depthWrite: false } /* 매달린 조명은 반투명(카메라 시야) */ : { color: c.tint }) : null, 'item', { name: c.name, w: c.w, h: c.h, d: c.d, p }); m.position.set(p.x, y0 + c.h / 2, p.z); m.rotation.y = p.rot || 0; PICK.push(m);
   const it = { p, c, m, col: null }; if (c.col) { it.col = { kind: c.shape === 'cylinder' ? 'cyl' : 'box', x: p.x, z: p.z, w: c.w, d: c.d, y0, y1: y0 + c.h, rot: p.rot || 0, id: 'col_' + p.id }; COL.push(it.col) }
   ITEMS.push(it); return it }
 PL.forEach(buildItem);
 function removeItem(it) { S.remove(it.m); PICK.splice(PICK.indexOf(it.m), 1); if (it.col) COL.splice(COL.indexOf(it.col), 1); ITEMS.splice(ITEMS.indexOf(it), 1); const g = groups.item; g.splice(g.indexOf(it.m), 1) }
 
 /* ---------- 표시점: 이름으로만 찾음(물건 기준 상대 좌표 → 월드) ---------- */
-function anchors() { const out = []; ITEMS.forEach(it => (ANC.kinds[it.p.kind] || []).forEach(a => { const c = Math.cos(it.p.rot || 0), s = Math.sin(it.p.rot || 0), rx = a.p[0] * c + a.p[2] * s, rz = -a.p[0] * s + a.p[2] * c; out.push({ name: a.id + '@' + it.p.id, base: a.id, x: it.p.x + rx, y: roomOf(it.p).floor + a.p[1], z: it.p.z + rz, face: (it.p.rot || 0) + (a.face || 0), fn: a.fn, of: it }) }));
+function anchors() { const out = []; ITEMS.forEach(it => (ANC.kinds[it.p.kind] || []).forEach(a => { const c = Math.cos(it.p.rot || 0), s = Math.sin(it.p.rot || 0), rx = a.p[0] * c + a.p[2] * s, rz = -a.p[0] * s + a.p[2] * c; out.push({ name: a.id + '@' + it.p.id, base: a.id, x: it.p.x + rx, y: roomOf(it.p).floor + a.p[1], z: it.p.z + rz, face: (it.p.rot || 0) + (a.face || 0), fn: a.fn, back: a.back, of: it }) }));
   out.push({ name: ANC.spawn.id, base: ANC.spawn.id, x: ANC.spawn.p[0], y: ANC.spawn.p[1], z: ANC.spawn.p[2], face: ANC.spawn.face }); ANC.npc.forEach(n => out.push({ name: n.id, base: n.id, x: n.p[0], y: n.p[1], z: n.p[2], face: n.face }));
   Object.entries(W.portals).forEach(([k, v]) => out.push({ name: k, base: k, x: v[0], y: v[1], z: v[2], face: v[3] })); return out }
 let ANCH = anchors(); const anchorByName = n => ANCH.find(a => a.name === n || a.base === n);
@@ -196,6 +196,7 @@ function updCam() { tgt.set(P.position.x, camTargetY(), P.position.z); cdir.set(
   const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); C.position.copy(tgt).addScaledVector(cdir, d);
   if (h && h.distance - .2 < 1.2) C.position.y = Math.max(C.position.y, tgt.y + Math.sqrt(Math.max(0, 1.44 - (h.distance - .2) ** 2)));
   clampCam(C.position); C.lookAt(tgt);
+  ITEMS.forEach(i => { if (!/^(pendant|chandelier)/.test(i.p.kind) || i.m.material.opacity === 0) return; const near = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) < 2.2; i.m.material.opacity = near ? .06 : .5; i.m.children[0].visible = !near }); /* 카메라 가까이 매달린 조명은 거의 숨김 */
   SLABS.forEach(s => { const above = s.y > pos.y + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? .15 : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
 
 /* ---------- 매 프레임 ---------- */
@@ -324,7 +325,7 @@ ITEMS.filter(i => i.p.kind === 'entrance_main').forEach(i => { const cv = docume
   const s = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); s.position.set(i.p.x, roomOf(i.p).floor + CAT.entrance_main.h + .45, i.p.z); s.rotation.y = (i.p.rot || 0) + Math.PI; s.translateZ(.2); S.add(s) }); /* 판 앞면(+Z)이 방 안을 보게 */
 /* ---------- 버튼 ---------- */
 const ui = document.getElementById('ui'), btn = (t, fn, on) => { const b = document.createElement('button'); b.textContent = t; if (on) b.className = 'on'; b.onclick = () => fn(b); ui.appendChild(b); return b };
-[['lobby', 'spawn_entry'], ['salon', null], ['balcony', 'portal_balcony_from_hall2'], ['lounge', 'npc_spawn_lounge_1'], ['hall1', 'portal_hall1_in'], ['hall2', 'portal_hall2_in'], ['club', 'portal_club_in'], ['corridor', null], ['booth', null]].forEach(([id, a]) => btn(ROOM[id].name, () => { const r = ROOM[id], an = a && anchorByName(a); SIT = null; SEATGO = null; DEST = null; pos.set(an ? an.x : (r.rect[0] + r.rect[1]) / 2, r.floor, an ? an.z : (r.rect[2] + r.rect[3]) / 2); goal = null; path = []; if (isHall(r) && an) { hallEntryCam(an.face); P.rotation.y = an.face } }));
+[['lobby', 'spawn_entry'], ['salon', 'portal_salon_view'], ['balcony', 'portal_balcony_from_hall2'], ['lounge', 'npc_spawn_lounge_1'], ['hall1', 'portal_hall1_in'], ['hall2', 'portal_hall2_in'], ['club', 'portal_club_in'], ['corridor', null], ['booth', null]].forEach(([id, a]) => btn(ROOM[id].name, () => { const r = ROOM[id], an = a && anchorByName(a); SIT = null; SEATGO = null; DEST = null; pos.set(an ? an.x : (r.rect[0] + r.rect[1]) / 2, r.floor, an ? an.z : (r.rect[2] + r.rect[3]) / 2); goal = null; path = []; if (isHall(r) && an) { hallEntryCam(an.face); P.rotation.y = an.face } }));
 [['ceiling', '천장', true], ['wall', '벽', true], ['item', '물건', true], ['anchor', '표시점', false]].forEach(([k, t, on]) => { if (!on) (groups[k] || []).forEach(m => m.visible = false); btn(t, b => { const v = b.classList.toggle('on'); if (k === 'anchor') SHOW.anchor = v; (groups[k] || []).forEach(m => m.visible = v) }, on) });
 btn('배치 편집', b => { EDIT = b.classList.toggle('on'); MOVING = null; menu.style.display = 'none'; toast(EDIT ? '배치 편집: 물건을 끌어서 옮기세요(세트는 함께 · 빨강 = 겹침)' : '배치 편집 끔') });
 btn('배치 목록 내보내기', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(PL, null, 0)], { type: 'application/json' })); a.download = 'placements.json'; a.click() });
@@ -339,7 +340,7 @@ addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.update
    지금 캐릭터는 굽힘 없는 한 덩어리라 앉으면 엉덩이 높이를 자리 높이에 맞춰 몸 전체를 내림(임시) */
 const seatsOf = it => it ? ANCH.filter(a => a.of === it && a.base.startsWith('seat_')) : [];
 const nearestSeat = (list, p) => list.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
-const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; return new THREE.Vector3(a.x - Math.sin(f) * .6, fl, a.z - Math.cos(f) * .6) };
+const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; const k = a.back ? -.6 : .6; /* back = 바 스툴: 뒤에서 앉음 */ return new THREE.Vector3(a.x - Math.sin(f) * k, fl, a.z - Math.cos(f) * k) };
 const HIP = .45 * CH;
 function goSit(a) { if (!a) return; if (SIT) standUp(); const s = seatStand(a); path = findPath(pos, s, false); goal = path.length ? path.shift() : null; DEST = s; DEST_NEAR = false; replanN = 0; SEATGO = a;
   if (!goal && Math.hypot(s.x - pos.x, s.z - pos.z) > .45) { SEATGO = null; DEST = null; toast('그 자리로 가는 길이 없음') } else tapMark(s) }

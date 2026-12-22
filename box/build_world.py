@@ -106,7 +106,7 @@ catalog = {
   "bar_snack":      C("매점 부스(카운터 · 유리 진열대 · 뒷벽 포함)", 3.4, 2.4, 2.0, anchors=[{"id": "counter_snack", "p": [0, 0, -1.4], "staff": [0, 0, -.4], "fn": "menu_snack"}]),
   "phone_booth":    C("공중전화 박스", .95, 2.4, .95, anchors=[act("phone", "phone", 0, -.8)]),
   "trash_bin":      C("휴지통", .40, .70, .40, 'cylinder', anchors=[act("trash", "trash", 0, -.5, .8)]),
-  "tree_xmas":      C("크리스마스 트리", 1.3, 2.1, 1.3, 'cylinder', anchors=[act("tree", "tree_light", 0, -1.0, 1.3)]),
+  "tree_xmas":      C("크리스마스 트리", 2.42, 3.91, 2.32, 'cylinder', anchors=[act("tree", "tree_light", 0, -1.0, 1.3)]),
   "tree_mini":      C("작은 트리", .7, 1.1, .7, 'cylinder', anchors=[act("tree", "tree_light", 0, -.7)]),
   "plant_large":    C("큰 화분(극락조 · 잎 포함)", 1.0, 1.7, 1.0, 'cylinder'),
   "plant_small":    C("작은 화분(잎 포함)", .7, 1.1, .7, 'cylinder'),
@@ -222,7 +222,7 @@ LI = inner("lobby")
 on_wall("entrance_main", "lobby", "+z", 0, y=catalog["entrance_main"]["h"] / 2, note="정문(로비 앞쪽 벽 가운데) · 드나들 수 없음(바깥 공간 없음)")
 on_wall("booth_ticket", "lobby", "-x", sz(7.22))                               # 서쪽 벽 · 아지트 문 위쪽, 창구는 동쪽(방 안)
 on_wall("plant_small", "lobby", "-x", sz(7.22) - 1.35 - GAP - .35)             # 아지트 문과 매표 부스 사이
-on_wall("tree_xmas", "lobby", "-x", sz(7.22) + 1.35 + GAP + .65, gap=.2)       # 매표 부스 옆
+on_wall("tree_xmas", "lobby", "-x", sz(7.22) + 1.35 + GAP + catalog["tree_xmas"]["w"] / 2, gap=.2)       # 매표 부스 옆 · 크기 = 게임 실측(2.64×4.47×2.76) ×.875
 zc = sz(13.75)                                                                  # 서쪽 소파 세트 중심
 _g = group("sofa"); _g.__enter__()
 on_wall("sofa_chester3", "lobby", "-x", zc)

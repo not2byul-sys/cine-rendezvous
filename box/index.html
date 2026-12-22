@@ -389,7 +389,7 @@ window.__fitGLB = fitGLB;
    파일이 있으면 media/models/*.glb 를 그대로, 코드로만 그리는 것은 게임에서 뽑은 models/game/props.json. turn = 원본 앞을 박스 앞(−Z)으로 돌리는 값
    models/index.json 에 같은 종류의 GLB(Tripo 등)가 오면 그쪽이 우선 ---------- */
 const PI = Math.PI, SWAP = {
-  booth_ticket: { glb: 'billetterie_v2', turn: PI }, tree_xmas: { glb: 'xmas_tree_1965', turn: PI }, sofa_round: { glb: 'borne', turn: 0 },
+  booth_ticket: { glb: 'billetterie_v2', turn: PI }, tree_xmas: { prop: 'tree_xmas', file: 'tree', turn: PI / 2 }, sofa_round: { glb: 'borne', turn: 0 },
   wall_lamp: { glb: 'sconce', turn: PI, mount: 'wall' }, chandelier: { glb: 'chandelier', turn: 0, mount: 'ceil' }, chandelier_big: { glb: 'chandelier', turn: 0, mount: 'ceil' },
   sofa_chester3: { prop: 'sofa_chester3', turn: PI / 2 }, sofa_chester1: { prop: 'sofa_chester1', turn: 0 }, phone_booth: { prop: 'phone_booth', turn: PI / 2 },
   chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI }, plant_large: { prop: 'plant_large', turn: 0 }, plant_small: { prop: 'plant_small', turn: 0 } };
@@ -407,11 +407,11 @@ DRESS = it => { const t = it.p.room === 'lobby' && TPL[it.p.kind]; if (!t) retur
   else if (t.def.mount === 'wall') m.position.set(0, -size.y / 2, c.d / 2 - size.z / 2); /* 뒷면 = 벽면 */
   else m.position.y = -c.h / 2;
   tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.m.material = clearBox(); it.m.children[0].visible = false };
-let props = null; const loadProp = async k => { props = props || fetch('models/game/props.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('props.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await props).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); return o.clone() };
+const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
-    const src = def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop), c = CAT[k];
+    const src = def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
     const { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, rotY: def.turn });
-    TPL[k] = { fix, size, def }; INFO[k] = { file: def.glb ? `media/models/${def.glb}.glb` : 'models/game/props.json (게임 코드 모양)', size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
+    TPL[k] = { fix, size, def }; INFO[k] = { file: def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
     ITEMS.filter(i => i.p.kind === k).forEach(DRESS) } catch (e) { console.error(k, e); note(`✗ ${k} 게임 모델을 읽지 못함`, true) } })).then(() => note(`✓ 로비 1층 게임 모델 ${Object.keys(INFO).length}종 교체`));
 
 /* 바닥: 게임 로비 바닥(대리석 체커) 재질만 적용. 4×4칸 = 2.88m × 박스 비율(.875) */

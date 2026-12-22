@@ -8086,7 +8086,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   const sit=typeof cineSitBtn==='function'?cineSitBtn(g,bt):'',fav=typeof cineFavBtn==='function'?cineFavBtn(g,bt):'';
   const friend=st==='known'&&!u.trayVendor&&typeof cineFriendBtn==='function'?cineFriendBtn(g,bt):'',praise=praised(g)?'':bt('actorPraise','','패션이 멋져요');
   if(u.trayVendor){/* 12/22 12:34 서인님 「꽃 파는 소녀도 미션 NPC 로 분리」(피그잼 미션 NPC): step1 인사하기(인사 + 미션 대사) → step2 미션(꽃을 사고 싶어요 · 기존 구매 흐름) · 패션이 멋져요. 대화 · 자기소개 · 영화 · 친구 없음 */
-   if(d.step<=1)return bt('dlgMissionGreet','','인사하기');return bt('actorUse','','꽃을 사고 싶어요')+praise+fav}
+   if(d.step<=1)return bt('dlgMissionGreet','','인사하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:43 서인님: 「꽃을 사고 싶어요」는 항상 — 인사 전에도, 꽃을 산 뒤 다시 말을 걸어도 */;return bt('actorUse','','꽃을 사고 싶어요')+praise+fav}
   if(d.step<=1)return bt('dlgGreet','',st==='first'?'첫 인사하기':'안부인사')+sit;
   if(d.step===2){const film=st==='friend'?(()=>{const t=window.cineFavFilm&&cineFavFilm(n);return t?bt('cineFilmHear','','《'+t+'》에 대해 듣기'):''})():bt('dlgFilmAsk','','어떤 영화를 좋아하세요?');
    return bt('dlgTalk','',st==='first'?'대화 이어가기':'대화하기')+sit+film+praise+fav+friend}

@@ -19,6 +19,8 @@ sxl = lambda x: x * LS                   # 예전 로비 x → 넓힌 로비 x(�
 UZ0 = -3.5
 UZ1 = UZ0 + (LZ1 - LZ0)
 RZ = UZ0 + .3 * (UZ1 - UZ0)                                  # 12/23 01:36 「3층의 70%는 야외 루프탑」: 안쪽 30% = 실내 라운지, 앞쪽 70% = 루프탑
+# 12/23 04:00 「3층 실내의 크기를 20% 더 키워줘」: 실내 깊이 ×1.2(가로는 건물 폭 그대로). 루프탑 크기 · 가구는 그대로 앞(+z)으로 밀림
+DZ3 = .2 * (RZ - UZ0); RZ += DZ3; UZ1 += DZ3
 roof_x = lambda x: LX0 + (x - 7.7) / 7.9 * (LX1 - LX0)           # 예전 루프탑 x → 지금 루프탑 x(비례)
 roof_z = lambda z: RZ + (z - UZ0) / 8.75 * (UZ1 - RZ)            # 예전 루프탑 z → 지금 루프탑 z(비례)
 uxl = lambda x: LX0 + (x - .7) / 7.0 * (LX1 - LX0)           # 예전 라운지 x → 넓힌 라운지 x(비례)
@@ -67,7 +69,7 @@ doors = [
   {"id": "door_club_exit",     "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 5.6, "w": 1.3, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
 ]
 portals = {  # 도착 표시점(위치 · 바라보는 방향)
-  "portal_lounge_in": [-5.5, F3, -2.1, 3.1416], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
+  "portal_lounge_in": [-3.7, F3, -.4, 1.5708], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
@@ -451,6 +453,7 @@ put("table_cafe", "lounge", 3.6, .3)
 for x in (2.8, 4.4): put("chair_lounge", "lounge", x, .3)
 
 R = "rooftop"
+_n0 = len(P)
 # ① 서쪽 앞 · 난간 전망 ㄱ자 티크 소파(사진 1)
 put("rug", R, -6.8, 14.6, FACE["+x"])
 put("sofa_out3", R, -7.0, 16.2, FACE["-z"]); put("sofa_out2", R, -9.0, 14.7, FACE["+x"])
@@ -482,6 +485,9 @@ _pl[0].update(x=r2(LX1 - .35), z=4.5); _pl[1].update(x=0.0, z=r2(UZ1 - .35), rot
 for x in (-3.4, 3.4):
   put("table_high", R, x, 4.6)
   put("bar_stool", R, x, 5.3); put("bar_stool", R, x, 3.9, FACE["+z"])
+
+for p in P[_n0:]: p["z"] = r2(p["z"] + DZ3)
+_pl[0].update(z=r2(4.5 + DZ3))
 
 # ---------- 구조물(3D 교체 가능 목록) · 12/22 23:36 서인님 「벽 · 바닥 · 천장 / 문짝 · 문틀(3.3m) / 계단 본체(폭 2.2m) / 2층 난간」 ----------
 # struct 가 붙은 종류는 /box/ 에서 박스로 그리지 않음(벽 · 바닥 · 계단은 방 목록에서 코드가 그림). 같은 이름의 GLB 가 models/ 에 오면 그 자리 코드 모양을 숨기고 GLB 로 바꿈. 충돌은 계속 코드 판정 사용
@@ -522,7 +528,8 @@ npc = [{"id": "npc_spawn_lobby_1", "room": "lobby", "p": [sxl(-1), F1, sz(14)], 
 spawn = {"id": "spawn_entry", "p": [0, F1, r2(LZ1 - 2.5)], "face": 3.14}   # 정문 안쪽 2.5m, 상영관 쪽을 봄
 
 # 12/23 02:32 「3층에 내려가는 계단처럼 보이는 입구를 게임에서처럼」: 라운지 바닥 계단 구멍(게임 위치 비례) · -z 쪽이 입구, 들어서면 2층 문 앞으로
-wells = [{"id": "well_lounge_down", "room": "lounge", "x0": -6.6, "x1": -4.4, "z0": -1.2, "z1": 1.6, "portal": "portal_balcony_from_lounge"}]
+# 12/23 04:00 「3층 계단이 회오리처럼 · 올라오면 동쪽(방 안쪽 긴 방향)이 보이게」: 원형(나선) 계단 구멍 2.4 × 2.4m, 입구 = 동쪽 면의 북쪽 절반
+wells = [{"id": "well_lounge_down", "room": "lounge", "spiral": True, "x0": -6.7, "x1": -4.3, "z0": -1.0, "z1": 1.4, "portal": "portal_balcony_from_lounge"}]
 json.dump({"wells": wells, "unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
 KA = {k: v.pop("anchors") for k, v in catalog.items()}
 json.dump(catalog, open(f"{OUT}/catalog.json", "w"), ensure_ascii=False, indent=1)

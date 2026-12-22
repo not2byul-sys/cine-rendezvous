@@ -90,14 +90,33 @@ W.rooms.forEach(r => {
 /* 계단 구멍의 아래 끝(lo) 너머에 윗층 바닥이 있으면 난간으로 막음(윗층에서 구멍으로 떨어지지 않게) */
 W.stairs.forEach(s => { const e = s.lo + Math.sign(s.lo - s.hi) * .3, c = (s.c0 + s.c1) / 2, x = s.ax === 'z' ? c : e, z = s.ax === 'z' ? e : c;
   if (W.rooms.some(r => Math.abs(r.floor - s.y1) < .01 && x >= r.rect[0] && x <= r.rect[1] && z >= r.rect[2] && z <= r.rect[3])) wallSeg(s.ax, s.lo, s.c0, s.c1, s.y1, s.y1 + 1.1, '난간 · 계단 구멍', true, s.to) });
-/* 내려가는 계단 입구(wells): 바닥 구멍 + 아래로 내려가는 디딤판 + 어두운 바닥 + 난간 3면. -z 쪽이 입구(들어서면 portal). 아래층에서는 덮개만 보임 */
-const WELLS = (W.wells || []).map(v => { const y = ROOM[v.room].floor, w = v.x1 - v.x0, L = v.z1 - v.z0, cx = (v.x0 + v.x1) / 2, cz = (v.z0 + v.z1) / 2, deep = 1.8, N = 9, parts = [];
-  const bx = (bw, bh, bd, x, by, z, col) => { const m = addMesh(new THREE.BoxGeometry(bw, bh, bd), new THREE.MeshLambertMaterial({ color: col }), 'stair', { name: '내려가는 계단', w: +bw.toFixed(2), h: +bh.toFixed(2), d: +bd.toFixed(2), well: v.id }); m.position.set(x, by, z); parts.push(m); return m };
-  for (let i = 0; i < N; i++) bx(w - .1, .05, L / N, cx, y - .17 * (i + 1), v.z0 + L / N * (i + .5), i % 2 ? 0x9a9a9a : 0xb4b4b4);
-  [v.x0 + .02, v.x1 - .02].forEach(x => bx(.04, deep - .1, L, x, y - .1 - (deep - .1) / 2, cz, 0x6e6e6e)); bx(w, deep - .1, .04, cx, y - .1 - (deep - .1) / 2, v.z1 - .02, 0x3a3a3a); bx(w, .04, L, cx, y - deep, cz, 0x1d1d1d);
-  wallSeg('x', v.x0, v.z0, v.z1, y, y + 1.0, '난간 · 내려가는 계단', true, v.room); wallSeg('x', v.x1, v.z0, v.z1, y, y + 1.0, '난간 · 내려가는 계단', true, v.room); wallSeg('z', v.z1, v.x0, v.x1, y, y + 1.0, '난간 · 내려가는 계단', true, v.room);
+/* 3층 나선 계단 입구(wells): 바닥 구멍 + 기둥을 감아 내려가는 부채꼴 디딤판 + 어두운 바닥 + 원형 손잡이 + 난간. 입구 = 동쪽 면 북쪽 절반(들어서면 내려감). 아래층에서는 덮개만 보임
+   나선 위 자리: (cx + r·sin a, cz − r·cos a), a = 0 이 맨 위(동쪽을 향해 올라섬), a < 0 이 아래 */
+const SP_R = .65, SP_TURN = Math.PI * 2.5, SP_DEEP = 1.8;
+const WELLS = (W.wells || []).map(v => { const y = ROOM[v.room].floor, w = v.x1 - v.x0, L = v.z1 - v.z0, cx = (v.x0 + v.x1) / 2, cz = (v.z0 + v.z1) / 2, N = 20, parts = [], R1 = Math.min(w, L) / 2 - .08;
+  const put_ = (geo, x, by, z, col, dim) => { const m = addMesh(geo, new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide }), 'stair', { name: '나선 계단', w: dim[0], h: dim[1], d: dim[2], well: v.id }); m.position.set(x, by, z); parts.push(m); return m };
+  const bx = (bw, bh, bd, x, by, z, col) => put_(new THREE.BoxGeometry(bw, bh, bd), x, by, z, col, [+bw.toFixed(2), +bh.toFixed(2), +bd.toFixed(2)]);
+  const da = SP_TURN / N; for (let i = 0; i < N; i++) { const a = -(i + 1) * da, sh = new THREE.Shape(); sh.moveTo(0, 0); for (let k = 0; k <= 4; k++) { const t = a + da * k / 4; sh.lineTo(R1 * Math.sin(t), -R1 * Math.cos(t)) } sh.lineTo(0, 0);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, .025, 0); put_(g, cx, y - .05 - SP_DEEP * i / N, cz, i % 2 ? 0x9a9a9a : 0xb4b4b4, [R1, .05, R1]) }
+  put_(new THREE.CylinderGeometry(.09, .09, SP_DEEP + 1, 16), cx, y - SP_DEEP + (SP_DEEP + 1) / 2, cz, 0x555555, [.18, SP_DEEP + 1, .18]);
+  const pts = []; for (let k = 0; k <= 60; k++) { const a = -SP_TURN * k / 60; pts.push(new THREE.Vector3(R1 * Math.sin(a), .9 - SP_DEEP * k / 60, -R1 * Math.cos(a))) }
+  put_(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, .03, 8), cx, y, cz, 0x444444, [R1 * 2, SP_DEEP, R1 * 2]);
+  bx(w, .04, L, cx, y - SP_DEEP - .1, cz, 0x1d1d1d);
+  [[v.x0 + .02, cz, .04, L], [v.x1 - .02, cz, .04, L], [cx, v.z0 + .02, w, .04], [cx, v.z1 - .02, w, .04]].forEach(([x, z, bw, bd]) => bx(bw, SP_DEEP, bd, x, y - .1 - SP_DEEP / 2, z, 0x6e6e6e));
+  bx(v.x1 - cx, .06, cz - SP_R + .45 - v.z0, (cx + v.x1) / 2, y - .03, (v.z0 + cz - SP_R + .45) / 2, 0xd8d8d8); /* 맨 위 디딤 → 바닥을 잇는 참 */
+  wallSeg('x', v.x0, v.z0, v.z1, y, y + 1.0, '난간 · 나선 계단', true, v.room); wallSeg('x', v.x1, cz, v.z1, y, y + 1.0, '난간 · 나선 계단', true, v.room); wallSeg('z', v.z0, v.x0, v.x1, y, y + 1.0, '난간 · 나선 계단', true, v.room); wallSeg('z', v.z1, v.x0, v.x1, y, y + 1.0, '난간 · 나선 계단', true, v.room);
   const cap = bx(w, .06, L, cx, y - .08, cz, 0xffffff); parts.pop();
-  return { v, y, parts, cap, goal: new THREE.Vector3(cx, y, v.z0 - .15) } });
+  return { v, y, parts, cap, cx, cz, goal: new THREE.Vector3(v.x1 + .05, y, cz - SP_R) } });
+/* 나선 계단 오르내리기: 캐릭터를 나선을 따라 움직임(약 3초). 올라오면 동쪽을 보고 서고 카메라도 동쪽 · 내려가면 2층 문 앞으로 */
+let CLIMB = null;
+const spiralAt = (w, a) => new THREE.Vector3(w.cx + SP_R * Math.sin(a), w.y + SP_DEEP * a / SP_TURN, w.cz - SP_R * Math.cos(a));
+function climb(w, up) { const end = anchorByName('portal_lounge_in'), path_ = []; for (let k = 0; k <= 60; k++) path_.push(spiralAt(w, -SP_TURN * (1 - k / 60)));
+  path_.push(new THREE.Vector3(end.x, w.y, w.cz - SP_R)); if (!up) path_.reverse();
+  const len = [0]; for (let i = 1; i < path_.length; i++) len.push(len[i - 1] + path_[i].distanceTo(path_[i - 1]));
+  goal = null; path = []; DEST = null; SEATGO = null; CLIMB = { w, up, p: path_, len, s: 0, v: len[len.length - 1] / 3.2 }; pos.copy(path_[0]) }
+function climbFrame(dt) { const c = CLIMB, total = c.len[c.len.length - 1]; c.s = Math.min(total, c.s + c.v * dt); let i = 1; while (i < c.len.length - 1 && c.len[i] < c.s) i++;
+  const a = c.p[i - 1], b = c.p[i]; pos.lerpVectors(a, b, (c.s - c.len[i - 1]) / Math.max(1e-6, c.len[i] - c.len[i - 1])); P.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+  if (c.s >= total) { CLIMB = null; if (c.up) { P.rotation.y = Math.PI / 2; yaw = -Math.PI / 2; pitch = .5; dist = 4; cool = 1 } else portalGo(c.w.v.portal) } }
 /* 계단 = 경사로 */
 W.stairs.forEach(s => { const run = s.a1 - s.a0, rise = s.y1 - s.y0, len = Math.hypot(run, rise), cw = s.c1 - s.c0, ang = Math.atan2(rise, run), geo = s.ax === 'z' ? new THREE.BoxGeometry(cw, .08, len) : new THREE.BoxGeometry(len, .08, cw), m = addMesh(geo, null, 'stair', { stair: s.id, name: '계단 · ' + s.id, w: +cw.toFixed(2), h: rise, d: run });
   m.position.set(s.ax === 'z' ? (s.c0 + s.c1) / 2 : (s.lo + s.hi) / 2, (s.y0 + s.y1) / 2, s.ax === 'z' ? (s.lo + s.hi) / 2 : (s.c0 + s.c1) / 2); if (s.ax === 'z') m.rotation.x = ang * (s.hi < s.lo ? 1 : -1); else m.rotation.z = ang * (s.hi > s.lo ? 1 : -1) });
@@ -223,9 +242,9 @@ function hallCam(r) {
   C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }
 function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
-function updCam() { const hr = hallRoom(); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); orbitCam() }
+function updCam() { const hr = hallRoom(); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
   ITEMS.forEach(i => { if (!/^(pendant|chandelier)/.test(i.p.kind)) return; if (i.swap) { i.swap.visible = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) >= 2.2; return } if (i.m.material.opacity === 0) return; const near = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) < 2.2; i.m.material.opacity = near ? .06 : .5; i.m.children[0].visible = !near }); /* 카메라 가까이 매달린 조명은 거의 숨김 */
-  SLABS.forEach(s => { const above = s.y > pos.y + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? (HVIEW ? 0 : .15) : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
+  SLABS.forEach(s => { const above = s.y > (CLIMB ? CLIMB.w.y : pos.y) + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? (HVIEW ? 0 : .15) : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
 function orbitCam() { tgt.set(P.position.x, camTargetY(), P.position.z); cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
   const hits = COL.filter(c => c.mesh && c.kind === 'box').map(c => c.mesh).concat(ITEMS.filter(i => i.col).map(i => i.m));
   const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); C.position.copy(tgt).addScaledVector(cdir, d);
@@ -237,13 +256,14 @@ const fade = document.createElement('div'); fade.style.cssText = 'position:fixed
 const toastEl = document.createElement('div'); toastEl.className = 'box'; toastEl.style.cssText += ';left:50%;top:48px;transform:translateX(-50%);display:none'; document.body.appendChild(toastEl);
 let tT = 0; const toast = t => { toastEl.textContent = t; toastEl.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => toastEl.style.display = 'none', 1400) };
 function portalGo(name) { const a = anchorByName(name); if (!a || FADING) return; FADING = true; goal = null; path = []; DEST = null; SEATGO = null; fade.style.pointerEvents = 'auto'; /* ④ 전환 중 입력 잠금: 검은 막이 누르기를 막고, 걷기 · 회전 · 키 입력도 무시 */ fade.style.transition = 'opacity .28s ease-in'; fade.style.opacity = 1;
-  setTimeout(() => { pos.set(a.x, a.y, a.z); yaw = a.face + Math.PI; cool = 1; const r = W.rooms.find(r => a.x >= r.rect[0] && a.x <= r.rect[1] && a.z >= r.rect[2] && a.z <= r.rect[3]); if (r) toast(r.name); if (isHall(r)) hallEntryCam(a.face); P.rotation.y = a.face; fade.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; setTimeout(() => { FADING = false; fade.style.pointerEvents = 'none' }, 220) })) }, 290) }
+  setTimeout(() => { pos.set(a.x, a.y, a.z); yaw = a.face + Math.PI; cool = 1; const r = W.rooms.find(r => a.x >= r.rect[0] && a.x <= r.rect[1] && a.z >= r.rect[2] && a.z <= r.rect[3]); if (r) toast(r.name); if (isHall(r)) hallEntryCam(a.face); P.rotation.y = a.face; if (name === 'portal_lounge_in' && WELLS[0]) climb(WELLS[0], true); fade.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; setTimeout(() => { FADING = false; fade.style.pointerEvents = 'none' }, 220) })) }, 290) }
 const clk = new THREE.Clock(), TM = { t: -1 };
 { const r1 = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); r1.rotation.x = -Math.PI / 2; r1.renderOrder = 3; r1.visible = false; S.add(r1); TM.r1 = r1 }
 const tapMark = p => { TM.r1.position.set(p.x, p.y + .035, p.z); TM.r1.visible = true; TM.t = 0; TM.r1.scale.setScalar(.35); TM.r1.material.opacity = .95 };
 function frame(dt) {
   sitFrame(dt);
-  if (!FADING && !SIT) {
+  if (CLIMB) climbFrame(dt);
+  if (!FADING && !SIT && !CLIMB) {
     let mx = 0, mz = 0; const f = [-Math.sin(yaw), -Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)];
     if (K.w || K.arrowup) { mx += f[0]; mz += f[1] } if (K.s || K.arrowdown) { mx -= f[0]; mz -= f[1] } if (K.d || K.arrowright) { mx += rt[0]; mz += rt[1] } if (K.a || K.arrowleft) { mx -= rt[0]; mz -= rt[1] }
     if (mx || mz) { goal = null; path = [] } else if (goal) { const dx = goal.x - pos.x, dz = goal.z - pos.z, d = Math.hypot(dx, dz); if (d < .15) goal = path.length ? path.shift() : null; else { mx = dx / d; mz = dz / d } }
@@ -252,7 +272,7 @@ function frame(dt) {
     if (replanT > 0 && (replanT -= dt) <= 0 && DEST) { replanN++; path = findPath(pos, DEST, DEST_NEAR); goal = path.length ? path.shift() : null }
     if (!goal && DEST && Math.hypot(DEST.x - pos.x, DEST.z - pos.z) < .45) { DEST = null; replanN = 0; if (SEATGO) { const a = SEATGO; SEATGO = null; sitDown(a) } }
     const g = ground(pos.x, pos.y, pos.z); if (g > -Infinity) pos.y = g > pos.y ? g : Math.max(g, pos.y - 9 * dt);
-    if (cool <= 0) for (const w of WELLS) if (Math.abs(pos.y - w.y) < .6 && pos.x > w.v.x0 && pos.x < w.v.x1 && pos.z > w.v.z0 - .3 && pos.z < w.v.z0 + .1) { portalGo(w.v.portal); break }
+    if (cool <= 0) for (const w of WELLS) if (Math.abs(pos.y - w.y) < .6 && pos.x > w.v.x1 - .3 && pos.x < w.v.x1 + .15 && pos.z > w.v.z0 && pos.z < w.cz - .1) { climb(w, false); break }
     cool -= dt; if (cool <= 0) for (const D of DOORS) { const d = D.d; if (!d.portal || Math.abs(pos.y - D.y0) > 1) continue; const along = d.axis === 'x' ? pos.z : pos.x, across = d.axis === 'x' ? pos.x : pos.z; if (Math.abs(along - d.c) < d.w / 2 && Math.abs(across - d.at) < .45) { portalGo(d.portal); break } }
   }
   DOORS.forEach(D => { const near = Math.abs(pos.y - D.y0) < 1.5 && Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) < 2.3 ? 1 : 0; if (near && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 } D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a; if (D.slide) D.slide(D.sec) });
@@ -489,7 +509,7 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
     el.textContent = o.t; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
-window.__box = { setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>

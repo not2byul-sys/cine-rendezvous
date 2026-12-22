@@ -3047,7 +3047,7 @@ window.ACTOR_CTX=[];function actx(k,t){if(!ACTOR_CTX.some(x=>x[0]===k))ACTOR_CTX
 function showActorMenu(target,localMenu){window.ACTOR_CTX=[];if(window.QA_BYE&&QA_BYE.g===target&&performance.now()-QA_BYE.t<900)return;/* 사용성 167: 「다음에 봐요」 직후 같은 탭이 바닥 NPC 를 다시 짚어 메뉴가 되살아나지 않게 */if(!target.userData.remote&&!localMenu){npcCard(target,target.userData.displayName);return}const u_=target.userData,useLabel=u_.trayVendor?'구경하기':u_.buff?'퀴즈 풀기':u_.counterStaff?(VSTAFF.shop===target||VSTAFF.cafe===target?'주문하기':'티켓 받기'):'';let el=$('actorMenu');if(!el){el=document.createElement('div');el.id='actorMenu';el.setAttribute('role','menu');document.body.appendChild(el)}
  el.dataset.dialogue=u_.remote?'remote':'npc';delete el.dataset.awaiting;el.setAttribute('aria-label',target.userData.displayName+'에게 대답하기');el.classList.toggle('cine-npc-menu',!u_.remote)/* 14-C-5: Figma NPC / Choice menu 마스터 */;const bt=(a,ic,t)=>'<button role="menuitem"'+(u_.remote?' class="cine-hud-action" data-style="liquid" data-size="medium"':' class="cine-npc-choice" data-role="'+(a==='actorBye'?'farewell':'standard')+'"')+' data-a="'+a+'">'+(u_.remote?'<span>'+t+'</span>':'<span class="cine-choice-label"><span class="cine-choice-text">'+t+'</span></span>')+'</button>'/* QA20: 액션 칩은 아이콘 없이 글자만 */;const hint_=!u_.remote&&typeof QA18_GIFT!=='undefined'&&QA18_GIFT[u_.displayName];
  if(u_.buff&&!u_.remote){/* QA39: 알프레도 할아버지 — '대화하기'를 누르면 퀴즈. 일반 말걸기 없음 */el.innerHTML=(typeof hasInv==='function'&&hasInv()?bt('actorClub','','아지트 가기'):bt('actorUse','','퀴즈 풀기'))+actx('actorGift','선물이 있어요')+actx('actorPhotoCam','함께 사진찍기')+bt('actorBye','','다음에 봐요')/* 12/11 22:02 서인님: 선물 · 함께 사진찍기는 기본 메뉴에 항상 *//* QA94: 초대장이 있으면 아지트 안내 · 들고 있으면 선물 *//* QA75: 알프레도는 퀴즈 풀기 하나만 */;if(!(typeof hasInv==='function'&&hasInv()))try{sayB(target,'허허, 영화 퀴즈 하나 풀어 보겠나? 맞히면 특별한 곳에 초대하지.',8)}catch(e){}/* QA366: 퀴즈를 할지 먼저 묻고, '퀴즈 풀기'를 눌러야 시작 */{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick();return}
- const _giv=typeof qa295Has==='function'?qa295Has():HELD.length;el.innerHTML=u_.remote?((_giv?actx('actorGift','선물하기'):'')+bt('actorClap','','박수')+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 168: 다른 유저에게도 */+bt('actorFollow','','따라가기')):((u_.boothStaff?bt('actorBuyH1','','1관 티켓 구매하기')+bt('actorTT','','상영표 보기')/* 294(12/16 05:54 서인님): 매표소 팝오버 */:useLabel?bt('actorUse','',u_.trayVendor?'꽃을 사고 싶어요':u_.counterStaff?(useLabel==='주문하기'?'주문하기'/* 204 v9 · 12/21 06:39 서인님: 크루아상 이모지 삭제 */:'티켓을 받고 싶어요'):useLabel):'')+(u_.ticketHall&&typeof TK!=='undefined'&&TK.some(k=>k.hall===u_.ticketHall&&k.end>nowS())?bt('actorTicket','','입장하기')/* 12/21: 티켓 주기 → 입장하기 *//* 198: 맨 위 */:'')+(/* 237(12/15 19:22 서인님): 직원 NPC(매점 · 카페 · 매표소 · 검표원)는 업무만 */((u_.counterStaff&&!u_.trayVendor)||!!u_.ticketHall||(typeof STAFF!=='undefined'&&Object.values(STAFF).includes(target)))?bt('actorBye','',u_.ticketHall?'괜찮아요':'닫기')/* 12/21: 검표원은 「괜찮아요」 */:((u_.qaGreeted?bt('actorChat','',u_.qaTalkedSes&&u_.qaTalkedSes===ACTOR_SESSION?'대화 이어가기':'대화하기'):bt('actorGreet','','인사하기')/* 306(12/16 07:52 서인님): 처음엔 「인사하기」 → 서로 인사하면 「대화하기」(한 번 인사한 NPC는 새로고침 전까지 계속) */)+(typeof cineSitBtn==='function'?cineSitBtn(target,bt):'')/* 12/22 05:23 서인님 「같이 앉을래요?」 · 12:06 인사하기 다음 순서로 *//* 12/13 서인님: 팝오버 규칙 = 대화하기(시작 후 「대화 이어가기」) · 선물하기 · 함께 사진찍기 · 대화 종료 */+(typeof cineFilmBtns==='function'?cineFilmBtns(target,bt):'')/* 12/21 08:39 서인님: 인사하기 아래 「어떤 영화를 좋아하세요?」 */+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 177(12/14 22:19 서인님): 대화하기 바로 아래 */+(typeof cineFavBtn==='function'?cineFavBtn(target,bt):'')/* 12/22 12:06 「이 패션 찜하기」 */+(typeof cineFriendBtn==='function'?cineFriendBtn(target,bt):'')/* 12/21 21:56 서인님 「친구가 되고 싶어요」 */+actx('actorGift','선물하기')+actx('actorPhotoCam','함께 사진찍기')+bt('actorBye','','다음에 봐요'/* 305(12/16 07:52 서인님): 대화 종료 → 다음에 봐요 */))))/* 12/11 22:02 서인님: 대화 · 선물 · 함께 사진찍기는 기본 메뉴에 항상 *//* QA263·271: NPC = 말걸기 · 선물하기 · 같이 사진찍기 (누르면 자기소개는 자동) */;{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick()}
+ const _giv=typeof qa295Has==='function'?qa295Has():HELD.length;el.innerHTML=u_.remote?((_giv?actx('actorGift','선물하기'):'')+bt('actorClap','','박수')+bt('actorPraise','','패션이 멋져요'/* 208(12/15 서인님): 글자 옆 하트 제거 */)/* 168: 다른 유저에게도 */+bt('actorFollow','','따라가기')):((u_.boothStaff?bt('actorBuyH1','','1관 티켓 구매하기')+bt('actorTT','','상영표 보기')/* 294(12/16 05:54 서인님): 매표소 팝오버 */:useLabel?bt('actorUse','',u_.trayVendor?'꽃을 사고 싶어요':u_.counterStaff?(useLabel==='주문하기'?'주문하기'/* 204 v9 · 12/21 06:39 서인님: 크루아상 이모지 삭제 */:'티켓을 받고 싶어요'):useLabel):'')+(u_.ticketHall&&typeof TK!=='undefined'&&TK.some(k=>k.hall===u_.ticketHall&&k.end>nowS())?bt('actorTicket','','입장하기')/* 12/21: 티켓 주기 → 입장하기 *//* 198: 맨 위 */:'')+(/* 237(12/15 19:22 서인님): 직원 NPC(매점 · 카페 · 매표소 · 검표원)는 업무만 */((u_.counterStaff&&!u_.trayVendor)||!!u_.ticketHall||(typeof STAFF!=='undefined'&&Object.values(STAFF).includes(target)))?bt('actorBye','',u_.ticketHall?'괜찮아요':'닫기')/* 12/21: 검표원은 「괜찮아요」 */:((typeof cineDlgBtns==='function'?cineDlgBtns(target,bt):'')/* 12/22 12:14 서인님: 피그잼 NPC 대화 규칙 — 만남 단계(처음 · 구면 · 친구) × step 별 메뉴(script npc-dialogue-steps-20261222) */+actx('actorGift','선물하기')+actx('actorPhotoCam','함께 사진찍기')+bt('actorBye','','다음에 봐요'/* 305(12/16 07:52 서인님): 대화 종료 → 다음에 봐요 */))))/* 12/11 22:02 서인님: 대화 · 선물 · 함께 사진찍기는 기본 메뉴에 항상 *//* QA263·271: NPC = 말걸기 · 선물하기 · 같이 사진찍기 (누르면 자기소개는 자동) */;{const c=$('qa17cta');if(c)c.hidden=true}actorMenuTick()}
 function selectAvatar(target,opt={}){if(target&&target.userData&&target.userData.counterStaff&&!target.userData.trayVendor&&typeof cineStaffTap==='function'){const k_=VSTAFF.shop===target?'shop':VSTAFF.cafe===target?'cafe':target.userData.boothStaff?'booth':null;if(k_&&window.__STPT&&__STPT[k_]){cineStaffTap(k_,__STPT[k_]);return}}/* 292(12/16 05:54 서인님 「모든 직원 상호작용 = 인사 + 팝오버」): 매점 · 카페 · 매표소 직원을 눌러도 카운터와 같은 흐름 */if(!me||!target||target===me||!target.visible)return;if(curZone(target)!==curZone(me)){toast('같은 공간의 아바타를 선택해 주세요');return}
  dismissActor();const u=target.userData,session={target,phase:'approach',saved:{path:[...(u.path||[])],spot:u.spot,after:u.after,roamActive:u.roamActive}};ACTOR_SESSION=session;
  u.interactionPause=true;u.path=[];u.spot=null;u.after=null;u.roamActive=false;u.walkVel=0;
@@ -7822,6 +7822,9 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   cineFilmWhy:()=>talk('이유가 뭔가요?',g=>{const st=g.userData.cineFilm;if(!st||!st.f){g.userData.cineFilm={step:0};return ''}st.why=reason(st.f);st.step=2;return st.why}),
   cineFilmLike:()=>talk('와, 그 영화 저도 좋아해요!',g=>pick(['정말요? 반가워요! 우리 취향이 통했네요.','그렇죠? 이 얘기를 할 사람이 생겨서 기뻐요.']),g=>{award(g,'fav');g.userData.cineFilm={step:0}}),
   cineFilmWish:()=>talk('저도 보고 싶어요!',g=>pick(['꼭 보세요! 보고 나서 이야기 나눠요.','후회하지 않을 거예요. 다 보면 감상 들려줘요.']),g=>{award(g,'wish');g.userData.cineFilm={step:0}}),
+  /* 12/22 12:14 서인님(피그잼 NPC 대화 규칙): 친구 만남 「《영화》에 대해 듣기」 · 영화 질문 뒤 「더 들려주세요」(영화 이야기로 이어감) */
+  cineFilmHear:()=>{const g0=T(),f0=g0&&favOf(g0.userData.displayName);if(!f0)return;talk(`《${f0[0]}》 이야기 들려주세요.`,g=>{const st={step:2,f:f0,why:reason(f0)};g.userData.cineFilm=st;return st.why})},
+  cineFilmMore:()=>talk('더 들려주세요.',g=>{const st=g.userData.cineFilm;if(!st||!st.f){g.userData.cineFilm={step:0};return ''}st.why=reason(st.f);st.step=2;return st.why}),
   cineFilmNo:()=>talk('음, 제 취향은 아니네요.',g=>{g.userData.cineFilm={step:0};return pick(['그럴 수 있죠. 다음엔 다른 영화 얘기해요.','하하, 취향은 다 다르니까요.'])})
  });
 })();
@@ -8055,6 +8058,68 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   if(route&&route.length){u.path=route;u.after=done}else done();setTimeout(done,8000)};
  window.cineSitEnd=g=>{const u=g.userData;u.sitMate=0;u.giftPauseUntil=0;try{if(u.seat)standUp(g)}catch(e){}u.roamNext=(u._tNow||0)+4;setTimeout(()=>{try{hudUpd()}catch(e){}},300)};
 }catch(e){console.warn('sit-together',e)}})();
+</script>
+<script id="npc-dialogue-steps-20261222">
+/* 12/22 12:14 서인님 「피그잼 NPC 대화 규칙 반영」(CINÉ RENDEZ-VOUS · NPC Interaction v0.1)
+   만남 단계: 처음 만남(첫 인사를 한 날) · 구면(첫 인사 다음 날부터) · 친구(수첩 친구 목록).
+   step1 인사(처음 = 「첫 인사하기」 → 서로 인사 뒤 NPC 자기소개 / 구면 · 친구 = 「안부인사」, 친구는 내 이름을 부르며 인사). 안부인사는 한국 시간 하루 1회 — 그날 이미 인사했으면 step2부터.
+   step2 「대화 이어가기」(처음) · 「대화하기」 · 「자기소개 다시 듣기」 · 「어떤 영화를 좋아하세요?」(친구가 되면 「《영화》에 대해 듣기」) · 「패션이 멋져요」 · 「친구가 되고 싶어요」(구면만)
+   step3 「더 들려주세요」(영화 질문 뒤면 영화 이야기) · 영화 질문 뒤 「와 저도 정말 좋아해요」 「저도 보고싶네요」(처음 · 구면) · 「비밀 이야기 하기」(친구) · 「친구가 되고 싶어요」(구면)
+   step4 「더 들려주세요」(이후는 기존 대화 로직) · 「친구가 되고 싶어요」(구면)
+   항상: 「같이 앉을래요?」(인사 · 대화 버튼 바로 다음) · 「이 패션 찜하기」(칭찬 뒤) · 선물하기 · 함께 사진찍기 · 다음에 봐요.
+   「패션이 멋져요」는 의상 하나에 한 번(NPC 의상이 바뀌면 다시 생김) — step2부터, 누르기 전까지 계속 보임. */
+(function(){try{
+ const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10)/* 한국 시간 */;
+ const T=()=>ACTOR_SESSION&&ACTOR_SESSION.target;
+ const re=g=>setTimeout(()=>{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)},50);
+ const pick=a=>a[Math.random()*a.length|0];
+ const stage=n=>{try{if(window.cineFriends&&cineFriends.has(n))return 'friend'}catch(e){}const d=J('aic.metday',{})[n];if(d)return d<today()?'known':'first';return J('aic.greeted',[]).includes(n)?'known':'first'/* 날짜 기록 전에 인사한 NPC 는 구면 */};
+ window.cineMeetStage=stage;
+ const greetedToday=n=>J('aic.greetday',{})[n]===today();
+ const D=g=>{const u=g.userData,s=ACTOR_SESSION;if(!u.dlg||u.dlg.ses!==s)u.dlg={ses:s,step:greetedToday(u.displayName)?2:1,film:0};return u.dlg};
+ const sig=g=>{try{return JSON.stringify(cineFavClothes(g.userData.lookSrc))}catch(e){return ''}};
+ const praised=g=>{const r=J('aic.praised',{})[g.userData.displayName];return !!r&&r===sig(g)};
+ const lock=a=>{const m=$('actorMenu'),b=m&&m.querySelector('[data-a="'+a+'"]');if(b){b.disabled=true;b.setAttribute('aria-disabled','true')}};
+ const face=g=>{try{if(!g.userData.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}};
+ window.cineDlgBtns=(g,bt)=>{try{const u=g.userData,n=u.displayName,st=stage(n),d=D(g),out=[];
+  const sit=typeof cineSitBtn==='function'?cineSitBtn(g,bt):'',fav=typeof cineFavBtn==='function'?cineFavBtn(g,bt):'';
+  const friend=st==='known'&&typeof cineFriendBtn==='function'?cineFriendBtn(g,bt):'',praise=praised(g)?'':bt('actorPraise','','패션이 멋져요');
+  if(d.step<=1)return bt('dlgGreet','',st==='first'?'첫 인사하기':'안부인사')+sit;
+  if(d.step===2){const film=st==='friend'?(()=>{const t=window.cineFavFilm&&cineFavFilm(n);return t?bt('cineFilmHear','','《'+t+'》에 대해 듣기'):''})():bt('dlgFilmAsk','','어떤 영화를 좋아하세요?');
+   return bt('dlgTalk','',st==='first'?'대화 이어가기':'대화하기')+sit+bt('dlgIntro','','자기소개 다시 듣기')+film+praise+fav+friend}
+  const filmNow=d.step===3&&d.film&&st!=='friend';
+  return bt(filmNow?'dlgFilmMore':'dlgMore','','더 들려주세요')+sit+(d.step===3&&st==='friend'?bt('dlgSecret','','비밀 이야기 하기'):'')+(filmNow?bt('dlgFilmLike','','와 저도 정말 좋아해요')+bt('dlgFilmWish','','저도 보고싶네요'):'')+praise+fav+friend}catch(e){console.warn('dlg',e);return ''}};
+ const step=(g,s,film)=>{const d=D(g);d.step=s;d.film=film?1:0};
+ Object.assign(A,{
+  dlgGreet:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,n=u.displayName,st=stage(n),ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgGreet');
+   const mine=st==='first'?pick(['안녕하세요, 처음 뵙네요.','안녕하세요! 여기 자주 오세요?','안녕하세요, 오늘 처음 인사드려요.']):st==='known'?pick(['안녕하세요, 또 뵙네요. 잘 지내셨어요?','오늘도 오셨네요, 반가워요.','또 만났네요! 요즘 어떻게 지내세요?']):pick(['안녕! 잘 지냈어?','반가워! 오늘도 왔구나.','보고 싶었어!']);
+   sayB(me,mine,2.8);
+   setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);u.qaGreeted=1;
+    const L=J('aic.greeted',[]);if(!L.includes(n)){L.push(n);W('aic.greeted',L)}const M=J('aic.metday',{});if(!M[n]&&st==='first'){M[n]=today();W('aic.metday',M)}const G=J('aic.greetday',{});G[n]=today();W('aic.greetday',G);
+    const my=(me.userData.displayName||'').trim();
+    const reply=st==='first'?pick(['안녕하세요! 반가워요.','반가워요! 어서 와요.','안녕하세요, 좋은 하루예요.']):st==='known'?pick(['어머, 또 만났네요! 잘 지냈어요.','반가워요! 오늘도 극장에 오셨군요.','네, 덕분에요. 다시 보니 좋네요.']):pick([(my?my+', ':'')+'왔구나! 보고 싶었어.',(my?my+'! ':'')+'오늘은 무슨 영화 볼 거야?',(my?my+', ':'')+'반가워! 오늘 하루는 어땠어?']);
+    sayB(g,reply,2.8);try{u.hop=.4}catch(e){}step(g,2);
+    if(st==='first'){setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}try{npcCard(g,n)}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2600)/* 처음 만남: 인사 뒤 자기소개 */}
+    else setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2000)},
+  dlgTalk:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData;lock('dlgTalk');
+   try{const dx=g.position.x-me.position.x,dz=g.position.z-me.position.z,dd=Math.hypot(dx,dz);if(dd>1.5&&!me.userData.seat&&!u.remote){const k=(dd-1.2)/dd,tx=me.position.x+dx*k,tz=me.position.z+dz*k;if(zoneOf(tx,tz,me.userData.lvl||0)===curZone(me)&&!(typeof blocked==='function'&&blocked(tx,tz,me.userData.lvl||0)))walkTo(me,tx,tz,curZone(me),{after:()=>{me.rotation.y=Math.atan2(g.position.x-me.position.x,g.position.z-me.position.z)}})}}catch(e){}/* 12/13: 대화하기 = 조금 더 가까이 */
+   sayB(me,pick(['이야기 나눠도 될까요?','어떤 분인지 궁금해요.','여기엔 어떻게 오셨어요?','요즘 어떻게 지내세요?']),2.4);u.qaMorePending=true;u.qaTalkedSes=ACTOR_SESSION;step(g,3);qa421Tell(g,'',1500)},
+  dlgIntro:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgIntro');sayB(me,'자기소개 한 번 더 들려주세요.',2.4);step(g,3);
+   setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);try{npcCard(g,u.displayName)}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
+  dlgMore:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;step(g,4);g.userData.qaTalkedSes=ACTOR_SESSION;try{A.actorChat()}catch(e){}/* 이후 대화 = 기존 「더 들려주세요」 로직 */},
+  dlgSecret:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION,n=u.displayName;u.qaMorePending=true;lock('dlgSecret');sayB(me,'우리끼리만 아는 비밀 이야기 있어?',2.4);step(g,4);
+   setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);const P=(typeof RUMORS!=='undefined'?RUMORS:[]),i=(u.secretI=((u.secretI==null?(Math.random()*P.length|0):u.secretI+1))%Math.max(1,P.length)),t=P.length?'너한테만 말하는 건데… '+P[i]:'';
+    if(t){sayB(g,t,Math.max(6,Math.min(14,t.length/8)));try{const M=J('aic.memos',[]),nk=v=>String(v||'').replace(/[\s.,!?…“”"']/g,'');if(!M.some(x=>nk(x.t)===nk(P[i]))){M.push({t:P[i],kind:'힌트',from:n,at:Date.now()});W('aic.memos',M.slice(-300));setTimeout(()=>toast(n+'에게 들은 힌트를 수첩에 적었어요'),1200)}}catch(e){}}
+    try{window.QA50AFF&&QA50AFF.add(g,'talk')}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
+  dlgFilmAsk:()=>{const g=T();if(!g)return;step(g,3,1);A.cineFilmAsk()},
+  dlgFilmMore:()=>{const g=T();if(!g)return;const st=g.userData.cineFilm;step(g,4);if(st&&st.f)A.cineFilmMore();else A.actorChat()},
+  dlgFilmLike:()=>{const g=T();if(!g)return;step(g,4);A.cineFilmLike()},
+  dlgFilmWish:()=>{const g=T();if(!g)return;step(g,4);A.cineFilmWish()}
+ });
+ /* 「패션이 멋져요」: 의상 하나에 한 번 — 칭찬한 의상을 기억(의상이 바뀌면 다시 생김) */
+ const _pr=A.actorPraise;A.actorPraise=()=>{const g=T();try{if(g&&!g.userData.remote){const P=J('aic.praised',{});P[g.userData.displayName]=sig(g);W('aic.praised',P)}}catch(e){}_pr();if(g&&!g.userData.remote)re(g)};
+}catch(e){console.warn('npc-dialogue-steps',e)}})();
 </script>
 <script id="fav-notice-20261222">
 /* 12/22 12:06 서인님(피그잼 NPC 대화 규칙 · 13): 「패션이 멋져요」 → NPC 가 자기 옷을 설명한 뒤 팝오버 메뉴에 「이 패션 찜하기」가 생김(말풍선 위 액션 버튼은 교체로 삭제).

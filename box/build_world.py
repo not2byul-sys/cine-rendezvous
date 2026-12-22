@@ -550,11 +550,6 @@ P[:] = [p for p in P if p["id"] != "gallery_045"]  # 같은 자리의 옛 갤러
 for p in P:
   if p["id"] == "plant_small_003": p["z"] = 6.95
   if p["id"] == "clock_046": p["y"] = 3.6
-# 12/23 06:29 정문 통창(임시 그레이박스). 모양 확정 전: 문 양옆 큰 창 + 문 위 창, 아래 끝 = 징두리 윗선(1.2m)
-catalog["window_front"] = C("정문 통창(임시)", 5.0, 4.4, .04, wall=True, col=False)
-catalog["window_top"] = C("정문 위 창(임시)", 3.6, 1.6, .04, wall=True, col=False)
-for x in (-4.6, 4.6): on_wall("window_front", "lobby", "+z", x, y=3.4)
-on_wall("window_top", "lobby", "+z", 0, y=5.4)
 # 12/23 06:22 「기존의 가죽 소파는 삭제」 = 왼쪽 세트 뒤 초록 가죽 라운지 의자 4개
 P[:] = [p for p in P if p["id"] not in ("chair_lounge_013", "chair_lounge_014", "chair_lounge_015", "chair_lounge_016")]
 # 12/23 06:32 「위치변경한 아이템 적용」: 브라우저 저장값(box2.placements)에서 읽은 자리. 묶기 전 흩어진 응접 의자는 제외

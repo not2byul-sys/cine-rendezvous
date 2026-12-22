@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>씨네 랑데부 · 박스 공간</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
+  #ui{position:fixed;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px)}
+  #ui button,#ui label{padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer}
+  #ui button.on{background:#222;color:#fff}
+  #tip{position:fixed;pointer-events:none;background:#fff;border:1px solid #999;padding:2px 6px;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="ui"></div>
+<div id="tip"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="./boxes.js"></script>
+<script>
+/* 12/22 서인님: 박스 공간 재현(별도 브랜치) — 색은 최소(흰 면 + 검은 테두리), 조명은 기본값 */
+const R = new THREE.WebGLRenderer({ antialias: true });
+R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); document.body.appendChild(R.domElement);
+const S = new THREE.Scene();
+const C = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 2000);
+S.add(new THREE.AmbientLight(0xffffff, 0.5));
+const dl = new THREE.DirectionalLight(0xffffff, 0.5); dl.position.set(1, 2, 1.5); S.add(dl);
+
+/* 박스 */
+const MAT = new THREE.MeshLambertMaterial({ color: 0xffffff });
+const LINE = new THREE.LineBasicMaterial({ color: 0x000000 });
+const groups = {};
+BOXES.forEach(b => {
+  const geo = b.shape === 'cylinder' ? new THREE.CylinderGeometry(b.w / 2, b.w / 2, Math.max(b.h, .01), 16) : new THREE.BoxGeometry(Math.max(b.w, .01), Math.max(b.h, .01), Math.max(b.d, .01));
+  const m = new THREE.Mesh(geo, MAT);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), LINE));
+  m.position.set(b.x, b.y, b.z); m.rotation.y = b.rotY || 0; m.userData.b = b;
+  const gk = b.name === '천장' ? 'ceiling' : b.type; (groups[gk] || (groups[gk] = [])).push(m); S.add(m);
+});
+/* 사람 키 기준(165cm = 1.3) 원통 — 각 구역 입구 쪽에 하나씩 */
+const ZONES = { L0: [0, 0, 12], L1: [0, 5.14, -2], H1: [200, 0, -3], H2: [300, 5.14, -3], B: [500, 0, 3], K: [600, 0, 0], P: [700, 0, 0], R: [796, 0, 0] };
+Object.values(ZONES).forEach(([x, y, z]) => { const g = new THREE.CylinderGeometry(.2, .2, 1.3, 16), p = new THREE.Mesh(g, MAT); p.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), LINE)); p.position.set(x + 1, y + .65, z); p.userData.b = { name: '사람 키 기준', w: .4, h: 1.3, d: .4 }; S.add(p) });
+
+/* 카메라: 드래그 회전 · 휠 확대 · 오른쪽 드래그(또는 Shift 드래그) 이동 */
+const tgt = new THREE.Vector3(0, 1, 10); let yaw = Math.PI * .85, pitch = 1.1, dist = 26;
+const upd = () => { C.position.set(tgt.x + dist * Math.cos(pitch) * Math.sin(yaw), tgt.y + dist * Math.sin(pitch), tgt.z + dist * Math.cos(pitch) * Math.cos(yaw)); C.lookAt(tgt) };
+let drag = null;
+R.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey } });
+addEventListener('pointerup', () => drag = null);
+R.domElement.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { const k = dist * .0015, r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); tgt.addScaledVector(r, -dx * k).addScaledVector(f, dy * k) }
+    else { yaw -= dx * .005; pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * .005)) }
+    upd();
+  }
+  hover(e);
+});
+R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(.5, Math.min(400, dist * Math.pow(1.0015, e.deltaY))); upd() }, { passive: false });
+addEventListener('keydown', e => { if (e.key === 'q') tgt.y += .5; if (e.key === 'e') tgt.y -= .5; upd() });
+
+/* 박스 위에 올리면 이름 · 크기 */
+const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip');
+function hover(e) {
+  mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C);
+  const h = rc.intersectObjects(S.children.filter(o => o.isMesh && o.visible), false)[0];
+  if (!h) { tip.style.display = 'none'; return }
+  const b = h.object.userData.b; tip.textContent = `${b.name} · ${b.w} × ${b.h} × ${b.d} m${b.zone ? ' · ' + b.zone : ''}`;
+  tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px';
+}
+
+/* 구역 이동 · 종류 켜고 끄기 */
+const ui = document.getElementById('ui');
+const ZN = { L0: '로비 1층', L1: '로비 2층', H1: '1관', H2: '2관', B: '아지트', K: '지하 복도', P: '영사실', R: '3층·루프탑' };
+const ZV = { L0: [0, 1, 10, 22], L1: [0, 6, -1, 16], H1: [200, 1, -8, 22], H2: [300, 6, -8, 22], B: [500, 1, 0, 18], K: [600, 1, 0, 12], P: [700, 1, 0, 9], R: [800, 1, 0, 18] };
+Object.entries(ZN).forEach(([k, t]) => { const bt = document.createElement('button'); bt.textContent = t; bt.onclick = () => { const v = ZV[k]; tgt.set(v[0], v[1], v[2]); dist = v[3]; pitch = 1.1 /* 벽에 가리지 않게 위에서 비스듬히 */; upd() }; ui.appendChild(bt) });
+const TN = { ceiling: '천장', structure: '벽·바닥', stair: '계단', door: '문', counter: '카운터', table: '테이블', seat: '좌석', item: '사물' };
+Object.entries(TN).forEach(([k, t]) => { if (!groups[k]) return; const bt = document.createElement('button'); bt.textContent = t; bt.className = k === 'ceiling' ? '' : 'on'; if (k === 'ceiling') groups[k].forEach(m => m.visible = false) /* 위에서 내려다보도록 천장은 처음에 숨김 */; bt.onclick = () => { const on = !bt.classList.toggle('on') ? false : true; groups[k].forEach(m => m.visible = on) }; ui.appendChild(bt) });
+
+addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
+upd(); (function loop() { requestAnimationFrame(loop); R.render(S, C) })();
+</script>
+</body>
+</html>

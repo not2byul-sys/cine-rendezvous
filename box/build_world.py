@@ -118,6 +118,7 @@ for k, v in catalog.items():
 #   ④ 소파 ↔ 커피 테이블 45cm. 연결 소파 칸은 빈틈 없이 붙임
 #   ⑤ 통로: 문 앞 1m · 계단 입구 1.2m · 로비 가운데(입구 ↔ 1관 문) 폭 1.6m 비움
 #   ⑥ 바 카운터: 뒤에 직원 통로 1.0m, 손님 쪽 앞에 0.9m 표시점
+#   ⑧ 물건 사이 틈은 0.42m 이하(못 들어감) 또는 0.6m 이상(지나감) — 캐릭터(지름 0.4m)가 끼어 갇히지 않게
 #   ⑦ 같은 층 바닥 물건끼리 겹침 0 (러그 · 샹들리에 · 벽걸이는 제외) — check_layout.py 로 확인(겹침 · 벽 관통 · 통로 막힘)
 import math
 P = []
@@ -141,9 +142,9 @@ def on_wall(kind, room, side, along, gap=None, y=None, note="", back=0):
   x, z = {"-x": (x0 + off, along), "+x": (x1 - off, along), "-z": (along, z0 + off), "+z": (along, z1 - off)}[side]
   put(kind, room, x, z, FACE[INWARD[side]], y, note)
 TBL_GAP = .10
-def cafe_set(room, x, z, dirs=((-1, 0), (1, 0)), note=""):
+def cafe_set(room, x, z, dirs=((-1, 0), (1, 0)), note="", extra=0):
  with group("cafe"):
-  put("table_cafe", room, x, z, note=note); R = catalog["table_cafe"]["w"] / 2 + TBL_GAP + catalog["chair_thonet"]["d"] / 2
+  put("table_cafe", room, x, z, note=note); R = catalog["table_cafe"]["w"] / 2 + TBL_GAP + catalog["chair_thonet"]["d"] / 2 + extra
   for dx, dz in dirs:
     n = math.hypot(dx, dz); ux, uz = dx / n, dz / n; put("chair_thonet", room, x + ux * R, z + uz * R, face(-ux, -uz))
 TRI = ((1, 0), (-.5, .866), (-.5, -.866))
@@ -152,8 +153,8 @@ g = lambda v: v * K  # 게임 값 → m (샹들리에 등 위치 참고용)
 
 # ── 로비 1층 (안쪽 x -7.775..7.775 · z 1.85..17.4 / 남쪽 벽 = 1관 · 살롱 문, 서쪽 벽 = 아지트 문 z 2.05..4.95, 동쪽 = 계단 z 1.75..6.75)
 on_wall("booth_ticket", "lobby", "-x", 7.22)                                    # 서쪽 벽 · 아지트 문 위쪽, 창구는 동쪽(방 안)
-on_wall("plant_small", "lobby", "-x", 5.36)                                     # 아지트 문과 매표 부스 사이
-on_wall("tree_xmas", "lobby", "-x", 10.12, gap=.2)                              # 매표 부스 옆
+on_wall("plant_small", "lobby", "-x", 5.77 - GAP - .225)                                     # 아지트 문과 매표 부스 사이
+on_wall("tree_xmas", "lobby", "-x", 8.67 + GAP + 1.05, gap=.2)                              # 매표 부스 옆
 zc = 13.75                                                                      # 서쪽 소파 세트 중심
 _g = group("sofa"); _g.__enter__()
 on_wall("sofa_chester3", "lobby", "-x", zc)
@@ -163,11 +164,11 @@ put("table_coffee", "lobby", tx, zc, FACE["+x"])
 for s in (-1, 1): put("sofa_chester1", "lobby", tx, zc + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + catalog["sofa_chester1"]["d"] / 2), face(0, -s))
 put("rug", "lobby", -7.775 + 1.4, zc, note="소파 세트 밑"); _g.__exit__()
 on_wall("floor_lamp", "lobby", "-x", zc + 1.05 + .1 + .2)                       # 3인 소파 북쪽 끝 옆
-on_wall("plant_large", "lobby", "-x", zc - 1.05 - .1 - .3)                      # 3인 소파 남쪽 끝 옆
+on_wall("plant_large", "lobby", "+z", -6.775 + GAP + .3)                          # 공중전화 옆(정문 쪽 서쪽)
 on_wall("phone_booth", "lobby", "+z", -7.775 + GAP + .475)                      # 정문 쪽 서쪽 구석
 for s, cx in ((-1, -2.3),):                                                     # 라운지 체어 4개: 마주 보는 2쌍(가운데 통로 서쪽)
  with group("lounge_chairs"):
-  for z in (6.4, 7.55):
+  for z in (6.4, 6.4 + .71 + GAP):                                              # 같은 쪽 두 의자는 붙임(사이에 끼지 않게)
     put("chair_lounge", "lobby", cx - .95, z, FACE["+x"]); put("chair_lounge", "lobby", cx + .95, z, FACE["-x"])
 for x in (-2.2, 2.2): put("sofa_round", "lobby", x, 10.0)                       # 가운데 통로 양옆 대칭
 cafe_set("lobby", -4.3, 16.54); cafe_set("lobby", 4.6, 16.49)
@@ -218,10 +219,10 @@ on_rail("rail_stair_lobby", "lobby", 6.2 - .05, (5.25 + 1.75) / 2, FACE["-z"])  
 on_rail("rail_stair_lounge", "balcony", (3.15 + 6.3) / 2, -2.2 + .05, FACE["+x"])        # 2층→3층 계단 북쪽(방 쪽). 남쪽은 벽
 
 # ── 3층 라운지 · 루프탑 (게임 3층 배치를 참고: 게임 x 792~800 = 라운지, 800~809 = 루프탑. 3층 계단 구멍 x 3.15~6.3 · z -3.4~-2.2, 도착 x 6.3~7.6 비움)
-cafe_set("lounge", 5.12, -0.44, TRI)
+cafe_set("lounge", 5.12, -0.44, TRI, extra=.12)
 put("rug", "lounge", 5.1, -0.44, FACE["-x"], note="둥근 탁자 밑 · 긴 쪽 동서")
 _g = group("lounge_sofa"); _g.__enter__()                                       # 서쪽 벽 체스터필드 세트(게임: 보관소 응접 세트 복제)
-lc = -1.2
+lc = -0.2
 on_wall("sofa_chester3", "lounge", "-x", lc)
 ltx = .8 + GAP + catalog["sofa_chester3"]["d"] + SOFA_GAP + catalog["table_coffee"]["d"] / 2
 put("table_coffee", "lounge", ltx, lc, FACE["+x"])
@@ -270,7 +271,7 @@ on_wall("record_player", "club", "+x", -4.1)
 on_wall("fridge", "club", "+x", -4.1 + .7 + .1 + .225)
 on_wall("coffee_machine", "club", "+x", 3.95)
 on_wall("trophy", "club", "-x", 5.0)
-on_wall("trash_bin", "club", "+z", 492.525)
+on_wall("trash_bin", "club", "-x", 5.525 + GAP + .2)
 on_wall("tree_mini", "club", "+z", 497.7)
 # 지하 복도 · 영사실은 빈 방(게임에 걸어 들어가는 문 없음)
 

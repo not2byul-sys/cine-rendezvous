@@ -144,11 +144,14 @@ let goal = null, path = [], cool = 0, FADING = false;
 /* 길찾기(0.25m 칸 A*, 층 차 0.5m 이내) */
 function findPath(from, to, near) { const CS = .25, near_ = COL.filter(c => c.kind !== 'slab' && Math.abs(c.x - from.x) < 40 && Math.abs(c.z - from.z) < 40), blk = (x, y, z) => blockedBy(near_, x, y, z), LV = y => Math.round(y / 1.5), key = (i, j, y) => i + ',' + j + ',' + LV(y);
   const si = Math.round(from.x / CS), sj = Math.round(from.z / CS), gi = Math.round(to.x / CS), gj = Math.round(to.z / CS), H = (i, j, y) => Math.hypot(i - gi, j - gj) + Math.abs(y - to.y) / CS;
+  const clear = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), m = Math.ceil(d / .15); for (let t = 1; t <= m; t++) { const x = a.x + (b.x - a.x) * t / m, z = a.z + (b.z - a.z) * t / m; if (blk(x, a.y, z) || Math.abs(ground(x, a.y, z) - a.y) > .3) return false } return true };
   const k0 = key(si, sj, from.y), open = [[H(si, sj, from.y), 0, si, sj, from.y]], came = new Map(), gs = new Map([[k0, 0]]), ys = new Map([[k0, from.y]]); let best = k0, bestH = H(si, sj, from.y), n = 0;
+  /* 12/22 22:54 서인님 「갇혔어」: 물건 사이 좁은 자리에 서 있으면 0.25m 격자 칸이 모두 막혀 길을 못 찾던 것 → 둘레 0.75m 안에서 곧장 걸어 나갈 수 있는 빈 칸을 시작점으로 함께 넣음 */
+  const stuckAt = blk(from.x, from.y, from.z); /* 이미 물건 판정 안에 서 있으면 곧장 빠져나가는 칸을 허용 */
+  for (let di = -3; di <= 3; di++) for (let dj = -3; dj <= 3; dj++) { if (!di && !dj) continue; const ni = si + di, nj = sj + dj, x = ni * CS, z = nj * CS, ny = ground(x, from.y, z); if (ny === -Infinity || Math.abs(ny - from.y) > .3 || blk(x, ny, z)) continue; const v = new THREE.Vector3(x, ny, z); if (!stuckAt && !clear(from, v)) continue; const nk = key(ni, nj, ny), ng = Math.hypot(di, dj); if (gs.has(nk) && gs.get(nk) <= ng) continue; gs.set(nk, ng); ys.set(nk, ny); came.set(nk, k0); open.push([ng + H(ni, nj, ny), ng, ni, nj, ny]) }
   while (open.length && n++ < 30000) { let mi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[mi][0]) mi = k; const [, gc, i, j, y] = open.splice(mi, 1)[0], kk = key(i, j, y), hh = H(i, j, y); if (hh < bestH) { bestH = hh; best = kk } if (hh < (near ? 1.6 : 1)) { best = kk; break }
     for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const ni = i + di, nj = j + dj, x = ni * CS, z = nj * CS, ny = ground(x, y, z); if (ny === -Infinity || Math.abs(ny - y) > .5 || blk(x, ny, z)) continue; if (di && dj && (blk(i * CS + di * CS, y, j * CS) || blk(i * CS, y, j * CS + dj * CS))) continue; const nk = key(ni, nj, ny), ng = gc + Math.hypot(di, dj); if (gs.has(nk) && gs.get(nk) <= ng) continue; gs.set(nk, ng); ys.set(nk, ny); came.set(nk, kk); open.push([ng + H(ni, nj, ny), ng, ni, nj, ny]) } }
   const out = []; for (let k = best; k && k !== k0; k = came.get(k)) { const [i, j] = k.split(',').map(Number); out.unshift(new THREE.Vector3(i * CS, ys.get(k), j * CS)) } if (near || bestH < 1) out.push(to.clone());
-  const clear = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), m = Math.ceil(d / .15); for (let t = 1; t <= m; t++) { const x = a.x + (b.x - a.x) * t / m, z = a.z + (b.z - a.z) * t / m; if (blk(x, a.y, z) || Math.abs(ground(x, a.y, z) - a.y) > .3) return false } return true };
   const sm = []; let cur = from.clone(); for (let k = 0; k < out.length; k++) { let f = k; while (f + 1 < out.length && Math.abs(out[f + 1].y - cur.y) < .05 && clear(cur, out[f + 1])) f++; sm.push(out[f]); cur = out[f]; k = f } return sm }
 
 /* ---------- 카메라(결정 ③): 벽 · 가구 충돌 박스에 광선 → 앞으로 당김(최소 1.2m, 더 눌리면 머리 위) · 위층 바닥 · 천장은 반투명 ---------- */
@@ -198,6 +201,15 @@ function frame(dt) {
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip'); let drag = null, moved = 0;
 const pickables = () => { const o = []; S.traverse(m => { if (m.isMesh && m !== PC && !m.userData.isChar && m !== TM.r1 && !(m.material && m.material.opacity < .5)) { for (let x = m; x; x = x.parent) if (!x.visible) return; o.push(m) } }); return o };
 R.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = 0 });
+/* 12/22 22:54 서인님 「이동을 드래그해서 조정」: 「이동」을 누른 뒤 물건(세트면 세트 전체)을 끌면 손가락/마우스를 따라 바닥 위에서 움직이고, 놓으면 그 자리에 둠. 끄는 동안 카메라는 돌지 않음 */
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), dragHit = new THREE.Vector3(); let DRAG = null;
+const floorPoint = (e, y) => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); dragPlane.constant = -y; return rc.ray.intersectPlane(dragPlane, dragHit) ? dragHit.clone() : null };
+R.domElement.addEventListener('pointerdown', e => { if (!MOVING) return; const it = MOVING, y = roomOf(it.p).floor, p0 = floorPoint(e, y); if (!p0) return; const set = it.p.group ? ITEMS.filter(i => i.p.group === it.p.group) : [it];
+  DRAG = { it, y, p0, set: set.map(i => ({ i, x: i.p.x, z: i.p.z })) }; e.stopImmediatePropagation(); drag = null }, true);
+addEventListener('pointermove', e => { if (!DRAG) return; const p = floorPoint(e, DRAG.y); if (!p) return; const dx = p.x - DRAG.p0.x, dz = p.z - DRAG.p0.z;
+  DRAG.set.forEach(({ i, x, z }) => { i.m.position.x = x + dx; i.m.position.z = z + dz }); e.stopImmediatePropagation() }, true);
+addEventListener('pointerup', e => { if (!DRAG) return; const D = DRAG; DRAG = null; MOVING = null; drag = null; const p = floorPoint(e, D.y) || D.p0, dx = p.x - D.p0.x, dz = p.z - D.p0.z;
+  D.set.forEach(({ i, x, z }) => { i.m.position.x = x; i.m.position.z = z }); moveSet(D.it, D.it.p.x + dx, D.y, D.it.p.z + dz); e.stopImmediatePropagation() }, true);
 addEventListener('pointerup', e => { if (drag && moved < 6 && e.target === R.domElement) tap(e); drag = null });
 addEventListener('pointermove', e => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } hover(e) });
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
@@ -220,7 +232,7 @@ const menu = document.createElement('div'); menu.className = 'box'; menu.style.c
 function openMenu(it, e) { menu.innerHTML = ''; const t = document.createElement('div'); t.style.fontWeight = 600; t.textContent = it.c.name + (it.p.note ? ' · ' + it.p.note : ''); menu.appendChild(t);
   const info = document.createElement('div'); info.style.display = 'none'; info.textContent = `가로 ${it.c.w} × 높이 ${it.c.h} × 깊이 ${it.c.d} m (실제 치수) · ${ROOM[it.p.room].name} · ${it.p.id}`; menu.appendChild(info);
   const b = (txt, fn) => { const x = document.createElement('button'); x.textContent = txt; x.style.cssText = 'margin:4px 4px 0 0;padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer'; x.onclick = ev => { ev.stopPropagation(); fn() }; menu.appendChild(x) };
-  b('크기 확인', () => info.style.display = info.style.display === 'none' ? 'block' : 'none'); b('이동', () => { MOVING = it; menu.style.display = 'none'; toast('옮길 바닥 자리를 누르세요') });
+  b('크기 확인', () => info.style.display = info.style.display === 'none' ? 'block' : 'none'); b('이동', () => { MOVING = it; menu.style.display = 'none'; toast('끌어서 옮기거나, 옮길 바닥 자리를 누르세요' + (it.p.group ? ' (세트 전체가 함께 움직임)' : '')) });
   b('삭제', () => { removeItem(it); PL.splice(PL.indexOf(it.p), 1); save(); menu.style.display = 'none'; toast(it.c.name + ' 삭제') }); b('닫기', () => menu.style.display = 'none');
   menu.style.left = Math.min(innerWidth - 220, e.clientX + 8) + 'px'; menu.style.top = Math.min(innerHeight - 120, e.clientY + 8) + 'px'; menu.style.display = 'block' }
 function rebuild(it) { removeItem(it); buildItem(it.p) }
@@ -249,7 +261,7 @@ btn('배치 목록 내보내기', () => { const a = document.createElement('a');
 btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
 const help = document.createElement('div'); help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px'; help.textContent = '바닥 · 문 누르기 = 걷기 / 물건 누르기 = 크기 확인 · 이동 · 삭제 / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
-window.__box = { moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>

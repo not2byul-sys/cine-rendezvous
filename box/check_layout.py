@@ -37,3 +37,15 @@ for room,n,x0,x1,z0,z1 in Z:
     A=fp(p)
     if min(A[1],x1)-max(A[0],x0)>.005 and min(A[3],z1)-max(A[2],z0)>.005: print('통로 막힘',n,p['id']);zb+=1
 print('clear',zb)
+# 좁은 틈: 캐릭터(지름 0.4m)가 비집고 들어가 갇히지 않게 — 바닥 물건 사이는 0.42m 이하(못 들어감)거나 0.6m 이상(지나갈 수 있음)
+nb=0
+for i,a in enumerate(items):
+  A=fp(a)
+  for b in items[i+1:]:
+    if fl(a)!=fl(b) or a['room']!=b['room']: continue
+    if a.get('group') and a.get('group')==b.get('group') and 'table' in a['kind']+b['kind']: continue
+    B=fp(b);gx=max(B[0]-A[1],A[0]-B[1]);gz=max(B[2]-A[3],A[2]-B[3])
+    ox=min(A[1],B[1])-max(A[0],B[0]);oz=min(A[3],B[3])-max(A[2],B[2])
+    g=gx if oz>0 else (gz if ox>0 else None)
+    if g is not None and .42<g<.6: print('좁은 틈',a['id'],b['id'],round(g,2));nb+=1
+print('narrow',nb)

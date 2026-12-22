@@ -18,9 +18,11 @@ sxl = lambda x: x * LS                   # 예전 로비 x → 넓힌 로비 x(�
 # 12/23 「3층 넓이를 1층 전체 면적만큼」: 3층 라운지 = 로비 1층과 같은 20.475 × 20.475m(뒤쪽 벽 z -3.5 · 계단 자리 그대로, 양옆 · 앞으로 넓힘). 루프탑은 크기 그대로 새 동쪽 벽 밖으로
 UZ0 = -3.5
 UZ1 = UZ0 + (LZ1 - LZ0)
-RDX = LX1 - 7.7                                              # 루프탑이 동쪽으로 밀린 거리
+RZ = UZ0 + .3 * (UZ1 - UZ0)                                  # 12/23 01:36 「3층의 70%는 야외 루프탑」: 안쪽 30% = 실내 라운지, 앞쪽 70% = 루프탑
+roof_x = lambda x: LX0 + (x - 7.7) / 7.9 * (LX1 - LX0)           # 예전 루프탑 x → 지금 루프탑 x(비례)
+roof_z = lambda z: RZ + (z - UZ0) / 8.75 * (UZ1 - RZ)            # 예전 루프탑 z → 지금 루프탑 z(비례)
 uxl = lambda x: LX0 + (x - .7) / 7.0 * (LX1 - LX0)           # 예전 라운지 x → 넓힌 라운지 x(비례)
-uz = lambda z: UZ0 + (z - UZ0) / 8.75 * (UZ1 - UZ0)          # 예전 라운지 z → 넓힌 라운지 z(뒤쪽 벽 기준 비례)
+uz = lambda z: UZ0 + (z - UZ0) / 8.75 * (RZ - UZ0)          # 예전 라운지 z → 넓힌 라운지 z(뒤쪽 벽 기준 비례)
 
 # 12/23 01:34 「살롱 공간 2배」: 6.04 × 12.25(74㎡) → 8.58 × 17.25(148㎡). 문 · 동쪽 벽은 그대로, 서쪽 = 로비 서쪽 벽선까지, 안쪽(-z)으로 넓힘
 SX0, SX1, SZ1 = LX0, -1.66, 1.75
@@ -35,8 +37,8 @@ rooms = [
   {"id": "lobby",    "name": "로비 1층", "floor": F1, "height": 9.0, "rect": [LX0, LX1, LZ0, LZ1], "wallTop": {"-z": F2}},
   {"id": "salon",    "name": "살롱",     "floor": F1, "height": 4.0, "rect": [SX0, SX1, SZ0, SZ1]},
   {"id": "balcony",  "name": "로비 2층", "floor": F2, "height": 4.5, "rect": [LX0, LX1, -3.5, 1.75], "open": ["+z"], "railingEdges": ["+z"]},
-  {"id": "lounge",   "name": "3층 라운지", "floor": F3, "height": 3.06, "rect": [LX0, LX1, UZ0, UZ1]},
-  {"id": "rooftop",  "name": "루프탑",   "floor": F3, "height": 0, "rect": [LX1, LX1 + 7.9, -3.5, 5.25], "railing": 1.1, "open": ["-x"]},
+  {"id": "lounge",   "name": "3층 라운지", "floor": F3, "height": 3.06, "rect": [LX0, LX1, UZ0, RZ]},
+  {"id": "rooftop",  "name": "루프탑",   "floor": F3, "height": 0, "rect": [LX0, LX1, RZ, UZ1], "railing": 1.1, "open": ["-z"]},
   {"id": "hall1",    "name": "1관",      "floor": F1, "height": 10.15, "rect": [200 - 7.44, 200 + 7.44, -15.75, 0]},
   {"id": "hall2",    "name": "2관",      "floor": F1, "height": 10.15, "rect": [300 - 7.44, 300 + 7.44, -15.75, 0]},
   {"id": "club",     "name": "아지트",   "floor": F1, "height": 5.6, "rect": [500 - 7.875, 500 + 7.875, -6.56, 6.56]},
@@ -50,7 +52,7 @@ doors = [
   {"id": "door_lobby_salon",   "rooms": ["lobby", "salon"],   "axis": "z", "at": 1.75, "c": -5.16, "w": 2.3, "h": 2.3, "leaves": 2},
   {"id": "door_lobby_hall1",   "rooms": ["lobby"],            "axis": "z", "at": 1.75, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall1_in"},
   {"id": "door_balcony_hall2", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall2_in"},
-  {"id": "door_lounge_rooftop","rooms": ["lounge", "rooftop"],"axis": "x", "at": LX1,  "c": 0.875, "w": 2.3, "h": 2.3, "leaves": 2},
+  {"id": "door_lounge_rooftop","rooms": ["lounge", "rooftop"],"axis": "z", "at": RZ,   "c": 0.0, "w": 2.3, "h": 2.3, "leaves": 2},
   {"id": "door_hall1_exit",    "rooms": ["hall1"],            "axis": "z", "at": 0.0,  "c": 200.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall1"},
   {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall2"},
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
@@ -271,18 +273,18 @@ for s in (-1, 1): put("sofa_chester1", "lounge", ltx, lc + s * (catalog["table_c
 _g.__exit__()
 on_wall("bookcase", "lounge", "-x", uz(2.28))
 on_wall("coat_stand", "lounge", "+z", uxl(1.3)); on_wall("umbrella_stand", "lounge", "+z", uxl(1.3) + .55)
-on_wall("plant_large", "lounge", "-x", UZ0 + WT + GAP + .5); on_wall("plant_small", "lounge", "+x", uz(-.8)); on_wall("plant_large", "lounge", "+z", LX1 - WT - GAP - .5)
+on_wall("plant_large", "lounge", "-x", UZ0 + WT + GAP + .5); on_wall("plant_small", "lounge", "+x", uz(-.8)); on_wall("plant_large", "lounge", "+z", LX1 - WT - GAP - .5 - 1.2)
 for z in (-2.63, -1.53, .35, 1.44, 2.54): on_wall("poster_small", "lounge", "-x", uz(z), y=F3 + 1.71)
 for x in (2.1, 3.33): on_wall("poster_small", "lounge", "-z", uxl(x), y=F3 + 1.71)
 for x in (5.43, 6.65): on_wall("poster_small", "lounge", "+z", uxl(x), y=F3 + 1.71)
 for z in (-1.4, 3.15): on_wall("poster_small", "lounge", "+x", uz(z), y=F3 + 1.71)
-for z in (-2.08, .9): on_wall("wall_lamp", "lounge", "-x", uz(z), y=F3 + 2.14)
-on_wall("wall_lamp", "lounge", "-z", uxl(2.7), y=F3 + 2.14)
-for z in (-.6, 2.35): on_wall("wall_lamp", "lounge", "+x", uz(z), y=F3 + 2.14)
-cafe_set("rooftop", 10.43 + RDX, -1.4); cafe_set("rooftop", 12.53 + RDX, 2.8)
-on_wall("planter", "rooftop", "+x", -.44); on_wall("planter", "rooftop", "+z", 9.45 + RDX)
-on_wall("string_lights", "rooftop", "-z", 11.6 + RDX, y=F3 + 2.5); on_wall("string_lights", "rooftop", "+z", 11.6 + RDX, y=F3 + 2.5)
-on_wall("string_lights_long", "rooftop", "+x", .875, y=F3 + 2.3)
+for z in (-2.08, .9): on_wall("wall_lamp", "lounge", "-x", uz(z), y=F3 + 2.45)
+on_wall("wall_lamp", "lounge", "-z", uxl(2.7), y=F3 + 2.45)
+for z in (-.6, 2.35): on_wall("wall_lamp", "lounge", "+x", uz(z), y=F3 + 2.45)
+cafe_set("rooftop", roof_x(10.43), roof_z(-1.4)); cafe_set("rooftop", roof_x(12.53), roof_z(2.8))
+on_wall("planter", "rooftop", "+x", roof_z(-.44)); on_wall("planter", "rooftop", "+z", roof_x(9.45))
+on_wall("string_lights", "rooftop", "-z", roof_x(11.6), y=F3 + 2.5); on_wall("string_lights", "rooftop", "+z", roof_x(11.6), y=F3 + 2.5)
+on_wall("string_lights_long", "rooftop", "+x", roof_z(.875), y=F3 + 2.3)
 
 # ── 상영관: 관람석 8열 × 8석 (스크린을 봄) · 스크린 아래 끝 1.75m
 cols = (-5.65, -4.2, -2.75, -1.3, 1.3, 2.75, 4.2, 5.65); rows = (-14.2, -12.33, -10.46, -8.58, -6.71, -4.84, -2.97, -1.1)
@@ -361,11 +363,16 @@ on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
 # ---------- 서인님이 「배치 편집」으로 직접 옮긴 자리(user_moves.json · 3층 확장 전 좌표) → 지금 좌표로 바꿔 덮어씀 ----------
 UM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_moves.json")))
 BY = {p["id"]: p for p in P}
-_t = UM.get("table_cafe_082")                                   # 라운지 원탁 세트는 모양(의자 간격)을 유지한 채 원탁 위치만 비례 이동
+_t = UM["table_cafe_082"]                                     # 3층 세트는 모양(간격)을 유지한 채 기준 물건 위치만 비례 이동
+_sets = [("table_coffee_088", ("rug_086", "sofa_chester3_087", "table_coffee_088", "sofa_chester1_089", "sofa_chester1_090")),
+         ("table_cafe_113", ("table_cafe_113", "chair_thonet_114", "chair_thonet_115")),
+         ("table_cafe_116", ("table_cafe_116", "chair_thonet_117", "chair_thonet_118"))]
 for i, (room, x, z) in UM.items():
-  if room == "rooftop": x += RDX                                # 루프탑은 동쪽으로 밀린 만큼
+  if room == "rooftop":
+    c = UM[next(k for k, m in _sets if i in m)]
+    x, z = roof_x(c[1]) + x - c[1], roof_z(c[2]) + z - c[2]
   elif room == "lounge":
-    if i in ("table_cafe_082", "chair_thonet_083", "chair_thonet_084", "chair_thonet_085"): x, z = uxl(_t[1]) + x - _t[1], uz(_t[2]) + z - _t[2]
+    if i in ("table_cafe_082", "chair_thonet_083", "chair_thonet_084", "chair_thonet_085"): x, z = uxl(_t[1]) + x - _t[1], uz(_t[2]) - .35 + z - _t[2]   # 루프탑 문 앞을 비우려고 0.35m 안쪽
     elif i == "bookcase_091": x, z = LX0 + (x - .7), uz(z)     # 서쪽 벽과의 간격 유지
     elif i == "plant_small_095": x, z = LX1 - (7.7 - x), uz(z) # 동쪽 벽과의 간격 유지
   BY[i].update(room=room, x=r2(x), z=r2(z))

@@ -398,15 +398,15 @@ function placeCast(n, o) { let [x, z] = boxXZ(n); const floor = n.x > 100 ? 0 : 
   if (n.sit) { const a = ANCH.filter(a => a.base.startsWith('seat_') && !TAKEN.has(a.name) && Math.abs(roomOf(a.of.p).floor - floor) < .5 && Math.hypot(a.x - x, a.z - z) < 4).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0];
     if (a) { TAKEN.add(a.name); x = a.x; z = a.z; y = Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * n.scale); face = a.face + Math.PI } else { console.warn('앉을 자리 없음', n.name); return } }
   else { [x, z] = standFree(x, floor, z); COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: floor, y1: floor + CH, rot: 0, npc: 1, id: n.key }) }
-  o.scale.setScalar(n.scale); o.position.set(x, y, z); o.rotation.y = face; o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o);
+  o.scale.setScalar(n.scale); o.position.set(x, y, z); o.rotation.set(0, face, 0) /* 뽑을 때 남은 회전(180°)을 지우고 다시 지정 */; o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o);
   NPCS.push({ name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, d: { name: n.name } }) }
 fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
-  const me = by.me, part = n => me.getObjectByName(n); me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); PC.visible = false;
+  const me = by.me, part = n => me.getObjectByName(n); me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); PC.visible = false;
   ME = { s: j.player.scale, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() };
   j.npcs.forEach(n => placeCast(n, by[n.key]));
   /* 정문 리스 = 게임 모양. 박스(초록)는 숨김 */
-  ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.rotation.y = i.p.rot || 0; i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });
+  ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.rotation.set(0, i.p.rot || 0, 0); i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });
   window.__cast = { me, n: NPCS.length } }));
 /* 유저 걷기 = 게임 walkPose 그대로(실제로 걸은 거리만큼 다리 · 팔 흔들기) · 앉으면 앉은 다리 */
 function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, pos.z - ME.last.z); ME.last.copy(pos);

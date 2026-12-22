@@ -66,7 +66,7 @@ catalog = {
   "floor_lamp":     C("플로어 스탠드(갓 포함)", .5, 1.6, .5, 'cylinder'),
   "rug":            C("러그", 2.8, .01, 4.2, col=False),
   "booth_ticket":   C("매표 부스", 2.7, 2.8, 2.2, anchors=[{"id": "counter_ticket", "p": [0, 0, -1.6], "staff": [0, 0, -.4], "fn": "buy_ticket"}]),
-  "bar_cafe":       C("카페 부스(카운터 · 진열장 · 머신 · 뒷벽 포함)", 3.1, 2.5, 2.6, anchors=[{"id": "counter_cafe", "p": [0, 0, -1.7], "staff": [0, 0, -.5], "fn": "menu_cafe"}]),  # 손님 = 앞면 0.4m 앞 · 직원 = 부스 안 카운터 뒤
+  "bar_cafe":       C("카페 부스(카운터 · 진열장 · 머신 · 뒷벽 포함)", 3.4, 2.4, 2.0, anchors=[{"id": "counter_cafe", "p": [0, 0, -1.4], "staff": [0, 0, -.4], "fn": "menu_cafe"}]),  # 12/23 00:00 서인님 「매점 크기로 카페도 똑같이」 · 손님 = 앞면 0.4m 앞 · 직원 = 부스 안
   "bar_snack":      C("매점 부스(카운터 · 유리 진열대 · 뒷벽 포함)", 3.4, 2.4, 2.0, anchors=[{"id": "counter_snack", "p": [0, 0, -1.4], "staff": [0, 0, -.4], "fn": "menu_snack"}]),
   "phone_booth":    C("공중전화 박스", .95, 2.4, .95, anchors=[act("phone", "phone", 0, -.8)]),
   "trash_bin":      C("휴지통", .40, .70, .40, 'cylinder', anchors=[act("trash", "trash", 0, -.5, .8)]),

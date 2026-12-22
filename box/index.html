@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="ui545">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>씨네 랑데부 · 박스 공간</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap">
+<link rel="stylesheet" href="../ui545/tokens/tokens.css">
+<link rel="stylesheet" href="../ui545/tokens/tokens-compat.css">
+<link rel="stylesheet" href="../ui545/proto.css">
+<link rel="stylesheet" href="../ui545/app.css">
+<link rel="stylesheet" href="../ui545/components/button.css">
+<link rel="stylesheet" href="../ui545/components/icon-button.css">
+<link rel="stylesheet" href="../ui545/components/modal-master.css">
+<link rel="stylesheet" href="../ui545/components/hud-master.css">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
   canvas{touch-action:none}
@@ -25,7 +34,8 @@
     #check.open{max-height:40vh;overflow:auto}
     #help{display:none}
   }
-#ui { display: none !important } /* 12/23 06:38 「하얀 메뉴 삭제(이동·삭제 버튼 말고)」 */
+#ui { display: none !important }
+  #help,#check{bottom:calc(96px + env(safe-area-inset-bottom)) !important} /* 아래 게임 버튼 줄과 겹치지 않게 */ /* 12/23 06:38 「하얀 메뉴 삭제(이동·삭제 버튼 말고)」 */
 </style>
 </head>
 <body>
@@ -595,5 +605,7 @@ window.__box = { climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, 
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>
+<script src="../ui545/proto.js"></script>
+<script src="hud.js"></script>
 </body>
 </html>

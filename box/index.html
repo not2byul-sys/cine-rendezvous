@@ -86,6 +86,9 @@ W.rooms.forEach(r => {
     if (!rail) ds.forEach(d => wallSeg(axis, at, d.c - d.w / 2, d.c + d.w / 2, r.floor + d.h, yTop, '문 위 벽 · ' + r.name, false, r.id));
   });
 });
+/* 계단 구멍의 아래 끝(lo) 너머에 윗층 바닥이 있으면 난간으로 막음(윗층에서 구멍으로 떨어지지 않게) */
+W.stairs.forEach(s => { const e = s.lo + Math.sign(s.lo - s.hi) * .3, c = (s.c0 + s.c1) / 2, x = s.ax === 'z' ? c : e, z = s.ax === 'z' ? e : c;
+  if (W.rooms.some(r => Math.abs(r.floor - s.y1) < .01 && x >= r.rect[0] && x <= r.rect[1] && z >= r.rect[2] && z <= r.rect[3])) wallSeg(s.ax, s.lo, s.c0, s.c1, s.y1, s.y1 + 1.1, '난간 · 계단 구멍', true, s.to) });
 /* 계단 = 경사로 */
 W.stairs.forEach(s => { const run = s.a1 - s.a0, rise = s.y1 - s.y0, len = Math.hypot(run, rise), cw = s.c1 - s.c0, ang = Math.atan2(rise, run), geo = s.ax === 'z' ? new THREE.BoxGeometry(cw, .08, len) : new THREE.BoxGeometry(len, .08, cw), m = addMesh(geo, null, 'stair', { stair: s.id, name: '계단 · ' + s.id, w: +cw.toFixed(2), h: rise, d: run });
   m.position.set(s.ax === 'z' ? (s.c0 + s.c1) / 2 : (s.lo + s.hi) / 2, (s.y0 + s.y1) / 2, s.ax === 'z' ? (s.lo + s.hi) / 2 : (s.c0 + s.c1) / 2); if (s.ax === 'z') m.rotation.x = ang * (s.hi < s.lo ? 1 : -1); else m.rotation.z = ang * (s.hi > s.lo ? 1 : -1) });

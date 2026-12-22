@@ -32,11 +32,15 @@ SDZ = SZ0 - (-10.5)                                          # 안쪽 벽 물건
 SW = SX0 - (-7.7)                                            # 서쪽 벽 물건 곁의 가구 이동
 ssz = lambda z: SZ1 - (SZ1 - z) * 17.25 / 12.25              # 예전 살롱 z → 넓힌 살롱 z(문 쪽 기준 비례)
 
+# 12/23 01:53 「3층 올라가는 구조가 안 좋아 · 2층도 넓게」: 2층을 로비 위로 z 8.0 까지 내밀고(깊이 5.25 → 11.5m), 2→3층 계단은 뒷벽 → 서쪽 벽(로비 계단과 좌우 대칭)
+BZ1 = 8.0
+S3X0, S3X1, S3LO, S3HI = LX0 + .15, LX0 + .15 + 2.2, 2.2, -1.3
+
 # ---------- 방 껍데기: 바닥 사각형 · 바닥 높이 · 층고 (문 구멍은 doors 에서) ----------
 rooms = [
   {"id": "lobby",    "name": "로비 1층", "floor": F1, "height": 9.0, "rect": [LX0, LX1, LZ0, LZ1], "wallTop": {"-z": F2}},
   {"id": "salon",    "name": "살롱",     "floor": F1, "height": 4.0, "rect": [SX0, SX1, SZ0, SZ1]},
-  {"id": "balcony",  "name": "로비 2층", "floor": F2, "height": 4.5, "rect": [LX0, LX1, -3.5, 1.75], "open": ["+z"], "railingEdges": ["+z"]},
+  {"id": "balcony",  "name": "로비 2층", "floor": F2, "height": 4.5, "rect": [LX0, LX1, -3.5, BZ1], "open": ["+z"], "railingEdges": ["+z"]},
   {"id": "lounge",   "name": "3층 라운지", "floor": F3, "height": 3.06, "rect": [LX0, LX1, UZ0, RZ]},
   {"id": "rooftop",  "name": "루프탑",   "floor": F3, "height": 0, "rect": [LX0, LX1, RZ, UZ1], "railing": 1.1, "open": ["-z"]},
   {"id": "hall1",    "name": "1관",      "floor": F1, "height": 10.15, "rect": [200 - 7.44, 200 + 7.44, -15.75, 0]},
@@ -69,7 +73,7 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
 # 12/22 22:24 서인님 「경사 가파르게, 바닥 면적 30% 줄이기」: 폭 그대로 · 길이 ×0.7 (로비 5.0 → 3.5m, 2→3층 4.5 → 3.15m). 위 끝(도착 자리)은 그대로, 아래 끝을 당김
 stairs = [
   {"id": "stair_lobby_balcony",  "from": "lobby",   "to": "balcony", "x0": LX1 - .15 - 2.2, "x1": LX1 - .15, "lo": 5.25, "hi": 1.75, "y0": F1, "y1": F2},
-  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "axis": "x", "z0": -3.4, "z1": -1.2, "lo": 3.15, "hi": 6.3, "y0": F2, "y1": F3},  # 2층 뒷벽을 따라 동쪽으로 오름 → 3층 라운지 안에 도착
+  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "x0": S3X0, "x1": S3X1, "lo": S3LO, "hi": S3HI, "y0": F2, "y1": F3},  # 2층 서쪽 벽을 따라 뒤(-z)로 오름 → 3층 라운지 뒤쪽에 도착
 ]
 
 # ---------- 물건 종류: 실제 치수(m) · 모양 · 충돌 · 표시점(물건 기준 상대 좌표, 앞 = -Z) ----------
@@ -131,7 +135,7 @@ catalog = {
   "string_lights_long": C("전구줄 8m(루프탑)", 8.0, .45, .05, wall=True, col=False),
   # 계단 난간(3D로 교체할 물건): 크기 = 두께 · (오르는 높이 + 난간 높이 0.9) · 계단 길이. 앞(-Z) 쪽이 위층. 충돌은 계단 옆벽이 맡음
   "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
-  "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 3.15, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
+  "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
 }
 # 12/23 01:25 서인님 「정문 리스 · 살롱 = 영화애호가 토론 + 와인 + 대기 · 실제 형태 말고 실제 치수 · 조명 표시」. 조명 = 노랑, 리스 = 초록(박스 구분용)
 LIGHT, GREEN = "#ffd45a", "#6f9a63"
@@ -268,7 +272,7 @@ for s in ("-x", "+x"): on_wall("wall_lamp", "balcony", s, -1.75, y=7.0)
 # ── 계단 난간: 열린 쪽(벽 없는 쪽)에만. 계단 옆벽 위에 얹힘
 on_rail = lambda kind, room, x, z, rot: put(kind, room, x, z, rot, note="계단 옆벽 위")
 on_rail("rail_stair_lobby", "lobby", LX1 - .15 - 2.2 - .05, (5.25 + 1.75) / 2, FACE["-z"])           # 로비 계단 서쪽(방 쪽). 동쪽은 벽
-on_rail("rail_stair_lounge", "balcony", (3.15 + 6.3) / 2, -1.2 + .05, FACE["+x"])        # 2층→3층 계단 북쪽(방 쪽). 남쪽은 벽
+on_rail("rail_stair_lounge", "balcony", S3X1 + .05, (S3LO + S3HI) / 2, FACE["-z"])        # 2층→3층 계단 동쪽(방 쪽). 서쪽은 벽
 
 # ── 3층 라운지 · 루프탑 (게임 3층 배치를 참고: 게임 x 792~800 = 라운지, 800~809 = 루프탑. 3층 계단 구멍 x 3.15~6.3 · z -3.4~-2.2, 도착 x 6.3~7.6 비움)
 cafe_set("lounge", uxl(5.12), uz(0.35), TRI, extra=.12)
@@ -281,7 +285,7 @@ put("table_coffee", "lounge", ltx, lc, FACE["+x"])
 for s in (-1, 1): put("sofa_chester1", "lounge", ltx, lc + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + catalog["sofa_chester1"]["d"] / 2), face(0, -s))
 _g.__exit__()
 on_wall("bookcase", "lounge", "-x", uz(2.28))
-on_wall("coat_stand", "lounge", "+z", uxl(1.3)); on_wall("umbrella_stand", "lounge", "+z", uxl(1.3) + .55)
+on_wall("coat_stand", "lounge", "+z", -2.95); on_wall("umbrella_stand", "lounge", "+z", -2.5)
 on_wall("plant_large", "lounge", "-x", UZ0 + WT + GAP + .5); on_wall("plant_small", "lounge", "+x", uz(-.8)); on_wall("plant_large", "lounge", "+z", LX1 - WT - GAP - .5 - 1.2)
 for z in (-2.63, -1.53, .35, 1.44, 2.54): on_wall("poster_small", "lounge", "-x", uz(z), y=F3 + 1.71)
 for x in (.2, 1.6): on_wall("poster_small", "lounge", "-z", x, y=F3 + 1.71)
@@ -370,7 +374,7 @@ on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
 
 # ---------- 3층 라운지 꾸밈(안쪽 x ±10.14 · z -3.4..2.54 / 루프탑 문 x -1.15..1.15) · 12/23 01:43 「와인바를 3층으로 · 라운지 꾸며줘」 ----------
 # 서쪽 = 와인바(살롱에서 이동), 가운데 = 원탁 · 원형 소파, 동쪽 = 소파 좌석
-BX = -6.5
+BX = -5.6
 with group("lounge_bar"):
   put("wine_bar", "lounge", BX, -1.9, FACE["+z"])
   for dx in (-.95, -.32, .32, .95): put("bar_stool", "lounge", BX + dx, -1.31)
@@ -405,7 +409,10 @@ for i, (room, x, z) in UM.items():
     if i in ("table_cafe_082", "chair_thonet_083", "chair_thonet_084", "chair_thonet_085"): x, z = uxl(_t[1]) + x - _t[1], uz(_t[2]) - .35 + z - _t[2]   # 루프탑 문 앞을 비우려고 0.35m 안쪽
     elif i == "bookcase_091": x, z = LX0 + (x - .7), uz(z)     # 서쪽 벽과의 간격 유지
     elif i == "plant_small_095": x, z = LX1 - (7.7 - x), uz(z) # 동쪽 벽과의 간격 유지
+  if i == "tree_mini_070": x, z = -9.0, 7.2                    # 새 3층 계단 자리라 2층 앞쪽 난간 옆으로
   BY[i].update(room=room, x=r2(x), z=r2(z))
+
+BY[next(p["id"] for p in P if p["kind"] == "bookcase" and p["room"] == "lounge")].update(x=-3.9, z=r2(RZ - WT - GAP - .175), rot=r2(FACE["-z"]))  # 계단 구멍 자리라 루프탑 쪽 벽으로
 
 # ---------- 구조물(3D 교체 가능 목록) · 12/22 23:36 서인님 「벽 · 바닥 · 천장 / 문짝 · 문틀(3.3m) / 계단 본체(폭 2.2m) / 2층 난간」 ----------
 # struct 가 붙은 종류는 /box/ 에서 박스로 그리지 않음(벽 · 바닥 · 계단은 방 목록에서 코드가 그림). 같은 이름의 GLB 가 models/ 에 오면 그 자리 코드 모양을 숨기고 GLB 로 바꿈. 충돌은 계속 코드 판정 사용

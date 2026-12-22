@@ -42,7 +42,7 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
 # ---------- 계단: 경사로 + 윗방 바닥 구멍 ----------
 stairs = [
   {"id": "stair_lobby_balcony",  "from": "lobby",   "to": "balcony", "x0": 6.2, "x1": 7.6, "lo": 6.75, "hi": 1.75, "y0": F1, "y1": F2},
-  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "axis": "x", "z0": -3.4, "z1": -2.2, "lo": 1.0, "hi": 5.5, "y0": F2, "y1": F3},  # 2층 뒷벽을 따라 동쪽으로 오름 → 3층 라운지 안에 도착
+  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "axis": "x", "z0": -3.4, "z1": -2.2, "lo": 1.8, "hi": 6.3, "y0": F2, "y1": F3},  # 2층 뒷벽을 따라 동쪽으로 오름 → 3층 라운지 안에 도착
 ]
 
 # ---------- 물건 종류: 실제 치수(m) · 모양 · 충돌 · 표시점(물건 기준 상대 좌표, 앞 = -Z) ----------
@@ -62,9 +62,9 @@ catalog = {
   "sofa_club":      C("아지트 소파 1칸", .65, .80, .75, anchors=[seat("1", 0, .05, .42)]),
   "floor_lamp":     C("플로어 스탠드", .4, 1.6, .4, 'cylinder'),
   "rug":            C("러그", 2.8, .01, 4.2, col=False),
-  "booth_ticket":   C("매표 부스", 2.3, 2.5, 2.9, anchors=[{"id": "counter_ticket", "p": [1.6, 0, 0], "staff": [.4, 0, 0], "fn": "buy_ticket"}]),
-  "bar_cafe":       C("카페 바", 1.0, 1.05, 3.4, anchors=[{"id": "counter_cafe", "p": [-.9, 0, 0], "staff": [.8, 0, 0], "fn": "menu_cafe"}]),
-  "bar_snack":      C("과자 매점 카운터", 1.0, 1.05, 3.4, anchors=[{"id": "counter_snack", "p": [-.9, 0, 0], "staff": [.8, 0, 0], "fn": "menu_snack"}]),
+  "booth_ticket":   C("매표 부스", 2.9, 2.5, 2.3, anchors=[{"id": "counter_ticket", "p": [0, 0, -1.6], "staff": [0, 0, -.4], "fn": "buy_ticket"}]),
+  "bar_cafe":       C("카페 바", 3.4, 1.05, 1.0, anchors=[{"id": "counter_cafe", "p": [0, 0, -.9], "staff": [0, 0, .8], "fn": "menu_cafe"}]),
+  "bar_snack":      C("과자 매점 카운터", 3.4, 1.05, 1.0, anchors=[{"id": "counter_snack", "p": [0, 0, -.9], "staff": [0, 0, .8], "fn": "menu_snack"}]),
   "phone_booth":    C("공중전화 박스", .95, 2.4, .95, anchors=[act("phone", "phone", 0, -.8)]),
   "trash_bin":      C("휴지통", .40, .70, .40, 'cylinder', anchors=[act("trash", "trash", 0, -.5, .8)]),
   "tree_xmas":      C("크리스마스 트리", 2.1, 3.5, 2.1, 'cylinder', anchors=[act("tree", "tree_light", 0, -1.4, 1.5)]),
@@ -84,9 +84,10 @@ catalog = {
   "chandelier":     C("양옆 샹들리에", .9, .7, .9, 'cylinder', col=False),
   "seat_cinema":    C("관람석", .55, 1.0, .6, anchors=[seat("1", 0, .05, .45)]),
   "screen":         C("스크린", 13.0, 7.3, .05, wall=True, col=False),
+  "screen_club":    C("아지트 스크린(200인치)", 4.43, 2.49, .05, wall=True, col=False),
   "coffee_machine": C("커피 자판기", .7, 1.85, .85, anchors=[act("coffee", "vending", 0, -.7)]),
-  "record_player":  C("레코드 플레이어", .5, .6, 1.4, anchors=[act("record", "record", -.6, 0)]),
-  "trophy":         C("영화 월드컵 트로피", .6, 1.65, 1.05, anchors=[act("worldcup", "worldcup", .8, 0)]),
+  "record_player":  C("레코드 플레이어", 1.4, .6, .5, anchors=[act("record", "record", 0, -.6)]),
+  "trophy":         C("영화 월드컵 트로피", 1.05, 1.65, .6, anchors=[act("worldcup", "worldcup", 0, -.8)]),
   "fridge":         C("냉장고", .45, .4, .8),
   "bar_self":       C("셀프 바", 2.6, 1.0, .9, anchors=[act("selfbar", "self_bar", 0, -.8)]),
   "video_shelf":    C("비디오 선반", 2.6, 1.6, .5, anchors=[act("video", "video_pick", 0, -.8)]),
@@ -97,95 +98,129 @@ for k, v in catalog.items():
   v.setdefault("rotY", 0)  # GLB 앞뒤 방향 맞춤(라디안, y축). 박스 앞 = -Z. 들여올 때 이 값만큼 돌린 뒤 자동 배율 · 바닥 가운데 정렬
 
 # ---------- 단일 배치 목록 (원본) ----------
+# 12/22 22:04 서인님 지시: 상식 기준으로 전체 재배치. 기존 게임 위치는 "어느 벽 · 어느 구역에 무엇이 있었나"만 참고하고,
+# 실제 거리는 아래 규칙으로 계산한다 (게임 좌표 × 0.875 를 그대로 복사하던 방식 폐기).
+#   ① 앞 = -Z. rot 은 face() 로 "어느 쪽을 보는지"에서 계산 (이전 값은 앞뒤가 섞여 있었음)
+#   ② 벽에 붙는 물건: 벽 안쪽 면(벽 두께 0.2 → 방 경계 ±0.1)에서 5cm 띄움. 벽걸이는 벽 면에 붙임
+#   ③ 카페 원탁 세트: 원탁 가장자리 ↔ 의자 앞 10cm, 의자는 원탁 중심 기준 같은 거리 · 같은 각도 간격(대칭)
+#   ④ 소파 ↔ 커피 테이블 45cm. 연결 소파 칸은 빈틈 없이 붙임
+#   ⑤ 통로: 문 앞 1m · 계단 입구 1.2m · 로비 가운데(입구 ↔ 1관 문) 폭 1.6m 비움
+#   ⑥ 바 카운터: 뒤에 직원 통로 1.0m, 손님 쪽 앞에 0.9m 표시점
+#   ⑦ 같은 층 바닥 물건끼리 겹침 0 (러그 · 샹들리에 · 벽걸이는 제외) — check_layout.py 로 확인(겹침 · 벽 관통 · 통로 막힘)
+import math
 P = []
 def put(kind, room, x, z, rot=0, y=None, note=""):
   P.append({"id": f"{kind}_{len(P)+1:03d}", "kind": kind, "room": room, "x": r2(x), "z": r2(z), "rot": r2(rot), **({"y": r2(y)} if y is not None else {}), **({"note": note} if note else {})})
-g = lambda v: v * K  # 게임 값 → m
-# 로비 1층 (서쪽 = 매표 · 라운지 / 동쪽 = 계단 · 카페 · 매점)
-put("booth_ticket", "lobby", g(-7.47) + .2, g(8.25), 0)
-put("phone_booth", "lobby", g(-8.0), g(18.95), 1.57)
-put("tree_xmas", "lobby", g(-7.47), g(11.4))
-put("sofa_chester3", "lobby", g(-8.14) + .3, g(15.7), 1.57)
-put("sofa_chester1", "lobby", g(-6.45), g(17.24), 3.1416)
-put("sofa_chester1", "lobby", g(-6.45), g(13.91), 0)
-put("table_coffee", "lobby", g(-7.72) + .5, g(15.7), 1.57)
-put("floor_lamp", "lobby", g(-8.0), g(17.6))
-put("rug", "lobby", g(-7.0), g(15.55))
-for z in (7.28, 8.58):
-  put("chair_lounge", "lobby", g(-2.58), g(z), 1.57)
-  put("chair_lounge", "lobby", g(0.48), g(z), -1.57)
-put("sofa_round", "lobby", g(-2.24), g(11))
-put("sofa_round", "lobby", g(2.64), g(11))
-put("table_cafe", "lobby", g(-4.92), g(18.9)); put("chair_thonet", "lobby", g(-5.54), g(18.9), 1.57); put("chair_thonet", "lobby", g(-3.86), g(18.9), -1.57)
-put("table_cafe", "lobby", g(5.27), g(18.85)); put("chair_thonet", "lobby", g(4.65), g(18.85), 1.57); put("chair_thonet", "lobby", g(6.35), g(18.85), -1.57)
-put("bar_cafe", "lobby", g(7.69) + .2, g(10.04) + 1.0, note="계단 입구를 막지 않게 게임보다 1m 정문 쪽")
-put("bar_snack", "lobby", g(7.66) + .2, g(15.98))
-put("trash_bin", "lobby", g(7.45) - .5, g(10.65) - 2.2)
-put("trash_bin", "lobby", g(-8.25) + .3, g(2.65) + .4)
-put("plant_large", "lobby", g(-8.35) + .1, g(17.35) - .6)
-put("plant_large", "lobby", g(8.35) - .2, g(19.35) - .9)
-put("plant_small", "lobby", g(-8.2) + .2, g(1.3) + 1.2)
-put("plant_small", "lobby", g(8.15) - .3, g(13.1))
-put("side_table_vase", "lobby", g(-2.4), g(2.42) + .1)
-put("side_table_vase", "lobby", g(2.4), g(2.42) + .1)
-put("door_archive", "lobby", g(5.35), 1.75 + .06, 3.1416, y=1.05)
-for x in (-2.4, 2.4): put("wall_lamp", "lobby", g(x), 1.75 + .1, 3.1416, y=2.0)
-for z in (7, 12, 17):
-  put("wall_lamp", "lobby", -7.875 + .1, g(z), 1.57, y=2.6)
-  put("wall_lamp", "lobby", 7.875 - .1, g(z), -1.57, y=2.6)
-put("board", "lobby", 7.875 - .03, g(7.48), -1.57, y=1.6, note="NOW SHOWING")
-put("board", "lobby", -7.875 + .03, g(17), 1.57, y=1.6, note="COMING SOON")
-put("gallery", "lobby", -7.875 + .03, g(14.2), 1.57, y=2.2)
-put("clock", "lobby", -7.875 + .03, g(8.7), 1.57, y=3.4)
-put("poster_big", "lobby", g(3.7), 1.75 + .03, 3.1416, y=1.4)
-put("chandelier_big", "lobby", 0, g(8.1), y=7.4)
+def face(dx, dz): return math.atan2(-dx, -dz)          # 앞(-Z)이 (dx, dz) 방향을 보게 하는 rot
+FACE = {"+x": face(1, 0), "-x": face(-1, 0), "+z": face(0, 1), "-z": face(0, -1)}
+INWARD = {"-x": "+x", "+x": "-x", "-z": "+z", "+z": "-z"}
+RM = {r["id"]: r for r in rooms}
+WT, GAP = .1, .05
+def inner(room): a = RM[room]["rect"]; return a[0] + WT, a[1] - WT, a[2] + WT, a[3] - WT
+def on_wall(kind, room, side, along, gap=None, y=None, note="", back=0):
+  """side 벽에 붙임(-x = 서쪽 벽 …), 앞은 방 안쪽. along = 벽을 따라간 좌표. back = 벽과 물건 사이 추가 간격(바 직원 통로 등)"""
+  c = catalog[kind]; g = (0 if c["wall"] else GAP) if gap is None else gap; off = g + back + c["d"] / 2; x0, x1, z0, z1 = inner(room)
+  x, z = {"-x": (x0 + off, along), "+x": (x1 - off, along), "-z": (along, z0 + off), "+z": (along, z1 - off)}[side]
+  put(kind, room, x, z, FACE[INWARD[side]], y, note)
+TBL_GAP = .10
+def cafe_set(room, x, z, dirs=((-1, 0), (1, 0)), note=""):
+  put("table_cafe", room, x, z, note=note); R = catalog["table_cafe"]["w"] / 2 + TBL_GAP + catalog["chair_thonet"]["d"] / 2
+  for dx, dz in dirs:
+    n = math.hypot(dx, dz); ux, uz = dx / n, dz / n; put("chair_thonet", room, x + ux * R, z + uz * R, face(-ux, -uz))
+TRI = ((1, 0), (-.5, .866), (-.5, -.866))
+SOFA_GAP = .45
+g = lambda v: v * K  # 게임 값 → m (샹들리에 등 위치 참고용)
+
+# ── 로비 1층 (안쪽 x -7.775..7.775 · z 1.85..17.4 / 남쪽 벽 = 1관 · 살롱 문, 서쪽 벽 = 아지트 문 z 2.05..4.95, 동쪽 = 계단 z 1.75..6.75)
+on_wall("booth_ticket", "lobby", "-x", 7.22)                                    # 서쪽 벽 · 아지트 문 위쪽, 창구는 동쪽(방 안)
+on_wall("plant_small", "lobby", "-x", 5.36)                                     # 아지트 문과 매표 부스 사이
+on_wall("tree_xmas", "lobby", "-x", 10.12, gap=.2)                              # 매표 부스 옆
+zc = 13.75                                                                      # 서쪽 소파 세트 중심
+on_wall("sofa_chester3", "lobby", "-x", zc)
+sx = -7.775 + GAP + catalog["sofa_chester3"]["d"]
+tx = sx + SOFA_GAP + catalog["table_coffee"]["d"] / 2
+put("table_coffee", "lobby", tx, zc, FACE["+x"])
+for s in (-1, 1): put("sofa_chester1", "lobby", tx, zc + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + catalog["sofa_chester1"]["d"] / 2), face(0, -s))
+put("rug", "lobby", -7.775 + 1.4, zc, note="소파 세트 밑")
+on_wall("floor_lamp", "lobby", "-x", zc + 1.05 + .1 + .2)                       # 3인 소파 북쪽 끝 옆
+on_wall("plant_large", "lobby", "-x", zc - 1.05 - .1 - .3)                      # 3인 소파 남쪽 끝 옆
+on_wall("phone_booth", "lobby", "+z", -7.775 + GAP + .475)                      # 정문 쪽 서쪽 구석
+for s, cx in ((-1, -2.3),):                                                     # 라운지 체어 4개: 마주 보는 2쌍(가운데 통로 서쪽)
+  for z in (6.4, 7.55):
+    put("chair_lounge", "lobby", cx - .95, z, FACE["+x"]); put("chair_lounge", "lobby", cx + .95, z, FACE["-x"])
+for x in (-2.2, 2.2): put("sofa_round", "lobby", x, 10.0)                       # 가운데 통로 양옆 대칭
+cafe_set("lobby", -4.3, 16.54); cafe_set("lobby", 4.6, 16.49)
+on_wall("bar_cafe", "lobby", "+x", 9.8, back=1.0, note="계단 입구(z 6.75~8.0) 비움 · 뒤 직원 통로 1m")
+on_wall("bar_snack", "lobby", "+x", 13.98, back=1.0)
+on_wall("trash_bin", "lobby", "+x", 16.2)
+on_wall("plant_large", "lobby", "+x", 17.4 - GAP - .3)
+on_wall("trash_bin", "lobby", "-z", -3.4)                                       # 남쪽 벽 · 살롱 문과 1관 문 사이
+on_wall("plant_small", "lobby", "-z", 5.65)                                     # 남쪽 벽 · 철문과 계단 사이
+for x in (-2.1, 2.1): on_wall("side_table_vase", "lobby", "-z", x)              # 1관 문 양옆
+on_wall("door_archive", "lobby", "-z", 4.68, y=1.05)
+on_wall("poster_big", "lobby", "-z", 3.24, y=1.4)
+for x in (-2.1, 2.1): on_wall("wall_lamp", "lobby", "-z", x, y=2.0)
+for z in (6.1, 10.5, 14.9):
+  on_wall("wall_lamp", "lobby", "-x", z, y=2.6); on_wall("wall_lamp", "lobby", "+x", z, y=2.6)
+on_wall("board", "lobby", "+x", 7.4, y=1.6, note="NOW SHOWING · 계단과 카페 바 사이")
+on_wall("board", "lobby", "-x", 15.85, y=1.6, note="COMING SOON")
+on_wall("gallery", "lobby", "-x", 12.4, y=2.2)
+on_wall("clock", "lobby", "-x", 7.6, y=3.4)
+for s in ("-x", "+x"):
+  for z in (3.15, 4.4): on_wall("poster", "lobby", s, z, y=5.6)               # 2층 높이에서 보이는 로비 벽 포스터
+put("chandelier_big", "lobby", 0, 7.1, y=7.4)
 for x, z in ((-6, 17), (6, 17), (-6, 11), (6, 11), (-6, 5), (6, 5)): put("chandelier", "lobby", g(x), g(z), y=7.6)
-# 살롱
-put("table_oval", "salon", g(-5.25), g(-8.2))
-for x, z in ((-6.78, -8.85), (-3.72, -8.85), (-6.78, -7.55), (-3.72, -7.55)): put("chair_lounge", "salon", g(x), g(z), 1.57 if x < -5 else -1.57)
-put("bookstand", "salon", g(-2.9), g(-11.68) + .25)
-# 로비 2층
-put("table_cafe", "balcony", g(-5.6), g(-0.4)); put("chair_thonet", "balcony", g(-6.35), g(-0.4), 1.57); put("chair_thonet", "balcony", g(-4.85), g(-0.4), -1.57)
-for x in (-4.0, -3.3, -2.6): put("sofa_club", "balcony", x, -3.5 + .45, 3.1416, note="뒷벽(오른쪽은 3층 계단 자리)")
-put("tree_mini", "balcony", g(-2.05), g(-3.44) + .3)
-put("plant_large", "balcony", g(-8.34) + .2, -3.5 + .4)
-put("plant_small", "balcony", g(-8.38) + .3, g(1.19) - .2)
-for x in (-7.1, -5.15): put("poster", "balcony", g(x), -3.5 + .03, 0, y=6.3)
-put("poster_big", "balcony", g(4.9) - 1.0, -3.5 + .03, 0, y=6.2)
-for x in (-2.6, 2.6): put("wall_lamp", "balcony", g(x), -3.5 + .1, 0, y=7.0)
-for s in (-1, 1): put("wall_lamp", "balcony", s * (7.875 - .1), g(-2), -s * 1.57, y=7.0)
-for s in (-1, 1):
-  for z in (3.6, 5):
-    put("poster", "lobby", s * (7.875 - .03), g(z), -s * 1.57, y=5.6)
-# 3층 라운지 · 루프탑 (게임 3층 배치를 새 자리로: x = 7.7 + (gx-800)·0.875, z = gz·0.875 + 0.875)
-gx3 = lambda gx: 7.7 + (gx - 800) * K; gz3 = lambda gz: gz * K + .875
-for t, cs in ((((797.05, -1.5)), ((798.05, -1.5, -1.57), (796.6, -.68, 2.59), (796.6, -2.32, .55))),
-              (((803.12, -2.6)), ((802.5, -2.6, 1.57), (803.9, -2.6, -1.57))),
-              (((805.52, 2.2)), ((804.9, 2.2, 1.57), (806.3, 2.2, -1.57)))):
-  room = "lounge" if t[0] < 800 else "rooftop"
-  put("table_cafe", room, gx3(t[0]), gz3(t[1]))
-  for cx, cz, cr in cs: put("chair_thonet", room, gx3(cx), gz3(cz), cr)
-# 상영관: 관람석 8열 × 8석 · 스크린
+
+# ── 살롱 (안쪽 x -7.6..-1.76 · z -10.4..1.65 / 문 z 1.75)
+scx, scz = -4.68, -6.5
+put("table_oval", "salon", scx, scz)
+for sx_ in (-1, 1):
+  for dz in (-.55, .55): put("chair_lounge", "salon", scx + sx_ * (.55 + TBL_GAP + .4), scz + dz, face(-sx_, 0))
+on_wall("bookstand", "salon", "-z", -2.6)
+
+# ── 로비 2층 (안쪽 x -7.775..7.775 · z -3.4..1.65 / 2관 문 x -1.15..1.15 · 3층 계단 x 1.8..6.3 뒷벽)
+cafe_set("balcony", -4.9, -0.35)
+for x in (-2.0, -2.65, -3.3): on_wall("sofa_club", "balcony", "-z", x)          # 2관 문 서쪽, 3칸 붙임
+on_wall("tree_mini", "balcony", "-z", -4.2)
+on_wall("plant_large", "balcony", "-z", -7.425)
+on_wall("plant_small", "balcony", "+z", -7.5)
+for x in (-7.0, -5.6): on_wall("poster", "balcony", "-z", x, y=6.3)
+on_wall("poster_big", "balcony", "-z", -4.0, y=6.2, note="3층 계단 옆판에 가리지 않게 서쪽으로")
+for x in (-2.27, 2.27): on_wall("wall_lamp", "balcony", "-z", x, y=7.0)
+for s in ("-x", "+x"): on_wall("wall_lamp", "balcony", s, -1.75, y=7.0)
+
+# ── 3층 라운지 · 루프탑
+cafe_set("lounge", 5.12, -0.44, TRI)
+cafe_set("rooftop", 10.43, -1.4); cafe_set("rooftop", 12.53, 2.8)
+
+# ── 상영관: 관람석 8열 × 8석 (스크린을 봄) · 스크린 아래 끝 1.75m
 cols = (-5.65, -4.2, -2.75, -1.3, 1.3, 2.75, 4.2, 5.65); rows = (-14.2, -12.33, -10.46, -8.58, -6.71, -4.84, -2.97, -1.1)
 for hx, hid in ((200, "hall1"), (300, "hall2")):
   for ri, rz in enumerate(rows):
-    for ci, cx in enumerate(cols): put("seat_cinema", hid, hx + cx * K, rz * K, 3.1416, note=f"{'ABCDEFGH'[ri]}{ci+1:02d}")
-  put("screen", hid, hx, -15.75 + .05, 0, y=1.6)
-  put("trash_bin", hid, hx + 2.8 * K, -.9 * K - .3)
-# 아지트 (게임 아지트 배치 × 0.875, 가운데 500 기준)
-gc = lambda gx: 500 + (gx - 500) * K
-for x, z, r in ((497.06, .05, 1.57), (497.06, -.6, 1.57), (497.06, -1.25, 1.57), (502.94, -1.25, -1.57), (502.94, -.6, -1.57), (502.94, .05, -1.57), (499.35, -3.14, 0), (500, -3.14, 0), (500.65, -3.14, 0)):
-  put("sofa_club", "club", gc(x), z * K, r)
-put("table_coffee", "club", 500, -.6 * K)
-put("trophy", "club", gc(491.7), 6 * K)
-put("record_player", "club", gc(508.63), -4.73 * K)
-put("coffee_machine", "club", gc(507.9), 5 * K, -1.57)
-put("tree_mini", "club", gc(497.4), 6.6 * K)
-put("fridge", "club", gc(508.61), -4.3 * K + .6)
-put("bar_self", "club", gc(492.1), 1.6 * K, 1.57); put("bar_self", "club", gc(506.18), -6.4 * K + .3); put("bar_self", "club", gc(494), 6.4 * K - .2, 3.1416)
-put("video_shelf", "club", gc(494), -7.02 * K + .3)
-put("screen", "club", 500, -6.56 + .05, 0, y=1.2)
-put("trash_bin", "club", gc(491.7) + .3, 6.8 * K - .4)
+    for ci, cx in enumerate(cols): put("seat_cinema", hid, hx + cx * K, rz * K, FACE["-z"], note=f"{'ABCDEFGH'[ri]}{ci+1:02d}")
+  on_wall("screen", hid, "-z", hx, y=1.75 + catalog["screen"]["h"] / 2)
+  on_wall("trash_bin", hid, "+z", hx + 6.5, note="출구 옆 구석")
+
+# ── 아지트 (안쪽 x 492.225..507.775 · z -6.46..6.46 / 출구 동쪽 벽 z 4.95..6.25)
+ctx, ctz = 500, -.6
+put("table_coffee", "club", ctx, ctz)
+cw, cd = catalog["sofa_club"]["w"], catalog["sofa_club"]["d"]
+for s in (-1, 1):                                                               # 양옆 3칸씩, 커피 테이블을 봄
+  x = ctx + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + cd / 2)
+  for dz in (-cw, 0, cw): put("sofa_club", "club", x, ctz + dz - cw / 2 + .0, FACE["+x" if s < 0 else "-x"])
+zr = ctz + catalog["table_coffee"]["d"] / 2 + SOFA_GAP + cd / 2                 # 뒷줄 3칸: 스크린(-z)을 봄
+for dx in (-cw, 0, cw): put("sofa_club", "club", ctx + dx, zr, FACE["-z"])
+on_wall("screen_club", "club", "-z", 500, y=2.6)
+on_wall("video_shelf", "club", "-z", 494.0)
+on_wall("bar_self", "club", "-z", 505.4)
+on_wall("bar_self", "club", "-x", 1.4)
+on_wall("bar_self", "club", "+z", 494.8)
+on_wall("record_player", "club", "+x", -4.1)
+on_wall("fridge", "club", "+x", -4.1 + .7 + .1 + .225)
+on_wall("coffee_machine", "club", "+x", 3.95)
+on_wall("trophy", "club", "-x", 5.0)
+on_wall("trash_bin", "club", "+z", 492.525)
+on_wall("tree_mini", "club", "+z", 497.7)
 # 지하 복도 · 영사실은 빈 방(게임에 걸어 들어가는 문 없음)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

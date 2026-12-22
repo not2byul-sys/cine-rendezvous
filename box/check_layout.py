@@ -1,0 +1,38 @@
+# 배치 검사: 같은 층 바닥 물건 겹침 · 벽 관통 · 문 앞 / 계단 입구 / 로비 가운데 통로 막힘. 실행: python3 box/check_layout.py
+import json,math,sys
+import os
+D=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'world')
+R={r['id']:r for r in json.load(open(D+'/rooms.json'))['rooms']}
+C=json.load(open(D+'/catalog.json')); P=json.load(open(D+'/placements.json'))
+def fp(p):
+  c=C[p['kind']];r=p.get('rot',0);w,d=c['w'],c['d']
+  cs,sn=abs(math.cos(r)),abs(math.sin(r));hw=(w*cs+d*sn)/2;hd=(w*sn+d*cs)/2
+  return p['x']-hw,p['x']+hw,p['z']-hd,p['z']+hd
+def cyl_ok(a,b):
+  ca,cb=C[a['kind']],C[b['kind']]
+  if ca['shape']!='cylinder': a,b,ca,cb=b,a,cb,ca
+  if ca['shape']!='cylinder' or cb['shape']=='cylinder': return False
+  r=b.get('rot',0);dx,dz=a['x']-b['x'],a['z']-b['z'];lx=dx*math.cos(r)-dz*math.sin(r);lz=dx*math.sin(r)+dz*math.cos(r)
+  qx=max(-cb['w']/2,min(cb['w']/2,lx));qz=max(-cb['d']/2,min(cb['d']/2,lz));return math.hypot(lx-qx,lz-qz)>=ca['w']/2
+fl=lambda p:R[p['room']]['floor']
+items=[p for p in P if not C[p['kind']]['wall'] and p['kind'] not in('rug','chandelier','chandelier_big','screen')]
+bad=0
+for i,a in enumerate(items):
+  A=fp(a)
+  for b in items[i+1:]:
+    if fl(a)!=fl(b): continue
+    B=fp(b);ox=min(A[1],B[1])-max(A[0],B[0]);oz=min(A[3],B[3])-max(A[2],B[2])
+    if ox>.005 and oz>.005 and not cyl_ok(a,b): print('겹침',a['id'],b['id'],round(ox,2),round(oz,2));bad+=1
+  r=R[a['room']]['rect']
+  if A[0]<r[0]+.1-.005 or A[1]>r[1]-.1+.005 or A[2]<r[2]+.1-.005 or A[3]>r[3]-.1+.005: print('벽 관통',a['id'],[round(v,2) for v in A],r);bad+=1
+print('total',bad)
+Z=[('lobby','로비 가운데 통로',-.8,.8,1.85,17.4),('lobby','계단 입구',6.2,7.6,6.75,7.95),('lobby','1관 문 앞',-1.15,1.15,1.85,2.85),('lobby','살롱 문 앞',-6.31,-4.01,1.85,2.85),('lobby','아지트 문 앞',-7.775,-6.775,2.05,4.95),
+   ('balcony','2관 문 앞',-1.15,1.15,-3.4,-2.4),('balcony','3층 계단 입구',.6,1.8,-3.4,-2.2),('balcony','로비 계단 도착',6.2,7.6,.4,1.65),('lounge','3층 계단 도착',6.3,7.6,-3.4,-2.2),('lounge','루프탑 문 앞',6.6,7.6,-.275,2.025),
+   ('club','출구 문 앞',506.775,507.775,4.95,6.25),('salon','살롱 문 안쪽',-6.31,-4.01,.65,1.65)]
+zb=0
+for room,n,x0,x1,z0,z1 in Z:
+  for p in items:
+    if p['room']!=room: continue
+    A=fp(p)
+    if min(A[1],x1)-max(A[0],x0)>.005 and min(A[3],z1)-max(A[2],z0)>.005: print('통로 막힘',n,p['id']);zb+=1
+print('clear',zb)

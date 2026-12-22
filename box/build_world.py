@@ -527,9 +527,10 @@ cafe_set("lobby", -6.92, 20.8); cafe_set("lobby", 7.39, 20.88)
 catalog["armchair_set"] = C("응접 암체어", .75, .8, .75, anchors=[seat("1", 0, .05, .43)])
 catalog["table_set"] = C("응접 작은 원탁", .5, .55, .5, 'cylinder')
 for cx in (-2.86, 2.86):
-  put("table_set", "lobby", cx, 10.3)
-  for dx in (-1, 1):
-    for dz in (-.42, .42): put("armchair_set", "lobby", cx + dx * .775, 10.3 + dz, face(-dx, 0))
+  with group("armchair"):  # 하나를 옮기면 세트 전체가 함께(12/23 06:22). 원형 소파와 1.3m
+    put("table_set", "lobby", cx, 9.5)
+    for dx in (-1, 1):
+      for dz in (-.42, .42): put("armchair_set", "lobby", cx + dx * .775, 9.5 + dz, face(-dx, 0))
 # 12/23 06:05 · 06:06 참고 사진: 1층 뒷벽 = 포스터·살롱문·램프·1관문·램프·포스터·작은문 순, 2층 뒷벽 = 포스터(작·작·큰)·벽등·2관문·벽등·큰 포스터 2
 catalog["picture_light"] = {**C("그림 조명", .5, .07, .14, wall=True, col=False), "tint": LIGHT}
 catalog["sign_salon"] = C("간판 SALON", 1.3, .32, .04, wall=True, col=False)
@@ -549,6 +550,8 @@ P[:] = [p for p in P if p["id"] != "gallery_045"]  # 같은 자리의 옛 갤러
 for p in P:
   if p["id"] == "plant_small_003": p["z"] = 6.95
   if p["id"] == "clock_046": p["y"] = 3.6
+# 12/23 06:22 「기존의 가죽 소파는 삭제」 = 왼쪽 세트 뒤 초록 가죽 라운지 의자 4개
+P[:] = [p for p in P if p["id"] not in ("chair_lounge_013", "chair_lounge_014", "chair_lounge_015", "chair_lounge_016")]
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

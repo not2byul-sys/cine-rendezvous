@@ -7895,11 +7895,17 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   '마리':'마리 샤르팡티에','바스티앙':'바스티앙 다비드','뤼시앵':'뤼시앵 보네','엘로디':'엘로디 페랭','카미유':'카미유 르루','필리프':'필리프 모렐','오딜':'오딜 바르비에','클로에':'클로에 지라르','에밀 감독':'에밀 로슈 감독','마들렌 할머니':'마들렌 뒤랑 할머니'};
  window.cineFullName=n=>FULL[n]||n;
  window.cineFriends={list,has,fillFace,fullName:window.cineFullName};
- window.cineFriendBtn=(g,bt)=>{try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||has(u.displayName))return '';return bt('actorFriend','','친구가 되고 싶어요')}catch(e){return ''}};
+ /* 12/22 12:06 서인님 기본안(성격별 확률) · 12:57 「거절되면 제거」: 성격 = 이름으로 고정(다정함 80% · 보통 50% · 까칠함 30%). 거절될 때마다 다음 시도 +15%.
+    거절되면 「조금 더 친해져야 해요」 알림 · 그날(한국 시간)은 메뉴에서 제거 → 다음 날 다시 생김 */
+ const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10),NO=()=>J('aic.friendno',{});
+ const temper=nm=>{let h=2166136261;for(const ch of String(nm||'')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return [.8,.5,.3][h%3]};
+ window.cineFriendChance=nm=>Math.min(1,temper(nm)+.15*((NO()[nm]||{}).n||0));
+ window.cineFriendBtn=(g,bt)=>{try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||has(u.displayName))return '';if((NO()[u.displayName]||{}).day===today())return '';return bt('actorFriend','','친구가 되고 싶어요')}catch(e){return ''}};
  const R=['좋아요! 이제 우리 친구예요.','기다리고 있었어요. 앞으로 극장에서 자주 봐요!','물론이죠. 다음 상영 때 같이 봐요.'];
  Object.assign(A,{actorFriend:()=>{const s_=ACTOR_SESSION,g=s_&&s_.target;if(!g||!me||g.userData.friendBusy)return;const n=g.userData.displayName;if(!n||has(n))return;g.userData.friendBusy=1;
   try{sayB(me,'저, 친구가 되고 싶어요!',2.6)}catch(e){}
   setTimeout(()=>{g.userData.friendBusy=0;if(ACTOR_SESSION!==s_||!g.visible)return;try{if(!g.userData.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}
+   if(Math.random()>=cineFriendChance(n)){const N=NO(),r=N[n]||{n:0};r.n=(r.n||0)+1;r.day=today();N[n]=r;W('aic.friendno',N);try{sayB(g,['음… 우리 조금만 더 친해진 다음에요.','아직은 조금 이른 것 같아요. 다음에 또 이야기해요.','고마워요. 그래도 조금 더 알아가고 싶어요.'][Math.random()*3|0],5)}catch(e){}setTimeout(()=>{try{toast('조금 더 친해져야 친구가 될 수 있어요.')}catch(e){}},900);try{showActorMenu(g,true)}catch(e){}return}
    try{sayB(g,R[Math.random()*R.length|0],5)}catch(e){}const L=list();if(!L.some(x=>x.n===n)){L.push({n,t:Date.now()});W('aic.friends',L);fillFace(n)}
    setTimeout(()=>{try{toast(n+'님과 친구가 되었어요 · 수첩 「친구」')}catch(e){}},900);try{showActorMenu(g,true)}catch(e){}},1500)}});
 })();
@@ -8037,12 +8043,13 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
 /* 12/22 05:23 서인님: NPC 대화 메뉴 「같이 앉을래요?」 → 친분이 낮으면(첫 단계의 절반 미만) 「다음에요」, 받아들이면 마주 보는 빈 자리 두 개가 있는 가장 가까운 테이블로 함께 가서 앉음 → 「앉아서 대화하기」로 이어서 대화(메뉴는 그대로) · 팝오버 「다음에 봐요」를 누르면 NPC 가 일어나 다시 거닐음 */
 (function(){try{
  const ok=g=>{const u=g&&g.userData;if(!u||u.remote||!u.displayName||g===me)return false;if(u.staff||u.counterStaff||u.trayVendor||u.buff||u.hnpc||u.static)return false;const z=curZone(g);return z&&z[0]!=='H'};
- window.cineSitBtn=(g,bt)=>ok(g)&&!g.userData.sitMate?bt('actorSitTogether','','같이 앉을래요?'):'';
+ const sitNo=g=>{try{return (JSON.parse(localStorage.getItem('aic.sitno'))||{})[g.userData.displayName]===new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}catch(e){return false}}/* 12/22 12:57 서인님: 거절되면 메뉴에서 제거 — 한국 시간 그날 하루 */;
+ window.cineSitBtn=(g,bt)=>ok(g)&&!g.userData.sitMate&&!sitNo(g)&&g.userData.sitNoSes!==ACTOR_SESSION?bt('actorSitTogether','','같이 앉을래요?'):'';
  const pair=()=>{const T=window.cineTables||[],z=curZone(me);let best=null;for(const t of T){if(t.zone!==z)continue;/* 빈 자리가 모자라면 그 테이블에 혼자 앉아 쉬던 NPC 가 자리를 비켜 줌(사람 · 직원 · 같이 앉은 NPC 는 그대로) */const movable=c=>c&&c!==me&&!c.userData.remote&&!c.userData.sitMate&&!c.userData.static&&!c.userData.staff&&!c.userData.counterStaff;const fr=t.sps.filter(s=>!s.npcClaim&&(!s.taken||movable(s.taken)));if(fr.length<2)continue;let pb=null;for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){const d=Math.hypot(fr[i].x-fr[j].x,fr[i].z-fr[j].z),busy=(fr[i].taken?1:0)+(fr[j].taken?1:0),face=Math.abs(Math.atan2(Math.sin(fr[i].rot-fr[j].rot),Math.cos(fr[i].rot-fr[j].rot)))>2.3/* 서로 마주 보는 두 자리 */;if(!face)continue;if(!pb||busy<pb.busy||busy===pb.busy&&d>pb.d)pb={a:fr[i],b:fr[j],d,busy}}if(!pb)continue;const dm=Math.hypot(t.x-me.position.x,t.z-me.position.z)+pb.busy*6;if(!best||dm<best.dm)best={...pb,dm}}return best};
  A.actorSitTogether=()=>{const g=ACTOR_SESSION&&ACTOR_SESSION.target;if(!ok(g)||!me)return;try{sayB(me,'같이 앉을래요?',2.4)}catch(e){}
   setTimeout(()=>{let p=0,S1=10;try{p=QA50AFF.pts(g.userData.displayName);S1=QA50AFF.S1||10}catch(e){}
-   if(p<S1/2){try{sayB(g,'다음에요. 조금 더 친해지면 같이 앉아요.',5)}catch(e){}return}
-   const pr=pair();if(!pr){try{sayB(g,'지금은 빈 테이블이 없네요. 다음에 같이 앉아요.',5)}catch(e){}return}
+   if(p<S1/2){try{sayB(g,'다음에요. 조금 더 친해지면 같이 앉아요.',5)}catch(e){}try{const N=JSON.parse(localStorage.getItem('aic.sitno'))||{};N[g.userData.displayName]=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);localStorage.setItem('aic.sitno',JSON.stringify(N))}catch(e){}try{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)}catch(e){}return}
+   const pr=pair();if(!pr){try{sayB(g,'지금은 빈 테이블이 없네요. 다음에 같이 앉아요.',5)}catch(e){}g.userData.sitNoSes=ACTOR_SESSION/* 빈 테이블이 없을 때는 이번 대화에서만 제거 */;try{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)}catch(e){}return}
    try{sayB(g,'좋아요, 같이 앉아요!',4)}catch(e){}const ab=[pr.a,pr.b].sort((x,y)=>Math.hypot(x.x-me.position.x,x.z-me.position.z)-Math.hypot(y.x-me.position.x,y.z-me.position.z)),mine=ab[0],hers=ab[1];
    [mine,hers].forEach(s=>{const o=s.taken;if(o&&o!==me&&o!==g){try{standUp(o)}catch(e){}o.userData.roamNext=(o.userData._tNow||0)+1}});const u=g.userData;u.sitMate=1;u.giftPauseUntil=1e12/* 같이 앉아 있는 동안 혼자 거닐지 않음 */;u.roamActive=false;u.path=[];u.after=null;hers.npcClaim=g;
    try{dismissActor()}catch(e){}try{if(me.userData.seat)standUp(me,true)}catch(e){}goSit(mine);

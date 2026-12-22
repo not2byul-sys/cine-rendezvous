@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""매점(CONFISERIE) 뒤 장식장 + 앞 카운터 → box/models/bar_snack.glb
+12/23 08:15: Tripo 내보내기가 유료라 코드로 제작. 모양 = 파츠 1·2번 그림, 재질 = 첨부 텍스처 3종 + 1번 그림의 간판.
+상자 3.4 × 2.8 × 2.0 m, 손님 쪽(앞) = -Z. 화면 왼쪽 = +X."""
+import numpy as np, trimesh
+from PIL import Image
+from trimesh.visual import TextureVisuals
+from trimesh.visual.material import PBRMaterial
+
+SRC = 'box/models/confiserie/'
+PARTS = {}  # 재질 이름 -> (꼭짓점, uv, 면)
+
+
+def tri(mat, p, uv):
+    v, u, f = PARTS.setdefault(mat, ([], [], []))
+    n = len(v)
+    v.extend(p); u.extend(uv)
+    f.extend([[n, n + i, n + i + 1] for i in range(1, len(p) - 1)])
+
+
+TILE = {'walnut': .9, 'walnut_dark': .9, 'walnut_light': .9, 'marble': 1.2, 'brass': .4, 'cream': 1.2, 'globe': 1.0, 'glass': 1.0}
+
+
+def quad(mat, pts):
+    """밖에서 볼 때 반시계 순서의 네 점. UV = 면 위의 실제 길이(나뭇결 세로)."""
+    a, b, c, d = map(np.array, pts)
+    n = np.abs(np.cross(b - a, d - a))
+    i, j = (2, 1) if n[0] >= n[1] and n[0] >= n[2] else (0, 2) if n[1] >= n[2] else (0, 1)
+    t = TILE[mat]
+    tri(mat, [a, b, c, d], [[q[i] / t, q[j] / t] for q in (a, b, c, d)])
+
+
+def box(mat, x0, x1, y0, y1, z0, z1):
+    quad(mat, [(x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0)])  # 앞(-Z)
+    quad(mat, [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)])  # 뒤
+    quad(mat, [(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)])  # -X
+    quad(mat, [(x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1)])  # +X
+    quad(mat, [(x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0)])  # 위
+    quad(mat, [(x0, y0, z1), (x0, y0, z0), (x1, y0, z0), (x1, y0, z1)])  # 아래
+
+
+def slab(mat, x0, x1, y0, y1, z0, z1, r):
+    """앞 양 모서리가 둥근 판."""
+    pts = [(x0, z1)]
+    for cx, a0 in ((x0 + r, 180), (x1 - r, 270)):
+        for a in np.radians(np.linspace(a0, a0 + 90, 9)):
+            pts.append((cx + r * np.cos(a), z0 + r + r * np.sin(a)))
+    pts.append((x1, z1))
+    s = 0.0
+    for (ax, az), (bx, bz) in zip(pts, pts[1:] + pts[:1]):
+        L = np.hypot(bx - ax, bz - az); t = TILE[mat]
+        tri(mat, [(bx, y0, bz), (ax, y0, az), (ax, y1, az), (bx, y1, bz)],
+            [[(s + L) / t, y0 / t], [s / t, y0 / t], [s / t, y1 / t], [(s + L) / t, y1 / t]])
+        s += L
+    t = TILE[mat]
+    top = [(x, y1, z) for x, z in pts][::-1]
+    tri(mat, top, [[p[0] / t, p[2] / t] for p in top])
+    bot = [(x, y0, z) for x, z in pts]
+    tri(mat, bot, [[p[0] / t, p[2] / t] for p in bot])
+
+
+def frame(x0, x1, y0, y1, z, w=.035, d=.018, mat='walnut_light'):
+    """앞면(z)에 붙는 몰딩 액자."""
+    box(mat, x0, x1, y1 - w, y1, z - d, z)
+    box(mat, x0, x1, y0, y0 + w, z - d, z)
+    box(mat, x0, x0 + w, y0 + w, y1 - w, z - d, z)
+    box(mat, x1 - w, x1, y0 + w, y1 - w, z - d, z)
+
+
+def ball(mat, c, r, ry=None):
+    ry = ry or r
+    lat, lon = np.radians(np.linspace(-90, 90, 9)), np.radians(np.linspace(0, 360, 17))
+    P = lambda a, b: (c[0] + r * np.cos(a) * np.sin(b), c[1] + ry * np.sin(a), c[2] - r * np.cos(a) * np.cos(b))
+    for a0, a1 in zip(lat, lat[1:]):
+        for b0, b1 in zip(lon, lon[1:]):
+            tri(mat, [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)][::-1], [[0, 0]] * 4)
+
+
+# ───── 뒤 장식장 (z .45 ~ 1.0) ─────
+F, B = .47, 1.0
+slab('brass', -1.68, 1.68, 0, .09, F - .02, B, .10)
+slab('walnut', -1.65, 1.65, .09, .87, F, B, .09)
+slab('marble', -1.70, 1.70, .87, .94, .45, B, .11)
+for x0, x1 in ((-1.55, -.86), (-.66, .66), (.86, 1.55)):
+    frame(x0, x1, .18, .78, F)
+    frame(x0 + .08, x1 - .08, .26, .70, F, w=.02, d=.01)
+for x in (-.76, .76):
+    box('walnut', x - .06, x + .06, .09, .87, F - .03, F)
+    box('brass', x - .045, x + .045, .76, .85, F - .042, F - .03)
+# 위 선반장
+box('walnut_dark', -1.62, 1.62, .94, 2.37, .93, B)
+for x in (-1.58, -.76, .76, 1.58):
+    box('walnut', x - .06, x + .06, .94, 2.37, .60, .93)
+    box('walnut', x - .075, x + .075, .94, 1.02, .585, .93)
+    for dx in (-.025, .025):  # 기둥 홈
+        box('walnut_dark', x + dx - .006, x + dx + .006, 1.08, 2.18, .597, .60)
+    box('brass', x - .045, x + .045, 2.22, 2.31, .588, .60)
+for y in (1.21, 1.59, 1.98):
+    box('walnut', -1.52, 1.52, y - .022, y + .022, .64, .93)
+for x0, x1 in ((-1.52, -.82), (-.70, .70), (.82, 1.52)):  # 아치 모서리
+    for side, x in ((1, x0), (-1, x1)):
+        R = .14
+        for a0, a1 in zip(np.linspace(0, 90, 7), np.linspace(0, 90, 7)[1:]):
+            q = lambda a: (x + side * R * (1 - np.cos(np.radians(a))), 2.37 - R * (1 - np.sin(np.radians(a))), .62)
+            p = [(x, 2.37, .62), q(a0), q(a1)]
+            tri('walnut', p if side < 0 else p[::-1], [[v[0] / .9, v[1] / .9] for v in (p if side < 0 else p[::-1])])
+box('walnut', -1.64, 1.64, 2.37, 2.49, .57, B)
+box('walnut', -1.70, 1.70, 2.49, 2.54, .52, B)
+box('walnut', -1.66, 1.66, 2.54, 2.58, .55, B)
+# 간판
+box('walnut', -.80, .80, 2.37, 2.65, .50, .60)
+box('walnut', -.86, .86, 2.65, 2.69, .47, .62)
+W, H = .72, .253
+tri('sign', [(W, 2.39, .494), (-W, 2.39, .494), (-W, 2.39 + H, .494), (W, 2.39 + H, .494)], [[0, 0], [1, 0], [1, 1], [0, 1]])
+# 둥근 등 2개
+for x in (-1.22, 1.22):
+    box('brass', x - .055, x + .055, 2.58, 2.605, .63, .74)
+    box('brass', x - .016, x + .016, 2.605, 2.66, .669, .701)
+    ball('globe', (x, 2.73, .685), .07)
+
+# ───── 앞 카운터 (z -1.0 ~ -.45) ─────
+f, b = -.98, -.45
+slab('brass', -1.69, 1.69, 0, .11, -.99, b, .20)
+for s in (-1, 1):  # 양 끝 둥근 장
+    x0, x1 = sorted((s * 1.13, s * 1.66))
+    pts_r = .18
+    slab('walnut', x0, x1, .11, .80, f, b, pts_r if s else .0)
+    frame(min(s * 1.19, s * 1.49), max(s * 1.19, s * 1.49), .20, .70, f)
+    box('walnut', s * 1.13 - .05, s * 1.13 + .05, .11, .80, f - .02, f)
+    box('brass', s * 1.13 - .035, s * 1.13 + .035, .70, .78, f - .032, f - .02)
+# 가운데 아래 패널
+box('walnut', -1.13, 1.13, .11, .42, f + .02, b)
+for x0, x1 in ((-1.04, -.05), (.05, 1.04)):
+    frame(x0, x1, .17, .36, f + .02, w=.028)
+# 유리 진열장 4칸
+box('cream', -1.13, 1.13, .42, .80, -.56, b)
+box('marble', -1.13, 1.13, .42, .44, -.95, -.56)
+for x in np.linspace(-1.11, 1.11, 5):
+    box('brass', x - .014, x + .014, .44, .80, -.96, -.935)
+    box('brass', x - .008, x + .008, .44, .80, -.935, -.56)
+for y in (.425, .775):
+    box('brass', -1.13, 1.13, y, y + .022, -.965, -.935)
+box('glass', -1.11, 1.11, .598, .606, -.925, -.57)  # 유리 선반
+slab('marble', -1.70, 1.70, .80, .88, -1.0, b + .02, .22)
+
+
+def img(name):
+    return Image.open(SRC + name + '.jpg')
+
+
+def flat(rgb):
+    return Image.new('RGB', (8, 8), rgb)
+
+
+TEX = {'walnut': img('walnut-wood'), 'walnut_dark': Image.eval(img('walnut-wood'), lambda v: int(v * .68)),
+       'walnut_light': Image.eval(img('walnut-wood'), lambda v: min(255, int(v * 1.45))),
+       'marble': img('cream-marble'), 'brass': img('brushed-brass'), 'sign': img('sign'),
+       'cream': flat((226, 214, 190)), 'globe': flat((255, 236, 196)), 'glass': flat((214, 228, 228))}
+scene = trimesh.Scene()
+for name, (v, u, faces) in PARTS.items():
+    m = PBRMaterial(name=name, baseColorTexture=TEX[name], metallicFactor=0.0, roughnessFactor=.8,
+                    emissiveFactor=[.55, .45, .3] if name == 'globe' else [.28, .28, .28] if name.startswith(('walnut', 'brass')) else None,
+                    emissiveTexture=TEX[name] if name.startswith(('walnut', 'brass')) else None,
+                    baseColorFactor=[255, 255, 255, 60] if name == 'glass' else None,
+                    alphaMode='BLEND' if name == 'glass' else None)
+    g = trimesh.Trimesh(vertices=np.array(v), faces=np.array(faces), visual=TextureVisuals(uv=np.array(u), material=m), process=False)
+    g.vertex_normals  # 면마다 따로인 꼭짓점이라 각진 음영
+    scene.add_geometry(g, geom_name=name)
+scene.export('box/models/bar_snack.glb', include_normals=True)
+print(scene.bounds.round(3).tolist(), sum(len(p[2]) for p in PARTS.values()), '면')

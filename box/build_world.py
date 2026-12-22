@@ -93,7 +93,7 @@ catalog = {
   "table_cafe":     C("카페 원탁", .60, .75, .60, 'cylinder'),
   "table_coffee":   C("커피 테이블", 1.2, .45, .6),
   "table_oval":     C("타원 테이블", 1.1, .45, 2.0),
-  "chair_lounge":   C("라운지 체어(그레테 잘크)", .71, .75, .80, anchors=[seat("1", 0, .05, .40)]),
+  "chair_lounge":   C("라운지 체어(그레테 잘크)", .70, .83, .80, anchors=[seat("1", 0, .05, .40)]),
   # 12/22 23:36 서인님 「3D 교체 기준 — 상자 = 3D 모델 전체를 감싸는 크기(게임 실측)」로 고친 것: 원형 소파 · 트리 · 부스 3 · 샹들리에 · 벽등 · 화분 · 스탠드 · 냉장고
   "sofa_round":     C("원형 소파", 1.74, 1.1, 1.74, 'cylinder', anchors=[seat(str(i), r2(.72 * __import__('math').sin(i * 1.0472)), r2(.72 * __import__('math').cos(i * 1.0472)), .42, r2(i * 1.0472 + 3.1416)) for i in range(6)]),
   "sofa_chester3":  C("체스터필드 3인 소파", 2.1, .78, .9, anchors=[seat(str(i), x, .05, .45) for i, x in enumerate((-.65, 0, .65))]),

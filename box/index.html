@@ -416,7 +416,7 @@ const PI = Math.PI, SWAP = {
   booth_ticket: { glb: 'billetterie_v2', turn: PI }, tree_xmas: { prop: 'tree_xmas', file: 'tree', turn: PI / 2 }, sofa_round: { glb: 'borne', turn: 0 },
   wall_lamp: { glb: 'sconce', turn: PI, mount: 'wall' }, chandelier: { glb: 'chandelier', turn: 0, mount: 'ceil' }, chandelier_big: { glb: 'chandelier', turn: 0, mount: 'ceil' },
   sofa_chester3: { prop: 'sofa_chester3', turn: PI / 2 }, sofa_chester1: { prop: 'sofa_chester1', turn: 0 }, phone_booth: { prop: 'phone_booth', turn: PI / 2 },
-  chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI }, plant_large: { prop: 'plant_large', turn: 0 }, plant_small: { prop: 'plant_small', turn: 0 } };
+  chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI, stretch: true }, plant_large: { prop: 'plant_large', turn: 0 }, plant_small: { prop: 'plant_small', turn: 0 } };
 const INFO = window.__swap = {};
 const note = (t, bad) => document.getElementById('check').insertAdjacentHTML('beforeend', `<div${bad ? ' class="bad"' : ''}>${t}</div>`);
 const phong = new Map(), gameLook = root => { root.traverse(m => { if (!m.isMesh) return; const one = x => { if (!x.isMeshStandardMaterial) return x; if (!phong.has(x)) { if (x.map) x.map.encoding = THREE.LinearEncoding; if (x.emissiveMap) x.emissiveMap.encoding = THREE.LinearEncoding;
@@ -434,7 +434,8 @@ DRESS = it => { const t = it.p.room === 'lobby' && TPL[it.p.kind]; if (!t) retur
 const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
     const src = def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
-    const { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, rotY: def.turn });
+    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, rotY: def.turn });
+    if (def.stretch) { const g = new THREE.Group(); g.add(fix); g.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); fix = g; size = new THREE.Vector3(c.w, c.h, c.d) } /* 너비 · 깊이 · 높이를 각각 상자에 맞춤(바닥 가운데 기준) */
     TPL[k] = { fix, size, def }; INFO[k] = { file: def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
     ITEMS.filter(i => i.p.kind === k).forEach(DRESS) } catch (e) { console.error(k, e); note(`✗ ${k} 게임 모델을 읽지 못함`, true) } })).then(() => { note(`✓ 로비 1층 게임 모델 ${Object.keys(INFO).length}종 교체`); loadDone.swap() });
 

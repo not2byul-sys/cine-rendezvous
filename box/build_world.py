@@ -374,15 +374,15 @@ on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
 
 # ---------- 3층 라운지 꾸밈(안쪽 x ±10.14 · z -3.4..2.54 / 루프탑 문 x -1.15..1.15) · 12/23 01:43 「와인바를 3층으로 · 라운지 꾸며줘」 ----------
 # 서쪽 = 와인바(살롱에서 이동), 가운데 = 원탁 · 원형 소파, 동쪽 = 소파 좌석
-BX = -5.6
+BX = -2.6                                                        # 12/23 01:57 「올라갔을 때 너무 좁아」: 계단 도착 쪽(서쪽 x < -3.5)을 비움
 with group("lounge_bar"):
   put("wine_bar", "lounge", BX, -1.9, FACE["+z"])
   for dx in (-.95, -.32, .32, .95): put("bar_stool", "lounge", BX + dx, -1.31)
   for dx in (-.8, 0, .8): put("pendant_bar_low", "lounge", BX + dx, -1.9, y=F3 + 2.96 - .4)
 on_wall("wine_rack", "lounge", "-z", BX)
 on_wall("wine_fridge", "lounge", "-z", BX + 1.65)
-put("table_high", "lounge", -3.3, .9)
-on_wall("record_player", "lounge", "+z", BX)
+put("table_high", "lounge", .35, -1.7)
+on_wall("record_player", "lounge", "+z", 1.9)
 with group("lounge_seat_e"):
   on_wall("sofa_chester3", "lounge", "+x", -.2)
   put("table_coffee", "lounge", 8.24, -.2, FACE["+x"])
@@ -413,6 +413,8 @@ for i, (room, x, z) in UM.items():
   BY[i].update(room=room, x=r2(x), z=r2(z))
 
 BY[next(p["id"] for p in P if p["kind"] == "bookcase" and p["room"] == "lounge")].update(x=-3.9, z=r2(RZ - WT - GAP - .175), rot=r2(FACE["-z"]))  # 계단 구멍 자리라 루프탑 쪽 벽으로
+
+BY["plant_large_094"].update(x=5.3, z=r2(RZ - WT - GAP - .5))  # 3층 계단 도착 자리를 비움 → 루프탑 쪽 벽
 
 # ---------- 구조물(3D 교체 가능 목록) · 12/22 23:36 서인님 「벽 · 바닥 · 천장 / 문짝 · 문틀(3.3m) / 계단 본체(폭 2.2m) / 2층 난간」 ----------
 # struct 가 붙은 종류는 /box/ 에서 박스로 그리지 않음(벽 · 바닥 · 계단은 방 목록에서 코드가 그림). 같은 이름의 GLB 가 models/ 에 오면 그 자리 코드 모양을 숨기고 GLB 로 바꿈. 충돌은 계속 코드 판정 사용

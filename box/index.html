@@ -268,6 +268,7 @@ function hallCam(r) {
 function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
 function updCam() { const hr = hallRoom(); hallLight(!!hr); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
   ITEMS.forEach(i => { if (!/^(pendant|chandelier)/.test(i.p.kind)) return; if (i.swap) { i.swap.visible = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) >= 2.2; return } if (i.m.material.opacity === 0) return; const near = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) < 2.2; i.m.material.opacity = near ? .06 : .5; i.m.children[0].visible = !near }); /* 카메라 가까이 매달린 조명은 거의 숨김 */
+  if (LCEIL) LCEIL.visible = C.position.y < 8.5 && pos.y < 8.5 && !hr && (groups.ceiling || []).some(q => q.visible);
   SLABS.forEach(s => { const above = s.y > (CLIMB ? CLIMB.w.y : pos.y) + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? (HVIEW ? 0 : .15) : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
 function orbitCam() { tgt.set(P.position.x, camTargetY(), P.position.z); cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
   const hits = COL.filter(c => c.mesh && c.kind === 'box').map(c => c.mesh).concat(ITEMS.filter(i => i.col).map(i => i.m));
@@ -450,6 +451,24 @@ const shelfGot = fetch('models/game/props.json').then(r => r.json()).then(j => {
   src.updateMatrixWorld(true); const b = vbox(src), s = D.d.w / (b.max.x - b.min.x), hold = new THREE.Group(), m = src.clone(true); hold.scale.setScalar(s); m.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -b.min.z); hold.add(m); hold.position.set(0, -D.d.h / 2, .02); D.g.add(hold);
   const lm = D.ls[0].children[0]; tag(hold, lm.userData.info, lm); lm.material = clearBox(); lm.children[0].visible = false;
   D.slide = k => { hold.position.x = -k * 2.75 * s }; const sz = b.getSize(new THREE.Vector3()).multiplyScalar(s); INFO.bookcase = { file: '게임 코드', size: sz.toArray().map(v => +v.toFixed(2)) }; loadDone.shelf() });
+/* 로비 벽 = 게임 벽 텍스처(크림 석고 + 마호가니 징두리)를 벽 상자에 입힘(모델링 없음). 징두리 높이 1.2m · 가로 한 장 = 4.3m×.875 */
+new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.png', tx => { tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+  const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .22 }), WH = 1.2, V = .305, T = 4.3 * .875;
+  (groups.wall || []).forEach(m => { const id = m.userData.info.room; if (id !== 'lobby' && id !== 'balcony') return; const { w, h, d } = m.userData.info, base = ROOM[id].floor, lo = m.position.y - h / 2, cut = base + WH, split = cut > lo + .01 && cut < lo + h - .01;
+    const g = new THREE.BoxGeometry(w, h, d, 1, split ? 2 : 1, 1), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
+    if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i) + m.position.y - base, along = Math.abs(n.getX(i)) > .5 ? p.getZ(i) + m.position.z : p.getX(i) + m.position.x; uv.setXY(i, along / T, y <= WH + 1e-4 ? Math.max(0, y) / WH * V : .34 + Math.min(1, (y - WH) / 7.8) * .64) }
+    m.geometry = g; m.material = mat; m.children.forEach(c => c.visible = false) }) });
+/* 로비 천장 = 게임 우물천장(lobby_ceiling.glb)을 로비 크기에 맞춤. 윗면 = 9.0m. 카메라가 천장 위로 올라가면 숨김 */
+let LCEIL = null;
+loadGlb('lobby_ceiling').then(src => { const m = src.clone(true), b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), x1 = ROOM.lobby.rect[1], z0 = ROOM.balcony.rect[2], z1 = ROOM.lobby.rect[3];
+  m.position.set(-c.x, -b.max.y, -c.z); const g = new THREE.Group(); g.add(m); g.scale.set(2 * x1 / sz.x, .875, (z1 - z0) / sz.z); g.position.set(0, 8.89, (z0 + z1) / 2); /* 3층 바닥판(8.9~9.0) 바로 아래 */
+  m.traverse(o => { o.userData.deco = true; if (o.isMesh) [].concat(o.material).forEach(x => { if (x.emissive) { x.emissive.copy(x.color); x.emissiveIntensity = .45 } }) }); S.add(g); LCEIL = g;
+  ['lobby', 'balcony'].forEach(id => (groups.ceiling || []).filter(q => q.userData.info.room === id).forEach(q => { q.material = new THREE.MeshBasicMaterial({ visible: false }); q.children.forEach(k => k.visible = false) }));
+  /* 2층 바닥 아랫면 = 1층에서 보면 천장 → 벽 그림의 크림 석고 부분 */
+  new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.png', tx => SLABS.filter(q => q.kind === 'floor' && q.mesh.userData.info.room === 'balcony').forEach(q => { const map = tx.clone(); map.wrapS = THREE.RepeatWrapping; map.repeat.set((q.x1 - q.x0) / (4.3 * .875), .6); map.offset.set(0, .36); map.needsUpdate = true;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .25 })); p.rotation.x = Math.PI / 2; p.position.set((q.x0 + q.x1) / 2, q.y - .103, (q.z0 + q.z1) / 2); p.userData.deco = true; S.add(p) }));
+  note('✓ 로비 천장 · 벽 이미지') }).catch(e => { console.error(e); note('✗ 로비 천장을 읽지 못함', true) });
 /* 1관 영사실(아지트 동쪽 벽 문): 게임에서 뽑은 방 안 모양 · 영사기사 · 문을 게임×.875 로. 벽 · 바닥 박스는 그대로, 바닥엔 게임 바닥 재질 */
 fetch('models/game/props.json').then(r => r.json()).then(j => { const all = new THREE.ObjectLoader().parse(j), get = n => { const o = all.getObjectByName(n).clone(true); o.traverse(m => m.layers.set(0)); return o }; /* 게임이 숨김용으로 옮긴 레이어를 되돌림 */
   const room = get('cabine'); room.scale.set(HG * .982, HG, HG * .982); /* 벽면이 박스 벽 안쪽에 보이게 */ room.position.set(700, .002, 0); tag(room, { name: '1관 영사실', w: 7.35, h: 3.15, d: 5.95 }); S.add(room);

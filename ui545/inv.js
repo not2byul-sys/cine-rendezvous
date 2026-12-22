@@ -61,12 +61,13 @@ const noteOn=()=>true;U.noteOn=noteOn;
 const giftAskKey='aic.giftRegistrationPrompt';
 const registered=()=>!!J('aic.acct',null);
 const armGiftRegistration=()=>{if(!registered()&&!J(giftAskKey,null))W(giftAskKey,'pending')};
-function onBagClose(reason){
+/* 12/22 10:45 서인님: 가방 · 수첩 · 수집함을 처음 열었다 닫을 때(곳마다 한 번) 아이디를 등록하지 않았으면 바로 등록 창(아이디 · 비밀번호 입력)을 띄움 — 이전 「선물 받은 뒤 가방 닫을 때」 안내(onBagClose)를 이것으로 교체 */
+function onInvClose(k){return reason=>{
  if(U.previewOnly)return;
- if(!['close','escape','backdrop'].includes(reason)||registered()||J(giftAskKey,null)!=='pending')return;
- W(giftAskKey,'shown');safe(()=>localStorage.setItem('aic.saveAsked','1'));
- modal.open({notice:true,title:'가방의 아이템이 사라질 수 있어요',description:'아이디를 등록하고 수집한 아이템을 안전하게 보관하세요.',buttons:[{label:'괜찮아요',cancel:true},{label:'아이디 등록하기',primary:true,onClick:()=>{modal.close('register');safe(()=>A.qa341new());return false}}]});
-}
+ if(!['close','escape','backdrop'].includes(reason)||registered())return;
+ const key='aic.regAsk.'+k;if(J(key,null))return;W(key,1);W(giftAskKey,'shown');
+ setTimeout(()=>safe(()=>window.QA341.form('new',null,{title:'아이템이 사라질 수 있어요.',desc:'지금 아이디를 등록하지 않으면 기록을 지울 때\n가방 속 아이템이 사라져요.',cancel:'괜찮아요',ok:'등록할게요',quiet:1})),260);
+}}
 /* 12/11: 선물하기 = 가방 모달을 그대로 쓰는 선택 모드. 별도 선물 모달 없음.
    줄 수 있는 것(운영 qa295Items 스냅샷)을 가방 Slot 으로 보여 주고, 하나 고르면 하단 「선물하기」가 켜진다. 건네는 처리는 운영 콜백(choose) 그대로. */
 let gift=null;
@@ -127,7 +128,7 @@ function render(focusTab){
   if(tab==='found'){const tot=safe(()=>window.cineDiscover.total,9);for(let i=0;i<Math.max(0,tot-arr.filter(x=>x.disc).length);i++){const s=E('div','iv-item iv-locked cine-slot');s.dataset.state='default';s.setAttribute('aria-label','아직 발견하지 않은 순간');const pic=E('div','iv-image cine-slot__media cine-special-media');pic.dataset.kind='card-front';pic.append(E('span','','?'));s.append(pic);grid.append(s)}}
   if(tab==='people'/* 12/22 03:15 서인님: 수첩의 영화 카드는 개수가 정해진 카드가 아니라 물음표 자리 없음 */){for(let i=0;i<Math.max(0,data.cardSlots()-arr.length);i++){const s=E('div','iv-item iv-locked cine-slot');s.dataset.state='default';s.setAttribute('aria-label','아직 획득하지 않은 카드');const pic=E('div','iv-image cine-slot__media cine-special-media');pic.dataset.kind='card-front';pic.append(E('span','','?'));s.append(pic);grid.append(s)}}
   content.append(grid);}
- modal.open({reuse:true,listPattern:'inventory',title:titleMap[kind],content:root,buttons:[],onClose:kind==='bag'?onBagClose:undefined});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
+ modal.open({reuse:true,listPattern:'inventory',title:titleMap[kind],content:root,buttons:[],onClose:['bag','notebook','diary'].includes(kind)?onInvClose(kind):undefined});if(focusTab)safe(()=>tabs.querySelector('[aria-selected=true]').focus({preventScroll:true}))}
 function emptyState(key){const box=E('div','iv-empty cine-empty');box.append(E('p','',emptyMap[key]));return box}
 /* 12/22 03:14: 공통 카드 앞면(Figma Rev04 card-front · special-list.css). 그림 칸 = 저장된 카드 이미지의 그림 부분만(370×520 중 x21 · y60 · 328×343) */
 function cardFront(m,src){const f=E('div','cine-special-media__card-front'),h=E('div','cine-special-media__card-header'),hd=E('div','cine-special-media__card-heading');hd.append(E('span','cine-special-media__serial',m.code),E('span','cine-special-media__card-name',m.name));h.append(hd,E('span','cine-special-media__stars',m.stars));

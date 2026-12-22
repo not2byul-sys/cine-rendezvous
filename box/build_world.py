@@ -40,9 +40,10 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_club_in": [506.5, F1, 4.7, -1.57], "portal_lobby_from_club": [-6.4, F1, 3.5, 1.57],
 }
 # ---------- 계단: 경사로 + 윗방 바닥 구멍 ----------
+# 12/22 22:24 서인님 「경사 가파르게, 바닥 면적 30% 줄이기」: 폭 그대로 · 길이 ×0.7 (로비 5.0 → 3.5m, 2→3층 4.5 → 3.15m). 위 끝(도착 자리)은 그대로, 아래 끝을 당김
 stairs = [
-  {"id": "stair_lobby_balcony",  "from": "lobby",   "to": "balcony", "x0": 6.2, "x1": 7.6, "lo": 6.75, "hi": 1.75, "y0": F1, "y1": F2},
-  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "axis": "x", "z0": -3.4, "z1": -2.2, "lo": 1.8, "hi": 6.3, "y0": F2, "y1": F3},  # 2층 뒷벽을 따라 동쪽으로 오름 → 3층 라운지 안에 도착
+  {"id": "stair_lobby_balcony",  "from": "lobby",   "to": "balcony", "x0": 6.2, "x1": 7.6, "lo": 5.25, "hi": 1.75, "y0": F1, "y1": F2},
+  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "axis": "x", "z0": -3.4, "z1": -2.2, "lo": 3.15, "hi": 6.3, "y0": F2, "y1": F3},  # 2층 뒷벽을 따라 동쪽으로 오름 → 3층 라운지 안에 도착
 ]
 
 # ---------- 물건 종류: 실제 치수(m) · 모양 · 충돌 · 표시점(물건 기준 상대 좌표, 앞 = -Z) ----------
@@ -93,8 +94,8 @@ catalog = {
   "video_shelf":    C("비디오 선반", 2.6, 1.6, .5, anchors=[act("video", "video_pick", 0, -.8)]),
   "railing":        C("난간", .05, 1.1, .05, col=True),
   # 계단 난간(3D로 교체할 물건): 크기 = 두께 · (오르는 높이 + 난간 높이 0.9) · 계단 길이. 앞(-Z) 쪽이 위층. 충돌은 계단 옆벽이 맡음
-  "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 5.0, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
-  "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 4.5, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
+  "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
+  "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 3.15, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
 }
 for k, v in catalog.items():
   v["model"] = f"models/{k}.glb"
@@ -153,7 +154,7 @@ for s, cx in ((-1, -2.3),):                                                     
     put("chair_lounge", "lobby", cx - .95, z, FACE["+x"]); put("chair_lounge", "lobby", cx + .95, z, FACE["-x"])
 for x in (-2.2, 2.2): put("sofa_round", "lobby", x, 10.0)                       # 가운데 통로 양옆 대칭
 cafe_set("lobby", -4.3, 16.54); cafe_set("lobby", 4.6, 16.49)
-on_wall("bar_cafe", "lobby", "+x", 9.8, back=1.0, note="계단 입구(z 6.75~8.0) 비움 · 뒤 직원 통로 1m")
+on_wall("bar_cafe", "lobby", "+x", 9.8, back=1.0, note="계단 입구(z 5.25~6.45) 비움 · 뒤 직원 통로 1m")
 on_wall("bar_snack", "lobby", "+x", 13.98, back=1.0)
 on_wall("trash_bin", "lobby", "+x", 16.2)
 on_wall("plant_large", "lobby", "+x", 17.4 - GAP - .3)
@@ -194,8 +195,8 @@ for s in ("-x", "+x"): on_wall("wall_lamp", "balcony", s, -1.75, y=7.0)
 
 # ── 계단 난간: 열린 쪽(벽 없는 쪽)에만. 계단 옆벽 위에 얹힘
 on_rail = lambda kind, room, x, z, rot: put(kind, room, x, z, rot, note="계단 옆벽 위")
-on_rail("rail_stair_lobby", "lobby", 6.2 - .05, (6.75 + 1.75) / 2, FACE["-z"])           # 로비 계단 서쪽(방 쪽). 동쪽은 벽
-on_rail("rail_stair_lounge", "balcony", (1.8 + 6.3) / 2, -2.2 + .05, FACE["+x"])        # 2층→3층 계단 북쪽(방 쪽). 남쪽은 벽
+on_rail("rail_stair_lobby", "lobby", 6.2 - .05, (5.25 + 1.75) / 2, FACE["-z"])           # 로비 계단 서쪽(방 쪽). 동쪽은 벽
+on_rail("rail_stair_lounge", "balcony", (3.15 + 6.3) / 2, -2.2 + .05, FACE["+x"])        # 2층→3층 계단 북쪽(방 쪽). 남쪽은 벽
 
 # ── 3층 라운지 · 루프탑
 cafe_set("lounge", 5.12, -0.44, TRI)

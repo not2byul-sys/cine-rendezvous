@@ -6,6 +6,7 @@
 <title>씨네 랑데부 · 박스 공간</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
+  canvas{touch-action:none}
   #ui{position:fixed;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px)}
   #ui button,#ui label{padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer}
   #ui button.on{background:#222;color:#fff}
@@ -37,28 +38,101 @@ BOXES.forEach(b => {
   m.position.set(b.x, b.y, b.z); m.rotation.y = b.rotY || 0; m.userData.b = b;
   const gk = b.name === '천장' ? 'ceiling' : b.type; (groups[gk] || (groups[gk] = [])).push(m); S.add(m);
 });
-/* 캐릭터 키 기준 원통 1.60(= 140cm) — 노션 「사이즈 리스케일링 · 로비」 기준. 각 구역 입구 쪽에 하나씩 */
-const ZONES = { L0: [0, 0, 12], L1: [0, 5.14, -2], H1: [200, 0, -3], H2: [300, 5.14, -3], B: [500, 0, 3], K: [600, 0, 0], P: [700, 0, 0], R: [796, 0, 0] };
-Object.values(ZONES).forEach(([x, y, z]) => { const g = new THREE.CylinderGeometry(.2, .2, 1.6, 16), p = new THREE.Mesh(g, MAT); p.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), LINE)); p.position.set(x + 1, y + .8, z); p.userData.b = { name: '캐릭터 키 기준(140cm)', w: .4, h: 1.6, d: .4 }; S.add(p) });
+/* 12/22 20:30 서인님 「걸어다닐 수 있게 공간을 기존 게임처럼 연결」: 원통 캐릭터(1.60 = 140cm) · WASD/방향키 · 바닥 클릭 이동 · 문으로 공간 이동 */
+const PH = 1.6, PR = .25, SPEED = 3.4;
+const pg = new THREE.CylinderGeometry(PR, PR, PH, 16), P = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0x888888 }));
+P.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), LINE)); S.add(P);
+const pos = new THREE.Vector3(0, 0, 16);
 
-/* 카메라: 드래그 회전 · 휠 확대 · 오른쪽 드래그(또는 Shift 드래그) 이동 */
-const tgt = new THREE.Vector3(0, 1, 10); let yaw = Math.PI * .85, pitch = 1.1, dist = 26;
-const upd = () => { C.position.set(tgt.x + dist * Math.cos(pitch) * Math.sin(yaw), tgt.y + dist * Math.sin(pitch), tgt.z + dist * Math.cos(pitch) * Math.cos(yaw)); C.lookAt(tgt) };
-let drag = null;
-R.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey } });
-addEventListener('pointerup', () => drag = null);
-R.domElement.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('pointermove', e => {
-  if (drag) {
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-    if (drag.pan) { const k = dist * .0015, r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); tgt.addScaledVector(r, -dx * k).addScaledVector(f, dy * k) }
-    else { yaw -= dx * .005; pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * .005)) }
-    upd();
+/* 계단 = 경사로(로비 계단: z 1.95 쪽이 2층 5.14) */
+const ST = BOXES.find(b => b.type === 'stair' && b.zone === 'L0');
+const stairY = (x, z) => { if (!ST || Math.abs(x - ST.x) > ST.w / 2 || Math.abs(z - ST.z) > ST.d / 2) return null; const z0 = ST.z - ST.d / 2, z1 = ST.z + ST.d / 2; return 5.14 * Math.min(1, Math.max(0, (z1 - z) / (z1 - z0))) };
+
+/* 문 연결(기존 게임과 같은 짝) */
+const byName = (n, zone) => BOXES.find(b => b.name === n && (!zone || b.zone === zone));
+const PORTALS = [
+  { box: byName('상영관 문', 'L0'), to: [200, .32, -2.2], label: '1관' },
+  { box: byName('상영관 출구', 'H1'), to: [0, 0, 3.4], label: '로비 1층' },
+  { box: byName('상영관 문', 'L1'), to: [300, 5.46, -2.2], label: '2관' },
+  { box: byName('상영관 출구', 'H2'), to: [0, 5.14, -2.6], label: '로비 2층' },
+  { box: byName('3층 계단 문', 'L1'), to: [796.6, 0, .6], label: '3층 라운지' },
+  { box: byName('3층 계단(3층↔2층)', 'R'), to: [7.5, 5.14, .05], label: '로비 2층' },
+  { box: byName('책장 열기', 'L0'), to: [507, 0, 5.4], label: '아지트' },
+  { box: byName('아지트 나가는 계단', 'B'), to: [-7.4, 0, 4], label: '로비 1층' },
+].filter(p => p.box);
+const PSET = new Set(PORTALS.map(p => p.box));
+
+/* 막는 박스: 벽 · 가구 · 카운터 · 좌석 · 사물(계단 · 문 · 바닥 · 천장 · 러그 · 벽에 붙은 얇은 것 제외) */
+const OB = BOXES.filter(b => !PSET.has(b) && b.type !== 'stair' && b.type !== 'door' && b.name !== '바닥' && b.name !== '천장' && b.h > .05 && Math.min(b.w, b.d) > .03);
+const hitRect = (b, x, z, r) => { const c = Math.cos(-(b.rotY || 0)), s = Math.sin(-(b.rotY || 0)), dx = x - b.x, dz = z - b.z, lx = dx * c - dz * s, lz = dx * s + dz * c; const qx = Math.max(-b.w / 2, Math.min(b.w / 2, lx)), qz = Math.max(-b.d / 2, Math.min(b.d / 2, lz)); return Math.hypot(lx - qx, lz - qz) < r };
+const blocked = (x, y, z) => OB.some(b => b.y + b.h / 2 > y + .3 && b.y - b.h / 2 < y + PH && hitRect(b, x, z, PR));
+/* 바닥 높이: 발밑에서 0.6m 위까지 올라설 수 있는 가장 높은 바닥 */
+const FL = BOXES.filter(b => b.name === '바닥' || (b.type === 'structure' && b.h <= .6));
+const ground = (x, y, z) => { let g = -Infinity; const sy = stairY(x, z); if (sy !== null && sy <= y + .6) g = sy; FL.forEach(b => { const t = b.y + b.h / 2; if (t <= y + .6 && t > g && hitRect(b, x, z, .001)) g = t }); return g };
+
+/* 입력 */
+const K = {}; addEventListener('keydown', e => { K[e.key.toLowerCase()] = true }); addEventListener('keyup', e => { K[e.key.toLowerCase()] = false });
+let goal = null, cool = 0;
+const tgt = new THREE.Vector3(); let yaw = Math.PI, pitch = .5, dist = 6.5;
+const crc = new THREE.Raycaster(), cdir = new THREE.Vector3();
+const upd = () => { tgt.set(pos.x, pos.y + 1.2, pos.z); cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); let d = dist;
+  /* 카메라가 벽 · 가구 뒤로 가면 그 앞으로 당김 */ crc.set(tgt, cdir); crc.far = dist; const hh = crc.intersectObjects(S.children.filter(o => o.isMesh && o.visible && o !== P && o.userData.b && o.userData.b.name !== '바닥'), false)[0]; if (hh) d = Math.max(.6, hh.distance - .2);
+  C.position.copy(tgt).addScaledVector(cdir, d); C.lookAt(tgt) };
+let drag = null, moved = 0;
+R.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = 0 });
+addEventListener('pointerup', e => { if (drag && moved < 6) click(e); drag = null });
+addEventListener('pointermove', e => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } hover(e) });
+R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(60, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
+function click(e) {
+  mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C);
+  const h = rc.intersectObjects(S.children.filter(o => o.isMesh && o.visible && o !== P && o !== TM.r1), false)[0]; if (!h) return;
+  const b = h.object.userData.b; const g = b && PSET.has(b) ? new THREE.Vector3(b.x, pos.y, b.z) : h.point.clone(); path = findPath(pos, g, b && PSET.has(b)); goal = path.length ? path.shift() : null; if (goal) tapMark(b && PSET.has(b) ? new THREE.Vector3(g.x, ground(g.x, pos.y, g.z) > -Infinity ? ground(g.x, pos.y, g.z) : pos.y, g.z) : h.point);
+}
+
+/* 길찾기(기존 게임처럼 가구 · 벽을 돌아서 감): 0.25m 칸 A* — 층 차이 0.6m 이내만 이어짐(계단 경사로 포함) */
+let path = [];
+function findPath(from, to, toPortal) {
+  const CS = .25, LV = y => Math.round(y / 1.5), key = (i, j, y) => i + ',' + j + ',' + LV(y), near = OB.filter(b => Math.abs(b.x - from.x) < 45 && Math.abs(b.z - from.z) < 45);
+  const blk = (x, y, z) => near.some(b => b.y + b.h / 2 > y + .3 && b.y - b.h / 2 < y + PH && hitRect(b, x, z, PR));
+  const si = Math.round(from.x / CS), sj = Math.round(from.z / CS), gi = Math.round(to.x / CS), gj = Math.round(to.z / CS);
+  const H = (i, j, y) => Math.hypot(i - gi, j - gj) + Math.abs(y - to.y) / CS /* 다른 층이면 그만큼 멀게 */; const k0 = key(si, sj, from.y), open = [[H(si, sj, from.y), 0, si, sj, from.y]], came = new Map(), gs = new Map([[k0, 0]]), ys = new Map([[k0, from.y]]);
+  let best = k0, bestH = H(si, sj, from.y), n = 0;
+  while (open.length && n++ < 25000) {
+    let mi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[mi][0]) mi = k; const [, gc, i, j, y] = open.splice(mi, 1)[0]; const kk = key(i, j, y);
+    const hh = H(i, j, y); if (hh < bestH) { bestH = hh; best = kk } if (hh < (toPortal ? 1.5 : 1)) { best = kk; break }
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const ni = i + di, nj = j + dj, x = ni * CS, z = nj * CS;
+      const ny = ground(x, y, z), nk = key(ni, nj, ny); if (ny === -Infinity || Math.abs(ny - y) > .6 || blk(x, ny, z)) continue; if (di && dj && (blk(i * CS + di * CS, y, j * CS) || blk(i * CS, y, j * CS + dj * CS))) continue;
+      const ng = gc + Math.hypot(di, dj); if (gs.has(nk) && gs.get(nk) <= ng) continue; gs.set(nk, ng); ys.set(nk, ny); came.set(nk, kk); open.push([ng + H(ni, nj, ny), ng, ni, nj, ny]) }
   }
-  hover(e);
-});
-R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(.5, Math.min(400, dist * Math.pow(1.0015, e.deltaY))); upd() }, { passive: false });
-addEventListener('keydown', e => { if (e.key === 'q') tgt.y += .5; if (e.key === 'e') tgt.y -= .5; upd() });
+  const out = []; for (let k = best; k && k !== k0; k = came.get(k)) { const [i, j] = k.split(',').map(Number); out.unshift(new THREE.Vector3(i * CS, ys.get(k), j * CS)) }
+  if (toPortal) out.push(new THREE.Vector3(to.x, to.y, to.z)); else if (bestH < 1) out.push(new THREE.Vector3(to.x, to.y, to.z));
+  /* 직선으로 갈 수 있는 점은 건너뜀 */ const clear = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n2 = Math.ceil(d / .15); for (let t = 1; t <= n2; t++) { const x = a.x + (b.x - a.x) * t / n2, z = a.z + (b.z - a.z) * t / n2; if (blk(x, a.y, z) || Math.abs(ground(x, a.y, z) - a.y) > .6) return false } return true };
+  const sm = []; let cur = from.clone(); for (let k = 0; k < out.length; k++) { let far = k; while (far + 1 < out.length && Math.abs(out[far + 1].y - cur.y) < .05 && clear(cur, out[far + 1])) far++; sm.push(out[far]); cur = out[far]; k = far }
+  return sm;
+}
+/* 터치 지점 표시 — 기존 게임(QA19 · QA28)과 같음: 노란 링 하나가 0.6초 동안 작게 퍼지며 사라짐 */
+const TM = { t: -1 }; { const r1 = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); r1.rotation.x = -Math.PI / 2; r1.renderOrder = 3; r1.visible = false; S.add(r1); TM.r1 = r1 }
+function tapMark(p) { TM.r1.position.set(p.x, p.y + .035, p.z); TM.r1.visible = true; TM.t = 0; TM.r1.scale.setScalar(.35); TM.r1.material.opacity = .95 }
+function tapTick(dt) { if (TM.t < 0) return; TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
+/* 매 프레임 이동 */
+const clk = new THREE.Clock();
+function step(dt) {
+  let mx = 0, mz = 0; const f = [-Math.sin(yaw), -Math.cos(yaw)], r = [Math.cos(yaw), -Math.sin(yaw)];
+  if (K.w || K.arrowup) { mx += f[0]; mz += f[1] } if (K.s || K.arrowdown) { mx -= f[0]; mz -= f[1] }
+  if (K.d || K.arrowright) { mx += r[0]; mz += r[1] } if (K.a || K.arrowleft) { mx -= r[0]; mz -= r[1] }
+  if (mx || mz) { goal = null; path = [] }
+  else if (goal) { const dx = goal.x - pos.x, dz = goal.z - pos.z, d = Math.hypot(dx, dz); if (d < .15) goal = path.length ? path.shift() : null; else { mx = dx / d; mz = dz / d } }
+  const L = Math.hypot(mx, mz);
+  if (L) { const sx = mx / L * SPEED * dt, sz = mz / L * SPEED * dt; let ok = false; const stuck = blocked(pos.x, pos.y, pos.z) /* 박스 안에서 시작하면 빠져나올 수 있게 */;
+    if (stuck || !blocked(pos.x + sx, pos.y, pos.z + sz)) { pos.x += sx; pos.z += sz; ok = true } else if (!blocked(pos.x + sx, pos.y, pos.z)) { pos.x += sx; ok = true } else if (!blocked(pos.x, pos.y, pos.z + sz)) { pos.z += sz; ok = true }
+    if (!ok) goal = null; P.rotation.y = Math.atan2(mx, mz) }
+  const g = ground(pos.x, pos.y, pos.z); if (g > -Infinity) pos.y = g > pos.y ? g : Math.max(g, pos.y - 9 * dt);
+  /* 문에 닿으면 연결된 공간으로 */
+  cool -= dt; if (cool <= 0) for (const p of PORTALS) { const b = p.box; if (Math.abs(pos.y - (b.y - b.h / 2)) < 1.2 && hitRect(b, pos.x, pos.z, .55)) { pos.set(p.to[0], p.to[1], p.to[2]); goal = null; path = []; cool = 1; toast(p.label); break } }
+  P.position.set(pos.x, pos.y + PH / 2, pos.z); upd();
+}
+const toastEl = document.createElement('div'); toastEl.style.cssText = 'position:fixed;left:50%;top:48px;transform:translateX(-50%);background:#fff;border:1px solid #999;padding:4px 10px;display:none'; document.body.appendChild(toastEl);
+let tT = 0; function toast(t) { toastEl.textContent = t; toastEl.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => toastEl.style.display = 'none', 1200) }
 
 /* 박스 위에 올리면 이름 · 크기 */
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip');
@@ -66,20 +140,21 @@ function hover(e) {
   mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C);
   const h = rc.intersectObjects(S.children.filter(o => o.isMesh && o.visible), false)[0];
   if (!h) { tip.style.display = 'none'; return }
-  const b = h.object.userData.b; tip.textContent = `${b.name} · ${b.w} × ${b.h} × ${b.d} m${b.zone ? ' · ' + b.zone : ''}`;
+  const b = h.object.userData.b; if (!b) { tip.style.display = 'none'; return } tip.textContent = `${b.name} · ${b.w} × ${b.h} × ${b.d} m${b.zone ? ' · ' + b.zone : ''}${PSET.has(b) ? ' · 눌러서 이동' : ''}`;
   tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px';
 }
 
-/* 구역 이동 · 종류 켜고 끄기 */
+/* 구역 바로 가기 · 종류 켜고 끄기 */
 const ui = document.getElementById('ui');
 const ZN = { L0: '로비 1층', L1: '로비 2층', H1: '1관', H2: '2관', B: '아지트', K: '지하 복도', P: '영사실', R: '3층·루프탑' };
-const ZV = { L0: [0, 1, 10, 22], L1: [0, 6, -1, 16], H1: [200, 1, -8, 22], H2: [300, 6, -8, 22], B: [500, 1, 0, 18], K: [600, 1, 0, 12], P: [700, 1, 0, 9], R: [800, 1, 0, 18] };
-Object.entries(ZN).forEach(([k, t]) => { const bt = document.createElement('button'); bt.textContent = t; bt.onclick = () => { const v = ZV[k]; tgt.set(v[0], v[1], v[2]); dist = v[3]; pitch = 1.1 /* 벽에 가리지 않게 위에서 비스듬히 */; upd() }; ui.appendChild(bt) });
+const ZS = { L0: [0, 0, 16], L1: [0, 5.14, -2.6], H1: [200, .32, -2.2], H2: [300, 5.46, -2.2], B: [507, 0, 5.4], K: [600, 0, 0], P: [700, 0, 0], R: [796.6, 0, .6] };
+Object.entries(ZN).forEach(([k, t]) => { const bt = document.createElement('button'); bt.textContent = t; bt.onclick = () => { pos.set(...ZS[k]); goal = null; path = [] }; ui.appendChild(bt) });
 const TN = { ceiling: '천장', structure: '벽·바닥', stair: '계단', door: '문', counter: '카운터', table: '테이블', seat: '좌석', item: '사물' };
-Object.entries(TN).forEach(([k, t]) => { if (!groups[k]) return; const bt = document.createElement('button'); bt.textContent = t; bt.className = k === 'ceiling' ? '' : 'on'; if (k === 'ceiling') groups[k].forEach(m => m.visible = false) /* 위에서 내려다보도록 천장은 처음에 숨김 */; bt.onclick = () => { const on = !bt.classList.toggle('on') ? false : true; groups[k].forEach(m => m.visible = on) }; ui.appendChild(bt) });
+Object.entries(TN).forEach(([k, t]) => { if (!groups[k]) return; const bt = document.createElement('button'); bt.textContent = t; bt.className = k === 'ceiling' ? '' : 'on'; if (k === 'ceiling') groups[k].forEach(m => m.visible = false) /* 천장은 처음에 숨김 */; bt.onclick = () => { const on = bt.classList.toggle('on'); groups[k].forEach(m => m.visible = on) }; ui.appendChild(bt) });
+const help = document.createElement('div'); help.style.cssText = 'position:fixed;left:8px;bottom:8px;background:#fff;border:1px solid #999;padding:4px 8px'; help.textContent = '바닥 · 문을 누르면 캐릭터가 걸어감(가구 · 벽은 돌아감) / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
-upd(); (function loop() { requestAnimationFrame(loop); R.render(S, C) })();
+(function loop() { requestAnimationFrame(loop); const dt = Math.min(clk.getDelta(), .05); step(dt); tapTick(dt); R.render(S, C) })();
 </script>
 </body>
 </html>

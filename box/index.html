@@ -202,8 +202,12 @@ addEventListener('pointerup', e => { if (drag && moved < 6 && e.target === R.dom
 addEventListener('pointermove', e => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } hover(e) });
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
+const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +pz.toFixed(2) - it.p.z, r = W.rooms.find(r => px >= r.rect[0] && px <= r.rect[1] && pz >= r.rect[2] && pz <= r.rect[3] && Math.abs(r.floor - py) < .6);
+    /* 12/22 22:45 서인님 「의자 세트 같은 건 하나를 옮기면 같이 묶어서」: 같은 group 인 물건은 누른 물건과 같은 만큼 함께 옮김(서로 간격 · 방향 유지) */
+    const set = it.p.group ? ITEMS.filter(i => i.p.group === it.p.group) : [it];
+    set.forEach(i => { i.p.x = +(i.p.x + dx).toFixed(2); i.p.z = +(i.p.z + dz).toFixed(2); if (r) i.p.room = r.id; rebuild(i) }); save(); toast(set.length > 1 ? `${it.c.name} 외 ${set.length - 1}개 세트로 이동` : it.c.name + ' 이동'); };
 function tap(e) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = rc.intersectObjects(pickables(), false)[0]; if (!h) return;
-  if (MOVING) { const it = MOVING; MOVING = null; it.p.x = +h.point.x.toFixed(2); it.p.z = +h.point.z.toFixed(2); const r = W.rooms.find(r => h.point.x >= r.rect[0] && h.point.x <= r.rect[1] && h.point.z >= r.rect[2] && h.point.z <= r.rect[3] && Math.abs(r.floor - h.point.y) < .6); if (r) it.p.room = r.id; rebuild(it); save(); toast(it.c.name + ' 이동'); return }
+  if (MOVING) { const it = MOVING; MOVING = null; moveSet(it, h.point.x, h.point.y, h.point.z); return }
   const it = ITEMS.find(i => i.m === h.object); if (it && !it.c.stair) { openMenu(it, e); return } if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
   const door = DOORS.find(D => D.ls.some(l => l.children[0] === h.object)); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
   /* 12/22 22:17 서인님 「계단을 터치하면 한번에 올라가게」: 계단 면 · 옆벽 · 난간을 누르면 누른 자리 대신 계단 반대쪽 끝 너머(0.8m)까지 한 번에 걸어감. 아래층에 있으면 위로, 위층에 있으면 아래로 */
@@ -245,7 +249,7 @@ btn('배치 목록 내보내기', () => { const a = document.createElement('a');
 btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
 const help = document.createElement('div'); help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px'; help.textContent = '바닥 · 문 누르기 = 걷기 / 물건 누르기 = 크기 확인 · 이동 · 삭제 / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
-window.__box = { cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>

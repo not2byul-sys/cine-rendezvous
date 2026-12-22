@@ -93,6 +93,14 @@ catalog = {
   "bar_self":       C("셀프 바", 2.6, 1.0, .9, anchors=[act("selfbar", "self_bar", 0, -.8)]),
   "video_shelf":    C("비디오 선반", 2.6, 1.6, .5, anchors=[act("video", "video_pick", 0, -.8)]),
   "railing":        C("난간", .05, 1.1, .05, col=True),
+  # 3층(12/22 22:45 「3층에 기존 아이템이 많이 없어」): 게임 3층 라운지 · 루프탑에 있던 것
+  "bookcase":       C("책장(3층)", 1.2, 1.2, .35),
+  "coat_stand":     C("코트걸이", .45, 1.8, .45, 'cylinder'),
+  "umbrella_stand": C("우산꽂이", .25, .5, .25, 'cylinder'),
+  "poster_small":   C("액자 포스터(3층)", .54, .75, .03, wall=True, col=False),
+  "planter":        C("화분 상자(루프탑)", 2.2, .75, .5),
+  "string_lights":  C("전구줄 7.4m(루프탑)", 7.4, .45, .05, wall=True, col=False),
+  "string_lights_long": C("전구줄 8m(루프탑)", 8.0, .45, .05, wall=True, col=False),
   # 계단 난간(3D로 교체할 물건): 크기 = 두께 · (오르는 높이 + 난간 높이 0.9) · 계단 길이. 앞(-Z) 쪽이 위층. 충돌은 계단 옆벽이 맡음
   "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
   "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 3.15, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
@@ -113,8 +121,14 @@ for k, v in catalog.items():
 #   ⑦ 같은 층 바닥 물건끼리 겹침 0 (러그 · 샹들리에 · 벽걸이는 제외) — check_layout.py 로 확인(겹침 · 벽 관통 · 통로 막힘)
 import math
 P = []
+GRP = [None]  # 12/22 22:45 서인님 「의자 세트 같은 건 하나를 옮기면 같이 묶어서」: with group("이름") 안에서 놓은 물건은 같은 group 값 → 하나 옮기면 다 같이 옮겨짐
+class group:
+  n = 0
+  def __init__(self, name): group.n += 1; self.id = f"set_{group.n:02d}_{name}"
+  def __enter__(self): GRP[0] = self.id
+  def __exit__(self, *a): GRP[0] = None
 def put(kind, room, x, z, rot=0, y=None, note=""):
-  P.append({"id": f"{kind}_{len(P)+1:03d}", "kind": kind, "room": room, "x": r2(x), "z": r2(z), "rot": r2(rot), **({"y": r2(y)} if y is not None else {}), **({"note": note} if note else {})})
+  P.append({"id": f"{kind}_{len(P)+1:03d}", "kind": kind, "room": room, "x": r2(x), "z": r2(z), "rot": r2(rot), **({"y": r2(y)} if y is not None else {}), **({"note": note} if note else {}), **({"group": GRP[0]} if GRP[0] else {})})
 def face(dx, dz): return math.atan2(-dx, -dz)          # 앞(-Z)이 (dx, dz) 방향을 보게 하는 rot
 FACE = {"+x": face(1, 0), "-x": face(-1, 0), "+z": face(0, 1), "-z": face(0, -1)}
 INWARD = {"-x": "+x", "+x": "-x", "-z": "+z", "+z": "-z"}
@@ -128,6 +142,7 @@ def on_wall(kind, room, side, along, gap=None, y=None, note="", back=0):
   put(kind, room, x, z, FACE[INWARD[side]], y, note)
 TBL_GAP = .10
 def cafe_set(room, x, z, dirs=((-1, 0), (1, 0)), note=""):
+ with group("cafe"):
   put("table_cafe", room, x, z, note=note); R = catalog["table_cafe"]["w"] / 2 + TBL_GAP + catalog["chair_thonet"]["d"] / 2
   for dx, dz in dirs:
     n = math.hypot(dx, dz); ux, uz = dx / n, dz / n; put("chair_thonet", room, x + ux * R, z + uz * R, face(-ux, -uz))
@@ -140,16 +155,18 @@ on_wall("booth_ticket", "lobby", "-x", 7.22)                                    
 on_wall("plant_small", "lobby", "-x", 5.36)                                     # 아지트 문과 매표 부스 사이
 on_wall("tree_xmas", "lobby", "-x", 10.12, gap=.2)                              # 매표 부스 옆
 zc = 13.75                                                                      # 서쪽 소파 세트 중심
+_g = group("sofa"); _g.__enter__()
 on_wall("sofa_chester3", "lobby", "-x", zc)
 sx = -7.775 + GAP + catalog["sofa_chester3"]["d"]
 tx = sx + SOFA_GAP + catalog["table_coffee"]["d"] / 2
 put("table_coffee", "lobby", tx, zc, FACE["+x"])
 for s in (-1, 1): put("sofa_chester1", "lobby", tx, zc + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + catalog["sofa_chester1"]["d"] / 2), face(0, -s))
-put("rug", "lobby", -7.775 + 1.4, zc, note="소파 세트 밑")
+put("rug", "lobby", -7.775 + 1.4, zc, note="소파 세트 밑"); _g.__exit__()
 on_wall("floor_lamp", "lobby", "-x", zc + 1.05 + .1 + .2)                       # 3인 소파 북쪽 끝 옆
 on_wall("plant_large", "lobby", "-x", zc - 1.05 - .1 - .3)                      # 3인 소파 남쪽 끝 옆
 on_wall("phone_booth", "lobby", "+z", -7.775 + GAP + .475)                      # 정문 쪽 서쪽 구석
 for s, cx in ((-1, -2.3),):                                                     # 라운지 체어 4개: 마주 보는 2쌍(가운데 통로 서쪽)
+ with group("lounge_chairs"):
   for z in (6.4, 7.55):
     put("chair_lounge", "lobby", cx - .95, z, FACE["+x"]); put("chair_lounge", "lobby", cx + .95, z, FACE["-x"])
 for x in (-2.2, 2.2): put("sofa_round", "lobby", x, 10.0)                       # 가운데 통로 양옆 대칭
@@ -177,14 +194,16 @@ for x, z in ((-6, 17), (6, 17), (-6, 11), (6, 11), (-6, 5), (6, 5)): put("chande
 
 # ── 살롱 (안쪽 x -7.6..-1.76 · z -10.4..1.65 / 문 z 1.75)
 scx, scz = -4.68, -6.5
-put("table_oval", "salon", scx, scz)
-for sx_ in (-1, 1):
-  for dz in (-.55, .55): put("chair_lounge", "salon", scx + sx_ * (.55 + TBL_GAP + .4), scz + dz, face(-sx_, 0))
+with group("salon_table"):
+  put("table_oval", "salon", scx, scz)
+  for sx_ in (-1, 1):
+    for dz in (-.55, .55): put("chair_lounge", "salon", scx + sx_ * (.55 + TBL_GAP + .4), scz + dz, face(-sx_, 0))
 on_wall("bookstand", "salon", "-z", -2.6)
 
 # ── 로비 2층 (안쪽 x -7.775..7.775 · z -3.4..1.65 / 2관 문 x -1.15..1.15 · 3층 계단 x 1.8..6.3 뒷벽)
 cafe_set("balcony", -4.9, -0.35)
-for x in (-2.0, -2.65, -3.3): on_wall("sofa_club", "balcony", "-z", x)          # 2관 문 서쪽, 3칸 붙임
+with group("balcony_sofa"):
+  for x in (-2.0, -2.65, -3.3): on_wall("sofa_club", "balcony", "-z", x)          # 2관 문 서쪽, 3칸 붙임
 on_wall("tree_mini", "balcony", "-z", -4.2)
 on_wall("plant_large", "balcony", "-z", -7.425)
 on_wall("plant_small", "balcony", "+z", -7.5)
@@ -198,9 +217,30 @@ on_rail = lambda kind, room, x, z, rot: put(kind, room, x, z, rot, note="계단 
 on_rail("rail_stair_lobby", "lobby", 6.2 - .05, (5.25 + 1.75) / 2, FACE["-z"])           # 로비 계단 서쪽(방 쪽). 동쪽은 벽
 on_rail("rail_stair_lounge", "balcony", (3.15 + 6.3) / 2, -2.2 + .05, FACE["+x"])        # 2층→3층 계단 북쪽(방 쪽). 남쪽은 벽
 
-# ── 3층 라운지 · 루프탑
+# ── 3층 라운지 · 루프탑 (게임 3층 배치를 참고: 게임 x 792~800 = 라운지, 800~809 = 루프탑. 3층 계단 구멍 x 3.15~6.3 · z -3.4~-2.2, 도착 x 6.3~7.6 비움)
 cafe_set("lounge", 5.12, -0.44, TRI)
+put("rug", "lounge", 5.1, -0.44, FACE["-x"], note="둥근 탁자 밑 · 긴 쪽 동서")
+_g = group("lounge_sofa"); _g.__enter__()                                       # 서쪽 벽 체스터필드 세트(게임: 보관소 응접 세트 복제)
+lc = -1.2
+on_wall("sofa_chester3", "lounge", "-x", lc)
+ltx = .8 + GAP + catalog["sofa_chester3"]["d"] + SOFA_GAP + catalog["table_coffee"]["d"] / 2
+put("table_coffee", "lounge", ltx, lc, FACE["+x"])
+for s in (-1, 1): put("sofa_chester1", "lounge", ltx, lc + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + catalog["sofa_chester1"]["d"] / 2), face(0, -s))
+_g.__exit__()
+on_wall("bookcase", "lounge", "-x", 2.28)
+on_wall("coat_stand", "lounge", "+z", 1.3); on_wall("umbrella_stand", "lounge", "+z", 1.85)
+on_wall("plant_large", "lounge", "-x", -3.0); on_wall("plant_small", "lounge", "+x", -1.65); on_wall("plant_large", "lounge", "+z", 7.25)
+for z in (-2.63, -1.53, .35, 1.44, 2.54): on_wall("poster_small", "lounge", "-x", z, y=F3 + 1.71)
+for x in (2.1, 3.33): on_wall("poster_small", "lounge", "-z", x, y=F3 + 1.71)
+for x in (5.43, 6.65): on_wall("poster_small", "lounge", "+z", x, y=F3 + 1.71)
+for z in (-1.4, 3.15): on_wall("poster_small", "lounge", "+x", z, y=F3 + 1.71)
+for z in (-2.1, .9): on_wall("wall_lamp", "lounge", "-x", z, y=F3 + 2.14)
+on_wall("wall_lamp", "lounge", "-z", 2.7, y=F3 + 2.14)
+for z in (-.6, 2.35): on_wall("wall_lamp", "lounge", "+x", z, y=F3 + 2.14)
 cafe_set("rooftop", 10.43, -1.4); cafe_set("rooftop", 12.53, 2.8)
+on_wall("planter", "rooftop", "+x", -.44); on_wall("planter", "rooftop", "+z", 9.45)
+on_wall("string_lights", "rooftop", "-z", 11.6, y=F3 + 2.5); on_wall("string_lights", "rooftop", "+z", 11.6, y=F3 + 2.5)
+on_wall("string_lights_long", "rooftop", "+x", .875, y=F3 + 2.3)
 
 # ── 상영관: 관람석 8열 × 8석 (스크린을 봄) · 스크린 아래 끝 1.75m
 cols = (-5.65, -4.2, -2.75, -1.3, 1.3, 2.75, 4.2, 5.65); rows = (-14.2, -12.33, -10.46, -8.58, -6.71, -4.84, -2.97, -1.1)
@@ -212,6 +252,7 @@ for hx, hid in ((200, "hall1"), (300, "hall2")):
 
 # ── 아지트 (안쪽 x 492.225..507.775 · z -6.46..6.46 / 출구 동쪽 벽 z 4.95..6.25)
 ctx, ctz = 500, -.6
+_g = group("club_sofa"); _g.__enter__()
 put("table_coffee", "club", ctx, ctz)
 cw, cd = catalog["sofa_club"]["w"], catalog["sofa_club"]["d"]
 for s in (-1, 1):                                                               # 양옆 3칸씩, 커피 테이블을 봄
@@ -219,6 +260,7 @@ for s in (-1, 1):                                                               
   for dz in (-cw, 0, cw): put("sofa_club", "club", x, ctz + dz - cw / 2 + .0, FACE["+x" if s < 0 else "-x"])
 zr = ctz + catalog["table_coffee"]["d"] / 2 + SOFA_GAP + cd / 2                 # 뒷줄 3칸: 스크린(-z)을 봄
 for dx in (-cw, 0, cw): put("sofa_club", "club", ctx + dx, zr, FACE["-z"])
+_g.__exit__()
 on_wall("screen_club", "club", "-z", 500, y=2.6)
 on_wall("video_shelf", "club", "-z", 494.0)
 on_wall("bar_self", "club", "-z", 505.4)

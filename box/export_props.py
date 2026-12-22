@@ -1,4 +1,4 @@
-# 실제 게임을 띄워, 파일 없이 코드로만 그리는 로비 1층 가구(소파 · 전화 부스 · 의자 · 화분)를 모양 그대로 뽑음 → box/models/game/props.json
+# 실제 게임을 띄워, 파일 없이 코드로만 그리는 로비 1층 가구(소파 · 전화 부스 · 의자 · 화분 · 책장)와 1관 영사실를 모양 그대로 뽑음 → box/models/game/props.json
 # 사용: 저장소 루트에서 python3 -m http.server 8765 를 띄운 뒤 python3 box/export_props.py. 게임 코드는 건드리지 않음
 import json
 from playwright.sync_api import sync_playwright
@@ -27,6 +27,12 @@ JS = r'''()=>{
  o=made(()=>vArm(0,0,0));add('chair_lounge',o);o.forEach(x=>S.remove(x));
  o=made(()=>window.plant(0,0,0,'bop',0));add('plant_large',o);o.forEach(x=>S.remove(x));
  o=made(()=>window.plant(0,0,0,'fig',0));add('plant_small',o);o.forEach(x=>S.remove(x));
+ /* 간행물 책장(아지트 비밀문): 벽에서 떼어 원점 · 앞 = +Z */
+ add('bookcase',[window.SHELF.g]);{const c=root.children[root.children.length-1].children[0];c.position.set(0,0,0);c.rotation.set(0,0,0);c.updateMatrix()}
+ /* 1관 영사실(아지트에서 문으로): 방 안 전부(바닥 따로) + 영사기사, 아지트 쪽 문 */
+ {const fl=S.children.find(o=>o.userData&&o.userData.zone==='P'&&o.isMesh),room=S.children.filter(o=>o!==fl&&Math.abs(o.position.x-PCX)<6&&!o.isLight),door=S.children.find(o=>o.isGroup&&Math.abs(o.position.x-(BCX+CBW-.05))<.01&&Math.abs(o.position.z-(BCZ+2.5))<.01);
+  [fl,door,...room].forEach(o=>o.visible=true);add('cabine',room);add('cabine_floor',[fl]);add('cabine_door',[door]);
+  const [r,f,d]=root.children.slice(-3);[r,f].forEach(g=>g.children.forEach(c=>{c.position.x-=PCX;c.updateMatrix()}));const c=d.children[0];c.position.set(0,0,0);c.rotation.set(0,0,0);c.updateMatrix()}
  const stat={};root.children.forEach(g=>{const b=new THREE.Box3().setFromObject(g),s=b.getSize(new THREE.Vector3());stat[g.name]=[meshes(g),...s.toArray().map(R)]});
  return {stat,object:root.toJSON()}}'''
 with sync_playwright() as p:
@@ -35,6 +41,7 @@ with sync_playwright() as p:
     g.wait_for_function('document.documentElement.dataset.cinemaReady', timeout=180000)
     g.wait_for_timeout(5000); g.locator('#qa338v button', has_text='이대로 입장').click(timeout=120000, force=True)
     g.wait_for_function('typeof me!=="undefined"&&!!me', timeout=180000); g.wait_for_timeout(40000)
-    r = g.evaluate(JS); b.close()
+    r = g.evaluate(JS)
+    b.close()
 json.dump(r['object'], open('box/models/game/props.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 for k, v in r['stat'].items(): print(k, v)

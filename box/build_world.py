@@ -62,6 +62,8 @@ doors = [
   {"id": "door_hall1_exit",    "rooms": ["hall1"],            "axis": "z", "at": 0.0,  "c": 200.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall1"},
   {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall2"},
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
+  {"id": "door_club_booth",    "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 2.19, "w": 1.14, "h": 2.2, "leaves": 1, "portal": "portal_booth_in"},
+  {"id": "door_booth_exit",    "rooms": ["booth"],            "axis": "z", "at": 2.98,   "c": 701.05, "w": .9, "h": 2.2, "leaves": 1, "portal": "portal_club_from_booth"},
   {"id": "door_club_exit",     "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 5.6, "w": 1.3, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
 ]
 portals = {  # 도착 표시점(위치 · 바라보는 방향)
@@ -69,6 +71,7 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
+  "portal_booth_in": [699.475, F1, .96, 3.1416], "portal_club_from_booth": [506.7, F1, 2.19, -1.5708],
   "portal_club_in": [506.5, F1, 4.7, -1.57], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
 }
 # ---------- 계단: 경사로 + 윗방 바닥 구멍 ----------
@@ -331,7 +334,7 @@ on_wall("coffee_machine", "club", "+x", 3.95)
 on_wall("trophy", "club", "-x", 5.0)
 on_wall("trash_bin", "club", "-x", 5.525 + GAP + .2)
 on_wall("tree_mini", "club", "+z", 497.7)
-# 지하 복도 · 영사실은 빈 방(게임에 걸어 들어가는 문 없음)
+# 지하 복도는 빈 방(게임에 걸어 들어가는 문 없음). 영사실 = 아지트 동쪽 벽 문(모양 · 가구는 게임에서 뽑은 것)
 
 # ---------- 살롱(안쪽 x -10.14..-1.76 · z -15.4..1.65 / 문 z 1.75): 문 쪽 = 대기, 가운데 = 토론, 안쪽 = 와인 ----------
 # 대기: 서쪽 3인 소파 + 커피 테이블, 동쪽 1인 소파 2 + 협탁

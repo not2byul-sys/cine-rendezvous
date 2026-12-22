@@ -101,7 +101,7 @@ catalog = {
   "sofa_club":      C("아지트 소파 1칸", .65, .80, .75, anchors=[seat("1", 0, .05, .42)]),
   "floor_lamp":     C("플로어 스탠드(갓 포함)", .5, 1.6, .5, 'cylinder'),
   "rug":            C("러그", 2.8, .01, 4.2, col=False),
-  "booth_ticket":   C("매표 부스", 2.7, 2.8, 2.2, anchors=[{"id": "counter_ticket", "p": [0, 0, -1.6], "staff": [0, 0, -.4], "fn": "buy_ticket"}]),
+  "booth_ticket":   C("매표 부스", 2.97, 3.08, 2.42, anchors=[{"id": "counter_ticket", "p": [0, 0, -1.71], "staff": [0, 0, -.44], "fn": "buy_ticket"}]),
   "bar_cafe":       C("카페 부스(카운터 · 진열장 · 머신 · 뒷벽 포함)", 3.4, 2.8, 2.0, anchors=[{"id": "counter_cafe", "p": [0, 0, -1.4], "staff": [0, 0, -.4], "fn": "menu_cafe"}]),  # 12/23 00:00 서인님 「매점 크기로 카페도 똑같이」 · 손님 = 앞면 0.4m 앞 · 직원 = 부스 안
   "bar_snack":      C("매점 부스(카운터 · 유리 진열대 · 뒷벽 포함)", 3.4, 2.8, 2.0, anchors=[{"id": "counter_snack", "p": [0, 0, -1.4], "staff": [0, 0, -.4], "fn": "menu_snack"}]),
   "phone_booth":    C("공중전화 박스", .95, 2.4, .95, anchors=[act("phone", "phone", 0, -.8)]),
@@ -222,7 +222,7 @@ LI = inner("lobby")
 on_wall("entrance_main", "lobby", "+z", 0, y=catalog["entrance_main"]["h"] / 2, note="정문(로비 앞쪽 벽 가운데) · 드나들 수 없음(바깥 공간 없음)")
 on_wall("booth_ticket", "lobby", "-x", sz(7.22))                               # 서쪽 벽 · 아지트 문 위쪽, 창구는 동쪽(방 안)
 on_wall("plant_small", "lobby", "-x", sz(7.22) - 1.35 - GAP - .35)             # 아지트 문과 매표 부스 사이
-on_wall("tree_xmas", "lobby", "-x", sz(7.22) + 1.35 + GAP + catalog["tree_xmas"]["w"] / 2, gap=.2)       # 매표 부스 옆 · 크기 = 게임 실측(2.64×4.47×2.76) ×.875
+on_wall("tree_xmas", "lobby", "-x", sz(7.22) + 1.485 + GAP + catalog["tree_xmas"]["w"] / 2, gap=.2)       # 매표 부스 옆 · 크기 = 게임 실측(2.64×4.47×2.76) ×.875
 zc = sz(13.75)                                                                  # 서쪽 소파 세트 중심
 _g = group("sofa"); _g.__enter__()
 on_wall("sofa_chester3", "lobby", "-x", zc)
@@ -530,6 +530,25 @@ for cx in (-2.86, 2.86):
   put("table_set", "lobby", cx, 10.3)
   for dx in (-1, 1):
     for dz in (-.42, .42): put("armchair_set", "lobby", cx + dx * .775, 10.3 + dz, face(-dx, 0))
+# 12/23 06:05 · 06:06 참고 사진: 1층 뒷벽 = 포스터·살롱문·램프·1관문·램프·포스터·작은문 순, 2층 뒷벽 = 포스터(작·작·큰)·벽등·2관문·벽등·큰 포스터 2
+catalog["picture_light"] = {**C("그림 조명", .5, .07, .14, wall=True, col=False), "tint": LIGHT}
+catalog["sign_salon"] = C("간판 SALON", 1.3, .32, .04, wall=True, col=False)
+catalog["sign_salle1"] = C("간판 SALLE 1", 1.3, .32, .04, wall=True, col=False)
+on_wall("poster_big", "lobby", "-z", -8.3, y=1.4)
+for x in (-8.3, 4.27): put("picture_light", "lobby", x, 1.95, FACE["+z"], y=2.28)
+for x in (-2.1, 2.1): put("table_lamp", "lobby", x, 2.1, y=1.1 + .225)
+put("sign_salon", "lobby", -5.16, 1.93, FACE["+z"], y=2.85); put("sign_salle1", "lobby", 0, 1.93, FACE["+z"], y=2.85)
+for x in (4.1, 6.3): on_wall("poster_big", "balcony", "-z", x, y=6.2)
+for x in (-4.0, 4.1, 6.3): put("picture_light", "balcony", x, -3.32, FACE["+z"], y=7.07)
+# 12/23 06:07 서쪽 벽 3인 소파 위 포스터 3 + 그림 조명 3
+for z in (16.02, 16.92, 17.82):
+  on_wall("poster", "lobby", "-x", z, y=1.95)
+  put("picture_light", "lobby", LX0 + .2, z, FACE["+x"], y=2.6)
+P[:] = [p for p in P if p["id"] != "gallery_045"]  # 같은 자리의 옛 갤러리 회색 판 → 포스터 3장으로 대체
+# 12/23 06:08 매표 부스 10% 확대에 맞춰 옆 화분 · 위 시계만 살짝 비킴
+for p in P:
+  if p["id"] == "plant_small_003": p["z"] = 6.95
+  if p["id"] == "clock_046": p["y"] = 3.6
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

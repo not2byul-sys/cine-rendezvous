@@ -85,7 +85,7 @@
 | 64 | 해리가 샐리를 만났을 때 | 1989 | 미국 | `해리가 샐리를 만났을 때.jpg` | [tt0098635](https://www.imdb.com/title/tt0098635/) |
 | 65 | 사랑과 영혼 | 1990 | 미국 | `사랑과 영혼.jpg` | [tt0099653](https://www.imdb.com/title/tt0099653/) |
 | 66 | 노팅 힐 | 1999 | 영국·미국 | `노팅 힐.jpg` | [tt0125439](https://www.imdb.com/title/tt0125439/) |
-| 67 | 로미오와 줄리엣 | 1968 | 영국·이탈리아 | `로미오와 줄리엣.jpg` | [tt0063518](https://www.imdb.com/title/tt0063518/) |
+| 67 | 로미오와 줄리엣 | 1968 | 영국·이탈리아 | `로미오와 줄리엣.jpg` | [tt0063518](https://www.imdb.com/title/tt0063518/) · [Posteritati (1968 French Grande)](https://posteritati.com/poster/24335/romeo-and-juliet-original-1968-french-grande-movie-poster) |
 | 68 | 웨스트 사이드 스토리 | 1961 | 미국 | `웨스트 사이드 스토리.jpg` | [tt0055614](https://www.imdb.com/title/tt0055614/) |
 | 69 | 애니 홀 | 1977 | 미국 | `애니 홀.jpg` | [tt0075686](https://www.imdb.com/title/tt0075686/) |
 | 70 | 달콤한 인생 | 1960 | 이탈리아·프랑스 | `달콤한 인생.jpg` | [tt0053779](https://www.imdb.com/title/tt0053779/) |
@@ -186,6 +186,7 @@
 | 16 | 레옹 | `레옹.jpg` | 프랑스 | 프랑스어 | 프랑스어 오리지널 포스터 (LÉON, Un film de Luc Besson) | 780×1170 |
 | 31 | 중경삼림 | `중경삼림.jpg` | 중국·홍콩 | 중국어 | 홍콩(중국어) 오리지널 포스터 (重慶森林) | 780×1170 |
 | 36 | 석양의 무법자 | `석양의 무법자.jpg` | 이탈리아 | 이탈리아어 | 이탈리아어 오리지널 포스터 (IL BUONO, IL BRUTTO, IL CATTIVO) | 699×1000 |
+| 67 | 로미오와 줄리엣 | `로미오와 줄리엣.jpg` | 영국·이탈리아 (프랑스판) | 프랑스어 | 프랑스어 오리지널 포스터 (Roméo et Juliette — 1968 French Grande, Posteritati) · 사용자 선택 | 780×1073 |
 | 70 | 달콤한 인생 | `달콤한 인생.jpg` | 이탈리아 | 이탈리아어 | 이탈리아어 오리지널 포스터 (LA DOLCE VITA) · 고해상도 교체 | 780×1102 |
 | 71 | 8과 1/2 | `8과 1_2.jpg` | 이탈리아 | 이탈리아어 | 이탈리아어 오리지널 포스터 (8½ / Otto e mezzo, Federico Fellini) | 780×1101 |
 | 73 | 자전거 도둑 | `자전거 도둑.jpg` | 이탈리아 | 이탈리아어 | 이탈리아어 오리지널 포스터 (LADRI DI BICICLETTE, Vittorio De Sica) | 780×1107 |
@@ -238,3 +239,8 @@
 - 대상 10편: `히로시마 내 사랑.jpg`, `지난해 마리앙바드에서.jpg`, `여자는 여자다.jpg`, `롤라.jpg`, `훔친 키스.jpg`, `모드 집에서의 하룻밤.jpg`, `부르주아의 은밀한 매력.jpg`, `천국의 아이들.jpg`, `몽소 빵집의 소녀.jpg`, `클레르의 무릎.jpg`
 - 품질 보정: `인생은 아름다워.jpg` — 비뚤어진 사진본을 평평한 디지털 스캔(TMDB 이탈리아어 원판, 780×1170)으로 교체.
 - `아비정전.jpg` — 육안 확인 결과 좌우 반전이 아님(영문 자막 `DAYS OF BEING WILD` 정방향, 중문제목은 전통 방식으로 오른쪽부터 阿飛正傳으로 읽히는 `傳正飛阿` 표기)으로 변경하지 않고 유지했습니다.
+
+### 2026-12-22 로미오와 줄리엣(1968) 프랑스 Grande판 교체 (사용자 선택)
+- 사용자가 후보 6종(1968 프랑스 Grande · 이탈리아 due foglio/locandina · 일본판 · 미국 1969 B/three-sheet) 중 **1968 프랑스 Grande**를 선택해 `로미오와 줄리엣.jpg` 1편만 교체했습니다. 파일명·경로는 그대로입니다.
+- 새 포스터: **Roméo et Juliette — 1968 French Grande** (780×1073, JPEG q90 149,457 bytes) — 출처 Posteritati <https://posteritati.com/poster/24335/romeo-and-juliet-original-1968-french-grande-movie-poster> · 이미지 <https://cdn.posteritati.com/posters/000/000/064/585/romeo-and-juliet-md-web.jpg>
+- 교체 전 이미지(IMDb 600×891, 78,721 bytes)와 출처는 매니페스트 `replaced_from`에 보존되어 있습니다.

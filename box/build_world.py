@@ -57,12 +57,16 @@ doors = [
   {"id": "door_lobby_hall1",   "rooms": ["lobby"],            "axis": "z", "at": 1.75, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall1_in"},
   {"id": "door_balcony_hall2", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall2_in"},
   {"id": "door_lounge_rooftop","rooms": ["lounge", "rooftop"],"axis": "z", "at": RZ,   "c": 0.0, "w": 2.3, "h": 2.3, "leaves": 2},
+  # 12/23 02:25 「기존 게임과 같은 구조」: 3층 계단 없음 — 2층 동쪽 벽(로비 계단 쪽) 문으로 3층에 드나듦
+  {"id": "door_balcony_lounge","rooms": ["balcony"],          "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_lounge_in"},
+  {"id": "door_lounge_exit",   "rooms": ["lounge"],           "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_balcony_from_lounge"},
   {"id": "door_hall1_exit",    "rooms": ["hall1"],            "axis": "z", "at": 0.0,  "c": 200.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall1"},
   {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall2"},
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
   {"id": "door_club_exit",     "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 5.6, "w": 1.3, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
 ]
 portals = {  # 도착 표시점(위치 · 바라보는 방향)
+  "portal_lounge_in": [LX1 - 1.5, F3, -.6, -1.5708], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
@@ -73,7 +77,6 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
 # 12/22 22:24 서인님 「경사 가파르게, 바닥 면적 30% 줄이기」: 폭 그대로 · 길이 ×0.7 (로비 5.0 → 3.5m, 2→3층 4.5 → 3.15m). 위 끝(도착 자리)은 그대로, 아래 끝을 당김
 stairs = [
   {"id": "stair_lobby_balcony",  "from": "lobby",   "to": "balcony", "x0": LX1 - .15 - 2.2, "x1": LX1 - .15, "lo": 5.25, "hi": 1.75, "y0": F1, "y1": F2},
-  {"id": "stair_balcony_lounge", "from": "balcony", "to": "lounge", "x0": S3X0, "x1": S3X1, "lo": S3LO, "hi": S3HI, "y0": F2, "y1": F3},  # 로비 계단에서 곧장 이어서 뒤(-z)로 오름 → 3층 라운지 동쪽 뒤에 도착
 ]
 
 # ---------- 물건 종류: 실제 치수(m) · 모양 · 충돌 · 표시점(물건 기준 상대 좌표, 앞 = -Z) ----------
@@ -433,9 +436,9 @@ K2("lantern", "랜턴(촛불)", .22, .4, .22, WARM, shape='cylinder', col=False)
 K2("olive_tree", "올리브 나무(화분 포함)", 1.0, 2.2, 1.0, LEAF, shape='cylinder')
 K2("topiary", "둥근 회양목 화분", .6, .9, .6, LEAF, shape='cylinder')
 
-# 3층 계단 구멍(동쪽) 자리의 스탠드 · 화분 정리
-P[:] = [p for p in P if not (p["room"] == "lounge" and p["kind"] == "floor_lamp")]
-next(p for p in P if p["id"] == "plant_small_095").update(x=r2(LX1 - WT - GAP - .35), z=1.95)
+# 3층 계단은 없앰(번호가 밀리지 않게 만든 뒤에 난간만 뺌) · 동쪽 문 옆 스탠드 정리
+P[:] = [p for p in P if p["kind"] != "rail_stair_lounge" and not (p["room"] == "lounge" and p["kind"] == "floor_lamp")]
+del catalog["rail_stair_lounge"]
 
 # 걷어내기: 3층 실내 좌석 전부 · 루프탑 예전 가구(번호가 밀리지 않게 만든 뒤에 뺌)
 _drop = {"chair_thonet", "table_cafe", "rug", "sofa_chester3", "table_coffee", "sofa_chester1", "sofa_round", "chair_lounge", "bar_stool", "table_high", "pendant_lounge"}

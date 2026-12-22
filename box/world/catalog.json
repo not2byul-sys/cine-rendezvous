@@ -555,19 +555,6 @@
   "model": "models/rail_stair_lobby.glb",
   "rotY": 0
  },
- "rail_stair_lounge": {
-  "name": "계단 난간(2층→3층)",
-  "w": 0.06,
-  "h": 5.4,
-  "d": 3.5,
-  "shape": "rail",
-  "col": false,
-  "wall": false,
-  "rh": 0.9,
-  "stair": "stair_balcony_lounge",
-  "model": "models/rail_stair_lounge.glb",
-  "rotY": 0
- },
  "wreath": {
   "name": "리스 장식(정문)",
   "w": 0.8,
@@ -1220,6 +1207,55 @@
   "model": "models/frame_door_lounge_rooftop.glb",
   "rotY": 0
  },
+ "frame_door_balcony_lounge": {
+  "name": "문틀 · door_balcony_lounge(구멍 1.6 × 2.3)",
+  "w": 2.6,
+  "h": 3.4,
+  "d": 0.3,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "door_frame",
+   "ref": "door_balcony_lounge"
+  },
+  "model": "models/frame_door_balcony_lounge.glb",
+  "rotY": 0
+ },
+ "leaf_0_8x2_3": {
+  "name": "문짝 0.8 × 2.3m(경첩 = 왼쪽 끝, 오른쪽 문짝은 좌우 뒤집어 씀)",
+  "w": 0.8,
+  "h": 2.3,
+  "d": 0.05,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "door_leaf",
+   "ref": "leaf_0_8x2_3",
+   "doors": [
+    "door_balcony_lounge",
+    "door_lounge_exit"
+   ]
+  },
+  "model": "models/leaf_0_8x2_3.glb",
+  "rotY": 0
+ },
+ "frame_door_lounge_exit": {
+  "name": "문틀 · door_lounge_exit(구멍 1.6 × 2.3)",
+  "w": 2.6,
+  "h": 3.4,
+  "d": 0.3,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "door_frame",
+   "ref": "door_lounge_exit"
+  },
+  "model": "models/frame_door_lounge_exit.glb",
+  "rotY": 0
+ },
  "frame_door_hall1_exit": {
   "name": "문틀 · door_hall1_exit(구멍 3.15 × 3.15)",
   "w": 4.15,
@@ -1348,21 +1384,6 @@
    "ref": "stair_lobby_balcony"
   },
   "model": "models/body_stair_lobby_balcony.glb",
-  "rotY": 0
- },
- "body_stair_balcony_lounge": {
-  "name": "계단 본체 · stair_balcony_lounge(폭 2.2 · 길이 3.5 · 높이 4.5, 옆벽 포함 · 앞 = 위층 쪽)",
-  "w": 2.2,
-  "h": 4.5,
-  "d": 3.5,
-  "shape": "box",
-  "col": false,
-  "wall": false,
-  "struct": {
-   "type": "stair",
-   "ref": "stair_balcony_lounge"
-  },
-  "model": "models/body_stair_balcony_lounge.glb",
   "rotY": 0
  },
  "rail_balcony": {

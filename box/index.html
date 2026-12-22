@@ -110,6 +110,29 @@ function findPath(from, to, toPortal) {
   const sm = []; let cur = from.clone(); for (let k = 0; k < out.length; k++) { let far = k; while (far + 1 < out.length && Math.abs(out[far + 1].y - cur.y) < .05 && clear(cur, out[far + 1])) far++; sm.push(out[far]); cur = out[far]; k = far }
   return sm;
 }
+/* 문 열림 모션 — 기존 게임처럼: 다가가면 문짝이 경첩을 축으로 1.45rad(약 83°) 열리고(초당 5배 속도로 따라감) 멀어지면 닫힘.
+   상영관 문 · 상영관 출구 · 살롱 문 = 양쪽 두 짝 / 3층 계단 문 · 아지트 책장 = 한 짝 */
+const DOORS = [];
+BOXES.filter(b => PSET.has(b) || b.type === 'door').forEach(b => {
+  const mesh = S.children.find(o => o.userData.b === b); if (!mesh) return; mesh.visible = false;
+  const along = b.d > b.w, L = along ? b.d : b.w, T = along ? b.w : b.d, single = /3층 계단 문|책장/.test(b.name) || /3층 계단\(/.test(b.name);
+  if (/3층 계단\(|아지트 나가는 계단/.test(b.name)) { mesh.visible = true; return } /* 계단은 문이 아님 */
+  const g = new THREE.Group(); g.position.set(b.x, b.y, b.z); g.rotation.y = (b.rotY || 0) + (along ? Math.PI / 2 : 0); S.add(g);
+  const leaf = (w, hingeX, dir) => { const p = new THREE.Group(); p.position.x = hingeX; const geo = new THREE.BoxGeometry(w, b.h, Math.max(T, .04)), m = new THREE.Mesh(geo, MAT); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), LINE)); m.position.x = dir * w / 2; m.userData.b = b; p.add(m); g.add(p); return p };
+  const ls = single ? [leaf(L, -L / 2, 1)] : [leaf(L / 2, -L / 2, 1), leaf(L / 2, L / 2, -1)];
+  DOORS.push({ b, g, ls, sec: 0, side: 1 });
+});
+const dv = new THREE.Vector3();
+function doorTick(dt) { DOORS.forEach(D => { const near = Math.abs(pos.y - (D.b.y - D.b.h / 2)) < 1.5 && Math.hypot(pos.x - D.b.x, pos.z - D.b.z) < 2.6 ? 1 : 0;
+  if (near && D.sec < .02) { dv.set(pos.x - D.b.x, 0, pos.z - D.b.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = dv.z > 0 ? 1 : -1 /* 사람 반대쪽으로 열림 */ }
+  D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a }) }
+
+/* 공간 이동 연출 — 기존 게임처럼: 화면이 0.28초 동안 검게 → 0.29초에 이동 → 0.22초 동안 다시 밝아짐 */
+const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none'; document.body.appendChild(fade);
+let FADING = false;
+function portalGo(p) { if (FADING) return; FADING = true; goal = null; path = []; fade.style.transition = 'opacity .28s ease-in'; fade.style.opacity = 1;
+  setTimeout(() => { pos.set(p.to[0], p.to[1], p.to[2]); cool = 1; toast(p.label); fade.style.transition = 'none'; fade.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; FADING = false })) }, 290) }
+
 /* 터치 지점 표시 — 기존 게임(QA19 · QA28)과 같음: 노란 링 하나가 0.6초 동안 작게 퍼지며 사라짐 */
 const TM = { t: -1 }; { const r1 = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); r1.rotation.x = -Math.PI / 2; r1.renderOrder = 3; r1.visible = false; S.add(r1); TM.r1 = r1 }
 function tapMark(p) { TM.r1.position.set(p.x, p.y + .035, p.z); TM.r1.visible = true; TM.t = 0; TM.r1.scale.setScalar(.35); TM.r1.material.opacity = .95 }
@@ -128,7 +151,7 @@ function step(dt) {
     if (!ok) goal = null; P.rotation.y = Math.atan2(mx, mz) }
   const g = ground(pos.x, pos.y, pos.z); if (g > -Infinity) pos.y = g > pos.y ? g : Math.max(g, pos.y - 9 * dt);
   /* 문에 닿으면 연결된 공간으로 */
-  cool -= dt; if (cool <= 0) for (const p of PORTALS) { const b = p.box; if (Math.abs(pos.y - (b.y - b.h / 2)) < 1.2 && hitRect(b, pos.x, pos.z, .55)) { pos.set(p.to[0], p.to[1], p.to[2]); goal = null; path = []; cool = 1; toast(p.label); break } }
+  cool -= dt; if (cool <= 0) for (const p of PORTALS) { const b = p.box; if (!FADING && Math.abs(pos.y - (b.y - b.h / 2)) < 1.2 && hitRect(b, pos.x, pos.z, .55)) { portalGo(p); break } }
   P.position.set(pos.x, pos.y + PH / 2, pos.z); upd();
 }
 const toastEl = document.createElement('div'); toastEl.style.cssText = 'position:fixed;left:50%;top:48px;transform:translateX(-50%);background:#fff;border:1px solid #999;padding:4px 10px;display:none'; document.body.appendChild(toastEl);
@@ -154,7 +177,7 @@ Object.entries(TN).forEach(([k, t]) => { if (!groups[k]) return; const bt = docu
 const help = document.createElement('div'); help.style.cssText = 'position:fixed;left:8px;bottom:8px;background:#fff;border:1px solid #999;padding:4px 8px'; help.textContent = '바닥 · 문을 누르면 캐릭터가 걸어감(가구 · 벽은 돌아감) / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
-(function loop() { requestAnimationFrame(loop); const dt = Math.min(clk.getDelta(), .05); step(dt); tapTick(dt); R.render(S, C) })();
+(function loop() { requestAnimationFrame(loop); const dt = Math.min(clk.getDelta(), .05); if (!FADING) step(dt); else upd(); doorTick(dt); tapTick(dt); R.render(S, C) })();
 </script>
 </body>
 </html>

@@ -22,10 +22,18 @@ RDX = LX1 - 7.7                                              # 루프탑이 동�
 uxl = lambda x: LX0 + (x - .7) / 7.0 * (LX1 - LX0)           # 예전 라운지 x → 넓힌 라운지 x(비례)
 uz = lambda z: UZ0 + (z - UZ0) / 8.75 * (UZ1 - UZ0)          # 예전 라운지 z → 넓힌 라운지 z(뒤쪽 벽 기준 비례)
 
+# 12/23 01:34 「살롱 공간 2배」: 6.04 × 12.25(74㎡) → 8.58 × 17.25(148㎡). 문 · 동쪽 벽은 그대로, 서쪽 = 로비 서쪽 벽선까지, 안쪽(-z)으로 넓힘
+SX0, SX1, SZ1 = LX0, -1.66, 1.75
+SZ0 = SZ1 - 17.25
+SDX = (SX0 + SX1) / 2 - (-4.68)                              # 가운데 물건의 좌우 이동
+SDZ = SZ0 - (-10.5)                                          # 안쪽 벽 물건의 앞뒤 이동
+SW = SX0 - (-7.7)                                            # 서쪽 벽 물건 곁의 가구 이동
+ssz = lambda z: SZ1 - (SZ1 - z) * 17.25 / 12.25              # 예전 살롱 z → 넓힌 살롱 z(문 쪽 기준 비례)
+
 # ---------- 방 껍데기: 바닥 사각형 · 바닥 높이 · 층고 (문 구멍은 doors 에서) ----------
 rooms = [
   {"id": "lobby",    "name": "로비 1층", "floor": F1, "height": 9.0, "rect": [LX0, LX1, LZ0, LZ1], "wallTop": {"-z": F2}},
-  {"id": "salon",    "name": "살롱",     "floor": F1, "height": 4.0, "rect": [-7.7, -1.66, -10.5, 1.75]},
+  {"id": "salon",    "name": "살롱",     "floor": F1, "height": 4.0, "rect": [SX0, SX1, SZ0, SZ1]},
   {"id": "balcony",  "name": "로비 2층", "floor": F2, "height": 4.5, "rect": [LX0, LX1, -3.5, 1.75], "open": ["+z"], "railingEdges": ["+z"]},
   {"id": "lounge",   "name": "3층 라운지", "floor": F3, "height": 3.06, "rect": [LX0, LX1, UZ0, UZ1]},
   {"id": "rooftop",  "name": "루프탑",   "floor": F3, "height": 0, "rect": [LX1, LX1 + 7.9, -3.5, 5.25], "railing": 1.1, "open": ["-x"]},
@@ -308,44 +316,46 @@ on_wall("trash_bin", "club", "-x", 5.525 + GAP + .2)
 on_wall("tree_mini", "club", "+z", 497.7)
 # 지하 복도 · 영사실은 빈 방(게임에 걸어 들어가는 문 없음)
 
-# ---------- 살롱(안쪽 x -7.6..-1.76 · z -10.4..1.65 / 문 z 1.75): 문 쪽 = 대기, 가운데 = 토론, 안쪽 = 와인 ----------
+# ---------- 살롱(안쪽 x -10.14..-1.76 · z -15.4..1.65 / 문 z 1.75): 문 쪽 = 대기, 가운데 = 토론, 안쪽 = 와인 ----------
 # 대기: 서쪽 3인 소파 + 커피 테이블, 동쪽 1인 소파 2 + 협탁
+wz, ez = ssz(-1.2), ssz(-1.25)
 with group("salon_wait_w"):
-  on_wall("sofa_chester3", "salon", "-x", -1.2)
-  put("table_coffee", "salon", -5.75, -1.2, FACE["+x"])
+  on_wall("sofa_chester3", "salon", "-x", wz)
+  put("table_coffee", "salon", -5.7 + SW, wz, FACE["+x"])
 with group("salon_wait_e"):
-  for z in (-.35, -2.15): on_wall("sofa_chester1", "salon", "+x", z)
-  on_wall("side_table_vase", "salon", "+x", -1.25)
-  put("table_lamp", "salon", -2.01, -1.25, y=1.1 + .225)
+  for dz in (.9, -.9): on_wall("sofa_chester1", "salon", "+x", ez + dz)
+  on_wall("side_table_vase", "salon", "+x", ez)
+  put("table_lamp", "salon", -2.01, ez, y=1.1 + .225)
 on_wall("coat_stand", "salon", "+z", -2.15); on_wall("umbrella_stand", "salon", "+z", -2.65)
-on_wall("floor_lamp", "salon", "-x", -2.55)
+on_wall("floor_lamp", "salon", "-x", wz - 1.35)
 # 토론: 타원 테이블 + 라운지 체어 4 + 러그 + 펜던트 · 스크린 · 영화책장
+tx_, tz_ = -4.68 + SDX, ssz(-5.1)
 with group("salon_table"):
-  put("table_oval", "salon", -4.68, -5.1)
+  put("table_oval", "salon", tx_, tz_)
   for sx_ in (-1, 1):
-    for dz in (-.55, .55): put("chair_lounge", "salon", -4.68 + sx_ * (.55 + .6 + .4), -5.1 + dz, face(-sx_, 0))
-  put("rug", "salon", -4.68, -5.1)
-  put("pendant_big", "salon", -4.68, -5.1, y=3.9 - .8)
-on_wall("salon_screen", "salon", "-x", -5.1, y=2.0)
-on_wall("bookcase", "salon", "+x", -3.4)
-on_wall("board", "salon", "+x", -6.2, y=1.6, note="이번 주 토론작")
+    for dz in (-.55, .55): put("chair_lounge", "salon", tx_ + sx_ * (.55 + .6 + .4), tz_ + dz, face(-sx_, 0))
+  put("rug", "salon", tx_, tz_)
+  put("pendant_big", "salon", tx_, tz_, y=3.9 - .8)
+on_wall("salon_screen", "salon", "-x", tz_, y=2.0)
+on_wall("bookcase", "salon", "+x", ssz(-3.4))
+on_wall("board", "salon", "+x", ssz(-6.2), y=1.6, note="이번 주 토론작")
 # 와인: 뒷벽 랙 · 셀러, 직원 통로 0.8m, 바 + 스툴 4, 스탠딩 테이블
 with group("salon_bar"):
-  put("wine_bar", "salon", -4.95, -8.85, FACE["+z"])
-  for x in (-5.9, -5.27, -4.63, -4.0): put("bar_stool", "salon", x, -8.26)
-  for x in (-5.75, -4.95, -4.15): put("pendant_bar", "salon", x, -8.85, y=3.9 - .75)
-on_wall("wine_rack", "salon", "-z", -4.95)
-on_wall("wine_fridge", "salon", "-z", -3.3)
-on_wall("bookstand", "salon", "-z", -2.6)
-put("table_high", "salon", -2.4, -7.6)
-on_wall("record_player", "salon", "-x", -7.6)
-on_wall("plant_large", "salon", "-z", -7.05); on_wall("plant_small", "salon", "+x", -9.0)
+  put("wine_bar", "salon", -4.95 + SDX, -8.85 + SDZ, FACE["+z"])
+  for x in (-5.9, -5.27, -4.63, -4.0): put("bar_stool", "salon", x + SDX, -8.26 + SDZ)
+  for x in (-5.75, -4.95, -4.15): put("pendant_bar", "salon", x + SDX, -8.85 + SDZ, y=3.9 - .75)
+on_wall("wine_rack", "salon", "-z", -4.95 + SDX)
+on_wall("wine_fridge", "salon", "-z", -3.3 + SDX)
+on_wall("bookstand", "salon", "-z", -2.6 + SDX)
+put("table_high", "salon", -2.4, ssz(-7.6))
+on_wall("record_player", "salon", "-x", ssz(-7.6))
+on_wall("plant_large", "salon", "-z", -7.05 + SW); on_wall("plant_small", "salon", "+x", -9.0 + SDZ)
 # 벽 장식 · 조명
-on_wall("gallery", "salon", "+x", -1.25, y=2.3)
-for z in (-.6, -1.8): on_wall("poster", "salon", "-x", z, y=1.9)
-for z in (.6, -3.4, -8.9): on_wall("wall_lamp", "salon", "-x", z, y=2.5)
-for z in (.3, -3.0, -8.6): on_wall("wall_lamp", "salon", "+x", z, y=2.5)
-put("chandelier", "salon", -4.68, -1.2, y=3.9 - .56)
+on_wall("gallery", "salon", "+x", ez, y=2.3)
+for dz in (.6, -.6): on_wall("poster", "salon", "-x", wz + dz, y=1.9)
+for z in (.6, -3.4, -8.9): on_wall("wall_lamp", "salon", "-x", ssz(z), y=2.5)
+for z in (.3, -3.0, -8.6): on_wall("wall_lamp", "salon", "+x", ssz(z), y=2.5)
+put("chandelier", "salon", -4.68 + SDX, wz, y=3.9 - .56)
 on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
 
 # ---------- 서인님이 「배치 편집」으로 직접 옮긴 자리(user_moves.json · 3층 확장 전 좌표) → 지금 좌표로 바꿔 덮어씀 ----------

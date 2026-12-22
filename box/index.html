@@ -182,7 +182,7 @@ const camBox = r => [r.rect[0] + CAM_IN, r.rect[1] - CAM_IN, r.floor + .3, r.flo
 const EDGE = { '-x': r => ['x', r.rect[0]], '+x': r => ['x', r.rect[1]], '-z': r => ['z', r.rect[2]], '+z': r => ['z', r.rect[3]] };
 const opensTo = (a, b) => (a.open || []).some(s => { const [ax, v] = EDGE[s](a), w = ax === 'x' ? [b.rect[0], b.rect[1]] : [b.rect[2], b.rect[3]]; return w.some(e => Math.abs(e - v) < .05) && (ax === 'x' ? Math.min(a.rect[3], b.rect[3]) > Math.max(a.rect[2], b.rect[2]) : Math.min(a.rect[1], b.rect[1]) > Math.max(a.rect[0], b.rect[0])) });
 const sameLevel = (a, b) => Math.min(a.floor + (a.height || 5), b.floor + (b.height || 5)) > Math.max(a.floor, b.floor) + .5; /* 높이가 겹치는 방끼리만(2층 ↔ 1층 살롱처럼 층이 다른 방은 제외) */
-const camBoxes = r => [r, ...W.rooms.filter(o => o !== r && sameLevel(r, o) && (opensTo(r, o) || opensTo(o, r)))].map(camBox);
+const camBoxes = r => [r, ...W.rooms.filter(o => o !== r && sameLevel(r, o) && !W.doors.some(d => d.rooms.includes(r.id) && d.rooms.includes(o.id)) /* 문이 난 벽이 있으면 따로(3층 라운지 ↔ 루프탑) */ && (opensTo(r, o) || opensTo(o, r)))].map(camBox);
 const clampCam = v => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return; let best = null, bd = Infinity;
   camBoxes(r).forEach(([x0, x1, y0, y1, z0, z1]) => { const q = new THREE.Vector3(Math.min(Math.max(v.x, x0), x1), Math.min(Math.max(v.y, y0), y1), Math.min(Math.max(v.z, z0), z1)), d = q.distanceToSquared(v); if (d < bd) { bd = d; best = q } }); v.copy(best) };
 /* 12/22 23:09 ① 상영관 입장 카메라 = 게임과 같게: 게임 alignSpaceCamera(상영관 높이 각 .24, 거리 5.6) + 상영관 추적 시점(각 −.06, 거리 ×.85, 보는 높이 발 + 1.0)

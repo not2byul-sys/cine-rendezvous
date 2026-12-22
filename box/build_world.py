@@ -147,6 +147,15 @@ catalog.update({
   "pendant_bar":  {**C("조명 · 바 펜던트(줄 포함)", .3, 1.5, .3, 'cylinder', col=False), "tint": LIGHT},
   "table_lamp":   {**C("조명 · 테이블 램프", .3, .45, .3, 'cylinder', col=False), "tint": LIGHT},
 })
+catalog.update({
+  "pendant_bar_low": {**C("조명 · 바 펜던트(3층, 줄 포함)", .3, .8, .3, 'cylinder', col=False), "tint": LIGHT},
+  "pendant_lounge":  {**C("조명 · 라운지 펜던트(3층, 줄 포함)", .7, .8, .7, 'cylinder', col=False), "tint": LIGHT},
+})
+catalog.update({
+  "magazine_rack": C("영화잡지 거치대", .9, 1.2, .35),
+  "magazine_wall": C("영화잡지 진열장", 2.4, 1.8, .35),
+  "magazine":      {**C("영화잡지", .3, .05, .22, col=False), "tint": "#c9605a"},
+})
 for k in ("floor_lamp", "wall_lamp", "chandelier", "chandelier_big"): catalog[k]["tint"] = LIGHT
 
 for k, v in catalog.items():
@@ -275,7 +284,7 @@ on_wall("bookcase", "lounge", "-x", uz(2.28))
 on_wall("coat_stand", "lounge", "+z", uxl(1.3)); on_wall("umbrella_stand", "lounge", "+z", uxl(1.3) + .55)
 on_wall("plant_large", "lounge", "-x", UZ0 + WT + GAP + .5); on_wall("plant_small", "lounge", "+x", uz(-.8)); on_wall("plant_large", "lounge", "+z", LX1 - WT - GAP - .5 - 1.2)
 for z in (-2.63, -1.53, .35, 1.44, 2.54): on_wall("poster_small", "lounge", "-x", uz(z), y=F3 + 1.71)
-for x in (2.1, 3.33): on_wall("poster_small", "lounge", "-z", uxl(x), y=F3 + 1.71)
+for x in (.2, 1.6): on_wall("poster_small", "lounge", "-z", x, y=F3 + 1.71)
 for x in (5.43, 6.65): on_wall("poster_small", "lounge", "+z", uxl(x), y=F3 + 1.71)
 for z in (-1.4, 3.15): on_wall("poster_small", "lounge", "+x", uz(z), y=F3 + 1.71)
 for z in (-2.08, .9): on_wall("wall_lamp", "lounge", "-x", uz(z), y=F3 + 2.45)
@@ -330,7 +339,7 @@ with group("salon_wait_e"):
   put("table_lamp", "salon", -2.01, ez, y=1.1 + .225)
 on_wall("coat_stand", "salon", "+z", -2.15); on_wall("umbrella_stand", "salon", "+z", -2.65)
 on_wall("floor_lamp", "salon", "-x", wz - 1.35)
-# 토론: 타원 테이블 + 라운지 체어 4 + 러그 + 펜던트 · 스크린 · 영화책장
+# 12/23 01:43 「살롱은 영화잡지를 보며 대기하는 장소」: 가운데 = 잡지 열람석, 양옆 = 잡지 거치대, 안쪽 = 잡지 진열장 · 1인 열람석
 tx_, tz_ = -4.68 + SDX, ssz(-5.1)
 with group("salon_table"):
   put("table_oval", "salon", tx_, tz_)
@@ -338,18 +347,17 @@ with group("salon_table"):
     for dz in (-.55, .55): put("chair_lounge", "salon", tx_ + sx_ * (.55 + .6 + .4), tz_ + dz, face(-sx_, 0))
   put("rug", "salon", tx_, tz_)
   put("pendant_big", "salon", tx_, tz_, y=3.9 - .8)
-on_wall("salon_screen", "salon", "-x", tz_, y=2.0)
 on_wall("bookcase", "salon", "+x", ssz(-3.4))
-on_wall("board", "salon", "+x", ssz(-6.2), y=1.6, note="이번 주 토론작")
-# 와인: 뒷벽 랙 · 셀러, 직원 통로 0.8m, 바 + 스툴 4, 스탠딩 테이블
-with group("salon_bar"):
-  put("wine_bar", "salon", -4.95 + SDX, -8.85 + SDZ, FACE["+z"])
-  for x in (-5.9, -5.27, -4.63, -4.0): put("bar_stool", "salon", x + SDX, -8.26 + SDZ)
-  for x in (-5.75, -4.95, -4.15): put("pendant_bar", "salon", x + SDX, -8.85 + SDZ, y=3.9 - .75)
-on_wall("wine_rack", "salon", "-z", -4.95 + SDX)
-on_wall("wine_fridge", "salon", "-z", -3.3 + SDX)
+for side in ("-x", "+x"):
+  for z in (-7.4, -8.5): on_wall("magazine_rack", "salon", side, z)
+on_wall("magazine_wall", "salon", "-z", -4.95 + SDX)
+for x, d in ((-8.4, 1), (-3.5, -1)):                          # 안쪽 1인 열람석 2곳(가운데를 봄)
+  with group("salon_read"):
+    put("chair_lounge", "salon", x, -13.0, face(d, 0)); put("side_table_vase", "salon", x, -12.34, FACE["+x"]); put("floor_lamp", "salon", x, -13.65)
+  put("magazine", "salon", x, -12.34, y=1.1 + .025)
+for x, z in ((tx_, tz_ - .45), (tx_, tz_ + .4), (-5.7 + SW, wz)): put("magazine", "salon", x, z, y=.45 + .025)
+# 와인바는 3층 라운지로 옮김(12/23 01:43) — 아래 「3층 라운지 꾸밈」
 on_wall("bookstand", "salon", "-z", -2.6 + SDX)
-put("table_high", "salon", -2.4, ssz(-7.6))
 on_wall("record_player", "salon", "-x", ssz(-7.6))
 on_wall("plant_large", "salon", "-z", -7.05 + SW); on_wall("plant_small", "salon", "+x", -9.0 + SDZ)
 # 벽 장식 · 조명
@@ -359,6 +367,28 @@ for z in (.6, -3.4, -8.9): on_wall("wall_lamp", "salon", "-x", ssz(z), y=2.5)
 for z in (.3, -3.0, -8.6): on_wall("wall_lamp", "salon", "+x", ssz(z), y=2.5)
 put("chandelier", "salon", -4.68 + SDX, wz, y=3.9 - .56)
 on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
+
+# ---------- 3층 라운지 꾸밈(안쪽 x ±10.14 · z -3.4..2.54 / 루프탑 문 x -1.15..1.15) · 12/23 01:43 「와인바를 3층으로 · 라운지 꾸며줘」 ----------
+# 서쪽 = 와인바(살롱에서 이동), 가운데 = 원탁 · 원형 소파, 동쪽 = 소파 좌석
+BX = -6.5
+with group("lounge_bar"):
+  put("wine_bar", "lounge", BX, -1.9, FACE["+z"])
+  for dx in (-.95, -.32, .32, .95): put("bar_stool", "lounge", BX + dx, -1.31)
+  for dx in (-.8, 0, .8): put("pendant_bar_low", "lounge", BX + dx, -1.9, y=F3 + 2.96 - .4)
+on_wall("wine_rack", "lounge", "-z", BX)
+on_wall("wine_fridge", "lounge", "-z", BX + 1.65)
+put("table_high", "lounge", -3.3, .9)
+on_wall("record_player", "lounge", "+z", BX)
+with group("lounge_seat_e"):
+  on_wall("sofa_chester3", "lounge", "+x", -.2)
+  put("table_coffee", "lounge", 8.24, -.2, FACE["+x"])
+  for z in (-.65, .35): put("chair_lounge", "lounge", 6.94, z, FACE["+x"])
+  put("rug", "lounge", 8.4, -.2)
+  put("pendant_lounge", "lounge", 8.24, -.2, y=F3 + 2.96 - .4)
+on_wall("floor_lamp", "lounge", "+x", -1.6)
+with group("lounge_round"):
+  put("sofa_round", "lounge", 3.8, .7)
+  put("pendant_lounge", "lounge", 3.8, .7, y=F3 + 2.96 - .4)
 
 # ---------- 서인님이 「배치 편집」으로 직접 옮긴 자리(user_moves.json · 3층 확장 전 좌표) → 지금 좌표로 바꿔 덮어씀 ----------
 UM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_moves.json")))

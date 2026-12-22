@@ -530,7 +530,9 @@ spawn = {"id": "spawn_entry", "p": [0, F1, r2(LZ1 - 2.5)], "face": 3.14}   # 정
 # 12/23 02:32 「3층에 내려가는 계단처럼 보이는 입구를 게임에서처럼」: 라운지 바닥 계단 구멍(게임 위치 비례) · -z 쪽이 입구, 들어서면 2층 문 앞으로
 # 12/23 04:00 「3층 계단이 회오리처럼 · 올라오면 동쪽(방 안쪽 긴 방향)이 보이게」: 원형(나선) 계단 구멍 2.4 × 2.4m, 입구 = 동쪽 면의 북쪽 절반
 wells = [{"id": "well_lounge_down", "room": "lounge", "spiral": True, "x0": -6.7, "x1": -4.3, "z0": -1.0, "z1": 1.4, "portal": "portal_balcony_from_lounge"}]
-json.dump({"wells": wells, "unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
+# 12/23 「계단 앞 자투리 바닥 없애기」: 로비 계단 아래 끝 너머 2층 바닥을 계단 구멍에 합침
+holes = [{"room": "balcony", "x0": stairs[0]["x0"], "x1": LX1, "z0": stairs[0]["lo"], "z1": BZ1}]
+json.dump({"wells": wells, "holes": holes, "unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
 KA = {k: v.pop("anchors") for k, v in catalog.items()}
 json.dump(catalog, open(f"{OUT}/catalog.json", "w"), ensure_ascii=False, indent=1)
 json.dump(P, open(f"{OUT}/placements.json", "w"), ensure_ascii=False, indent=0)

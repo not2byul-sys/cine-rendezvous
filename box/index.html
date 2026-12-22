@@ -59,8 +59,15 @@ const sub = (rects, h) => rects.flatMap(([a0, a1, b0, b1]) => { if (h[1] <= a0 |
 W.stairs.forEach(s => { s.ax = s.axis || 'z'; [s.c0, s.c1] = s.ax === 'z' ? [s.x0, s.x1] : [s.z0, s.z1]; s.a0 = Math.min(s.lo, s.hi); s.a1 = Math.max(s.lo, s.hi) });
 const holesAt = y => W.stairs.filter(s => Math.abs(s.y1 - y) < .01).map(s => s.ax === 'z' ? [s.c0, s.c1, s.a0, s.a1] : [s.a0, s.a1, s.c0, s.c1]);
 const slab = (r, y, kind, room) => { let rects = [[r.rect[0], r.rect[1], r.rect[2], r.rect[3]]]; holesAt(y).forEach(h => rects = sub(rects, h));
+  if (kind === 'ceiling') W.rooms.filter(o => o !== r && Math.abs(o.floor - y) < .01).forEach(o => rects = sub(rects, o.rect)); /* 윗방 바닥이 있는 자리는 천장을 그리지 않음(겹친 면 방지) */
   rects.forEach(([x0, x1, z0, z1]) => { const geo = new THREE.BoxGeometry(x1 - x0, .1, z1 - z0), mat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true }), m = addMesh(geo, mat, kind === 'floor' ? 'floor' : 'ceiling', { name: (kind === 'floor' ? '바닥 · ' : '천장 · ') + room.name, w: x1 - x0, h: .1, d: z1 - z0, room: room.id }); m.position.set((x0 + x1) / 2, y - .05, (z0 + z1) / 2); const s = { x0, x1, z0, z1, y, mesh: m, kind }; SLABS.push(s); if (kind === 'floor') FLOORS.push(s); else COL.push({ kind: 'slab', ...s }) }) };
-const wallSeg = (axis, at, a0, a1, y0, y1, name, rail, rid) => { if (a1 - a0 < .01 || y1 - y0 < .01) return; const L = a1 - a0, c = (a0 + a1) / 2, geo = axis === 'x' ? new THREE.BoxGeometry(.2, y1 - y0, L) : new THREE.BoxGeometry(L, y1 - y0, .2);
+const WALLS = [];
+const wallSeg = (axis, at, a0, a1, y0, y1, name, rail, rid) => { if (a1 - a0 < .01 || y1 - y0 < .01) return;
+  /* 같은 자리 · 같은 높이를 이미 덮은 벽이 있으면 남는 구간만 그림(로비 뒷벽 ↔ 살롱 벽) */
+  const w = !rail && WALLS.find(w => w.axis === axis && Math.abs(w.at - at) < .02 && w.y0 <= y0 + .01 && w.y1 >= y1 - .01 && w.a0 < a1 - .01 && w.a1 > a0 + .01);
+  if (w) { wallSeg(axis, at, a0, w.a0, y0, y1, name, rail, rid); wallSeg(axis, at, w.a1, a1, y0, y1, name, rail, rid); return }
+  if (!rail) WALLS.push({ axis, at, a0, a1, y0, y1 });
+  const L = a1 - a0, c = (a0 + a1) / 2, geo = axis === 'x' ? new THREE.BoxGeometry(.2, y1 - y0, L) : new THREE.BoxGeometry(L, y1 - y0, .2);
   const m = addMesh(geo, null, rail ? 'railing' : 'wall', { name, w: axis === 'x' ? .2 : L, h: y1 - y0, d: axis === 'x' ? L : .2, room: rid }); axis === 'x' ? m.position.set(at, (y0 + y1) / 2, c) : m.position.set(c, (y0 + y1) / 2, at);
   COL.push({ kind: 'box', x: m.position.x, z: m.position.z, w: m.userData.info.w, d: m.userData.info.d, y0, y1, rot: 0, mesh: m }) };
 W.rooms.forEach(r => {
@@ -318,7 +325,7 @@ ITEMS.filter(i => i.p.kind === 'entrance_main').forEach(i => { const cv = docume
 /* ---------- 버튼 ---------- */
 const ui = document.getElementById('ui'), btn = (t, fn, on) => { const b = document.createElement('button'); b.textContent = t; if (on) b.className = 'on'; b.onclick = () => fn(b); ui.appendChild(b); return b };
 [['lobby', 'spawn_entry'], ['salon', null], ['balcony', 'portal_balcony_from_hall2'], ['lounge', 'npc_spawn_lounge_1'], ['hall1', 'portal_hall1_in'], ['hall2', 'portal_hall2_in'], ['club', 'portal_club_in'], ['corridor', null], ['booth', null]].forEach(([id, a]) => btn(ROOM[id].name, () => { const r = ROOM[id], an = a && anchorByName(a); SIT = null; SEATGO = null; DEST = null; pos.set(an ? an.x : (r.rect[0] + r.rect[1]) / 2, r.floor, an ? an.z : (r.rect[2] + r.rect[3]) / 2); goal = null; path = []; if (isHall(r) && an) { hallEntryCam(an.face); P.rotation.y = an.face } }));
-[['ceiling', '천장', false], ['wall', '벽', true], ['item', '물건', true], ['anchor', '표시점', false]].forEach(([k, t, on]) => { if (!on) (groups[k] || []).forEach(m => m.visible = false); btn(t, b => { const v = b.classList.toggle('on'); if (k === 'anchor') SHOW.anchor = v; (groups[k] || []).forEach(m => m.visible = v) }, on) });
+[['ceiling', '천장', true], ['wall', '벽', true], ['item', '물건', true], ['anchor', '표시점', false]].forEach(([k, t, on]) => { if (!on) (groups[k] || []).forEach(m => m.visible = false); btn(t, b => { const v = b.classList.toggle('on'); if (k === 'anchor') SHOW.anchor = v; (groups[k] || []).forEach(m => m.visible = v) }, on) });
 btn('배치 편집', b => { EDIT = b.classList.toggle('on'); MOVING = null; menu.style.display = 'none'; toast(EDIT ? '배치 편집: 물건을 끌어서 옮기세요(세트는 함께 · 빨강 = 겹침)' : '배치 편집 끔') });
 btn('배치 목록 내보내기', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(PL, null, 0)], { type: 'application/json' })); a.download = 'placements.json'; a.click() });
 btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
@@ -344,7 +351,7 @@ function sitFrame(dt) { if (!SIT) return; if (SIT.dir > 0 && (K.w || K.a || K.s 
   if (SIT.dir < 0 && SIT.k <= 0) { P.position.copy(SIT.stand); SIT = null } }
 
 /* ③ 임시 NPC 인형(길막 · 회피 시험): 고정 2 · 왕복 3. 캐릭터와 같은 모양에 파란 빛을 섞어 구분.
-   걷는 NPC 는 앞 0.45m 안에 사람(캐릭터 · 다른 NPC)이 있으면 멈추고, 1초 넘게 막히면 옆 0.6m 빈자리로 비켜 지나감. 캐릭터는 NPC 를 통과하지 못하고, 막히면 0.35초 뒤 길을 다시 찾음 */
+   걷는 NPC 는 앞 0.45m 안에 사람(캐릭터 · 다른 NPC)이 있으면 멈추고, 1초 넘게 막히면 옆 0.7m 로 비켜 지나감(못 비키면 돌아감). 캐릭터는 NPC 를 통과하지 못하고, 막히면 0.35초 뒤 길을 다시 찾음 */
 const NPC_DEF = [
   { id: 'npc_doll_hall1_door', name: '임시 NPC · 1관 문 앞(고정)', at: [.75, 3.1], face: Math.PI },
   { id: 'npc_doll_cafe', name: '임시 NPC · 카페 카운터 앞(고정)', anchor: 'counter_cafe', face: Math.PI / 2 },
@@ -358,15 +365,21 @@ const NPCS = NPC_DEF.map(d => { if (d.anchor) { const a = anchorByName(d.anchor)
 const tintChar = (src, color) => { const c = src.clone(true); c.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (m.material.color) m.material.color.lerp(new THREE.Color(color), .45); m.userData.isChar = 0; m.userData.info = null } }); return c };
 const npcSkin = () => { if (!window.__charProto) return setTimeout(npcSkin, 300); NPCS.forEach((n, k) => { const v = tintChar(window.__charProto, [0x3b6fd1, 0x2fa37a, 0xd17a3b, 0x8a4fd1, 0xc9a23b][k % 5]); v.traverse(m => { if (m.isMesh) m.userData.info = { name: n.d.name } }); n.g.add(v); n.cyl.visible = false }) }; npcSkin();
 const STATIC_COL = () => COL.filter(c => !c.npc);
-function npcFrame(dt) { NPCS.forEach(n => { const p = n.pos, t = n.side || (n.d.path ? n.d.path[n.i] : null);
+/* 비켜가기 = 옆으로 0.7m → 상대를 지나친 자리, 두 점을 차례로 걸음. 길이 없거나 2.5초 넘게 막히면 왕복 방향을 뒤집음(영구 끼임 방지) */
+const lineClear = (a, b, y) => { const cols = STATIC_COL(), m = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .15); for (let k = 1; k <= m; k++) { const x = a[0] + (b[0] - a[0]) * k / m, z = a[1] + (b[1] - a[1]) * k / m; if (blockedBy(cols, x, y, z) || Math.abs(ground(x, y, z) - y) > .3) return false } return true };
+function npcFrame(dt) { NPCS.forEach(n => { const p = n.pos, t = n.side ? n.side[0] : (n.d.path ? n.d.path[n.i] : null);
   if (t) { const dx = t[0] - p.x, dz = t[1] - p.z, d = Math.hypot(dx, dz);
-    if (d < .08) { if (n.side) n.side = null; else n.i = (n.i + 1) % n.d.path.length }
+    if (d < .08) { if (n.side) { n.side.shift(); if (!n.side.length) n.side = null } else n.i = (n.i + 1) % n.d.path.length }
     else { const ux = dx / d, uz = dz / d, st = Math.min(d, 1.1 * dt), nx = p.x + ux * st, nz = p.z + uz * st;
       const others = [[P.position.x, P.position.z], ...NPCS.filter(o => o !== n).map(o => [o.pos.x, o.pos.z])];
-      const ahead = others.some(([ox, oz]) => { const fx = ox - p.x, fz = oz - p.z; return Math.hypot(nx - ox, nz - oz) < .45 + CR * 2 && fx * ux + fz * uz > 0 });
-      if (ahead) { n.wait += dt; if (n.wait > 1.0 && !n.side) { for (const s of [n.flip, -n.flip]) { const sx = p.x - uz * .6 * s + ux * .3, sz = p.z + ux * .6 * s + uz * .3;
-            if (!blockedBy(STATIC_COL(), sx, n.y, sz) && others.every(([ox, oz]) => Math.hypot(sx - ox, sz - oz) > .6)) { n.side = [sx, sz]; n.flip = -s; n.wait = 0; break } } } }
-      else { n.wait = 0; p.x = nx; p.z = nz; n.g.rotation.y = Math.atan2(ux, uz) } } }
+      /* 비켜가는 중에는 몸이 실제로 닿으며 더 가까워질 때만 멈춤 */
+      const hit = others.find(([ox, oz]) => { const nd = Math.hypot(nx - ox, nz - oz); return n.side ? nd < CR * 2 + .02 && nd < Math.hypot(p.x - ox, p.z - oz) : nd < .45 + CR * 2 && (ox - p.x) * ux + (oz - p.z) * uz > 0 });
+      if (!hit) { n.wait = 0; p.x = nx; p.z = nz; n.g.rotation.y = Math.atan2(ux, uz) }
+      else { n.wait += dt;
+        if (n.wait > 1.0 && !n.side) { const pass = Math.max(0, (hit[0] - p.x) * ux + (hit[1] - p.z) * uz) + .9;
+          for (const [s, off] of [[n.flip, .7], [-n.flip, .7], [n.flip, .46], [-n.flip, .46]]) { const a = [p.x - uz * off * s, p.z + ux * off * s], b = [a[0] + ux * pass, a[1] + uz * pass];
+            if (lineClear([p.x, p.z], a, n.y) && lineClear(a, b, n.y) && others.every(([ox, oz]) => Math.hypot(b[0] - ox, b[1] - oz) > .6)) { n.side = [a, b]; n.flip = -s; n.wait = 0; break } } }
+        if (n.wait > 2.5) { n.side = null; n.wait = 0; n.i = (n.i + 1) % n.d.path.length } } } }
   n.col.x = p.x; n.col.z = p.z; n.g.position.set(p.x, n.y, p.z) }) }
 
 /* ④ 근접 유도 표시: 문 · 카운터 · 좌석 · NPC 가 1.5m 안이면 머리 위에 작은 표시(가까운 것 3개까지). 앉아 있거나 전환 중에는 숨김 */

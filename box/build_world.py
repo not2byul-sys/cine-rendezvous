@@ -35,7 +35,7 @@ SW = SX0 - (-7.7)                                            # 서쪽 벽 물건
 ssz = lambda z: SZ1 - (SZ1 - z) * 17.25 / 12.25              # 예전 살롱 z → 넓힌 살롱 z(문 쪽 기준 비례)
 
 # 12/23 01:53 「3층 올라가는 구조가 안 좋아 · 2층도 넓게」: 2층을 로비 위로 z 8.0 까지 내밀고(깊이 5.25 → 11.5m), 2→3층 계단은 뒷벽 → 서쪽 벽(로비 계단과 좌우 대칭)
-BZ1 = 8.0
+BZ1 = 4.875  # 12/23 05:53 「2층 돌출 절반」: 1층 뒷벽(1.75)에서 6.25 → 3.125m
 S3X0, S3X1, S3LO, S3HI = LX1 - .15 - 2.2, LX1 - .15, 1.3, -2.2   # 12/23 02:08 「2층 계단 쪽에 같이 · 연달아」: 로비 계단 바로 뒤에 일직선으로
 
 # ---------- 방 껍데기: 바닥 사각형 · 바닥 높이 · 층고 (문 구멍은 doors 에서) ----------
@@ -96,7 +96,7 @@ catalog = {
   "chair_lounge":   C("라운지 체어(그레테 잘크)", .70, .83, .80, anchors=[seat("1", 0, .05, .40)]),
   # 12/22 23:36 서인님 「3D 교체 기준 — 상자 = 3D 모델 전체를 감싸는 크기(게임 실측)」로 고친 것: 원형 소파 · 트리 · 부스 3 · 샹들리에 · 벽등 · 화분 · 스탠드 · 냉장고
   "sofa_round":     C("원형 소파", 1.74, 1.1, 1.74, 'cylinder', anchors=[seat(str(i), r2(.72 * __import__('math').sin(i * 1.0472)), r2(.72 * __import__('math').cos(i * 1.0472)), .42, r2(i * 1.0472 + 3.1416)) for i in range(6)]),
-  "sofa_chester3":  C("체스터필드 3인 소파", 2.1, .78, .9, anchors=[seat(str(i), x, .05, .45) for i, x in enumerate((-.65, 0, .65))]),
+  "sofa_chester3":  C("체스터필드 3인 소파", 2.1, .78, .9, anchors=[seat(str(i), x, .05, .45) for i, x in enumerate((-.6, 0, .6))]), 
   "sofa_chester1":  C("체스터필드 1인 소파", 1.0, .78, .9, anchors=[seat("1", 0, .05, .45)]),
   "sofa_club":      C("아지트 소파 1칸", .65, .80, .75, anchors=[seat("1", 0, .05, .42)]),
   "floor_lamp":     C("플로어 스탠드(갓 포함)", .5, 1.6, .5, 'cylinder'),
@@ -141,7 +141,7 @@ catalog = {
   "string_lights":  C("전구줄 7.4m(루프탑)", 7.4, .45, .05, wall=True, col=False),
   "string_lights_long": C("전구줄 8m(루프탑)", 8.0, .45, .05, wall=True, col=False),
   # 계단 난간(3D로 교체할 물건): 크기 = 두께 · (오르는 높이 + 난간 높이 0.9) · 계단 길이. 앞(-Z) 쪽이 위층. 충돌은 계단 옆벽이 맡음
-  "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
+  "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + 1.1, 3.5, 'rail', col=False), "rh": 1.1, "stair": "stair_lobby_balcony"},
   "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 3.5, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
 }
 # 12/23 01:25 서인님 「정문 리스 · 살롱 = 영화애호가 토론 + 와인 + 대기 · 실제 형태 말고 실제 치수 · 조명 표시」. 조명 = 노랑, 리스 = 초록(박스 구분용)
@@ -416,7 +416,7 @@ for i, (room, x, z) in UM.items():
     if i in ("table_cafe_082", "chair_thonet_083", "chair_thonet_084", "chair_thonet_085"): x, z = uxl(_t[1]) + x - _t[1], uz(_t[2]) - .35 + z - _t[2]   # 루프탑 문 앞을 비우려고 0.35m 안쪽
     elif i == "bookcase_091": x, z = LX0 + (x - .7), uz(z)     # 서쪽 벽과의 간격 유지
     elif i == "plant_small_095": x, z = LX1 - (7.7 - x), uz(z) # 동쪽 벽과의 간격 유지
-  if i == "tree_mini_070": x, z = -9.0, 7.2                    # 새 3층 계단 자리라 2층 앞쪽 난간 옆으로
+  if i == "tree_mini_070": x, z = -9.0, BZ1 - .8                    # 새 3층 계단 자리라 2층 앞쪽 난간 옆으로
   BY[i].update(room=room, x=r2(x), z=r2(z))
 
 BY[next(p["id"] for p in P if p["kind"] == "bookcase" and p["room"] == "lounge")].update(x=-3.9, z=r2(RZ - WT - GAP - .175), rot=r2(FACE["-z"]))  # 계단 구멍 자리라 루프탑 쪽 벽으로
@@ -519,8 +519,8 @@ for s in stairs:
   rot = FACE["+z" if up > 0 else "-z"] if s.get("axis", "z") == "z" else FACE["+x" if up > 0 else "-x"]
   P.append({"id": f"body_{s['id']}", "kind": f"body_{s['id']}", "room": s["from"], "x": r2(x), "z": r2(z), "rot": r2(rot), "note": "구조물"})
 bal = next(x for x in rooms if x["id"] == "balcony")
-catalog["rail_balcony"] = S_("2층 난간(로비 쪽 트인 면 전체 · 계단 자리 포함 길이)", bal["rect"][1] - bal["rect"][0], 1.1, .2, "railing", "balcony")
-P.append({"id": "rail_balcony", "kind": "rail_balcony", "room": "balcony", "x": 0, "z": bal["rect"][3], "rot": 0, "note": "구조물 · 앞 = 2층 안쪽(-Z)"})
+catalog["rail_balcony"] = S_("2층 난간(로비 쪽 트인 면 전체 · 계단 자리 포함 길이)", stairs[0]["x0"] - bal["rect"][0], 1.1, .2, "railing", "balcony")
+P.append({"id": "rail_balcony", "kind": "rail_balcony", "room": "balcony", "x": r2((bal["rect"][0] + stairs[0]["x0"]) / 2), "z": bal["rect"][3], "rot": 0, "note": "구조물 · 앞 = 2층 안쪽(-Z)"})
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)
@@ -531,7 +531,7 @@ spawn = {"id": "spawn_entry", "p": [0, F1, r2(LZ1 - 2.5)], "face": 3.14}   # 정
 # 12/23 04:00 「3층 계단이 회오리처럼 · 올라오면 동쪽(방 안쪽 긴 방향)이 보이게」: 원형(나선) 계단 구멍 2.4 × 2.4m, 입구 = 동쪽 면의 북쪽 절반
 wells = [{"id": "well_lounge_down", "room": "lounge", "spiral": True, "x0": -6.7, "x1": -4.3, "z0": -1.0, "z1": 1.4, "portal": "portal_balcony_from_lounge"}]
 # 12/23 「계단 앞 자투리 바닥 없애기」: 로비 계단 아래 끝 너머 2층 바닥을 계단 구멍에 합침
-holes = [{"room": "balcony", "x0": stairs[0]["x0"], "x1": LX1, "z0": stairs[0]["lo"], "z1": BZ1}]
+holes = [{"room": "balcony", "x0": stairs[0]["x0"], "x1": LX1, "z0": stairs[0]["hi"], "z1": BZ1}]
 json.dump({"wells": wells, "holes": holes, "unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
 KA = {k: v.pop("anchors") for k, v in catalog.items()}
 json.dump(catalog, open(f"{OUT}/catalog.json", "w"), ensure_ascii=False, indent=1)

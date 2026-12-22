@@ -459,6 +459,11 @@ new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.
     if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) + m.position.y - base, along = Math.abs(n.getX(i)) > .5 ? p.getZ(i) + m.position.z : p.getX(i) + m.position.x; uv.setXY(i, along / T, y <= WH + 1e-4 ? Math.max(0, y) / WH * V : .34 + Math.min(1, (y - WH) / 7.8) * .64) }
     m.geometry = g; m.material = mat; m.children.forEach(c => c.visible = false) }) });
+/* 2층 돌출부 밑면 조명(12/23 05:53): 황동 테 + 유리 원판 5개와 약한 점광 3개. 임시 모양(게임 모델 아님) */
+{ const bal = ROOM.balcony, y = bal.floor - .105, z = (ROOM.lobby.rect[2] + bal.rect[3]) / 2, brass = new THREE.MeshPhongMaterial({ color: 0xb8893a, shininess: 70 }), glow = new THREE.MeshBasicMaterial({ color: 0xfff1cc });
+  [-7.6, -4.2, -.8, 2.6, 6].forEach(x => { const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .06, 24), brass), lens = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glow);
+    ring.position.y = -.03; lens.position.y = -.05; lens.scale.y = .5; g.add(ring, lens); g.position.set(x, y, z); g.traverse(o => o.userData.deco = true); S.add(g) });
+  [-6, -.8, 4.3].forEach(x => { const l = new THREE.PointLight(0xffe2b0, .28, 7, 1.4); l.position.set(x, y - .35, z); S.add(l) }) }
 /* 로비 천장 = 게임 우물천장(lobby_ceiling.glb)을 로비 크기에 맞춤. 윗면 = 9.0m. 카메라가 천장 위로 올라가면 숨김 */
 let LCEIL = null;
 loadGlb('lobby_ceiling').then(src => { const m = src.clone(true), b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), x1 = ROOM.lobby.rect[1], z0 = ROOM.balcony.rect[2], z1 = ROOM.lobby.rect[3];
@@ -525,7 +530,12 @@ const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; const k = 
 const HIP = .45 * CH;
 function goSit(a) { if (!a) return; if (TAKEN.has(a.name)) { toast('이미 누가 앉아 있어요'); return } if (SIT) standUp(); const s = seatStand(a); path = findPath(pos, s, false); goal = path.length ? path.shift() : null; DEST = s; DEST_NEAR = false; replanN = 0; SEATGO = a;
   if (!goal && Math.hypot(s.x - pos.x, s.z - pos.z) > .45) { SEATGO = null; DEST = null; toast('그 자리로 가는 길이 없음') } else tapMark(s) }
-function sitDown(a) { const cine = a.of.p.kind === 'seat_cinema'; SIT = { a, stand: new THREE.Vector3(pos.x, pos.y, pos.z), seat: new THREE.Vector3(a.x, Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * (ME ? ME.s : CH)), a.z), k: 0, dir: 1, cam: { pitch, dist } };
+/* 소파에 앉기 = 게임 sit() 식: 엉덩이 = 쿠션 윗면 - .45×키비율 + .012, 앞끝이 멀면 (앞끝 - .30×키비율)만큼 앞으로. 쿠션 높이 · 앞끝은 교체한 모델을 위에서 광선으로 잼 */
+function sofaSeat(a, sc) { if (!/^sofa_/.test(a.of.p.kind) || !TPL[a.of.p.kind]) return null; const yaw = a.face + Math.PI, fx = Math.sin(yaw), fz = Math.cos(yaw), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), floor = roomOf(a.of.p).floor;
+  a.of.m.updateMatrixWorld(true); const top = d => { ray.set(new THREE.Vector3(a.x + fx * d, floor + .75, a.z + fz * d), down); const h = ray.intersectObjects(a.of.m.children, true).find(h => h.object.isMesh && h.object.visible); return h ? h.point.y - floor : 0 };
+  const height = top(0); if (height < .2) return null; let front = 0; while (front < .6 && top(front + .02) > height - .08) front += .02;
+  const f = Math.max(0, front - .30 * sc); return { x: a.x + fx * f, y: floor + height - .45 * sc + .012, z: a.z + fz * f, height, front } }
+function sitDown(a) { const cine = a.of.p.kind === 'seat_cinema'; const q = ME && sofaSeat(a, ME.s); SIT = { a, stand: new THREE.Vector3(pos.x, pos.y, pos.z), seat: q ? new THREE.Vector3(q.x, q.y + ME.foot, q.z) : new THREE.Vector3(a.x, Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * (ME ? ME.s : CH)), a.z), k: 0, dir: 1, cam: { pitch, dist } };
   P.rotation.y = a.face + Math.PI; pitch = cine ? .12 : .4; dist = cine ? 4.2 * KS : 3.7 * KS; toast(a.of.c.name + ' · 앉음') }
 function standUp() { if (!SIT || SIT.dir < 0) return; SIT.dir = -1; pitch = SIT.cam.pitch; dist = SIT.cam.dist }
 function sitFrame(dt) { if (!SIT) return; if (SIT.dir > 0 && !HVIEW && (K.w || K.a || K.s || K.d || K.arrowup || K.arrowdown || K.arrowleft || K.arrowright)) standUp();
@@ -539,18 +549,19 @@ const boxXZ = n => { const k = .875; if (n.x > 100) { const c = Math.round(n.x /
   if (n.lvl || n.z >= 2) return [n.x * k * 1.3, n.z >= 2 ? 1.75 + (n.z * k - 1.75) * 1.3 : n.z * k];
   return [-10.2375 + (n.x * k + 7.7) / 6.04 * 8.5775, 1.75 - (1.75 - n.z * k) * 17.25 / 12.25] }; /* 게임 살롱 → 넓힌 살롱 */
 const standFree = (x, y, z) => { for (let r = 0; r <= 2; r += .25) for (let a = 0; a < 6.28; a += .5) { const nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r; if (Math.abs(ground(nx, y, nz) - y) < .3 && !blockedBy(COL, nx, y, nz)) return [nx, nz] } return [x, z] };
-function placeCast(n, o) { let [x, z] = boxXZ(n); const floor = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); let y = floor, face = n.ry;
+function placeCast(n, o) { let [x, z] = boxXZ(n), seatA = null; const floor = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); let y = floor, face = n.ry;
   if (n.sit) { const a = ANCH.filter(a => a.base.startsWith('seat_') && !TAKEN.has(a.name) && Math.abs(roomOf(a.of.p).floor - floor) < .5 && Math.hypot(a.x - x, a.z - z) < 4).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0];
-    if (a) { TAKEN.add(a.name); x = a.x; z = a.z; y = Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * n.scale); face = a.face + Math.PI } else { console.warn('앉을 자리 없음', n.name); return } }
+    if (a) { TAKEN.add(a.name); x = a.x; z = a.z; y = Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * n.scale); face = a.face + Math.PI; seatA = a } else { console.warn('앉을 자리 없음', n.name); return } }
   else { [x, z] = standFree(x, floor, z); COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: floor, y1: floor + CH, rot: 0, npc: 1, id: n.key }) }
   o.scale.setScalar(n.scale); o.position.set(x, y, z); o.rotation.set(0, face, 0) /* 뽑을 때 남은 회전(180°)을 지우고 다시 지정 */; o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o);
   o.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(o.getObjectByName('body') || o).max.y + .005 * n.scale;
-  NPCS.push({ name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name } }) }
+  const rec = { name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name } }; NPCS.push(rec);
+  if (seatA) loadOf('swap').then(() => { const q = sofaSeat(seatA, n.scale); if (!q) return; const dy = q.y - o.position.y; o.position.set(q.x, q.y, q.z); rec.pos.copy(o.position); rec.top += dy }) }
 fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
   const me = by.me, part = n => me.getObjectByName(n); me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
     me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .118, x.color.g * .096, x.color.b * .076) }) }) } PC.visible = false;
-  ME = { s: j.player.scale, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() };
+  ME = { s: j.player.scale, foot: j.player.foot, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() };
   j.npcs.forEach(n => placeCast(n, by[n.key]));
   /* 정문 리스 = 게임 모양. 박스(초록)는 숨김 */
   ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.rotation.set(0, i.p.rot || 0, 0); i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });

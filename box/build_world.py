@@ -372,7 +372,7 @@ for dz in (.6, -.6): on_wall("poster", "salon", "-x", wz + dz, y=1.9)
 for z in (.6, -3.4, -8.9): on_wall("wall_lamp", "salon", "-x", ssz(z), y=2.5)
 for z in (.3, -3.0, -8.6): on_wall("wall_lamp", "salon", "+x", ssz(z), y=2.5)
 put("chandelier", "salon", -4.68 + SDX, wz, y=3.9 - .56)
-on_wall("wreath", "lobby", "+z", 0, y=1.8, back=.3, note="정문 문짝 앞")
+on_wall("wreath", "lobby", "+z", 0, y=4.07, back=.3, note="정문 문 위(게임 높이)")
 
 # ---------- 3층 라운지 꾸밈(안쪽 x ±10.14 · z -3.4..2.54 / 루프탑 문 x -1.15..1.15) · 12/23 01:43 「와인바를 3층으로 · 라운지 꾸며줘」 ----------
 # 서쪽 = 와인바(살롱에서 이동), 가운데 = 원탁 · 원형 소파, 동쪽 = 소파 좌석

@@ -24,6 +24,7 @@ for i,a in enumerate(items):
     B=fp(b);ox=min(A[1],B[1])-max(A[0],B[0]);oz=min(A[3],B[3])-max(A[2],B[2])
     if ox>.005 and oz>.005 and not cyl_ok(a,b): print('겹침',a['id'],b['id'],round(ox,2),round(oz,2));bad+=1
   r=R[a['room']]['rect']
+  if 'stair' in C[a['kind']]: continue  # 계단 난간은 위층으로 이어짐
   if A[0]<r[0]+.1-.005 or A[1]>r[1]-.1+.005 or A[2]<r[2]+.1-.005 or A[3]>r[3]-.1+.005: print('벽 관통',a['id'],[round(v,2) for v in A],r);bad+=1
 print('total',bad)
 Z=[('lobby','로비 가운데 통로',-.8,.8,1.85,17.4),('lobby','계단 입구',6.2,7.6,6.75,7.95),('lobby','1관 문 앞',-1.15,1.15,1.85,2.85),('lobby','살롱 문 앞',-6.31,-4.01,1.85,2.85),('lobby','아지트 문 앞',-7.775,-6.775,2.05,4.95),

@@ -92,6 +92,9 @@ catalog = {
   "bar_self":       C("셀프 바", 2.6, 1.0, .9, anchors=[act("selfbar", "self_bar", 0, -.8)]),
   "video_shelf":    C("비디오 선반", 2.6, 1.6, .5, anchors=[act("video", "video_pick", 0, -.8)]),
   "railing":        C("난간", .05, 1.1, .05, col=True),
+  # 계단 난간(3D로 교체할 물건): 크기 = 두께 · (오르는 높이 + 난간 높이 0.9) · 계단 길이. 앞(-Z) 쪽이 위층. 충돌은 계단 옆벽이 맡음
+  "rail_stair_lobby":   {**C("계단 난간(로비 1층→2층)", .06, 4.5 + .9, 5.0, 'rail', col=False), "rh": .9, "stair": "stair_lobby_balcony"},
+  "rail_stair_lounge":  {**C("계단 난간(2층→3층)", .06, 4.5 + .9, 4.5, 'rail', col=False), "rh": .9, "stair": "stair_balcony_lounge"},
 }
 for k, v in catalog.items():
   v["model"] = f"models/{k}.glb"
@@ -188,6 +191,11 @@ for x in (-7.0, -5.6): on_wall("poster", "balcony", "-z", x, y=6.3)
 on_wall("poster_big", "balcony", "-z", -4.0, y=6.2, note="3층 계단 옆판에 가리지 않게 서쪽으로")
 for x in (-2.27, 2.27): on_wall("wall_lamp", "balcony", "-z", x, y=7.0)
 for s in ("-x", "+x"): on_wall("wall_lamp", "balcony", s, -1.75, y=7.0)
+
+# ── 계단 난간: 열린 쪽(벽 없는 쪽)에만. 계단 옆벽 위에 얹힘
+on_rail = lambda kind, room, x, z, rot: put(kind, room, x, z, rot, note="계단 옆벽 위")
+on_rail("rail_stair_lobby", "lobby", 6.2 - .05, (6.75 + 1.75) / 2, FACE["-z"])           # 로비 계단 서쪽(방 쪽). 동쪽은 벽
+on_rail("rail_stair_lounge", "balcony", (1.8 + 6.3) / 2, -2.2 + .05, FACE["+x"])        # 2층→3층 계단 북쪽(방 쪽). 남쪽은 벽
 
 # ── 3층 라운지 · 루프탑
 cafe_set("lounge", 5.12, -0.44, TRI)

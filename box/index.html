@@ -69,19 +69,27 @@ W.rooms.forEach(r => {
   });
 });
 /* 계단 = 경사로 */
-W.stairs.forEach(s => { const run = s.a1 - s.a0, rise = s.y1 - s.y0, len = Math.hypot(run, rise), cw = s.c1 - s.c0, ang = Math.atan2(rise, run), geo = s.ax === 'z' ? new THREE.BoxGeometry(cw, .08, len) : new THREE.BoxGeometry(len, .08, cw), m = addMesh(geo, null, 'stair', { name: '계단 · ' + s.id, w: +cw.toFixed(2), h: rise, d: run });
+W.stairs.forEach(s => { const run = s.a1 - s.a0, rise = s.y1 - s.y0, len = Math.hypot(run, rise), cw = s.c1 - s.c0, ang = Math.atan2(rise, run), geo = s.ax === 'z' ? new THREE.BoxGeometry(cw, .08, len) : new THREE.BoxGeometry(len, .08, cw), m = addMesh(geo, null, 'stair', { stair: s.id, name: '계단 · ' + s.id, w: +cw.toFixed(2), h: rise, d: run });
   m.position.set(s.ax === 'z' ? (s.c0 + s.c1) / 2 : (s.lo + s.hi) / 2, (s.y0 + s.y1) / 2, s.ax === 'z' ? (s.lo + s.hi) / 2 : (s.c0 + s.c1) / 2); if (s.ax === 'z') m.rotation.x = ang * (s.hi < s.lo ? 1 : -1); else m.rotation.z = ang * (s.hi > s.lo ? 1 : -1) });
-/* 계단 옆판(양쪽): 옆으로 떨어지거나 옆에서 계단 밑으로 들어가지 않게 — 계단 입구(아래 · 위 끝)로만 오르내림 */
+/* 계단 옆벽(양쪽): 12/22 22:17 서인님 「계단 옆 벽도 경사에 맞게 깎아줘」 — 보이는 벽 = 아래층 바닥 ~ 계단 면(경사 삼각 벽).
+   충돌(col)은 그대로 계단 면 + 1m 높이까지 막음 → 옆으로 떨어지거나 계단 밑으로 들어가지 않고, 입구(아래 · 위 끝)로만 오르내림. 난간은 물건(rail_*)으로 따로 둠 */
+const slopeWall = (s, c, T) => { const sh = new THREE.Shape(), u = s.hi > s.lo ? 1 : -1, rise = s.y1 - s.y0; /* 모양 x = 오르는 축(lo → hi), y = 높이 */
+  sh.moveTo(s.lo, 0); sh.lineTo(s.hi, 0); sh.lineTo(s.hi, rise + .05); sh.lineTo(s.lo, .05); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false }); g.translate(0, 0, -T / 2); if (s.ax === 'z') g.rotateY(-Math.PI / 2); /* 모양 x → 세계 z */
+  const m = addMesh(g, null, 'stair', { stair: s.id, name: '계단 옆벽 · ' + s.id, w: T, h: +(rise + .05).toFixed(2), d: +(s.a1 - s.a0).toFixed(2) }); s.ax === 'z' ? m.position.set(c, s.y0, 0) : m.position.set(0, s.y0, c); return m };
 W.stairs.forEach(s => [s.c0 - .05, s.c1 + .05].forEach(c => { const L = s.a1 - s.a0, mid = (s.a0 + s.a1) / 2, H = s.y1 - s.y0 + 1.0, w = s.ax === 'z' ? .1 : L, d = s.ax === 'z' ? L : .1, x = s.ax === 'z' ? c : mid, z = s.ax === 'z' ? mid : c;
-  const m = addMesh(new THREE.BoxGeometry(w, H, d), null, 'stair', { name: '계단 옆판 · ' + s.id, w: +w.toFixed(2), h: +H.toFixed(2), d: +d.toFixed(2) }); m.position.set(x, s.y0 + H / 2, z); COL.push({ kind: 'box', x, z, w, d, y0: s.y0, y1: s.y1 + 1.0, rot: 0, mesh: m }) }));
+  const m = slopeWall(s, c, .1); COL.push({ kind: 'box', x, z, w, d, y0: s.y0, y1: s.y1 + 1.0, rot: 0, mesh: m }) }));
 const rampY = (x, z) => W.stairs.filter(s => { const a = s.ax === 'z' ? z : x, c = s.ax === 'z' ? x : z; return c >= s.c0 && c <= s.c1 && a >= s.a0 && a <= s.a1 }).map(s => s.y0 + (s.y1 - s.y0) * ((s.ax === 'z' ? z : x) - s.lo) / (s.hi - s.lo));
 
 /* ---------- 물건: 원본 목록(placements) × 종류(catalog) ---------- */
 const roomOf = p => ROOM[p.room];
 const itemY = p => { const c = CAT[p.kind]; return c.wall || p.y != null ? (p.y != null ? p.y : roomOf(p).floor + 1.5) - c.h / 2 : roomOf(p).floor };
 const ITEMS = [];
+/* 계단 난간 대신 박스: 경사진 난간판(높이 rh). 물건 기준 앞(-Z) 쪽이 위로 올라감. 크기 = 가로 w · 높이 rise + rh · 깊이 run (GLB 자동 맞춤도 이 박스 기준) */
+const railGeo = c => { const sh = new THREE.Shape(), d = c.d, H = c.h, rh = c.rh; sh.moveTo(d / 2, 0); sh.lineTo(-d / 2, H - rh); sh.lineTo(-d / 2, H); sh.lineTo(d / 2, rh); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: c.w, bevelEnabled: false }); g.translate(0, -H / 2, -c.w / 2); g.rotateY(-Math.PI / 2); return g };
 function buildItem(p) {
-  const c = CAT[p.kind], y0 = itemY(p), geo = c.shape === 'cylinder' ? new THREE.CylinderGeometry(c.w / 2, c.w / 2, Math.max(c.h, .01), 20) : new THREE.BoxGeometry(c.w, Math.max(c.h, .01), c.d);
+  const c = CAT[p.kind], y0 = itemY(p), geo = c.shape === 'cylinder' ? new THREE.CylinderGeometry(c.w / 2, c.w / 2, Math.max(c.h, .01), 20) : c.shape === 'rail' ? railGeo(c) : new THREE.BoxGeometry(c.w, Math.max(c.h, .01), c.d);
   const m = addMesh(geo, null, 'item', { name: c.name, w: c.w, h: c.h, d: c.d, p }); m.position.set(p.x, y0 + c.h / 2, p.z); m.rotation.y = p.rot || 0; PICK.push(m);
   const it = { p, c, m, col: null }; if (c.col) { it.col = { kind: c.shape === 'cylinder' ? 'cyl' : 'box', x: p.x, z: p.z, w: c.w, d: c.d, y0, y1: y0 + c.h, rot: p.rot || 0, id: 'col_' + p.id }; COL.push(it.col) }
   ITEMS.push(it); return it }
@@ -178,10 +186,14 @@ R.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.
 addEventListener('pointerup', e => { if (drag && moved < 6 && e.target === R.domElement) tap(e); drag = null });
 addEventListener('pointermove', e => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } hover(e) });
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(60, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
+const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 function tap(e) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = rc.intersectObjects(pickables(), false)[0]; if (!h) return;
   if (MOVING) { const it = MOVING; MOVING = null; it.p.x = +h.point.x.toFixed(2); it.p.z = +h.point.z.toFixed(2); const r = W.rooms.find(r => h.point.x >= r.rect[0] && h.point.x <= r.rect[1] && h.point.z >= r.rect[2] && h.point.z <= r.rect[3] && Math.abs(r.floor - h.point.y) < .6); if (r) it.p.room = r.id; rebuild(it); save(); toast(it.c.name + ' 이동'); return }
-  const it = ITEMS.find(i => i.m === h.object); if (it) { openMenu(it, e); return }
-  const door = DOORS.find(D => D.ls.some(l => l.children[0] === h.object)); const g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
+  const it = ITEMS.find(i => i.m === h.object); if (it && !it.c.stair) { openMenu(it, e); return } if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
+  const door = DOORS.find(D => D.ls.some(l => l.children[0] === h.object)); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
+  /* 12/22 22:17 서인님 「계단을 터치하면 한번에 올라가게」: 계단 면 · 옆벽 · 난간을 누르면 누른 자리 대신 계단 반대쪽 끝 너머(0.8m)까지 한 번에 걸어감. 아래층에 있으면 위로, 위층에 있으면 아래로 */
+  const sid = (h.object.userData.info || {}).stair, st = sid && W.stairs.find(s => s.id === sid);
+  if (st) g = stairGoal(st);
   path = findPath(pos, g, !!door); goal = path.length ? path.shift() : null; if (goal) { const gy = ground(g.x, g.y + .3, g.z); tapMark(new THREE.Vector3(g.x, gy > -Infinity ? gy : g.y, g.z)) } }
 function hover(e) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = rc.intersectObjects(pickables(), false)[0], info = h && h.object.userData.info;
   if (!info) { tip.style.display = 'none'; return } tip.textContent = `${info.name}${info.w ? ` · ${(+info.w).toFixed(2)} × ${(+info.h).toFixed(2)} × ${(+info.d).toFixed(2)} m` : ''}`; tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px' }
@@ -218,7 +230,7 @@ btn('배치 목록 내보내기', () => { const a = document.createElement('a');
 btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
 const help = document.createElement('div'); help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px'; help.textContent = '바닥 · 문 누르기 = 걷기 / 물건 누르기 = 크기 확인 · 이동 · 삭제 / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
-window.__box = { pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>

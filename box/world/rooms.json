@@ -1,0 +1,317 @@
+{
+ "unit": "m",
+ "character": {
+  "height": 1.4,
+  "radius": 0.2
+ },
+ "floors": [
+  0.0,
+  4.5,
+  9.0
+ ],
+ "rooms": [
+  {
+   "id": "lobby",
+   "name": "로비 1층",
+   "floor": 0.0,
+   "height": 9.0,
+   "rect": [
+    -7.875,
+    7.875,
+    1.75,
+    17.5
+   ],
+   "wallTop": {
+    "-z": 4.5
+   }
+  },
+  {
+   "id": "salon",
+   "name": "살롱",
+   "floor": 0.0,
+   "height": 4.0,
+   "rect": [
+    -7.7,
+    -1.66,
+    -10.5,
+    1.75
+   ]
+  },
+  {
+   "id": "balcony",
+   "name": "로비 2층",
+   "floor": 4.5,
+   "height": 4.5,
+   "rect": [
+    -7.875,
+    7.875,
+    -3.5,
+    1.75
+   ],
+   "open": [
+    "+z"
+   ],
+   "railingEdges": [
+    "+z"
+   ]
+  },
+  {
+   "id": "lounge",
+   "name": "3층 라운지",
+   "floor": 9.0,
+   "height": 3.06,
+   "rect": [
+    0.7,
+    7.7,
+    -3.5,
+    5.25
+   ]
+  },
+  {
+   "id": "rooftop",
+   "name": "루프탑",
+   "floor": 9.0,
+   "height": 0,
+   "rect": [
+    7.7,
+    15.6,
+    -3.5,
+    5.25
+   ],
+   "railing": 1.1,
+   "open": [
+    "-x"
+   ]
+  },
+  {
+   "id": "hall1",
+   "name": "1관",
+   "floor": 0.0,
+   "height": 10.15,
+   "rect": [
+    192.56,
+    207.44,
+    -15.75,
+    0
+   ]
+  },
+  {
+   "id": "hall2",
+   "name": "2관",
+   "floor": 0.0,
+   "height": 10.15,
+   "rect": [
+    292.56,
+    307.44,
+    -15.75,
+    0
+   ]
+  },
+  {
+   "id": "club",
+   "name": "아지트",
+   "floor": 0.0,
+   "height": 5.6,
+   "rect": [
+    492.125,
+    507.875,
+    -6.56,
+    6.56
+   ]
+  },
+  {
+   "id": "corridor",
+   "name": "지하 복도",
+   "floor": 0.0,
+   "height": 2.8,
+   "rect": [
+    598.16,
+    601.84,
+    -6.56,
+    6.56
+   ]
+  },
+  {
+   "id": "booth",
+   "name": "영사실",
+   "floor": 0.0,
+   "height": 3.15,
+   "rect": [
+    696.32,
+    703.68,
+    -2.98,
+    2.98
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "door_lobby_salon",
+   "rooms": [
+    "lobby",
+    "salon"
+   ],
+   "axis": "z",
+   "at": 1.75,
+   "c": -5.16,
+   "w": 2.3,
+   "h": 2.3,
+   "leaves": 2
+  },
+  {
+   "id": "door_lobby_hall1",
+   "rooms": [
+    "lobby"
+   ],
+   "axis": "z",
+   "at": 1.75,
+   "c": 0.0,
+   "w": 2.3,
+   "h": 2.3,
+   "leaves": 2,
+   "portal": "portal_hall1_in"
+  },
+  {
+   "id": "door_balcony_hall2",
+   "rooms": [
+    "balcony"
+   ],
+   "axis": "z",
+   "at": -3.5,
+   "c": 0.0,
+   "w": 2.3,
+   "h": 2.3,
+   "leaves": 2,
+   "portal": "portal_hall2_in"
+  },
+  {
+   "id": "door_lounge_rooftop",
+   "rooms": [
+    "lounge",
+    "rooftop"
+   ],
+   "axis": "x",
+   "at": 7.7,
+   "c": 0.875,
+   "w": 2.3,
+   "h": 2.3,
+   "leaves": 2
+  },
+  {
+   "id": "door_hall1_exit",
+   "rooms": [
+    "hall1"
+   ],
+   "axis": "z",
+   "at": 0.0,
+   "c": 200.0,
+   "w": 3.15,
+   "h": 3.15,
+   "leaves": 2,
+   "portal": "portal_lobby_from_hall1"
+  },
+  {
+   "id": "door_hall2_exit",
+   "rooms": [
+    "hall2"
+   ],
+   "axis": "z",
+   "at": 0.0,
+   "c": 300.0,
+   "w": 3.15,
+   "h": 3.15,
+   "leaves": 2,
+   "portal": "portal_balcony_from_hall2"
+  },
+  {
+   "id": "door_lobby_club",
+   "rooms": [
+    "lobby"
+   ],
+   "axis": "x",
+   "at": -7.875,
+   "c": 3.5,
+   "w": 2.9,
+   "h": 2.2,
+   "leaves": 1,
+   "portal": "portal_club_in",
+   "panel": "bookshelf"
+  },
+  {
+   "id": "door_club_exit",
+   "rooms": [
+    "club"
+   ],
+   "axis": "x",
+   "at": 507.875,
+   "c": 5.6,
+   "w": 1.3,
+   "h": 2.2,
+   "leaves": 1,
+   "portal": "portal_lobby_from_club"
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair_lobby_balcony",
+   "from": "lobby",
+   "to": "balcony",
+   "x0": 6.2,
+   "x1": 7.6,
+   "lo": 6.75,
+   "hi": 1.75,
+   "y0": 0.0,
+   "y1": 4.5
+  },
+  {
+   "id": "stair_balcony_lounge",
+   "from": "balcony",
+   "to": "lounge",
+   "axis": "x",
+   "z0": -3.4,
+   "z1": -2.2,
+   "lo": 1.0,
+   "hi": 5.5,
+   "y0": 4.5,
+   "y1": 9.0
+  }
+ ],
+ "portals": {
+  "portal_hall1_in": [
+   200,
+   0.0,
+   -1.9,
+   3.1416
+  ],
+  "portal_lobby_from_hall1": [
+   0,
+   0.0,
+   3.0,
+   0
+  ],
+  "portal_hall2_in": [
+   300,
+   0.0,
+   -1.9,
+   3.1416
+  ],
+  "portal_balcony_from_hall2": [
+   0,
+   4.5,
+   -2.3,
+   0
+  ],
+  "portal_club_in": [
+   506.5,
+   0.0,
+   4.7,
+   -1.57
+  ],
+  "portal_lobby_from_club": [
+   -6.4,
+   0.0,
+   3.5,
+   1.57
+  ]
+ }
+}

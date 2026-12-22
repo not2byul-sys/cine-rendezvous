@@ -18,7 +18,7 @@ def tri(mat, p, uv):
     f.extend([[n, n + i, n + i + 1] for i in range(1, len(p) - 1)])
 
 
-TILE = {'walnut': .9, 'walnut_dark': .9, 'walnut_light': .9, 'marble': 1.2, 'brass': .4, 'cream': 1.2, 'globe': 1.0, 'glass': 1.0}
+TILE = {'walnut': .9, 'walnut_dark': .9, 'marble': 1.2, 'brass': .4, 'cream': 1.2, 'globe': 1.0, 'glass': 1.0}
 
 
 def quad(mat, pts):
@@ -59,7 +59,7 @@ def slab(mat, x0, x1, y0, y1, z0, z1, r):
     tri(mat, bot, [[p[0] / t, p[2] / t] for p in bot])
 
 
-def frame(x0, x1, y0, y1, z, w=.035, d=.018, mat='walnut_light'):
+def frame(x0, x1, y0, y1, z, w=.035, d=.018, mat='walnut'):
     """앞면(z)에 붙는 몰딩 액자."""
     box(mat, x0, x1, y1 - w, y1, z - d, z)
     box(mat, x0, x1, y0, y0 + w, z - d, z)
@@ -153,14 +153,12 @@ def flat(rgb):
 
 
 TEX = {'walnut': img('walnut-wood'), 'walnut_dark': Image.eval(img('walnut-wood'), lambda v: int(v * .68)),
-       'walnut_light': Image.eval(img('walnut-wood'), lambda v: min(255, int(v * 1.45))),
        'marble': img('cream-marble'), 'brass': img('brushed-brass'), 'sign': img('sign'),
        'cream': flat((226, 214, 190)), 'globe': flat((255, 236, 196)), 'glass': flat((214, 228, 228))}
 scene = trimesh.Scene()
 for name, (v, u, faces) in PARTS.items():
     m = PBRMaterial(name=name, baseColorTexture=TEX[name], metallicFactor=0.0, roughnessFactor=.8,
-                    emissiveFactor=[.55, .45, .3] if name == 'globe' else [.28, .28, .28] if name.startswith(('walnut', 'brass')) else None,
-                    emissiveTexture=TEX[name] if name.startswith(('walnut', 'brass')) else None,
+                    emissiveFactor=[.55, .45, .3] if name == 'globe' else None,
                     baseColorFactor=[255, 255, 255, 60] if name == 'glass' else None,
                     alphaMode='BLEND' if name == 'glass' else None)
     g = trimesh.Trimesh(vertices=np.array(v), faces=np.array(faces), visual=TextureVisuals(uv=np.array(u), material=m), process=False)

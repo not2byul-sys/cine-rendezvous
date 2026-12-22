@@ -57,9 +57,18 @@ const ROOM = Object.fromEntries(W.rooms.map(r => [r.id, r]));
 const CH = W.character.height, CR = W.character.radius, SPEED = 3.0;
 
 /* ---------- 화면 기본(색 최소 · 기본 조명) ---------- */
-const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); document.body.appendChild(R.domElement);
+/* 12/23 08:39 「정석으로」 = 표준 색 처리(sRGB 이미지 → 선형으로 조명 계산 → 화면에서 sRGB). r128 에는 자동 색 관리가 없어 여기서 한 번에 맞춤.
+   ① 코드 · JSON 의 색 값(#hex)은 선형으로 바꿔 담고 ② 색 이미지는 sRGB 로 표시하고 ③ 화면 출력은 sRGB. 원래 게임 파일은 건드리지 않음 */
+{ const P = THREE.Color.prototype, hex = P.setHex, style = P.setStyle; let inStyle = false;
+  P.setHex = function (h) { hex.call(this, h); return inStyle ? this : this.convertSRGBToLinear() };
+  P.setStyle = function (v) { inStyle = true; try { style.call(this, v) } finally { inStyle = false } return this.convertSRGBToLinear() };
+  const geos = THREE.ObjectLoader.prototype.parseGeometries;
+  THREE.ObjectLoader.prototype.parseGeometries = function (...a) { const out = geos.apply(this, a), c = new THREE.Color(); Object.values(out).forEach(g => { const q = g.attributes && g.attributes.color; if (!q) return;
+    for (let i = 0; i < q.count; i++) { c.setRGB(q.getX(i), q.getY(i), q.getZ(i)).convertSRGBToLinear(); q.setXYZ(i, c.r, c.g, c.b) } }); return out } }
+const srgbMaps = scene => scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (m.map && m.emissive && !m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true } /* 무늬 있는 면의 자체 발광은 무늬 색을 따름(흰 막이 덮이지 않게) */ [m.map, m.emissiveMap].forEach(t => { if (t && t.encoding !== THREE.sRGBEncoding) { t.encoding = THREE.sRGBEncoding; m.needsUpdate = true; if (t.image) t.needsUpdate = true } }) }) });
+const R = new THREE.WebGLRenderer({ antialias: true }); R.outputEncoding = THREE.sRGBEncoding; R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); document.body.appendChild(R.domElement);
 const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .05, 2000);
-const AMB = new THREE.AmbientLight(0xffffff, .5), SUN = new THREE.DirectionalLight(0xffffff, .5); SUN.position.set(1, 2, 1.5); S.add(AMB, SUN);
+const AMB = new THREE.AmbientLight(0xffffff, .29), SUN = new THREE.DirectionalLight(0xffffff, .55); SUN.position.set(1, 2, 1.5); S.add(AMB, SUN);
 /* 상영관 조명 = 게임의 객석 켜진 상태 값 그대로(반구광 .30 · #ffe4bc/#9a7a5e, 주광 .10 · #ffeccc, 관 점광 .7739×.43 · #ffe8c0). 상영관 밖에서는 박스 기본 조명 */
 const HHEMI = new THREE.HemisphereLight(0xffe4bc, 0x9a7a5e, 0), HSUN = new THREE.DirectionalLight(0xffeccc, 0), HPL = []; HSUN.position.set(-8, 16, 13); S.add(HHEMI, HSUN)
 const LINE = new THREE.LineBasicMaterial({ color: 0x000000 }), MAT = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -260,7 +269,7 @@ function camTargetY() { if (SIT) return SIT.a.y + .62 * KS * .5; return pos.y + 
 /* 12/23 상영관 카메라 · 조작 = 게임과 동일(QA173 고정 정면 시점): 앉든 걷든 같은 화면, 카메라는 수평 + 렌즈 시프트, 회전 · 줌 없음. 치수는 게임×.875 */
 const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0);
 let HVIEW = null;
-const hallLight = on => { AMB.intensity = SUN.intensity = on ? 0 : .5; HHEMI.intensity = on ? .03 + .27 : 0; HSUN.intensity = on ? .008 + .092 : 0; HPL.forEach(l => l.intensity = on ? .773916 * (.05 + .38) : 0) };
+const hallLight = on => { AMB.intensity = on ? 0 : .29; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 : 0; HSUN.intensity = on ? .014 : 0; HPL.forEach(l => l.intensity = on ? .2 : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
 function hallCam(r) {
   const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
@@ -416,7 +425,7 @@ const swapStruct = (k, fix, cat) => { const st = cat.struct;
   if (st.type === 'ceiling') hideGen((i, m) => i.room === st.ref && groups.ceiling.includes(m));
   if (st.type === 'stair') hideGen(i => i.stair === st.ref && !i.p);
   if (st.type === 'railing') hideGen((i, m) => i.room === st.ref && (groups.railing || []).includes(m)) };
-MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat), el = document.getElementById('check');
+MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat), el = document.getElementById('check');
   if (cat.struct) { swapStruct(k, fix, cat); el.innerHTML += `<div>✓ ${k}.glb 구조물 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d})</div>`; return }
   ITEMS.filter(i => i.p.kind === k).forEach(i => { const m = fix.clone(); m.position.set(i.p.x, itemY(i.p), i.p.z); m.rotation.y = i.p.rot || 0; S.add(m); i.m.material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }); i.m.children[0].visible = false });
   el.innerHTML += `<div>✓ ${k}.glb 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d}) · rotY ${cat.rotY || 0}</div>` }, undefined, () => { document.getElementById('check').innerHTML += `<div class="bad">✗ ${k}.glb 파일을 읽지 못함</div>` }) }));
@@ -432,7 +441,7 @@ const PI = Math.PI, SWAP = {
   chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI, stretch: true }, plant_large: { prop: 'plant_large', turn: 0 }, plant_small: { prop: 'plant_small', turn: 0 } };
 const INFO = window.__swap = {};
 const note = (t, bad) => document.getElementById('check').insertAdjacentHTML('beforeend', `<div${bad ? ' class="bad"' : ''}>${t}</div>`);
-const phong = new Map(), gameLook = root => { root.traverse(m => { if (!m.isMesh) return; const one = x => { if (!x.isMeshStandardMaterial) return x; if (!phong.has(x)) { if (x.map) x.map.encoding = THREE.LinearEncoding; if (x.emissiveMap) x.emissiveMap.encoding = THREE.LinearEncoding;
+const phong = new Map(), gameLook = root => { root.traverse(m => { if (!m.isMesh) return; const one = x => { if (!x.isMeshStandardMaterial) return x; if (!phong.has(x)) {  
       phong.set(x, new THREE.MeshPhongMaterial({ name: x.name, color: x.color, map: x.map, emissive: x.emissive, emissiveMap: x.emissiveMap, transparent: x.transparent, opacity: x.opacity, side: x.side, vertexColors: x.vertexColors, depthWrite: x.depthWrite, shininess: 14, specular: 0x222222 })) } return phong.get(x) }; m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material) }); return root };
 const glbCache = {}, loadGlb = n => glbCache[n] || (glbCache[n] = new Promise((ok, no) => GL.load(`../media/models/${n}.glb`, g => ok(gameLook(g.scene)), undefined, no)));
 const clearBox = mat => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
@@ -465,7 +474,7 @@ const shelfGot = fetch('models/game/props.json').then(r => r.json()).then(j => {
   D.slide = k => { hold.position.x = -k * 2.75 * s }; const sz = b.getSize(new THREE.Vector3()).multiplyScalar(s); INFO.bookcase = { file: '게임 코드', size: sz.toArray().map(v => +v.toFixed(2)) }; loadDone.shelf() });
 /* 로비 벽 = 게임 벽 텍스처(크림 석고 + 마호가니 징두리)를 벽 상자에 입힘(모델링 없음). 징두리 높이 1.2m · 가로 한 장 = 4.3m×.875 */
 new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.png', tx => { tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-  const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .22 }), WH = 1.2, V = .305, T = 4.3 * .875;
+  const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .14 }), WH = 1.2, V = .305, T = 4.3 * .875;
   (groups.wall || []).forEach(m => { const id = m.userData.info.room; if (id !== 'lobby' && id !== 'balcony') return; const { w, h, d } = m.userData.info, base = ROOM[id].floor, lo = m.position.y - h / 2, cut = base + WH, split = cut > lo + .01 && cut < lo + h - .01;
     const g = new THREE.BoxGeometry(w, h, d, 1, split ? 2 : 1, 1), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
     if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);
@@ -475,16 +484,16 @@ new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.
 { const bal = ROOM.balcony, y = bal.floor - .105, z = (ROOM.lobby.rect[2] + bal.rect[3]) / 2, brass = new THREE.MeshPhongMaterial({ color: 0xb8893a, shininess: 70 }), glow = new THREE.MeshBasicMaterial({ color: 0xfff1cc });
   [-7.6, -4.2, -.8, 2.6, 6].forEach(x => { const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .06, 24), brass), lens = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glow);
     ring.position.y = -.03; lens.position.y = -.05; lens.scale.y = .5; g.add(ring, lens); g.position.set(x, y, z); g.traverse(o => o.userData.deco = true); S.add(g) });
-  [-6, -.8, 4.3].forEach(x => { const l = new THREE.PointLight(0xffe2b0, .28, 7, 1.4); l.position.set(x, y - .35, z); S.add(l) }) }
+  [-6, -.8, 4.3].forEach(x => { const l = new THREE.PointLight(0xffe2b0, .15, 7, 1.4); l.position.set(x, y - .35, z); S.add(l) }) }
 /* 로비 천장 = 게임 우물천장(lobby_ceiling.glb)을 로비 크기에 맞춤. 윗면 = 9.0m. 카메라가 천장 위로 올라가면 숨김 */
 let LCEIL = null;
 loadGlb('lobby_ceiling').then(src => { const m = src.clone(true), b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), x1 = ROOM.lobby.rect[1], z0 = ROOM.balcony.rect[2], z1 = ROOM.lobby.rect[3];
   m.position.set(-c.x, -b.max.y, -c.z); const g = new THREE.Group(); g.add(m); g.scale.set(2 * x1 / sz.x, .875, (z1 - z0) / sz.z); g.position.set(0, 8.89, (z0 + z1) / 2); /* 3층 바닥판(8.9~9.0) 바로 아래 */
-  m.traverse(o => { o.userData.deco = true; if (/rose/.test(o.name)) o.position.y -= .03; /* 천장 면과 겹친 로제트를 살짝 내림 */ if (o.isMesh) [].concat(o.material).forEach(x => { if (x.emissive) { x.emissive.copy(x.color); x.emissiveIntensity = .45 } }) }); S.add(g); LCEIL = g;
+  m.traverse(o => { o.userData.deco = true; if (/rose/.test(o.name)) o.position.y -= .03; /* 천장 면과 겹친 로제트를 살짝 내림 */ if (o.isMesh) [].concat(o.material).forEach(x => { if (x.emissive) { x.emissive.copy(x.color); x.emissiveIntensity = .3 } }) }); S.add(g); LCEIL = g;
   ['lobby', 'balcony'].forEach(id => (groups.ceiling || []).filter(q => q.userData.info.room === id).forEach(q => { q.material = new THREE.MeshBasicMaterial({ visible: false }); q.children.forEach(k => k.visible = false) }));
   /* 2층 바닥 아랫면 = 1층에서 보면 천장 → 벽 그림의 크림 석고 부분 */
   new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.png', tx => SLABS.filter(q => q.kind === 'floor' && q.mesh.userData.info.room === 'balcony').forEach(q => { const map = tx.clone(); map.wrapS = THREE.RepeatWrapping; map.repeat.set((q.x1 - q.x0) / (4.3 * .875), .6); map.offset.set(0, .36); map.needsUpdate = true;
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .25 })); p.rotation.x = Math.PI / 2; p.position.set((q.x0 + q.x1) / 2, q.y - .103, (q.z0 + q.z1) / 2); p.userData.deco = true; S.add(p) }));
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .15 })); p.rotation.x = Math.PI / 2; p.position.set((q.x0 + q.x1) / 2, q.y - .103, (q.z0 + q.z1) / 2); p.userData.deco = true; S.add(p) }));
   note('✓ 로비 천장 · 벽 이미지') }).catch(e => { console.error(e); note('✗ 로비 천장을 읽지 못함', true) });
 /* 1관 영사실(아지트 동쪽 벽 문): 게임에서 뽑은 방 안 모양 · 영사기사 · 문을 게임×.875 로. 벽 · 바닥 박스는 그대로, 바닥엔 게임 바닥 재질 */
 fetch('models/game/props.json').then(r => r.json()).then(j => { const all = new THREE.ObjectLoader().parse(j), get = n => { const o = all.getObjectByName(n).clone(true); o.traverse(m => m.layers.set(0)); return o }; /* 게임이 숨김용으로 옮긴 레이어를 되돌림 */
@@ -569,7 +578,7 @@ function placeCast(n, o) { let [x, z] = boxXZ(n), seatA = null; const floor = n.
 fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
   const me = by.me, part = n => me.getObjectByName(n); me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
-    me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .118, x.color.g * .096, x.color.b * .076) }) }) } PC.visible = false;
+    me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .24, x.color.g * .2, x.color.b * .155) }) }) } PC.visible = false;
   ME = { s: j.player.scale, foot: j.player.foot, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() };
   j.npcs.forEach(n => placeCast(n, by[n.key]));
   /* 정문 리스 = 게임 모양. 박스(초록)는 숨김 */
@@ -597,7 +606,7 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
     el.textContent = o.t; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
 window.__box = { climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
-(function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); R.render(S, C) })();
+(function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>
 <script src="../ui545/proto.js"></script>

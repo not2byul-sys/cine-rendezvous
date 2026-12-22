@@ -523,6 +523,13 @@ catalog["rail_balcony"] = S_("2층 난간(로비 쪽 트인 면 전체 · 계단
 P.append({"id": "rail_balcony", "kind": "rail_balcony", "room": "balcony", "x": r2((bal["rect"][0] + stairs[0]["x0"]) / 2), "z": bal["rect"][3], "rot": 0, "note": "구조물 · 앞 = 2층 안쪽(-Z)"})
 # 12/23 06:01 「양쪽으로 한 개씩 더」: 정문 앞 카페 좌석 2 → 4 (바깥쪽, 테이블 간격 2.5m). 기존 id 가 밀리지 않게 여기서 추가
 cafe_set("lobby", -6.92, 20.8); cafe_set("lobby", 7.39, 20.88)
+# 12/23 06:03 원형 소파 뒤 응접 좌석 2세트(참고 사진: 암체어 4 + 작은 원탁) — 그레이박스
+catalog["armchair_set"] = C("응접 암체어", .75, .8, .75, anchors=[seat("1", 0, .05, .43)])
+catalog["table_set"] = C("응접 작은 원탁", .5, .55, .5, 'cylinder')
+for cx in (-2.86, 2.86):
+  put("table_set", "lobby", cx, 10.3)
+  for dx in (-1, 1):
+    for dz in (-.42, .42): put("armchair_set", "lobby", cx + dx * .775, 10.3 + dz, face(-dx, 0))
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

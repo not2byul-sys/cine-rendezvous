@@ -86,7 +86,7 @@ R.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.ma
 function click(e) {
   mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C);
   const h = rc.intersectObjects(S.children.filter(o => o.isMesh && o.visible && o !== P && o !== TM.r1), false)[0]; if (!h) return;
-  const b = h.object.userData.b; const g = b && PSET.has(b) ? new THREE.Vector3(b.x, pos.y, b.z) : h.point.clone(); path = findPath(pos, g, b && PSET.has(b)); goal = path.length ? path.shift() : null; if (goal) tapMark(b && PSET.has(b) ? new THREE.Vector3(g.x, ground(g.x, pos.y, g.z) > -Infinity ? ground(g.x, pos.y, g.z) : pos.y, g.z) : h.point);
+  const b = h.object.userData.b; if (MOVING) { placeMove(h.point); return } if (b && !PSET.has(b) && b.name !== '바닥' && b !== undefined && h.object !== P) { openMenu(b, e); return } const g = b && PSET.has(b) ? new THREE.Vector3(b.x, pos.y, b.z) : h.point.clone(); path = findPath(pos, g, b && PSET.has(b)); goal = path.length ? path.shift() : null; if (goal) tapMark(b && PSET.has(b) ? new THREE.Vector3(g.x, ground(g.x, pos.y, g.z) > -Infinity ? ground(g.x, pos.y, g.z) : pos.y, g.z) : h.point);
 }
 
 /* 길찾기(기존 게임처럼 가구 · 벽을 돌아서 감): 0.25m 칸 A* — 층 차이 0.6m 이내만 이어짐(계단 경사로 포함) */
@@ -137,6 +137,27 @@ function portalGo(p) { if (FADING) return; FADING = true; goal = null; path = []
 const TM = { t: -1 }; { const r1 = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); r1.rotation.x = -Math.PI / 2; r1.renderOrder = 3; r1.visible = false; S.add(r1); TM.r1 = r1 }
 function tapMark(p) { TM.r1.position.set(p.x, p.y + .035, p.z); TM.r1.visible = true; TM.t = 0; TM.r1.scale.setScalar(.35); TM.r1.material.opacity = .95 }
 function tapTick(dt) { if (TM.t < 0) return; TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
+/* 12/22 21:11 서인님: 오브제를 누르면 「크기 확인 · 이동 · 삭제」 메뉴. 이동 = 다음에 누른 바닥 자리로 옮김. 바꾼 내용은 이 브라우저에 저장(새로고침해도 유지) */
+const EDIT_KEY = 'box.edits.v1'; let EDITS = {}; try { EDITS = JSON.parse(localStorage.getItem(EDIT_KEY)) || {} } catch (e) {}
+const bid = b => BOXES.indexOf(b);
+const meshesOf = b => { const out = []; S.traverse(o => { if (o.userData && o.userData.b === b) out.push(o) }); const D = DOORS.find(d => d.b === b); if (D) out.push(D.g); return out };
+const saveEdits = () => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(EDITS)) } catch (e) {} };
+const menu = document.createElement('div'); menu.style.cssText = 'position:fixed;display:none;background:#fff;border:1px solid #999;padding:6px;min-width:180px;z-index:5'; document.body.appendChild(menu);
+let MOVING = null, SEL = null;
+function openMenu(b, e) { SEL = b; menu.innerHTML = '';
+  const t = document.createElement('div'); t.style.cssText = 'font-weight:600;margin-bottom:4px'; t.textContent = b.name; menu.appendChild(t);
+  const info = document.createElement('div'); info.style.cssText = 'display:none;margin-bottom:4px'; info.textContent = `가로 ${b.w} × 높이 ${b.h} × 깊이 ${b.d} m · 위치 ${b.x}, ${b.y}, ${b.z}${b.ref ? ' · ' + b.ref : ' · 게임에서 잰 값'}`; menu.appendChild(info);
+  const btn = (txt, fn) => { const x = document.createElement('button'); x.textContent = txt; x.style.cssText = 'margin-right:4px;padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer'; x.onclick = ev => { ev.stopPropagation(); fn() }; menu.appendChild(x) };
+  btn('크기 확인', () => { info.style.display = info.style.display === 'none' ? 'block' : 'none' });
+  btn('이동', () => { MOVING = b; menu.style.display = 'none'; toast('옮길 바닥 자리를 누르세요') });
+  btn('삭제', () => { meshesOf(b).forEach(o => o.parent && o.parent.remove(o)); const i = OB.indexOf(b); if (i >= 0) OB.splice(i, 1); EDITS[bid(b)] = { del: 1 }; saveEdits(); menu.style.display = 'none'; toast(b.name + ' 삭제') });
+  btn('닫기', () => { menu.style.display = 'none' });
+  menu.style.left = Math.min(innerWidth - 200, e.clientX + 8) + 'px'; menu.style.top = Math.min(innerHeight - 120, e.clientY + 8) + 'px'; menu.style.display = 'block' }
+function moveBox(b, x, z, y) { const dy = y - (b.y - b.h / 2), dx = x - b.x, dz = z - b.z; meshesOf(b).forEach(o => { o.position.x += dx; o.position.z += dz; o.position.y += dy }); b.x = +(x.toFixed(2)); b.z = +(z.toFixed(2)); b.y = +((b.y + dy).toFixed(2)) }
+function placeMove(p) { const b = MOVING; MOVING = null; moveBox(b, p.x, p.z, p.y); EDITS[bid(b)] = { x: b.x, y: b.y, z: b.z }; saveEdits(); toast(b.name + ' 이동') }
+addEventListener('keydown', e => { if (e.key === 'Escape') { MOVING = null; menu.style.display = 'none' } });
+/* 저장해 둔 변경 다시 적용 */
+setTimeout(() => Object.entries(EDITS).forEach(([i, v]) => { const b = BOXES[+i]; if (!b) return; if (v.del) { meshesOf(b).forEach(o => o.parent && o.parent.remove(o)); const k = OB.indexOf(b); if (k >= 0) OB.splice(k, 1) } else { const y0 = b.y - b.h / 2; moveBox(b, v.x, v.z, v.y - b.h / 2 + 0 * y0) } }), 0);
 /* 매 프레임 이동 */
 const clk = new THREE.Clock();
 function step(dt) {
@@ -174,6 +195,7 @@ const ZS = { L0: [0, 0, 16], L1: [0, 5.14, -2.6], H1: [200, .32, -2.2], H2: [300
 Object.entries(ZN).forEach(([k, t]) => { const bt = document.createElement('button'); bt.textContent = t; bt.onclick = () => { pos.set(...ZS[k]); goal = null; path = [] }; ui.appendChild(bt) });
 const TN = { anchor: '표시점', ceiling: '천장', structure: '벽·바닥', stair: '계단', door: '문', counter: '카운터', table: '테이블', seat: '좌석', item: '사물' };
 Object.entries(TN).forEach(([k, t]) => { if (!groups[k]) return; const bt = document.createElement('button'); bt.textContent = t; bt.className = k === 'ceiling' ? '' : 'on'; if (k === 'ceiling') groups[k].forEach(m => m.visible = false) /* 천장은 처음에 숨김 */; bt.onclick = () => { const on = bt.classList.toggle('on'); groups[k].forEach(m => m.visible = on) }; ui.appendChild(bt) });
+{ const rb = document.createElement('button'); rb.textContent = '편집 되돌리기'; rb.onclick = () => { if (confirm('이동 · 삭제한 것을 모두 처음대로 돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } }; ui.appendChild(rb) }
 const help = document.createElement('div'); help.style.cssText = 'position:fixed;left:8px;bottom:8px;background:#fff;border:1px solid #999;padding:4px 8px'; help.textContent = '바닥 · 문을 누르면 캐릭터가 걸어감(가구 · 벽은 돌아감) / WASD · 방향키 / 드래그 회전 / 휠 확대'; document.body.appendChild(help);
 
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });

@@ -59,14 +59,13 @@ doors = [
   {"id": "door_lounge_rooftop","rooms": ["lounge", "rooftop"],"axis": "z", "at": RZ,   "c": 0.0, "w": 2.3, "h": 2.3, "leaves": 2},
   # 12/23 02:25 「기존 게임과 같은 구조」: 3층 계단 없음 — 2층 동쪽 벽(로비 계단 쪽) 문으로 3층에 드나듦
   {"id": "door_balcony_lounge","rooms": ["balcony"],          "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_lounge_in"},
-  {"id": "door_lounge_exit",   "rooms": ["lounge"],           "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_balcony_from_lounge"},
   {"id": "door_hall1_exit",    "rooms": ["hall1"],            "axis": "z", "at": 0.0,  "c": 200.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall1"},
   {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall2"},
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
   {"id": "door_club_exit",     "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 5.6, "w": 1.3, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
 ]
 portals = {  # 도착 표시점(위치 · 바라보는 방향)
-  "portal_lounge_in": [LX1 - 1.5, F3, -.6, -1.5708], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
+  "portal_lounge_in": [-5.5, F3, -2.1, 3.1416], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
@@ -519,7 +518,9 @@ for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefa
 npc = [{"id": "npc_spawn_lobby_1", "room": "lobby", "p": [sxl(-1), F1, sz(14)], "face": 3.14}, {"id": "npc_spawn_lobby_2", "room": "lobby", "p": [sxl(3), F1, sz(6)], "face": 0}, {"id": "npc_spawn_balcony_1", "room": "balcony", "p": [-3, F2, -1], "face": 0}, {"id": "npc_spawn_lounge_1", "room": "lounge", "p": [r2(uxl(3)), F3, r2(uz(2))], "face": 0}]
 spawn = {"id": "spawn_entry", "p": [0, F1, r2(LZ1 - 2.5)], "face": 3.14}   # 정문 안쪽 2.5m, 상영관 쪽을 봄
 
-json.dump({"unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
+# 12/23 02:32 「3층에 내려가는 계단처럼 보이는 입구를 게임에서처럼」: 라운지 바닥 계단 구멍(게임 위치 비례) · -z 쪽이 입구, 들어서면 2층 문 앞으로
+wells = [{"id": "well_lounge_down", "room": "lounge", "x0": -6.6, "x1": -4.4, "z0": -1.2, "z1": 1.6, "portal": "portal_balcony_from_lounge"}]
+json.dump({"wells": wells, "unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
 KA = {k: v.pop("anchors") for k, v in catalog.items()}
 json.dump(catalog, open(f"{OUT}/catalog.json", "w"), ensure_ascii=False, indent=1)
 json.dump(P, open(f"{OUT}/placements.json", "w"), ensure_ascii=False, indent=0)

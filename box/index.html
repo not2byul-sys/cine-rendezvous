@@ -59,6 +59,7 @@ const sub = (rects, h) => rects.flatMap(([a0, a1, b0, b1]) => { if (h[1] <= a0 |
 W.stairs.forEach(s => { s.ax = s.axis || 'z'; [s.c0, s.c1] = s.ax === 'z' ? [s.x0, s.x1] : [s.z0, s.z1]; s.a0 = Math.min(s.lo, s.hi); s.a1 = Math.max(s.lo, s.hi) });
 const holesAt = y => W.stairs.filter(s => Math.abs(s.y1 - y) < .01).map(s => s.ax === 'z' ? [s.c0, s.c1, s.a0, s.a1] : [s.a0, s.a1, s.c0, s.c1]);
 const slab = (r, y, kind, room) => { let rects = [[r.rect[0], r.rect[1], r.rect[2], r.rect[3]]]; holesAt(y).forEach(h => rects = sub(rects, h));
+  if (kind === 'floor') (W.wells || []).filter(v => v.room === r.id).forEach(v => rects = sub(rects, [v.x0, v.x1, v.z0, v.z1]));
   if (kind === 'ceiling') W.rooms.filter(o => o !== r && Math.abs(o.floor - y) < .01).forEach(o => rects = sub(rects, o.rect)); /* 윗방 바닥이 있는 자리는 천장을 그리지 않음(겹친 면 방지) */
   rects.forEach(([x0, x1, z0, z1]) => { const geo = new THREE.BoxGeometry(x1 - x0, .1, z1 - z0), mat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true }), m = addMesh(geo, mat, kind === 'floor' ? 'floor' : 'ceiling', { name: (kind === 'floor' ? '바닥 · ' : '천장 · ') + room.name, w: x1 - x0, h: .1, d: z1 - z0, room: room.id }); m.position.set((x0 + x1) / 2, y - .05, (z0 + z1) / 2); const s = { x0, x1, z0, z1, y, mesh: m, kind }; SLABS.push(s); if (kind === 'floor') FLOORS.push(s); else COL.push({ kind: 'slab', ...s }) }) };
 const WALLS = [];
@@ -89,6 +90,14 @@ W.rooms.forEach(r => {
 /* 계단 구멍의 아래 끝(lo) 너머에 윗층 바닥이 있으면 난간으로 막음(윗층에서 구멍으로 떨어지지 않게) */
 W.stairs.forEach(s => { const e = s.lo + Math.sign(s.lo - s.hi) * .3, c = (s.c0 + s.c1) / 2, x = s.ax === 'z' ? c : e, z = s.ax === 'z' ? e : c;
   if (W.rooms.some(r => Math.abs(r.floor - s.y1) < .01 && x >= r.rect[0] && x <= r.rect[1] && z >= r.rect[2] && z <= r.rect[3])) wallSeg(s.ax, s.lo, s.c0, s.c1, s.y1, s.y1 + 1.1, '난간 · 계단 구멍', true, s.to) });
+/* 내려가는 계단 입구(wells): 바닥 구멍 + 아래로 내려가는 디딤판 + 어두운 바닥 + 난간 3면. -z 쪽이 입구(들어서면 portal). 아래층에서는 덮개만 보임 */
+const WELLS = (W.wells || []).map(v => { const y = ROOM[v.room].floor, w = v.x1 - v.x0, L = v.z1 - v.z0, cx = (v.x0 + v.x1) / 2, cz = (v.z0 + v.z1) / 2, deep = 1.8, N = 9, parts = [];
+  const bx = (bw, bh, bd, x, by, z, col) => { const m = addMesh(new THREE.BoxGeometry(bw, bh, bd), new THREE.MeshLambertMaterial({ color: col }), 'stair', { name: '내려가는 계단', w: +bw.toFixed(2), h: +bh.toFixed(2), d: +bd.toFixed(2), well: v.id }); m.position.set(x, by, z); parts.push(m); return m };
+  for (let i = 0; i < N; i++) bx(w - .1, .05, L / N, cx, y - .17 * (i + 1), v.z0 + L / N * (i + .5), i % 2 ? 0x9a9a9a : 0xb4b4b4);
+  [v.x0 + .02, v.x1 - .02].forEach(x => bx(.04, deep - .1, L, x, y - .1 - (deep - .1) / 2, cz, 0x6e6e6e)); bx(w, deep - .1, .04, cx, y - .1 - (deep - .1) / 2, v.z1 - .02, 0x3a3a3a); bx(w, .04, L, cx, y - deep, cz, 0x1d1d1d);
+  wallSeg('x', v.x0, v.z0, v.z1, y, y + 1.0, '난간 · 내려가는 계단', true, v.room); wallSeg('x', v.x1, v.z0, v.z1, y, y + 1.0, '난간 · 내려가는 계단', true, v.room); wallSeg('z', v.z1, v.x0, v.x1, y, y + 1.0, '난간 · 내려가는 계단', true, v.room);
+  const cap = bx(w, .06, L, cx, y - .08, cz, 0xffffff); parts.pop();
+  return { v, y, parts, cap, goal: new THREE.Vector3(cx, y, v.z0 - .15) } });
 /* 계단 = 경사로 */
 W.stairs.forEach(s => { const run = s.a1 - s.a0, rise = s.y1 - s.y0, len = Math.hypot(run, rise), cw = s.c1 - s.c0, ang = Math.atan2(rise, run), geo = s.ax === 'z' ? new THREE.BoxGeometry(cw, .08, len) : new THREE.BoxGeometry(len, .08, cw), m = addMesh(geo, null, 'stair', { stair: s.id, name: '계단 · ' + s.id, w: +cw.toFixed(2), h: rise, d: run });
   m.position.set(s.ax === 'z' ? (s.c0 + s.c1) / 2 : (s.lo + s.hi) / 2, (s.y0 + s.y1) / 2, s.ax === 'z' ? (s.lo + s.hi) / 2 : (s.c0 + s.c1) / 2); if (s.ax === 'z') m.rotation.x = ang * (s.hi < s.lo ? 1 : -1); else m.rotation.z = ang * (s.hi > s.lo ? 1 : -1) });
@@ -140,6 +149,7 @@ const CHECK_BAD = [];
   ok.push('문 구멍 ↔ 양쪽 벽 맞닿음');
   const adj = {}; const link = (a, b) => { (adj[a] = adj[a] || new Set()).add(b); (adj[b] = adj[b] || new Set()).add(a) };
   W.doors.forEach(d => { if (d.rooms.length === 2) link(...d.rooms); if (d.portal) { const t = W.portals[d.portal]; const to = W.rooms.find(r => t[0] >= r.rect[0] - .01 && t[0] <= r.rect[1] + .01 && t[2] >= r.rect[2] - .01 && t[2] <= r.rect[3] + .01 && Math.abs(r.floor - t[1]) < .01); if (!to) bad.push(`순간이동 도착이 방 밖: ${d.portal}`); else link(d.rooms[0], to.id) } });
+  (W.wells || []).forEach(v => { const t = W.portals[v.portal]; const to = W.rooms.find(r => t[0] >= r.rect[0] && t[0] <= r.rect[1] && t[2] >= r.rect[2] && t[2] <= r.rect[3] && Math.abs(r.floor - t[1]) < .01); if (to) link(v.room, to.id); else bad.push(`순간이동 도착이 방 밖: ${v.portal}`) });
   W.stairs.forEach(s => { link(s.from, s.to); if (Math.abs(ROOM[s.from].floor - s.y0) > .01 || Math.abs(ROOM[s.to].floor - s.y1) > .01) bad.push(`계단 끝 높이 ≠ 방 바닥: ${s.id}`) });
   const seen = new Set(['lobby']), q = ['lobby']; while (q.length) (adj[q.shift()] || []).forEach(n => { if (!seen.has(n)) { seen.add(n); q.push(n) } });
   W.rooms.forEach(r => { if (!seen.has(r.id) && !['corridor', 'booth'].includes(r.id)) bad.push(`로비에서 갈 수 없음: ${r.name}`) }); ok.push('방 연결(지하 복도 · 영사실은 게임에도 문 없음)');
@@ -222,10 +232,12 @@ function frame(dt) {
     if (replanT > 0 && (replanT -= dt) <= 0 && DEST) { replanN++; path = findPath(pos, DEST, DEST_NEAR); goal = path.length ? path.shift() : null }
     if (!goal && DEST && Math.hypot(DEST.x - pos.x, DEST.z - pos.z) < .45) { DEST = null; replanN = 0; if (SEATGO) { const a = SEATGO; SEATGO = null; sitDown(a) } }
     const g = ground(pos.x, pos.y, pos.z); if (g > -Infinity) pos.y = g > pos.y ? g : Math.max(g, pos.y - 9 * dt);
+    if (cool <= 0) for (const w of WELLS) if (Math.abs(pos.y - w.y) < .6 && pos.x > w.v.x0 && pos.x < w.v.x1 && pos.z > w.v.z0 - .3 && pos.z < w.v.z0 + .1) { portalGo(w.v.portal); break }
     cool -= dt; if (cool <= 0) for (const D of DOORS) { const d = D.d; if (!d.portal || Math.abs(pos.y - D.y0) > 1) continue; const along = d.axis === 'x' ? pos.z : pos.x, across = d.axis === 'x' ? pos.x : pos.z; if (Math.abs(along - d.c) < d.w / 2 && Math.abs(across - d.at) < .45) { portalGo(d.portal); break } }
   }
   DOORS.forEach(D => { const near = Math.abs(pos.y - D.y0) < 1.5 && Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) < 2.3 ? 1 : 0; if (near && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 } D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
+  WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
   if (!SIT) P.position.set(pos.x, pos.y, pos.z); updCam(); hintFrame() }
 
 /* ---------- 누르기: 바닥 · 문 = 걷기 · 물건 = 메뉴(크기 확인 · 이동 · 삭제) ---------- */
@@ -276,6 +288,7 @@ function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.
   if (SIT && !MOVING) standUp(); /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && !MOVING && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
+  { const w = !MOVING && WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
   if (MOVING) { const it = MOVING; MOVING = null; moveSet(it, h.point.x, h.point.y, h.point.z); return }
   const it = ITEMS.find(i => i.m === h.object); if (it && !it.c.stair) { openMenu(it, e); return } SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
   const door = DOORS.find(D => D.ls.some(l => { for (let x = h.object; x; x = x.parent) if (x === l) return true; return false })); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
@@ -392,6 +405,7 @@ let hintT = 0;
 function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, list = [];
   if (!SIT && !FADING) {
     DOORS.forEach(D => { if (Math.abs(me.y - D.y0) < 1.5) list.push({ x: D.g.position.x, y: D.y0 + 2.4, z: D.g.position.z, t: D.d.portal ? '들어가기' : '문' }) });
+    WELLS.forEach(w => { if (Math.abs(me.y - w.y) < 1.5) list.push({ x: w.goal.x, y: w.y + 1.3, z: w.v.z0, t: '내려가기' }) });
     ANCH.forEach(a => { if (a.base.startsWith('counter_')) list.push({ x: a.x, y: a.y + 1.4, z: a.z, t: '주문' }) });
     const seats = ANCH.filter(a => a.base.startsWith('seat_') && Math.abs(a.y - me.y) < 1.2 && Math.hypot(a.x - me.x, a.z - me.z) < 1.5); const s = nearestSeat(seats, me); if (s) list.push({ x: s.x, y: s.y + .7, z: s.z, t: '앉기' });
     NPCS.forEach(n => list.push({ x: n.pos.x, y: n.y + CH + .25, z: n.pos.z, t: '대화' }));

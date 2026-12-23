@@ -19,7 +19,7 @@ def tri(mat, p, uv):
     f.extend([[n, n + i, n + i + 1] for i in range(1, len(p) - 1)])
 
 
-TILE = {'walnut': .9, 'walnut_dark': .9, 'marble': 1.2, 'brass': .4, 'cream': 1.2, 'globe': 1.0, 'glass': 1.0}
+TILE = {'walnut': .9, 'walnut_dark': .9, 'marble': 1.2, 'brass': .9, 'cream': 1.2, 'globe': 1.0, 'glass': 1.0}
 
 
 def quad(mat, pts):
@@ -88,33 +88,36 @@ for x0, x1 in ((-1.55, -.86), (-.66, .66), (.86, 1.55)):
 for x in (-.76, .76):
     box('walnut', x - .06, x + .06, .09, .87, F - .03, F)
     box('brass', x - .045, x + .045, .76, .85, F - .042, F - .03)
-# 위 선반장
-box('walnut_dark', -1.62, 1.62, .94, 2.37, .93, B)
-for x in (-1.58, -.76, .76, 1.58):
-    box('walnut', x - .06, x + .06, .94, 2.37, .60, .93)
-    box('walnut', x - .075, x + .075, .94, 1.02, .585, .93)
-    for dx in (-.025, .025):  # 기둥 홈
-        box('walnut_dark', x + dx - .006, x + dx + .006, 1.08, 2.18, .597, .60)
-    box('brass', x - .045, x + .045, 2.22, 2.31, .588, .60)
-for y in (1.21, 1.59, 1.98):
-    box('walnut', -1.52, 1.52, y - .022, y + .022, .64, .93)
-for x0, x1 in ((-1.52, -.82), (-.70, .70), (.82, 1.52)):  # 아치 모서리
+# 위 선반장 — 폭 = 원본 4면도 TOP 에서 잰 2.56m. 안쪽 = 서인님 첨부 진열 그림(shelf.jpg, 1206 × 832) — 그림의 선반 · 기둥 자리에 입체 선반 · 기둥을 맞춤
+box('walnut_dark', -1.15, 1.15, .94, 2.37, .76, B)
+IW, IY0, IY1 = 1.036, .94, 2.37
+iy = lambda px: IY1 - (IY1 - IY0) * px / 832
+tri('shelf', [(IW, IY0, .74), (-IW, IY0, .74), (-IW, IY1, .74), (IW, IY1, .74)], [[0, 0], [1, 0], [1, 1], [0, 1]])
+for x, h in ((-1.096, .06), (-.53, .045), (.53, .045), (1.096, .06)):
+    box('walnut', x - h, x + h, .94, 2.37, .60, .76)
+    box('walnut', x - h - .015, x + h + .015, .94, 1.02, .585, .76)
+    for dx in (-h * .42, h * .42):  # 기둥 홈
+        box('walnut_dark', x + dx - .005, x + dx + .005, 1.08, 2.18, .597, .60)
+    box('brass', x - h * .8, x + h * .8, 2.25, 2.33, .588, .60)
+for px in (208, 443, 672):
+    box('walnut', -1.04, 1.04, iy(px) - .05, iy(px), .65, .74)
+for x0, x1 in ((-1.036, -.575), (-.485, .485), (.575, 1.036)):  # 아치 모서리
     for side, x in ((1, x0), (-1, x1)):
-        R = .14
+        R = .10
         for a0, a1 in zip(np.linspace(0, 90, 7), np.linspace(0, 90, 7)[1:]):
             q = lambda a: (x + side * R * (1 - np.cos(np.radians(a))), 2.37 - R * (1 - np.sin(np.radians(a))), .62)
             p = [(x, 2.37, .62), q(a0), q(a1)]
             tri('walnut', p if side < 0 else p[::-1], [[v[0] / .9, v[1] / .9] for v in (p if side < 0 else p[::-1])])
-box('walnut', -1.64, 1.64, 2.37, 2.49, .57, B)
-box('walnut', -1.70, 1.70, 2.49, 2.54, .52, B)
-box('walnut', -1.66, 1.66, 2.54, 2.58, .55, B)
+box('walnut', -1.20, 1.20, 2.37, 2.49, .57, B)
+box('walnut', -1.28, 1.28, 2.49, 2.54, .52, B)
+box('walnut', -1.23, 1.23, 2.54, 2.58, .55, B)
 # 간판
-box('walnut', -.80, .80, 2.37, 2.65, .50, .60)
-box('walnut', -.86, .86, 2.65, 2.69, .47, .62)
-W, H = .72, .253
-tri('sign', [(W, 2.39, .494), (-W, 2.39, .494), (-W, 2.39 + H, .494), (W, 2.39 + H, .494)], [[0, 0], [1, 0], [1, 1], [0, 1]])
+box('walnut', -.70, .70, 2.37, 2.65, .50, .60)
+box('walnut', -.76, .76, 2.65, 2.69, .47, .62)
+W, H = .64, .225
+tri('sign', [(W, 2.40, .494), (-W, 2.40, .494), (-W, 2.40 + H, .494), (W, 2.40 + H, .494)], [[0, 0], [1, 0], [1, 1], [0, 1]])
 # 둥근 등 2개
-for x in (-1.22, 1.22):
+for x in (-.90, .90):
     box('brass', x - .055, x + .055, 2.58, 2.605, .63, .74)
     box('brass', x - .016, x + .016, 2.605, 2.66, .669, .701)
     ball('globe', (x, 2.73, .685), .07)
@@ -160,7 +163,7 @@ def flat(rgb):
 
 
 TEX = {'walnut': img('walnut-wood'), 'walnut_dark': Image.eval(img('walnut-wood'), lambda v: int(v * .68)),
-       'marble': img('cream-marble'), 'brass': img('brushed-brass'), 'sign': img('sign'),
+       'marble': img('cream-marble'), 'brass': img('brushed-brass'), 'sign': img('sign'), 'shelf': img('shelf'),
        'cream': flat((226, 214, 190)), 'globe': flat((255, 236, 196)), 'glass': flat((214, 228, 228))}
 TEX['marble_top'] = TEX['marble']  # 상판 윗면은 조명을 더 받아 하얗게 날아가므로 밝기(index.html TONE)를 따로 맞추려고 나눔
 v, u, faces = PARTS['marble']
@@ -169,6 +172,13 @@ n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
 up = n[:, 1] > .9 * np.linalg.norm(n, axis=1)
 PARTS['marble'] = (v, u, [f for f, t in zip(faces, up) if not t])
 PARTS['marble_top'] = (v, u, [f for f, t in zip(faces, up) if t])
+TEX['brass_lit'] = TEX['brass']  # 로비 햇빛 방향을 보는 황동 면도 같은 이유로 나눔(빛 방향 = 이 가구 기준 (-1.5, 2, 1))
+v, u, faces = PARTS['brass']
+q = np.array(v)[np.array(faces)]
+n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+lit = n @ np.array([-1.5, 2, 1]) / 2.69 > .3 * np.linalg.norm(n, axis=1)
+PARTS['brass'] = (v, u, [f for f, t in zip(faces, lit) if not t])
+PARTS['brass_lit'] = (v, u, [f for f, t in zip(faces, lit) if t])
 scene = trimesh.Scene()
 for name, (v, u, faces) in PARTS.items():
     m = PBRMaterial(name=name, baseColorTexture=TEX[name], metallicFactor=0.0, roughnessFactor=.8,
@@ -202,5 +212,7 @@ def prop(name, file, width, x, z, turn):
 
 prop('register', 'cash_register.glb', .50, 1.35, -.72, True)   # 금전등록기(파츠 6): 화면 왼쪽, 손잡이 포함 폭 50cm
 prop('candy_rack', 'candy_rack.glb', .47, -1.36, -.715, False)  # 사탕 진열대(파츠 3): 화면 오른쪽, 폭 47cm
+prop('dome_lamp', 'dome_lamp.glb', .285, -.70, -.66, False)  # 황동 스탠드(파츠 4): 높이 54cm
+prop('candy_jar', 'candy_jar.glb', .222, -.923, -.66, False)  # 핑크 사탕병(파츠 5): 높이 38cm
 scene.export('box/models/bar_snack.glb', include_normals=True)
 print(scene.bounds.round(3).tolist(), sum(len(p[2]) for p in PARTS.values()), '면')

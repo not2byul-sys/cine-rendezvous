@@ -5,14 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>씨네 랑데부 · 박스 공간</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,700&display=swap">
+<!-- 게임 index.html 과 같은 순서 -->
+<link rel="stylesheet" href="../ui545/legacy-inline/01-before-tokens.css">
 <link rel="stylesheet" href="../ui545/tokens/tokens.css">
 <link rel="stylesheet" href="../ui545/tokens/tokens-compat.css">
+<link rel="stylesheet" href="../ui545/boot.css">
+<link rel="stylesheet" href="../ui545/components/world-feedback.css">
+<link rel="stylesheet" href="../ui545/legacy-inline/02-before-pattern-dialog.css">
+<link rel="stylesheet" href="../ui545/pattern-dialog.css">
+<link rel="stylesheet" href="../ui545/panel-form.css">
+<link rel="stylesheet" href="../ui545/legacy-inline/03-before-seat-script.css">
+<link rel="stylesheet" href="../ui545/legacy-inline/04-before-proto.css">
 <link rel="stylesheet" href="../ui545/proto.css">
 <link rel="stylesheet" href="../ui545/app.css">
 <link rel="stylesheet" href="../ui545/components/button.css">
+<link rel="stylesheet" href="../ui545/components/input.css">
 <link rel="stylesheet" href="../ui545/components/icon-button.css">
+<link rel="stylesheet" href="../ui545/components/selection.css">
+<link rel="stylesheet" href="../ui545/components/inventory.css">
 <link rel="stylesheet" href="../ui545/components/modal-master.css">
+<link rel="stylesheet" href="../ui545/components/media-master.css">
 <link rel="stylesheet" href="../ui545/components/hud-master.css">
+<link rel="stylesheet" href="../ui545/components/special-list.css">
+<link rel="stylesheet" href="../ui545/components/special-content.css">
+<link rel="stylesheet" href="../ui545/components/snack-pickup.css">
+<link rel="stylesheet" href="../ui545/onboarding.css">
+<link rel="stylesheet" href="../ui545/legacy-inline/05-after-onboarding.css">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
   canvas{touch-action:none}
@@ -605,11 +623,15 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
     el.textContent = o.t; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
-window.__box = { climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { toast, climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>
+<script src="../ui545/ticket1965.js"></script>
 <script src="../ui545/proto.js"></script>
+<script src="../ui545/overlay-pattern.js"></script>
 <script src="hud.js"></script>
+<script src="bag.js"></script>
+<script src="../ui545/inv.js"></script>
 </body>
 </html>

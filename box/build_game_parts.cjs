@@ -15,7 +15,7 @@ const get = id => scripts.find(s => s.id === id && (id !== 'main' || s.src.lengt
 
 /* 1) 스크립트 안쪽 함수 묶음에서 고를 것: [스크립트, 필요한 이름, 이름 없는 줄 중 남길 것] */
 const NEST = [
-  ['qa115-menu', ['window.QA115_DESC'], /^Object\.assign\(DESC/], ['qa295-gift', ['window.QA50AFF']], ['qa121-wrappers', ['window.qa121Api', 'window.qa121Keep']], ['qa194-js', ['window.qa194Portrait', 'window.qa255Compose', 'window.qa255Cards', 'window.cineCardMeta'], /^\(function hook\(\)|^if\(typeof _bub/], ['qa266-donate', ['window.qa266Theater', 'window.qa266Cfg']],
+  ['qa115-menu', ['window.QA115_DESC'], /^Object\.assign\(DESC/], ['qa295-gift', ['window.QA50AFF', 'window.qa295Items', 'window.qa295Has', 'window.qa295Open', 'window.giftMenu'], /^\{const _gi=giveItem/], ['qa121-wrappers', ['window.qa121Api', 'window.qa121Keep']], ['qa194-js', ['window.qa194Portrait', 'window.qa255Compose', 'window.qa255Cards', 'window.cineCardMeta'], /^\(function hook\(\)|^if\(typeof _bub/], ['qa266-donate', ['window.qa266Theater', 'window.qa266Cfg']],
   ['qa267-share', ['window.qa267Share'], null, /put\(\)|setInterval/], ['qa287-snack', '*'], ['qa305-puzzle', ['window.QA305STAR']], ['qa338-view', ['window.QA338', 'CAM', 'camOff', 'face'], /^A\.camshot=/], ['qa336-props', ['window.QA336']], ['qa356-spin', ['window.QA356'], /qa20Photo/], ['qa341-save', '*'],
   ['cine244-donate', '*'], ['cine-film-talk-20261221', '*'], ['cine-friend-20261221', '*'], ['npc-dialogue-steps-20261222', '*'], ['qa263-npcmenu', ['window.qa421Tell'], /^Object\.assign\(A,\{\s*actorHello/], ['cine-discover-20261222', ['window.cineDiscover']], ['cine222-swap', '*'], ['cine-order-queue', '*'], ['cine292-staff', '*'], ['qa342-lock', ['window.QA342']],
   /* 4단계 상영관: 관람 순서(소등 → 커튼 → 뉴스 → 영화) · 멈춤/이어보기 · 좌석표 · 나가기 */

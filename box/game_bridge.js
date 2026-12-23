@@ -34,7 +34,7 @@
   W.selSeat = null; W.paintSeats = none; /* 상영관 좌석 칠하기 = 4단계 */
   W.boxBooth = () => cineStaffTap('booth', { x: -5.9, z: 0, zone: 'L0' }); /* 게임 매표소 누르기와 같은 호출(1457줄). 매표소 직원 아바타가 box에 없어 게임의 「직원 없으면 매표소 창」 분기로 감 */
   W.enterHall = () => { try { toast('상영관 입장은 아직 회색 공간에 연결되지 않았어요'); } catch (e) {} }; /* 4단계에서 게임 enterHall 로 교체 */
-  W.hudUpd = () => { if (typeof qa20Ctx !== 'function' || !W.me) return; const c = W.ACTOR_CTX; W.ACTOR_CTX = []; try { qa20Ctx('L0', false, null, false); } catch (e) { console.error(e); } finally { W.ACTOR_CTX = c; } };
+  W.hudUpd = () => { if (typeof qa20Ctx !== 'function' || !W.me) return; const c = W.ACTOR_CTX; W.ACTOR_CTX = (c || []).filter(x => W.A[x[0]]); /* 팝오버 위 칩(선물하기 · 함께 사진찍기)은 연결된 것만 */ try { qa20Ctx('L0', false, null, false); } catch (e) { console.error(e); } finally { W.ACTOR_CTX = c; } };
   W.nameTag = () => new THREE.Group(); W.npcLook = () => ({});
 
   /* NPC 대화: 회색 공간의 실제 NPC(__box.NPCS)를 게임 대화 코드(game_parts · 게임에서 그대로 뽑음)가 다루게 이어 준다 */
@@ -50,7 +50,7 @@
   W.boxTalk = rec => { const g = rec.obj, b = W.boxB; if (!W.me || !b) return;
     if (rec.staff === 'shop' || rec.staff === 'cafe' || rec.staff === 'booth') { cineStaffTap(rec.staff, { x: 0, z: 0 }); return } /* 직원 누르기 = 게임 selectAvatar: 카운터 앞으로 가 인사 + 팝오버(cineStaffTap 이 도착 자리를 직원 위치에서 계산) */
     if (!g.userData.boxNpc && !g.userData.ticketHall) return; if (ACTOR_SESSION && ACTOR_SESSION.target === g) return;
-    dismissActor(); const u = g.userData, session = { target: g, phase: 'approach', saved: {} }; ACTOR_SESSION = session;
+    dismissActor(); GIFT_TARGET = g; /* 게임 selectAvatar 가 선물 받을 사람으로 기억해 두는 값 */ const u = g.userData, session = { target: g, phase: 'approach', saved: {} }; ACTOR_SESSION = session;
     session.finish = () => { if (ACTOR_SESSION !== session) return; if (u.ticketHall) { ACTOR_SESSION = null; __guide198[u.ticketHall](); return } /* 검표원 = 게임 guide(티켓 있으면 입장 팝오버) */ const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
     if (dd > 1.6) W.walkTo(W.me, g.position.x + dx / dd * 1.1, g.position.z + dz / dd * 1.1); };

@@ -59,7 +59,8 @@ while (queue.length) { const n = queue.shift(); if (STOP.has(n)) continue; const
 const L = [...top.filter(u => inc.has(u)), ...nested].sort((a, b) => a.line - b.line);
 /* 12/24 04:02 서인님: 소문 · 힌트를 수첩에 적기와 「~ 수첩에 적었어요」 알림은 이번 버전에서 뺌(대사는 그대로) */
 const NOMEMO = /if\(L\.kind==='소문'\|\|L\.kind==='힌트'\)\{try\{[\s\S]*?\}catch\(e\)\{\}\}/;
-const fix = c => c.replace(NOMEMO, '').replace(/(['"`(])(\.\/)?(qa95_assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/')
+const NOMEMO2 = /try\{const M=J\('aic\.memos',\[\]\)[^\n]*?에게 들은 힌트를 수첩에 적었어요'\),1200\)\}\}catch\(e\)\{\}/; /* 「비밀 이야기 있어?」 대답 */
+const fix = c => c.replace(NOMEMO, '').replace(NOMEMO2, '').replace(/(['"`(])(\.\/)?(qa95_assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/')
   /* 회색 공간의 상영관은 휴대폰에서도 8줄 × 8석(배치 목록 그대로)이라 좌석표도 8 × 8 로 맞춤 */
   .replace("((typeof QA386M!=='undefined'&&QA386M)?'IJ':'')", "''").replace("SEATS_PER_SIDE=(typeof QA386M!=='undefined'&&QA386M)?3:4", 'SEATS_PER_SIDE=4');
 /* 게임에서 ui545 파일들이 끼어드는 줄 번호로 나눔(불러오는 순서 유지) */

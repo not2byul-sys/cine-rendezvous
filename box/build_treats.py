@@ -75,8 +75,10 @@ DOME=fine([(257,1),(257,8),(256,52),(252,107),(244,157),(230,204),(207,241),(176
 STAND=[(0,-1),(262,-1),(276,3),(285,9),(288,4),(288,-17),(281,-29),(245,-37),(62,-41),(46,-48),(38,-70),(38,-108),(42,-132),(55,-156),(88,-179),(128,-194),(147,-204),(148,-215),(140,-224),(0,-226)]
 def cloche(D,x,z,foot,dy):
     s=D/576; y0=Y+226*s*foot; lathe('glass_stand',[(r,h*foot if h<-41 else h) for r,h in STAND],s,[x,Y+ (226*s*foot),z],28); lathe('glass_dome',DOME,s,[x,y0,z],32,dy); return np.array([x,y0+.001,z])
+def scale(i0,o,f):  # 음식 크기를 돔에 맞춤(중심 기준)
+    for i in range(i0,len(V)): V[i]=(V[i]-o)*f+o
 # ① 사블레·마들렌
-o=cloche(.365,.36,-.715,.72,.93)
+o=cloche(.43,.38,-.715,.72,.93); i0=len(V)
 def lean(a,tau,spin):  # 겉면이 바깥 위쪽을 보게 기대 놓음
     out=np.array([np.cos(a),0,np.sin(a)]); up=np.array([0,1.,0]); y=np.cos(tau)*up+np.sin(tau)*out; z=np.cos(tau)*out-np.sin(tau)*up; return np.stack([np.cross(y,z),y,z],1)@rot('y',spin)
 k_=0
@@ -85,13 +87,14 @@ for num,rad,hh,tau,ph in ((10,.094,.017,48,.1),(7,.060,.047,40,.45),(4,.028,.073
         a=2*np.pi*i/num+ph+rng.uniform(-.06,.06); M=lean(a,np.radians(tau+rng.uniform(-5,5)),rng.uniform(-.45,.45)); q=o+[rad*np.cos(a),hh+rng.uniform(-.002,.002),rad*np.sin(a)]; sh=.93+.03*(rad<.07)+.04*(rad<.03)
         madeleine(M,q,sh) if (i+k_)%2 else sable(M,q,sh)
     k_+=1
-sable(rot('y',.4)@rot('z',.12),o+[.004,.083,0],1.); madeleine(rot('y',.7)@rot('x',.30),o+[-.004,.099,.0],1.)
+sable(rot('y',.4)@rot('z',.12),o+[.004,.083,0],1.); madeleine(rot('y',.7)@rot('x',.30),o+[-.004,.099,.0],1.); scale(i0,o,1.18)
 # ② 과일 젤리
-o=cloche(.31,-.20,-.715,.42,.86); s=.0300; Yw=rot('y',.55); pre=None
+o=cloche(.385,-.205,-.715,.42,.86); i0=len(V); s=.0300; Yw=rot('y',.55); pre=None
 for lay in range(4):
     n=4-lay
     for i in range(n):
         for j in range(n): cube(o+Yw@np.array([(i-(n-1)/2)*(s+.0026),lay*s*.985,(j-(n-1)/2)*(s+.0026)]),s,rng.uniform(-.16,.16)+.55,int((i*2+3*j+lay+(i*j)%2)%4),.90+.033*lay)
+scale(i0,o,1.25)
 # ③ 분홍 사탕병(원본 옆모습, 600 기준)
 JAR=[(0,424),(14,422),(23,410),(23,396),(15,381),(14,374),(20,366),(58,344),(98,316),(103,312),(103,302),(94,296),(93,288),(97,272),(110,232),(114,205),(112,178),(102,145),(84,114),(60,88),(36,72),(28,62),(26,50),(30,36),(66,22),(71,14),(68,4),(0,0)]
 sj=.376/424; oj=np.array([-.923,Y,-.66]); lathe('glass_dome',JAR,sj,oj,32)
@@ -113,6 +116,38 @@ for a1,b1,i,j in tri:
             P2.append(p[v]); C2.append(cc[v]); vi,vj=divmod(v,n+1); U2.append(uu[v] if vi<3 else (x0 if vj==j else x1,uu[v][1]))
         T2.append((k0,k0+1,k0+2))
 P2=np.array(P2); ok=[np.linalg.norm(np.cross(P2[q[1]]-P2[q[0]],P2[q[2]]-P2[q[0]]))>1e-10 for q in T2]; add(P2+oj,U2,np.array(C2),[q for q,b in zip(T2,ok) if b])
+# ④ 3단 사탕 진열대: 맑은 유리병 9개 + 황동 틀(12/23 21:51 서인님 "작은 사탕통 밝게"). 사탕 = 원본 그림의 9칸
+AS=AT[:512].copy(); RK=rd('candy_rack')
+TL=[(271,413),(430,413),(582,413),(288,580),(452,580),(608,580),(314,748),(484,748),(640,748)]
+for i,(cx,cy) in enumerate(TL):
+    x,y=512+(i%5)*102,256+(i//5)*128; q=RK[cy-34:cy+36,cx-44:cx+44].astype(float); q=(q*(1.12 if q.mean()>90 else 1.35)).clip(0,255).astype(np.uint8); AS[y:y+128,x:x+102]=cv2.resize(q,(102,128),interpolation=cv2.INTER_CUBIC)
+AS[256:296,410:510]=cv2.resize((RK[806:816,300:660]*1.45).clip(0,255).astype(np.uint8),(100,40),interpolation=cv2.INTER_AREA)
+def beam(a,b,w,h=None,sh=1.):
+    a,b=np.array(a,float),np.array(b,float); h=h or w; d=(b-a)/np.linalg.norm(b-a); up=np.array([0,1.,0]) if abs(d[1])<.9 else np.array([0,0,1.]); x=np.cross(d,up); x/=np.linalg.norm(x); y=np.cross(x,d)
+    c=[a+x*w/2*i+y*h/2*k for i,k in ((-1,-1),(1,-1),(1,1),(-1,1))]+[b+x*w/2*i+y*h/2*k for i,k in ((-1,-1),(1,-1),(1,1),(-1,1))]; m=(a+b)/2
+    for q in ((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(0,1,2,3),(4,5,6,7)):
+        p=np.array([c[k] for k in q]); n_=np.cross(p[1]-p[0],p[2]-p[0]); t=[(0,1,2),(0,2,3)] if n_@(p.mean(0)-m)>0 else [(0,2,1),(0,3,2)]; n_/=np.linalg.norm(n_); L_=min(1,np.linalg.norm(b-a)/.47); add(p,[(412,260),(412,292),(412+94*L_,292),(412+94*L_,260)] if q[1]-q[0]!=1 or q[2]-q[1]!=1 else [(412,260),(430,260),(430,292),(412,292)],sh*(1. if n_[1]>.5 else .92 if n_[2]<-.4 else .78 if n_[1]>-.5 else .6),t)
+bx0,bx1,bz0,bz1=-1.593,-1.125,-.8965,-.5307; xc=(bx0+bx1)/2; TZ=(-.822,-.712,-.602); TY=(.016,.166,.312)
+beam((bx0,Y+.007,(bz0+bz1)/2),(bx1,Y+.007,(bz0+bz1)/2),bz1-bz0,.014)
+for k in (1,2):
+    z,y=TZ[k],Y+TY[k]-.004
+    for d in (-.048,-.024,0,.024,.048): beam((bx0+.006,y,z+d),(bx1-.006,y,z+d),.008 if abs(d)>.04 else .005)
+for x in (bx0+.006,bx1-.006):
+    beam((x,Y+.012,bz0+.016),(x,Y+TY[1]-.004,TZ[1]-.052),.009); beam((x,Y+.012,TZ[1]-.03),(x,Y+TY[2]-.004,TZ[2]-.052),.009); beam((x,Y+.012,bz1-.008),(x,Y+TY[2]-.004,TZ[2]+.052),.009)
+    beam((x,Y+TY[1]-.004,TZ[1]-.056),(x,Y+TY[1]-.004,bz1-.012),.008); beam((x,Y+TY[2]-.004,TZ[2]-.056),(x,Y+TY[2]-.004,TZ[2]+.056),.008)
+sj=.000895; PJ=[(0,1),(54,1),(59,7),(66,34),(69,63),(67,92),(62,112),(62,122),(66,125),(66,131),(60,140),(42,152),(24,159),(11,163),(10,170),(16,181),(16,192),(10,201),(0,204)]
+for i in range(9):
+    k=2-i//3; o=np.array([xc+(1-i%3)*.148,Y+TY[k],TZ[k]]); lathe('glass_dome',PJ,sj,o,18)
+    x0,y0=512+(i%5)*102,256+(i//5)*128; n=16; PR=[(0,84),(30,84),(54,80),(63,73),(65,55),(61,30),(54,8),(0,6)]; a=np.linspace(0,2*np.pi,n+1); p=[];u=[];c=[]
+    for q,(R_,h_) in enumerate(PR):
+        jit=rng.uniform(-3,3,n+1)*(q in (1,2)); jit[-1]=jit[0]
+        for m_ in range(n+1):
+            p.append([R_*sj*np.sin(a[m_]),(h_+jit[m_])*sj,-R_*sj*np.cos(a[m_])]); w=abs((m_/n*4+1)%2-1)
+            u.append((x0+51+R_/65*44*np.sin(a[m_]),y0+42+R_/65*36*np.cos(a[m_])) if q<3 else (x0+4+94*w,y0+6+116*np.clip((76-h_)/68,0,1))); c.append(1. if q<5 else .95 if q<6 else .85)
+    p=np.array(p); t=[]
+    for q in range(len(PR)-1):
+        for m_ in range(n): v=q*(n+1)+m_; t+=[(v,v+1,v+n+1),(v+1,v+n+2,v+n+1)]
+    f_=p[np.array(t)]; nn=np.cross(f_[:,1]-f_[:,0],f_[:,2]-f_[:,0]); g=f_.mean(1)-[0,45*sj,0]; t=[q if nn[v]@g[v]>0 else q[::-1] for v,q in enumerate(t) if np.linalg.norm(nn[v])>1e-11]; add(p+o,u,np.array(c),t)
 # ───── bar_snack.glb 에 더하기 ─────
 b=open(OUT,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); bn=b[28+n:]
 chunk=lambda i:bn[j['bufferViews'][i]['byteOffset']:j['bufferViews'][i]['byteOffset']+j['bufferViews'][i]['byteLength']]
@@ -127,11 +162,11 @@ for i in keep:
     m=j['meshes'][i]; q=m['primitives'][0]; M=j['materials'][q['material']]; get=lambda k,dt,w:np.frombuffer(chunk(j['accessors'][k]['bufferView']),dt).reshape(-1,w)
     P,uv,t=get(q['attributes']['POSITION'],'<f4',3),get(q['attributes']['TEXCOORD_0'],'<f4',2),get(q['indices'],'<u2',3)
     if m['name']=='confiserie_props':  # 뿌연 사탕병(그림 자리 1024~1536 × 아래 512)만 뺌
-        U_=uv*[2048,1024]; ij=(U_[:,0]>1024)&(U_[:,0]<1536)&(U_[:,1]>512)&(P[:,0]<-.78)&(P[:,0]>-1.06); t=t[~ij[t].all(1)]; us=np.unique(t); mp=np.zeros(len(P),int); mp[us]=np.arange(len(us)); P,uv,t=P[us],uv[us],mp[t].astype('<u2')
+        U_=uv*[2048,1024]; ij=(U_[:,0]>1024)&(U_[:,0]<1536)&(U_[:,1]>512)&(P[:,0]<-.78)&(P[:,0]>-1.06); ij|=U_[:,0]<1020; t=t[~ij[t].all(1)]; us=np.unique(t); mp=np.zeros(len(P),int); mp[us]=np.arange(len(us)); P,uv,t=P[us],uv[us],mp[t].astype('<u2')
     ti=image(chunk(j['images'][j['textures'][M['pbrMetallicRoughness']['baseColorTexture']['index']]['extensions']['EXT_texture_webp']['source']]['bufferView'])); M['pbrMetallicRoughness']['baseColorTexture']['index']=ti; mt.append(M)
     ms.append({'name':m['name'],'primitives':[{'attributes':{'POSITION':acc(P,'VEC3',5126,34962,True),'TEXCOORD_0':acc(uv,'VEC2',5126,34962)},'indices':acc(t,'SCALAR',5123,34963),'material':len(mt)-1}]}); print(m['name'],len(t))
 p,u,c,t=np.concatenate(V),np.concatenate(U),np.concatenate(C),np.concatenate(T); lin=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); key,ix,inv=np.unique(np.round(np.c_[p,u,c],5),axis=0,return_index=True,return_inverse=True)
-bf=io.BytesIO(); Image.fromarray(AT[:512]).save(bf,'WEBP',quality=92,method=6); Image.fromarray(AT).save('/tmp/px/treat.png'); mt.append({'name':'treat_food','pbrMetallicRoughness':{'baseColorTexture':{'index':image(bf.getvalue())},'metallicFactor':0,'roughnessFactor':1},'extensions':{'KHR_materials_unlit':{}}})
+bf=io.BytesIO(); Image.fromarray(AS).save(bf,'WEBP',quality=92,method=6); Image.fromarray(AT).save('/tmp/px/treat.png'); mt.append({'name':'treat_food','pbrMetallicRoughness':{'baseColorTexture':{'index':image(bf.getvalue())},'metallicFactor':0,'roughnessFactor':1},'extensions':{'KHR_materials_unlit':{}}})
 ms.append({'name':'treat_food','primitives':[{'attributes':{'POSITION':acc(p[ix].astype('<f4'),'VEC3',5126,34962,True),'TEXCOORD_0':acc((u[ix]*[1,2]).astype('<f4'),'VEC2',5126,34962),'COLOR_0':acc(lin[ix].astype('<f4'),'VEC3',5126,34962)},'indices':acc(inv.ravel()[t].astype('<u2'),'SCALAR',5123,34963),'material':len(mt)-1}]}); print('treat_food',len(t))
 for nm in ('glass_stand','glass_dome'):
     L=[g for g in G if g[0]==nm]; k0=0; ps,ns,ts=[],[],[]
@@ -165,8 +200,8 @@ def save(path):
     J=dict(j); J.update(meshes=ms,materials=mt,images=ig,textures=tx,accessors=ac,bufferViews=vw,buffers=[{'byteLength':len(out)}],nodes=[{'name':m['name'],'mesh':i} for i,m in enumerate(ms)],scenes=[{'nodes':list(range(len(ms)))}]); q=json.dumps(J,separators=(',',':')).encode(); q+=b' '*(-len(q)%4)
     open(path,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(q)+len(out))+struct.pack('<I4s',len(q),b'JSON')+q+struct.pack('<I4s',len(out),b'BIN\0')+out); print(path,k)
 Y=0; V,U,C,T,G=[],[],[],[],[]
-lathe('glass_stand',[(0,2),(262,2),(276,6),(285,12),(288,8),(286,-6),(250,-14),(0,-14)],.26/576,[0,.0075,0],32)
-for i in range(5): eclair(rot('y',np.pi/2+rng.uniform(-.05,.05)),np.array([(i-2)*.0445,.010,rng.uniform(-.004,.004)]))
+o=cloche(.41,0,0,.60,.70)  # 크게 4개 + 낮은 유리돔(12/23 21:51 서인님)
+for i in range(4): M=rot('y',np.pi/2-.72); eclair(M,o+M@np.array([rng.uniform(-.004,.004),0,(i-1.5)*.0705]),.238 if i in (1,2) else .196,.071,.066,18)
 save('box/models/cafe/eclair_tray.glb')
 # ───── 홀케이크 돔: 앞(-Z)으로 조각을 뺀 모양 ─────
 V,U,C,T,G=[],[],[],[],[]; o=cloche(.33,0,0,1.,1.); Rc,Hc=.116,.082

@@ -111,8 +111,8 @@ exec(PC)
 PY = {'machine': Y, 'register': Y, 'sconce': 1.735}; SD = {'machine': .50}; GAIN = {'machine': (1.25, 1.25, 1.27), 'register': (1.31, 1.31, 1.31), 'sconce': (1.25, 1.22, 1.15)}
 DN = '/home/claude/cafe/parts/'
 loc = lambda n, big: big if os.path.exists(big) else os.path.abspath(CF + n + '.glb')
-props = [prop('machine', loc('machine', DN + 'part-03-espresso-machine.glb'), .70, .08, .655, False, 4200, (0, 0, 1024)),
-         prop('register', loc('register', TMP + 'd707ae5f-sample.glb'), .34, -.27, -.70, True, 1300, (1024, 512, 512)),
+props = [prop('machine', loc('machine', DN + 'part-03-espresso-machine.glb'), .70, .15, .655, False, 4200, (0, 0, 1024)),
+         prop('register', loc('register', TMP + 'd707ae5f-sample.glb'), .50, -.185, -.715, True, 2600, (1024, 512, 512)),
          prop('sconce', loc('sconce', DN + 'sconce_src.glb'), .165, .67, .465, True, 900, (1536, 512, 512))]
 exec(cut('# ───── 가구 텍스처 자리 배치', "F = grow(bake"))
 F = grow(bake(lowob, detail, SIZE, SIZE, .045, .11), 8); tex = srgb(F).clip(0, 1)
@@ -180,7 +180,7 @@ def treat(file, x, z, sc_, yaw):
         if nm.startswith('glass'): put(nm, P0, tr, n=get(at['NORMAL']) @ M.T); continue
         i = j['images'][j['textures'][mt['pbrMetallicRoughness']['baseColorTexture']['index']]['extensions']['EXT_texture_webp']['source']]; v = j['bufferViews'][i['bufferView']]; IMG[nm] = bn[v['byteOffset']:v['byteOffset'] + v['byteLength']]
         put(nm, P0, tr, get(at['TEXCOORD_0']), c=get(at['COLOR_0']) if 'COLOR_0' in at else np.ones((len(P0), 3)))
-treat('pastry_cloche.glb', 1.26, -.70, .92, 0); treat('cake_cloche.glb', .86, -.70, .95, .25); treat('eclair_tray.glb', .43, -.70, .95, .10)
+treat('pastry_cloche.glb', 1.300, -.715, 1.05, 0); treat('cake_cloche.glb', .845, -.715, 1.22, .25); treat('eclair_tray.glb', .390, -.715, 1., 0)
 IMG['cafe'] = cut and None
 exec(cut('def webp(rgb', 'def glb(parts')); IMG['cafe'], IMG['cafe_props'] = webp(tex), webp(ptex)
 out = b''; vw, ac, ms, mt, ig, tx = [], [], [], [], [], []

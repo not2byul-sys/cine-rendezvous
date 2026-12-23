@@ -2,6 +2,7 @@
 """매점(CONFISERIE) 뒤 장식장 + 앞 카운터 → box/models/bar_snack.glb
 12/23 08:15: Tripo 내보내기가 유료라 코드로 제작. 모양 = 파츠 1·2번 그림, 재질 = 첨부 텍스처 3종 + 1번 그림의 간판.
 상자 3.4 × 2.8 × 2.0 m, 손님 쪽(앞) = -Z. 화면 왼쪽 = +X."""
+import io
 import numpy as np, trimesh
 from PIL import Image
 from trimesh.visual import TextureVisuals
@@ -148,6 +149,12 @@ def img(name):
     return Image.open(SRC + name + '.jpg')
 
 
+def to_jpg(im):
+    b = io.BytesIO()
+    im.convert('RGB').save(b, 'JPEG', quality=88)
+    return b.getvalue()
+
+
 def flat(rgb):
     return Image.new('RGB', (8, 8), rgb)
 
@@ -164,5 +171,23 @@ for name, (v, u, faces) in PARTS.items():
     g = trimesh.Trimesh(vertices=np.array(v), faces=np.array(faces), visual=TextureVisuals(uv=np.array(u), material=m), process=False)
     g.vertex_normals  # 면마다 따로인 꼭짓점이라 각진 음영
     scene.add_geometry(g, geom_name=name)
+
+# ───── 금전등록기 (12/23 09:51 서인님 첨부 3D = 파츠 6번) — 원본 기준 40 × 38 × 36 cm 안에 비율 유지, 앞 카운터 상판의 화면 왼쪽(+X), 앞면은 손님 쪽(-Z)
+reg = trimesh.load(SRC + 'cash_register.glb', force='mesh', process=False)
+lo, hi = reg.bounds
+k = min(np.array((.40, .38, .36)) / (hi - lo))
+v = (reg.vertices - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * k * [-1, 1, -1] + [1.32, .88, -.72]
+_, same = np.unique(reg.vertices.round(5), axis=0, return_inverse=True)  # 텍스처 이음새에서 음영이 갈라지지 않게 같은 자리 꼭짓점의 법선을 합침
+fn = np.cross(v[reg.faces[:, 1]] - v[reg.faces[:, 0]], v[reg.faces[:, 2]] - v[reg.faces[:, 0]])
+acc = np.zeros((same.max() + 1, 3))
+for c in range(3):
+    np.add.at(acc, same.ravel()[reg.faces[:, c]], fn)
+nrm = acc[same.ravel()]
+nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+tex = Image.open(io.BytesIO(to_jpg(reg.visual.material.baseColorTexture)))
+g = trimesh.Trimesh(vertices=v, faces=reg.faces, vertex_normals=nrm, process=False,
+                    visual=TextureVisuals(uv=reg.visual.uv, material=PBRMaterial(name='register', baseColorTexture=tex, metallicFactor=0.0, roughnessFactor=.8)))
+scene.add_geometry(g, geom_name='register')
+print('금전등록기', (g.bounds[1] - g.bounds[0]).round(3).tolist(), len(g.faces), '면')
 scene.export('box/models/bar_snack.glb', include_normals=True)
 print(scene.bounds.round(3).tolist(), sum(len(p[2]) for p in PARTS.values()), '면')

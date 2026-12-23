@@ -444,8 +444,8 @@ const swapStruct = (k, fix, cat) => { const st = cat.struct;
   if (st.type === 'ceiling') hideGen((i, m) => i.room === st.ref && groups.ceiling.includes(m));
   if (st.type === 'stair') hideGen(i => i.stair === st.ref && !i.p);
   if (st.type === 'railing') hideGen((i, m) => i.room === st.ref && (groups.railing || []).includes(m)) };
-/* 12/23 09:55 서인님 「저 밝기가 나와야해」: 매점 재질 밝기 = 원본 4면도(FRONT)의 색을 재서, 로비 조명 아래 화면 색이 같아지게 맞춘 배율(빛 · 그늘은 그대로 받음) */
-const TONE = { bar_snack: {walnut: [3.43, 3.19, 3.41], walnut_dark: [2.04, 2.22, 2.42], marble: [2.62, 2.39, 2.14], brass: [2.86, 2.86, 2.86], brass_lit: [1.35, 1.35, 1.35], register: [3.82, 3.85, 4.64], sign: [3.13, 3.27, 3.59], marble_top: [1.31, 1.27, 1.17], cream: [2.52, 2.2, 1.68], candy_rack: [2.38, 2.38, 2.38], dome_lamp: [2.29, 2.29, 2.29], candy_jar: [2.08, 2.08, 2.08], shelf: [2.86, 2.86, 2.86]} };
+/* 재질별 밝기 배율(필요한 모델만). 매점은 12/23 구운 텍스처 + 조명 영향 없는 재질로 바꿔 배율이 필요 없음 */
+const TONE = {};
 const tone = (k, o) => o.traverse(m => { const t = m.isMesh && TONE[k] && TONE[k][m.material.name]; if (t) m.material.color.setRGB(...t) });
 MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); tone(k, gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat), el = document.getElementById('check');
   if (cat.struct) { swapStruct(k, fix, cat); el.innerHTML += `<div>✓ ${k}.glb 구조물 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d})</div>`; return }

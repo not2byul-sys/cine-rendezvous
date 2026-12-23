@@ -290,7 +290,7 @@ function camTargetY() { if (SIT) return SIT.a.y + .62 * KS * .5; return pos.y + 
 /* 12/23 상영관 카메라 · 조작 = 게임과 동일(QA173 고정 정면 시점): 앉든 걷든 같은 화면, 카메라는 수평 + 렌즈 시프트, 회전 · 줌 없음. 치수는 게임×.875 */
 const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0);
 let HVIEW = null;
-const hallLight = on => { AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 : 0; HSUN.intensity = on ? .014 : 0; HPL.forEach(l => l.intensity = on ? .2 : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
+const hallLight = on => { const hk = window.boxHLF == null ? 1 : window.boxHLF; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
 function hallCam(r) {
   const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
@@ -328,8 +328,8 @@ const waitRoom = id => { const need = (NEED[id] || []).filter(k => !LOADS[k].rea
 const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none'; document.body.appendChild(fade);
 const toastEl = document.createElement('div'); toastEl.className = 'box'; toastEl.style.cssText += ';left:50%;top:48px;transform:translateX(-50%);display:none'; document.body.appendChild(toastEl);
 let tT = 0; const toast = t => { toastEl.textContent = t; toastEl.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => toastEl.style.display = 'none', 1400) };
-function portalGo(name) { const a = anchorByName(name); if (!a || FADING) return; FADING = true; goal = null; path = []; DEST = null; SEATGO = null; fade.style.pointerEvents = 'auto'; /* ④ 전환 중 입력 잠금: 검은 막이 누르기를 막고, 걷기 · 회전 · 키 입력도 무시 */ fade.style.transition = 'opacity .28s ease-in'; fade.style.opacity = 1;
-  setTimeout(() => { pos.set(a.x, a.y, a.z); yaw = a.face + Math.PI; cool = 1; const r = W.rooms.find(r => a.x >= r.rect[0] && a.x <= r.rect[1] && a.z >= r.rect[2] && a.z <= r.rect[3]); if (r) toast(r.name); if (isHall(r)) hallEntryCam(a.face); P.rotation.y = a.face; if (name === 'portal_lounge_in') { pitch = .5; dist = 4 } /* 올라오는 모션 없이 바로 3층 */ const open = () => { fade.textContent = ''; fade.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; setTimeout(() => { FADING = false; fade.style.pointerEvents = 'none' }, 220) })) };
+function portalGo(name) { const a = anchorByName(name); if (!a || FADING) return; if (window.boxGate && !boxGate(name)) { cool = 2.5; goal = null; path = []; DEST = null; return } /* 상영관 문 = 펀칭한 티켓(game_hall.js) */ FADING = true; goal = null; path = []; DEST = null; SEATGO = null; fade.style.pointerEvents = 'auto'; /* ④ 전환 중 입력 잠금: 검은 막이 누르기를 막고, 걷기 · 회전 · 키 입력도 무시 */ fade.style.transition = 'opacity .28s ease-in'; fade.style.opacity = 1;
+  setTimeout(() => { SIT = null; pos.set(a.x, a.y, a.z); yaw = a.face + Math.PI; cool = 1; const r = W.rooms.find(r => a.x >= r.rect[0] && a.x <= r.rect[1] && a.z >= r.rect[2] && a.z <= r.rect[3]); if (r) toast(r.name); if (isHall(r)) hallEntryCam(a.face); P.rotation.y = a.face; if (name === 'portal_lounge_in') { pitch = .5; dist = 4 } /* 올라오는 모션 없이 바로 3층 */ const open = () => { fade.textContent = ''; fade.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; setTimeout(() => { FADING = false; fade.style.pointerEvents = 'none' }, 220) })) };
     const w = r && waitRoom(r.id); w ? w.then(open) : open() }, 290) }
 const clk = new THREE.Clock(), TM = { t: -1 };
 { const r1 = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); r1.rotation.x = -Math.PI / 2; r1.renderOrder = 3; r1.visible = false; S.add(r1); TM.r1 = r1 }
@@ -400,11 +400,12 @@ const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +
     set.forEach(i => { i.p.x = +(i.p.x + dx).toFixed(2); i.p.z = +(i.p.z + dz).toFixed(2); if (r) i.p.room = r.id; rebuild(i) }); save(); toast(set.length > 1 ? `${it.c.name} 외 ${set.length - 1}개 세트로 이동` : it.c.name + ' 이동'); };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 const itemAt = e => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; return h && ITEMS.find(i => i.m === h.object) };
-function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
+function tap(e) { if (FADING) return; if (!EDIT && window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
   if (!EDIT && !SIT && phoneBooth.tap(h)) return;
   if (SIT) standUp();
   { const nr = !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && bi.p.kind === 'booth_ticket' && window.boxBooth) { window.boxBooth(); return } } /* 매표소 누르기 = 게임 cineStaffTap('booth') (game_bridge.js) */
+  { const bi = ITEMS.find(i => i.m === h.object); if (!EDIT && bi && window.boxSelfKind && boxSelfKind(bi.p)) { boxSelf(bi.p.kind); return } } /* 씨네필 클럽 냉장고 · 스낵바(snack_menu.js) */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
   { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
@@ -419,7 +420,7 @@ let curQ = 0, curE = null;
 function cursorAt(e) { if (e.pointerType !== 'mouse') return; curE = e; if (curQ) return; curQ = requestAnimationFrame(() => { curQ = 0; const e = curE, cv = R.domElement; let c = '';
   if (e.target === cv && !drag && !DRAG && !pinch && !FADING && !EDIT) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0], o = h && h.object;
     if (o) { const up = f => { for (let x = o; x; x = x.parent) if (f(x)) return true; return false }, am = AMESH.indexOf(o), it = ITEMS.find(i => i.m === o);
-      if (NPCS.some(n => up(x => x === n.obj)) || phoneBooth.over(o) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair || it.p.kind === 'booth_ticket')) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
+      if (NPCS.some(n => up(x => x === n.obj)) || phoneBooth.over(o) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair || it.p.kind === 'booth_ticket' || (window.boxSelfKind && boxSelfKind(it.p)))) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
   cv.style.cursor = c }) }
 /* ⑥ 툴팁: 캔버스 위에서만(상단 버튼 · 메뉴 위는 무시), 지금 있는 공간(트인 이웃 방 포함) 안에 맞은 것만 */
 const inCurSpace = p => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return true; return camBoxes(r).some(([x0, x1, y0, y1, z0, z1]) => p.x >= x0 - .6 && p.x <= x1 + .6 && p.z >= z0 - .6 && p.z <= z1 + .6 && p.y >= y0 - 1 && p.y <= y1 + 1) };
@@ -581,7 +582,7 @@ function sofaSeat(a, sc) { if (!/^sofa_/.test(a.of.p.kind) || !TPL[a.of.p.kind])
   const height = top(0); if (height < .2) return null; let front = 0; while (front < .6 && top(front + .02) > height - .08) front += .02;
   const f = Math.max(0, front - .30 * sc); return { x: a.x + fx * f, y: floor + height - .45 * sc + .012, z: a.z + fz * f, height, front } }
 function sitDown(a) { const cine = a.of.p.kind === 'seat_cinema'; const q = ME && sofaSeat(a, ME.s); SIT = { a, stand: new THREE.Vector3(pos.x, pos.y, pos.z), seat: q ? new THREE.Vector3(q.x, q.y + ME.foot, q.z) : new THREE.Vector3(a.x, Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * (ME ? ME.s : CH)), a.z), k: 0, dir: 1, cam: { pitch, dist } };
-  P.rotation.y = a.face + Math.PI; pitch = cine ? .12 : .4; dist = cine ? 4.2 * KS : 3.7 * KS; toast(a.of.c.name + ' · 앉음') }
+  P.rotation.y = a.face + Math.PI; pitch = cine ? .12 : .4; dist = cine ? 4.2 * KS : 3.7 * KS; if (!cine) toast(a.of.c.name + ' · 앉음') }
 function standUp() { if (!SIT || SIT.dir < 0) return; SIT.dir = -1; pitch = SIT.cam.pitch; dist = SIT.cam.dist }
 function sitFrame(dt) { if (!SIT) return; if (SIT.dir > 0 && !HVIEW && (K.w || K.a || K.s || K.d || K.arrowup || K.arrowdown || K.arrowleft || K.arrowright)) standUp();
   SIT.k = Math.max(0, Math.min(1, SIT.k + SIT.dir * dt / (SIT.dir > 0 ? .35 : .3))); const e = SIT.k * SIT.k * (3 - 2 * SIT.k); P.position.lerpVectors(SIT.stand, SIT.seat, e);
@@ -627,19 +628,21 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
     DOORS.forEach(D => { if (Math.abs(me.y - D.y0) < 1.5) list.push({ x: D.g.position.x, y: D.y0 + 2.4, z: D.g.position.z, t: D.d.portal ? '들어가기' : '문' }) });
     WELLS.forEach(w => { if (Math.abs(me.y - w.y) < 1.5) list.push({ x: w.goal.x, y: w.y + 1.3, z: w.v.z0, t: '내려가기' }) });
     ANCH.forEach(a => { if (a.base.startsWith('counter_')) list.push({ x: a.x, y: a.y + 1.4, z: a.z, t: '주문', fn: a.base === 'counter_snack' ? window.boxOrder : null }) }); /* 매점만 주문 창이 있음 */
+    if (window.boxSelfKind) ITEMS.forEach(i => { if (boxSelfKind(i.p)) list.push({ x: i.p.x, y: i.m.position.y + i.c.h / 2 + .25, z: i.p.z, t: '꺼내 먹기', fn: () => boxSelf(i.p.kind) }) });
     const seats = ANCH.filter(a => a.base.startsWith('seat_') && Math.abs(a.y - me.y) < 1.2 && Math.hypot(a.x - me.x, a.z - me.z) < 1.5); const s = nearestSeat(seats, me); if (s) list.push({ x: s.x, y: s.y + .7, z: s.z, t: '앉기' });
     NPCS.forEach(n => list.push({ x: n.obj.position.x, y: n.top, z: n.obj.position.z, t: n.name })); /* 이름표 = 게임과 같은 자리: 머리 · 모자 꼭대기 바로 위(아랫변 기준) */
     ITEMS.forEach(i => { if (i.p.kind === 'entrance_main') list.push({ x: i.p.x, y: 3.0, z: i.p.z, t: '정문' }) }) }
   const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
     el.textContent = o.t; el.classList.toggle('tap', !!o.fn); el.onclick = o.fn || null; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
-window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 window.boxReady && boxReady(window.__box);
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>
 <!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->
 <script src="game_bridge.js"></script>
+<script src="game_hall.js"></script>
 <script src="game_parts_1.js"></script>
 <script src="../ui545/pattern-dialog.js"></script>
 <script src="../ui545/panel-form.js"></script>

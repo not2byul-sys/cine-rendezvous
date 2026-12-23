@@ -1,4 +1,41 @@
 /* 자동 생성 — box/build_game_parts.cjs 가 게임 index.html 에서 그대로 뽑음. 직접 고치지 않는다 */
+/* QA133: 관람 하단 = 먹기 | 그만보기. 그만보기(✕ 포함)를 누르면 '이 영화 어땠나요?' — 좋아요 후 로비로. 소리·크게 보기는 위쪽 아이콘 */
+(function(){const ic={on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',small:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
+ const sb=document.getElementById('qa133snd'),fb=document.getElementById('qa133full');let ls='',lf='';
+ setInterval(()=>{const a=ytMuted?'off':'on',b=FULL?'small':'big';if(a!==ls){sb.innerHTML=ic[a];sb.title=sb.ariaLabel=ytMuted?'소리 켜기':'소리 끄기';ls=a}if(b!==lf){fb.innerHTML=ic[b];fb.title=fb.ariaLabel=FULL?'작게 보기':'크게 보기';lf=b}},300);
+ A.ceat=()=>{const ed=HELD.filter(x=>!isFlower(x.k));if(!ed.length){toast('먹을 간식이 없어요 · 매점에서 살 수 있어요');return}startEat()};
+ let pausedAt=0,wt=0;const pause=()=>{pausedAt=nowS();try{if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}try{vf.pause()}catch(e){}};
+ const resume=()=>{if(!pausedAt)return;const d=nowS()-pausedAt;pausedAt=0;try{const o=curSp&&ODS[curSp.hall];if(o&&d>0){o.start+=d;o.end+=d}}catch(e){}try{if(d>0&&ytWant&&ytWant.start!=null)ytWant.start+=d;if(d>0&&curSc&&curSp&&curSc!==ODS[curSp.hall]){curSc.start+=d;if(curSc.end!=null)curSc.end+=d}}catch(e){}/* 12/11 칸반 26: 멈춘 시간만큼 유튜브 재생 기준·현재 상영 기록도 같이 밀어, 다시 불러올 때 건너뛰지 않게 */try{if(curSc&&yt&&yt.playVideo)yt.playVideo()}catch(e){}try{if(curSc&&vf.src)vf.play().catch(()=>{})}catch(e){}};
+ const fidNow=()=>{try{return CINE_DONE?QA21.endFilm():QA21.curFilm()}catch(e){return null}};
+ /* QA134: 브랜드 팝업 대신 퀵바 톤의 어두운 시트 — 바깥을 누르면 닫고 이어서 보기 */
+ const sheet=(q,btns,onCancel,opt)=>{closeSheet();const bg=document.createElement('div');bg.className='qa134-bg';const el=document.createElement('div');el.className='qa134';if(opt&&opt.x)el.dataset.x='1'/* 314: 보조 버튼이 있어도 X 표시 */;el.setAttribute('role','dialog');el.innerHTML=`<p>${q}</p><div class="r">${btns.map((b,i)=>b.link?'':`<button type="button" data-i="${i}"${b.pri?' class="pri"':''}>${b.t}</button>`).join('')}</div>${btns.map((b,i)=>b.link?`<button type="button" class="lnk" data-i="${i}">${b.t}</button>`:'').join('')}`/* QA150: 선택 버튼은 내용 폭만큼 가운데, 빠져나가기는 아래 글자 링크 */;
+  if(window.CinePatternDialog)CinePatternDialog.sheet(el,bg,()=>{closeSheet();onCancel&&onCancel()});
+  const stop=e=>e.stopPropagation();['pointerdown','pointerup','click','touchstart','touchend'].forEach(t=>{el.addEventListener(t,stop);bg.addEventListener(t,stop)});
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||el._done)return;el._done=1;closeSheet();btns[+b.dataset.i].fn()});bg.addEventListener('click',()=>{closeSheet();onCancel&&onCancel()});document.body.append(bg,el);window.__qa134=[bg,el]};
+ const closeSheet=()=>{(window.__qa134||[]).forEach(x=>x.remove());window.__qa134=null};
+ /* QA135: 간식 고르기 — 체크박스 대신 눌러서 켜고 끄는 칩 */
+ /* QA141: '영화 보기' 버튼 없이 착석하면 자동 상영. 브라우저가 자동 재생을 막으면 2.5초 뒤에만 버튼을 보여줌 */
+ let needT=0;const start=()=>{document.body.classList.remove('qa141need');try{if(curSp&&!CINE_DONE)$('watch').onclick()}catch(e){}clearTimeout(needT);needT=setTimeout(()=>{if(curSp&&!document.body.classList.contains('qa135play')&&!CINE_DONE)document.body.classList.add('qa141need')},2500)};
+ const pick=ed=>{closeSheet();const sel=new Set(ed);const bg=document.createElement('div');bg.className='qa134-bg';const el=document.createElement('div');el.className='qa134';el.setAttribute('role','dialog');
+  el.innerHTML=`<p>간식을 먹으면서 볼까요?</p><span class="d">고른 간식은 영화를 보는 동안 하나씩 먹어요.</span><div class="ck">${ed.map(i=>`<label><input type="checkbox" data-k="${i}" checked><i></i><span>${IT[HELD[i].k][1]}</span></label>`).join('')}</div><div class="r"><button type="button" data-a="no">그냥 볼게요</button><button type="button" class="pri" data-a="go">먹으면서 보기</button></div>`;
+  const stop=e=>e.stopPropagation();['pointerdown','pointerup','click','touchstart','touchend'].forEach(t=>{el.addEventListener(t,stop);bg.addEventListener(t,stop)});
+  el.addEventListener('change',e=>{const c=e.target;if(c.dataset.k==null)return;const k=+c.dataset.k;c.checked?sel.add(k):sel.delete(k)});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeSheet();if(b.dataset.a==='go'){window.__qa135sel=[...sel];A.snackgo()}start()/* QA136: 고르면 바로 상영 시작 */});
+  bg.addEventListener('click',()=>{closeSheet();start()});document.body.append(bg,el);window.__qa134=[bg,el]};
+ window.QA134={sheet,closeSheet,pick,start};setInterval(()=>{document.body.classList.toggle('qa141done',!!(curSp&&CINE_DONE));if(document.body.classList.contains('qa135play'))document.body.classList.remove('qa141need')},500)/* 끝나면 '다시 보기'만 보임 */;try{vf.addEventListener('playing',()=>document.body.classList.add('qa135play'))}catch(e){}
+ const leave=()=>{pausedAt=0;closePanel();const h=curSp&&curSp.hall||(me.userData.seat&&me.userData.seat.hall);if(me&&me.userData.seat){CWIDE=false;standUp(me,true)}if(h)exitHall(+h);hudUpd()};
+ const setLike=v=>{const f=fidNow();if(!f)return;try{if(!!QA21.data(f).liked!==v)QA21.toggle(f)}catch(e){}};
+ A.cstop=()=>{try{A.cstand()}catch(e){}}/* QA155: 그만보기 = 영화가 꺼지고 불이 켜짐. 자리·상영관에 그대로 남음(나가기는 퀵바 '로비로 나가기') */;
+})();
+/* QA149: 상영 중(관람 좌석)에는 칩·버튼 말고 3D 화면을 눌러도 반응 없음 — 탭·드래그·휠 모두 */
+(function(){const block=e=>{try{if(!document.body.classList.contains('cineseat'))return;if((e.type==='pointerdown'||e.type==='pointerup')&&typeof curSp!=='undefined'&&curSp&&typeof CINE_DONE!=='undefined'&&!CINE_DONE&&!window.QA421P)return/* 288(12/16 03:55 서인님 「상영 중 바닥을 눌러도 중단 얼럿이 안 나옴」): 재생 중 탭은 통과시켜 195 · 275 확인 창으로 — 드래그 · 휠 · 클릭 등은 그대로 막음 */;if(e.target===R.domElement){e.stopImmediatePropagation();if(e.type==='wheel')e.preventDefault()}}catch(x){}};
+ ['pointerdown','pointermove','pointerup','click','dblclick','wheel','touchstart','touchmove','touchend','contextmenu'].forEach(t=>window.addEventListener(t,block,{capture:true,passive:false}))})();
+/* QA157: 영화 소리 크기 막대(소리 버튼 옆) — 기본 85%, 이 브라우저에 기억 */
+(function(){const w=document.getElementById('qa157vol');if(!w)return;const r=w.querySelector('input');let v=85;try{const sv=+localStorage.getItem('aic.movieVol');if(sv>=0&&sv<=100&&localStorage.getItem('aic.movieVol')!==null)v=sv}catch(e){}
+ const apply=()=>{window.QA157V=v;r.value=v;r.style.setProperty('--v',v+'%');try{if(yt&&yt.setVolume)yt.setVolume(v)}catch(e){}try{vf.volume=v/100}catch(e){}};
+ ['pointerdown','pointerup','click','touchstart','touchend'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+ r.addEventListener('input',()=>{v=+r.value;apply();try{localStorage.setItem('aic.movieVol',v)}catch(e){}if(v>0&&typeof ytMuted!=='undefined'&&ytMuted){try{$('snd').onclick();hudUpd()}catch(e){}}});
+ apply();setInterval(()=>{if(document.body.classList.contains('qa135play')&&!window.__qa171fade)try{if(yt&&yt.getVolume&&Math.abs(yt.getVolume()-v)>1)yt.setVolume(v)}catch(e){}},1500)})();
 ['고다르 영화 봤어요? 줄거리는 기억 안 나도 컷 하나하나가 사건이었죠.','이번 주 평론가들 별점 좀 보세요. 다들 같은 영화를 본 게 맞나 싶어요.','영화 보기 전엔 늘 에스프레소 한 잔. 졸면 감독에게 실례잖아요.','안나 카리나가 카페에서 춤추는 장면, 몇 번을 봐도 좋아요.','잠깐만요, 이 기사만 마저 읽고요. 오늘 밤 시사회 평이 실렸거든요.','여자친구를 기다리고 있어요. 상영 시작 전엔 오겠죠?'].forEach((t,i)=>{const n=['장','미셸','클레르','나디아','앙리','로맹'][i];if(n&&!CHARINFO[n])CHARINFO[n]=t});
 (function(){
 const BUBS=new Set(),_bub=window.bubble;
@@ -69,6 +106,32 @@ window.cineCardMeta=x=>{try{if(!x||!x.n)return null;const nm=x.n,sn=(window.QA30
   return {code:({FILM:'F',PARIS:'P',STAFF:'S'}[kind_])+String(x.no||cardNo(nm)).padStart(2,'0'),name:nm,stars,rows:[['직업',JOB[nm]||(kind_==='STAFF'?'극장 직원':'관객')],['출연',fm||(kind_==='STAFF'?'씨네 랑데뷰 식구':'씨네 랑데뷰 단골')],['만남',ds+' · '+(x.place||'씨네 랑데뷰 로비')]]}}catch(e){return null}};
 })();
 (function(){
+const seat=()=>me&&me.userData.seat&&me.userData.seat.kind==='cine'?me.userData.seat:null;
+A.qa219play=()=>{const sp=seat();if(!sp){toast('먼저 원하는 자리에 앉아 주세요');return}if(curSp)return;try{CinemaAudio.unlock()}catch(e){}try{const e_=$('qa171end');if(e_)e_.remove()}catch(e){}releaseSeatCamera();CUSE=false;openCine(sp);hudUpd()};
+A.qa219stop=()=>{if(!curSp)return;try{const e_=$('qa171end');if(e_)e_.remove()}catch(e){}A.cstand();hudUpd()};
+(function(){window.QA234CT=window.QA234CT||{};const _play=A.qa219play,_stop=A.qa219stop,_cs=A.cstand;
+ const clear=()=>{const q=window.QA234SEQ;if(q)q.t.forEach(clearInterval);window.QA234SEQ=null};
+ A.qa219play=()=>{const sp=me&&me.userData.seat&&me.userData.seat.kind==='cine'?me.userData.seat:null;if(!sp){_play();return}if(curSp||window.QA234SEQ)return;window.QA236FO=null;try{CinemaAudio.unlock()}catch(e){}try{const e_=$('qa171end');if(e_)e_.remove()}catch(e){}
+  const h=sp.hall,Q={hall:h,t:[]};window.QA234SEQ=Q;hudUpd();
+  /* QA236 → 12/22 02:27 서인님: 커튼 열림과 소등을 동시에(각 3초) → 둘 다 끝나면 바로 상영(랑데뷰 뉴스 카드 → 뉴스 → 영화). 2초 정적 · 노이즈 페이드아웃 삭제 */window.CINE_FIN=0;window.CINE183DARK=h;window.QA236FO=performance.now()-1000/* 커튼 뒤 스크린 지지직(노이즈)도 처음부터 검게 */;QA234CT[h]=1;const t0=performance.now();let tq=0;const iv=setInterval(()=>{if(window.QA234SEQ!==Q){clearInterval(iv);return}const el=performance.now()-t0;let k=1;try{k=QA230CUR[h]()}catch(e){}
+   if(!Q.dark&&(k>=.97||el>9000)){Q.dark=true;Q.td=performance.now()}let lf=0;try{lf=HLF}catch(e){}
+   if(Q.dark&&!tq&&(lf<.06||performance.now()-Q.td>6000))tq=performance.now();
+   if(tq){clearInterval(iv);window.QA234SEQ=null;_play()}},100);Q.t.push(iv)};
+ const mark=()=>{try{if(curSp&&!CINE_DONE){const o=curS(curSp.hall);if(o&&o.film&&!o.idle)window.QA234OFF={h:curSp.hall,f:o.film.id,e:Math.max(0,nowS()-o.start)}}else window.QA234OFF=null}catch(e){}};
+ A.qa219stop=(...a)=>{window.QA236FO=null;if(window.QA234SEQ){clear();QA234CT={};hudUpd();return}mark();QA234CT={};return _stop(...a)};
+ A.cstand=(...a)=>{clear();window.QA236FO=null;if(CINE_DONE)window.QA234OFF=null;else if(!window.QA234OFF)mark();QA234CT={};return _cs(...a)};
+})();
+(function(){const _st=A.qa219stop,_pl=A.qa219play,_cs=A.cstand,_sy=window.syncCine;
+ const vid=on=>{/* QA474: 상영 전 영상(뉴스릴 등)도 함께 멈춤·이어 재생 */try{document.querySelectorAll('#qa110pre video').forEach(v=>{on?v.play().catch(()=>{/* 12/12 칸반 26: 이어보기 때 소리 있는 재생이 막히면 소리 없이라도 멈춘 곳부터 이어 재생(상영 전 영상이 멈춘 채 본편으로 못 넘어가던 것) */v.muted=true;v.play().catch(()=>{})}):v.pause()})}catch(e){}try{document.querySelectorAll('#qa110pre iframe').forEach(f=>{f.__ytPause&&f.__ytPause(!on)})}catch(e){}try{if(curSc&&curSc.film&&curSc.film.src){on?vf.play().catch(()=>{vf.muted=true;vf.play().catch(()=>{})}):vf.pause()}else if(typeof yt!=='undefined'&&yt){on?yt.playVideo():yt.pauseVideo()}}catch(e){}};
+ A.qa219stop=(...a)=>{if(curSp&&curSc&&!CINE_DONE&&!window.QA234SEQ){if(!window.QA421P){window.QA421P={t:nowS()};vid(false)}hudUpd();return}return _st(...a)};
+ A.qa219play=(...a)=>{const P=window.QA421P;if(P&&curSp){window.QA421P=null;const dp=Math.max(0,nowS()-P.t);[ODS[curSp.hall],curSc].forEach(o=>{if(o&&!o.__qa421){o.__qa421=1;o.start+=dp;o.end+=dp;setTimeout(()=>{delete o.__qa421},0)}});try{if(dp>0&&ytWant&&ytWant.start!=null)ytWant.start+=dp}catch(e){}/* 12/11 칸반 26 */vid(true);hudUpd();return}return _pl(...a)};
+ A.cstand=(...a)=>{window.QA421P=null;return _cs(...a)};
+ if(typeof syncCine==='function'){const _s=syncCine;syncCine=function(){if(window.QA421P)return;return _s.apply(this,arguments)}}
+})();
+let LZ='',SN=0;
+(function tick(){requestAnimationFrame(tick);try{const z=me?curZone(me):'';if(z!==LZ){const was=LZ;LZ=z;if(z[0]==='H'){SN=6;snapCam=true}else if(was[0]==='H'){window.QA234OFF=null;window.QA234CT={};/* QA231: 상영관에서 나갈 때 화각·렌즈 시프트가 천천히 풀리며 화면이 줄어드는 듯 보이던 것 — 즉시 원래대로 */window.QA173ON=0;window.QA231LEAVE=1;C.fov=C.aspect<1?74:65;C.updateProjectionMatrix();snapCam=true}}document.body.classList.toggle('qa220h',!!(me&&curZone(me)[0]==='H'));if(SN>0&&window.FOVT){SN--;C.fov=FOVT;C.updateProjectionMatrix();window.QA219SNAP=3}}catch(e){}})();
+})();
+(function(){
 const met=n=>{try{const L=JSON.parse(localStorage.getItem('aic.greeted'))||[];if(!L.includes(n)){L.push(n);localStorage.setItem('aic.greeted',JSON.stringify(L))}}catch(e){}};
 const T=()=>ACTOR_SESSION&&ACTOR_SESSION.target;
 const reMenu=g=>setTimeout(()=>{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)},50);
@@ -102,6 +165,28 @@ window.qa266Theater=()=>{const c=qa266Cfg();sheet('이 극장을 계속 운영�
 const share=async()=>{const url=location.origin+location.pathname,title='씨네 랑데부';try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){toast(url)}};
 window.qa267Share=share
 })();
+/* QA284: 인트로 뒤 영화 제목 카드 · 1965 뉴스 한글 자막(관리자에서 고칠 수 있음) */
+(function(){
+ const CSS=document.createElement('style');CSS.textContent=`
+#qa284t{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:#f6e7cc;text-align:center;opacity:0;transition:opacity .9s ease;pointer-events:none;padding:0 24px}
+#qa284t b{font:500 clamp(22px,4.4vw,44px)/1.3 'Noto Serif KR',serif;letter-spacing:.06em}
+#qa284t span{font:400 clamp(12px,1.9vw,16px)/1.5 'Noto Sans KR',sans-serif;color:rgba(246,231,204,.72);letter-spacing:.14em}
+#qa284s{position:absolute;left:0;right:0;bottom:7%;z-index:9;display:flex;justify-content:center;pointer-events:none;padding:0 6%}
+#qa284s i{font:400 clamp(13px,2.1vw,19px)/1.5 'Noto Sans KR',sans-serif;font-style:normal;color:#fff;background:rgba(0,0,0,.42);padding:6px 14px;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:pre-line}`;
+ document.head.appendChild(CSS);
+ const wait_=ms=>new Promise(r=>setTimeout(r,ms));
+ const film=()=>{try{const h=(typeof curSp!=='undefined'&&curSp)?curSp.hall:1,o=curS(h);return o&&o.film||null}catch(e){return null}};
+ window.qa284Title=async(box,alive,card)=>{try{const f=card||film();/* 12/22 01:54: card = 본편 대신 띄울 제목 카드({title, sub}) — 「랑데뷰 뉴스」 */if(!f||!box)return;const t=document.createElement('div');t.id='qa284t';
+  t.innerHTML='<b></b><span></span>';t.querySelector('b').textContent=f.title||'';t.querySelector('span').textContent=(card?card.sub:(f.dir||f.director||''))||'씨네 랑데뷰';
+  box.appendChild(t);await wait_(60);t.style.opacity='1';await wait_(2600);if(!alive||alive()){t.style.opacity='0';await wait_(900)}t.remove()}catch(e){}};
+ /* 1965 뉴스 자막 */
+ const DEF=[[0.3,4.0,'1965년 겨울, 파리.'],[4.2,8.4,'샹젤리제 거리는 오늘도 분주합니다.'],[8.6,12.4,'극장가에는 새 영화가 걸렸습니다.'],[12.6,15.0,'씨네 랑데뷰에서 전해 드렸습니다.']];
+ const cues=()=>{try{const o=store.get('aic.newsCue');if(Array.isArray(o)&&o.length)return o}catch(e){}return DEF};
+ const attach=v=>{if(v.__qa284||!/news-1979/.test(v.src||''))return;v.__qa284=1;const box=v.parentNode;if(!box)return;
+  const w=document.createElement('div');w.id='qa284s';const i=document.createElement('i');w.appendChild(i);box.appendChild(w);const L=cues();
+  const tick=()=>{if(!v.isConnected){w.remove();return}requestAnimationFrame(tick);const t=v.currentTime||0,c=L.find(x=>t>=x[0]&&t<=x[1]);const s=c?c[2]:'';if(i.textContent!==s)i.textContent=s;w.style.visibility=s?'visible':'hidden'};tick()};
+ new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.tagName==='VIDEO')attach(n);else n.querySelectorAll&&n.querySelectorAll('video').forEach(attach)}))}).observe(document.body,{childList:true,subtree:true});
+})();
 /* QA287: 간식 사진과 포장지를 실제 디자인 이미지로 교체(매점 메뉴·가방·수첩 미감 수집) */
 (function(){const B='../qa95_assets/snack/',K=['glacier','rivoli','bebert','fruitc','lemon']/* QA458: 팝콘 삭제 */;
  const P={},G={};K.forEach(k=>{P[k]=B+k+'_c.webp';G[k]=B+k+'_pkg_c.webp'})/* QA467: 배경 없는 그림으로 통일 */;
@@ -112,6 +197,21 @@ window.qa267Share=share
  /* 12/03: 캐러멜 막대사탕 — 제품·수집 포장지(패키지 원본은 sucette_pkg_c.webp) */P.sucette=B+'sucette_c.webp';G.sucette=B+'sucette_wrap_c.webp';
  window.QA287SNACK=P;window.QA287PKG=G;
  /* 미리 받아 두면 매점을 열 때 바로 보임 */setTimeout(()=>[...new Set([...Object.values(P),...Object.values(G)])].forEach(u=>{const i=new Image();i.src=u}),4000);
+})();
+/* QA293: 영화를 보다 브라우저를 벗어나도 중간에 끝나지 않게 — 돌아오면 영상이 멈춘 자리에 상영 시간을 다시 맞춤 */
+(function(){let hid=0;
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hid=Date.now();return}
+  const away=(Date.now()-hid)/1000;hid=0;if(!(away>1))return;
+  try{if(!curSp||CINE_DONE)return;const h=curSp.hall,s=ODS[h];if(!s)return;
+   let vt=null;try{if(typeof vf!=='undefined'&&vf&&vf.dataset&&vf.dataset.src&&!vf.hidden)vt=vf.currentTime}catch(e){}
+   try{if(vt==null&&window.yt&&yt.getCurrentTime)vt=yt.getCurrentTime()}catch(e){}
+   const dur=Math.max(1,s.end-s.start);
+   if(vt!=null&&isFinite(vt)&&vt>=0){s.start=nowS()-vt;s.end=s.start+dur}else{s.start+=away;s.end+=away}
+   if(curSc&&curSc!==s&&curSc.id===s.id){curSc.start=s.start;curSc.end=s.end}
+   try{if(typeof vf!=='undefined'&&vf&&vf.paused&&vf.dataset&&vf.dataset.src&&!window.QA284PAUSE){const r=vf.play();if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+   try{if(window.yt&&yt.getPlayerState&&yt.getPlayerState()===2&&yt.playVideo)yt.playVideo()}catch(e){}
+  }catch(e){}});
 })();
 (function(){
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -134,3 +234,7 @@ window.QA50AFF=(()=>{const TALK=1,GIFT=3,S1=10,S2=20,LAB=['지인','친한 사�
   setInterval(()=>{try{render()}catch(e){}},300);
   return {add,pts,stage,mark1,render,LAB,S1,S2}})();
 })();
+(function(){const H=window.QA340HTML||'';if(!H)return;let el=null;
+ setInterval(()=>{const c=document.getElementById('cine');if(!c)return;const B=document.body.classList,need=!c.hidden&&typeof curSp!=='undefined'&&curSp&&curSc&&!CINE_DONE&&!B.contains('qa135play')&&!B.contains('qa141need')&&document.getElementById('watch').hidden&&document.getElementById('cmsg').hidden;
+  if(need&&!el){el=document.createElement('div');el.id='qa340cine';el.innerHTML=H;c.appendChild(el);qa340Run(el,()=>false)}
+  else if(!need&&el){const e=el;el=null;const b=e.querySelector('.b i'),n=e.querySelector('.n');if(b)b.style.width='100%';if(n)n.textContent='100%';setTimeout(()=>e.remove(),250)}},200)})();

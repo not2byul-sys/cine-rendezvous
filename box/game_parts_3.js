@@ -184,3 +184,10 @@ window.QA336={img,open,has:nm=>!!B[nm],B/* QA479: 새 소품을 밖에서 더할
 const NAME='알프레도 할아버지',K='aic.qa305won';
 window.QA305STAR={[NAME]:4};
 })();
+/* QA371: 상영관 HUD 보조 — 좌석표 열기/닫기(퀵바), 앉으면 좌석표 숨김, 유튜브 칩 문구, PC 볼륨 숫자 */
+(()=>{const T=()=>{const m=document.getElementById('qa127map');if(m&&!m.querySelector('.qa371t')){const b=document.createElement('b');b.className='qa371t';b.textContent='좌석표';const hd=m.querySelector('.hd');hd&&hd.prepend(b)}
+  const sp=document.getElementById('qa-yt-label');if(sp&&!sp.textContent)sp.textContent='유튜브에서 보기';
+  const v=document.getElementById('qa157vol');if(v&&!v.querySelector('.qa371v')){const n=document.createElement('span');n.className='qa371v';v.appendChild(n);const i=v.querySelector('input');const u=()=>{n.textContent=i?i.value:''};i&&i.addEventListener('input',u);u()}
+  let st=false;try{st=!!(me&&me.userData.seat&&me.userData.seat.kind==='cine')}catch(e){}document.body.classList.toggle('qa371seat',st)};
+ A.qa371map=()=>{T();const m=document.getElementById('qa127map');if(!m)return;m.classList.toggle('min')};
+ setInterval(T,700);T()})();

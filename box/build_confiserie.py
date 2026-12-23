@@ -162,6 +162,13 @@ def flat(rgb):
 TEX = {'walnut': img('walnut-wood'), 'walnut_dark': Image.eval(img('walnut-wood'), lambda v: int(v * .68)),
        'marble': img('cream-marble'), 'brass': img('brushed-brass'), 'sign': img('sign'),
        'cream': flat((226, 214, 190)), 'globe': flat((255, 236, 196)), 'glass': flat((214, 228, 228))}
+TEX['marble_top'] = TEX['marble']  # 상판 윗면은 조명을 더 받아 하얗게 날아가므로 밝기(index.html TONE)를 따로 맞추려고 나눔
+v, u, faces = PARTS['marble']
+q = np.array(v)[np.array(faces)]
+n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+up = n[:, 1] > .9 * np.linalg.norm(n, axis=1)
+PARTS['marble'] = (v, u, [f for f, t in zip(faces, up) if not t])
+PARTS['marble_top'] = (v, u, [f for f, t in zip(faces, up) if t])
 scene = trimesh.Scene()
 for name, (v, u, faces) in PARTS.items():
     m = PBRMaterial(name=name, baseColorTexture=TEX[name], metallicFactor=0.0, roughnessFactor=.8,
@@ -172,22 +179,28 @@ for name, (v, u, faces) in PARTS.items():
     g.vertex_normals  # 면마다 따로인 꼭짓점이라 각진 음영
     scene.add_geometry(g, geom_name=name)
 
-# ───── 금전등록기 (12/23 09:51 서인님 첨부 3D = 파츠 6번) — 원본 기준 40 × 38 × 36 cm 안에 비율 유지, 앞 카운터 상판의 화면 왼쪽(+X), 앞면은 손님 쪽(-Z)
-reg = trimesh.load(SRC + 'cash_register.glb', force='mesh', process=False)
-lo, hi = reg.bounds
-k = min(np.array((.40, .38, .36)) / (hi - lo))
-v = (reg.vertices - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * k * [-1, 1, -1] + [1.32, .88, -.72]
-_, same = np.unique(reg.vertices.round(5), axis=0, return_inverse=True)  # 텍스처 이음새에서 음영이 갈라지지 않게 같은 자리 꼭짓점의 법선을 합침
-fn = np.cross(v[reg.faces[:, 1]] - v[reg.faces[:, 0]], v[reg.faces[:, 2]] - v[reg.faces[:, 0]])
-acc = np.zeros((same.max() + 1, 3))
-for c in range(3):
-    np.add.at(acc, same.ravel()[reg.faces[:, c]], fn)
-nrm = acc[same.ravel()]
-nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
-tex = Image.open(io.BytesIO(to_jpg(reg.visual.material.baseColorTexture)))
-g = trimesh.Trimesh(vertices=v, faces=reg.faces, vertex_normals=nrm, process=False,
-                    visual=TextureVisuals(uv=reg.visual.uv, material=PBRMaterial(name='register', baseColorTexture=tex, metallicFactor=0.0, roughnessFactor=.8)))
-scene.add_geometry(g, geom_name='register')
-print('금전등록기', (g.bounds[1] - g.bounds[0]).round(3).tolist(), len(g.faces), '면')
+# ───── 상판 소품: 서인님 첨부 3D(면 수는 gltfpack 으로 줄인 것). 크기 · 자리 = 원본 4면도(FRONT)에서 잰 값, 비율 유지
+def prop(name, file, width, x, z, turn):
+    m = trimesh.load(SRC + file, force='mesh', process=False)
+    lo, hi = m.bounds
+    s = -1 if turn else 1  # turn = 180° 돌려 앞면을 손님 쪽(-Z)으로
+    v = (m.vertices - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * width / (hi - lo)[0] * [s, 1, s] + [x, .88, z]
+    _, same = np.unique(m.vertices.round(5), axis=0, return_inverse=True)  # 텍스처 이음새에서 음영이 갈라지지 않게 같은 자리 법선을 합침
+    same = same.ravel()
+    fn = np.cross(v[m.faces[:, 1]] - v[m.faces[:, 0]], v[m.faces[:, 2]] - v[m.faces[:, 0]])
+    acc = np.zeros((same.max() + 1, 3))
+    for c in range(3):
+        np.add.at(acc, same[m.faces[:, c]], fn)
+    nrm = acc[same]
+    nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+    tex = Image.open(io.BytesIO(to_jpg(m.visual.material.baseColorTexture)))
+    g = trimesh.Trimesh(vertices=v, faces=m.faces, vertex_normals=nrm, process=False,
+                        visual=TextureVisuals(uv=m.visual.uv, material=PBRMaterial(name=name, baseColorTexture=tex, metallicFactor=0.0, roughnessFactor=.8)))
+    scene.add_geometry(g, geom_name=name)
+    print(name, (g.bounds[1] - g.bounds[0]).round(3).tolist(), len(g.faces), '면')
+
+
+prop('register', 'cash_register.glb', .50, 1.35, -.72, True)   # 금전등록기(파츠 6): 화면 왼쪽, 손잡이 포함 폭 50cm
+prop('candy_rack', 'candy_rack.glb', .47, -1.36, -.715, False)  # 사탕 진열대(파츠 3): 화면 오른쪽, 폭 47cm
 scene.export('box/models/bar_snack.glb', include_normals=True)
 print(scene.bounds.round(3).tolist(), sum(len(p[2]) for p in PARTS.values()), '면')

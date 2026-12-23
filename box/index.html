@@ -42,7 +42,7 @@
   #check{right:8px;bottom:8px;max-width:420px;max-height:40vh;overflow:auto}
   #check .bad{color:#c00}
   html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .hint{position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
+  .hint{bottom:auto;z-index:auto;position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
   /* 12/22 23:09 모바일 세로(390×844): 상단 버튼은 한 줄 가로 스크롤, 검사 창은 접어서 오른쪽 아래, 도움말 숨김 */
   @media (max-width:600px){
     #ui{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;top:calc(6px + env(safe-area-inset-top))}
@@ -443,7 +443,10 @@ const swapStruct = (k, fix, cat) => { const st = cat.struct;
   if (st.type === 'ceiling') hideGen((i, m) => i.room === st.ref && groups.ceiling.includes(m));
   if (st.type === 'stair') hideGen(i => i.stair === st.ref && !i.p);
   if (st.type === 'railing') hideGen((i, m) => i.room === st.ref && (groups.railing || []).includes(m)) };
-MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat), el = document.getElementById('check');
+/* 12/23 09:55 서인님 「저 밝기가 나와야해」: 매점 재질 밝기 = 원본 4면도(FRONT)의 색을 재서, 로비 조명 아래 화면 색이 같아지게 맞춘 배율(빛 · 그늘은 그대로 받음) */
+const TONE = { bar_snack: {walnut: [3.43, 3.19, 3.41], walnut_dark: [2.04, 2.22, 2.27], marble: [2.62, 2.39, 2.14], brass: [3.02, 3.05, 2.81], register: [3.82, 3.85, 4.64], sign: [3.08, 3.18, 3.45], marble_top: [1.31, 1.27, 1.17], cream: [2.52, 2.2, 1.68], candy_rack: [2.38, 2.38, 2.38]} };
+const tone = (k, o) => o.traverse(m => { const t = m.isMesh && TONE[k] && TONE[k][m.material.name]; if (t) m.material.color.setRGB(...t) });
+MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); tone(k, gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat), el = document.getElementById('check');
   if (cat.struct) { swapStruct(k, fix, cat); el.innerHTML += `<div>✓ ${k}.glb 구조물 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d})</div>`; return }
   ITEMS.filter(i => i.p.kind === k).forEach(i => { const m = fix.clone(); m.position.set(i.p.x, itemY(i.p), i.p.z); m.rotation.y = i.p.rot || 0; S.add(m); i.m.material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }); i.m.children[0].visible = false });
   el.innerHTML += `<div>✓ ${k}.glb 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d}) · rotY ${cat.rotY || 0}</div>` }, undefined, () => { document.getElementById('check').innerHTML += `<div class="bad">✗ ${k}.glb 파일을 읽지 못함</div>` }) }));

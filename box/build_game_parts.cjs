@@ -19,7 +19,7 @@ const NEST = [
   ['qa267-share', ['window.qa267Share'], null, /put\(\)|setInterval/], ['qa287-snack', '*'], ['qa305-puzzle', ['window.QA305STAR']], ['qa338-view', ['window.QA338', 'CAM', 'camOff', 'face'], /^A\.camshot=|^\{const open=A\.camshot;A\.actorPhotoCam=/], ['qa336-props', ['window.QA336']], ['qa356-spin', ['window.QA356'], /qa20Photo/], ['qa341-save', '*'],
   ['cine244-donate', '*'], ['cine-film-talk-20261221', '*'], ['cine-friend-20261221', '*'], ['npc-dialogue-steps-20261222', '*'], ['qa263-npcmenu', ['window.qa421Tell'], /^Object\.assign\(A,\{\s*actorHello|^Object\.assign\(A,\{\s*actorPhoto:|^const _cc=window\.qa194CloseCam/], ['cine-discover-20261222', ['window.cineDiscover']], ['cine222-swap', '*'], ['cine-order-queue', '*'], ['cine292-staff', '*'], ['qa342-lock', ['window.QA342']],
   /* 4단계 상영관: 관람 순서(소등 → 커튼 → 뉴스 → 영화) · 멈춤/이어보기 · 좌석표 · 나가기 */
-  ['qa110-preshow', '*'], ['qa127-seatmap', '*'], ['qa133-cine-js', '*'], ['qa149-lock-js', '*'], ['qa157-vol-js', '*'], ['qa219-hall', [], /^A\.qa219(play|stop)=|QA234CT=|const _st=A\.qa219stop/], ['qa284-title', '*'], ['qa293-away', '*'], ['qa340-cine', '*'], ['qa371-hud', '*'], ['cine205-ytui', '*'], ['cine195-leave', '*'], ['cine183-snack', '*'],
+  ['qa110-preshow', '*'], ['qa127-seatmap', '*'], ['qa133-cine-js', '*'], ['qa149-lock-js', '*'], ['qa157-vol-js', '*'], ['qa219-hall', [], /^A\.qa219(play|stop)=|QA234CT=|const _st=A\.qa219stop/], ['qa284-title', '*'], ['qa293-away', '*'], ['qa340-cine', '*'], ['qa371-hud', '*'], ['cine205-ytui', '*'], ['cine195-leave', '*'], ['cine183-snack', '*'], ['cine194-react', '*'],
   /* 씨네필 클럽: 냉장고 · 스낵바에서 꺼내기(무료) */
   ['cine216-self', '*'] ].filter(x => x[1]);
 /* 2) 최상위에서 고를 것과, 따라가지 않을 것(game_bridge.js 가 대신 준다) */

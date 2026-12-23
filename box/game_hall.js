@@ -38,7 +38,7 @@
   /* 하단 버튼 줄: 게임 hudUpd 의 상영관 부분과 같은 구성. 안내원 · 리액션은 6단계 */
   const lobby = D.getElementById('act').innerHTML, btn = (a, t, x = '') => `<button class="fx" type="button" data-a="${a}"${x}><span>${t}</span></button>`; let last = '';
   const later = t => () => toast(t + ' 회색 공간에 아직 연결되지 않았어요');
-  Object.assign(W.A, { cstop: none, usherCall: later('안내원은'), qa194react: later('리액션은'), qa230buy: later('안내원 간식은') });
+  Object.assign(W.A, { cstop: none, usherCall: later('안내원은'), qa230buy: later('안내원 간식은') });
   const base = W.hudUpd; W.hudUpd = () => { base(); const h = hallNo(), act = D.getElementById('act'); let s = lobby;
     if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : btn('qa371map', '좌석표')) + btn('qa219eat', '간식') + (st ? btn('usherCall', '안내원') + btn('qa194react', '리액션') : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
     if (s !== last) { last = s; act.innerHTML = s; } };

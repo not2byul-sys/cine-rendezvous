@@ -77,3 +77,9 @@
 ## 매점 기존 간식 → 씨네필 클럽(12/24 00:21 서인님)
 - 매점 주문 창 = 새 간식 13종만. 클럽 기존 메뉴는 유지하고 뒤에 붙임: 냉장고(+에스키모 노르 · 리모나드 에투알), 스낵바=셀프 바 3곳(+쇼콜라 리볼리 · 과일 봉봉 · 카라멜 베베르 · 감초 봉봉 · 캐러멜 막대사탕).
 - 창은 게임 cine216-self 의 clubSelf(무료 · 5개 한도 · 가방에 담기) 그대로. snack_menu.js boxSelf/boxSelfKind, index.html tap · 손가락 모양 · 가까이 가면 「꺼내 먹기」.
+
+## 직원 배치 12/24 (클로드)
+- models/game/staff.json(export_staff.py 가 게임에서 그대로 뽑음): 매점 미스 모지 · 카페 미스 콜레트 · 매표소 미시즈 퍼재컬리 · 검표원 올드 톰(1관) · 맥스(2관) · 상영관 안내원 자닌(1 · 2관).
+- box/index.html: 인물(cast) 바로 아래 「③-2 직원」 한 묶음만 추가. 카운터 직원 자리 = anchors.json counter_* 의 staff + AT(옆 · 높이). VSTAFF.shop/cafe · BOOTHST · STAFF[1/2] 와 counterStaff/boothStaff/ticketHall 표시를 달아 게임 메뉴가 나옴(주문하기 · 1관 티켓 구매하기 등).
+- 확인(1280x720 · 390x844): 직원 누르기 메뉴, 매표소 → 구매 → 입장 → 관람 → 나가기, NPC 대화, JS 오류 0, /api 0, check_layout 기준선 그대로.
+- 남은 연결(콘솔): 검표원 「티켓 주기」, 안내원 부르기, 매점 · 카페 카운터 누르기.

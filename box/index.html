@@ -613,6 +613,18 @@ fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoa
   /* 정문 리스 = 게임 모양. 박스(초록)는 숨김 */
   ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.rotation.set(0, i.p.rot || 0, 0); i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });
   window.__cast = { me, n: NPCS.length }; loadDone.cast() }));
+/* ③-2 직원(12/24 00:56 서인님 「직원 배치 시작」): 매점 미스 모지 · 카페 미스 콜레트 · 매표소 미시즈 퍼재컬리 · 검표원 올드 톰(1관) · 맥스(2관) · 상영관 안내원 자닌. models/game/staff.json = export_staff.py 가 실제 게임에서 뽑은 모양.
+   카운터 직원 = 표시점(anchors.json counter_*)의 staff 자리, 나머지 = 게임 자리를 지금 박스 배치로 환산(인물과 같은 식). 키는 인물과 같은 기준(1.40m) */
+fetch('models/game/staff.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
+  const by = {}; root.children.slice().forEach(c => by[c.name] = c); const SC = j.staff[0].scale, COUNTER = { shop: 'counter_snack', cafe: 'counter_cafe', booth: 'counter_ticket' },
+    AT = { shop: [.02, .2], cafe: [.66, .2], booth: [.06, .46] }; /* 카운터 위로 얼굴 · 상반신이 보이는 자리(직원 기준 옆 · 높이). 매점 · 카페 = 직원 단 0.2m, 매표소 = 의자에 앉은 높이, 카페는 금전등록기 옆 진열장 뒤 */
+  j.staff.forEach(n => { const o = by[n.key]; let x, z, y, face = n.ry;
+    if (COUNTER[n.key]) { const a = anchorByName(COUNTER[n.key]), k = a && ANC.kinds[a.of.p.kind].find(q => q.id === a.base); if (!k) return; const r = a.of.p.rot || 0, c = Math.cos(r), i = Math.sin(r), q = [k.staff[0] - AT[n.key][0], k.staff[1] + AT[n.key][1], k.staff[2]]; x = a.of.p.x + q[0] * c + q[2] * i; z = a.of.p.z - q[0] * i + q[2] * c; y = roomOf(a.of.p).floor + q[1]; face = r + PI }
+    else { [x, z] = boxXZ(n); const f = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); if (n.x > 100) y = f + .45 * .875; /* 무대 왼쪽 끝 */ else { [x, z] = standFree(x, f, z); y = f; COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: f, y1: f + CH, rot: 0, npc: 1, id: 'staff_' + n.key }) } }
+    o.scale.setScalar(SC); o.position.set(x, y, z); o.rotation.set(0, face, 0); o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o); o.updateMatrixWorld(true);
+    /* 게임 코드가 직원을 알아보게(인사말 · 「주문하기」 메뉴 · 직원 말풍선): 게임과 같은 표시만 달아 둠 */
+    const u = o.userData; try { if (n.key === 'shop' || n.key === 'cafe') { u.counterStaff = true; VSTAFF[n.key] = o } else if (n.key === 'booth') { u.counterStaff = true; u.boothStaff = 1; window.BOOTHST = o } else if (n.key === 'hall1' || n.key === 'hall2') { u.staff = true; u.ticketHall = +n.key[4]; STAFF[u.ticketHall] = o } } catch (e) {}
+    NPCS.push({ name: n.name, sit: false, staff: n.key, pos: o.position.clone(), y, obj: o, top: new THREE.Box3().setFromObject(o.getObjectByName('body') || o).max.y + .005 * SC, d: { name: n.name } }) }) }));
 /* 유저 걷기 = 게임 walkPose 그대로(실제로 걸은 거리만큼 다리 · 팔 흔들기) · 앉으면 앉은 다리 */
 function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, pos.z - ME.last.z); ME.last.copy(pos);
   const sat = SIT && SIT.k > .5; ME.seated.visible = !!sat; ME.legs.forEach(l => l.visible = !sat);

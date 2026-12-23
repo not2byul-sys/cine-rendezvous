@@ -68,7 +68,7 @@ const CH = W.character.height, CR = W.character.radius, SPEED = 3.0;
 const srgbMaps = scene => scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (m.map && m.emissive && !m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true } /* 무늬 있는 면의 자체 발광은 무늬 색을 따름(흰 막이 덮이지 않게) */ [m.map, m.emissiveMap].forEach(t => { if (t && t.encoding !== THREE.sRGBEncoding) { t.encoding = THREE.sRGBEncoding; m.needsUpdate = true; if (t.image) t.needsUpdate = true } }) }) });
 const R = new THREE.WebGLRenderer({ antialias: true }); R.outputEncoding = THREE.sRGBEncoding; R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); document.body.appendChild(R.domElement);
 const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .05, 2000);
-const AMB = new THREE.AmbientLight(0xffffff, .29), SUN = new THREE.DirectionalLight(0xffffff, .55); SUN.position.set(1, 2, 1.5); S.add(AMB, SUN);
+const AMB = new THREE.AmbientLight(0xffffff, .35), SUN = new THREE.DirectionalLight(0xffffff, .55); SUN.position.set(1, 2, 1.5); S.add(AMB, SUN);
 /* 상영관 조명 = 게임의 객석 켜진 상태 값 그대로(반구광 .30 · #ffe4bc/#9a7a5e, 주광 .10 · #ffeccc, 관 점광 .7739×.43 · #ffe8c0). 상영관 밖에서는 박스 기본 조명 */
 const HHEMI = new THREE.HemisphereLight(0xffe4bc, 0x9a7a5e, 0), HSUN = new THREE.DirectionalLight(0xffeccc, 0), HPL = []; HSUN.position.set(-8, 16, 13); S.add(HHEMI, HSUN)
 const LINE = new THREE.LineBasicMaterial({ color: 0x000000 }), MAT = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -269,7 +269,7 @@ function camTargetY() { if (SIT) return SIT.a.y + .62 * KS * .5; return pos.y + 
 /* 12/23 상영관 카메라 · 조작 = 게임과 동일(QA173 고정 정면 시점): 앉든 걷든 같은 화면, 카메라는 수평 + 렌즈 시프트, 회전 · 줌 없음. 치수는 게임×.875 */
 const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0);
 let HVIEW = null;
-const hallLight = on => { AMB.intensity = on ? 0 : .29; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 : 0; HSUN.intensity = on ? .014 : 0; HPL.forEach(l => l.intensity = on ? .2 : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
+const hallLight = on => { AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 : 0; HSUN.intensity = on ? .014 : 0; HPL.forEach(l => l.intensity = on ? .2 : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
 function hallCam(r) {
   const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
@@ -474,7 +474,7 @@ const shelfGot = fetch('models/game/props.json').then(r => r.json()).then(j => {
   D.slide = k => { hold.position.x = -k * 2.75 * s }; const sz = b.getSize(new THREE.Vector3()).multiplyScalar(s); INFO.bookcase = { file: '게임 코드', size: sz.toArray().map(v => +v.toFixed(2)) }; loadDone.shelf() });
 /* 로비 벽 = 게임 벽 텍스처(크림 석고 + 마호가니 징두리)를 벽 상자에 입힘(모델링 없음). 징두리 높이 1.2m · 가로 한 장 = 4.3m×.875 */
 new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.png', tx => { tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-  const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .14 }), WH = 1.2, V = .305, T = 4.3 * .875;
+  const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .19 }), WH = 1.2, V = .305, T = 4.3 * .875;
   (groups.wall || []).forEach(m => { const id = m.userData.info.room; if (id !== 'lobby' && id !== 'balcony') return; const { w, h, d } = m.userData.info, base = ROOM[id].floor, lo = m.position.y - h / 2, cut = base + WH, split = cut > lo + .01 && cut < lo + h - .01;
     const g = new THREE.BoxGeometry(w, h, d, 1, split ? 2 : 1, 1), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
     if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);

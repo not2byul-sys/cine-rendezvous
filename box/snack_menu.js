@@ -23,7 +23,12 @@
   HELD.map = function (f) { return Array.prototype.map.call(f.length >= 2 ? this : this.filter(x => !IS.has(x.k)), f); }; /* 인수가 하나인 호출(게임 기록 저장)은 새 간식을 뺌. 번호(i)를 받는 호출(먹기 · 가방 순서)은 실제 가방 순서 그대로 */
   /* 게임의 가방 복구(qa341-save)는 가방이 비어 있을 때만 하므로, 새 간식보다 먼저 여기서 되돌려 둔다 */
   try { const old = localStorage.getItem('aic.heldRestore') || localStorage.getItem('aic.heldLocal'); JSON.parse(old || '[]').forEach(x => { if (x && x.k && !/^pop/.test(x.k)) HELD.push({ k: x.k, left: x.left == null ? undefined : x.left, gift: x.g ? 1 : undefined }); }); localStorage.removeItem('aic.heldRestore'); } catch (e) {}
+  /* 새 간식은 손에 드는 3D 모양이 아직 없어, 메뉴 그림을 얇은 판으로 들고 있게 한다 */
+  const mesh0 = itemMesh, pic = {};
+  itemMesh = k => { if (!IS.has(k)) return mesh0(k); const g = new THREE.Group(); pic[k] = pic[k] || (() => { const t = new THREE.TextureLoader().load(`models/snacks/${k}.webp`); t.encoding = THREE.sRGBEncoding; return new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }); })();
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.34, .34), pic[k]); m.position.y = .17; g.add(m); return g; };
   let last = localStorage.getItem(KEY) || '[]'; try { JSON.parse(last).forEach(k => IS.has(k) && HELD.push({ k })); } catch (e) {}
+  if (HELD.length) { QA115_OFF = true; QA88_N = HELD.length; } /* 게임처럼 다시 열었을 때는 가방에 있고 손은 빈손 */
   setInterval(() => { const v = JSON.stringify(HELD.filter(x => IS.has(x.k)).map(x => x.k)); if (v !== last) { last = v; try { localStorage.setItem(KEY, v); } catch (e) {} } }, 500);
 
   /* 주문하기 → 바로 가방으로(게임의 준비 · 쟁반에서 집기 과정은 아직 없음) */

@@ -66,7 +66,7 @@ doors = [
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
   {"id": "door_club_booth",    "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 2.19, "w": 1.14, "h": 2.2, "leaves": 1, "portal": "portal_booth_in"},
   {"id": "door_booth_exit",    "rooms": ["booth"],            "axis": "z", "at": 2.98,   "c": 701.05, "w": .9, "h": 2.2, "leaves": 1, "portal": "portal_club_from_booth"},
-  {"id": "door_club_exit",     "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 5.6, "w": 1.3, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
+  {"id": "door_club_exit",     "rooms": ["club"],             "axis": "z", "at": 6.56,   "c": 507.0, "w": 1.2, "h": 2.2, "leaves": 1, "portal": "portal_lobby_from_club"},
 ]
 portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_lounge_in": [-3.7, F3, -.4, 1.5708], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
@@ -74,7 +74,7 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
   "portal_booth_in": [699.475, F1, .96, 3.1416], "portal_club_from_booth": [506.7, F1, 2.19, -1.5708],
-  "portal_club_in": [506.5, F1, 4.7, -1.57], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
+  "portal_club_in": [505.5, F1, 2.7, -2.606], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
 }
 # ---------- 계단: 경사로 + 윗방 바닥 구멍 ----------
 # 12/22 23:36 서인님 「계단 본체 폭 2.2m 기준」: 두 계단 폭 1.4 / 1.2 → 2.2m (로비 계단은 서쪽으로, 2→3층 계단은 북쪽으로 넓힘)
@@ -315,27 +315,31 @@ for hx, hid in ((200, "hall1"), (300, "hall2")):
   on_wall("trash_bin", hid, "+z", hx + 6.5, note="출구 옆 구석")
 
 # ── 아지트 (안쪽 x 492.225..507.775 · z -6.46..6.46 / 출구 동쪽 벽 z 4.95..6.25)
-ctx, ctz = 500, -.6
+# 12/24 05:20 「그대로 가져다 연결」: 보이는 것은 게임 방(room_club.json) 그대로라, 충돌 · 앉는 자리 · 누르는 자리도 게임 자리(×.875, 위에서 본 그림으로 실측)에 맞춤. 물건 번호가 밀리지 않게 개수는 예전과 같음
+catalog.update({
+  "sofa_club_g": C("아지트 소파 1칸(게임 자리)", .64, .80, .70, anchors=[seat("1", 0, -.13, .53)]),
+  "table_club":  C("아지트 큰 탁자", 2.92, .45, 1.6), "table_projector": C("영사기 탁자", 1.45, 1.6, .87), "table_club_snack": C("간식 탁자", 1.8, .8, .7),
+  "bookcase_club": C("아지트 벽 책장", 4.84, 3.0, .35), "globe_club": C("둥근 스탠드", .7, 1.2, .7, "cylinder"), "tree_club": C("아지트 트리", 1.1, 2.2, 1.1, "cylinder", anchors=[act("tree", "tree_light", 0, -.9)]),
+  "lamp_club": C("스탠드", .3, 1.5, .3, "cylinder"), "plant_club": C("구석 화분", .5, 1.2, .5, "cylinder"),
+  "record_club": C("레코드장", .72, .9, .46, anchors=[act("record", "record", 0, -.6)]),
+})
 _g = group("club_sofa"); _g.__enter__()
-put("table_coffee", "club", ctx, ctz)
-cw, cd = catalog["sofa_club"]["w"], catalog["sofa_club"]["d"]
-for s in (-1, 1):                                                               # 양옆 3칸씩, 커피 테이블을 봄
-  x = ctx + s * (catalog["table_coffee"]["w"] / 2 + SOFA_GAP + cd / 2)
-  for dz in (-cw, 0, cw): put("sofa_club", "club", x, ctz + dz - cw / 2 + .0, FACE["+x" if s < 0 else "-x"])
-zr = ctz + catalog["table_coffee"]["d"] / 2 + SOFA_GAP + cd / 2                 # 뒷줄 3칸: 스크린(-z)을 봄
-for dx in (-cw, 0, cw): put("sofa_club", "club", ctx + dx, zr, FACE["-z"])
+put("table_club", "club", 500, -.53)
+for s in (-1, 1):                                                               # 양옆 3칸씩, 탁자를 봄
+  for dz in (-.64, 0, .64): put("sofa_club_g", "club", 500 + s * 2.62, -.53 + dz, FACE["+x" if s < 0 else "-x"])
+for dx in (-.64, 0, .64): put("sofa_club_g", "club", 500 + dx, -2.79, FACE["+z"])   # 스크린 앞 3칸: 스크린을 등지고 탁자를 봄(게임 그대로)
 _g.__exit__()
 on_wall("screen_club", "club", "-z", 500, y=2.6)
-on_wall("video_shelf", "club", "-z", 494.0)
-on_wall("bar_self", "club", "-z", 505.4)
-on_wall("bar_self", "club", "-x", 1.4)
-on_wall("bar_self", "club", "+z", 494.8)
-on_wall("record_player", "club", "+x", -4.1)
-on_wall("fridge", "club", "+x", -4.1 + .7 + .1 + .35)
-on_wall("coffee_machine", "club", "+x", 3.95)
-on_wall("trophy", "club", "-x", 5.0)
-on_wall("trash_bin", "club", "-x", 5.525 + GAP + .2)
-on_wall("tree_mini", "club", "+z", 497.7)
+on_wall("video_shelf", "club", "-z", 494.75)
+put("bar_self", "club", 505.25, -5.65, FACE["+z"])
+put("bar_self", "club", 493.1, 1.4, FACE["+x"])
+put("bar_self", "club", 494.75, 5.65, FACE["-z"])
+on_wall("record_club", "club", "+x", -4.5)
+on_wall("fridge", "club", "+x", -3.76)
+put("coffee_machine", "club", 506.9, 4.38); P.pop()                            # 게임에서 지금 꺼져 있음(번호만 유지)
+on_wall("trophy", "club", "-x", 5.15)
+on_wall("trash_bin", "club", "-x", 5.95)
+put("tree_club", "club", 497.73, 5.71, FACE["-z"])
 # 지하 복도는 빈 방(게임에 걸어 들어가는 문 없음). 영사실 = 아지트 동쪽 벽 문(모양 · 가구는 게임에서 뽑은 것)
 
 # ---------- 살롱(안쪽 x -10.14..-1.76 · z -15.4..1.65 / 문 z 1.75): 문 쪽 = 대기, 가운데 = 토론, 안쪽 = 와인 ----------
@@ -564,6 +568,9 @@ MOVED = {"bar_cafe_025": (9.08, 12.46), "bar_snack_026": (9.12, 17.45), "wall_la
   "table_cafe_395": (6.96, 20.88), "chair_thonet_396": (6.3, 20.88), "chair_thonet_397": (7.62, 20.88)}
 for p in P:
   if p["id"] in MOVED: p["x"], p["z"] = MOVED[p["id"]]
+put("table_projector", "club", 500, 3.85); put("table_club_snack", "club", 494.75, 3.76); on_wall("bookcase_club", "club", "-x", -3.24); put("globe_club", "club", 493.97, -2.32)   # 아지트 충돌(게임 자리)
+for x in (496.46, 503.54): put("lamp_club", "club", x, -3.15)
+for x in (492.63, 507.33): put("plant_club", "club", x, -6.15)
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

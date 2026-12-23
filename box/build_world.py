@@ -634,6 +634,16 @@ for p in P:
   if p["id"] in ("poster_424", "picture_light_425"): p["z"] = 18.12
   if p["id"] == "wall_lamp_038": p["z"] = 13.4                           # 커진 벽등이 트리에 묻히지 않게
   if p["id"] in ("wall_lamp_035", "wall_lamp_036"): p["y"] = 2.6          # 단상 위 램프와 겹치지 않게
+# 12/24 08:15 서인님이 보낸 로비 의자 · 테이블 · 소파 3D: 높이는 의자 기준 그대로, 가로 · 깊이는 새 모양의 비율로
+catalog["sofa_arm_red"] = json.loads(json.dumps(catalog["sofa_chester1"])); catalog["sofa_arm_red"]["name"] = "붉은 암체어(가죽 소파 옆)"; old["sofa_arm_red"] = dict(old["sofa_chester1"])
+for p in P:
+  if p["kind"] == "sofa_chester1" and p["room"] == "lobby": p["kind"] = "sofa_arm_red"
+for k, w, h, d in (("chair_thonet", .53, 1.09, .66), ("table_cafe", .90, .975, .90), ("table_set", .67, .72, .67), ("armchair_set", .91, 1.04, .87), ("sofa_arm_red", .90, 1.04, .96)):
+  c = catalog[k]; f = d / c["d"]; c.update(w=w, h=h, d=d)
+  for a in c["anchors"]: a["p"][2] = r2(a["p"][2] * f)
+for t in [p for p in P if p["kind"] == "table_cafe" and p["room"] in ("lobby", "balcony")]:
+  for c in P:
+    if c["kind"] == "chair_thonet" and c.get("group") == t.get("group"): move(c["id"], x=t["x"] + math.copysign(.86, c["x"] - t["x"]))
 import relayout; relayout.run(P, catalog, old, {r["id"]: r for r in rooms}, SCN)
 for p in P:                                                      # 3인 소파와 앞 탁자 사이 .76m(걸어 들어가 앉는 자리) · 1인 소파도 같이
   if p["id"] in ("table_coffee_006", "table_coffee_278"):

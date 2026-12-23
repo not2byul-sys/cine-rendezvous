@@ -47,9 +47,11 @@
   (function watch() { requestAnimationFrame(watch); const b = W.boxB; if (!b) return; const p = b.pos; if (lastP && (Math.abs(p.x - lastP[0]) + Math.abs(p.z - lastP[1])) > .002) lastMove = performance.now(); lastP = [p.x, p.z]; })();
   W.walkTo = (c, x, z) => { const b = W.boxB; if (!b) return; grace = performance.now() + 500; b.setGoal(new THREE.Vector3(x, b.pos.y, z), true); };
   /* 게임의 selectAvatar 는 게임의 길찾기 · 충돌 · 카메라와 얽혀 있어서, 같은 순서(다가가기 → 마주 보기 → 팝오버)만 여기서 잇는다 */
-  W.boxTalk = rec => { const g = rec.obj, b = W.boxB; if (!W.me || !b || !g.userData.boxNpc) return; if (ACTOR_SESSION && ACTOR_SESSION.target === g) return;
+  W.boxTalk = rec => { const g = rec.obj, b = W.boxB; if (!W.me || !b) return;
+    if (rec.staff === 'shop' || rec.staff === 'cafe' || rec.staff === 'booth') { cineStaffTap(rec.staff, { x: 0, z: 0 }); return } /* 직원 누르기 = 게임 selectAvatar: 카운터 앞으로 가 인사 + 팝오버(cineStaffTap 이 도착 자리를 직원 위치에서 계산) */
+    if (!g.userData.boxNpc && !g.userData.ticketHall) return; if (ACTOR_SESSION && ACTOR_SESSION.target === g) return;
     dismissActor(); const u = g.userData, session = { target: g, phase: 'approach', saved: {} }; ACTOR_SESSION = session;
-    session.finish = () => { if (ACTOR_SESSION !== session) return; const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
+    session.finish = () => { if (ACTOR_SESSION !== session) return; if (u.ticketHall) { ACTOR_SESSION = null; __guide198[u.ticketHall](); return } /* 검표원 = 게임 guide(티켓 있으면 입장 팝오버) */ const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
     if (dd > 1.6) W.walkTo(W.me, g.position.x + dx / dd * 1.1, g.position.z + dz / dd * 1.1); };
   (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } if ((W.__hf = (W.__hf || 0) + 1) % 10 === 0) W.hudUpd(); if (W.cineOrderTick) W.cineOrderTick(); /* 게임 메인 루프가 매 프레임 부르는 주문 대기열 시계 */ } catch (e) { console.error(e); } })();

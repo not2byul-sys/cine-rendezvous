@@ -78,8 +78,8 @@ const CH = W.character.height, CR = W.character.radius, SPEED = 3.0;
 /* 12/23 08:39 「정석으로」 = 표준 색 처리(sRGB 이미지 → 선형으로 조명 계산 → 화면에서 sRGB). r128 에는 자동 색 관리가 없어 여기서 한 번에 맞춤.
    ① 코드 · JSON 의 색 값(#hex)은 선형으로 바꿔 담고 ② 색 이미지는 sRGB 로 표시하고 ③ 화면 출력은 sRGB. 원래 게임 파일은 건드리지 않음 */
 { const P = THREE.Color.prototype, hex = P.setHex, style = P.setStyle; let inStyle = false;
-  P.setHex = function (h) { hex.call(this, h); return inStyle ? this : this.convertSRGBToLinear() };
-  P.setStyle = function (v) { inStyle = true; try { style.call(this, v) } finally { inStyle = false } return this.convertSRGBToLinear() };
+  P.setHex = function (h) { hex.call(this, h); return inStyle || THREE.__gameColor /* 창 안 미리보기는 게임과 같은 계산 */ ? this : this.convertSRGBToLinear() };
+  P.setStyle = function (v) { inStyle = true; try { style.call(this, v) } finally { inStyle = false } return THREE.__gameColor ? this : this.convertSRGBToLinear() };
   const geos = THREE.ObjectLoader.prototype.parseGeometries;
   THREE.ObjectLoader.prototype.parseGeometries = function (...a) { const out = geos.apply(this, a), c = new THREE.Color(); Object.values(out).forEach(g => { const q = g.attributes && g.attributes.color; if (!q) return;
     for (let i = 0; i < q.count; i++) { c.setRGB(q.getX(i), q.getY(i), q.getZ(i)).convertSRGBToLinear(); q.setXYZ(i, c.r, c.g, c.b) } }); return out } }
@@ -598,9 +598,10 @@ function placeCast(n, o) { let [x, z] = boxXZ(n), seatA = null; const floor = n.
   if (seatA) loadOf('swap').then(() => { const q = sofaSeat(seatA, n.scale); if (!q) return; const dy = q.y - o.position.y; o.position.set(q.x, q.y, q.z); rec.pos.copy(o.position); rec.top += dy }) }
 fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
-  const me = by.me, part = n => me.getObjectByName(n); me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
-    me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .24, x.color.g * .2, x.color.b * .155) }) }) } PC.visible = false;
-  ME = { s: j.player.scale, foot: j.player.foot, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() };
+  let cur = null; const wear = me => { const part = n => me.getObjectByName(n); if (cur) P.remove(cur); cur = me; me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
+    me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .24, x.color.g * .2, x.color.b * .155) }) }) } PC.visible = false; srgbMaps(me);
+  ME = { s: j.player.scale, foot: j.player.foot, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() } };
+    const me = by.me; wear(me); window.boxSetMe = (g, u) => { u.legs.forEach((l, k) => l.name = 'leg' + k); u.arms.forEach((a, k) => a.name = 'arm' + k); wear(g); if (window.__cast) __cast.me = g }; window.boxMeReady && boxMeReady();
   j.npcs.forEach(n => placeCast(n, by[n.key]));
   /* 정문 리스 = 게임 모양. 박스(초록)는 숨김 */
   ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.rotation.set(0, i.p.rot || 0, 0); i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });
@@ -626,15 +627,27 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
     el.textContent = o.t; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
-window.__box = { toast, climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.boxReady && boxReady(window.__box);
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
 </script>
+<!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->
+<script src="game_bridge.js"></script>
+<script src="game_parts_1.js"></script>
+<script src="../ui545/pattern-dialog.js"></script>
+<script src="../ui545/panel-form.js"></script>
+<script src="game_parts_2.js"></script>
+<script src="../ui545/overlay-pattern.js"></script>
+<script src="game_parts_3.js"></script>
+<script src="../qa479-props.js"></script>
 <script src="../ui545/ticket1965.js"></script>
 <script src="../ui545/proto.js"></script>
-<script src="../ui545/overlay-pattern.js"></script>
-<script src="hud.js"></script>
-<script src="bag.js"></script>
+<script src="../ui545/app.js"></script>
 <script src="../ui545/inv.js"></script>
+<script src="../ui545/panels.js"></script>
+<script src="../ui545/more.js"></script>
+<script src="game_parts_4.js"></script>
+<script src="game_start.js"></script>
 </body>
 </html>

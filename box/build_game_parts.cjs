@@ -1,0 +1,46 @@
+/* 게임 index.html 에서 버튼 창(HUD)에 필요한 함수 · 값만 글자 그대로 뽑아 box/game_parts_1~4.js 로 저장한다. 게임 파일은 읽기만 한다.
+   실행: npm i --prefix /tmp/gp acorn eslint-scope && NODE_PATH=/tmp/gp/node_modules node box/build_game_parts.cjs
+   바꾸는 것은 파일 경로뿐: 'media/…' 처럼 게임 폴더 기준인 글자를 '../media/…' 로. */
+const fs = require('fs'), path = require('path'), acorn = require('acorn'), { analyze } = require('eslint-scope');
+const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const parse = c => acorn.parse(c, { ecmaVersion: 2022, ranges: true, allowReturnOutsideFunction: true });
+const lineAt = i => html.slice(0, i).split('\n').length;
+const unit = (src, n, id, line) => { const code = src.slice(n.start, n.end), u = { id, line, code, names: [], free: new Set() };
+  const ids = p => { if (!p) return; if (p.type === 'Identifier') u.names.push(p.name); else if (p.type === 'ObjectPattern') p.properties.forEach(q => ids(q.value || q.argument)); else if (p.type === 'ArrayPattern') p.elements.forEach(ids); else if (p.type === 'AssignmentPattern') ids(p.left) };
+  if (/^(Function|Class)Declaration$/.test(n.type)) u.names.push(n.id.name); if (n.type === 'VariableDeclaration') n.declarations.forEach(d => ids(d.id));
+  for (const x of code.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)) u.names.push('window.' + x[1]);
+  analyze(parse(code), { ecmaVersion: 2022 }).globalScope.through.forEach(r => u.free.add(r.identifier.name)); for (const x of code.matchAll(/window\.([A-Za-z_$][\w$]*)/g)) u.free.add(x[1]); return u };
+const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/src=/.test(m[1])).map(m => ({ id: (m[1].match(/id="([^"]+)"/) || [])[1] || 'main', src: m[2], at: m.index + m[0].indexOf('>') + 1 }));
+const get = id => scripts.find(s => s.id === id && (id !== 'main' || s.src.length > 5e5));
+
+/* 1) 스크립트 안쪽 함수 묶음에서 고를 것: [스크립트, 필요한 이름, 이름 없는 줄 중 남길 것] */
+const NEST = [
+  ['qa295-gift', ['window.QA50AFF']], ['qa121-wrappers', ['window.qa121Api']], ['qa194-js', ['window.qa194Portrait', 'window.qa255Compose', 'window.qa255Cards', 'window.cineCardMeta']], ['qa266-donate', ['window.qa266Theater', 'window.qa266Cfg']],
+  ['qa267-share', ['window.qa267Share'], null, /put\(\)|setInterval/], ['qa287-snack', '*'], ['qa305-puzzle', ['window.QA305STAR']], ['qa338-view', ['window.QA338', 'CAM', 'camOff', 'face'], /^A\.camshot=/], ['qa336-props', ['window.QA336']], ['qa356-spin', ['window.QA356'], /qa20Photo/], ['qa341-save', '*'],
+  ['cine244-donate', '*'], ['cine-film-talk-20261221', ['window.cineFilmCards', 'window.cineFilmMeta', 'window.cineFavFilm']], ['cine-friend-20261221', ['window.cineFriends', 'window.cineFullName']], ['cine-discover-20261222', ['window.cineDiscover']] ].filter(x => x[1]);
+/* 2) 최상위에서 고를 것과, 따라가지 않을 것(game_bridge.js 가 대신 준다) */
+const WANT = ['mk', 'qa40Open', 'qa66Save', 'qa40MyLook', 'softenObject', 'clayObject', 'BGM', 'CinemaAudio', 'CFG', 'CONFIG', 'hallCfg', 'listS', 'nowS', 'nowFilm', 'filmBoardInfo', 'filmInfoId', 'CLOSEDH', 'IT', 'isFlower', 'QA68', 'qa68List', 'qa68Persist', 'qa68Blob', 'qa68Download', 'qa68Show', 'qa20Photo', 'qa277Intro', 'esc', 'LUC', 'lucide', 'objectParticle', 'store', 'toast', 'AdService', 'cineVisitorNo', 'CHARINFO', 'sitLegPose', 'dayStart'];
+const STOP = new Set(['S', 'R', 'C', 'me', 'NPCS', 'INTER', 'AVATAR_HITS', 'A', 'PANELS', 'API', 'TK', 'refTK', 'HELD', 'npcCard', 'nameTag', 'walkTo', 'hudUpd', 'curZone', 'closePanel', 'ACTOR_SESSION', 'setCarry', 'dismissActor', 'refreshMe', 'sayB', 'say', 'holdAdd', 'EAT', 'camDistT', 'camPitchT', 'space', 'curSp', 'curSc', 'CINE_DONE', 'SPOTS', 'LAYI', 'npcLook', 'startEat', 'QA115_OFF', 'panel', '$']);
+const main = get('main'), top = []; for (const s of [get('config'), main, get('qa40-avatar-picker')]) for (const n of parse(s.src).body) top.push(unit(s.src, n, s.id, lineAt(s.at + n.start)));
+const decl = new Map(); top.forEach(u => u.names.forEach(k => decl.set(k, u)));
+const queue = [...WANT], nested = [];
+for (const [id, want, keep, drop] of NEST) { const s = get(id); if (!s) throw new Error('스크립트 없음: ' + id); if (want === '*') { const whole = unit(s.src, { type: 'x', start: 0, end: s.src.length }, id, lineAt(s.at)); whole.free.forEach(f => queue.push(f)); nested.push({ id, line: whole.line, code: s.src.trim() }); continue }
+  const call = parse(s.src).body.find(n => n.type === 'ExpressionStatement' && n.expression.type === 'CallExpression'); let body = call.expression.callee.body.body; if (body.length === 1 && body[0].type === 'TryStatement') body = body[0].block.body;
+  const us = body.map(n => unit(s.src, n, id, lineAt(s.at + n.start))), by = new Map(); us.forEach(u => u.names.forEach(k => { if (!by.has(k)) by.set(k, u) }));
+  const inc = new Set(), q = [...want]; us.forEach(u => { if (keep && keep.test(u.code)) { inc.add(u); u.free.forEach(f => q.push(f)) } });
+  while (q.length) { const u = by.get(q.shift()); if (!u || inc.has(u)) continue; inc.add(u); u.free.forEach(f => q.push(f)) }
+  const pick = us.filter(u => inc.has(u) && !(drop && !u.names.length && drop.test(u.code))); pick.forEach(u => u.free.forEach(f => { if (!by.has(f)) queue.push(f) })); nested.push({ id, line: lineAt(s.at), code: '(function(){\n' + pick.map(u => u.code).join('\n') + '\n})();' }) }
+const inc = new Set(); while (queue.length) { const n = queue.shift(); if (STOP.has(n)) continue; const u = decl.get(n); if (!u || inc.has(u)) continue; inc.add(u); u.free.forEach(f => queue.push(f)) }
+/* 인물 · 옷 표에 나중에 내용을 더하는 줄(이름 없는 문장)도 함께 */
+const TABLE = /(Object\.assign\((LOOK|CHARINFO|CHAR)\b|\b(LOOK|CHARINFO)\[[^\]]+\]\s*=(?!=)|\bLOOK10\.push\(|^QA381P[.[])/; for (const u of top) if (!u.names.length && TABLE.test(u.code) && !inc.has(u)) { inc.add(u); u.free.forEach(f => queue.push(f)) }
+while (queue.length) { const n = queue.shift(); if (STOP.has(n)) continue; const u = decl.get(n); if (!u || inc.has(u)) continue; inc.add(u); u.free.forEach(f => queue.push(f)) }
+for (const id of ['cine-marie-crossword', 'cine-club-snob']) { const s = get(id), nm = s.src.match(/const NM='[^']+'/)[0], q = [...s.src.matchAll(/^\s*(?:CHARINFO|LOOK)\[NM\]=.*;$/gm)].map(m => m[0].trim()); nested.push({ id, line: lineAt(s.at), code: '{' + nm + ';\n' + q.join('\n') + '}' }) }
+{ const s = get('qa167-scene'), m = s.src.match(/PAR=\[/), c = s.src.slice(m.index + 4); let d = 0, i = 0; do { if (c[i] === '[') d++; if (c[i] === ']') d--; i++ } while (d); const names = s.src.match(/\['장','미셸'[^\]]*\]/)[0], lines = [...c.slice(0, i).matchAll(/lines:\[('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g)].map(x => x[1]);
+  nested.push({ id: 'qa167-scene', line: lineAt(s.at), code: '[' + lines.join(',') + '].forEach((t,i)=>{const n=' + names + '[i];if(n&&!CHARINFO[n])CHARINFO[n]=t});' }); console.log('파리 사람 소개', lines.length) }
+const L = [...top.filter(u => inc.has(u)), ...nested].sort((a, b) => a.line - b.line);
+const fix = c => c.replace(/(['"`(])(\.\/)?(qa95_assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/');
+/* 게임에서 ui545 파일들이 끼어드는 줄 번호로 나눔(불러오는 순서 유지) */
+const cutLine = f => lineAt(html.indexOf(f)), cuts = [cutLine('src="ui545/pattern-dialog.js"'), cutLine('src="ui545/overlay-pattern.js"'), cutLine('src="ui545/app.js"'), Infinity]; let from = 0;
+cuts.forEach((to, i) => { const part = L.filter(u => u.line >= from && u.line < to); from = to; const f = 'game_parts_' + (i + 1) + '.js';
+  fs.writeFileSync(path.join(__dirname, f), '/* 자동 생성 — box/build_game_parts.cjs 가 게임 index.html 에서 그대로 뽑음. 직접 고치지 않는다 */\n' + part.map(u => fix(u.code)).join('\n') + '\n'); console.log(f, part.length + '개', part.map(u => u.id + ':' + u.line).filter((x, k, a) => !/^main|^qa40/.test(x)).join(' ')) });
+console.log('최상위', inc.size); if (process.argv[2]) { const def = new Set([...inc].flatMap(u => u.names)); console.log([...inc].filter(u => u.id === 'main').map(u => u.line + ' ' + u.names.join(',').slice(0, 40) + ' ' + u.code.length).join('\n')) }

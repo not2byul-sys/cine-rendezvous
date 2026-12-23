@@ -521,6 +521,8 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
 function qa481One(c){try{const k=c&&c.userData;if(!k||k.remote||c===me)return;const o=[];S.traverse(x=>{const d=x.userData;if(x!==c&&d&&d.b&&!d.remote&&x!==me)o.push(x)});o.forEach(x=>{x.remove(x.userData.b);x.userData.b=null;x.userData.bt=0;x.userData.introUntil=0;x.userData.storyUntil=0});if(typeof NPCB!=='undefined'&&NPCB&&NPCB._g&&NPCB._g!==c)NPCB.hidden=true}catch(e){}}
 function say(c,t,raw){if(!raw)t=txT(t);t=noEmo(t);if(!String(t||'').trim())return;const u=c.userData;qa481One(c);if(u.b)c.remove(u.b);const s=bubble(String(t).slice(0,50));qa78Bubble(c,s);c.add(s);u.b=s;u.bt=5;setTimeout(()=>{if(u.b===s){c.remove(s);u.b=null}},5000)}
 const HALLG={},HSET=new Set(),CLUBG=[];
+window.__guide198=window.__guide198||{};[1,2].forEach(id=>{window.__guide198[id]=()=>{const st=STAFF[id];if(!st)return;const guide=()=>{const t=nowS(),has=TK.some(k=>k.hall===id&&k.end>t&&t>=k.start-CFG.EARLY);if(me)st.rotation.y=Math.atan2(me.position.x-st.position.x,me.position.z-st.position.z);
+    if(has){/* 198(12/14 서인님): 「티켓을 보여주세요」 + 기본 NPC 팝오버 맨 위 「티켓 주기」 */say(st,'입장하시겠어요?')/* 12/21 04:22 서인님 */;st.userData.ticketHall=id;try{dismissActor();const u=st.userData;ACTOR_SESSION={target:st,phase:'menu',saved:{path:[...(u.path||[])],spot:u.spot,after:u.after,roamActive:u.roamActive}};showActorMenu(st,true)}catch(e){}}else qa17NoTicket(st)};guide()}});
 let space=-1,LSAVE=null,snapCam=false,HLF=1;
 const openPanel=(k,a)=>{const pn=$('pn');if(pn)pn.dataset.k=k;return PANELS[k]&&PANELS[k](a)};
 const ALICE_POSTER_SRC='../media/alice-dinner-poster.webp';

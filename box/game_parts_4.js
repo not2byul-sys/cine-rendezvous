@@ -67,6 +67,15 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
  setTimeout(restore,800);
  window.CINE_ORDQ={Q,pending,receive,sync};
 })();
+/* 194(12/14 23:12 서인님 · 12/15 이모지 14개 확정): 상영관 독바 「리액션」 — 이모지를 고르면 내 머리 위 말풍선 + 같은 상영관 다른 유저에게도 */
+(function(){const EM=['🔥','👍','👏','❤️'/* 229(12/15 서인님): 비얼굴 먼저, 얼굴 다음 */,'😴','🤔','🙁','😓','😄','😍','😲','🥺','😭','🥸'];let pop=null;
+ const close=()=>{if(pop){pop.remove();pop=null;document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc)}};
+ const out=e=>{if(pop&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-a="qa194react"]')))close()},esc=e=>{if(e.key==='Escape')close()};
+ A.qa194react=()=>{if(pop){close();return}if(!me)return;pop=document.createElement('div');pop.className='cine-hud-dropdown cine-hud-dropdown--emoji';pop.setAttribute('role','menu');pop.setAttribute('aria-label','리액션');
+  for(const e of EM){const b=document.createElement('button');b.type='button';b.className='cine-hud-emoji';b.setAttribute('role','menuitem');b.textContent=e;b.onclick=ev=>{ev.stopPropagation();try{qa44SayEmoji(me,e)}catch(_){}try{window.cineChatSend&&cineChatSend(e)}catch(_){}close()};pop.append(b)}
+  document.body.append(pop);setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',esc)},0);try{pop.querySelector('button').focus({preventScroll:true})}catch(_){}};
+ setInterval(()=>{if(pop&&!(me&&me.userData.seat&&me.userData.seat.kind==='cine'))close()},500)/* 일어나면 닫음 */;
+})();
 /* 205(12/15 02:52 서인님): 스크린에 마우스를 올리면(기존 QA78) · 모바일은 누르면 유튜브 재생 막대가 보이게 — 누르면 4초 동안 가림막을 풀고 화면 전체를 보여 줌(그 사이 다시 누르면 유튜브 조작). 스크린 밖 터치는 195 */
 (function(){const c=document.getElementById('cine'),sh=document.getElementById('shield');if(!c||!sh)return;let t=0;const on=()=>{c.classList.add('cine-yt-ui');clearTimeout(t);t=setTimeout(()=>c.classList.remove('cine-yt-ui'),3000)};
  /* 272(12/16 03:40 서인님 「유튜브 UI는 숨기고 우리가 멈춤 · 플레이 버튼만」): 스크린 가운데 리퀴드 원형 버튼 하나 — 마우스를 올릴 때(터치는 누르면 3초) 보임. 누르면 일시정지 ↔ 이어보기(QA421) */

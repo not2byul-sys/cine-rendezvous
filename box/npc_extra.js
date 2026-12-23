@@ -9,6 +9,12 @@
   const mat = () => new THREE.SpriteMaterial({ transparent: true });
   const makeTag = (o, name, mine) => { const t = new THREE.Sprite(mat()); t.material.visible = false; t.raycast = () => {}; t.name = 'avatar-tag'; t.center.set(.5, 0); t.userData = { px: [80, plate()], pad: [0, 0], npText: name, npMe: !!mine }; o.add(t); return t; };
 
+  /* 사진에는 이름표가 함께 찍힘(게임과 같음): 찍는 순간에만 화면 이름표와 같은 모양을 그림으로 만들어 스프라이트에 붙임. 그림이 없으면 하얀 네모로 찍혔음 */
+  const paint = t => { const u = t.userData, el = [...document.querySelectorAll('#cine-nameplate-layer > *')].find(e => e.textContent.trim() === String(u.npText || '').trim() || e.textContent.includes(u.npText)), cs = el && getComputedStyle(el), k = 4, h = plate(), fs = cs ? parseFloat(cs.fontSize) : 13, c = document.createElement('canvas'), x = c.getContext('2d'), font = `${cs ? cs.fontWeight : 500} ${fs * k}px ${cs ? cs.fontFamily : '"Noto Sans KR",sans-serif'}`; x.font = font; const w = x.measureText(u.npText || '').width / k + h * .9; c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+    x.fillStyle = 'rgba(48,26,34,.86)'; const R0 = c.height / 2; x.beginPath(); x.arc(R0, R0, R0, Math.PI / 2, Math.PI * 1.5); x.arc(c.width - R0, R0, R0, -Math.PI / 2, Math.PI / 2); x.fill(); x.font = font; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(u.npText || '', c.width / 2, c.height / 2 + k * .5);
+    if (t.material.map) t.material.map.dispose(); t.material.map = new THREE.CanvasTexture(c); t.material.needsUpdate = true; const H = .15, ps = t.parent.getWorldScale(V).y || 1; t.scale.set(H * w / h / ps, H / ps, 1); };
+  const shotHook = () => { const f = W.cineNameplateShot; if (!f || f.box) return; W.cineNameplateShot = on => { if (on) { try { B().NPCS.map(n => n.obj.userData.boxTag).concat(W.me && W.me.userData.boxTag).forEach(t => t && t.visible && t.parent && paint(t)); } catch (e) { console.error(e); } } f(on); }; W.cineNameplateShot.box = 1; };
+
   /* ── 이름표가 보이는 조건 = 게임 qa78Tick: 멀어지면 흐려짐(로비 14~18m, 박스 비율 .875), 상영관은 거리와 상관없이, 상영 중에는 내 것만. 벽으로 막힌 다른 방이면 숨김 */
   function plates() { const b = B(), me = W.me; if (!b || !me) return; const mine = zone(roomId(me)), inH = HALL.test(mine), play = document.body.classList.contains('qa135play') && !(typeof CINE_DONE !== 'undefined' && CINE_DONE);
     b.NPCS.forEach(n => { const o = n.obj, u = o.userData; if (!u.boxNpc) return; const t = u.boxTag || (u.boxTag = makeTag(o, n.name)); t.position.y = u.headTop;
@@ -36,9 +42,9 @@
       n.top = o.position.y + o.userData.headTop * o.scale.y;
       if (n.dir < 0 && n.k <= 0) { pose(n, false); o.position.copy(s.seat); o.rotation.y = s.ry; o.userData.seat = s.was; n.up = false; n.stand = null; UP.delete(n); } }); }
   /* 게임 순서(다가가기 → 마주 보기 → 메뉴) 가운데, 다가간 뒤 메뉴가 뜨기 전에 일어난다. 내가 앉아 있을 때는 그대로 앉아서 대화 */
-  const talk0 = W.boxTalk; W.boxTalk = rec => { talk0(rec); const ses = ACTOR_SESSION; if (!ses || ses.target !== rec.obj || !rec.sit || ses.boxRise) return; ses.boxRise = 1; const fin = ses.finish; let began = 0;
+  const talk0 = W.boxTalk; W.boxTalk = (rec, seated) => { talk0(rec, seated); const ses = ACTOR_SESSION; if (!ses || ses.target !== rec.obj || !rec.sit || ses.boxRise) return; ses.boxRise = 1; const fin = ses.finish; let began = 0;
     ses.finish = () => { if (ACTOR_SESSION !== ses || B().sitState()) return fin(); if (!began) { began = 1; if (!rise(rec)) { began = 2; return fin(); } } if (began === 1 && rec.k >= 1) { began = 2; fin(); } }; };
 
-  let last = performance.now(), n = 0; (function loop() { requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.25, (now - last) / 1000); last = now; if (!B()) return; try { standTick(dt); if (n++ % 6 === 0) plates(); } catch (e) { console.error(e); } })();
+  let last = performance.now(), n = 0; (function loop() { requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.25, (now - last) / 1000); last = now; if (!B()) return; try { shotHook(); standTick(dt); if (n++ % 6 === 0) plates(); } catch (e) { console.error(e); } })();
   W.boxStand = { UP, rise };
 })();

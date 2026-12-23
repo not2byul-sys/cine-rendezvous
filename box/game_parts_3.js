@@ -31,6 +31,13 @@ A.camshot=()=>{if(CAM||!me)return;try{closePanel()}catch(e){}try{dismissActor()}
    const cc=window.qa194CloseCam;window.qa194CloseCam=null;window.qa20Shot=camOff/* 찍힌 즉시 카메라 화면을 닫아 HUD 를 되돌림(인화 중에는 로딩 표시만) */;let p;try{p=qa20Photo()}finally{window.qa194CloseCam=cc}
    try{await p}finally{window.qa20Shot=null;window.QA263_PAIR=null;window.QA57CROP=null;camOff();if(pg)try{say(pg,'멋진 사진이에요!')}catch(e){}}});
   document.body.appendChild(CAM);document.body.classList.add('qa338cam');addEventListener('keydown',camKey)};
+{const open=A.camshot;A.actorPhotoCam=()=>{const g=ACTOR_SESSION&&ACTOR_SESSION.target;if(!g||!me||!g.visible||curZone(g)!==curZone(me))return;open();const st=CS;if(!CAM||!st)return;
+  try{say(g,'좋아요!')}catch(e){}st.g=g;g.userData.interactionPause=true;
+  /* 카메라에서 볼 때 나란히: 앉아 있는 NPC 면 내가 옆으로, 아니면 NPC 가 내 옆으로(끝나면 원래 자리) */const cd=new THREE.Vector3().subVectors(C.position,me.position);cd.y=0;if(cd.lengthSq()<1e-4)cd.set(0,0,1);cd.normalize();const rt=new THREE.Vector3(cd.z,0,-cd.x);
+  const gp=g.position.clone(),mp=me.position.clone(),gr=g.rotation.y,mr=me.rotation.y,gpath=g.userData.path;st.undo=()=>{g.position.copy(gp);g.rotation.y=gr;if(!me.userData.seat&&!(me.userData.path||[]).length){me.position.copy(mp);me.rotation.y=mr}};
+  g.userData.path=[];if(g.userData.seat&&!me.userData.seat)me.position.set(g.position.x-rt.x*.85,me.position.y,g.position.z-rt.z*.85);else if(!g.userData.seat)g.position.set(me.position.x+rt.x*.85,g.position.y,me.position.z+rt.z*.85);
+  /* 프레임 가운데 = 두 사람 사이 */const mid=()=>{window.QA49CAM={dx:(g.position.x-me.position.x)/2,dz:(g.position.z-me.position.z)/2,vp:0}};mid();camDistT=Math.max(camDistT,4.2);
+  st.iv=setInterval(()=>{if(CS!==st||!g.visible||curZone(g)!==curZone(me)){if(CS===st)camOff();return}if(!me.userData.seat&&!(me.userData.path||[]).length)face(me);if(!g.userData.seat)face(g);g.userData.path=[];mid()},80)}}
 })();
 /* QA341: 아이디 + 비밀번호 4자리로 진행 저장. 같은 브라우저 저장은 그대로 두고, 등록한 사람만 서버에도 올린다 */
 (function(){

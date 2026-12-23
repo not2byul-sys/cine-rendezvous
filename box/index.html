@@ -36,6 +36,7 @@
   canvas{touch-action:none}
   html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .hint.tap.pbx{bottom:auto!important;position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:18px;padding:8px 18px;font-size:14px;cursor:pointer;white-space:nowrap} .hint.tap.pbx::before{content:'';position:absolute;inset:-8px} /* 공중전화에서 나가는 버튼(게임 기능) */
+  body.inhall #cine-bubble-layer{z-index:5} /* 상영관: 말풍선 · 리액션이 영화 화면에 잘리지 않게 위로 */
 </style>
 </head>
 <body>
@@ -732,11 +733,11 @@ function updCam() { const hr = hallRoom(); hallLight(!!hr); if (hr) { yaw = 0 /*
   if (LCEIL) LCEIL.visible = C.position.y < 8.5 && pos.y < 8.5 && !hr && (groups.ceiling || []).some(q => q.visible);
   SLABS.forEach(q => { if (q.kind === 'floor' && q.y > 8.8) q.mesh.visible = !(LCEIL && LCEIL.visible) }); /* 천장 모델과 1cm 차이인 3층 바닥판은 아래에서 볼 때 숨김(z-파이팅) */
   SLABS.forEach(s => { const above = s.y > (CLIMB ? CLIMB.w.y : pos.y) + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? (HVIEW ? 0 : .15) : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
-function orbitCam() { tgt.set(P.position.x, camTargetY(), P.position.z); cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
+function orbitCam() { const q2 = window.QA49CAM, dist0 = dist; tgt.set(P.position.x + (q2 ? q2.dx : 0), camTargetY(), P.position.z + (q2 ? q2.dz : 0)); if (q2) dist = Math.max(dist, 4.2 * .875); /* 함께 사진찍기: 두 사람 사이를 가운데로(게임 QA49CAM) */ cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
   const hits = COL.filter(c => c.mesh && c.kind === 'box').map(c => c.mesh).concat(ITEMS.filter(i => i.col).map(i => i.m));
   const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); C.position.copy(tgt).addScaledVector(cdir, d);
   if (h && h.distance - .2 < 1.2) C.position.y = Math.max(C.position.y, tgt.y + Math.sqrt(Math.max(0, 1.44 - (h.distance - .2) ** 2)));
-  clampCam(C.position); C.lookAt(tgt) }
+  clampCam(C.position); C.lookAt(tgt); dist = dist0 }
 
 /* ---------- 매 프레임 ---------- */
 /* 공간 이동 로딩: 도착할 공간에 필요한 파일이 다 읽힐 때까지(최대 20초) 검은 막을 유지 */
@@ -793,6 +794,8 @@ R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) di
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
+  { const bi = ITEMS.find(i => i.m === h.object); if (!SIT && bi && /^(bar_snack|bar_cafe|booth_ticket)$/.test(bi.p.kind) && window.boxTalk) { /* 카운터 안쪽 직원의 몸을 누르면 카운터보다 직원이 먼저(팝오버) */
+      const st = NPCS.find(n => n.staff && rc.intersectObject(n.obj, true).some(x => x.distance < h.distance + 3 && x.object.isMesh)); if (st) { window.boxTalk(st); return } } }
   if (!SIT && phoneBooth.tap(h)) return;
   if (SIT && !(window.boxSeatTalk && boxSeatTalk(h))) standUp(); /* 앉은 채 가까운 NPC 누르기 = 일어나지 않고 대화(game_bridge.js) */
   { const nr = window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */

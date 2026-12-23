@@ -23,9 +23,9 @@ window.boxRawRooms = X => {
     if (now) SETS[now].forEach(l => l.visible = false);
     if (now && !id) { off.splice(0).forEach(l => l.visible = true); R.outputEncoding = THREE.sRGBEncoding; C.far = 2000; toBox(P); }
     now = id; C.updateProjectionMatrix(); if (id) SETS[id].forEach(l => l.visible = true); };
-  const NP = new Set();
+  const NP = new Set(); let tk = 0;
   X.tick = () => { const r = roomAt(pos.x, pos.y + .1, pos.z), id = r && SETS[r.id] ? r.id : null; enter(id); clubTick(id === 'club'); if (!id) return; toRaw(P); const hk = window.boxHLF == null ? 1 : window.boxHLF;
-    X.NPCS.forEach(n => { if (NP.has(n)) return; const q = roomAt(n.obj.position.x, n.obj.position.y + .3, n.obj.position.z); if (q && SETS[q.id]) { NP.add(n); toRaw(n.obj); } });
+    tk = (tk + 1) % 20; X.NPCS.forEach(n => { if (NP.has(n)) { if (!tk) toRaw(n.obj); /* 나중에 손에 든 것(안내원 손전등 · 바구니)도 */ return; } const q = roomAt(n.obj.position.x, n.obj.position.y + .3, n.obj.position.z); if (q && SETS[q.id]) { NP.add(n); toRaw(n.obj); } });
     SETS[id].forEach(l => { const f = l.userData.f; if (f) l.intensity = l.userData.base * (f[0] + f[1] * hk); if (l.userData.follow) { l.position.copy(C.position); l.target.position.set(pos.x, pos.y + 1, pos.z); l.target.updateMatrixWorld(); } }); };
   X.isRaw = () => now;
 

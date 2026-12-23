@@ -131,6 +131,30 @@ A.qa219stop=()=>{if(!curSp)return;try{const e_=$('qa171end');if(e_)e_.remove()}c
 let LZ='',SN=0;
 (function tick(){requestAnimationFrame(tick);try{const z=me?curZone(me):'';if(z!==LZ){const was=LZ;LZ=z;if(z[0]==='H'){SN=6;snapCam=true}else if(was[0]==='H'){window.QA234OFF=null;window.QA234CT={};/* QA231: 상영관에서 나갈 때 화각·렌즈 시프트가 천천히 풀리며 화면이 줄어드는 듯 보이던 것 — 즉시 원래대로 */window.QA173ON=0;window.QA231LEAVE=1;C.fov=C.aspect<1?74:65;C.updateProjectionMatrix();snapCam=true}}document.body.classList.toggle('qa220h',!!(me&&curZone(me)[0]==='H'));if(SN>0&&window.FOVT){SN--;C.fov=FOVT;C.updateProjectionMatrix();window.QA219SNAP=3}}catch(e){}})();
 })();
+(function(){const _ob=A.obuy;
+ A.obuy=(...a)=>{if(ORD&&ORD.v==='ouv'&&me&&curZone(me)[0]==='H'){const items=[];Object.entries(ORD.q).forEach(([k,q])=>{for(let i=0;i<q;i++)items.push(k)});if(!items.length)return;items.forEach(k=>HELD.push({k}));QA88_N=HELD.length;ORD=null;closePanel();refreshMe();hudUpd();try{toast('간식을 받았어요. 독바 「간식」에서 골라 드세요.')}catch(e){}/* 12/22 02:47 서인님: 산 간식은 독바 「간식」 창에 — 옛 간식 고르기 창 열지 않음 */return}return _ob(...a)}})();
+(function(){const legs=(u,ph)=>{const L=u.userData.legs;if(L)L.forEach((l,i)=>l.rotation.x=ph==null?0:Math.sin(ph+(i?Math.PI:0))*.45)};
+ const walk=(O,pts,done)=>{const u=O.u;let i=0,ph=0,last=performance.now();(function st(){if(i>=pts.length){legs(u,null);done&&done();return}requestAnimationFrame(st);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;const t=pts[i],dx=t[0]-u.position.x,dz=t[1]-u.position.z,d=Math.hypot(dx,dz),sp=3.2*dt;
+   if(d<=sp){u.position.x=t[0];u.position.z=t[1];u.position.y=t[2];i++;return}u.position.x+=dx/d*sp;u.position.z+=dz/d*sp;u.position.y+=(t[2]-u.position.y)*Math.min(1,dt*8);u.rotation.y=Math.atan2(dx,dz);ph+=dt*9;legs(u,ph)})()};
+ const fl=O=>O.base+HRZ,front=-15.25;
+ /* 12/22 02:47 서인님 「안내원이 전등이랑 간식 바구니를 들고 내 자리로 — 누른 사람에게만(트리 점등처럼)」: 안내원 · 소품은 내 화면에만 있는 것(다른 유저에게 보내지 않음).
+    오른손 = 놋쇠 손전등(앞쪽으로 따뜻한 빛) · 왼손 = 등나무 간식 바구니(안내원 메뉴 간식이 담김). 돌아가면 내려놓음 */
+ const props=(O,on)=>{const u=O.u;if(O.pg){u.remove(O.pg);O.pg=null}if(u.userData.arms)u.userData.arms.forEach(a=>{a.rotation.x=0});if(!on)return;const g=new THREE.Group();g.name='usher-props';const k=1/(u.scale.x||1);g.scale.setScalar(k*.9);
+  const BR=new THREE.MeshLambertMaterial({color:0xb08a3a,emissive:0x2a1d06}),WK=new THREE.MeshLambertMaterial({color:0x9a6b3c,emissive:0x1a0f06}),LN=new THREE.MeshBasicMaterial({color:0xfff1c8});
+  const lamp=new THREE.Group();lamp.position.set(-.34,.98,.34);const body=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.26,12),BR);body.rotation.x=Math.PI/2;lamp.add(body);const head=new THREE.Mesh(new THREE.CylinderGeometry(.07,.05,.08,14),BR);head.rotation.x=Math.PI/2;head.position.z=.16;lamp.add(head);const lens=new THREE.Mesh(new THREE.CircleGeometry(.058,16),LN);lens.position.z=.201;lamp.add(lens);
+  const L=new THREE.SpotLight(0xffd9a0,1.4,6,.5,.6,1.5);L.position.set(0,0,.2);L.target.position.set(0,-1.1,2.4);lamp.add(L,L.target);g.add(lamp);
+  const bk=new THREE.Group();bk.position.set(.36,.9,.3);const base_=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.28),WK);bk.add(base_);const hd=new THREE.Mesh(new THREE.TorusGeometry(.17,.012,6,16,Math.PI),WK);hd.position.y=.08;bk.add(hd);
+  try{(MENU.ouv||[]).slice(0,4).forEach((it,i)=>{const m=itemMesh(it);m.scale.multiplyScalar(.55);m.position.set(-.14+i*.095,.1,0);bk.add(m)})}catch(e){}g.add(bk);
+  u.add(g);O.pg=g;if(u.userData.arms){u.userData.arms[0].rotation.x=-.85;u.userData.arms[1].rotation.x=-.85}};
+ A.usherCall=()=>{const z_=me&&curZone(me);if(!z_||z_[0]!=='H'){toast('상영관 안에서 부를 수 있어요');return}try{if(curSp&&!CINE_DONE&&!window.QA421P)A.qa219stop()}catch(e){}/* 영화 잠시멈춤 */setTimeout(()=>{try{A.qa230buy()}catch(e){}},120)};
+ const come=()=>{if(!snackPurchaseGuard('ouv'))return;const z_=me&&curZone(me);if(!z_||z_[0]!=='H')return;const id=+z_[1],O=window.QA230OUV&&QA230OUV[id];if(!O)return;if(O.busy){if(O.here)opanel('ouv');return}O.busy=true;O.here=false;
+  const sp=me.userData.seat,mx=sp?sp.x:me.position.x,mz=sp?sp.z:me.position.z,sg=mx<O.cx?-1:1,ax=O.cx+sg*.18/* QA284: 가운데 복도 한가운데로 — 통로쪽 좌석을 스치지 않게 */,tz=Math.max(front+.6,mz);
+  const path=[[O.hx+.5,front,fl(O)],[ax,front,fl(O)],[ax,tz,fl(O)]];O.back=path.slice(0,-1).reverse().concat([[O.hx,O.hz,O.hy]]);
+  try{say(O.u,'간식 갖다 드릴게요!',2.5)}catch(e){}
+  props(O,true);walk(O,path,()=>{O.here=true;O.u.rotation.y=Math.atan2(mx-O.u.position.x,mz-O.u.position.z);VEN.ouv.pt={x:me.position.x,z:me.position.z,zone:'H'+id};VEN.ouv.ct=[O.u.position.x,fl(O)+1.05,O.u.position.z];VSTAFF.ouv=O.u;try{say(O.u,'간식을 구매하시겠어요?',4)}catch(e){}opanel('ouv');
+   const wt=setInterval(()=>{const pn=$('pn'),open=pn&&!pn.hidden&&pn.dataset.k==='ouv',ord=typeof ORD!=='undefined'&&ORD&&ORD.v==='ouv';if(open||ord)return;clearInterval(wt);setTimeout(()=>{O.here=false;walk(O,O.back,()=>{props(O,false);O.u.rotation.y=Math.atan2(.8,1);O.busy=false;VEN.ouv.pt={x:O.hx+.9,z:-15.2,zone:'H'+id};VEN.ouv.ct=[O.hx+.45,O.hy+1.05,O.hz+.3]})},1500)},700)})};
+ A.qa230buy=()=>{if(!snackPurchaseGuard('ouv'))return;come()};
+})();
 (function(){
 const met=n=>{try{const L=JSON.parse(localStorage.getItem('aic.greeted'))||[];if(!L.includes(n)){L.push(n);localStorage.setItem('aic.greeted',JSON.stringify(L))}}catch(e){}};
 const T=()=>ACTOR_SESSION&&ACTOR_SESSION.target;
@@ -148,6 +172,10 @@ Object.assign(A,{
 function qaGreet(g){const n=g.userData.displayName;let p=0,st=0;try{p=QA50AFF.pts(n);st=QA50AFF.stage(p)}catch(e){}const L=p<=0?['안녕하세요, 처음 뵙네요.','안녕하세요! 여기 자주 오세요?','안녕하세요, 오늘 처음 인사드려요.']:st===0?['안녕하세요, 또 뵙네요.','오늘도 오셨네요, 반가워요.','안녕하세요! 오늘 상영작 보러 오셨어요?']:st===1?['잘 지내셨어요? 오늘 기분은 어때요?','또 만났네요! 요즘 어떻게 지내세요?','반가워요! 지난번 얘기, 계속 생각났어요.']:['왔구나! 오늘 하루는 어땠어?','반가워! 오늘도 영화 얘기 하자.','잘 지냈어? 보고 싶었어.'];return L[Math.floor(Math.random()*L.length)]}
 function tell(g,mine,delay){const n=g.userData.displayName,more=!!g.userData.qaMorePending,session=ACTOR_SESSION;/* 12/11 칸반 68(서인님 22:56): 팝오버에서 고른 말을 내 캐릭터가 말풍선으로 다시 말하지 않는다 */const own={};setTimeout(()=>{if(!g.visible||(more&&(T()!==g||ACTOR_SESSION!==session))){g.userData.qaMorePending=false;return}if(more&&me.userData.b===own){me.remove(own);me.userData.b=null}const L=chatLine(g),t=L.t,dur=Math.max(6,Math.min(14,t.length/8));sayB(g,t,dur);try{window.QA50AFF&&QA50AFF.add(g,'talk')}catch(e){}/* 12/11 칸반 50: 대화 한 번 = 호감도 +1 */if(more)setTimeout(()=>{g.userData.qaMorePending=false;if(T()===g&&ACTOR_SESSION===session)reMenu(g)},1200)/* 사용성 166: 답이 뜨면 1.2초 뒤 바로 다시 누를 수 있게(말풍선이 다 사라질 때까지 6~14초 잠그지 않음) */;},delay||900)}
 window.qa421Tell=tell;
+Object.assign(A,{
+  actorPhoto:()=>{const g=T();if(!g||!me)return;window.QA263_PAIR=g;const ry=[me.rotation.y,g.rotation.y];const face=a=>{a.rotation.y=Math.atan2(C.position.x-a.position.x,C.position.z-a.position.z)};face(me);face(g);setTimeout(()=>{Promise.resolve(qa20Photo()).finally(()=>{window.QA263_PAIR=null;me.rotation.y=ry[0];g.rotation.y=ry[1]})},120)}
+ });
+const _cc=window.qa194CloseCam;
 })();
 (function(){
 let T=0;
@@ -215,7 +243,31 @@ window.qa267Share=share
 })();
 (function(){
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const eating=()=>{try{return EAT?HELD.indexOf(EAT.it):-1}catch(e){return -1}};
+const items=()=>{const out=[];
+  try{HELD.forEach((it,i)=>{if(i===eating()||it.slow)return;out.push({t:'held',i,k:it.k,nm:(IT[it.k]||[])[1]||'',img:QA338.cut((window.QA287SNACK||{})[it.k]||''),em:(IT[it.k]||[])[0]||'🎁'})})}catch(e){}
+  try{J('aic.keeps',[]).forEach((x,i)=>out.push({t:'keep',i,nm:x.nm||'',em:'🎁',img:(window.QA336&&QA336.img(x.nm||''))||''}))}catch(e){}
+  try{qa255Cards.list().forEach((c,i)=>{if(c&&c.src)out.push({t:'card',i,nm:c.n||'',img:c.src})})}catch(e){}
+  try{const A_=window.qa121Api,o=A_?A_.get():{};Object.keys(o).forEach(id=>{if(!(o[id]>0))return;const [k,vi]=id.split(':');if(!A_.D[k])return;out.push({t:'wrap',id,nm:A_.D[k].nm,img:QA338.cut(A_.draw(k,+vi))})})}catch(e){}
+  return out};
+window.qa295Items=items;
+window.qa295Has=()=>items().length>0;
+const THX=['고마워요, 소중히 간직할게요.','어머, 이런 걸 주시다니. 정말 고마워요.','와, 이건 꼭 갖고 싶었어요!','잘 받을게요. 오늘 하루가 좋아졌어요.'];
+const close=()=>{const e=$('qa295');if(e)e.remove()};
+window.qa295Open=(target,render)=>{if(!target)return;const L=items();if(!L.length&&typeof render!=='function'){toast('선물할 것이 없어요');return}/* 12/11: 줄 것이 없어도 가방 선물 창을 열어 안내 · 구매 버튼을 보여 준다 */
+  close();/* G3-3: modern picker consumes this exact snapshot and same gift handler, without legacy DOM. */
+  if(typeof render==='function'){let used=false;const choose=i=>{if(used||!Number.isInteger(i)||!L[i])return false;used=true;give(target,L[i]);return true};return render(L,choose)}
+  /* 12/11: 옛 선물 창(#qa295) 폴백 삭제 — 선물은 가방 창 선물 모드(U.inv.openGift)로만 연다 */toast('선물할 것이 없어요')};
+function give(target,x){
+  if(x.t==='held'){if(HELD[x.i]&&eatLeft(HELD[x.i])<1&&!target.userData.remote){const n=target.userData.displayName||'',R=['먹던 건… 마음만 받을게요.','어머, 한 입 남은 걸 주시는 거예요?','허허, 그건 자네가 마저 들게.','음, 저는 새것만 받아요.','반쯤 먹은 건 사양하겠습니다.','그건 끝까지 드셔야죠!'];let hsh=0;for(const ch of n)hsh=(hsh*31+ch.charCodeAt(0))>>>0;try{say(target,R[hsh%R.length])}catch(e){}try{dismissActor()}catch(e){}return}/* QA341 */try{GIFT_TARGET=target;confirmGift(x.i)}catch(e){}return}
+  try{if(x.t==='keep'){const K=J('aic.keeps',[]);K.splice(x.i,1);W('aic.keeps',K)}
+   else if(x.t==='card'){const C=qa255Cards.list();C.splice(x.i,1);qa255Cards.save()}
+   else if(x.t==='wrap'){const A_=window.qa121Api,o=A_.get();o[x.id]=(o[x.id]||1)-1;if(o[x.id]<=0)delete o[x.id];try{localStorage.setItem('aic.wraps',JSON.stringify(o))}catch(e){}}}catch(e){}
+  try{say(target,THX[Math.random()*THX.length|0])}catch(e){}
+  try{QA50AFF.add(target,'gift')}catch(e){}/* 12/11 칸반 50: 선물 = 호감도 +3, 직접 답례 없음 */try{dismissActor()}catch(e){}
+  toast('「'+x.nm+'」을 건넸어요');try{hudUpd()}catch(e){}}
 function ret(g,ms){try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||g===me)return;const n=u.displayName,M=J('aic.meet',{}),r=M[n]||(M[n]={days:[],first:Date.now()});if(r.gift)return;/* 12/09: 받았다는 표시(gift)는 수집·버리기를 고른 때에 기록한다. 먼저 기록하면 화면이 뜨기 전에 닫거나 새로고침했을 때 답례품 없이 표시만 남았음. 같은 인물의 답례가 진행 중이면 다시 시작하지 않는다 */const BUSY=window.QA338RET||(window.QA338RET=new Map());if(BUSY.get(n)>Date.now()-60000)return/* 진행 표시는 60초만 유효 — 답례 화면이 다른 화면에 밀려 선택 없이 닫혀도 다음 선물 때 다시 받을 수 있게 */;BUSY.set(n,Date.now());/* 선물한 때의 계정과 지금 계정이 같을 때만 보여 주고 기록한다 — 그 사이 다른 탭에서 계정이 바뀌면 낡은 답례가 다른 계정에 들어가지 않게 */const OWN=()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}},own0=OWN(),same=()=>OWN()===own0;const pr=qa270Prop(n);const mark=()=>{if(!same()){BUSY.delete(n);return}try{const M2=J('aic.meet',{}),r2=M2[n]||(M2[n]={days:[],first:Date.now()});r2.gift=1;W('aic.meet',M2)}catch(e){}BUSY.delete(n)};setTimeout(()=>{if(!same()){BUSY.delete(n);return}/* 12/11 칸반 50: 답례 대사 대신 관계 단계 리액션(QA50AFF)이 먼저 나온다 */const keep=()=>{/* 저장 직전에 다시 확인: 계정이 바뀌었거나, 그 사이(다른 탭 등) 이미 받은 것으로 기록됐으면 넣지 않는다. false 를 돌려주면 '넣었어요' 토스트도 띄우지 않는다 */if(!same()){BUSY.delete(n);return false}const M1=J('aic.meet',{});if(M1[n]&&M1[n].gift){BUSY.delete(n);return false}const K=J('aic.keeps',[]);K.push({nm:pr,from:n,t:Date.now(),via:'affinity'});W('aic.keeps',K);mark()};/* QA421: 카드와 같은 획득 화면(가방에 넣기 · 버리기) */const jo=c=>{const k=c.charCodeAt(c.length-1)-0xac00;return k>=0&&k<11172&&k%28?'을':'를'};let src='';try{src=window.QA336&&QA336.img(pr)||''}catch(e){}if(window.QA338&&QA338.item)QA338.item(src,'‘'+pr+'’'+jo(pr)+' 획득했어요',{nm:pr,text:(window.QA396STORY||{})[pr]||n+'에게서 받은 '+pr+'.'},keep,mark,n+((c=>{const k=c.charCodeAt(c.length-1)-0xac00;return k>=0&&k<11172&&k%28?'과':'와'})(n))+' 친구가 되어 받았어요'/* 12/11 칸반 50 */);else{keep();try{toast(pr+'을(를) 받았어요')}catch(e){}}},ms||0)}catch(e){}}
+{const _gi=giveItem;giveItem=function(i){const t=GIFT_TARGET,n=HELD.length;const before=t&&t.userData.giftEating,r=_gi.apply(this,arguments);if(t&&!t.userData.remote&&t.userData.giftEating&&t.userData.giftEating!==before)try{QA50AFF.add(t,'gift')}catch(e){}/* 12/11 칸반 50: 실제로 건넨 때에만 호감도 +3 */return r}}
 window.QA50AFF=(()=>{const TALK=1,GIFT=3,S1=10,S2=20,LAB=['지인','친한 사이','친구'],TIP='선물을 주거나 대화를 나눌수록 호감도가 높아져요.';
   const ok=g=>{const u=g&&g.userData;return !!(u&&!u.remote&&u.displayName&&g!==me)},rec=n=>(J('aic.meet',{})[n])||{},pts=n=>Math.max(0,Number(rec(n).pt)||0),stage=p=>p>=S2?2:p>=S1?1:0;
   const OWN=()=>{try{return localStorage.getItem('aic.acct')||''}catch(e){return ''}},BUSY=new Map();
@@ -233,6 +285,10 @@ window.QA50AFF=(()=>{const TALK=1,GIFT=3,S1=10,S2=20,LAB=['지인','친한 사�
    b.innerHTML=/* 12/13 서인님: 친분도 HUD 표정 아이콘 삭제 */'<span class="cine-affinity__name"></span><span class="cine-affinity__gauge" role="progressbar" aria-label="호감도" aria-valuemin="0" aria-valuemax="'+S2+'" aria-valuenow="'+Math.min(S2,p)+'"><span class="cine-affinity__fill"></span></span><span class="cine-affinity__stage">'+LAB[s]+'</span>';b.querySelector('.cine-affinity__name').textContent=n;b.querySelector('.cine-affinity__fill').style.width=Math.round(Math.max(0,Math.min(1,k))*100)+'%'}
   setInterval(()=>{try{render()}catch(e){}},300);
   return {add,pts,stage,mark1,render,LAB,S1,S2}})();
+const _gm=window.giftMenu;
+window.giftMenu=function(){try{const t=(typeof GIFT_TARGET!=='undefined'&&GIFT_TARGET)||null;if(t&&t.userData.giftEating){toast('지금 선물을 받고 있어요');return}
+   if(t&&window.QA297PRE){const pre=QA297PRE;window.QA297PRE=null;const L=items();const x=L.find(y=>y.t===pre.t&&(pre.t==='held'?y.k===pre.k:pre.t==='wrap'?y.id===pre.id:y.i===pre.i));if(x){give(t,x);return}}
+   if(t&&(qa295Has()||(window.UI545&&UI545.inv&&UI545.inv.openGift))){qa295Open(t);return}}catch(e){}return _gm&&_gm.apply(this,arguments)};
 })();
 (function(){const H=window.QA340HTML||'';if(!H)return;let el=null;
  setInterval(()=>{const c=document.getElementById('cine');if(!c)return;const B=document.body.classList,need=!c.hidden&&typeof curSp!=='undefined'&&curSp&&curSc&&!CINE_DONE&&!B.contains('qa135play')&&!B.contains('qa141need')&&document.getElementById('watch').hidden&&document.getElementById('cmsg').hidden;

@@ -24,7 +24,9 @@
   /* 이름도 모습도 정하기 전 = 지금 서 있는 노란 코트(게임의 「머스터드 코듀로이 원피스」) */
   const saved = qa40Saved; qa40Saved = () => saved() || ((localStorage.getItem('aic.nick') || '').trim() ? null : { id: 'winter-dress-02', c: {} });
   qa40Rebuild = (av, name, look) => dress(name, look);
-  W.boxMeReady = () => { if (!W.boxB) return setTimeout(W.boxMeReady, 100); const nick = (localStorage.getItem('aic.nick') || '').trim(), n = nick || '하나'; /* 이름을 정하기 전 = 지금 서 있는 노란 코트 캐릭터 */ W.me = { position: W.boxB.pos, rotation: W.boxB.P.rotation, visible: true, children: [], userData: { displayName: n, path: [], seat: null } };
+  W.boxMeReady = () => { if (!W.boxB) return setTimeout(W.boxMeReady, 100); const nick = (localStorage.getItem('aic.nick') || '').trim(), n = nick || '하나'; /* 이름을 정하기 전 = 지금 서 있는 노란 코트 캐릭터 */ const P = W.boxB.P, ud = { displayName: n, seat: null }; /* 내 캐릭터 = 플레이어 묶음(P) 그대로: 말풍선·대화가 THREE 물체로 다룸. P.position 은 매 프레임 걷는 위치(pos)를 따라감 */
+    /* 말풍선 · 대화가 내 캐릭터를 THREE 물체처럼 다루므로 플레이어 묶음(P)으로 이어 준다. path = 걷는 중이면 비어 있지 않음(게임 actorMenuTick 이 읽음) */
+    W.me = P; Object.assign(P.userData, ud); Object.defineProperty(P.userData, 'path', { get: () => (W.boxMoving() ? [1] : []), set: () => {}, configurable: true });
     if (nick || localStorage.getItem('aic.look')) dress(n, qa40MyLook(n)); };
   if (W.boxB && W.boxB.hasMe()) W.boxMeReady();
 })();

@@ -175,6 +175,9 @@ let gameP; const gameSrc = () => gameP || (gameP = fetch('../index.html').then(r
       const b = bubbles[i]; if (now > b.until || !window.__box) { b.el.remove(); bubbles.splice(i, 1); continue; }
       const [x, y] = window.__box.scr(anchorOf(b.who)); b.el.style.left = x + 'px'; b.el.style.top = (y - 18) + 'px';
     }
+    /* 대화 메뉴 = NPC 옆(화면 안으로 고정). 게임은 게임 코드가 자리를 잡으므로 여기서 직접 놓는다 */
+    const m = D.getElementById('actorMenu'); if (m && S && window.__box) { const [x, y] = window.__box.scr({ x: S.g.obj.position.x, y: S.g.top - .35, z: S.g.obj.position.z }), w = m.offsetWidth, h = m.offsetHeight;
+      const left = x + 56 + w < innerWidth - 8 ? x + 56 : x - 56 - w; Object.assign(m.style, { position: 'fixed', zIndex: 30, left: Math.max(8, Math.min(innerWidth - w - 8, left)) + 'px', top: Math.max(64, Math.min(innerHeight - h - 96, y - h / 2)) + 'px' }); }
   })();
   const toast = t => { const el = E('div', 'hint', t); Object.assign(el.style, { display: 'block', position: 'fixed', left: '50%', top: '84px', transform: 'translateX(-50%)', pointerEvents: 'none' }); D.body.appendChild(el); setTimeout(() => el.remove(), 3200); };
 

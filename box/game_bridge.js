@@ -47,13 +47,17 @@
   (function watch() { requestAnimationFrame(watch); const b = W.boxB; if (!b) return; const p = b.pos; if (lastP && (Math.abs(p.x - lastP[0]) + Math.abs(p.z - lastP[1])) > .002) lastMove = performance.now(); lastP = [p.x, p.z]; })();
   W.walkTo = (c, x, z) => { const b = W.boxB; if (!b) return; grace = performance.now() + 500; b.setGoal(new THREE.Vector3(x, b.pos.y, z), true); };
   /* 게임의 selectAvatar 는 게임의 길찾기 · 충돌 · 카메라와 얽혀 있어서, 같은 순서(다가가기 → 마주 보기 → 팝오버)만 여기서 잇는다 */
-  W.boxTalk = rec => { const g = rec.obj, b = W.boxB; if (!W.me || !b) return;
+  W.boxTalk = (rec, seated) => { const g = rec.obj, b = W.boxB; if (!W.me || !b) return;
     if (rec.staff === 'shop' || rec.staff === 'cafe' || rec.staff === 'booth') { cineStaffTap(rec.staff, { x: 0, z: 0 }); return } /* 직원 누르기 = 게임 selectAvatar: 카운터 앞으로 가 인사 + 팝오버(cineStaffTap 이 도착 자리를 직원 위치에서 계산) */
-    if (!g.userData.boxNpc && !g.userData.ticketHall) return; if (ACTOR_SESSION && ACTOR_SESSION.target === g) return;
+    if (!g.userData.boxNpc && !g.userData.ticketHall) return;
+    /* 앉은 채 대화(게임 selectAvatar 의 seatNear): 일어나지 않고 바로 메뉴 */ if (ACTOR_SESSION && ACTOR_SESSION.target === g) return;
     dismissActor(); GIFT_TARGET = g; /* 게임 selectAvatar 가 선물 받을 사람으로 기억해 두는 값 */ const u = g.userData, session = { target: g, phase: 'approach', saved: {} }; ACTOR_SESSION = session;
-    session.finish = () => { if (ACTOR_SESSION !== session) return; if (u.ticketHall) { ACTOR_SESSION = null; __guide198[u.ticketHall](); return } /* 검표원 = 게임 guide(티켓 있으면 입장 팝오버) */ const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
+    session.finish = () => { if (ACTOR_SESSION !== session) return; if (u.ticketHall) { ACTOR_SESSION = null; __guide198[u.ticketHall](); return } /* 검표원 = 게임 guide(티켓 있으면 입장 팝오버) */ const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; if (!seated) b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
+    if (seated) { session.finish(); return }
     if (dd > 1.6) W.walkTo(W.me, g.position.x + dx / dd * 1.1, g.position.z + dz / dd * 1.1); };
+  W.boxSeatTalk = h => { const b = W.boxB; if (!b || !b.sitState() || !W.me) return false; let rec = null; for (let x = h.object; x && !rec; x = x.parent) rec = b.NPCS.find(n => n.obj === x); if (!rec || !rec.obj.userData.boxNpc) return false;
+    if (Math.hypot(rec.obj.position.x - b.pos.x, rec.obj.position.z - b.pos.z) >= 3.2) return false; W.boxTalk(rec, true); return true; };
   (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } if ((W.__hf = (W.__hf || 0) + 1) % 10 === 0) W.hudUpd(); if (W.cineOrderTick) W.cineOrderTick(); /* 게임 메인 루프가 매 프레임 부르는 주문 대기열 시계 */ } catch (e) { console.error(e); } })();
   /* 게임 로비에 있는 인물 수(카드 자리 개수 계산용) · 이름으로 찾으면 그 인물을 만들어 준다(친구 얼굴 사진용) */
   W.NPCS = []; const NAMES = () => ['조 길리스', '세실리아', '마리아 폰 트랩', '파트리샤', '필리스 디트릭슨', '알프레도 할아버지', '에밀 감독', '클로에', '마들렌 할머니', '로맹', '꽃 파는 소녀'];

@@ -31,7 +31,6 @@
   }));
 })();
 
-let gameP; const gameSrc = () => gameP || (gameP = fetch('../index.html').then(r => r.text()));
 /* 1단계: 퀵메뉴 · 설정 · 후원 창 연결 — 게임이 이 브라우저에 저장한 값(localStorage aic.*)을 읽어 보여 준다. 3D 코드는 건드리지 않는다. */
 (() => {
   const D = document, E = (t, c, x) => { const n = D.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -71,7 +70,7 @@ let gameP; const gameSrc = () => gameP || (gameP = fetch('../index.html').then(r
     c.append(section('소문', list(memos.slice().reverse().map(m => (m.kind ? m.kind + ' · ' : '') + m.t), 'NPC에게 말을 걸면 들은 소문과 힌트가 적혀요.')));
     show('수첩', c);
   };
-  let cfgP; const halls = () => cfgP || (cfgP = gameSrc().then(t => { const m = t.match(/<script id="config">([\s\S]*?)<\/script>/); return new Function(m[1] + ';return CONFIG')().HALLS; }));
+  let cfgP; const halls = () => cfgP || (cfgP = fetch('../index.html').then(r => r.text()).then(t => { const m = t.match(/<script id="config">([\s\S]*?)<\/script>/); return new Function(m[1] + ';return CONFIG')().HALLS; }));
   const films = async () => {
     const c = stack(); show('상영작', c);
     try {
@@ -128,182 +127,5 @@ let gameP; const gameSrc = () => gameP || (gameP = fetch('../index.html').then(r
   wire();
   /* 창이 열려 있는 동안 해당 퀵메뉴 버튼 눌림 표시 */
   D.addEventListener('close', () => D.querySelectorAll('#ui545 .vc-dock .cine-hud-item').forEach(b => b.setAttribute('aria-pressed', 'false')), true);
-})();
-
-
-/* 2단계(NPC 대화): 게임 a83d975 기준 팝오버 대화(인사 → 대화하기 → 대화 이어가기 · 영화 · 패션 · 친구). 대사·인물 데이터는 게임 index.html 의 상수를 읽어 쓰고,
-   진행 기록은 게임과 같은 저장 키(aic.greeted · metday · greetday · friends · friendno · praised · favlooks · memos · cinefav · cinewish)에 쓴다. */
-(() => {
-  const D = document, E = (t, c, x) => { const n = D.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
-  const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-  const W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const pick = a => a[Math.random() * a.length | 0];
-  const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-
-  /* 게임 상수 읽기 */
-  const ev = (t, code) => { try { return new Function('S', 'with (S) { return ' + code + ' }')(new Proxy({}, { has: (_, k) => typeof k === 'string', get: (_, k) => k === Symbol.unscopables ? undefined : k in globalThis ? globalThis[k] : (lit(t, k) ?? 0) })); } catch (e) { return null; } };
-  const lit = (t, name) => {
-    const m = new RegExp('\\bconst ' + name + '\\s*=').exec(t); if (!m) return null;
-    let q = '', d = 0, start = -1; const v0 = m.index + m[0].length;
-    for (let i = v0; i < t.length; i++) {
-      const c = t[i], n = t[i + 1];
-      if (q) { if (c === '\\') i++; else if (c === q) q = ''; continue; }
-      if (c === '/' && n === '*') { i = t.indexOf('*/', i + 2) + 1; continue; }
-      if (c === '/' && n === '/') { i = t.indexOf('\n', i); continue; }
-      if (c === '"' || c === "'" || c === '`') { q = c; continue; }
-      if ('[{('.includes(c)) { if (d === 0) start = i; d++; }
-      else if (')]}'.includes(c)) { d--; if (d === 0) return ev(t, t.slice(start, i + 1)); }
-      else if (d === 0 && start < 0 && (c === ';' || c === ',')) return ev(t, t.slice(v0, i).replace(/\/\*[\s\S]*?\*\//g, ''));
-    }
-    return null;
-  };
-  let dataP;
-  const data = () => dataP || (dataP = gameSrc().then(t => {
-    const o = {}; for (const k of ['RUMORS', 'ODD_RUMORS', 'OWNER_RUMORS', 'THEATER_INFO', 'CHARINFO', 'QA408TALK', 'QA18_GIFT', 'LOOK', 'FILMS']) o[k] = lit(t, k);
-    return o;
-  }));
-  const FAV_KEYS = ['coat', 'open', 'shirt', 'pants', 'skirt', 'dress', 'legs', 'shoe', 'scarf', 'hat', 'hatc', 'tie', 'vest', 'apron', 'sweater', 'pat', 'dbl', 'btn', 'belt', 'bow', 'bib', 'pockets', 'dots', 'dressPat', 'skirtPat', 'pantsPat', 'tneck', 'fair', 'shear', 'nobtn', 'shoeStyle'];
-  const clothes = (G, n) => { const o = (G.LOOK && G.LOOK[n]) || {}, w = {}; FAV_KEYS.forEach(k => { if (o[k] != null) w[k] = o[k]; }); return w; };
-
-  /* 말풍선 · 알림 (월드 좌표 → 화면) */
-  const bubbles = [];
-  const say = (who, text, sec) => { const el = E('div', 'hint', text); el.style.display = 'block'; el.style.whiteSpace = 'normal'; el.style.maxWidth = '260px'; el.style.pointerEvents = 'none'; D.body.appendChild(el); bubbles.push({ who, el, until: performance.now() + (sec || 4) * 1000 }); };
-  const anchorOf = who => { const b = window.__box; if (who === 'me') return { x: b.pos.x, y: b.pos.y + 1.6, z: b.pos.z }; return { x: who.obj.position.x, y: who.top + .12, z: who.obj.position.z }; };
-  (function loop() {
-    requestAnimationFrame(loop); const now = performance.now();
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-      const b = bubbles[i]; if (now > b.until || !window.__box) { b.el.remove(); bubbles.splice(i, 1); continue; }
-      const [x, y] = window.__box.scr(anchorOf(b.who)); b.el.style.left = x + 'px'; b.el.style.top = (y - 18) + 'px';
-    }
-  })();
-  const toast = t => { const el = E('div', 'hint', t); Object.assign(el.style, { display: 'block', position: 'fixed', left: '50%', top: '84px', transform: 'translateX(-50%)', pointerEvents: 'none' }); D.body.appendChild(el); setTimeout(() => el.remove(), 3200); };
-
-  /* 만남 단계 · 친구 */
-  const friends = () => J('aic.friends', []), isFriend = n => friends().some(x => x && x.n === n);
-  const stage = n => { if (isFriend(n)) return 'friend'; const d = J('aic.metday', {})[n]; if (d) return d < today() ? 'known' : 'first'; return J('aic.greeted', []).includes(n) ? 'known' : 'first'; };
-  const temper = nm => { let h = 2166136261; for (const ch of String(nm || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return [.8, .5, .3][h % 3]; };
-  const NO = () => J('aic.friendno', {});
-  const chance = n => Math.min(1, temper(n) + .15 * ((NO()[n] || {}).n || 0));
-
-  /* 세션 */
-  let S = null; /* { g, step, film, busy, cf, token } */
-  const myName = () => (localStorage.getItem('aic.nick') || '').trim();
-  const sigOf = (G, n) => JSON.stringify(clothes(G, n));
-  const praised = (G, n) => { const r = J('aic.praised', {})[n]; return !!r && r === sigOf(G, n); };
-
-  const menuEl = () => D.getElementById('actorMenu');
-  const closeMenu = () => { const m = menuEl(); if (m) m.remove(); };
-  const bye = () => { closeMenu(); S = null; };
-  const choice = (a, label) => { const b = E('button', 'cine-npc-choice'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.dataset.a = a; b.dataset.role = a === 'bye' ? 'farewell' : 'standard'; const l = E('span', 'cine-choice-label'); l.append(E('span', 'cine-choice-text', label)); b.append(l); return b; };
-  const buttons = G => {
-    const g = S.g, n = g.name, st = stage(n), out = [];
-    if (n === '꽃 파는 소녀') { out.push(S.step <= 1 ? ['missionGreet', '인사하기'] : ['missionTalk', '대화하기']); out.push(['bye', '다음에 봐요']); return out; }
-    const friendBtn = st === 'known' && (NO()[n] || {}).day !== today() ? ['friend', '친구가 되고 싶어요'] : null, praise = praised(G, n) ? null : ['praise', '패션이 멋져요'];
-    const filmNow = S.step === 3 && S.film && st !== 'friend';
-    if (S.step <= 1) out.push(['greet', st === 'first' ? '인사하기' : '안부인사']);
-    else if (S.step === 2) {
-      out.push(['talk', '대화하기']);
-      if (st === 'friend') { if (G.FILMS) out.push(['filmHear', '《' + favFilm(G, n)[0] + '》에 대해 듣기']); } else out.push(['filmAsk', '어떤 영화를 좋아하세요?']);
-      if (praise) out.push(praise); if (friendBtn) out.push(friendBtn);
-    } else {
-      out.push([filmNow ? 'filmMore' : 'more', '대화 이어가기']);
-      if (S.step === 3 && st === 'friend') out.push(['secret', '비밀 이야기 하기']);
-      if (filmNow) out.push(['filmLike', '와 저도 정말 좋아해요'], ['filmWish', '저도 보고싶네요']);
-      if (praise) out.push(praise); if (friendBtn) out.push(friendBtn);
-    }
-    out.push(['bye', '다음에 봐요']); return out;
-  };
-  const render = async () => {
-    if (!S) return; const G = await data(); if (!S) return;
-    let m = menuEl(); if (!m) { m = E('div', 'cine-npc-menu'); m.id = 'actorMenu'; m.setAttribute('role', 'menu'); D.body.appendChild(m); }
-    m.dataset.dialogue = 'npc'; m.setAttribute('aria-label', S.g.name + '에게 대답하기'); m.replaceChildren(...buttons(G).map(([a, l]) => choice(a, l)));
-    m.onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) act(b.dataset.a); };
-    ['pointerdown', 'pointerup', 'click'].forEach(t => m.addEventListener(t, e => e.stopPropagation()));
-  };
-  const lock = () => { const m = menuEl(); if (m) m.querySelectorAll('button:not([data-a=bye])').forEach(b => { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }); };
-  const face = g => { if (!g.sit) g.obj.rotation.y = Math.atan2(window.__box.pos.x - g.obj.position.x, window.__box.pos.z - g.obj.position.z); };
-  /* 같은 세션일 때만 이어서 실행 */
-  const later = (ms, fn) => { const s = S; setTimeout(() => { if (S === s && s) fn(s); }, ms); };
-  const done = () => { if (S) { S.busy = false; render(); } };
-
-  const favFilm = (G, n) => { let h = 2166136261; for (const ch of String(n || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return G.FILMS[h % G.FILMS.length]; };
-  const items = s => String(s || '').split(/[,，、]\s*/).map(x => x.trim()).filter(Boolean);
-  const reason = f => { const [t, y, c, o, ch] = f, O = items(o), C = items(ch); const L = []; if (O[0]) L.push(O[0] + ' 장면이 아직도 눈에 선해요.'); if (C[0]) L.push(C[0] + (C[1] ? '와 ' + C[1] + '의 장면이 오래 남았어요.' : ' 장면이 오래 남았어요.')); L.push(y + '년 영화인데 지금 봐도 하나도 낡지 않았어요. 그게 늘 신기해요.'); L.push('처음 보고 극장을 나서서 한참을 걸었어요. 그런 영화는 흔하지 않거든요.'); return pick(L); };
-  const chatLine = (G, g) => {
-    const n = g.name, r = Math.random(), q = G.QA18_GIFT && G.QA18_GIFT[n];
-    if (q && q[1] && r < .2) return { t: q[1], kind: '힌트' };
-    const F = G.QA408TALK && G.QA408TALK[n]; if (F && r < .36) return { t: pick(F) };
-    if (r < .45) return { t: pick(Math.random() < .4 ? G.OWNER_RUMORS : G.ODD_RUMORS), kind: '소문' };
-    if (r < .6) return { t: pick(G.RUMORS), kind: '힌트' };
-    const info = (G.CHARINFO && G.CHARINFO[n]) || '', own = info.split(/(?<=[.!?])\s+/).filter(l => l && l.length > 6 && l !== info);
-    if (own.length && r < .88) return { t: pick(own) };
-    return { t: pick(G.THEATER_INFO), kind: '안내' };
-  };
-  const tell = (G, g, delay, then) => later(delay, () => {
-    if (!g.obj.visible) return; face(g); const L = chatLine(G, g), t = L.t; say(g, t, Math.max(6, Math.min(14, t.length / 8)));
-    if (L.kind === '소문' || L.kind === '힌트') { const M = J('aic.memos', []), nk = v => String(v || '').replace(/[\s.,!?…“”"']/g, ''); if (!M.some(x => nk(x.t) === nk(t))) { M.push({ t, kind: L.kind, from: g.name, at: Date.now() }); W('aic.memos', M.slice(-300)); setTimeout(() => toast(g.name + '에게 들은 ' + L.kind + (L.kind === '소문' ? '을' : '를') + ' 수첩에 적었어요'), 1200); } }
-    later(1200, then || done);
-  });
-  const award = (G, g, kind) => {
-    const f = S.cf && S.cf.f; if (!f) return; const key = kind === 'fav' ? 'aic.cinefav' : 'aic.cinewish', L = J(key, []);
-    if (L.some(x => x.n === f[0])) { toast('이미 모은 영화 카드예요'); return; }
-    L.push({ n: f[0], t: Date.now(), no: G.FILMS.indexOf(f) + 1, from: g.name, why: S.cf.why || '' }); W(key, L);
-    toast('수첩 「' + (kind === 'fav' ? '좋아하는 영화' : '보고 싶은 영화') + '」에 넣었어요');
-  };
-  const talk = (mine, npcFn, after) => { S.busy = true; lock(); say('me', mine, 2.6); later(1500, s => { face(s.g); const t = npcFn(s.g); if (t) say(s.g, t, Math.max(4, Math.min(12, t.length / 8))); try { after && after(s.g); } catch (e) { console.warn(e); } done(); }); };
-
-  const act = async a => {
-    if (!S || S.busy) return; const G = await data(), g = S.g, n = g.name, st = stage(n);
-    if (a === 'bye') { bye(); return; }
-    if (a === 'greet') {
-      S.busy = true; lock();
-      say('me', st === 'first' ? pick(['안녕하세요, 처음 뵙네요.', '안녕하세요! 여기 자주 오세요?', '안녕하세요, 오늘 처음 인사드려요.']) : st === 'known' ? pick(['안녕하세요, 또 뵙네요. 잘 지내셨어요?', '오늘도 오셨네요, 반가워요.', '또 만났네요! 요즘 어떻게 지내세요?']) : pick(['안녕! 잘 지냈어?', '반가워! 오늘도 왔구나.', '보고 싶었어!']), 2.8);
-      later(2000, s => {
-        face(g); const L = J('aic.greeted', []); if (!L.includes(n)) { L.push(n); W('aic.greeted', L); }
-        const M = J('aic.metday', {}); if (!M[n] && st === 'first') { M[n] = today(); W('aic.metday', M); } const Gd = J('aic.greetday', {}); Gd[n] = today(); W('aic.greetday', Gd);
-        const my = myName();
-        say(g, st === 'first' ? pick(['안녕하세요! 반가워요.', '반가워요! 어서 와요.', '안녕하세요, 좋은 하루예요.']) : st === 'known' ? pick(['어머, 또 만났네요! 잘 지냈어요.', '반가워요! 오늘도 극장에 오셨군요.', '네, 덕분에요. 다시 보니 좋네요.']) : pick([(my ? my + ', ' : '') + '왔구나! 보고 싶었어.', (my ? my + '! ' : '') + '오늘은 무슨 영화 볼 거야?', (my ? my + ', ' : '') + '반가워! 오늘 하루는 어땠어?']), 2.8);
-        s.step = 2; s.film = 0;
-        if (st === 'first' && G.CHARINFO && G.CHARINFO[n]) later(2600, () => { say(g, G.CHARINFO[n], Math.max(6, Math.min(14, G.CHARINFO[n].length / 8))); later(1200, done); }); else later(1200, done);
-      }); return;
-    }
-    if (a === 'missionGreet') { S.busy = true; lock(); say('me', pick(['안녕하세요!', '안녕하세요, 꽃이 참 예쁘네요.']), 2.4); later(1500, s => { face(g); say(g, pick(['안녕하세요! 꽃 사세요. 장미 한 송이면 마음을 전할 수 있어요.', '어서 와요! 오늘 아침에 들어온 꽃이에요. 소중한 사람에게 한 송이 어때요?', '반가워요. 향기로 알 수 있어요, 이 장미가 제일 싱싱해요. 하나 골라 보세요.']), 6); s.step = 2; later(1200, done); }); return; }
-    if (a === 'missionTalk') { const L = ['장미는 아침에 들여와요. 이슬이 마르기 전 향기가 제일 좋거든요.', '앞은 잘 안 보여도 손끝으로 알아요. 꽃잎이 단단한 게 싱싱한 꽃이에요.', '로비에 꽃을 기다리는 사람이 있대요. 장미 한 송이면 마음이 전해질 거예요.', '꽃다발은 특별한 날에, 한 송이는 수줍은 날에 어울려요.', '이 극장에선 꽃을 든 사람이 늘 누군가를 기다리고 있어요.']; S.busy = true; lock(); say('me', pick(['더 들려주세요.', '꽃 이야기 더 해 주세요.', '그래요?']), 2.2); later(1500, s => { face(g); g.flowerI = ((g.flowerI == null ? -1 : g.flowerI) + 1) % L.length; const t = L[g.flowerI]; say(g, t, Math.max(5, Math.min(12, t.length / 8))); later(1200, done); }); return; }
-    if (a === 'talk') { S.busy = true; lock(); say('me', pick(['이야기 나눠도 될까요?', '어떤 분인지 궁금해요.', '여기엔 어떻게 오셨어요?', '요즘 어떻게 지내세요?']), 2.4); S.step = 3; tell(G, g, 1500); return; }
-    if (a === 'more') { S.busy = true; lock(); S.step = 4; say('me', pick(['더 들려주세요.', '그래서요?', '또 어떤 이야기가 있어요?']), 2.2); tell(G, g, 900); return; }
-    if (a === 'secret') { S.busy = true; lock(); S.step = 4; say('me', '우리끼리만 아는 비밀 이야기 있어?', 2.4); later(1500, s => { face(g); const P = G.RUMORS, i = (g.secretI = (g.secretI == null ? Math.random() * P.length | 0 : g.secretI + 1) % P.length), t = '너한테만 말하는 건데… ' + P[i]; say(g, t, Math.max(6, Math.min(14, t.length / 8))); const M = J('aic.memos', []), nk = v => String(v || '').replace(/[\s.,!?…“”"']/g, ''); if (!M.some(x => nk(x.t) === nk(P[i]))) { M.push({ t: P[i], kind: '힌트', from: n, at: Date.now() }); W('aic.memos', M.slice(-300)); setTimeout(() => toast(n + '에게 들은 힌트를 수첩에 적었어요'), 1200); } later(1200, done); }); return; }
-    if (a === 'filmAsk') { S.step = 3; S.film = 1; talk('어떤 영화를 좋아하세요?', gg => { const f = favFilm(G, gg.name); S.cf = { step: 1, f }; return '저는 《' + f[0] + '》를 좋아해요. ' + f[1] + '년 영화예요.'; }); return; }
-    if (a === 'filmHear') { const f0 = favFilm(G, n); S.step = 3; S.film = 0; talk('《' + f0[0] + '》 이야기 들려주세요.', () => { S.cf = { step: 2, f: f0, why: reason(f0) }; return S.cf.why; }); return; }
-    if (a === 'filmMore') { S.step = 4; if (S.cf && S.cf.f) talk('더 들려주세요.', () => { S.cf.why = reason(S.cf.f); S.cf.step = 2; return S.cf.why; }); else act('more'); return; }
-    if (a === 'filmLike') { S.step = 4; talk('와, 그 영화 저도 좋아해요!', () => pick(['정말요? 반가워요! 우리 취향이 통했네요.', '그렇죠? 이 얘기를 할 사람이 생겨서 기뻐요.']), gg => { award(G, gg, 'fav'); S.cf = null; }); return; }
-    if (a === 'filmWish') { S.step = 4; talk('저도 보고 싶어요!', () => pick(['꼭 보세요! 보고 나서 이야기 나눠요.', '후회하지 않을 거예요. 다 보면 감상 들려줘요.']), gg => { award(G, gg, 'wish'); S.cf = null; }); return; }
-    if (a === 'praise') {
-      say('me', '패션이 멋져요 💖', 3);
-      const P = J('aic.praised', {}); P[n] = sigOf(G, n); W('aic.praised', P);
-      const F = J('aic.favlooks', []); if (!F.some(x => x.n === n)) { F.push({ n, o: clothes(G, n), t: Date.now() }); W('aic.favlooks', F); toast('이 패션을 캐릭터 설정에 찜해두었어요.'); }
-      later(1400, s => { face(g); say(g, pick(['고마워요! 오늘 옷은 직접 골랐어요.', '어머, 눈썰미가 좋으시네요. 아끼는 옷이에요.', '그렇게 말해 주니 기분이 좋아요!']), 4); render(); }); render(); return;
-    }
-    if (a === 'friend') {
-      S.busy = true; lock(); say('me', '저, 친구가 되고 싶어요!', 2.6);
-      later(1500, s => {
-        face(g);
-        if (Math.random() >= chance(n)) { const N = NO(), r = N[n] || { n: 0 }; r.n = (r.n || 0) + 1; r.day = today(); N[n] = r; W('aic.friendno', N); say(g, pick(['음… 우리 조금만 더 친해진 다음에요.', '아직은 조금 이른 것 같아요. 다음에 또 이야기해요.', '고마워요. 그래도 조금 더 알아가고 싶어요.']), 5); setTimeout(() => toast('조금 더 친해져야 친구가 될 수 있어요.'), 900); done(); return; }
-        say(g, pick(['좋아요! 이제 우리 친구예요.', '기다리고 있었어요. 앞으로 극장에서 자주 봐요!', '물론이죠. 다음 상영 때 같이 봐요.']), 5);
-        const L = friends(); if (!L.some(x => x.n === n)) { L.push({ n, t: Date.now() }); W('aic.friends', L); }
-        setTimeout(() => toast(n + '님과 친구가 되었어요 · 수첩 「친구」'), 900); done();
-      }); return;
-    }
-  };
-
-  /* NPC 누르기 → 다가가 팝오버 */
-  const startTalk = rec => {
-    if (S && S.g === rec) return; bye(); const B = window.__box, dx = B.pos.x - rec.obj.position.x, dz = B.pos.z - rec.obj.position.z, dd = Math.hypot(dx, dz) || 1;
-    S = { g: rec, step: J('aic.greetday', {})[rec.name] === today() ? 2 : 1, film: 0, busy: false, cf: null, t0: performance.now() };
-    const s = S, near = () => Math.hypot(B.pos.x - rec.obj.position.x, B.pos.z - rec.obj.position.z) < 2.2 && Math.abs(B.pos.y - rec.y) < 1.5;
-    if (!near()) B.setGoal(new THREE.Vector3(rec.obj.position.x + dx / dd * 1.1, rec.y, rec.obj.position.z + dz / dd * 1.1), true);
-    const iv = setInterval(() => { if (S !== s) { clearInterval(iv); return; } if (near()) { clearInterval(iv); face(rec); render(); } else if (performance.now() - s.t0 > 15000) { clearInterval(iv); S = null; } }, 200);
-  };
-  window.boxNpcTap = startTalk;
-  addEventListener('keydown', e => { if (e.key === 'Escape' && menuEl() && !D.querySelector('dialog[open]')) bye(); });
 })();
 

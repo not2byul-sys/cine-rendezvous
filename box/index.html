@@ -379,7 +379,6 @@ const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 const itemAt = e => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; return h && ITEMS.find(i => i.m === h.object) };
 function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
-  { const nr = !MOVING && window.boxNpcTap && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxNpcTap(nr); return } } /* NPC 누르기 = 대화(hud.js) */
   if (SIT && !MOVING) standUp(); /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && !MOVING && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }

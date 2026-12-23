@@ -1086,7 +1086,85 @@ function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, p
 
 window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 window.boxReady && boxReady(window.__box);
-(function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); RAW.tick(); srgbMaps(S); R.render(S, C) })();
+// Soft contact shading for both levels of the lobby. No shadow-map pass.
+const lobbyShade=(()=>{
+ const geo=new THREE.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2);
+ const limit=512,params=new THREE.InstancedBufferAttribute(new Float32Array(limit*4),4);
+ geo.setAttribute('shape',params);
+ const mat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`
+   attribute vec4 shape;
+   varying vec4 profile;
+   varying vec2 coord;
+   void main(){
+    profile=shape;coord=uv*2.-1.;
+    gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   varying vec4 profile;
+   varying vec2 coord;
+   void main(){
+    vec2 p=abs(coord);
+    float a;
+    if(profile.w>1.5){
+      a=pow(1.-smoothstep(.16,1.,p.y),2.)*(1.-smoothstep(.94,1.,p.x));
+    }else if(profile.w>.5){
+      a=1.-smoothstep(.04,1.,length(p));
+    }else{
+      vec2 q=max((p-profile.xy)/(1.-profile.xy),vec2(0.));
+      a=1.-smoothstep(0.,1.,length(q));
+    }
+    gl_FragColor=vec4(.066,.033,.019,a*profile.z);
+   }`
+ });
+ const layer=new THREE.InstancedMesh(geo,mat,limit),tmp=new THREE.Object3D();
+ layer.name='Lobby contact shadows';layer.frustumCulled=false;layer.renderOrder=1;layer.count=0;
+ layer.userData.deco=true;layer.raycast=()=>{};S.add(layer);
+ let n=0;
+ function spot(x,y,z,w,d,turn,kind,opacity,falloff){
+  if(n>=limit)return;
+  const u=w+falloff*2,v=d+falloff*2;
+  tmp.position.set(x,y+.015,z);tmp.rotation.y=turn;tmp.scale.set(u,1,v);tmp.updateMatrix();
+  layer.setMatrixAt(n,tmp.matrix);params.setXYZW(n++,w/u,d/v,opacity,kind)
+ }
+ function floorAt(x,z,y){
+  for(const id of ['lobby','balcony']){
+   const r=ROOM[id],b=r.rect;
+   if(Math.abs(y-r.floor)<.15&&x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3])return r.floor;
+  }
+  return null
+ }
+ function actor(o,y){
+  if(!o||!o.visible)return;
+  const {x,z}=o.position,h=floorAt(x,z,y);
+  if(h!==null)spot(x,h,z,.49,.33,0,1,.22,.18)
+ }
+ return function(){
+  layer.visible=Math.abs(pos.x)<10.4&&pos.z>=-3.6&&pos.z<22.4&&pos.y<8.8;
+  if(!layer.visible)return;
+  n=0;
+  for(const m of groups.wall){
+   const i=m.userData.info;
+   if(!m.visible||!['lobby','balcony'].includes(i.room))continue;
+   const y=ROOM[i.room].floor;
+   if(Math.abs(m.position.y-i.h/2-y)>.03)continue;
+   const len=Math.max(i.w,i.d);
+   spot(m.position.x,y,m.position.z,len+.05,.98,i.w>i.d?0:Math.PI/2,2,.17,0)
+  }
+  for(const {p,c,m} of ITEMS){
+   if(!m.visible||!['lobby','balcony'].includes(p.room)||c.wall||c.struct||c.stair||p.kind==='rug'||Math.abs(m.position.y-c.h/2-ROOM[p.room].floor)>.06)continue;
+   const round=c.shape==='cylinder'||/^(chair|table|plant|tree|floor_lamp)/.test(p.kind);
+   const k=/^(plant|tree|floor_lamp)/.test(p.kind)?.55:round?1.06:.92;
+   spot(m.position.x,ROOM[p.room].floor,m.position.z,c.w*k,c.d*k,m.rotation.y,round?1:0,round?.225:.17,round?.26:.29)
+  }
+  for(const npc of NPCS)if(!npc.sit)actor(npc.obj,npc.y);
+  if(!SIT)actor(P,pos.y);
+  layer.count=n;layer.instanceMatrix.needsUpdate=true;params.needsUpdate=true;
+ }
+})();
+
+(function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); RAW.tick(); lobbyShade(); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { console.error(e) });
 </script>
 <!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->

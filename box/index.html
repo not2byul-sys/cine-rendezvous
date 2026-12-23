@@ -221,19 +221,23 @@ function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
  const box=(p,m,x,y,w,h,t,d=0)=>mesh(p,new T.BoxGeometry(w,h,t),m,x,y,d);
  const panel=(p,x,y,w,h)=>mesh(p,new T.PlaneGeometry(w,h),pane,x,y,0);
  const frame=group(root,'Stonework'),fan=group(root,'Fanlight'),leaves=[];
+ const woodBand=oak.clone(),bandHeight=1.2;
+ function pier(x,w){
+  box(frame,woodBand,x,bandHeight/2,w,bandHeight,.44);
+  box(frame,stone,x,(Y+R+bandHeight)/2,w,Y+R-bandHeight,.44);
+ }
  box(frame,stone,0,(H+Y+R)/2,2*half,H-Y-R,.42);
  for(const s of [-1,1]){
-  const side=s<0?'Left':'Right',end=2.18,edge=half-.56,w=edge-end,c=s*(edge+end)/2,b=.61,h=Y+.56;
+  const side=s<0?'Left':'Right',end=2.18,edge=half-.56,w=edge-end,c=s*(edge+end)/2,b=bandHeight,h=Y+.56;
   const win=group(root,'Window'+side,c);
-  box(frame,stone,s*(half-.28), (Y+R)/2,.56,Y+R,.44);
-  box(frame,stone,s*(R+end)/2,(Y+R)/2,end-R,Y+R,.44);
+  pier(s*(half-.28),.56);
+  pier(s*(R+end)/2,end-R);
   box(frame,stone,c,(h+Y+R)/2,w,Y+R-h,.42);
   for(const j of [-1,1]){
    box(win,bronze,j*(w/2-.048),h/2,.096,h,.2);
    box(win,trim,j*(w/2+.055),h/2,.11,h,.12,.22)
   }
-  box(win,oak,0,b/2,w,b,.32);box(win,dark,0,b,w+.16,.095,.45);
-  for(let i=0;i<6;i++)box(win,dark,(i-2.5)*w/6,b/2,w/6-.08,b-.15,.035,.17);
+  box(frame,woodBand,c,b/2,w,b,.44);box(win,dark,0,b,w+.16,.065,.51);
   panel(win,0,(h+b)/2,w-.12,h-b);
   for(let i=-2;i<=2;i++)box(win,bronze,i*w/6,(h+b)/2,.048,h-b,.095);
   for(let i=1;i<3;i++)box(win,bronze,0,b+i*(Y-b)/3,w,.048,.095);
@@ -281,7 +285,21 @@ function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
   }
  }
  let phase=0,hold=0,manual=null;
- return {root,leaves,setOpen(value){manual=value},update(dt,p){
+ function dressFront(material,period,vCut){
+  // The entrance faces -Z. Match the lobby wall's world X and floor-relative Y.
+  for(const m of frame.children){
+   const lower=m.material===woodBand;
+   if(!lower && m.material!==stone)continue;
+   const {position:p,uv}=m.geometry.attributes;
+   for(let i=0;i<p.count;i++){
+    const y=p.getY(i)+m.position.y;
+    uv.setXY(i,-(p.getX(i)+m.position.x)/period,lower?y/bandHeight*vCut:.34+(y-bandHeight)/7.8*.64)
+   }
+   uv.needsUpdate=true;m.material=material;
+  }
+  woodBand.dispose()
+ }
+ return {root,leaves,dressFront,setOpen(value){manual=value},update(dt,p){
   if(p&&Math.abs(p.x)<1.95&&Math.abs(p.z-z)<2.65&&Math.abs(p.y)<1)hold=1.35;else hold=Math.max(0,hold-dt);
   phase=Math.max(0,Math.min(1,phase+dt*((manual??(hold>0))?1.12:-.84)));
   const angle=phase*phase*(3-2*phase)*1.45;
@@ -814,6 +832,7 @@ const shelfGot = fetch('models/game/props.json').then(r => r.json()).then(j => {
 /* 로비 벽 = 게임 벽 텍스처(크림 석고 + 마호가니 징두리)를 벽 상자에 입힘(모델링 없음). 징두리 높이 1.2m · 가로 한 장 = 4.3m×.875 */
 new THREE.TextureLoader().load('../assets/1965-shell/02-wall-cream-mahogany-512.png', tx => { tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
   const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .19 }), WH = 1.2, V = .305, T = 4.3 * .875;
+  rdvFront.dressFront(mat,T,V);
   (groups.wall || []).forEach(m => { const id = m.userData.info.room; if (id !== 'lobby' && id !== 'balcony') return; const { w, h, d } = m.userData.info, base = ROOM[id].floor, lo = m.position.y - h / 2, cut = base + WH, split = cut > lo + .01 && cut < lo + h - .01;
     const g = new THREE.BoxGeometry(w, h, d, 1, split ? 2 : 1, 1), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
     if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);

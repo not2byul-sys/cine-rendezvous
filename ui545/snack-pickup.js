@@ -3,11 +3,11 @@
 (function(root){
   'use strict';
   const PREP_SECONDS=Object.freeze({
-    espresso:10,creme:10,vinchaud:10,allonge:10,chocchaud:10,liegeois:10,crokm:10,
-    glacier:5,cone:5,eclair:5,cake:5,croi:5,cheese:5,popw:5,poprb:5,
-    rivoli:3,fruitc:3,bebert:3,lemon:3,reglisse:3,sucette:3,cacahuete:3,wine:3,wwine:3
+    /* 12/24 03:32 서인님: 최소 30초 · 오래 걸리는 것 5분. 적지 않은 것(포장 과자 · 병 음료)은 30초 */
+    espresso:60,cake:60,eclair:60,allonge:60,creme:120,citron_presse:180,chocchaud:180,liegeois:180,
+    croi:300,crokm:300,vinchaud:300
   });
-  const prepareSeconds=k=>PREP_SECONDS[k]??3;
+  const prepareSeconds=k=>PREP_SECONDS[k]??30;
   const AUTO_STORE_MS=60000;
   const COPY=Object.freeze({
     order:'주문하기',greeting:'어서오세요!\n어떤 걸로 드릴까요?',choose:'메뉴 선택',
@@ -77,8 +77,8 @@
         const remaining=Math.max(0,item.readyAt-now);
         const ratio=ready?1:Math.min(1,Math.max(0,1-remaining/duration));
         c.tile.style.setProperty('--cine-order-angle',ratio*360+'deg');
-        const label=ready?'완료':''/* 264(12/16 00:44 서인님): 준비하는 동안 남은 초 삭제 — 완료 칩만 */;
-        if(c.status.textContent!==label)c.status.textContent=label;c.status.hidden=!ready;
+        const label=ready?'완료':'';/* 12/24 03:32 서인님: 「완료」 글씨 삭제 — 화면 낭독용 이름에만 남김 */
+        c.status.hidden=true;
         const accessible=item.name+' · '+(label||'준비 중');
         if(c.tile.getAttribute('aria-label')!==accessible)c.tile.setAttribute('aria-label',accessible);
         c.root.dataset.ready=String(ready);

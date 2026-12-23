@@ -17,10 +17,13 @@
 }
 .cine-order-pickup__tile {
   position:relative; isolation:isolate; overflow:hidden; display:grid; place-items:center;
-  appearance:none; border:0; padding:0;
+  appearance:none; padding:0;
   width:var(--ds-dim-order-thumbnail); height:var(--ds-dim-order-thumbnail);
-  border-radius:50%; background:var(--ds-color-semantic-hud-feedback-surface);
-  box-shadow:var(--shadow-floating-soft); cursor:pointer;
+  /* 12/24 03:32 서인님: 배경 = HUD 버튼과 같은 리퀴드 글래스(icon-button.css 의 값 그대로) */
+  box-sizing:border-box; border:1px solid var(--ds-color-semantic-liquid-line);
+  border-radius:50%; background:var(--ds-color-semantic-liquid-surface);
+  -webkit-backdrop-filter:blur(calc(var(--effect-blur-18) / 2)); backdrop-filter:blur(calc(var(--effect-blur-18) / 2));
+  box-shadow:var(--shadow-floating-strong); cursor:pointer;
 }
 .cine-order-pickup__tile:disabled {cursor:default;}
 .cine-order-pickup__tile > img {
@@ -28,9 +31,8 @@
   object-fit:contain; pointer-events:none; user-select:none;
 }
 .cine-order-pickup__dim {display:none}
-/* 227(12/15 19:02 서인님): 준비 중 = 흰 바탕 위 흐린 흑백 이미지(뒷배경이 비치지 않게 · 블러 없음) — 비활성 슬롯과 같은 38% · 흑백 */
-.cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile {background:var(--ds-p-color-ffffff)}
-.cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile > img {filter:grayscale(1); opacity:calc(var(--opacity-action-disabled) / 100)}
+/* 227: 준비 중 = 흐린 흑백 이미지(비활성 슬롯과 같은 38%). 12/24 03:32: 흰 바탕 대신 완료와 같은 리퀴드 글래스 */
+.cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile > img {filter:grayscale(1)} /* 흐림은 누를 수 없는 버튼의 공통 불투명도가 이미 걸림(겹치면 안 보임) */
 .cine-order-pickup__status[hidden] {display:none}/* 264: 준비 중엔 상태 칩 없음(완료만) */
 .cine-order-pickup__status {
   /* 215(12/15 14:05 서인님 「브라운 캡슐 배경 안에 상태가 들어가야 보일 것 같아」): HUD 버튼과 같은 브라운 유리 캡슐(liquid surface + 블러) */

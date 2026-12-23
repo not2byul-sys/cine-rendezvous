@@ -1,7 +1,8 @@
 # /box/ 원본 목록 만들기 (B안 · 12/22 서인님)
 # 단위 1 = 1m, 캐릭터 1.40m. 층 높이 4.50m. 물건 크기 = 실제 제품 치수.
 # 기존 게임은 방 배치 · 물건 자리만 참고(게임 값 × 0.875 = m). 코드 · 판정 상자는 가져오지 않음.
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 K = .875
 r2 = lambda v: round(v, 3)
 OUT = os.path.join(os.path.dirname(__file__), 'world')
@@ -602,6 +603,47 @@ for p in P:
   if p["kind"] == "side_table_vase" and p["room"] == "lobby": p["kind"] = "pedestal"; p["z"] = 2.11
 move("plant_small_003", x=-9.7); move("plant_large_028", x=9.52, z=21.5); move("trash_bin_027", z=20.72); move("plant_large_012", x=-9.5, z=19.72)
 catalog["magazine_stand"] = C("간이책장", .5, 1.3, .3); on_wall("magazine_stand", "lobby", "-x", 13.55)   # 12/24 06:27 「로비 소파 옆」
+# ---------- 12/24 07:20 서인님 「카페랑 매점을 전체적으로 10%씩 키워줘」: 부스 · 진열품 · 직원 자리까지 ×1.1, 등(벽 쪽)은 그대로 두고 앞 · 양옆으로 커짐 ----------
+for _k in ("bar_cafe", "bar_snack"):
+  _c = catalog[_k]; _d0 = _c["d"]; _c.update({q: r2(_c[q] * 1.1) for q in "whd"})
+  for _a in _c["anchors"]: _a["p"] = [r2(v * 1.1) for v in _a["p"]]; _a["staff"] = [r2(v * 1.1) for v in _a["staff"]]
+  for p in P:
+    if p["kind"] == _k: p["x"] = r2(p["x"] - (_c["d"] - _d0) / 2)
+# ---------- 12/24 07:23 서인님 「모든 것의 사이즈 기준은 카페의자」 ----------
+# 카페 의자 = 실제 84cm · 장면 1.09 → 실제 치수로 만든 물건은 모두 ×1.3. 건물(문 · 계단 · 벽)과 부스류(카페 · 매점 = 07:20 지시 1.1배, 매표소 · 전화 박스 · 와인 바), 트리 · 원형 소파(게임 비율)는 그대로
+FCH = 1.3
+REAL = {"plant_small": (.7, 1.1, .7), "plant_large": (1.0, 1.7, 1.0), "sofa_chester3": (2.1, .78, .9), "sofa_chester1": (1.0, .78, .9), "table_coffee": (1.2, .45, .6), "rug": (2.8, .01, 4.2), "floor_lamp": (.56, 1.6, .56),
+  "table_cafe": (.6, .75, .6), "trash_bin": (.4, .7, .4), "pedestal": (.49, 1.1, .49), "poster_big": (1.0, 1.5, .04), "board": (1.0, 1.0, .06), "clock": (.8, .8, .06), "poster": (.69, 1.02, .04), "sofa_club": (.65, .80, .75), "tree_mini": (.7, 1.1, .7),
+  "bookcase": (1.2, 1.2, .35), "coat_stand": (.45, 1.8, .45), "umbrella_stand": (.25, .5, .25), "poster_small": (.54, .75, .03), "planter": (2.2, .75, .5), "side_table_vase": (.5, 1.1, .4), "table_lamp": (.3, .45, .3), "table_oval": (1.1, .45, 2.0),
+  "chair_lounge": (.70, .83, .80), "magazine_rack": (.9, 1.2, .35), "magazine_wall": (2.4, 1.8, .35), "magazine": (.3, .05, .22), "bookstand": (.8, 1.0, .3), "record_player": (1.4, .6, .5), "gallery": (2.0, 1.2, .05), "wall_lamp": (.53, .31, .30),
+  "chandelier": (.91, 1.12, .91), "chandelier_big": (1.3, 1.6, 1.3), "pendant_big": (.7, 1.6, .7), "pendant_bar_low": (.3, .8, .3), "sofa_out3": (2.1, .75, .85), "sofa_out2": (1.5, .75, .85), "chair_out": (.8, .75, .8), "olive_tree": (1.0, 2.2, 1.0), "topiary": (.6, .9, .6),
+  "table_low": (.7, .38, .7), "sofa_floor": (2.1, .6, .9), "pouf": (.55, .35, .55), "lantern": (.22, .4, .22), "firepit": (1.0, .45, 1.0), "table_high": (.6, 1.05, .6), "bar_stool": (.38, .75, .38), "table_set": (.5, .55, .5), "armchair_set": (.75, .8, .75),
+  "picture_light": (.5, .07, .14), "magazine_stand": (.5, 1.3, .3)}
+SCN = {"lobby", "balcony", "salon", "lounge", "rooftop"}                 # 상영관 · 아지트 · 영사실은 원래 게임 모양이라 제외
+old = {k: dict(w=v["w"], h=v["h"], d=v["d"]) for k, v in catalog.items()}
+_club = {k: C(catalog[k]["name"], old[k]["w"], old[k]["h"], old[k]["d"], catalog[k]["shape"], catalog[k]["col"], json.loads(json.dumps(catalog[k]["anchors"])), catalog[k]["wall"]) for k in REAL if any(p["kind"] == k and p["room"] not in SCN for p in P)}
+for k, v in _club.items():                                              # 같은 종류가 아지트 등에도 있으면 그쪽은 예전 크기를 따로 둠
+  catalog[k + "_raw"] = v
+  for p in P:
+    if p["kind"] == k and p["room"] not in SCN: p["kind"] = k + "_raw"
+for k, (w, h, d) in REAL.items():
+  c, o = catalog[k], old[k]; c.update(w=r2(w * FCH), h=r2(h * FCH), d=r2(d * FCH))
+  for a in c["anchors"]: a["p"] = [r2(a["p"][0] * c["w"] / o["w"]), r2(a["p"][1] * c["h"] / o["h"]), r2(a["p"][2] * c["d"] / o["d"])]
+for p in P:
+  if p["id"] in ("poster_420", "picture_light_421"): p["z"] = 15.72     # 커진 액자 3개 사이 간격
+  if p["id"] in ("poster_424", "picture_light_425"): p["z"] = 18.12
+  if p["id"] == "wall_lamp_038": p["z"] = 13.4                           # 커진 벽등이 트리에 묻히지 않게
+  if p["id"] in ("wall_lamp_035", "wall_lamp_036"): p["y"] = 2.6          # 단상 위 램프와 겹치지 않게
+import relayout; relayout.run(P, catalog, old, {r["id"]: r for r in rooms}, SCN)
+for p in P:                                                      # 3인 소파와 앞 탁자 사이 .76m(걸어 들어가 앉는 자리) · 1인 소파도 같이
+  if p["id"] in ("table_coffee_006", "table_coffee_278"):
+    q = next(q for q in P if q["id"] == {"table_coffee_006": "sofa_chester3_005", "table_coffee_278": "sofa_chester3_277"}[p["id"]]); nx = r2(q["x"] + catalog["sofa_chester3"]["d"] / 2 + .76 + catalog["table_coffee"]["d"] / 2); dx = nx - p["x"]; p["x"] = nx
+    if p["room"] == "lobby":
+      for m in P:
+        if m["id"] == "sofa_chester1_007": m["z"] = 14.8                       # 탁자 옆으로 드나드는 길 .75m
+        if m["id"] == "sofa_chester1_008": m["z"] = 19.04
+        if m["id"] == "plant_large_012": m["z"] = 20.3
+        if m["id"] in ("sofa_chester1_007", "sofa_chester1_008", "rug_009"): m["x"] = r2(m["x"] + dx * (1 if m["kind"] != "rug" else .6))
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

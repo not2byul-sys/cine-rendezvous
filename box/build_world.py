@@ -596,6 +596,11 @@ for p in P:
   if p["kind"] == "floor_lamp" and p["room"] == "salon" and p["z"] < -13: p["z"] = -13.85
 move("floor_lamp_285", z=_at["floor_lamp_285"]["z"] - .22)
 move("chair_lounge_347", x=2.7); move("chair_lounge_348", x=4.5)
+# ---------- 12/24 06:14 서인님 「로비 오브제 3D」 ----------
+catalog["pedestal"] = C("단상(1관 문 양옆)", .49, 1.1, .49); catalog["floor_lamp"].update(w=.56, d=.56)
+for p in P:
+  if p["kind"] == "side_table_vase" and p["room"] == "lobby": p["kind"] = "pedestal"; p["z"] = 2.11
+move("plant_small_003", x=-9.7); move("plant_large_028", x=9.52, z=21.5); move("trash_bin_027", z=20.72); move("plant_large_012", x=-9.5, z=19.72)
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

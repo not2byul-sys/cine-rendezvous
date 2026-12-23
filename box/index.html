@@ -854,12 +854,20 @@ const PI = Math.PI, SWAP = {
   booth_ticket: { glb: 'billetterie_v2', turn: PI }, tree_xmas: { prop: 'tree_xmas', file: 'tree', turn: PI / 2 }, sofa_round: { glb: 'borne', turn: 0 },
   wall_lamp: { glb: 'sconce', turn: PI, mount: 'wall' }, chandelier: { glb: 'chandelier', turn: 0, mount: 'ceil' }, chandelier_big: { glb: 'chandelier', turn: 0, mount: 'ceil' },
   sofa_chester3: { prop: 'sofa_chester3', turn: PI / 2 }, sofa_chester1: { prop: 'sofa_chester1', turn: 0 }, phone_booth: { prop: 'phone_booth', turn: PI / 2 },
-  chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI, stretch: true }, plant_large: { prop: 'plant_large', turn: 0 }, plant_small: { prop: 'plant_small', turn: 0 } };
+  chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI, stretch: true }, 
+  /* 12/24 06:14 서인님이 보낸 로비 오브제(box/models/lobby · 텍스처 JPEG 1024, 면 수 줄임). fit = 보이는 크기(잎은 충돌 상자보다 넓음) */
+  floor_lamp: { glb: 'box/models/lobby/floor_lamp', turn: 0 }, pedestal: { glb: 'box/models/lobby/pedestal', turn: 0 }, table_cafe: { glb: 'box/models/lobby/table_bistro', turn: 0, stretch: true }, table_set: { glb: 'box/models/lobby/table_bistro', turn: 0 },
+  plant_large: { glb: 'box/models/lobby/plant_palm', turn: 0, fit: { w: 1.25, h: 1.65, d: 1.25 } }, plant_small: { glb: 'box/models/lobby/plant_fiddle', turn: 0, fit: { w: .85, h: 1.1, d: .85 } } };
 const INFO = window.__swap = {};
 const note = (t, bad) => { if (bad) console.error(t) };
 const phong = new Map(), gameLook = root => { root.traverse(m => { if (!m.isMesh) return; const one = x => { if (!x.isMeshStandardMaterial) return x; if (!phong.has(x)) {  
       phong.set(x, new THREE.MeshPhongMaterial({ name: x.name, color: x.color, map: x.map, emissive: x.emissive, emissiveMap: x.emissiveMap, transparent: x.transparent, opacity: x.opacity, side: x.side, vertexColors: x.vertexColors, depthWrite: x.depthWrite, shininess: 14, specular: 0x222222 })) } return phong.get(x) }; m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material) }); return root };
-const glbCache = {}, loadGlb = n => glbCache[n] || (glbCache[n] = new Promise((ok, no) => GL.load(`../media/models/${n}.glb`, g => ok(gameLook(g.scene)), undefined, no)));
+/* 면 방향 값이 없는 GLB(로비 오브제): 같은 자리의 면끼리 각도 50° 안이면 부드럽게, 넘으면 모서리를 살려 계산 */
+const creaseNormals = root => { root.traverse(m => { if (!m.isMesh || m.geometry.attributes.normal) return; const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position, n = p.count, N = new Float32Array(n * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), M = new Map(), key = i => Math.round(p.getX(i) * 4e3) + ',' + Math.round(p.getY(i) * 4e3) + ',' + Math.round(p.getZ(i) * 4e3), fn = [], K = [];
+  for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); b.sub(a); c.sub(a); const q = b.clone().cross(c), l = q.length(); fn.push([q.x, q.y, q.z, l || 1e-9]); for (let k = 0; k < 3; k++) { const t = K[i + k] = key(i + k); if (!M.has(t)) M.set(t, []); M.get(t).push(i / 3) } }
+  for (let i = 0; i < n; i++) { const f = fn[i / 3 | 0]; let x = 0, y = 0, z = 0; M.get(K[i]).forEach(j => { const h = fn[j]; if ((f[0] * h[0] + f[1] * h[1] + f[2] * h[2]) / (f[3] * h[3]) > .64) { x += h[0]; y += h[1]; z += h[2] } }); const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); m.geometry = g }); return root };
+const glbCache = {}, loadGlb = n => glbCache[n] || (glbCache[n] = new Promise((ok, no) => GL.load(n.startsWith('box/') ? `../${n}.glb` : `../media/models/${n}.glb`, g => ok(gameLook(creaseNormals(g.scene))), undefined, no)));
 const clearBox = mat => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
 const tag = (o, info, host) => o.traverse(m => { if (m.isMesh) m.userData = { info, host } });
 const TPL = {};
@@ -872,7 +880,7 @@ DRESS = it => { const t = it.p.room === 'lobby' && TPL[it.p.kind]; if (!t) retur
 const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
     const src = def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
-    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, rotY: def.turn });
+    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...def.fit, rotY: def.turn });
     if (def.stretch) { const g = new THREE.Group(); g.add(fix); g.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); fix = g; size = new THREE.Vector3(c.w, c.h, c.d) } /* 너비 · 깊이 · 높이를 각각 상자에 맞춤(바닥 가운데 기준) */
     TPL[k] = { fix, size, def }; INFO[k] = { file: def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
     ITEMS.filter(i => i.p.kind === k).forEach(DRESS) } catch (e) { console.error(k, e); note(`✗ ${k} 게임 모델을 읽지 못함`, true) } })).then(() => { note(`✓ 로비 1층 게임 모델 ${Object.keys(INFO).length}종 교체`); loadDone.swap() });

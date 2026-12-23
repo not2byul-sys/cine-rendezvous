@@ -39,6 +39,9 @@
     Storage.prototype.setItem = function (k, v) { if (this === localStorage && k === OQ) { try { const L = JSON.parse(v); si.call(this, OQ, JSON.stringify(L.filter(o => !IS.has(o.k)))); si.call(this, BQ, JSON.stringify(L.filter(o => IS.has(o.k)))); return; } catch (e) {} } return si.apply(this, arguments); };
     Storage.prototype.getItem = function (k) { const v = gi.apply(this, arguments); if (this === localStorage && k === OQ) { try { return JSON.stringify(JSON.parse(v || '[]').concat(JSON.parse(gi.call(this, BQ) || '[]'))); } catch (e) {} } return v; }; }
   W.boxOrder = () => opanel('shop');
+  W.boxOrderCafe = () => opanel('cafe'); /* 카페 = 게임의 PANELS.cafe(opanel('cafe')) · 메뉴는 게임 MENU.cafe 그대로 */
+  W.boxCounterKind = k => k === 'bar_snack' || k === 'bar_cafe';
+  W.boxCounter = k => k === 'bar_snack' ? (W.boxOrder(), true) : k === 'bar_cafe' ? (W.boxOrderCafe(), true) : false;
   /* 씨네필 클럽(게임 4166 · 4172줄): 스낵바 = 게임 뷔페 탁자의 음식, 냉장고 = 게임 냉장고의 음료. 창 · 무료 · 5개 한도는 게임의 clubSelf 그대로 */
   W.boxSelf = kind => kind === 'fridge' ? clubSelf('냉장고', [...MENU.cbwine, ...MENU.cbcafe].filter(k => !FOOD.includes(k)).concat(OLD.filter(k => COLD.includes(k)))) : clubSelf('스낵바', FOOD.concat(OLD.filter(k => !COLD.includes(k))));
   W.boxSelfKind = p => !!p && p.room === 'club' && (p.kind === 'fridge' || p.kind === 'bar_self');

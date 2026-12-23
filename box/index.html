@@ -405,6 +405,7 @@ function tap(e) { if (FADING) return; if (!EDIT && window.boxCineTap && boxCineT
   if (SIT) standUp();
   { const nr = !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && bi.p.kind === 'booth_ticket' && window.boxBooth) { window.boxBooth(); return } } /* 매표소 누르기 = 게임 cineStaffTap('booth') (game_bridge.js) */
+  { const bi = ITEMS.find(i => i.m === h.object); if (!EDIT && bi && window.boxCounter && boxCounter(bi.p.kind)) return; } /* 매점 · 카페 카운터 누르기 = 주문 창(snack_menu.js) */
   { const bi = ITEMS.find(i => i.m === h.object); if (!EDIT && bi && window.boxSelfKind && boxSelfKind(bi.p)) { boxSelf(bi.p.kind); return } } /* 씨네필 클럽 냉장고 · 스낵바(snack_menu.js) */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
@@ -420,7 +421,7 @@ let curQ = 0, curE = null;
 function cursorAt(e) { if (e.pointerType !== 'mouse') return; curE = e; if (curQ) return; curQ = requestAnimationFrame(() => { curQ = 0; const e = curE, cv = R.domElement; let c = '';
   if (e.target === cv && !drag && !DRAG && !pinch && !FADING && !EDIT) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0], o = h && h.object;
     if (o) { const up = f => { for (let x = o; x; x = x.parent) if (f(x)) return true; return false }, am = AMESH.indexOf(o), it = ITEMS.find(i => i.m === o);
-      if (NPCS.some(n => up(x => x === n.obj)) || phoneBooth.over(o) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair || it.p.kind === 'booth_ticket' || (window.boxSelfKind && boxSelfKind(it.p)))) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
+      if (NPCS.some(n => up(x => x === n.obj)) || phoneBooth.over(o) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair || it.p.kind === 'booth_ticket' || (window.boxSelfKind && boxSelfKind(it.p)) || (window.boxCounterKind && boxCounterKind(it.p.kind)))) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
   cv.style.cursor = c }) }
 /* ⑥ 툴팁: 캔버스 위에서만(상단 버튼 · 메뉴 위는 무시), 지금 있는 공간(트인 이웃 방 포함) 안에 맞은 것만 */
 const inCurSpace = p => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return true; return camBoxes(r).some(([x0, x1, y0, y1, z0, z1]) => p.x >= x0 - .6 && p.x <= x1 + .6 && p.z >= z0 - .6 && p.z <= z1 + .6 && p.y >= y0 - 1 && p.y <= y1 + 1) };
@@ -639,7 +640,7 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   if (!SIT && !FADING) {
     DOORS.forEach(D => { if (Math.abs(me.y - D.y0) < 1.5) list.push({ x: D.g.position.x, y: D.y0 + 2.4, z: D.g.position.z, t: D.d.portal ? '들어가기' : '문' }) });
     WELLS.forEach(w => { if (Math.abs(me.y - w.y) < 1.5) list.push({ x: w.goal.x, y: w.y + 1.3, z: w.v.z0, t: '내려가기' }) });
-    ANCH.forEach(a => { if (a.base.startsWith('counter_')) list.push({ x: a.x, y: a.y + 1.4, z: a.z, t: '주문', fn: a.base === 'counter_snack' ? window.boxOrder : null }) }); /* 매점만 주문 창이 있음 */
+    ANCH.forEach(a => { if (a.base.startsWith('counter_')) list.push({ x: a.x, y: a.y + 1.4, z: a.z, t: '주문', fn: a.base === 'counter_snack' ? window.boxOrder : a.base === 'counter_cafe' ? window.boxOrderCafe : null }) }); /* 매점 · 카페 주문 창 */
     if (window.boxSelfKind) ITEMS.forEach(i => { if (boxSelfKind(i.p)) list.push({ x: i.p.x, y: i.m.position.y + i.c.h / 2 + .25, z: i.p.z, t: '꺼내 먹기', fn: () => boxSelf(i.p.kind) }) });
     const seats = ANCH.filter(a => a.base.startsWith('seat_') && Math.abs(a.y - me.y) < 1.2 && Math.hypot(a.x - me.x, a.z - me.z) < 1.5); const s = nearestSeat(seats, me); if (s) list.push({ x: s.x, y: s.y + .7, z: s.z, t: '앉기' });
     NPCS.forEach(n => list.push({ x: n.obj.position.x, y: n.top, z: n.obj.position.z, t: n.name })); /* 이름표 = 게임과 같은 자리: 머리 · 모자 꼭대기 바로 위(아랫변 기준) */

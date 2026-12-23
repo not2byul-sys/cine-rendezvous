@@ -249,8 +249,8 @@ const ground = (x, y, z) => { let g = -Infinity; rampY(x, z).forEach(v => { if (
 const pg = new THREE.CylinderGeometry(CR, CR, CH, 16), P = new THREE.Group(), PC = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0x888888 })); PC.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), LINE)); PC.position.y = CH / 2; P.add(PC); S.add(P);
 let ME = null; /* 유저 캐릭터(게임에서 뽑은 그대로) — 아래 「게임 인물」에서 채움 */
 const sp = anchorByName('spawn_entry'), pos = new THREE.Vector3(sp.x, sp.y, sp.z); let yaw = sp.face + Math.PI, pitch = .5, dist = 6; P.rotation.y = sp.face; /* 첫 화면은 게임처럼 뒷모습 */
-const K = {}; let MOVING = null;
-addEventListener('keydown', e => { K[e.key.toLowerCase()] = true; if (e.key === 'Escape') { MOVING = null; menu.style.display = 'none'; standUp() } }); addEventListener('keyup', e => { K[e.key.toLowerCase()] = false });
+const K = {};
+addEventListener('keydown', e => { K[e.key.toLowerCase()] = true; if (e.key === 'Escape') { standUp() } }); addEventListener('keyup', e => { K[e.key.toLowerCase()] = false });
 let goal = null, path = [], cool = 0, FADING = false, DEST = null, DEST_NEAR = false, replanT = 0, replanN = 0, SIT = null, SEATGO = null;
 
 /* 길찾기(0.25m 칸 A*, 층 차 0.5m 이내) */
@@ -356,12 +356,12 @@ function frame(dt) {
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip'); let drag = null, moved = 0;
 const pickables = () => { const o = []; S.traverse(m => { if (m.isMesh && m !== PC && !m.userData.isChar && !m.userData.deco && m !== TM.r1 && !(m.material && m.material.opacity < .5 && !m.userData.hit)) { for (let x = m; x; x = x.parent) if (!x.visible) return; o.push(m) } }); return o };
 /* ⑤ 터치: 한 손가락 = 회전 · 두 손가락 = 핀치 줌(회전 · 누르기 안 함) · 짧게 누르기 = 걷기/앉기 · 길게 누르기(0.55초)나 오른쪽 클릭 = 물건 메뉴 */
-const PTR = new Map(); let pinch = null, downT = 0;
-R.domElement.addEventListener('pointerdown', e => { if (FADING) return; PTR.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PTR.size >= 2) { const [a, b] = [...PTR.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist0: dist }; drag = null; return } drag = { x: e.clientX, y: e.clientY }; moved = 0; downT = performance.now() });
+const PTR = new Map(); let pinch = null;
+R.domElement.addEventListener('pointerdown', e => { if (FADING) return; PTR.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PTR.size >= 2) { const [a, b] = [...PTR.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist0: dist }; drag = null; return } drag = { x: e.clientX, y: e.clientY }; moved = 0 });
 const ptrEnd = e => { PTR.delete(e.pointerId); if (PTR.size < 2) pinch = null };
 addEventListener('pointercancel', e => { ptrEnd(e); drag = null });
 R.domElement.addEventListener('pointermove', e => { if (!PTR.has(e.pointerId)) return; PTR.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch && !HVIEW && PTR.size >= 2) { const [a, b] = [...PTR.values()], d = Math.hypot(a.x - b.x, a.y - b.y); dist = Math.max(1.5, Math.min(12, pinch.dist0 * pinch.d / Math.max(d, 1))) } });
-R.domElement.addEventListener('contextmenu', e => { e.preventDefault(); const it = itemAt(e); if (it) openMenu(it, e) });
+R.domElement.addEventListener('contextmenu', e => { e.preventDefault() });
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 /* 12/22 22:54 서인님 「이동을 드래그해서 조정」: 「이동」을 누른 뒤 물건(세트면 세트 전체)을 끌면 손가락/마우스를 따라 바닥 위에서 움직이고, 놓으면 그 자리에 둠. 끄는 동안 카메라는 돌지 않음 */
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), dragHit = new THREE.Vector3(); let DRAG = null;
@@ -376,7 +376,7 @@ const placeBad = (set, dx, dz) => { const ids = new Set(set.map(s => s.i)), bad 
     const me = { kind: cyl ? 'cyl' : 'box', x: nx, z: nz, w: i.c.w, d: i.c.d, rot };
     ITEMS.forEach(o => { if (ids.has(o) || !o.col || Math.abs(roomOf(o.p).floor - fl) > .3) return; if (mine.some(([px, pz]) => hitCol(o.col, px, pz, .01)) || fpPts(o.col.x, o.col.z, o.col.w, o.col.d, o.col.rot, o.col.kind === 'cyl').some(([px, pz]) => hitCol(me, px, pz, .01))) bad.push(o.c.name) }) });
   return [...new Set(bad)] };
-R.domElement.addEventListener('pointerdown', e => { if (FADING || e.button === 2) return; let it = MOVING, pending = false; if (!it && EDIT && PTR.size === 0) { it = itemAt(e); pending = true } if (!it || it.c.struct) return;
+R.domElement.addEventListener('pointerdown', e => { if (FADING || e.button === 2) return; let it = null, pending = false; if (EDIT && PTR.size === 0) { it = itemAt(e); pending = true } if (!it || it.c.struct) return;
   const wall = !!it.c.wall, y = wall ? it.m.position.y : roomOf(it.p).floor, p0 = floorPoint(e, y); if (!p0) return; const set = it.p.group ? ITEMS.filter(i => i.p.group === it.p.group) : [it];
   DRAG = { it, y, p0, wall, pending, sx: e.clientX, sy: e.clientY, dx: 0, dz: 0, set: set.map(i => ({ i, x: i.p.x, z: i.p.z, mat: i.m.material })) }; e.stopImmediatePropagation(); drag = null }, true);
 addEventListener('pointermove', e => { if (!DRAG) return; e.stopImmediatePropagation(); if (DRAG.pending && Math.hypot(e.clientX - DRAG.sx, e.clientY - DRAG.sy) < 6) return; DRAG.pending = false; const p = floorPoint(e, DRAG.y); if (!p) return; let dx = p.x - DRAG.p0.x, dz = p.z - DRAG.p0.z;
@@ -384,10 +384,10 @@ addEventListener('pointermove', e => { if (!DRAG) return; e.stopImmediatePropaga
   const bad = placeBad(DRAG.set, dx, dz); DRAG.set.forEach(({ i, x, z, mat }) => { i.m.position.x = x + dx; i.m.position.z = z + dz; if (mat.opacity !== 0) i.m.material = bad.length ? RED : mat }); DRAG.bad = bad;
   tip.textContent = bad.length ? '겹침: ' + bad.slice(0, 3).join(', ') : `${dx >= 0 ? '+' : ''}${dx.toFixed(2)}, ${dz >= 0 ? '+' : ''}${dz.toFixed(2)} m`; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px' }, true);
 addEventListener('pointerup', e => { if (!DRAG) return; const D = DRAG; DRAG = null; drag = null; e.stopImmediatePropagation(); tip.style.display = 'none'; D.set.forEach(({ i, x, z, mat }) => { i.m.position.x = x; i.m.position.z = z; i.m.material = mat });
-  if (D.pending) { if (!MOVING) openMenu(D.it, e); return } MOVING = null;
+  if (D.pending) return;
   if (D.bad && D.bad.length) { toast('겹쳐서 놓을 수 없어요 · 원래 자리로'); return } if (Math.hypot(D.dx, D.dz) < .01) return;
   moveSet(D.it, D.it.p.x + D.dx, roomOf(D.it.p).floor, D.it.p.z + D.dz) }, true);
-addEventListener('pointerup', e => { const wasPinch = !!pinch; ptrEnd(e); if (drag && moved < 6 && e.target === R.domElement && !wasPinch && !FADING) { if (performance.now() - downT > 550 && e.pointerType !== 'mouse') { const it = itemAt(e); if (it) openMenu(it, e); else tap(e) } else tap(e) } drag = null });
+addEventListener('pointerup', e => { const wasPinch = !!pinch; ptrEnd(e); if (drag && moved < 6 && e.target === R.domElement && !wasPinch && !FADING) tap(e); drag = null });
 addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } hover(e) });
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
@@ -398,13 +398,12 @@ const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 const itemAt = e => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; return h && ITEMS.find(i => i.m === h.object) };
 function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
-  if (SIT && !MOVING) standUp();
-  { const nr = !MOVING && !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
-  { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && !MOVING && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
+  if (SIT) standUp();
+  { const nr = !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
+  { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
-  { const w = !MOVING && WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
-  if (MOVING) { const it = MOVING; MOVING = null; moveSet(it, h.point.x, h.point.y, h.point.z); return }
-  const it = ITEMS.find(i => i.m === h.object); if (it && !it.c.stair) { openMenu(it, e); return } SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
+  { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
+  const it = ITEMS.find(i => i.m === h.object); if (it && !it.c.stair) return; SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
   const door = DOORS.find(D => D.ls.some(l => { for (let x = h.object; x; x = x.parent) if (x === l) return true; return false })); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
   /* 12/22 22:17 서인님 「계단을 터치하면 한번에 올라가게」: 계단 면 · 옆벽 · 난간을 누르면 누른 자리 대신 계단 반대쪽 끝 너머(0.8m)까지 한 번에 걸어감. 아래층에 있으면 위로, 위층에 있으면 아래로 */
   const sid = (h.object.userData.info || {}).stair, st = sid && W.stairs.find(s => s.id === sid);
@@ -414,13 +413,6 @@ function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.
 const inCurSpace = p => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return true; return camBoxes(r).some(([x0, x1, y0, y1, z0, z1]) => p.x >= x0 - .6 && p.x <= x1 + .6 && p.z >= z0 - .6 && p.z <= z1 + .6 && p.y >= y0 - 1 && p.y <= y1 + 1) };
 function hover(e) { if (e.target !== R.domElement || e.pointerType === 'touch') { tip.style.display = 'none'; return } mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false)).find(x => inCurSpace(x.point)), info = h && h.object.userData.info;
   if (!info) { tip.style.display = 'none'; return } tip.textContent = `${info.name}${info.w ? ` · ${(+info.w).toFixed(2)} × ${(+info.h).toFixed(2)} × ${(+info.d).toFixed(2)} m` : ''}`; tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px' }
-const menu = document.createElement('div'); menu.className = 'box'; menu.style.cssText += ';display:none;padding:6px;z-index:5'; document.body.appendChild(menu);
-function openMenu(it, e) { menu.innerHTML = ''; const t = document.createElement('div'); t.style.fontWeight = 600; t.textContent = it.c.name + (it.p.note ? ' · ' + it.p.note : ''); menu.appendChild(t);
-  const info = document.createElement('div'); info.style.display = 'none'; info.textContent = `가로 ${it.c.w} × 높이 ${it.c.h} × 깊이 ${it.c.d} m (실제 치수) · ${ROOM[it.p.room].name} · ${it.p.id}`; menu.appendChild(info);
-  const b = (txt, fn) => { const x = document.createElement('button'); x.textContent = txt; x.style.cssText = 'margin:4px 4px 0 0;padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer'; x.onclick = ev => { ev.stopPropagation(); fn() }; menu.appendChild(x) };
-  b('크기 확인', () => info.style.display = info.style.display === 'none' ? 'block' : 'none'); b('이동', () => { MOVING = it; menu.style.display = 'none'; toast('끌어서 옮기거나, 옮길 바닥 자리를 누르세요' + (it.p.group ? ' (세트 전체가 함께 움직임)' : '')) });
-  b('삭제', () => { removeItem(it); PL.splice(PL.indexOf(it.p), 1); save(); menu.style.display = 'none'; toast(it.c.name + ' 삭제') }); b('닫기', () => menu.style.display = 'none');
-  menu.style.left = Math.min(innerWidth - 220, e.clientX + 8) + 'px'; menu.style.top = Math.min(innerHeight - 120, e.clientY + 8) + 'px'; menu.style.display = 'block' }
 function rebuild(it) { removeItem(it); buildItem(it.p) }
 const save = () => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(PL)) } catch (e) {} ANCH = anchors(); drawAnchors() };
 
@@ -554,10 +546,10 @@ if (!MODELS.some(k => CAT[k] && CAT[k].struct && (CAT[k].struct.doors || []).inc
 const ui = document.getElementById('ui'), btn = (t, fn, on) => { const b = document.createElement('button'); b.textContent = t; if (on) b.className = 'on'; b.onclick = () => fn(b); ui.appendChild(b); return b };
 [['lobby', 'spawn_entry'], ['salon', 'portal_salon_view'], ['balcony', 'portal_balcony_from_hall2'], ['lounge', 'npc_spawn_lounge_1'], ['hall1', 'portal_hall1_in'], ['hall2', 'portal_hall2_in'], ['club', 'portal_club_in'], ['corridor', null], ['booth', 'portal_booth_in']].forEach(([id, a]) => btn(ROOM[id].name, () => { const r = ROOM[id], an = a && anchorByName(a); const w = waitRoom(id); if (w) { FADING = true; fade.style.transition = 'none'; fade.style.opacity = 1; fade.style.pointerEvents = 'auto'; w.then(() => { fade.textContent = ''; fade.style.opacity = 0; fade.style.pointerEvents = 'none'; FADING = false }) } SIT = null; SEATGO = null; DEST = null; pos.set(an ? an.x : (r.rect[0] + r.rect[1]) / 2, r.floor, an ? an.z : (r.rect[2] + r.rect[3]) / 2); goal = null; path = []; if (isHall(r) && an) { hallEntryCam(an.face); P.rotation.y = an.face } }));
 [['ceiling', '천장', true], ['wall', '벽', true], ['item', '물건', true], ['anchor', '표시점', false]].forEach(([k, t, on]) => { if (!on) (groups[k] || []).forEach(m => m.visible = false); btn(t, b => { const v = b.classList.toggle('on'); if (k === 'anchor') SHOW.anchor = v; (groups[k] || []).forEach(m => m.visible = v) }, on) });
-btn('배치 편집', b => { EDIT = b.classList.toggle('on'); MOVING = null; menu.style.display = 'none'; toast(EDIT ? '배치 편집: 물건을 끌어서 옮기세요(세트는 함께 · 빨강 = 겹침)' : '배치 편집 끔') });
+btn('배치 편집', b => { EDIT = b.classList.toggle('on'); toast(EDIT ? '배치 편집: 물건을 끌어서 옮기세요(세트는 함께 · 빨강 = 겹침)' : '배치 편집 끔') });
 btn('배치 목록 내보내기', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(PL, null, 0)], { type: 'application/json' })); a.download = 'placements.json'; a.click() });
 btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
-const help = document.createElement('div'); help.id = 'help'; help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px;max-width:calc(100% - 460px)'; help.textContent = '바닥 · 문 누르기 = 걷기 / 의자 · 소파 · 좌석 누르기 = 앉기(WASD · 방향키 · ESC · 바닥 누르기 = 일어서기) / 물건 누르기 · 오른쪽 클릭 · 길게 누르기 = 크기 확인 · 이동 · 삭제 / 드래그 회전 / 휠 · 두 손가락 확대';
+const help = document.createElement('div'); help.id = 'help'; help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px;max-width:calc(100% - 460px)'; help.textContent = '바닥 · 문 누르기 = 걷기 / 의자 · 소파 · 좌석 누르기 = 앉기(WASD · 방향키 · ESC · 바닥 누르기 = 일어서기) / 드래그 회전 / 휠 · 두 손가락 확대';
 document.getElementById('check').addEventListener('click', ev => ev.currentTarget.classList.toggle('open')); document.body.appendChild(help);
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
 
@@ -629,7 +621,7 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
     el.textContent = o.t; el.classList.toggle('tap', !!o.fn); el.onclick = o.fn || null; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
-window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 window.boxReady && boxReady(window.__box);
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });

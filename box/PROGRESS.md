@@ -42,3 +42,8 @@
   - 게임의 「앉아서 먹기」(qa263SitEat/tableSpot/goSpot, 5868~5888줄): 게임 자리(spot·SPOTS·NEARSP)에 묶여 있어 box 자리(goSit/SIT)와 맞지 않음. 방법 후보: 4단계에서 box 좌석 정보를 게임 spot 모양으로 감싸 주기. 게임에서도 「앉아서 먹기」 버튼은 12/22 05:12에 삭제돼 있고(hudUpd), 앉아서 먹는 건 이미 가진 간식을 차례로 먹는 sitEat뿐.
 - 게임과 다른 점: 머리 위 이름표의 간식 표시(qa100Tag)는 box에 플레이어 이름표가 없어 안 보임. 카메라 구도는 box 카메라 그대로(요청대로 불변).
 - 확인: check_layout narrow 2 / wall 0 / wallfloor 0, 1단계 메뉴(처음/구면/친구/영화) 게임과 차이 없음, 기존 창 6개·매점 주문·NPCS.filter 11·HELD.map 정상, JS 오류 0, API 0.
+
+## 가구 메뉴 제거 (3단계 전, 별도 커밋)
+- box/index.html: 메뉴 요소(menu)와 openMenu 함수 삭제. 호출 4곳 삭제 — contextmenu(오른쪽 클릭: 기본 메뉴만 막음), 길게 누르기(pointerup 안), 배치 편집 끌기 끝(D.pending), tap()의 가구 누르기(가구는 return = 아무 일 없음, 걷지 않음).
+- 메뉴 「이동」 전용이던 MOVING 변수와 그 분기, __box.startMove, 길게 누르기 판정용 downT, 도움말 문구(크기 확인·이동·삭제), Escape·배치 편집 버튼의 menu 줄 정리. 배치 편집(EDIT) 끌기 이동은 그대로(placements.json · EDIT_KEY 저장 건드리지 않음).
+- 확인: 1280x720 왼쪽·오른쪽 클릭 / 390x844 짧게·길게 누르기 — 트리·화분·매표소·매점 모두 메뉴 없음, 캐릭터 이동 없음, JS 오류 0. 소파 누르기 앉기·바닥 걷기·매점 주문·check_layout(narrow 2/wall 0/wallfloor 0) 정상.

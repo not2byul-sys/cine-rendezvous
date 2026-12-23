@@ -57,7 +57,9 @@ while (queue.length) { const n = queue.shift(); if (STOP.has(n)) continue; const
 const CINE = /^(\$\('(watch|snd|cyt|full)'\)\.onclick=|ytScript\.src=|document\.head\.appendChild\(ytScript\)|window\.onYouTubeIframeAPIReady=|\$\('ext'\)\.onclick=|document\.addEventListener\('fullscreenchange')/; for (const u of top) if (CINE.test(u.code) && !inc.has(u)) { inc.add(u); u.free.forEach(f => queue.push(f)) }
 while (queue.length) { const n = queue.shift(); if (STOP.has(n)) continue; const u = decl.get(n); if (!u || inc.has(u)) continue; inc.add(u); u.free.forEach(f => queue.push(f)) }
 const L = [...top.filter(u => inc.has(u)), ...nested].sort((a, b) => a.line - b.line);
-const fix = c => c.replace(/(['"`(])(\.\/)?(qa95_assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/')
+/* 12/24 04:02 서인님: 소문 · 힌트를 수첩에 적기와 「~ 수첩에 적었어요」 알림은 이번 버전에서 뺌(대사는 그대로) */
+const NOMEMO = /if\(L\.kind==='소문'\|\|L\.kind==='힌트'\)\{try\{[\s\S]*?\}catch\(e\)\{\}\}/;
+const fix = c => c.replace(NOMEMO, '').replace(/(['"`(])(\.\/)?(qa95_assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/')
   /* 회색 공간의 상영관은 휴대폰에서도 8줄 × 8석(배치 목록 그대로)이라 좌석표도 8 × 8 로 맞춤 */
   .replace("((typeof QA386M!=='undefined'&&QA386M)?'IJ':'')", "''").replace("SEATS_PER_SIDE=(typeof QA386M!=='undefined'&&QA386M)?3:4", 'SEATS_PER_SIDE=4');
 /* 게임에서 ui545 파일들이 끼어드는 줄 번호로 나눔(불러오는 순서 유지) */

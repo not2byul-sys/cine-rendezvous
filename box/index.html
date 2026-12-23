@@ -75,6 +75,35 @@ const W = await J('rooms.json'), CAT = await J('catalog.json'), ANC = await J('a
 let PL = await J('placements.json');
 const EDIT_KEY = 'box2.placements'; try { const s = JSON.parse(localStorage.getItem(EDIT_KEY)); if (Array.isArray(s)) PL = s } catch (e) {}
 const ROOM = Object.fromEntries(W.rooms.map(r => [r.id, r]));
+
+// Keep the salon opening, wall cutout and swinging leaves in sync with the street entrance.
+const salonOpening=W.doors.find(d=>d.id==='door_lobby_salon');
+salonOpening.w=2*1.45*Math.sqrt(1.3);
+salonOpening.h=3*Math.sqrt(1.3);
+const plaqueNames={sign_salon:'SALON',sign_salle1:'SALLE 1',sign_salle2:'SALLE 2'};
+CAT.sign_salle2={...CAT.sign_salle1,name:'간판 SALLE 2',model:'models/sign_salle2.glb'};
+for(const [kind,id] of [['sign_salon','door_lobby_salon'],['sign_salle1','door_lobby_hall1'],['sign_salle2','door_balcony_hall2']]){
+ const d=W.doors.find(v=>v.id===id),room=d.rooms[0];
+ const top=kind==='sign_salon'?d.h*(3.865-.012)/3.423:d.h+.406;
+ let p=PL.find(v=>v.kind===kind);
+ if(!p){p={kind,id:kind+'_mounted'};PL.push(p)}
+ Object.assign(p,{room,x:d.c,z:d.at+.128,rot:Math.PI,y:ROOM[room].floor+top+.14+CAT[kind].h/2});
+}
+function mountPlaque(mesh,label){
+ const c=document.createElement('canvas');c.width=780;c.height=192;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#371e1b';ctx.fillRect(0,0,780,192);
+ ctx.strokeStyle='#c8a26a';ctx.lineWidth=5;ctx.strokeRect(6,6,768,180);
+ ctx.lineWidth=1.8;ctx.strokeRect(16,16,748,160);
+ ctx.font='86px Georgia, serif';ctx.fillStyle='#f4dfae';ctx.textAlign='center';ctx.textBaseline='middle';
+ const chars=Array.from(label),gap=10;
+ let x=(780-chars.reduce((a,v)=>a+ctx.measureText(v).width,0)-(chars.length-1)*gap)/2;
+ for(const v of chars){const w=ctx.measureText(v).width;ctx.fillText(v,x+w/2,101);x+=w+gap}
+ const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+ mesh.material=new THREE.MeshPhongMaterial({color:0xa17b44,shininess:22});mesh.children[0].visible=false;
+ const front=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:tex}));
+ front.rotation.y=Math.PI;front.position.z=-.021;mesh.add(front);
+}
 const CH = W.character.height, CR = W.character.radius, SPEED = 3.0;
 
 /* ---------- 화면 기본(색 최소 · 기본 조명) ---------- */
@@ -207,6 +236,7 @@ function buildItem(p) { if (CAT[p.kind] && CAT[p.kind].struct) return null; /* �
   const m = addMesh(geo, c.tint ? new THREE.MeshLambertMaterial(/^(pendant|chandelier)/.test(p.kind) ? { color: c.tint, transparent: true, opacity: .5, depthWrite: false } /* 매달린 조명은 반투명(카메라 시야) */ : { color: c.tint }) : null, 'item', { name: c.name, w: c.w, h: c.h, d: c.d, p }); m.position.set(p.x, y0 + c.h / 2, p.z); m.rotation.y = p.rot || 0; PICK.push(m);
   const it = { p, c, m, col: null }; if (c.col) { it.col = { kind: c.shape === 'cylinder' ? 'cyl' : 'box', x: p.x, z: p.z, w: c.w, d: c.d, y0, y1: y0 + c.h, rot: p.rot || 0, id: 'col_' + p.id }; COL.push(it.col) }
   if(['entrance_main','window_front','window_top'].includes(p.kind)){m.material=new THREE.MeshBasicMaterial({visible:false});m.children.forEach(o=>o.visible=false)}
+  if(plaqueNames[p.kind])mountPlaque(m,plaqueNames[p.kind]);
   ITEMS.push(it); DRESS && DRESS(it); return it }
 PL.forEach(buildItem);
 // Three.js r128. Local +Z faces lobby. Units: metres.

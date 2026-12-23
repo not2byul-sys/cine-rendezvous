@@ -571,6 +571,31 @@ for p in P:
 put("table_projector", "club", 500, 3.85); put("table_club_snack", "club", 494.75, 3.76); on_wall("bookcase_club", "club", "-x", -3.24); put("globe_club", "club", 493.97, -2.32)   # 아지트 충돌(게임 자리)
 for x in (496.46, 503.54): put("lamp_club", "club", x, -3.15)
 for x in (492.63, 507.33): put("plant_club", "club", x, -6.15)
+# ---------- 12/24 05:57 서인님 「이전 게임의 크기로 늘려줘. 의자와 테이블 모두」 ----------
+# 예전 기준 = 실제 제품 치수(토넷 214 = 폭 43 · 높이 84cm)라 게임 의자(높이 1.16)가 72% 로 줄어 있었음 → 게임 실측 × 캐릭터 키 비율(1.40 / 1.49)
+FG = 1.40 / 1.49
+def game_size(k, w, h, d, seat_y=None):                       # w · h · d = 게임에서 잰 크기
+  c = catalog[k]; f = w * FG / c["w"]; oh = c["h"]; c.update(w=r2(w * FG), h=r2(h * FG), d=r2(d * FG))
+  for a in c["anchors"]:
+    if a["id"].startswith("seat_"): a["p"] = [r2(a["p"][0] * f), r2(a["p"][1] * c["h"] / oh if seat_y is None else seat_y), r2(a["p"][2] * f)]
+game_size("chair_thonet", .53, 1.16, .60); game_size("chair_lounge", .90, 1.13, .95)
+game_size("sofa_chester3", 2.58, .99, .94); game_size("sofa_chester1", 1.33, .99, .94); game_size("sofa_round", 1.99, 1.27, 1.99)
+game_size("armchair_set", .90, 1.13, .95); game_size("sofa_club", .73, .91, .80)
+game_size("table_cafe", .84, .80, .84); game_size("table_oval", 1.24, .57, 2.24); game_size("table_set", .70, .64, .70)
+_at = {p["id"]: p for p in P}
+def move(i, **kw): _at[i].update({k: r2(v) for k, v in kw.items()})
+for t in [p for p in P if p["kind"] == "table_cafe" and p["room"] in ("lobby", "balcony")]:    # 카페 좌석: 의자 간격도 게임과 같게(탁자 가운데에서 .84)
+  for c in P:
+    if c["kind"] == "chair_thonet" and c.get("group") == t.get("group"): move(c["id"], x=t["x"] + math.copysign(.84 * FG + .03, c["x"] - t["x"]))
+for c in P:                                                     # 로비 응접 좌석 2세트
+  if c["kind"] == "armchair_set": cx = math.copysign(2.86, c["x"]); move(c["id"], x=cx + math.copysign(.92, c["x"] - cx), z=9.5 + math.copysign(.47, c["z"] - 9.5))
+move("sofa_chester1_007", x=-8.4, z=15.3); move("sofa_chester1_008", x=-8.4, z=18.54); move("table_coffee_006", x=-8.4)
+for i, x in (("067", -1.95), ("068", -2.65), ("069", -3.35)): move("sofa_club_" + i, x=x, z=-2.95)
+move("chair_lounge_299", z=-13.12); move("chair_lounge_303", z=-13.12)
+for p in P:
+  if p["kind"] == "floor_lamp" and p["room"] == "salon" and p["z"] < -13: p["z"] = -13.85
+move("floor_lamp_285", z=_at["floor_lamp_285"]["z"] - .22)
+move("chair_lounge_347", x=2.7); move("chair_lounge_348", x=4.5)
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

@@ -34,33 +34,11 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
   canvas{touch-action:none}
-  #ui{position:fixed;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px)}
-  #ui button{padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer}
-  #ui button.on{background:#222;color:#fff}
-  .box{position:fixed;background:#fff;border:1px solid #999;padding:4px 8px}
-  #tip{pointer-events:none;display:none;white-space:nowrap}
-  #check{right:8px;bottom:8px;max-width:420px;max-height:40vh;overflow:auto}
-  #check .bad{color:#c00}
   html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .hint{bottom:auto!important;z-index:auto;position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
-  .hint.tap{pointer-events:auto;cursor:pointer;padding:8px 18px;border-radius:18px;font-size:14px} .hint.tap::before{content:'';position:absolute;inset:-8px}
-  /* 12/22 23:09 모바일 세로(390×844): 상단 버튼은 한 줄 가로 스크롤, 검사 창은 접어서 오른쪽 아래, 도움말 숨김 */
-  @media (max-width:600px){
-    #ui{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;top:calc(6px + env(safe-area-inset-top))}
-    #ui::-webkit-scrollbar{display:none}
-    #ui button{flex:0 0 auto;font-size:12px;padding:7px 9px}
-    #check{max-width:62vw;max-height:3.2em;font-size:11px;overflow:hidden;bottom:calc(8px + env(safe-area-inset-bottom))}
-    #check.open{max-height:40vh;overflow:auto}
-    #help{display:none}
-  }
-#ui { display: none !important }
-#tip,#help,#check{ display: none !important } /* 12/23 07:02 「이런거 다 삭제」 = 이름·크기 말풍선, 도움말 상자, 자동 검사 상자 */
+  .hint.tap.pbx{bottom:auto!important;position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:18px;padding:8px 18px;font-size:14px;cursor:pointer;white-space:nowrap} .hint.tap.pbx::before{content:'';position:absolute;inset:-8px} /* 공중전화에서 나가는 버튼(게임 기능) */
 </style>
 </head>
 <body>
-<div id="ui"></div>
-<div id="tip" class="box"></div>
-<div id="check" class="box"></div>
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/GLTFLoader.js"></script>
 <script src="models/cafe/glass.js"></script>
@@ -74,7 +52,7 @@
 const J = async f => (await fetch('world/' + f, { cache: 'no-store' })).json();
 const W = await J('rooms.json'), CAT = await J('catalog.json'), ANC = await J('anchors.json');
 let PL = await J('placements.json');
-const EDIT_KEY = 'box2.placements'; try { const s = JSON.parse(localStorage.getItem(EDIT_KEY)); if (Array.isArray(s)) PL = s } catch (e) {}
+/* 12/24 05:57 배치 편집 기능을 없애 저장된 옛 배치(box2.placements)는 읽지 않음 */
 const ROOM = Object.fromEntries(W.rooms.map(r => [r.id, r]));
 
 // Match the visible frame dimensions of Salle 1, including its cornice.
@@ -652,7 +630,7 @@ const CHECK_BAD = [];
   const seen = new Set(['lobby']), q = ['lobby']; while (q.length) (adj[q.shift()] || []).forEach(n => { if (!seen.has(n)) { seen.add(n); q.push(n) } });
   W.rooms.forEach(r => { if (!seen.has(r.id) && r.id !== 'corridor') bad.push(`로비에서 갈 수 없음: ${r.name}`) }); ok.push('방 연결(지하 복도는 게임에도 문 없음)');
   PL.forEach(p => { const r = ROOM[p.room], c = CAT[p.kind]; if (!r || !c) { bad.push(`방 · 종류 없음: ${p.id}`); return } if (!(p.x >= r.rect[0] - .3 && p.x <= r.rect[1] + .3 && p.z >= r.rect[2] - .3 && p.z <= r.rect[3] + .3)) bad.push(`방 밖에 놓임: ${p.id} (${c.name})`) }); ok.push('배치가 방 안');
-  const el = document.getElementById('check'); el.innerHTML = `<b>자동 검사</b> ${bad.length ? `<span class="bad">실패 ${bad.length}</span>` : '통과'}<br>` + (bad.length ? bad.map(t => `<div class="bad">✗ ${t}</div>`).join('') : ok.map(t => `✓ ${t}`).join('<br>')) })();
+  if (bad.length) console.warn('자동 검사 실패', bad); })();
 
 /* ---------- 충돌 · 바닥 ---------- */
 const hitCol = (c, x, z, r) => { if (c.kind === 'cyl') return Math.hypot(x - c.x, z - c.z) < c.w / 2 + r; const cs = Math.cos(-(c.rot || 0)), sn = Math.sin(-(c.rot || 0)), dx = x - c.x, dz = z - c.z, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; const qx = Math.max(-c.w / 2, Math.min(c.w / 2, lx)), qz = Math.max(-c.d / 2, Math.min(c.d / 2, lz)); return Math.hypot(lx - qx, lz - qz) < r };
@@ -738,12 +716,10 @@ const LOADS = {}, loadDone = {}, loadOf = k => LOADS[k] || (LOADS[k] = new Promi
 ['swap', 'shelf', 'booth', 'club', 'halls', 'salondoor', 'cast'].forEach(loadOf);
 const NEED = { lobby: ['swap', 'shelf', 'cast', 'salondoor'], salon: ['cast', 'salondoor'], balcony: ['cast'], lounge: ['cast'], rooftop: ['cast'], club: ['cast', 'shelf', 'club'], booth: ['booth'], hall1: ['halls', 'cast'], hall2: ['halls', 'cast'] };
 const waitRoom = id => { const need = (NEED[id] || []).filter(k => !LOADS[k].ready); if (!need.length) return null;
-  fade.style.display = 'flex'; fade.style.alignItems = fade.style.justifyContent = 'center'; fade.style.color = '#fff'; fade.style.font = '14px sans-serif'; fade.textContent = '불러오는 중…'; return Promise.race([Promise.all(need.map(k => LOADS[k])), new Promise(ok => setTimeout(ok, 20000))]) };
+  fade.style.display = 'flex'; fade.style.alignItems = fade.style.justifyContent = 'center'; fade.style.color = '#fff'; return Promise.race([Promise.all(need.map(k => LOADS[k])), new Promise(ok => setTimeout(ok, 20000))]) };
 const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none'; document.body.appendChild(fade);
-const toastEl = document.createElement('div'); toastEl.className = 'box'; toastEl.style.cssText += ';left:50%;top:48px;transform:translateX(-50%);display:none'; document.body.appendChild(toastEl);
-let tT = 0; const toast = t => { toastEl.textContent = t; toastEl.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => toastEl.style.display = 'none', 1400) };
 function portalGo(name) { const a = anchorByName(name); if (!a || FADING) return; if (window.boxGate && !boxGate(name)) { cool = 2.5; goal = null; path = []; DEST = null; return } /* 상영관 문 = 펀칭한 티켓(game_hall.js) */ FADING = true; goal = null; path = []; DEST = null; SEATGO = null; fade.style.pointerEvents = 'auto'; /* ④ 전환 중 입력 잠금: 검은 막이 누르기를 막고, 걷기 · 회전 · 키 입력도 무시 */ fade.style.transition = 'opacity .28s ease-in'; fade.style.opacity = 1;
-  setTimeout(() => { SIT = null; pos.set(a.x, a.y, a.z); yaw = a.face + Math.PI; cool = 1; const r = W.rooms.find(r => a.x >= r.rect[0] && a.x <= r.rect[1] && a.z >= r.rect[2] && a.z <= r.rect[3]); if (r) toast(r.name); if (isHall(r)) hallEntryCam(a.face); P.rotation.y = a.face; if (name === 'portal_lounge_in') { pitch = .5; dist = 4 } /* 올라오는 모션 없이 바로 3층 */ const open = () => { fade.textContent = ''; fade.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; setTimeout(() => { FADING = false; fade.style.pointerEvents = 'none' }, 220) })) };
+  setTimeout(() => { SIT = null; pos.set(a.x, a.y, a.z); yaw = a.face + Math.PI; cool = 1; const r = W.rooms.find(r => a.x >= r.rect[0] && a.x <= r.rect[1] && a.z >= r.rect[2] && a.z <= r.rect[3]); if (isHall(r)) hallEntryCam(a.face); P.rotation.y = a.face; if (name === 'portal_lounge_in') { pitch = .5; dist = 4 } /* 올라오는 모션 없이 바로 3층 */ const open = () => { fade.textContent = ''; fade.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = 'opacity .22s'; fade.style.opacity = 0; setTimeout(() => { FADING = false; fade.style.pointerEvents = 'none' }, 220) })) };
     const w = r && waitRoom(r.id); w ? w.then(open) : open() }, 290) }
 const clk = new THREE.Clock(), TM = { t: -1 };
 { const r1 = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); r1.rotation.x = -Math.PI / 2; r1.renderOrder = 3; r1.visible = false; S.add(r1); TM.r1 = r1 }
@@ -770,10 +746,10 @@ function frame(dt) {
   DOORS.forEach(D => { const near = Math.abs(pos.y - D.y0) < 1.5 && Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) < 2.3 ? 1 : 0; if (near && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 } D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a; if (D.slide) D.slide(D.sec) });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
   WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
-  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam(); hintFrame() }
+  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam() }
 
 /* ---------- 누르기: 바닥 · 문 = 걷기 · 물건 = 메뉴(크기 확인 · 이동 · 삭제) ---------- */
-const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip'); let drag = null, moved = 0;
+const rc = new THREE.Raycaster(), mv = new THREE.Vector2(); let drag = null, moved = 0;
 const pickables = () => { const o = []; S.traverse(m => { if (m.isMesh && m !== PC && !m.userData.isChar && !m.userData.deco && m !== TM.r1 && !(m.material && m.material.opacity < .5 && !m.userData.hit)) { for (let x = m; x; x = x.parent) if (!x.visible) return; o.push(m) } }); return o };
 /* ⑤ 터치: 한 손가락 = 회전 · 두 손가락 = 핀치 줌(회전 · 누르기 안 함) · 짧게 누르기 = 걷기/앉기 · 길게 누르기(0.55초)나 오른쪽 클릭 = 물건 메뉴 */
 const PTR = new Map(); let pinch = null;
@@ -783,47 +759,18 @@ addEventListener('pointercancel', e => { ptrEnd(e); drag = null });
 R.domElement.addEventListener('pointermove', e => { if (!PTR.has(e.pointerId)) return; PTR.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch && !HVIEW && PTR.size >= 2) { const [a, b] = [...PTR.values()], d = Math.hypot(a.x - b.x, a.y - b.y); dist = Math.max(1.5, Math.min(12, pinch.dist0 * pinch.d / Math.max(d, 1))) } });
 R.domElement.addEventListener('contextmenu', e => { e.preventDefault() });
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
-/* 12/22 22:54 서인님 「이동을 드래그해서 조정」: 「이동」을 누른 뒤 물건(세트면 세트 전체)을 끌면 손가락/마우스를 따라 바닥 위에서 움직이고, 놓으면 그 자리에 둠. 끄는 동안 카메라는 돌지 않음 */
-const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), dragHit = new THREE.Vector3(); let DRAG = null;
-const floorPoint = (e, y) => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); dragPlane.constant = -y; return rc.ray.intersectPlane(dragPlane, dragHit) ? dragHit.clone() : null };
-/* 12/23 00:00 서인님 「아이템들을 내가 드래그해서 배치를 조절」: 상단 「배치 편집」을 켜면 물건을 바로 끌어서 옮김(「이동」 없이).
-   세트는 함께 · 벽걸이는 벽을 따라서만 · 끄는 동안 다른 물건 · 벽과 겹치면 빨갛게, 그 자리에 놓으면 원래 자리로 돌아감. 짧게 누르기(끌지 않음) = 물건 메뉴. 놓은 자리는 이 브라우저에 저장 */
-let EDIT = false; const RED = new THREE.MeshLambertMaterial({ color: 0xe04848, transparent: true, opacity: .85 });
-const fpPts = (x, z, w, d, rot, cyl) => { const o = []; for (const a of [-.45, 0, .45]) for (const b of [-.45, 0, .45]) { if (cyl) { const ang = Math.atan2(b, a), rr = Math.hypot(a, b) > 0 ? w / 2 * .95 : 0; o.push([x + Math.cos(ang) * rr, z + Math.sin(ang) * rr]) } else { const lx = a * 2 * w / 2, lz = b * 2 * d / 2; o.push([x + lx * Math.cos(rot) + lz * Math.sin(rot), z - lx * Math.sin(rot) + lz * Math.cos(rot)]) } } return o };
-const placeBad = (set, dx, dz) => { const ids = new Set(set.map(s => s.i)), bad = [];
-  set.forEach(({ i, x, z }) => { if (i.c.wall || !i.c.col) return; const nx = x + dx, nz = z + dz, fl = roomOf(i.p).floor, rot = i.p.rot || 0, cyl = i.c.shape === 'cylinder', mine = fpPts(nx, nz, i.c.w, i.c.d, rot, cyl);
-    if (mine.some(([px, pz]) => !W.rooms.some(r => Math.abs(r.floor - fl) < .3 && px >= r.rect[0] + .1 && px <= r.rect[1] - .1 && pz >= r.rect[2] + .1 && pz <= r.rect[3] - .1))) bad.push('벽 밖');
-    const me = { kind: cyl ? 'cyl' : 'box', x: nx, z: nz, w: i.c.w, d: i.c.d, rot };
-    ITEMS.forEach(o => { if (ids.has(o) || !o.col || Math.abs(roomOf(o.p).floor - fl) > .3) return; if (mine.some(([px, pz]) => hitCol(o.col, px, pz, .01)) || fpPts(o.col.x, o.col.z, o.col.w, o.col.d, o.col.rot, o.col.kind === 'cyl').some(([px, pz]) => hitCol(me, px, pz, .01))) bad.push(o.c.name) }) });
-  return [...new Set(bad)] };
-R.domElement.addEventListener('pointerdown', e => { if (FADING || e.button === 2) return; let it = null, pending = false; if (EDIT && PTR.size === 0) { it = itemAt(e); pending = true } if (!it || it.c.struct) return;
-  const wall = !!it.c.wall, y = wall ? it.m.position.y : roomOf(it.p).floor, p0 = floorPoint(e, y); if (!p0) return; const set = it.p.group ? ITEMS.filter(i => i.p.group === it.p.group) : [it];
-  DRAG = { it, y, p0, wall, pending, sx: e.clientX, sy: e.clientY, dx: 0, dz: 0, set: set.map(i => ({ i, x: i.p.x, z: i.p.z, mat: i.m.material })) }; e.stopImmediatePropagation(); drag = null }, true);
-addEventListener('pointermove', e => { if (!DRAG) return; e.stopImmediatePropagation(); if (DRAG.pending && Math.hypot(e.clientX - DRAG.sx, e.clientY - DRAG.sy) < 6) return; DRAG.pending = false; const p = floorPoint(e, DRAG.y); if (!p) return; let dx = p.x - DRAG.p0.x, dz = p.z - DRAG.p0.z;
-  if (DRAG.wall) { const r = DRAG.it.p.rot || 0, ax = Math.cos(r), az = -Math.sin(r), t = dx * ax + dz * az; dx = ax * t; dz = az * t } DRAG.dx = dx; DRAG.dz = dz;
-  const bad = placeBad(DRAG.set, dx, dz); DRAG.set.forEach(({ i, x, z, mat }) => { i.m.position.x = x + dx; i.m.position.z = z + dz; if (mat.opacity !== 0) i.m.material = bad.length ? RED : mat }); DRAG.bad = bad;
-  tip.textContent = bad.length ? '겹침: ' + bad.slice(0, 3).join(', ') : `${dx >= 0 ? '+' : ''}${dx.toFixed(2)}, ${dz >= 0 ? '+' : ''}${dz.toFixed(2)} m`; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px' }, true);
-addEventListener('pointerup', e => { if (!DRAG) return; const D = DRAG; DRAG = null; drag = null; e.stopImmediatePropagation(); tip.style.display = 'none'; D.set.forEach(({ i, x, z, mat }) => { i.m.position.x = x; i.m.position.z = z; i.m.material = mat });
-  if (D.pending) return;
-  if (D.bad && D.bad.length) { toast('겹쳐서 놓을 수 없어요 · 원래 자리로'); return } if (Math.hypot(D.dx, D.dz) < .01) return;
-  moveSet(D.it, D.it.p.x + D.dx, roomOf(D.it.p).floor, D.it.p.z + D.dz) }, true);
 addEventListener('pointerup', e => { const wasPinch = !!pinch; ptrEnd(e); if (drag && moved < 6 && e.target === R.domElement && !wasPinch && !FADING) tap(e); drag = null });
-addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } hover(e); cursorAt(e) });
+addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } cursorAt(e) });
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
-const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +pz.toFixed(2) - it.p.z, r = W.rooms.find(r => px >= r.rect[0] && px <= r.rect[1] && pz >= r.rect[2] && pz <= r.rect[3] && Math.abs(r.floor - py) < .6);
-    /* 12/22 22:45 서인님 「의자 세트 같은 건 하나를 옮기면 같이 묶어서」: 같은 group 인 물건은 누른 물건과 같은 만큼 함께 옮김(서로 간격 · 방향 유지) */
-    const set = it.p.group ? ITEMS.filter(i => i.p.group === it.p.group) : [it];
-    set.forEach(i => { i.p.x = +(i.p.x + dx).toFixed(2); i.p.z = +(i.p.z + dz).toFixed(2); if (r) i.p.room = r.id; rebuild(i) }); save(); toast(set.length > 1 ? `${it.c.name} 외 ${set.length - 1}개 세트로 이동` : it.c.name + ' 이동'); };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
-const itemAt = e => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; return h && ITEMS.find(i => i.m === h.object) };
-function tap(e) { if (FADING) return; if (!EDIT && window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
-  if (!EDIT && !SIT && phoneBooth.tap(h)) return;
+function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
+  if (!SIT && phoneBooth.tap(h)) return;
   if (SIT) standUp();
-  { const nr = !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
+  { const nr = window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && bi.p.kind === 'booth_ticket' && window.boxBooth) { window.boxBooth(); return } } /* 매표소 누르기 = 게임 cineStaffTap('booth') (game_bridge.js) */
-  { const bi = ITEMS.find(i => i.m === h.object); if (!EDIT && bi && window.boxCounter && boxCounter(bi.p.kind)) return; } /* 매점 · 카페 카운터 누르기 = 주문 창(snack_menu.js) */
-  { const bi = ITEMS.find(i => i.m === h.object); if (!EDIT && bi && window.boxSelfKind && boxSelfKind(bi.p)) { boxSelf(bi.p.kind); return } } /* 씨네필 클럽 냉장고 · 스낵바(snack_menu.js) */
+  { const bi = ITEMS.find(i => i.m === h.object); if (bi && window.boxCounter && boxCounter(bi.p.kind)) return; } /* 매점 · 카페 카운터 누르기 = 주문 창(snack_menu.js) */
+  { const bi = ITEMS.find(i => i.m === h.object); if (bi && window.boxSelfKind && boxSelfKind(bi.p)) { boxSelf(bi.p.kind); return } } /* 씨네필 클럽 냉장고 · 스낵바(snack_menu.js) */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
   { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
@@ -836,16 +783,11 @@ function tap(e) { if (FADING) return; if (!EDIT && window.boxCineTap && boxCineT
 /* 마우스 손가락 모양(게임 index.html 2629~2631줄처럼 cv.style.cursor): tap() 이 반응하는 것만 — NPC · 앉을 소파/의자 · 문 · 계단. 마우스일 때만, 한 프레임에 한 번 */
 let curQ = 0, curE = null;
 function cursorAt(e) { if (e.pointerType !== 'mouse') return; curE = e; if (curQ) return; curQ = requestAnimationFrame(() => { curQ = 0; const e = curE, cv = R.domElement; let c = '';
-  if (e.target === cv && !drag && !DRAG && !pinch && !FADING && !EDIT) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0], o = h && h.object;
+  if (e.target === cv && !drag && !pinch && !FADING) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0], o = h && h.object;
     if (o) { const up = f => { for (let x = o; x; x = x.parent) if (f(x)) return true; return false }, am = AMESH.indexOf(o), it = ITEMS.find(i => i.m === o);
       if (NPCS.some(n => up(x => x === n.obj)) || phoneBooth.over(o) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair || it.p.kind === 'booth_ticket' || (window.boxSelfKind && boxSelfKind(it.p)) || (window.boxCounterKind && boxCounterKind(it.p.kind)))) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
   cv.style.cursor = c }) }
-/* ⑥ 툴팁: 캔버스 위에서만(상단 버튼 · 메뉴 위는 무시), 지금 있는 공간(트인 이웃 방 포함) 안에 맞은 것만 */
-const inCurSpace = p => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return true; return camBoxes(r).some(([x0, x1, y0, y1, z0, z1]) => p.x >= x0 - .6 && p.x <= x1 + .6 && p.z >= z0 - .6 && p.z <= z1 + .6 && p.y >= y0 - 1 && p.y <= y1 + 1) };
-function hover(e) { if (e.target !== R.domElement || e.pointerType === 'touch') { tip.style.display = 'none'; return } mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false)).find(x => inCurSpace(x.point)), info = h && h.object.userData.info;
-  if (!info) { tip.style.display = 'none'; return } tip.textContent = `${info.name}${info.w ? ` · ${(+info.w).toFixed(2)} × ${(+info.h).toFixed(2)} × ${(+info.d).toFixed(2)} m` : ''}`; tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px' }
-function rebuild(it) { removeItem(it); buildItem(it.p) }
-const save = () => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(PL)) } catch (e) {} ANCH = anchors(); drawAnchors() };
+
 
 /* ---------- 3D(GLB) 교체: models/index.json 에 적힌 models/<종류>.glb 를 불러와 박스 대신 표시
    12/22 21:48 서인님 지시 — 치수가 안 맞아도 튕기지 않음: ① 목록표(catalog) rotY 로 모델 앞뒤 방향만 맞춤(박스 앞 = −Z)
@@ -871,10 +813,10 @@ const swapStruct = (k, fix, cat) => { const st = cat.struct;
 /* 재질별 밝기 배율(필요한 모델만). 매점은 12/23 구운 텍스처 + 조명 영향 없는 재질로 바꿔 배율이 필요 없음 */
 const TONE = {};
 const tone = (k, o) => o.traverse(m => { const t = m.isMesh && TONE[k] && TONE[k][m.material.name]; if (t) m.material.color.setRGB(...t) });
-MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); tone(k, gl.scene); applyGlass(gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat), el = document.getElementById('check');
+MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); tone(k, gl.scene); applyGlass(gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat);
   if (cat.struct) { swapStruct(k, fix, cat); el.innerHTML += `<div>✓ ${k}.glb 구조물 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d})</div>`; return }
   ITEMS.filter(i => i.p.kind === k).forEach(i => { const m = fix.clone(); m.position.set(i.p.x, itemY(i.p), i.p.z); m.rotation.y = i.p.rot || 0; S.add(m); i.m.material = clearBox(); /* 투명 상자가 깊이를 남기면 그 뒤의 유리가 안 그려짐 */ i.m.children[0].visible = false });
-  el.innerHTML += `<div>✓ ${k}.glb 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d}) · rotY ${cat.rotY || 0}</div>` }, undefined, () => { document.getElementById('check').innerHTML += `<div class="bad">✗ ${k}.glb 파일을 읽지 못함</div>` }) }));
+  }, undefined, () => console.error(k + '.glb 파일을 읽지 못함')) }));
 window.__fitGLB = fitGLB;
 
 /* ---------- 게임 모델 선교체(로비 1층 · 12/23 03:40 서인님) — 보이는 모양만 교체. 박스는 투명하게 남아 충돌 · 길찾기 · 표시점 · 카메라는 그대로
@@ -886,7 +828,7 @@ const PI = Math.PI, SWAP = {
   sofa_chester3: { prop: 'sofa_chester3', turn: PI / 2 }, sofa_chester1: { prop: 'sofa_chester1', turn: 0 }, phone_booth: { prop: 'phone_booth', turn: PI / 2 },
   chair_thonet: { prop: 'chair_thonet', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI, stretch: true }, plant_large: { prop: 'plant_large', turn: 0 }, plant_small: { prop: 'plant_small', turn: 0 } };
 const INFO = window.__swap = {};
-const note = (t, bad) => document.getElementById('check').insertAdjacentHTML('beforeend', `<div${bad ? ' class="bad"' : ''}>${t}</div>`);
+const note = (t, bad) => { if (bad) console.error(t) };
 const phong = new Map(), gameLook = root => { root.traverse(m => { if (!m.isMesh) return; const one = x => { if (!x.isMeshStandardMaterial) return x; if (!phong.has(x)) {  
       phong.set(x, new THREE.MeshPhongMaterial({ name: x.name, color: x.color, map: x.map, emissive: x.emissive, emissiveMap: x.emissiveMap, transparent: x.transparent, opacity: x.opacity, side: x.side, vertexColors: x.vertexColors, depthWrite: x.depthWrite, shininess: 14, specular: 0x222222 })) } return phong.get(x) }; m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material) }); return root };
 const glbCache = {}, loadGlb = n => glbCache[n] || (glbCache[n] = new Promise((ok, no) => GL.load(`../media/models/${n}.glb`, g => ok(gameLook(g.scene)), undefined, no)));
@@ -992,15 +934,7 @@ if (!MODELS.some(k => CAT[k] && CAT[k].struct && (CAT[k].struct.doors || []).inc
   const fs = fb.getSize(new THREE.Vector3()); INFO.salon_door = { file: 'media/models/salon_door.glb', leaves: [D.d.w, D.d.h, +(Math.max(vbox(L).max.z - vbox(L).min.z) * sz).toFixed(2)], frame: [fs.x * sx, fs.y * sy, fs.z * f.scale.z].map(v => +v.toFixed(2)), scale: [sx, sy, sz].map(v => +v.toFixed(3)) };
   note('✓ 살롱 문 교체'); loadDone.salondoor() }).catch(e => { console.error(e); note('✗ 살롱 문을 읽지 못함', true) });
 
-/* ---------- 버튼 ---------- */
-const ui = document.getElementById('ui'), btn = (t, fn, on) => { const b = document.createElement('button'); b.textContent = t; if (on) b.className = 'on'; b.onclick = () => fn(b); ui.appendChild(b); return b };
-[['lobby', 'spawn_entry'], ['salon', 'portal_salon_view'], ['balcony', 'portal_balcony_from_hall2'], ['lounge', 'npc_spawn_lounge_1'], ['hall1', 'portal_hall1_in'], ['hall2', 'portal_hall2_in'], ['club', 'portal_club_in'], ['corridor', null], ['booth', 'portal_booth_in']].forEach(([id, a]) => btn(ROOM[id].name, () => { const r = ROOM[id], an = a && anchorByName(a); const w = waitRoom(id); if (w) { FADING = true; fade.style.transition = 'none'; fade.style.opacity = 1; fade.style.pointerEvents = 'auto'; w.then(() => { fade.textContent = ''; fade.style.opacity = 0; fade.style.pointerEvents = 'none'; FADING = false }) } SIT = null; SEATGO = null; DEST = null; pos.set(an ? an.x : (r.rect[0] + r.rect[1]) / 2, r.floor, an ? an.z : (r.rect[2] + r.rect[3]) / 2); goal = null; path = []; if (isHall(r) && an) { hallEntryCam(an.face); P.rotation.y = an.face } }));
-[['ceiling', '천장', true], ['wall', '벽', true], ['item', '물건', true], ['anchor', '표시점', false]].forEach(([k, t, on]) => { if (!on) (groups[k] || []).forEach(m => m.visible = false); btn(t, b => { const v = b.classList.toggle('on'); if (k === 'anchor') SHOW.anchor = v; (groups[k] || []).forEach(m => m.visible = v) }, on) });
-btn('배치 편집', b => { EDIT = b.classList.toggle('on'); toast(EDIT ? '배치 편집: 물건을 끌어서 옮기세요(세트는 함께 · 빨강 = 겹침)' : '배치 편집 끔') });
-btn('배치 목록 내보내기', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(PL, null, 0)], { type: 'application/json' })); a.download = 'placements.json'; a.click() });
-btn('편집 되돌리기', () => { if (confirm('이동 · 삭제한 것을 원본 목록대로 되돌릴까요?')) { localStorage.removeItem(EDIT_KEY); location.reload() } });
-const help = document.createElement('div'); help.id = 'help'; help.className = 'box'; help.style.cssText += ';left:8px;bottom:8px;max-width:calc(100% - 460px)'; help.textContent = '바닥 · 문 누르기 = 걷기 / 의자 · 소파 · 좌석 누르기 = 앉기(WASD · 방향키 · ESC · 바닥 누르기 = 일어서기) / 드래그 회전 / 휠 · 두 손가락 확대';
-document.getElementById('check').addEventListener('click', ev => ev.currentTarget.classList.toggle('open')); document.body.appendChild(help);
+(groups.anchor || []).forEach(m => m.visible = false); /* 회색박스 때의 버튼 · 도움말 · 검사 상자 · 물건 이름표 · 토스트 · 배치 편집은 12/24 05:57 모두 지움 */
 addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
 
 /* ===================== 12/22 23:09 서인님 「동선 · 카메라 · 조작감 테스트 환경」 ===================== */
@@ -1009,17 +943,18 @@ addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.update
    지금 캐릭터는 굽힘 없는 한 덩어리라 앉으면 엉덩이 높이를 자리 높이에 맞춰 몸 전체를 내림(임시) */
 const seatsOf = it => it ? ANCH.filter(a => a.of === it && a.base.startsWith('seat_')) : [];
 const nearestSeat = (list, p) => list.filter((a, i, all) => !TAKEN.has(a.name) || all.every(b => TAKEN.has(b.name))).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
-const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; const k = a.back ? -.6 : .6; /* back = 바 스툴: 뒤에서 앉음 */ return new THREE.Vector3(a.x - Math.sin(f) * k, fl, a.z - Math.cos(f) * k) };
+const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; const k = a.back ? -.6 : .6; /* back = 바 스툴: 뒤에서 앉음 */ const at = (g, b) => new THREE.Vector3(a.x - Math.sin(f) * g + Math.cos(f) * b, fl, a.z - Math.cos(f) * g - Math.sin(f) * b), w = a.of.c.w / 2 + .26;
+  /* 카페 의자처럼 앞이 탁자로 막혀 있으면 옆 → 뒤에서 앉음 */ return [at(k, 0), at(k + Math.sign(k) * .08, 0), at(k + Math.sign(k) * .16, 0), at(.1, w), at(.1, -w), at(-k - .1, 0)].find(v => !blockedBy(COL, v.x, v.y + .02, v.z)) || at(k, 0) };
 const HIP = .45 * CH;
-function goSit(a) { if (!a) return; if (TAKEN.has(a.name)) { toast('이미 누가 앉아 있어요'); return } if (SIT) standUp(); const s = seatStand(a); path = findPath(pos, s, false); goal = path.length ? path.shift() : null; DEST = s; DEST_NEAR = false; replanN = 0; SEATGO = a;
-  if (!goal && Math.hypot(s.x - pos.x, s.z - pos.z) > .45) { SEATGO = null; DEST = null; toast('그 자리로 가는 길이 없음') } else tapMark(s) }
+function goSit(a) { if (!a) return; if (TAKEN.has(a.name)) return; if (SIT) standUp(); const s = seatStand(a); path = findPath(pos, s, false); goal = path.length ? path.shift() : null; DEST = s; DEST_NEAR = false; replanN = 0; SEATGO = a;
+  if (!goal && Math.hypot(s.x - pos.x, s.z - pos.z) > .45) { SEATGO = null; DEST = null } else tapMark(s) }
 /* 소파에 앉기 = 게임 sit() 식: 엉덩이 = 쿠션 윗면 - .45×키비율 + .012, 앞끝이 멀면 (앞끝 - .30×키비율)만큼 앞으로. 쿠션 높이 · 앞끝은 교체한 모델을 위에서 광선으로 잼 */
 function sofaSeat(a, sc) { if (!/^sofa_/.test(a.of.p.kind) || !TPL[a.of.p.kind]) return null; const yaw = a.face + Math.PI, fx = Math.sin(yaw), fz = Math.cos(yaw), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), floor = roomOf(a.of.p).floor;
   a.of.m.updateMatrixWorld(true); const top = d => { ray.set(new THREE.Vector3(a.x + fx * d, floor + .75, a.z + fz * d), down); const h = ray.intersectObjects(a.of.m.children, true).find(h => h.object.isMesh && h.object.visible); return h ? h.point.y - floor : 0 };
   const height = top(0); if (height < .2) return null; let front = 0; while (front < .6 && top(front + .02) > height - .08) front += .02;
   const f = Math.max(0, front - .30 * sc); return { x: a.x + fx * f, y: floor + height - .45 * sc + .012, z: a.z + fz * f, height, front } }
 function sitDown(a) { const cine = a.of.p.kind === 'seat_cinema'; const q = ME && sofaSeat(a, ME.s); SIT = { a, stand: new THREE.Vector3(pos.x, pos.y, pos.z), seat: q ? new THREE.Vector3(q.x, q.y + ME.foot, q.z) : new THREE.Vector3(a.x, Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * (ME ? ME.s : CH)), a.z), k: 0, dir: 1, cam: { pitch, dist } };
-  P.rotation.y = a.face + Math.PI; pitch = cine ? .12 : .4; dist = cine ? 4.2 * KS : 3.7 * KS; if (!cine) toast(a.of.c.name + ' · 앉음') }
+  P.rotation.y = a.face + Math.PI; pitch = cine ? .12 : .4; dist = cine ? 4.2 * KS : 3.7 * KS; }
 function standUp() { if (!SIT || SIT.dir < 0) return; SIT.dir = -1; pitch = SIT.cam.pitch; dist = SIT.cam.dist }
 function sitFrame(dt) { if (!SIT) return; if (SIT.dir > 0 && !HVIEW && (K.w || K.a || K.s || K.d || K.arrowup || K.arrowdown || K.arrowleft || K.arrowright)) standUp();
   SIT.k = Math.max(0, Math.min(1, SIT.k + SIT.dir * dt / (SIT.dir > 0 ? .35 : .3))); const e = SIT.k * SIT.k * (3 - 2 * SIT.k); P.position.lerpVectors(SIT.stand, SIT.seat, e);
@@ -1069,19 +1004,10 @@ function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, p
   if (d > 1e-4 && d < .5 && !SIT) { ME.blend = Math.min(1, ME.blend + dt * 5); ME.stride += d / ME.s * (6 / 3.4) } else ME.blend = Math.max(0, ME.blend - dt * 8);
   const sw = Math.sin(ME.stride) * .45 * ME.blend; ME.legs[0].rotation.x = sw; ME.legs[1].rotation.x = -sw; ME.arms[0].rotation.x = -sw * .7; ME.arms[1].rotation.x = sw * .7 }
 
-/* ④ 근접 유도 표시: 문 · 카운터 · 좌석 · NPC 가 1.5m 안이면 머리 위에 작은 표시(가까운 것 3개까지). 앉아 있거나 전환 중에는 숨김 */
-const HINTS = [0, 1, 2].map(() => { const el = document.createElement('div'); el.className = 'hint'; el.style.display = 'none'; document.body.appendChild(el); return el });
-let hintT = 0;
-function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, list = [];
-  if (!SIT && !FADING) {
-    /* 12/24 04:45 서인님: 가까이 가면 뜨던 안내(문 · 들어가기 · 주문 · 앉기 · 꺼내 먹기 · 정문)는 원래 게임에 없어 전부 뺌. 직접 누르면 그대로 동작 */ }
-  const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
-  HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
-    el.textContent = o.t; el.classList.toggle('tap', !!o.fn); el.onclick = o.fn || null; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
-window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, moveSet, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 window.boxReady && boxReady(window.__box);
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); RAW.tick(); srgbMaps(S); R.render(S, C) })();
-})().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="box" style="left:8px;top:40px;color:#c00">불러오기 오류: ${e.message}</div>`); console.error(e) });
+})().catch(e => { console.error(e) });
 </script>
 <!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->
 <script src="game_bridge.js"></script>

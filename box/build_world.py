@@ -601,6 +601,7 @@ catalog["pedestal"] = C("단상(1관 문 양옆)", .49, 1.1, .49); catalog["floo
 for p in P:
   if p["kind"] == "side_table_vase" and p["room"] == "lobby": p["kind"] = "pedestal"; p["z"] = 2.11
 move("plant_small_003", x=-9.7); move("plant_large_028", x=9.52, z=21.5); move("trash_bin_027", z=20.72); move("plant_large_012", x=-9.5, z=19.72)
+catalog["magazine_stand"] = C("간이책장", .5, 1.3, .3); on_wall("magazine_stand", "lobby", "-x", 13.55)   # 12/24 06:27 「로비 소파 옆」
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

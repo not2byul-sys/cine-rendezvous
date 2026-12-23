@@ -124,4 +124,4 @@
 - 의자 · 소파 · 테이블 = 게임 실측 × 캐릭터 키 비율(1.40/1.49). `build_world.py` 의 `game_size()`. 루프탑 전용 가구는 게임에 원본이 없어 그대로.
 - 회색박스 때의 버튼 · 물건 이름표 · 도움말 · 검사 상자 · 토스트 · 배치 편집을 코드째 지움. 저장된 옛 배치(`box2.placements`)는 더 읽지 않음. 공중전화 「나가기」 버튼은 기능이라 남김.
 - 앞이 탁자로 막힌 의자는 옆에서 앉음(`seatStand`).
-- 로비 오브제 `box/models/lobby/*.glb`: 원본에 면 방향 값이 없어 `creaseNormals` 로 계산. `magazine_stand.glb` 는 자리 결정 전이라 아직 안 씀.
+- 로비 오브제 `box/models/lobby/*.glb`: 원본에 면 방향 값이 없어 `creaseNormals` 로 계산. 간이책장(`magazine_stand.glb`)은 로비 소파 옆 벽(06:27).

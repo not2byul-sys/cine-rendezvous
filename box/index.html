@@ -968,6 +968,23 @@ if (!MODELS.some(k => CAT[k] && CAT[k].struct && (CAT[k].struct.doors || []).inc
   const sx = D.d.w / ls.x, sy = D.d.h / ls.y, sz = sx, cx = (lb.min.x + lb.max.x) / 2, cz = (lb.min.z + lb.max.z) / 2;
   const put = (node, parent, hx) => { const w = new THREE.Group(), c = node.clone(); node.parent.matrixWorld.decompose(c.userData.p = new THREE.Vector3(), c.userData.q = new THREE.Quaternion(), c.userData.s = new THREE.Vector3()); const inner = new THREE.Group(); inner.applyMatrix4(node.parent.matrixWorld); inner.add(c); w.add(inner); w.scale.set(sx, sy, sz); w.position.set(-cx * sx - hx, -lb.min.y * sy - D.d.h / 2, -cz * sz); parent.add(w); return w };
   D.ls.forEach(pv => { const lm = pv.children[0], w = put(pv.position.x < 0 ? L : Rr, pv, pv.position.x); tag(w, lm.userData.info, lm); lm.material = clearBox(); lm.children[0].visible = false });
+  // The embedded photo includes a second SALON plaque. Continue the adjoining walnut grain across it on the frame only.
+  fr.traverse(o=>{
+   if(!o.isMesh||!o.material.map)return;
+   const map=o.material.map,im=map.image,w=im.width,h=im.height;
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');ctx.drawImage(im,0,0);
+   const n=Math.ceil(w*.31);
+   for(let i=0;i<n;i++){
+    const u=i/n,dx=Math.floor(w*.345)+i;
+    ctx.drawImage(im,Math.floor(w*(.345-u*.21)),.018*h,1,.096*h,dx,.018*h,1,.096*h);
+    ctx.globalAlpha=u*u*(3-2*u);
+    ctx.drawImage(im,Math.floor(w*(.865-u*.21)),.018*h,1,.096*h,dx,.018*h,1,.096*h);
+    ctx.globalAlpha=1;
+   }
+   o.material=o.material.clone();const grain=map.clone();grain.image=canvas;grain.needsUpdate=true;o.material.map=grain;
+   if(o.material.emissiveMap)o.material.emissiveMap=grain;
+  });
   const f = put(fr, D.g, 0); tag(f, { name: '살롱 문틀', w: +(fb.max.x - fb.min.x).toFixed(2), h: +(fb.max.y - fb.min.y).toFixed(2), d: +(fb.max.z - fb.min.z).toFixed(2) });
   const fs = fb.getSize(new THREE.Vector3()); INFO.salon_door = { file: 'media/models/salon_door.glb', leaves: [D.d.w, D.d.h, +(Math.max(vbox(L).max.z - vbox(L).min.z) * sz).toFixed(2)], frame: [fs.x * sx, fs.y * sy, fs.z * sz].map(v => +v.toFixed(2)), scale: [sx, sy, sz].map(v => +v.toFixed(3)) };
   note('✓ 살롱 문 교체'); loadDone.salondoor() }).catch(e => { console.error(e); note('✗ 살롱 문을 읽지 못함', true) });

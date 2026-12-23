@@ -8121,7 +8121,7 @@ if(window.cineModel)cineModel('billetterie_v2').then(m=>{if(!m)return;const it=L
   dlgMore:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;step(g,4);g.userData.qaTalkedSes=ACTOR_SESSION;try{A.actorChat()}catch(e){}/* 이후 대화 = 기존 「더 들려주세요」 로직 */},
   dlgSecret:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION,n=u.displayName;u.qaMorePending=true;lock('dlgSecret');sayB(me,'우리끼리만 아는 비밀 이야기 있어?',2.4);step(g,4);
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);const P=(typeof RUMORS!=='undefined'?RUMORS:[]),i=(u.secretI=((u.secretI==null?(Math.random()*P.length|0):u.secretI+1))%Math.max(1,P.length)),t=P.length?'너한테만 말하는 건데… '+P[i]:'';
-    if(t){sayB(g,t,Math.max(6,Math.min(14,t.length/8)));try{const M=J('aic.memos',[]),nk=v=>String(v||'').replace(/[\s.,!?…“”"']/g,'');if(!M.some(x=>nk(x.t)===nk(P[i]))){M.push({t:P[i],kind:'힌트',from:n,at:Date.now()});W('aic.memos',M.slice(-300));setTimeout(()=>toast(n+'에게 들은 힌트를 수첩에 적었어요'),1200)}}catch(e){}}
+    if(t){sayB(g,t,Math.max(6,Math.min(14,t.length/8)));/* 12/24 04:02 서인님: 힌트 수첩 기록 · 알림 뺌 */}
     try{window.QA50AFF&&QA50AFF.add(g,'talk')}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
   dlgFilmAsk:()=>{const g=T();if(!g)return;step(g,3,1);A.cineFilmAsk()},
   dlgFilmMore:()=>{const g=T();if(!g)return;const st=g.userData.cineFilm;step(g,4);if(st&&st.f)A.cineFilmMore();else A.actorChat()},

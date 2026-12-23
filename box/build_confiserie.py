@@ -311,7 +311,7 @@ def prop(name, src, width, x, z, turn, tris, rect):
     l.hide_render = True; print(name, 'tri', len(l.data.polygons), (v.max(0) - v.min(0)).round(3)); return o, l
 
 
-GAIN = {'register': (1.05, 1.05, 1.05), 'candy_rack': (1.0, 1.0, 1.0), 'dome_lamp': (1.0, 1.0, 1.0), 'candy_jar': (1.0, 1.0, 1.0)}
+GAIN = {'register': (1.31, 1.31, 1.31), 'candy_rack': (1.0, 1.0, 1.0), 'dome_lamp': (1.0, 1.0, 1.0), 'candy_jar': (1.0, 1.0, 1.0)}
 T = '/tmp/px/bake/'
 src = lambda n, f: T + f if os.path.exists(T + f) else SRC + TRIPO[n] + '.glb'
 props = [prop('register', src('register', 'd707ae5f-sample.glb'), .50, 1.35, -.72, True, 2600, (1024, 512, 512)),

@@ -48,6 +48,7 @@
   W.walkTo = (c, x, z) => { const b = W.boxB; if (!b) return; grace = performance.now() + 500; b.setGoal(new THREE.Vector3(x, b.pos.y, z), true); };
   /* 게임의 selectAvatar 는 게임의 길찾기 · 충돌 · 카메라와 얽혀 있어서, 같은 순서(다가가기 → 마주 보기 → 팝오버)만 여기서 잇는다 */
   W.boxTalk = (rec, seated) => { const g = rec.obj, b = W.boxB; if (!W.me || !b) return;
+    if (/^ouv\d$/.test(rec.staff || '')) { const O = window.QA230OUV && QA230OUV[+rec.staff[3]]; if (O && !O.busy) A.usherCall(); return } /* 안내원 자닌 누르기 = 게임 안내원 누르기(hitbox act): 부르기 */
     if (rec.staff === 'shop' || rec.staff === 'cafe' || rec.staff === 'booth') { cineStaffTap(rec.staff, { x: 0, z: 0 }); return } /* 직원 누르기 = 게임 selectAvatar: 카운터 앞으로 가 인사 + 팝오버(cineStaffTap 이 도착 자리를 직원 위치에서 계산) */
     if (!g.userData.boxNpc && !g.userData.ticketHall) return;
     /* 앉은 채 대화(게임 selectAvatar 의 seatNear): 일어나지 않고 바로 메뉴 */ if (ACTOR_SESSION && ACTOR_SESSION.target === g) return;

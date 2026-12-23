@@ -52,3 +52,17 @@
 - 게임 index.html 2629~2631줄 pointermove(cv.style.cursor)와 같은 방식. 게임의 INTER/HALLN 대신 /box/ tap()이 실제로 반응하는 대상으로 판정: NPC · 앉을 수 있는 소파/의자(좌석 앵커 포함) · 문 · 계단(계단 면·옆벽·난간·계단 통로).
 - box/index.html 고친 곳: 기존 pointermove 안 `hover(e)` 뒤에 `cursorAt(e)` 호출 1곳 + 함수 cursorAt 추가(툴팁 위쪽). 마우스(e.pointerType==='mouse')만, requestAnimationFrame으로 프레임당 1번. 캔버스가 아닌 곳(버튼 창·메뉴 위)·끌어 돌리는 중·핀치·전환 중·배치 편집 모드에서는 기본값.
 - 확인(1280x720, canvas.style.cursor): NPC(에밀 감독)·소파(sofa_round)·문 3곳 = pointer / 바닥·벽·트리·매표소·화분·출입구 가구 = 기본값 / 끌기 중·하단 버튼 위 = 기본값. pointer 곳 클릭: NPC → 대화 팝오버, 소파 → 앉음, 바닥 → 걸음. 이름 있는 저장 캐릭터와 기본 캐릭터 둘 다 NPC pointer·대화 확인. JS 오류 0, check_layout 통과.
+
+## 3단계 — 매표소(티켓 구매 · 펀칭 · 가방 티켓 탭)
+- 게임 위치: PANELS.booth(2434~2437줄) · API.buyTicket/punch(156~165줄) · A.buy/A.enter(2459~2473줄) · punchHere/showPunch/qa363Stow(2590~2596줄) · qa24Enter(2599줄) · cine296Go/cineStaffTap(cine292-staff 스크립트 7345~) · openPanel(1367줄) · cineServerNow/cineServiceDay. 전부 build_game_parts.cjs로 글자 그대로 추출(새로 만든 것 없음).
+- build_game_parts.cjs: 「큰 객체에서 이름으로 항목만 뽑기」 GRAFT 추가(PANELS.booth, API.buyTicket/punch, A.buy/enter) · cine292-staff 스크립트 통째 · STOP에 enterHall·paintSeats 추가.
+- game_bridge.js: W.boxBooth(=게임 cineStaffTap('booth') 호출), W.enterHall(4단계 전까지 안내 토스트만), W.paintSeats=none(상영관 좌석 칠하기, 4단계).
+- box/index.html 고친 곳(2곳): tap()에서 매표소(booth_ticket) 누르면 window.boxBooth() · 손가락 모양 판정에 booth_ticket 추가.
+- 확인(실제 클릭, 저장 캐릭터 · 기본 캐릭터 · 1280x720 · 390x844): 매표소 누르기(손가락 모양) → 매표소 창 → 「구매하기」 → 「티켓이 준비됐어요」 오버레이(나중에/구매하기) → ① 구매하기: 펀칭 후 입장 시도 ② 나중에: 가방에 보관 → 매표소를 다시 누르면 보유 티켓+「입장하기」 → 펀칭. 가방 → 티켓 탭에 티켓 표시, 크게 보기, 펀칭 뒤 구멍 표시, 새로고침 후에도 유지(aic.tickets · 지난 티켓 aic.tkarch). 게임과 나란히 비교(ready · 가방 티켓 탭 · 티켓 크게 보기) 차이 없음. JS 오류 0, API 0, check_layout narrow 2/wall 0/wallfloor 0, 1단계 메뉴 · 먹기/그만 먹기 · 손가락 모양 재확인.
+- 게임과 다른 점 / 못 한 것
+  - 매표소 직원(미시즈 퍼재컬리)과 1관·2관 검표원(올드 톰·맥스) 아바타가 box 장면에 없음 → 게임은 직원을 눌러 「봉수아! 어서오세요」 + 팝오버(1관 티켓 구매하기/상영표 보기/닫기)로 열지만, box는 게임의 「직원이 없으면 매표소 창을 바로 연다」 분기(cineStaffTap)로 매표소 창이 열림. 「티켓 주기」(검표원 앞에서 펀칭)도 같은 이유로 못 함 — 게임의 cine296Go가 검표원이 없으면 바로 펀칭 오버레이로 가는 분기를 탐. **필요한 3D/배치**: 매표소 안 직원 1명, 로비 1관 입구 검표원 1명(2관은 2층).
+  - 펀칭 오버레이(구멍 뚫리는 순간)는 화면 캡처로 잡지 못함(테스트 렌더링이 느려 오버레이가 지나감). 오버레이가 뜨고 펀칭된 티켓이 보이는 것은 DOM 기록으로, 결과(구멍 난 티켓)는 가방 캡처로 확인.
+  - 펀칭 뒤 상영관 입장(enterHall) · 좌석 칠하기(paintSeats) = 4단계. 지금은 「상영관 입장은 아직 회색 공간에 연결되지 않았어요」 토스트.
+  - 게임에서 티켓을 얻으면 가방 아이콘 위에 뜨는 빨간 점은 게임의 「첫 방문 선물 안내」 규칙(vc-first-gift-unread) 때문 — 9단계(첫 방문 안내)에서 함께.
+  - 검표원에게 티켓 없이 갔을 때의 「매표소 가기」 칩(qa17NoTicket)도 검표원 NPC가 필요해 못 함.
+  - 기본 캐릭터 390x844에서 「구매하기→바로 펀칭」 경로는 돌리지 않음(같은 코드의 나머지 3가지 조합은 확인).

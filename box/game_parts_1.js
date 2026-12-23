@@ -19,7 +19,6 @@ function scrAt(h,t){const A0=h.anchor||T0,c=cyc(h),k=Math.floor((t-A0)/c),q=t-A0
 function listS(h,t,n){let s=scrAt(h,t);if(s.end<=t)s=scrAt(h,s.end+CFG.GAP+.5);const a=[];while(a.length<n){a.push(s);s=scrAt(h,s.end+CFG.GAP+.5)}return a}
 const ODS={},ODI={};
 const nowFilm=h=>h.films[(ODI[h.id]||0)%h.films.length];
-const curS=hid=>{const h=hallCfg(hid);return ODS[hid]||{id:'idle-'+hid,hall:h,film:nowFilm(h),start:nowS()+1e7,end:nowS()+2e7,idle:1}};
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()/1000},dayEnd=()=>dayStart()+86400;
 const hallSC=h=>({id:'H'+h.id,hall:h,film:nowFilm(h),start:nowS(),end:dayEnd()});
 const mem={},store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
@@ -49,8 +48,17 @@ function hallSeatX(column){
  const fromAisle=right?column-SEATS_PER_SIDE:SEATS_PER_SIDE-1-column;
  return (right?1:-1)*(1.3+fromAisle*((typeof QA386M!=='undefined'&&QA386M)?1.2:1.45));
 }
+const CINE_VISIT={off:0,at:0,busy:null,tz:'Asia/Seoul'};
 function cineVisitUid(){try{const o=JSON.parse(localStorage.getItem('aic.acct')||'null'),a=o&&(o.id||o.name||o.nick);if(a)return 'a:'+String(a).replace(/[^\w.@-]/g,'_').slice(0,60)}catch(e){}try{let u=JSON.parse(localStorage.getItem('aic.uid')||'null');if(!u||String(u).length<8){u='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('aic.uid',JSON.stringify(u))}return String(u)}catch(e){return null}}
+function cineServerNow(){return Date.now()+CINE_VISIT.off}
+function cineServiceDay(ms){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:CINE_VISIT.tz,month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));return{month:p.find(x=>x.type==='month').value,day:p.find(x=>x.type==='day').value}}catch(e){const d=new Date(ms);return{month:String(d.getMonth()+1).padStart(2,'0'),day:String(d.getDate()).padStart(2,'0')}}}
 function cineVisitorNo(){/* 칸반 98 최종(#9 7670843807, 서인님): 사용자 고유 내부 ID(uid)의 결정적 해시 → 8자리 기념번호(앞자리 0 유지). 같은 uid 는 늘 같은 번호, ID 원문은 노출하지 않음, 서버 요청 · DB 없음. 전역 유일 · 순차 아님 */try{const u=cineVisitUid();if(!u)return null;let h1=0x811c9dc5,h2=0x9e3779b9;for(let i=0;i<u.length;i++){const c=u.charCodeAt(i);h1=Math.imul(h1^c,0x01000193)>>>0;h2=Math.imul(h2^c,0x85ebca6b)>>>0;h2=(h2^(h2>>>13))>>>0}return String((h1%10000)*10000+(h2%10000)).padStart(8,'0')}catch(e){return null}}
+API.buyTicket=({buyTicket(sc){const a=this.tickets();/* 티켓 무제한 */;
+  /* 칸반 97·98: 발권 순간의 서버 시각(purchasedAt)과 그 서비스 날짜(Asia/Seoul) 월일을 한 번 저장 — 다시 볼 때 오늘 날짜로 계산하지 않는다. 방문객 번호는 서버 발급(내부 티켓 번호 no와 따로) */const now_=cineServerNow(),sd_=cineServiceDay(now_);
+  if(a.some(t=>t.sid===sc.id))return{err:'이미 이 관 티켓이 있어요'};
+  const tk={id:'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),sid:sc.id,hall:sc.hall.id,hn:sc.hall.name,title:sc.film.title,color:sc.film.color||'#9fd8c9',start:sc.start,end:sc.end,seat:null,label:'자유석',no:String(100000+hash(sc.id+Math.random()+Date.now())%900000),punched:false,purchasedAt:now_,month:sd_.month,day:sd_.day,memNo:cineVisitorNo()/* 칸반 98 최종: uid 기반 8자리 기념번호를 구매 때 함께 저장 */};
+  a.push(tk);store.set('aic.tickets',a);return{ok:tk}}}).buyTicket;
+API.punch=({punch(id,pt){const a=this.tickets(),t=a.find(x=>x.id===id);if(t){t.punched=true;setTimeout(()=>{try{const A_=store.get('aic.tkarch')||[];if(!A_.some(x=>x.id===t.id)){A_.push(JSON.parse(JSON.stringify(t)));store.set('aic.tkarch',A_)}else{const i=A_.findIndex(x=>x.id===t.id);A_[i]=JSON.parse(JSON.stringify(t));store.set('aic.tkarch',A_)}}catch(e){}},0)/* 12/22 05:23 서인님: 펀칭한 티켓은 다음 날에도 티켓 탭에 펀칭된 채로 남김(보관함 aic.tkarch) */;if(!(t.punch&&t.punch.version===2))t.punch=pt&&pt.version===2?pt:(window.CineTicket1965?CineTicket1965.newPunch():{version:2,x:400,y:85})/* 칸반 97: 펀칭 자리(520×260 기준 v2)는 처음 한 번 정해 저장 */;store.set('aic.tickets',a);return t.punch}}}).punch;
 const AdService={busy:false,providers:{h5:{},gpt:{},mock:{}},async show(){return true}};
 let QA78_K=0;
 const QA78_TAGS=[];
@@ -676,7 +684,19 @@ function tc3({tag='div',attrs='',hall=1,hn,title,no,act,punched=false,punchX=50,
 const tcHTML=(t,b=1)=>{const now=nowS(),can=t.end>now,on=b&&can;return `<div class="tcw">${tc3({hall:t.hall,hn:t.hn,title:t.title,no:tcNo(t.no),act:can?(b?'':'자유석'):(t.punched?'관람 완료':'기간 만료'),punched:t.punched,punchX:t.punchX||50,punchY:t.punchY||45,cls:can?'':'ex',date:t.start||0,visitorNo:t.visitorNo,month:t.month,day:t.day,purchasedAt:t.purchasedAt,punch:t.punch})}${on?`<button type="button" class="qa88-buy" data-a="enter" data-id="${t.id}">입장하기</button>`:''}</div>`}/* QA93: 주 버튼은 티켓 아래 */;
 const bkHTML=(hl,sc)=>{const t=TK.find(k=>k.hall===hl.id);if(t)return tcHTML(t);return `<div class="tcw">${tc3({hall:hl.id,hn:hl.name,title:sc.film.title,no:'ENTRÉE',act:''})}<button type="button" class="qa88-buy" data-a="buy" data-s="${sc.id}">구매하기</button></div>`}/* QA88: 티켓 안 버튼 대신 아래 큰 버튼(초대장 버튼과 같은 모양) */;
 const SC={};
+PANELS.booth=({booth(){let h='<h3>🎫 매표소</h3><p class="sub">관을 선택하면 티켓이 바로 발급돼요 · 상영 시간 없이 좌석에 앉으면 바로 시작 · 보유 '+TK.length+'/'+CFG.MAX_TICKETS+'장</p>';
+  CFG.HALLS.forEach(hl=>{if(CLOSEDH.has(hl.id))return/* QA22: 매표소엔 상영 중인 관만 */;const sc=hallSC(hl);SC[sc.id]=sc;const own=TK.some(k=>k.hall===hl.id);h+=bkHTML(hl,sc)});
+  panel(h)}}).booth;
+A.buy=({buy:async d=>{const s=SC[d.s];if(!s||!me)return;/* QA170: 매표소 창을 닫지 않고 광고 뒤 같은 티켓에서 이어서 펀칭 */const ok=await AdService.show({kind:'ticket',label:`${s.hall.name} 「${s.film.title}」 티켓 1장`});if(!ok){toast('광고를 끝까지 봐야 티켓을 받을 수 있어요');return}
+  if(window.QA342&&QA342.full())return;const r=API.buyTicket(s);refTK();if(r.err){toast(r.err);return}if(window.QA342&&QA342.locked())toast('티켓은 손에 들었어요');paintSeats();/* QA17: 펀칭 전 완료 알림 문구 제거 */
+  /* 12/11 칸반 24: 구매하기 → '지금 입장할까요?' 얼럿 → 지금 입장하기(오버레이 위 펀칭 → 걸어서 입장) / 나중에하기(펀칭 없이 가방 보관) */
+  if(window.QA338&&window.UI545&&document.documentElement.classList.contains('ui545')){const tk=r.ok;/* 매표소 창(dialog top layer)이 얼럿을 가리지 않게 먼저 닫는다 */closePanel();try{const m=window.UI545.modal;if(m.element&&m.element.querySelector('.vc-booth'))m.close('close',true)}catch(e){}/* 12/13 #9 7658645100: 발권 직후 = 공통 오브제 오버레이(티켓 그림 + 하단 문구 + 2 CTA). 같은 tk 를 단일 렌더러에 넘김, 「나중에」는 가방 보관 알림 · 「입장하기」는 기존 qa24Enter */try{const inv=window.UI545&&UI545.inv;if(inv&&inv.overlay&&window.cinemaTicketPreview){inv.overlay({t:'ticket',kind:'ticket',title:tk.title},{reward:true,title:'티켓이 준비됐어요.',art:cinemaTicketPreview({title:tk.title,hallId:tk.hall,hall:tk.hn},tk),buttons:[['나중에',()=>toast('가방에 보관했어요')],['구매하기',()=>cine296Go(tk)/* 296(12/16 05:54 서인님): 검표원에게 걸어가 티켓 확인 팝오버 · 12/21 04:22 서인님: 버튼 「입장하기」 → 「구매하기」 */,true]]});return}}catch(e){}QA338.view({pattern:'notice',html:'<div class="tx">지금 입장할까요?</div>',modal:1,btns:[['나중에하기',()=>toast('가방에 보관했어요')],['지금 입장하기',()=>qa24Enter(tk),1]]});return}
+  await punchHere(r.ok);API.punch(r.ok.id);refTK();const hid=r.ok.hall;/* QA86: 순간이동 대신 펀칭 후 상영관 문으로 걸어 들어감 */if(me.userData.seat)standUp(me,true);toast(`${s.hall.name}으로 입장합니다`);QA86_JUST=r.ok.id;ENTER_TK=r.ok.id;hallChan(hid);HALLN[hid].entryUntil=performance.now()/1000+4;walkTo(me,HCX[hid],-1.7,'H'+hid,{after:qa142View})}}).buy;
+A.enter=({enter:d=>{const tk=TK.find(k=>k.id===d.id);/* 12/11 칸반 24: 미사용 티켓은 어디서 입장하든 오버레이 위에서 펀칭한 뒤 입장 */if(tk&&!tk.punched&&window.UI545&&window.UI545.inv&&document.documentElement.classList.contains('ui545')){qa24Enter(tk);return}if(tk&&!tk.punched&&document.querySelector('#pn:not([hidden]) .tcw [data-id="'+d.id+'"],.vc-modal[open] .vc-booth .tcw [data-id="'+d.id+'"]')){/* QA170: 매표소 창의 이 티켓에 그대로 펀칭한 뒤 입장 */punchHere(tk).then(()=>{API.punch(tk.id);refTK();QA86_JUST=tk.id;enterHall(tk.id)});return}enterHall(d.id)}}).enter;
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function punchHere(tk){return new Promise(res=>{try{PANELS.booth()}catch(e){}const btn=document.querySelector('#pn:not([hidden]) .tcw [data-id="'+tk.id+'"],.vc-modal[open] .vc-booth .tcw [data-id="'+tk.id+'"]'),w=btn&&btn.closest('.tcw');if(!w){showPunch(tk).then(res);return}btn.disabled=true;const un149=cine149Lock(w.closest('dialog,#pn')||w)/* 149: 펀칭 · 가방으로 넣기 동안 매표소 창 잠금 */;
+ setTimeout(()=>{const point=qa13Punch(w.querySelector('.tc3'),tk.punch);tk.punch=point;const tickets=API.tickets(),saved=tickets.find(t=>t.id===tk.id);if(saved){saved.punch=point;store.set('aic.tickets',tickets)}/* 칸반 97: 펀칭 자리 v2 를 처음 한 번 저장 */},250);setTimeout(()=>{qa363Stow(w,()=>{un149();closePanel();res()})},1500)})}
+function qa363Stow(w,done){/* QA363: 펀칭한 티켓이 가방 쪽으로 작아지며 들어감(0.3초) */let settled=false,timer;const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);done()};try{const r=w.getBoundingClientRect(),b=document.querySelector('#act [data-a="bag"]'),t=b&&b.offsetParent?b.getBoundingClientRect():{left:innerWidth/2-10,top:innerHeight-40,width:20,height:20};const dx=t.left+t.width/2-(r.left+r.width/2),dy=t.top+t.height/2-(r.top+r.height/2);if(matchMedia('(prefers-reduced-motion: reduce)').matches||!w.animate)return finish();const anim=w.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:.2}],{duration:300,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});anim.onfinish=finish;anim.oncancel=finish;timer=setTimeout(finish,600)}catch(e){finish()}}
 function showPunch(tk){/* QA16·17: 펀칭 소리만 남기고 서랍·음성 제거 */return new Promise(res=>{const p=$('punch');p.hidden=false;p.innerHTML=`<div class="tkw tkw3" id="ptk">${tc3({hall:tk.hall,hn:tk.hn,title:tk.title,no:tcNo(tk.no),act:'입장하기',visitorNo:tk.visitorNo,month:tk.month,day:tk.day,purchasedAt:tk.purchasedAt})}</div>`;
  setTimeout(()=>{const w=$('ptk');if(!w)return;const point=qa13Punch(w.querySelector('.tc3'),tk.punch);tk.punch=point;
   const tickets=API.tickets(),saved=tickets.find(t=>t.id===tk.id);if(saved){saved.punch=point;store.set('aic.tickets',tickets)}},200);
@@ -696,10 +716,7 @@ let QA17_NOTK=false;
 function qa17NoTicket(st){if(st)say(st,'티켓이 없네요. 매표소에서 티켓을 구입해 주세요.',6);QA17_NOTK=true;if(typeof hudUpd==='function')hudUpd()}
 function qa17GoBooth(){QA17_NOTK=false;hudUpd();if(!me)return;/* 12/21 06:29 서인님 「매표소 가기 누르면 매표소로」: QA17_BOOTH 는 좌표 객체(userData.act 없음)라 approachObject 가 바로 돌아가 아무 일도 없던 것 → 로비 매표소 클릭 칸(cineStaffTap('booth'))을 찾아 같은 방식으로 걸어가 매표 */const h=INTER.find(o=>o.userData&&o.userData.act&&o.parent&&/cineStaffTap\('booth'/.test(String(o.userData.act.fn))&&o.userData.act.pt&&o.userData.act.pt.zone==='L0');if(h){approachObject(h.userData.act,h);return}const p=globalThis.QA17_BOOTH;if(p)walkTo(me,p.x,p.z,p.zone)}
 function qa142View(){if(!me)return;me.rotation.y=Math.PI;camYaw=Math.PI;yawV=0;camPitchT=.24;camDistT=5.6/* QA216: 입장 기본 뷰 = 맨 뒤에서 스크린 전체와 객석이 한눈에(뒷벽에서 멈춤) */}
-function enterHall(id){refTK();closePanel();if(!me)return;const tk=TK.find(k=>k.id===id),t=nowS();if(tk&&HALLN[tk.hall])hallChan(tk.hall);
- if(!tk){toast('티켓을 찾을 수 없어요');return}if(CLOSEDH.has(tk.hall)){PANELS.closedh(tk.hall);return} ENTER_TK=tk.id;HALLN[tk.hall].entryUntil=performance.now()/1000+4;/* 12/21 04:22 서인님: 입장 말풍선 「입장하러 가요!」·커튼 쪽 카메라 회전 삭제 */cineShotStart(tk.hall);walkTo(me,HCX[tk.hall],-5.6,'H'+tk.hall,{after:qa142View})/* QA216: 가운데 통로 조금 안쪽까지 *//* QA142: 입장하면 가운데 통로 G·H열 사이에서 스크린을 정면으로 */}
 let selSeat=null,QA86_JUST=null;
-function paintSeats(){CFG.HALLS.forEach(h=>{const H=HALLN[h.id],c=new THREE.Color(0x86203a),g=new THREE.Color(0xf2c14e),sl=new THREE.Color(0xf3ead2),sc=curS(h.id),mine=null;const tk_=new THREE.Color(0x4a0a16);for(let i=0;i<NSEAT;i++){const st_=H.seats[i],cc=selSeat&&selSeat.hall===h.id&&selSeat.idx===i?sl:(st_&&st_.taken?tk_:c);H.IC.setColorAt(i,cc);H.IB.setColorAt(i,cc)}H.IC.instanceColor.needsUpdate=H.IB.instanceColor.needsUpdate=true})}
 function hideSit(){selSeat=null;$('sitbox').hidden=true;paintSeats();hudUpd()}
 function pickSeat(hid,sp){if(sp.taken&&sp.taken!==me){toast('이미 누가 앉아 있어요');return}/* QA91: 의자는 어디서든 탭 = 걸어가서 앉기(확인 단계 없음) */if(me&&me.userData.seat===sp)return;selSeat=sp;paintSeats();walkToSpot(me,sp);return;const b=$('sitbox');b.hidden=false;b.innerHTML=`<span>${hallCfg(hid).name} · 빈자리</span><button class="p" data-a="sit">앉기</button>`;hudUpd()}
 const QA20={obj:null,follow:null,ft:0};
@@ -789,7 +806,6 @@ function qa49Fade(){const f=$('fade');if(!f)return;f.style.transition='none';f.s
 let CUSE=false;
 let camYaw=Math.PI,camYawS=Math.PI,camPitch=.3,camPitchT=.3,camDist=5.6,camDistT=5.6,yawV=0,sYaw=0,sPitch=0;
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
-function cineShotStart(hid){const g=GATE[hid];if(!g)return;const l=g.zone==='L1'?1:0,y0=l*L2Y;window.CAM_SHOT={lvl:l,gx:g.x,gz:g.z,p:new THREE.Vector3(g.x+.9,y0+1.95,g.z+5.4),l:new THREE.Vector3(g.x,y0+1.25,g.z-1.0),until:performance.now()+25000,on:0,idle:0}}
 let camDrag=false;
 const K={};
 let yt=null,ytReady=false,ytWant=null,ytMuted=true,curSp=null,curSc=null,CINE_DONE=false;

@@ -27,6 +27,27 @@ LOOK[NM]={skin:SK.lt,hair:0x2e201c,coat:0x24222a,pants:0x2c2a30,hat:'beret',hatc
  const mk=()=>{const b=document.createElement('button');b.type='button';b.className='vc-glass cine-hud-glass-control cine-donate-btn';b.title='극장 운영 기금 보태기';b.setAttribute('aria-label','극장 운영 기금 보태기');const i=document.createElement('span');i.className='cine-donate-btn__icon';i.setAttribute('aria-hidden','true');i.textContent='🎞️';b.append(i);b.onclick=open;return b};
  setInterval(()=>{try{document.querySelectorAll('#ui545 .vc-system').forEach(z=>{if(z.childElementCount&&!z.querySelector('.cine-donate-btn'))z.prepend(mk())})}catch(e){}},500);
 })();
+/* 292 ~ 296(12/16 05:54 서인님): 직원 응대 통일 — 누르면 직원 앞으로 걸어가 「봉주르(18시~ 봉수아)! 어서오세요.」 인사 + 우측 팝오버.
+ 매점 · 카페는 「무엇을 드릴까요?」 + 주문하기/닫기, 매표소는 1관 티켓 구매하기/상영표 보기/닫기. 도착하면 카메라 각도만 직원을 마주 보게 부드럽게(높이 · 거리 그대로, 바닥을 누르면 평소처럼 이동).
+ 296: 티켓 오버레이 「입장하기」 → 「입장하러 가요!」 하며 검표원 앞으로 → 「티켓을 보여주세요」 + 팝오버(티켓 주기/닫기) → 버튼 없는 펀칭 → 커튼 쪽을 보며 입장 */
+(function(){
+ const greet=()=>{const h=new Date().getHours();return (h>=18||h<5?'봉수아!':'봉주르!')+' 어서오세요.'};
+ const faceCam=t=>{try{const th=Math.atan2(t.x-me.position.x,t.z-me.position.z);camYaw=camYaw+Math.atan2(Math.sin(th-camYaw),Math.cos(th-camYaw));yawV=0}catch(e){}}/* 295: camYawS 가 따라가며 부드럽게 회전 */;
+ window.cineFaceCam=faceCam;
+ /* 도착 확인: walkTo 의 after 는 목표 바로 앞에서 멈추면 불리지 않을 때가 있어, 경로가 끝나고 가까우면 직접 부른다(다른 곳을 누르면 취소) */
+ let tok=0;const go=(pt,cb)=>{const my=++tok;if(Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<.6){cb();return}let done=false;const fire=()=>{if(done||my!==tok)return;done=true;cb()};walkTo(me,pt.x,pt.z,pt.zone,{after:fire});const t0=performance.now();const iv=setInterval(()=>{if(my!==tok||done){clearInterval(iv);return}const idle=!(me.userData.path&&me.userData.path.length),near=Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<1.0;if(idle&&near){clearInterval(iv);fire()}else if(idle&&!near&&performance.now()-t0>800){clearInterval(iv)}/* 도중에 다른 곳을 눌러 경로가 바뀌면 그만 */else if(performance.now()-t0>15000)clearInterval(iv)},150)};
+ window.cineStaffTap=function(kind,pt){if(!me)return;const st=kind==='booth'?window.BOOTHST:VSTAFF[kind];if(!st||!pt){openPanel(kind);return}
+  /* 배치 보정(shTo · 저장 배치)으로 카운터가 옮겨져도 맞게 — 도착점은 직원 실제 위치에서 카운터 앞쪽(매점 · 카페 = -x 1.95m, 매표소 = +x 1.72m) */pt={x:st.position.x+(kind==='booth'?1.72:-1.95),z:st.position.z,zone:curZone(st)};
+  try{dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);
+  const arrive=()=>{if(!me)return;const th=Math.atan2(st.position.x-me.position.x,st.position.z-me.position.z);me.rotation.y=th;faceCam(st.position);
+   const line=greet()+(kind==='booth'?'':' 무엇을 드릴까요?');try{(typeof sayB==='function'?sayB:say)(st,line,6)}catch(e){try{say(st,line)}catch(_){}}
+   const u=st.userData;ACTOR_SESSION={target:st,phase:'menu',saved:{path:[...(u.path||[])],spot:u.spot,after:u.after,roamActive:u.roamActive}};showActorMenu(st,true)};
+  go(pt,arrive)};
+ window.cine296Go=function(tk){if(!me||!tk)return;const hid=tk.hall,st=STAFF[hid],g=window.__guide198&&__guide198[hid];if(!st||!g){qa24Enter(tk);return}
+  try{closePanel();dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);ENTER_TK=tk.id;/* 12/21 04:22 서인님: 말 없이 올드 톰에게 빠르게 걸어감(걷는 속도 1.8배) · 카메라는 기본 거리(5.6)로 두고 돌리지 않음 */me.userData.fastWalk=1.8;camDistT=5.6;
+  const pt=hid===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'};
+  go(pt,()=>{if(!me)return;me.userData.fastWalk=0;me.rotation.y=Math.atan2(st.position.x-me.position.x,st.position.z-me.position.z);g()})/* 12/21: 도착 카메라 회전 삭제 */;setTimeout(()=>{if(me)me.userData.fastWalk=0},15000)};
+})();
 /* 12/21 08:39 서인님: NPC 팝오버 「어떤 영화를 좋아하세요?」(인사하기 바로 아래) → 「이유가 뭔가요?」 → 「와, 그 영화 저도 좋아해요 / 저도 보고 싶어요 / 제 취향은 아니네요」.
    영화는 노션 「소스용 영화 리스트」(1920–1999 · 순위표 전체)에서 물을 때마다 무작위. 좋아해요 · 보고 싶어요 → 씨네필 카드(앞면 = 그 영화의 상징 오브제 그림 · 제목 · 개봉 · 등장인물 · 추천한 사람)를
    수집함 「좋아하는 영화」 · 「보고 싶은 영화」 탭에 모음(aic.cinefav · aic.cinewish). 같은 영화는 탭마다 한 장.

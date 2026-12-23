@@ -31,7 +31,9 @@
 
   W.curZone = () => 'L0'; for (const k of ['closePanel', 'setCarry', 'panel']) W[k] = none;
   /* 게임 hudUpd 의 액션 바(#ctxbar) 부분 = qa20Ctx 그대로. 팝오버 칩(선물하기 · 함께 사진찍기)은 6단계 전까지 숨김 */
-  W.selSeat = null;
+  W.selSeat = null; W.paintSeats = none; /* 상영관 좌석 칠하기 = 4단계 */
+  W.boxBooth = () => cineStaffTap('booth', { x: -5.9, z: 0, zone: 'L0' }); /* 게임 매표소 누르기와 같은 호출(1457줄). 매표소 직원 아바타가 box에 없어 게임의 「직원 없으면 매표소 창」 분기로 감 */
+  W.enterHall = () => { try { toast('상영관 입장은 아직 회색 공간에 연결되지 않았어요'); } catch (e) {} }; /* 4단계에서 게임 enterHall 로 교체 */
   W.hudUpd = () => { if (typeof qa20Ctx !== 'function' || !W.me) return; const c = W.ACTOR_CTX; W.ACTOR_CTX = []; try { qa20Ctx('L0', false, null, false); } catch (e) { console.error(e); } finally { W.ACTOR_CTX = c; } };
   W.nameTag = () => new THREE.Group(); W.npcLook = () => ({});
 

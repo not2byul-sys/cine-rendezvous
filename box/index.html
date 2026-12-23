@@ -400,6 +400,7 @@ const itemAt = e => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerH
 function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
   if (SIT) standUp();
   { const nr = !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
+  { const bi = ITEMS.find(i => i.m === h.object); if (bi && bi.p.kind === 'booth_ticket' && window.boxBooth) { window.boxBooth(); return } } /* 매표소 누르기 = 게임 cineStaffTap('booth') (game_bridge.js) */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
   { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
@@ -414,7 +415,7 @@ let curQ = 0, curE = null;
 function cursorAt(e) { if (e.pointerType !== 'mouse') return; curE = e; if (curQ) return; curQ = requestAnimationFrame(() => { curQ = 0; const e = curE, cv = R.domElement; let c = '';
   if (e.target === cv && !drag && !DRAG && !pinch && !FADING && !EDIT) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0], o = h && h.object;
     if (o) { const up = f => { for (let x = o; x; x = x.parent) if (f(x)) return true; return false }, am = AMESH.indexOf(o), it = ITEMS.find(i => i.m === o);
-      if (NPCS.some(n => up(x => x === n.obj)) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair)) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
+      if (NPCS.some(n => up(x => x === n.obj)) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair || it.p.kind === 'booth_ticket')) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
   cv.style.cursor = c }) }
 /* ⑥ 툴팁: 캔버스 위에서만(상단 버튼 · 메뉴 위는 무시), 지금 있는 공간(트인 이웃 방 포함) 안에 맞은 것만 */
 const inCurSpace = p => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return true; return camBoxes(r).some(([x0, x1, y0, y1, z0, z1]) => p.x >= x0 - .6 && p.x <= x1 + .6 && p.z >= z0 - .6 && p.z <= z1 + .6 && p.y >= y0 - 1 && p.y <= y1 + 1) };

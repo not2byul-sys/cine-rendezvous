@@ -1,0 +1,32 @@
+/* 12/23 11:21 서인님: 매점 간식 13종 추가. 원래 게임의 메뉴 표는 그대로 두고, 회색 공간에서만 기존 매점 7종 뒤에 붙인다.
+   [이름표, 이름(서인님 문구 그대로), 설명, 그림 기호] · 그림 = models/snacks/<이름표>.webp(첨부 그림에서 흰 배경만 뺌) · 주문 창은 게임의 것(ui545/panels.js opanel) 그대로 */
+(() => {
+  const NEW = [
+    ['esquimau', '초콜릿 코팅 바닐라 아이스크림 바', '바닐라 아이스크림에 초콜릿을 매끈하게 입혔어요.', '🍫'],
+    ['noisette', '헤이즐넛 판초콜릿', '볶은 헤이즐넛이 씹히는 진한 판초콜릿.', '🍫'],
+    ['caramel_sel', '소금 버터 캐러멜 봉지', '짭짤한 버터 캐러멜을 종이 봉지에 담았어요.', '🍬'],
+    ['pastille', '민트·제비꽃 향 캔디 틴', '민트와 제비꽃 향 캔디가 든 작은 틴케이스.', '🍬'],
+    ['dragee', '파스텔 아몬드 당의과', '아몬드에 파스텔빛 설탕옷을 입혔어요.', '🍬'],
+    ['nougat', '아몬드·꿀 누가 바', '꿀로 굳힌 쫀득한 누가에 아몬드가 가득.', '🍯'],
+    ['pate_fruit', '과일 젤리 큐브', '과일즙을 졸여 설탕을 묻힌 네모난 젤리.', '🍬'],
+    ['marron', '설탕 절임 밤', '설탕에 천천히 졸인 밤 두 알.', '🌰'],
+    ['sable', 'Sablés / Madeleines', '바삭한 사블레와 촉촉한 마들렌.', '🍪'],
+    ['orangeade', '둥근 유리병 오렌지 탄산', '오렌지 과육이 든 톡 쏘는 탄산음료.', '🍊'],
+    ['citron_presse', '생레몬 워터 + 각설탕', '갓 짠 레몬에 물과 각설탕을 곁들여요.', '🍋'],
+    ['sirop', '그르나딘·민트 시럽 워터', '시럽을 시원한 물에 타서 얼음을 띄웠어요.', '🥤'],
+    ['eau_gazeuse', '탄산·미네랄 워터', '초록 유리병에 담긴 톡 쏘는 물.', '💧']];
+  const IS = new Set(NEW.map(n => n[0])), KEY = 'box.snacks', W = window;
+  NEW.forEach(([k, name, desc, em]) => { IT[k] = [em, name]; W.QA115_DESC[k] = desc; W.QA287SNACK[k] = 'models/snacks/' + k + '.webp'; MENU.shop.push(k); });
+  W.qa115Thumb = k => W.QA287SNACK[k] || '';
+
+  /* 새 간식은 원래 게임이 모르는 이름이라, 게임과 함께 쓰는 가방 기록(aic.heldLocal · 계정 저장)에는 넣지 않고 따로 저장한다 */
+  HELD.map = function (f) { return Array.prototype.map.call(this.filter(x => !IS.has(x.k)), f); };
+  /* 게임의 가방 복구(qa341-save)는 가방이 비어 있을 때만 하므로, 새 간식보다 먼저 여기서 되돌려 둔다 */
+  try { const old = localStorage.getItem('aic.heldRestore') || localStorage.getItem('aic.heldLocal'); JSON.parse(old || '[]').forEach(x => { if (x && x.k && !/^pop/.test(x.k)) HELD.push({ k: x.k, left: x.left == null ? undefined : x.left, gift: x.g ? 1 : undefined }); }); localStorage.removeItem('aic.heldRestore'); } catch (e) {}
+  let last = localStorage.getItem(KEY) || '[]'; try { JSON.parse(last).forEach(k => IS.has(k) && HELD.push({ k })); } catch (e) {}
+  setInterval(() => { const v = JSON.stringify(HELD.filter(x => IS.has(x.k)).map(x => x.k)); if (v !== last) { last = v; try { localStorage.setItem(KEY, v); } catch (e) {} } }, 500);
+
+  /* 주문하기 → 바로 가방으로(게임의 준비 · 쟁반에서 집기 과정은 아직 없음) */
+  A.obuy = () => { if (!ORD) return; const L = Object.keys(ORD.q); ORD = null; L.forEach(k => HELD.push({ k })); toast('간식을 가방에 넣었어요'); };
+  W.boxOrder = () => opanel('shop');
+})();

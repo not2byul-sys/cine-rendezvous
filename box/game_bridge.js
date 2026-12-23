@@ -10,7 +10,7 @@
   D.body.insertAdjacentHTML('beforeend', '<div id="chip"><b id="chtx">로비</b><span id="cnt">01</span></div><div class="bar"><div id="act">' + DOCK.map(([a, t]) => `<button class="fx" type="button" data-a="${a}"><span>${t}</span></button>`).join('') + '</div></div><button id="lobbyMusic" type="button" style="display:none"></button><div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div><div id="pn" hidden></div>');
 
   /* 회색 공간의 3D. index.html 이 준비되면 boxReady 로 넘겨 준다 */
-  Object.assign(W, { S: { add: none, remove: none, traverse: none, children: [] }, C: null, me: null, INTER: [], AVATAR_HITS: [], LAYI: [], SPOTS: [], ACTOR_SESSION: null, EAT: null, space: 0, curSp: null, curSc: null, CINE_DONE: false, QA115_OFF: false });
+  Object.assign(W, { S: { add: none, remove: none, traverse: none, children: [] }, C: null, me: null, INTER: [], AVATAR_HITS: [], LAYI: [], SPOTS: [], ACTOR_SESSION: null, EAT: null, space: 0, curSp: null, curSc: null, CINE_DONE: false, ORD: null, opanel: none, QA115_OFF: false });
   let real = null; const LIN = { outputEncoding: 3000 };
   Object.defineProperty(W, 'R', { configurable: true, get: () => W.THREE.__gameColor || !real ? LIN : real, set: v => { real = v; } });
   W.boxReady = b => {

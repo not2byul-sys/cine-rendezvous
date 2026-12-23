@@ -42,7 +42,8 @@
   #check{right:8px;bottom:8px;max-width:420px;max-height:40vh;overflow:auto}
   #check .bad{color:#c00}
   html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .hint{bottom:auto;z-index:auto;position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
+  .hint{bottom:auto!important;z-index:auto;position:fixed;transform:translate(-50%,-100%);background:rgba(20,20,20,.78);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
+  .hint.tap{pointer-events:auto;cursor:pointer;padding:8px 18px;border-radius:18px;font-size:14px} .hint.tap::before{content:'';position:absolute;inset:-8px}
   /* 12/22 23:09 모바일 세로(390×844): 상단 버튼은 한 줄 가로 스크롤, 검사 창은 접어서 오른쪽 아래, 도움말 숨김 */
   @media (max-width:600px){
     #ui{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;top:calc(6px + env(safe-area-inset-top))}
@@ -620,13 +621,13 @@ function hintFrame() { if ((hintT = (hintT + 1) % 3)) return; const me = pos, li
   if (!SIT && !FADING) {
     DOORS.forEach(D => { if (Math.abs(me.y - D.y0) < 1.5) list.push({ x: D.g.position.x, y: D.y0 + 2.4, z: D.g.position.z, t: D.d.portal ? '들어가기' : '문' }) });
     WELLS.forEach(w => { if (Math.abs(me.y - w.y) < 1.5) list.push({ x: w.goal.x, y: w.y + 1.3, z: w.v.z0, t: '내려가기' }) });
-    ANCH.forEach(a => { if (a.base.startsWith('counter_')) list.push({ x: a.x, y: a.y + 1.4, z: a.z, t: '주문' }) });
+    ANCH.forEach(a => { if (a.base.startsWith('counter_')) list.push({ x: a.x, y: a.y + 1.4, z: a.z, t: '주문', fn: a.base === 'counter_snack' ? window.boxOrder : null }) }); /* 매점만 주문 창이 있음 */
     const seats = ANCH.filter(a => a.base.startsWith('seat_') && Math.abs(a.y - me.y) < 1.2 && Math.hypot(a.x - me.x, a.z - me.z) < 1.5); const s = nearestSeat(seats, me); if (s) list.push({ x: s.x, y: s.y + .7, z: s.z, t: '앉기' });
     NPCS.forEach(n => list.push({ x: n.obj.position.x, y: n.top, z: n.obj.position.z, t: n.name })); /* 이름표 = 게임과 같은 자리: 머리 · 모자 꼭대기 바로 위(아랫변 기준) */
     ITEMS.forEach(i => { if (i.p.kind === 'entrance_main') list.push({ x: i.p.x, y: 3.0, z: i.p.z, t: '정문' }) }) }
   const near = list.map(o => ({ ...o, dd: Math.hypot(o.x - me.x, o.z - me.z) })).filter(o => o.dd < 1.5 && Math.abs(o.y - me.y) < 3.5).sort((a, b) => a.dd - b.dd).slice(0, 3);
   HINTS.forEach((el, k) => { const o = near[k]; if (!o) { el.style.display = 'none'; return } const v = new THREE.Vector3(o.x, o.y, o.z).project(C); if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
-    el.textContent = o.t; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
+    el.textContent = o.t; el.classList.toggle('tap', !!o.fn); el.onclick = o.fn || null; el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; el.style.display = 'block' }) }
 window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, setEdit: v => { EDIT = v }, placeBad, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, NPCS, hints: () => HINTS.filter(e => e.style.display === 'block').map(e => e.textContent), isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, startMove: id => { MOVING = ITEMS.find(i => i.p.id === id) }, moveSet, cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 window.boxReady && boxReady(window.__box);
 (function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); srgbMaps(S); R.render(S, C) })();
@@ -649,5 +650,6 @@ window.boxReady && boxReady(window.__box);
 <script src="../ui545/more.js"></script>
 <script src="game_parts_4.js"></script>
 <script src="game_start.js"></script>
+<script src="snack_menu.js"></script>
 </body>
 </html>

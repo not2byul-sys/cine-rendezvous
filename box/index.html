@@ -388,7 +388,7 @@ addEventListener('pointerup', e => { if (!DRAG) return; const D = DRAG; DRAG = n
   if (D.bad && D.bad.length) { toast('겹쳐서 놓을 수 없어요 · 원래 자리로'); return } if (Math.hypot(D.dx, D.dz) < .01) return;
   moveSet(D.it, D.it.p.x + D.dx, roomOf(D.it.p).floor, D.it.p.z + D.dz) }, true);
 addEventListener('pointerup', e => { const wasPinch = !!pinch; ptrEnd(e); if (drag && moved < 6 && e.target === R.domElement && !wasPinch && !FADING) tap(e); drag = null });
-addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } hover(e) });
+addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } hover(e); cursorAt(e) });
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +pz.toFixed(2) - it.p.z, r = W.rooms.find(r => px >= r.rect[0] && px <= r.rect[1] && pz >= r.rect[2] && pz <= r.rect[3] && Math.abs(r.floor - py) < .6);
@@ -409,6 +409,13 @@ function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.
   const sid = (h.object.userData.info || {}).stair, st = sid && W.stairs.find(s => s.id === sid);
   if (st) g = stairGoal(st);
   path = findPath(pos, g, !!door); goal = path.length ? path.shift() : null; DEST = g.clone(); DEST_NEAR = !!door; replanN = 0; if (goal) { const gy = ground(g.x, g.y + .3, g.z); tapMark(new THREE.Vector3(g.x, gy > -Infinity ? gy : g.y, g.z)) } }
+/* 마우스 손가락 모양(게임 index.html 2629~2631줄처럼 cv.style.cursor): tap() 이 반응하는 것만 — NPC · 앉을 소파/의자 · 문 · 계단. 마우스일 때만, 한 프레임에 한 번 */
+let curQ = 0, curE = null;
+function cursorAt(e) { if (e.pointerType !== 'mouse') return; curE = e; if (curQ) return; curQ = requestAnimationFrame(() => { curQ = 0; const e = curE, cv = R.domElement; let c = '';
+  if (e.target === cv && !drag && !DRAG && !pinch && !FADING && !EDIT) { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0], o = h && h.object;
+    if (o) { const up = f => { for (let x = o; x; x = x.parent) if (f(x)) return true; return false }, am = AMESH.indexOf(o), it = ITEMS.find(i => i.m === o);
+      if (NPCS.some(n => up(x => x === n.obj)) || (am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_')) || (it && (seatsOf(it).length || it.c.stair)) || WELLS.some(w => w.parts.includes(o)) || DOORS.some(D => D.ls.some(l => up(x => x === l))) || (o.userData.info || {}).stair) c = 'pointer' } }
+  cv.style.cursor = c }) }
 /* ⑥ 툴팁: 캔버스 위에서만(상단 버튼 · 메뉴 위는 무시), 지금 있는 공간(트인 이웃 방 포함) 안에 맞은 것만 */
 const inCurSpace = p => { const r = roomAt(pos.x, pos.y + .1, pos.z); if (!r) return true; return camBoxes(r).some(([x0, x1, y0, y1, z0, z1]) => p.x >= x0 - .6 && p.x <= x1 + .6 && p.z >= z0 - .6 && p.z <= z1 + .6 && p.y >= y0 - 1 && p.y <= y1 + 1) };
 function hover(e) { if (e.target !== R.domElement || e.pointerType === 'touch') { tip.style.display = 'none'; return } mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false)).find(x => inCurSpace(x.point)), info = h && h.object.userData.info;

@@ -47,3 +47,8 @@
 - box/index.html: 메뉴 요소(menu)와 openMenu 함수 삭제. 호출 4곳 삭제 — contextmenu(오른쪽 클릭: 기본 메뉴만 막음), 길게 누르기(pointerup 안), 배치 편집 끌기 끝(D.pending), tap()의 가구 누르기(가구는 return = 아무 일 없음, 걷지 않음).
 - 메뉴 「이동」 전용이던 MOVING 변수와 그 분기, __box.startMove, 길게 누르기 판정용 downT, 도움말 문구(크기 확인·이동·삭제), Escape·배치 편집 버튼의 menu 줄 정리. 배치 편집(EDIT) 끌기 이동은 그대로(placements.json · EDIT_KEY 저장 건드리지 않음).
 - 확인: 1280x720 왼쪽·오른쪽 클릭 / 390x844 짧게·길게 누르기 — 트리·화분·매표소·매점 모두 메뉴 없음, 캐릭터 이동 없음, JS 오류 0. 소파 누르기 앉기·바닥 걷기·매점 주문·check_layout(narrow 2/wall 0/wallfloor 0) 정상.
+
+## 마우스 손가락 모양 (3단계 전, 별도 커밋)
+- 게임 index.html 2629~2631줄 pointermove(cv.style.cursor)와 같은 방식. 게임의 INTER/HALLN 대신 /box/ tap()이 실제로 반응하는 대상으로 판정: NPC · 앉을 수 있는 소파/의자(좌석 앵커 포함) · 문 · 계단(계단 면·옆벽·난간·계단 통로).
+- box/index.html 고친 곳: 기존 pointermove 안 `hover(e)` 뒤에 `cursorAt(e)` 호출 1곳 + 함수 cursorAt 추가(툴팁 위쪽). 마우스(e.pointerType==='mouse')만, requestAnimationFrame으로 프레임당 1번. 캔버스가 아닌 곳(버튼 창·메뉴 위)·끌어 돌리는 중·핀치·전환 중·배치 편집 모드에서는 기본값.
+- 확인(1280x720, canvas.style.cursor): NPC(에밀 감독)·소파(sofa_round)·문 3곳 = pointer / 바닥·벽·트리·매표소·화분·출입구 가구 = 기본값 / 끌기 중·하단 버튼 위 = 기본값. pointer 곳 클릭: NPC → 대화 팝오버, 소파 → 앉음, 바닥 → 걸음. 이름 있는 저장 캐릭터와 기본 캐릭터 둘 다 NPC pointer·대화 확인. JS 오류 0, check_layout 통과.

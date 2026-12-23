@@ -605,13 +605,15 @@ function updateEntranceSnow(dt, t) {
 }
 // Project the glazed bays from their real lobby coordinates; use no offscreen render pass.
 const foyerDay={value:1},foyerOpen={value:0};
-function foyerLighting(material, floor){
- material.customProgramCacheKey=()=>floor?'foyer-ground-v1':'foyer-walls-v1';
+function foyerLighting(material, floor, receiver=false){
+ material.customProgramCacheKey=()=>receiver?'foyer-receiver-v2':floor?'foyer-ground-v1':'foyer-walls-v1';
  material.onBeforeCompile=shader=>{
   shader.uniforms.foyerDay=foyerDay;shader.uniforms.foyerOpen=foyerOpen;
-  shader.vertexShader='varying vec3 foyerPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n foyerPos=(modelMatrix*vec4(position,1.)).xyz;');
+  shader.vertexShader='varying vec3 foyerPos;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n foyerPos=(modelMatrix*vec4(transformed,1.)).xyz;');
+  if(receiver)shader.vertexShader='varying vec3 foyerN;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n foyerN=normalMatrix*normal;');
   shader.fragmentShader=`
    varying vec3 foyerPos;
+   ${receiver?'varying vec3 foyerN;':''}
    uniform float foyerDay,foyerOpen;
    float band(float x,float a,float b,float blur){
     return smoothstep(a-blur,a+blur,x)*(1.-smoothstep(b-blur,b+blur,x));
@@ -619,15 +621,16 @@ function foyerLighting(material, floor){
    float rail(float d,float w,float blur){
     return (1.-smoothstep(0.,blur+w,abs(d)))*min(1.,1.65*w/blur);
    }
-  `+shader.fragmentShader.replace('#include <envmap_fragment>',`
-   #include <envmap_fragment>
+  `+shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+   vec3 originalFoyer=gl_FragColor.rgb;
+   {vec3 outgoingLight=originalFoyer;
    float depthIn=max(0.,22.225-foyerPos.z);
    float windowLight=1.-smoothstep(0.,17.,depthIn);
    float shadeDeck=1.-smoothstep(3.7,7.8,foyerPos.z);
    float lightStrength=.23+.77*foyerDay;
    ${floor?`
-    float x=abs(foyerPos.x-depthIn*.29),y=depthIn*.38;
-    float blur=.035+depthIn*.014;
+    float x=abs(foyerPos.x-depthIn*.29),y=foyerPos.y+depthIn*.38;
+    float blur=${receiver?".065":".035"}+depthIn*.014;
     float side=band(x,2.18,9.6775,blur*2.)*band(y,1.2,4.60,blur*1.65);
     float mx=abs(fract((x-2.18)/1.24958+.5)-.5)*1.24958;
     float my=abs(fract((y-1.2)/.947+.5)-.5)*.947;
@@ -636,18 +639,40 @@ function foyerLighting(material, floor){
     float leafBars=max(rail(x,.145,blur),max(rail(x-.825,.045,blur),rail(abs(fract((y-.62)/.6525+.5)-.5)*.6525,.04,blur)));
     float fan=band(length(vec2(x,y-4.04)),0.,1.71,blur)*smoothstep(4.04-blur,4.04+blur,y);
     float projected=side*(1.-.92*bars)+mix(doors*(1.-leafBars),band(x,-1.,1.62,blur)*band(y,-1.,3.42,blur),foyerOpen)+fan*.73;
+    ${receiver?`
+    float roomMask=band(foyerPos.x,-10.2,10.2,.12)*band(foyerPos.z,5.,22.15,.12)*band(foyerPos.y,-.2,4.2,.1);
+    vec3 sunInView=normalize(mat3(viewMatrix)*vec3(-.29,.38,1.));
+    float facing=smoothstep(-.25,.85,dot(normalize(foyerN),sunInView));
+    float rays=clamp(projected,0.,1.)*(.28+.72*facing);
+    float strength=roomMask*lightStrength*(1.-smoothstep(5.,16.,depthIn));
+    outgoingLight*=vec3(1.)+strength*(rays*vec3(.55,.49,.40)-.15);
+    `:`
     float edge=smoothstep(8.3,10.35,abs(foyerPos.x));
     outgoingLight*=vec3(.88,.88,.9)-.23*shadeDeck-.11*edge+lightStrength*windowLight*vec3(.21,.23,.27);
     outgoingLight+=diffuseColor.rgb*vec3(.52,.49,.42)*projected*lightStrength*(1.-smoothstep(4.,16.,depthIn));
+    `}
    `:`
     float corners=smoothstep(8.65,10.32,abs(foyerPos.x))*max(smoothstep(20.,22.3,foyerPos.z),1.-smoothstep(1.75,3.8,foyerPos.z));
     float soffit=shadeDeck*smoothstep(2.2,4.5,foyerPos.y)*(1.-smoothstep(4.5,4.65,foyerPos.y));
     outgoingLight*=.93-.21*corners-.27*soffit-.13*smoothstep(7.2,9.,foyerPos.y)+.14*windowLight*lightStrength;
    `}
+   gl_FragColor.rgb=outgoingLight;}
+   #include <tonemapping_fragment>
   `);
  };
 }
 
+
+const windowReceivers=new WeakSet();
+function receiveWindowLight(root){
+ root.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh)return;
+  for(const m of [].concat(o.material)){
+   if(!m||windowReceivers.has(m)||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial))continue;
+   windowReceivers.add(m);foyerLighting(m,true,true);m.needsUpdate=true;
+  }
+ })
+}
 const parisExterior=mountParis(S,ROOM.lobby.rect[3]);
 
 function removeItem(it) { S.remove(it.m); PICK.splice(PICK.indexOf(it.m), 1); if (it.col) COL.splice(COL.indexOf(it.col), 1); ITEMS.splice(ITEMS.indexOf(it), 1); const g = groups.item; g.splice(g.indexOf(it.m), 1) }
@@ -958,6 +983,7 @@ DRESS = it => { const t = it.p.room === 'lobby' && TPL[it.p.kind]; if (!t) retur
     const L = c.h - size.y; m.position.y = c.h / 2 - L - size.y; if (L > .01) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, L, 6), new THREE.MeshPhongMaterial({ color: 0xb8904a, shininess: 40 })); rod.position.y = c.h / 2 - L / 2; g.add(rod) } }
   else if (t.def.mount === 'wall') m.position.set(0, -size.y / 2, c.d / 2 - size.z / 2); /* 뒷면 = 벽면 */
   else m.position.y = -c.h / 2;
+  if(/^(table_|chair_|armchair_|sofa_)/.test(it.p.kind))receiveWindowLight(g);
   tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.m.material = clearBox(); it.m.children[0].visible = false };
 const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
@@ -1103,11 +1129,11 @@ function placeCast(n, o) { let [x, z] = boxXZ(n), seatA = null; const floor = n.
   else { [x, z] = standFree(x, floor, z); COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: floor, y1: floor + CH, rot: 0, npc: 1, id: n.key }) }
   o.scale.setScalar(n.scale); o.position.set(x, y, z); o.rotation.set(0, face, 0) /* 뽑을 때 남은 회전(180°)을 지우고 다시 지정 */; o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o);
   o.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(o.getObjectByName('body') || o).max.y + .005 * n.scale;
-  const rec = { name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name } }; NPCS.push(rec);
+  const rec = { name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name } }; NPCS.push(rec); if(floor===0&&Math.abs(x)<10.3&&z>1.75)receiveWindowLight(o);
   if (seatA) loadOf('swap').then(() => { const q = sofaSeat(seatA, n.scale); if (!q) return; const dy = q.y - o.position.y; o.position.set(q.x, q.y, q.z); rec.pos.copy(o.position); rec.top += dy }) }
 fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
-  let cur = null; const wear = me => { const part = n => me.getObjectByName(n); if (cur) P.remove(cur); cur = me; me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
+  let cur = null; const wear = me => { const part = n => me.getObjectByName(n); if (cur) P.remove(cur); cur = me; me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); receiveWindowLight(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
     me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.userData.own = [x.color.clone(), x.emissive.clone()]; x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .24, x.color.g * .2, x.color.b * .155) }) }) } PC.visible = false; srgbMaps(me);
   ME = { s: j.player.scale, foot: j.player.foot, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() } };
     const me = by.me; wear(me); try { parisExterior.cast(me) } catch(e) { console.warn('Paris pedestrians',e) } window.boxSetMe = (g, u) => { u.legs.forEach((l, k) => l.name = 'leg' + k); u.arms.forEach((a, k) => a.name = 'arm' + k); wear(g); if (window.__cast) __cast.me = g }; window.boxMeReady && boxMeReady();

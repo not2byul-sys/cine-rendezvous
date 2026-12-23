@@ -20,7 +20,7 @@
     /* 게임과 같은 색 값으로 만든 뒤, 회색 공간의 색 계산에 맞게 한 번만 바꿈 */
     const seen = new Set(); g.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (seen.has(m)) return; seen.add(m); m.color && m.color.convertSRGBToLinear(); m.emissive && m.emissive.convertSRGBToLinear(); m.specular && m.specular.convertSRGBToLinear(); }); });
     g.children.slice().forEach(c => { if (c.name === 'avatar-tag' || (c.userData && c.userData.giftAvatar)) g.remove(c); }); const u = g.userData; sitLegPose(u, 1); u.seatedLegs.name = 'seated';
-    g.traverse(o => { if (o !== g) o.userData = {}; }); W.boxSetMe(g, u); W.me.userData.displayName = name; };
+    g.traverse(o => { if (o !== g) o.userData = {}; }); W.boxSetMe(g, u); W.me.userData.displayName = name; W.me.userData.arms = u.arms; W.me.userData.bodyK = u.bodyK; };
   /* 이름도 모습도 정하기 전 = 지금 서 있는 노란 코트(게임의 「머스터드 코듀로이 원피스」) */
   const saved = qa40Saved; qa40Saved = () => saved() || ((localStorage.getItem('aic.nick') || '').trim() ? null : { id: 'winter-dress-02', c: {} });
   qa40Rebuild = (av, name, look) => dress(name, look);

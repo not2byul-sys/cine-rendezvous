@@ -20,13 +20,13 @@
   W.qa115Thumb = k => W.QA287SNACK[k] || '';
 
   /* 새 간식은 원래 게임이 모르는 이름이라, 게임과 함께 쓰는 가방 기록(aic.heldLocal · 계정 저장)에는 넣지 않고 따로 저장한다 */
-  HELD.map = function (f) { return Array.prototype.map.call(this.filter(x => !IS.has(x.k)), f); };
+  HELD.map = function (f) { return Array.prototype.map.call(f.length >= 2 ? this : this.filter(x => !IS.has(x.k)), f); }; /* 인수가 하나인 호출(게임 기록 저장)은 새 간식을 뺌. 번호(i)를 받는 호출(먹기 · 가방 순서)은 실제 가방 순서 그대로 */
   /* 게임의 가방 복구(qa341-save)는 가방이 비어 있을 때만 하므로, 새 간식보다 먼저 여기서 되돌려 둔다 */
   try { const old = localStorage.getItem('aic.heldRestore') || localStorage.getItem('aic.heldLocal'); JSON.parse(old || '[]').forEach(x => { if (x && x.k && !/^pop/.test(x.k)) HELD.push({ k: x.k, left: x.left == null ? undefined : x.left, gift: x.g ? 1 : undefined }); }); localStorage.removeItem('aic.heldRestore'); } catch (e) {}
   let last = localStorage.getItem(KEY) || '[]'; try { JSON.parse(last).forEach(k => IS.has(k) && HELD.push({ k })); } catch (e) {}
   setInterval(() => { const v = JSON.stringify(HELD.filter(x => IS.has(x.k)).map(x => x.k)); if (v !== last) { last = v; try { localStorage.setItem(KEY, v); } catch (e) {} } }, 500);
 
   /* 주문하기 → 바로 가방으로(게임의 준비 · 쟁반에서 집기 과정은 아직 없음) */
-  A.obuy = () => { if (!ORD) return; const L = Object.keys(ORD.q); ORD = null; L.forEach(k => HELD.push({ k })); toast('간식을 가방에 넣었어요'); };
+  A.obuy = () => { if (!ORD) return; const L = Object.keys(ORD.q); ORD = null; L.forEach(k => HELD.push({ k })); refreshMe(); toast('간식을 가방에 넣었어요'); };
   W.boxOrder = () => opanel('shop');
 })();

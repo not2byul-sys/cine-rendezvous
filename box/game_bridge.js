@@ -17,6 +17,11 @@
   let real = null; const LIN = { outputEncoding: 3000 };
   Object.defineProperty(W, 'R', { configurable: true, get: () => W.THREE.__gameColor || !real ? LIN : real, set: v => { real = v; } });
   W.boxReady = b => {
+    /* 그리기 직전마다: 걷기 자세(box) 뒤에 게임의 먹기 · 손에 쥐기 자세를 얹는다(둘 다 팔을 움직이므로 순서가 중요) */
+    if (!b.R.__boxFrame) { b.R.__boxFrame = true; const orig = b.R.render.bind(b.R); let last = performance.now();
+      b.R.render = function (...a) { const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n;
+        try { if (W.me && typeof eatTick === 'function' && W.me.userData.arms) { if (!W.__carryInit && W.me.children.length) { W.__carryInit = true; refreshMe(); } eatTick(dt, n / 1000); carryPose(n / 1000); } } catch (e) { console.error(e); }
+        return orig(...a); }; }
     fakeS.real = b.S; if (fakeS._obr) b.S.onBeforeRender = fakeS._obr; W.S = b.S; W.C = b.C; W.R = b.R; W.boxB = b;
     const cam = (k, scale) => ({ configurable: true, get: () => b.cam3()[k] / scale, set: v => b.setCam(b.cam3().yaw, k === 'pitch' ? v : b.cam3().pitch, k === 'dist' ? v * scale : b.cam3().dist) });
     Object.defineProperty(W, 'camDistT', cam('dist', b.KS)); Object.defineProperty(W, 'camPitchT', cam('pitch', 1));
@@ -49,13 +54,12 @@
   W.NPCS.find = f => { const n = Object.keys(W.boxLOOK ? W.boxLOOK() : {}).find(n => f({ userData: { displayName: n } })); return n ? W.boxMakeNpc(n) : undefined; };
 
   /* 손에 든 것 · 티켓(읽기: 게임 API.tickets 와 같은 규칙, 문 닫은 2관 제외) */
-  W.HELD = []; W.refreshMe = none; W.holdAdd = L => L.forEach(k => W.HELD.push({ k }));
+  W.HELD = []; W.holdAdd = L => L.forEach(k => W.HELD.push({ k }));
   const tickets = () => { const n = Date.now() / 1000, d = new Date().setHours(0, 0, 0, 0) / 1000; return J('aic.tickets', []).filter(x => (x.end > n || x.punched || x.punchX != null || x.punch) && (x.start || 0) >= d && x.end <= d + 86460); };
   W.API = { tickets }; W.TK = []; W.refTK = () => { W.TK = tickets().filter(t => t.hall !== 2); };
 
   /* 아직 회색 공간에 없는 기능은 눌렀을 때 그렇다고 알려 준다 */
   const later = t => () => { try { toast(t + ' 회색 공간에 아직 연결되지 않았어요'); } catch (e) {} };
-  W.startEat = later('먹기는');
   W.$ = id => D.getElementById(id);
   W.qa270 = { openBag: none, openBook: none, close: none, thumb: k => (/^rose/.test(k) ? 'models/game/' + k + '.png' : '') }; /* inv.js 가 실제 창으로 바꿔 끼운다 */
   W.PANELS = { bag: none, tt: none, booth: later('티켓 구매는') };

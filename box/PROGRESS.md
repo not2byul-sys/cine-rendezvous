@@ -23,3 +23,10 @@
 - 꽃 파는 소녀의 「꽃을 사고 싶어요」 · 알프레도(퀴즈) · 마리(십자말) · 바스티앙 전용 대화는 5 · 7단계.
 못 한 것
 - 다른 접속자(remote) 대상 메뉴(박수 · 따라가기) 시험 못 함(서버 필요).
+
+## 2단계 — 간식 먹기·포장지 모으기
+- 게임 함수 그대로 추출(build_game_parts.cjs): startEat·eatTick·carryPose·setCarry·refreshMe·itemMesh·qa100Tick/Tag·eatLeft·QA341_EAT·qa121Keep (index.html 3306·3309·2960·3004·2879·5121줄 부근).
+- box 연결: game_bridge.js에서 렌더 직전마다 eatTick/carryPose 실행(box 팔 애니메이션을 덮어쓰므로), 시작 시 refreshMe 1회. snack_menu.js의 HELD.map은 인수 1개(저장용)만 새 간식 제외, 번호 받는 호출은 실제 순서.
+- 확인: 시작 시 손에 간식 쥠, startEat → 팔 자세, 약 20초 후 HELD 감소·포장지 aic.wraps 기록, 새 간식(marron)도 먹힘 + aic.heldLocal 불변. JS 오류 0, API 0.
+- 게임과 다른 점/못 한 것: 게임과의 나란히 비교 이미지는 만들지 못함(box 단독 수치 확인만). 새 간식 13종은 itemMesh 모델이 없어 손에 쥐는 3D 없음 → **필요한 3D**: 새 간식 13종 손 모델·포장지 그림. startEat 뒤쪽 D08 에스키모 덧씌우기·cineEatSwap·PANELS.eatpick·앉아서 먹기(JOB/tableSpot) 미연결.
+- 가방 창의 「먹기」 버튼 클릭 경로는 자동 시험에서 카드 선택 실패로 확인 못 함(startEat 직접 호출로만 확인).

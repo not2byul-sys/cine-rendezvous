@@ -3,7 +3,7 @@
    불러오는 순서: game_bridge.js → 이 파일 → game_parts_1~4.js */
 (() => {
   const SOON2 = '2관은 12월 31일에 「아침식사」로 문을 열어요'; /* 12/24 02:14 서인님 */
-  window.soonT = h => h.id === 2 ? '아침식사' : '준비 중입니다'; window.soonD = h => h.id === 2 ? '12월 31일 개봉 예정' : '상영작을 모집하고 있어요'; /* ui545 상영작 정보 창이 읽음 */
+  window.soonT = h => h.id === 2 ? '아침식사' : '준비 중입니다'; window.soonD = h => h.id === 2 ? '12월 31일 개봉예정작' : '상영작을 모집하고 있어요'; window.soonI = h => h.id === 2 ? '../media/breakfast-thumb-20261224.jpg' : ''; /* ui545 상영작 정보 창이 읽음 */
   const W = window, D = document, none = () => {}, B = () => W.boxB, hallNo = () => { const b = B(); if (!b) return 0; const r = b.roomAt(b.pos.x, b.pos.y + .1, b.pos.z), m = r && /^hall(\d)/.exec(r.id); return m ? +m[1] : 0; };
   /* 게임 화면에 있던 상영 요소(index.html 13 · 16 · 18줄과 같은 이름) */
   const X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';

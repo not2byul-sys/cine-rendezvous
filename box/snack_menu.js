@@ -41,6 +41,8 @@
   W.boxOrder = () => opanel('shop');
   W.boxOrderCafe = () => opanel('cafe'); /* 카페 = 게임의 PANELS.cafe(opanel('cafe')) · 메뉴는 게임 MENU.cafe 그대로 */
   W.boxCounterKind = k => k === 'bar_snack' || k === 'bar_cafe';
+  const hitFlag = () => { if (!W.__box) return setTimeout(hitFlag, 200); W.__box.ITEMS.forEach(i => { if (W.boxCounterKind(i.p.kind)) i.m.userData.hit = true; }); };
+  hitFlag(); /* 카운터의 눈에 안 보이는 상자도 누를 수 있게(index.html pickables 의 userData.hit 규칙) — 보이는 카운터 모델은 장식이라 누르기에서 빠져 있음 */
   W.boxCounter = k => k === 'bar_snack' ? (W.boxOrder(), true) : k === 'bar_cafe' ? (W.boxOrderCafe(), true) : false;
   /* 씨네필 클럽(게임 4166 · 4172줄): 스낵바 = 게임 뷔페 탁자의 음식, 냉장고 = 게임 냉장고의 음료. 창 · 무료 · 5개 한도는 게임의 clubSelf 그대로 */
   W.boxSelf = kind => kind === 'fridge' ? clubSelf('냉장고', [...MENU.cbwine, ...MENU.cbcafe].filter(k => !FOOD.includes(k)).concat(OLD.filter(k => COLD.includes(k)))) : clubSelf('스낵바', FOOD.concat(OLD.filter(k => !COLD.includes(k))));

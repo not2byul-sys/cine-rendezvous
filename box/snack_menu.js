@@ -33,8 +33,11 @@
   if (HELD.length) { QA115_OFF = true; QA88_N = HELD.length; } /* 게임처럼 다시 열었을 때는 가방에 있고 손은 빈손 */
   setInterval(() => { const v = JSON.stringify(HELD.filter(x => IS.has(x.k)).map(x => x.k)); if (v !== last) { last = v; try { localStorage.setItem(KEY, v); } catch (e) {} } }, 500);
 
-  /* 주문하기 → 바로 가방으로(게임의 준비 · 쟁반에서 집기 과정은 아직 없음) */
-  A.obuy = () => { if (!ORD) return; const L = Object.keys(ORD.q); ORD = null; L.forEach(k => HELD.push({ k })); refreshMe(); toast('간식을 가방에 넣었어요'); };
+  /* 주문 → 준비 칩 → 받기 는 게임 그대로(game_parts: A.obuy · cine-order-queue · ui545/snack-pickup.js).
+     준비 대기열 기록 aic.orderQ 에는 새 간식을 넣지 않고 box.orderQ 에 따로 둔다(읽을 때 합쳐 줌) */
+  {const OQ = 'aic.orderQ', BQ = 'box.orderQ', si = Storage.prototype.setItem, gi = Storage.prototype.getItem;
+    Storage.prototype.setItem = function (k, v) { if (this === localStorage && k === OQ) { try { const L = JSON.parse(v); si.call(this, OQ, JSON.stringify(L.filter(o => !IS.has(o.k)))); si.call(this, BQ, JSON.stringify(L.filter(o => IS.has(o.k)))); return; } catch (e) {} } return si.apply(this, arguments); };
+    Storage.prototype.getItem = function (k) { const v = gi.apply(this, arguments); if (this === localStorage && k === OQ) { try { return JSON.stringify(JSON.parse(v || '[]').concat(JSON.parse(gi.call(this, BQ) || '[]'))); } catch (e) {} } return v; }; }
   W.boxOrder = () => opanel('shop');
   /* 씨네필 클럽(게임 4166 · 4172줄): 스낵바 = 게임 뷔페 탁자의 음식, 냉장고 = 게임 냉장고의 음료. 창 · 무료 · 5개 한도는 게임의 clubSelf 그대로 */
   W.boxSelf = kind => kind === 'fridge' ? clubSelf('냉장고', [...MENU.cbwine, ...MENU.cbcafe].filter(k => !FOOD.includes(k)).concat(OLD.filter(k => COLD.includes(k)))) : clubSelf('스낵바', FOOD.concat(OLD.filter(k => !COLD.includes(k))));

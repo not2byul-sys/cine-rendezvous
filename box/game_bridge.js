@@ -52,7 +52,7 @@
     session.finish = () => { if (ACTOR_SESSION !== session) return; const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
     if (dd > 1.6) W.walkTo(W.me, g.position.x + dx / dd * 1.1, g.position.z + dz / dd * 1.1); };
-  (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } if ((W.__hf = (W.__hf || 0) + 1) % 10 === 0) W.hudUpd(); } catch (e) { console.error(e); } })();
+  (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } if ((W.__hf = (W.__hf || 0) + 1) % 10 === 0) W.hudUpd(); if (W.cineOrderTick) W.cineOrderTick(); /* 게임 메인 루프가 매 프레임 부르는 주문 대기열 시계 */ } catch (e) { console.error(e); } })();
   /* 게임 로비에 있는 인물 수(카드 자리 개수 계산용) · 이름으로 찾으면 그 인물을 만들어 준다(친구 얼굴 사진용) */
   W.NPCS = []; const NAMES = () => ['조 길리스', '세실리아', '마리아 폰 트랩', '파트리샤', '필리스 디트릭슨', '알프레도 할아버지', '에밀 감독', '클로에', '마들렌 할머니', '로맹', '꽃 파는 소녀'];
   W.NPCS.filter = f => NAMES().map(n => ({ visible: true, userData: { displayName: n } })).filter(f);

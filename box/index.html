@@ -64,6 +64,7 @@
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/GLTFLoader.js"></script>
 <script src="models/cafe/glass.js"></script>
+<script src="models/phone/phone_booth.js"></script>
 <script>
 /* 12/22 서인님 B안 — /box/ 새로 작성
    원본: world/rooms.json(방 · 문 구멍 · 계단 · 순간이동) · world/catalog.json(물건 종류 · 실제 치수) · world/placements.json(단일 배치 목록) · world/anchors.json(표시점)
@@ -336,7 +337,8 @@ const tapMark = p => { TM.r1.position.set(p.x, p.y + .035, p.z); TM.r1.visible =
 function frame(dt) {
   sitFrame(dt);
   if (CLIMB) climbFrame(dt);
-  if (!FADING && !SIT && !CLIMB) {
+  phoneBooth.frame(dt); /* 공중전화: 문 · 들어가기 · 전화기 가까이 보기(models/phone/phone_booth.js) */
+  if (!FADING && !SIT && !CLIMB && !phoneBooth.busy) {
     let mx = 0, mz = 0; const f = [-Math.sin(yaw), -Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)];
     if (K.w || K.arrowup) { mx += f[0]; mz += f[1] } if (K.s || K.arrowdown) { mx -= f[0]; mz -= f[1] } if (K.d || K.arrowright) { mx += rt[0]; mz += rt[1] } if (K.a || K.arrowleft) { mx -= rt[0]; mz -= rt[1] }
     if (mx || mz) { goal = null; path = [] } else if (goal) { const dx = goal.x - pos.x, dz = goal.z - pos.z, d = Math.hypot(dx, dz); if (d < .15) goal = path.length ? path.shift() : null; else { mx = dx / d; mz = dz / d } }
@@ -351,7 +353,7 @@ function frame(dt) {
   DOORS.forEach(D => { const near = Math.abs(pos.y - D.y0) < 1.5 && Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) < 2.3 ? 1 : 0; if (near && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 } D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a; if (D.slide) D.slide(D.sec) });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
   WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
-  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); hintFrame() }
+  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam(); hintFrame() }
 
 /* ---------- 누르기: 바닥 · 문 = 걷기 · 물건 = 메뉴(크기 확인 · 이동 · 삭제) ---------- */
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(), tip = document.getElementById('tip'); let drag = null, moved = 0;
@@ -399,6 +401,7 @@ const moveSet = (it, px, py, pz) => { const dx = +px.toFixed(2) - it.p.x, dz = +
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 const itemAt = e => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; return h && ITEMS.find(i => i.m === h.object) };
 function tap(e) { if (FADING) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
+  if (!MOVING && !EDIT && !SIT && phoneBooth.tap(h)) return;
   if (SIT && !MOVING) standUp();
   { const nr = !MOVING && !EDIT && window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && !MOVING && ITEMS.find(i => i.m === h.object && seatsOf(i).length);

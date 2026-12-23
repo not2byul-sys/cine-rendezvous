@@ -29,7 +29,10 @@
 
   if (W.__box) W.boxReady(W.__box);
 
-  W.curZone = () => 'L0'; for (const k of ['closePanel', 'hudUpd', 'setCarry', 'panel']) W[k] = none;
+  W.curZone = () => 'L0'; for (const k of ['closePanel', 'setCarry', 'panel']) W[k] = none;
+  /* 게임 hudUpd 의 액션 바(#ctxbar) 부분 = qa20Ctx 그대로. 팝오버 칩(선물하기 · 함께 사진찍기)은 6단계 전까지 숨김 */
+  W.selSeat = null;
+  W.hudUpd = () => { if (typeof qa20Ctx !== 'function' || !W.me) return; const c = W.ACTOR_CTX; W.ACTOR_CTX = []; try { qa20Ctx('L0', false, null, false); } catch (e) { console.error(e); } finally { W.ACTOR_CTX = c; } };
   W.nameTag = () => new THREE.Group(); W.npcLook = () => ({});
 
   /* NPC 대화: 회색 공간의 실제 NPC(__box.NPCS)를 게임 대화 코드(game_parts · 게임에서 그대로 뽑음)가 다루게 이어 준다 */
@@ -47,7 +50,7 @@
     session.finish = () => { if (ACTOR_SESSION !== session) return; const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
     if (dd > 1.6) W.walkTo(W.me, g.position.x + dx / dd * 1.1, g.position.z + dz / dd * 1.1); };
-  (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } } catch (e) { console.error(e); } })();
+  (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } if ((W.__hf = (W.__hf || 0) + 1) % 10 === 0) W.hudUpd(); } catch (e) { console.error(e); } })();
   /* 게임 로비에 있는 인물 수(카드 자리 개수 계산용) · 이름으로 찾으면 그 인물을 만들어 준다(친구 얼굴 사진용) */
   W.NPCS = []; const NAMES = () => ['조 길리스', '세실리아', '마리아 폰 트랩', '파트리샤', '필리스 디트릭슨', '알프레도 할아버지', '에밀 감독', '클로에', '마들렌 할머니', '로맹', '꽃 파는 소녀'];
   W.NPCS.filter = f => NAMES().map(n => ({ visible: true, userData: { displayName: n } })).filter(f);
@@ -65,5 +68,5 @@
   W.PANELS = { bag: none, tt: none, booth: later('티켓 구매는') };
   W.A = { bag: () => W.qa270.openBag(), book: () => W.qa270.openBook(), diary: () => (W.qa270.openDiary || W.qa270.openBook)(), avatar: () => qa40Open(), recruit: later('상영작 모집은'), bgm: () => { BGM.on = !BGM.on; store.set('aic.bgm', BGM.on ? 1 : 0); BGM.start(); BGM.vol(); toast(BGM.on ? '배경음악을 켰어요' : '배경음악을 껐어요'); },
     chsel: d => { D.getElementById('cnt').textContent = String(+d.i + 1).padStart(2, '0'); } };
-  D.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#act [data-a], #actorMenu [data-a]'); if (b && W.A[b.dataset.a]) W.A[b.dataset.a](b.dataset); });
+  D.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#act [data-a], #actorMenu [data-a], #ctxbar [data-a]'); if (b && W.A[b.dataset.a]) W.A[b.dataset.a](b.dataset); });
 })();

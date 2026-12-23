@@ -99,6 +99,14 @@ window.QA356={show,hide,wrap};
 {const _p=qa20Photo;qa20Photo=function(){return wrap(()=>_p.apply(this,arguments))}}
 })();
 (function(){
+const locked=()=>false/* QA375: 가방·수첩 잠금 없앰 — 처음 무언가를 얻을 때 한 번만 등록을 권함 */;
+const count=()=>{let n=0;try{n+=HELD.length}catch(e){}try{n+=API.tickets().length}catch(e){}return n};
+const MSG='양손이 가득 찼어요. 가방이 없으면 더 이상 들 수 없어요.\n등록하면 가방을 쓸 수 있고, 기록도 안전하게 저장돼요.';
+const tell=()=>QA338.view({pattern:'notice',html:`<div class="tx" style="font-size:16px">${esc(MSG)}</div>`,modal:1,btns:[['나중에'],['등록',()=>QA341.form('new'),1]]});
+const full=()=>{if(locked()&&count()>=2){tell();return true}return false};
+window.QA342={locked,count,full,tell};
+})();
+(function(){
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o||{}));
 const P=(m,x,y,z)=>{m.position.set(x||0,y||0,z||0);return m};
 const bx=(w,h,d,c,x,y,z,o)=>P(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o)),x,y,z);

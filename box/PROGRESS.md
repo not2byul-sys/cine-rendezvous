@@ -30,3 +30,15 @@
 - 확인: 시작 시 손에 간식 쥠, startEat → 팔 자세, 약 20초 후 HELD 감소·포장지 aic.wraps 기록, 새 간식(marron)도 먹힘 + aic.heldLocal 불변. JS 오류 0, API 0.
 - 게임과 다른 점/못 한 것: 게임과의 나란히 비교 이미지는 만들지 못함(box 단독 수치 확인만). 새 간식 13종은 itemMesh 모델이 없어 손에 쥐는 3D 없음 → **필요한 3D**: 새 간식 13종 손 모델·포장지 그림. startEat 뒤쪽 D08 에스키모 덧씌우기·cineEatSwap·PANELS.eatpick·앉아서 먹기(JOB/tableSpot) 미연결.
 - 가방 창의 「먹기」 버튼 클릭 경로는 자동 시험에서 카드 선택 실패로 확인 못 함(startEat 직접 호출로만 확인).
+
+### 2단계 추가 수정 (가방 「먹기」 실제 클릭 · 바꿔 먹기 · 그만 먹기)
+- **가방 UI로 확인**(dialog[open] .iv-card → 크게 보기 → 「먹기」 → 다 먹음): 기존 간식(에스키모 노르) · 새 간식(설탕 절임 밤) 각각 통과. 먹은 뒤 가방에서 줄고, 기존 간식은 aic.wraps(포장지)에 쌓이며 aic.heldLocal 갱신, 새 간식은 box.snacks에서만 빠지고 aic.heldLocal·aic.wraps에 안 섞임. 새로고침 후 다시 나타나지 않음.
+- 연결함: cineEatSwap·cineEatSwapThen·cineBagTip(script cine222-swap 통째), QA342(qa342-lock). 먹는 중 가방에서 다른 간식 「먹기」 → 먹던 건 남은 양(left)대로 가방으로, 새 간식 시작(확인: glacier 0.57 남김, cake 먹음).
+- 연결함: 「그만 먹기」 칩 — 게임 qa20Ctx(액션 바 #ctxbar)를 그대로 추출, hudUpd를 그 호출로 대체(game_bridge.js), A.qa341stop은 build_game_parts.cjs에 새로 넣은 "A 표에서 이름으로 항목만 뽑기"로 글자 그대로. #ctxbar 클릭 위임 추가. 팝오버 칩(선물하기·함께 사진찍기, ACTOR_CTX)은 6단계 전까지 숨김.
+- 앉아서 먹기: 게임 startEat는 앉은 자리와 무관하게 동작 — box 소파에 앉은 채 startEat 시작·팔 동작 확인(수치). 단, 이 소파 시점 카메라가 가려져 화면 캡처는 확인 못 함.
+- **연결 못 한 것과 이유**
+  - 에스키모 덧씌우기(D08 상영 중 에스키모): award()가 cine-discover-20261222 스크립트 통째의 안쪽 함수라 이 줄만 떼면 동작 안 함 + 조건이 상영관(curZone 'H')이라 4단계 전엔 일어날 수 없음 → 8단계(수집함 발견)에서 스크립트를 통째로 뽑을 때 함께 연결.
+  - 먹을 것 고르는 창(PANELS.eatpick): 게임 안에서도 열어주는 곳이 없음(index.html에는 정의 3372줄뿐, 호출 0건) — startEat(i 없이) 경로에서만 호출되는 죽은 코드. 연결 안 함.
+  - 게임의 「앉아서 먹기」(qa263SitEat/tableSpot/goSpot, 5868~5888줄): 게임 자리(spot·SPOTS·NEARSP)에 묶여 있어 box 자리(goSit/SIT)와 맞지 않음. 방법 후보: 4단계에서 box 좌석 정보를 게임 spot 모양으로 감싸 주기. 게임에서도 「앉아서 먹기」 버튼은 12/22 05:12에 삭제돼 있고(hudUpd), 앉아서 먹는 건 이미 가진 간식을 차례로 먹는 sitEat뿐.
+- 게임과 다른 점: 머리 위 이름표의 간식 표시(qa100Tag)는 box에 플레이어 이름표가 없어 안 보임. 카메라 구도는 box 카메라 그대로(요청대로 불변).
+- 확인: check_layout narrow 2 / wall 0 / wallfloor 0, 1단계 메뉴(처음/구면/친구/영화) 게임과 차이 없음, 기존 창 6개·매점 주문·NPCS.filter 11·HELD.map 정상, JS 오류 0, API 0.

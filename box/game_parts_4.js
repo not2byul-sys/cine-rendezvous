@@ -5,6 +5,19 @@ LOOK[NM]={skin:SK.lt,hair:0x5a3424,hs:'wavy',coat:0x9a7a5a,open:0,scarf:0xb8202a
 {const NM='바스티앙';
 CHARINFO[NM]='바스티앙. 이 아지트 고참이야. 고다르는 다 봤고, 트뤼포는 대사까지 외워. …물론 전부 본 건 아니지만.';
 LOOK[NM]={skin:SK.lt,hair:0x2e201c,coat:0x24222a,pants:0x2c2a30,hat:'beret',hatc:0x1c1a1e,shoe:0x1a1410,ear:1};}
+/* 222(12/15 서인님 B안): 먹는 중 가방 상세보기에서 다른 간식 「먹기」 → 확인 창 없이 바로 바꾸고, 먹던 간식은 남은 양 그대로 가방에. 223(12/15 17:09): 안내 = 독바 윗선에 걸친 꼬리 없는 작은 칩 「가방에 넣었어요!」(그만 먹기와 독바 사이) */
+(function(){
+ window.cineBagTip=text=>{document.getElementById('cine-bag-tip')?.remove();const b=[...document.querySelectorAll('#ui545 .vc-dock button[data-src="bag"]')].find(e=>e.getClientRects().length);if(!b){try{toast(text)}catch(e){}return}
+  const dock=b.closest('.vc-dock')||b,w=document.createElement('div');w.id='cine-bag-tip';w.className='cine-notice-toast';w.dataset.size='chip';w.setAttribute('role','status');w.textContent=text;w.style.position='fixed';w.style.zIndex='95';document.body.append(w);
+  const r=b.getBoundingClientRect(),d=dock.getBoundingClientRect(),x=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w.offsetWidth-12,x-w.offsetWidth/2));w.style.left=left+'px';w.style.top=Math.round(d.top-w.offsetHeight/2-2)+'px'/* 223(17:12): 2px 위로 */;
+  setTimeout(()=>w.remove(),2200)};
+ /* 바꿨으면 true. 같은 간식(먹던 그것)뿐이거나 가방이 없으면 false */
+ window.cineEatSwap=k=>{if(!EAT||!me)return false;const old=EAT.it;if(!HELD.some(h=>h.k===k&&h!==old))return false;if(window.QA342&&QA342.locked&&QA342.locked())return false;
+  return cineEatSwapThen(()=>{const i=HELD.findIndex(h=>h.k===k&&h!==old);if(i>=0)startEat(i)})};
+ /* 224(12/15 서인님): 어디서든(가방 · 아지트 뷔페 · 로비 수령 · 상영관 간식 창) 먹는 중에 다른 간식을 먹으면 — 먹던 간식은 남은 양 그대로 가방에, then() 으로 새 간식 먹기, 칩 안내. 가방이 없는 상태(QA342)면 false */
+ window.cineEatSwapThen=then=>{if(!EAT||!me)return false;if(window.QA342&&QA342.locked&&QA342.locked())return false;EAT.cancel=1;EAT.until=0;let n=0;
+  const go=()=>{if(EAT&&n++<40){setTimeout(go,50);return}QA115_OFF=true;refreshMe();try{then()}catch(e){}cineBagTip('가방에 넣었어요!')};setTimeout(go,60);return true};
+})();
 /* 244(12/15 19:38 서인님 · 산사 공양미 참고): 모금함 — 오른쪽 위 버튼 묶음 맨 앞 「극장 운영 기금 보태기」(20:05 이름 변경) → QR(카카오페이) + 앱으로 보내기 + 광고 보고 응원하기 */
 (function(){const PAY='https://qr.kakaopay.com/281006011000003559094852',QR='../media/donate/kakaopay-qr.svg';
  function open(){const U=window.UI545;if(!U||!U.modal){try{window.open(PAY,'_blank','noopener')}catch(e){}return}

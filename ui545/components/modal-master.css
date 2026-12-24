@@ -105,3 +105,15 @@ dialog[data-overlay-hidden="true"],dialog[data-overlay-hidden="true"]::backdrop{
 /* 12/22 06:34 서인님: 중앙 정렬 얼럿(modal.open({notice:true, align:'center'})) — 제목 · 본문 가운데, 본문 위 간격 = 토큰 --cine-alert-center-description-gap(20) */
 .cine-dialog-frame[data-kind="notice"][data-align="center"] .cine-dialog-heading{text-align:center;gap:var(--spacing-0)/* 제목 · 본문 사이는 아래 20 하나만 */}
 .cine-dialog-frame[data-kind="notice"][data-align="center"] .cine-dialog-description{margin-block-start:var(--cine-alert-center-description-gap)}
+
+/* Inventory metadata and modal hints only. Keep shared body and field tokens intact. */
+.cine-dialog-frame[data-cine-pattern="inventory"] .cine-slot__subtitle{
+ color:var(--ds-color-semantic-text-description-on-dark);
+}
+:is(.vc-modal,.cine-dialog-frame) :is(input,textarea){
+ --ds-color-semantic-input-placeholder:color-mix(in srgb,var(--ds-pal-white) 45%,transparent);
+}
+:is(.vc-modal,.cine-dialog-frame) :is(input,textarea)::placeholder{
+ color:var(--ds-color-semantic-input-placeholder);
+ opacity:1;
+}

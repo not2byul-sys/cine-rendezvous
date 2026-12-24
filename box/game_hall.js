@@ -75,4 +75,21 @@
       const lit = !(curSp && curSc && curSp.hall === h && !CINE_DONE) && !(W.QA234SEQ && W.QA234SEQ.hall === h && W.QA234SEQ.dark) && W.CINE183DARK !== h; HL = lit ? Math.min(1, HL + dt / 4) : Math.max(0, HL - dt / 3); W.boxHLF = HLF = HL;
       if (c && (c.lf !== HL || (HL < .3 && W.QA230OUV && QA230OUV[h] && QA230OUV[h].u.visible !== !!QA230OUV[h].busy))) { c.lf = HL; const k = HL * HL * (3 - 2 * HL); c.dim.forEach(([m, col, em, sp, op]) => { if (col) m.color.copy(col).multiplyScalar(k); if (em) m.emissive.copy(em).multiplyScalar(k); if (sp) m.specular.copy(sp).multiplyScalar(k); if (op != null) m.opacity = op * k; }); const O = W.QA230OUV && QA230OUV[h]; if (O) O.u.visible = O.busy || HL > .3; /* 무대 옆 안내원도 상영 중에는 안 보임(부르면 나타남) */ } if (c) c.scr.forEach(m => { const d = open || c.k > .01; m.material = d ? m.userData.dark : m.userData.lit; });
       if (curSp) W.place(); } catch (e) { if (!W.__hallErr) { W.__hallErr = 1; console.error(e); } } })();
+
+  /* 12/25 05:30 서인님 「좌석 선택하면 아이보리로」: 고른(걸어가는 중 · 앉은) 좌석의 방석과 등받이만 게임과 같은 아이보리(0xf3ead2). 일어나면 버건디로 */
+  { const PAIR = {}, MAT = new Map(), V3 = new THREE.Vector3(); let on = null;
+    const meshes = h => { if (PAIR[h]) return PAIR[h]; const room = W.HALLMESH && HALLMESH['hall' + h]; if (!room || !HALLN[h]) return null; room.updateMatrixWorld(true); const L = []; room.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && o.material.color && o.material.color.getHex() === 0x86203a) { o.getWorldPosition(V3); L.push([o, V3.x, V3.z]); } }); if (!L.length) return null;
+      const M = HALLN[h].seats.map(() => []); L.forEach(([o, x, z]) => { let k = -1, d0 = .75; HALLN[h].seats.forEach((q, i) => { const d = Math.hypot(q.x - x, q.z - z); if (d < d0) { d0 = d; k = i; } }); if (k >= 0) M[k].push(o); }); return PAIR[h] = M; };
+    const light = m => { if (!MAT.has(m)) { const x = m.clone(); ['onBeforeCompile', 'customProgramCacheKey'].forEach(k => { if (Object.prototype.hasOwnProperty.call(m, k)) x[k] = m[k]; }); x.color.setHex(0xf3ead2); if (x.emissive) { x.emissive.setHex(0x6b6353); if (x.map) x.emissiveMap = x.map; } /* 불이 꺼진 뒤에도 내 자리가 보이게 */ MAT.set(m, x); } return MAT.get(m); };
+    W.paintSeats = () => { const h = hallNo(); let k = -1; if (h && HALLN[h]) { const s = mine(), g = W.boxSeatGo && boxSeatGo(); k = s ? s.idx : g ? HALLN[h].seats.findIndex(q => q.name === g.name) : -1; } const key = k < 0 ? null : h + ':' + k; if (on && on.key === key) return; if (on) on.L.forEach(([o, m]) => o.material = m); on = null; if (k < 0) return; const M = meshes(h); if (!M) return; on = { key, L: M[k].map(o => [o, o.material]) }; on.L.forEach(([o, m]) => o.material = light(m)); };
+    setInterval(() => { try { W.paintSeats(); } catch (e) { console.error(e); } }, 150); }
+
+  /* 12/25 05:31 서인님: 상영 중 누르기 = 「잠시멈춤 / 계속 보기」. X · Esc · 바깥 누름 = 계속 보기. 나가기는 독바에 있음 */
+  const whenFn = (k, fn) => { const w = setInterval(() => { if (typeof W[k] !== 'function') return; clearInterval(w); fn(W[k]); }, 200); }; /* 게임 스크립트(game_parts)가 뒤에 읽히므로 생긴 뒤에 바꿈 */
+  whenFn('cine195Ask', () => { W.cine195Ask = () => { const m = W.UI545 && UI545.modal; if (!m) { A.qa219stop(); return; } if (m.isOpen && m.isOpen()) return; try { A.qa219stop(); } catch (e) {} const go = () => { if (W.QA421P) try { A.qa219play(); } catch (e) {} };
+    m.open({ notice: true, onClose: r => { if (/^(close|escape|backdrop)$/.test(r)) go(); }, title: '영화를 잠시 멈출까요?', hideClose: false, buttons: [{ label: '잠시멈춤', onClick: () => {} }, { label: '계속 보기', primary: true, onClick: () => { setTimeout(go, 0); } }] }); }; });
+
+  /* 12/25 05:32 서인님 「상영관에선 모든 알림들이 자동으로 사라지게」: X 로만 닫히던 알림도 4초 뒤 닫힘. 로비에서 띄운 채 들어온 알림도 같음 */
+  { const HOLD = 4000; whenFn('cineToastKind', k0 => { W.cineToastKind = t => { const k = k0(t); return hallNo() && k.kind === 'sticky' ? { kind: 'confirm', close: true, ms: HOLD } : k; }; });
+    let cur = null, t0 = 0; setInterval(() => { const e = D.getElementById('toast'); if (!hallNo() || !e || e.hidden || e.dataset.toastKind !== 'sticky') { cur = null; return; } if (cur !== toast._cur) { cur = toast._cur; t0 = Date.now(); } else if (Date.now() - t0 > HOLD) { cur = null; toast._hide && toast._hide(); } }, 400); }
 })();

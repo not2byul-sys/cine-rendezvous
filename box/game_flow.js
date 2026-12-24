@@ -5,7 +5,7 @@
   const say1 = (st, t, s = 4) => { try { (typeof sayB === 'function' ? sayB : say)(st, t, s); } catch (e) {} }, name = k => (IT[k] || [])[1] || k;
 
   /* ---------- ① 쟁반: 주문한 메뉴는 카운터마다 줄을 서고, 맨 앞 하나만 쟁반에 올라온다. 가져가야 다음 것이 올라옴(자동 보관 없음) ---------- */
-  const KEY = 'aic.orderQ', V = { shop: 'bar_snack', cafe: 'bar_cafe' }, AT = { shop: ['confiserie', -1.36, .882, -.70, .25], cafe: ['cafe', -1.415, .902, -.70, .2] }, Q = [], TR = {}; let seq = 0, HAND = null, GO = null;
+  const KEY = 'aic.orderQ', V = { shop: 'bar_snack', cafe: 'bar_cafe' }, AT = { shop: ['confiserie', -1.36, .882, -.34, .25], cafe: ['cafe', -1.415, .902, -.34, .2] }, Q = [], TR = {}; let seq = 0, HAND = null, GO = null;
   /* 12/24 22:52 서인님 「10초~5분, 비싼 메뉴일수록 길게」: 가격 데이터가 없어 노션 이용 등급과 손이 가는 정도로 매긴 순서(초) */
   const SEC = { eau_gazeuse: 10, orangeade: 20, dragee: 30, noisette: 40, pastille: 60, nougat: 90, pate_fruit: 180, marron: 300,
     espresso: 10, tea_black: 20, tea_mint: 30, creme: 40, jus_orange: 60, citron_presse: 80, croi: 100, pain_choc: 130, eclair: 160, cake: 200, almond_cake: 220, apple_pie: 240, sable: 300 };
@@ -29,20 +29,7 @@
     [[y2, .172, .115], [y3, .1, .09]].forEach(([y, a, b]) => { const e = new THREE.Shape(); e.absellipse(0, 0, a, b, 0, Math.PI * 2); add(new THREE.ExtrudeGeometry(e, { depth: .006, bevelEnabled: false, curveSegments: 28 }), brass, y); const p2 = e.getPoints(28).map(p => new THREE.Vector3(p.x, y + .012, p.y)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p2, true), 60, .006, 8, true), lip)); if (paper) { const d = new THREE.Shape(); d.absellipse(0, 0, a - .014, b - .014, 0, Math.PI * 2); add(new THREE.ShapeGeometry(d, 28), new THREE.MeshLambertMaterial({ color: 0xf1eadc }), y + .0075); } });
     g.userData.at = [[-hw * .52, .009, 0, .17], [hw * .52, .009, 0, .17], [-.09, y2 + .008, 0, .145], [.09, y2 + .008, 0, .145], [0, y3 + .008, .038, .13]]; return g; };
   const build = () => { const b = B(); if (!b || !b.ITEMS) return; for (const v in V) if (!TR[v]) { const it = b.ITEMS.find(i => i.p.kind === V[v]); if (!it || !it.ext) continue; let host; it.ext.traverse(o => { if (o.name === AT[v][0]) host = o; }); if (!host) continue;
-      // bar_snack.glb 앞줄의 조명과 돔을 정렬하고 사탕병을 옆 진열대 앞으로 이동
-      if (v === 'shop') it.ext.traverse(o => {
-        if (!o.isMesh || !['confiserie_props','treat_food','treat_glass_stand','treat_glass_dome'].includes(o.name)) return;
-        const geo = o.geometry.clone(), p = geo.attributes.position;
-        for(let i=0;i<p.count;i++){
-          const x=p.getX(i), z=p.getZ(i);
-          if(z>=-.4) continue;
-          if(o.name==='confiserie_props'){
-            if(x<0){p.setX(i,x-.08);p.setZ(i,z-.055)}
-          } else if(x<-.65){p.setX(i,x-.466);p.setZ(i,z+.33)}
-          else p.setX(i,x+(x<.08?-.055:-.075));
-        }
-        geo.computeBoundingBox();geo.computeBoundingSphere();o.geometry=geo;
-      });
+      /* 앞줄 정리 · 직원 공간 40cm 줄이기는 bar_*.glb 에 반영돼 있음(12/25 03:06) */
       it.ext.updateMatrixWorld(true); const [, x, y, z, hw] = AT[v], g = tray(hw, v === "cafe"), sc = host.getWorldScale(new THREE.Vector3()).x; g.position.copy(host.localToWorld(new THREE.Vector3(x, y, z))); g.rotation.y = (it.p.rot || 0) + Math.PI; g.scale.setScalar(sc); g.name = 'box-tray-' + v; g.traverse(o => { o.userData.deco = true; });
       const hit = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + .08, .62, .4), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .3; hit.userData.deco = true; g.add(hit); W.boxReceive && boxReceive(g); W.boxBright && boxBright(g); b.S.add(g); TR[v] = { g, hit, slots: [null, null, null, null, null] }; } };
   /* 쟁반 위 메뉴: 손에 드는 모양과 같은 것을 쟁반 크기에 맞춤 */

@@ -964,6 +964,7 @@ function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) ret
   if (SIT && !(window.boxSeatTalk && boxSeatTalk(h))) standUp(); /* 앉은 채 가까운 NPC 누르기 = 일어나지 않고 대화(game_bridge.js) */
   { const nr = window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && bi.p.kind === 'booth_ticket' && window.boxBooth) { window.boxBooth(); return } } /* 매표소 누르기 = 게임 cineStaffTap('booth') (game_bridge.js) */
+  if (window.boxAct && boxAct(h.object, ITEMS.find(i => i.m === h.object), h.point)) return; /* 8단계: 트리 · 창 · 책장 · 휴지통 · 바닥 카드 누르기(game_event.js) */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && window.boxCounter && boxCounter(bi.p.kind)) return; } /* 매점 · 카페 카운터 누르기 = 주문 창(snack_menu.js) */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && window.boxSelfKind && boxSelfKind(bi.p)) { boxSelf(bi.p.kind); return } } /* 씨네필 클럽 냉장고 · 스낵바(snack_menu.js) */
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
@@ -1549,7 +1550,7 @@ function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, p
   if (d > 1e-4 && d < .5 && !SIT) { ME.blend = Math.min(1, ME.blend + dt * 5); ME.stride += d / ME.s * (6 / 3.4) } else ME.blend = Math.max(0, ME.blend - dt * 8);
   const sw = Math.sin(ME.stride) * .45 * ME.blend; ME.legs[0].rotation.x = sw; ME.legs[1].rotation.x = -sw; ME.arms[0].rotation.x = -sw * .7; ME.arms[1].rotation.x = sw * .7 }
 
-window.__box = { DS: DOORS, S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, seatStand, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { DS: DOORS, S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, seatStand, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) }, foyerDay };
 window.boxReady && boxReady(window.__box);
 // Soft contact shading for both levels of the lobby. No shadow-map pass.
 const lobbyShade=(()=>{
@@ -1682,6 +1683,7 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->
 <script src="game_bridge.js"></script>
 <script src="game_hall.js"></script>
+<script src="game_event.js"></script>
 <script src="game_parts_1.js"></script>
 <script src="../ui545/pattern-dialog.js"></script>
 <script src="../ui545/panel-form.js"></script>

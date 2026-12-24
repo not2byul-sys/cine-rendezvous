@@ -37,7 +37,7 @@
   function standTick(dt) { const b = B(); UP.forEach(n => { const s = n.stand, o = n.obj, ses = typeof ACTOR_SESSION !== 'undefined' && ACTOR_SESSION, talking = ses && ses.target === o;
       if (n.dir > 0 && n.k >= 1) { if (talking || o.userData.b) n.quiet = 0; else if ((n.quiet += dt) > 1.2) { n.dir = -1; n.ry1 = o.rotation.y; } return; }
       if (talking && n.dir < 0) n.dir = 1;
-      n.k = Math.max(0, Math.min(1, n.k + n.dir * dt / .5)); const e = ease(n.k), up = n.k > .3; if (up !== n.up) { n.up = up; pose(n, up); }
+      n.k = Math.max(0, Math.min(1, n.k + n.dir * dt / .5)); const e = ease(n.k), up = n.k > .3; if (up !== n.up) { n.up = up; pose(n, up); } if (W.boxSitPose) W.boxSitPose(s.seated, up ? 1 : 1 - n.k / .3 * .35);
       o.position.lerpVectors(s.seat, s.to, e); const me = Math.atan2(b.pos.x - s.to.x, b.pos.z - s.to.z); o.rotation.y = n.dir > 0 ? turn(s.ry, me, e) : turn(s.ry, n.ry1, e);
       n.top = o.position.y + o.userData.headTop * o.scale.y;
       if (n.dir < 0 && n.k <= 0) { pose(n, false); o.position.copy(s.seat); o.rotation.y = s.ry; o.userData.seat = s.was; n.up = false; n.stand = null; UP.delete(n); } }); }

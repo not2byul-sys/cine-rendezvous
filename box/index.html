@@ -1311,7 +1311,35 @@ const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM
     const tx = T(POSTER[i.p.id]), put = () => { const r = tx.image.width / tx.image.height, AW = w - 2 * F - .115, AH = h - 2 * F - .115, W = Math.min(AW, AH * r), H = W / r; pic(W + .006, H + .006, line, d / 2 - .0145); pic(W, H, lam(tx, 0xffffff, .2), d / 2 - .013); tag(g, i.m.userData.info, i.m) }; const wait = setInterval(() => { if (tx.image && tx.image.width) { clearInterval(wait); put() } }, 60);
     tag(g, i.m.userData.info, i.m); i.m.add(g); i.m.material = clearBox(); i.m.children[0].visible = false }) }
 /* 12/24 11:23 서인님 「없는거면 테스트배포 버전에서 가져와서」: 2층 난간 · 계단 = 게임의 balcony_rail.glb · stair.glb 를 박스 크기에 맞춤. 충돌 · 걷기 · 누르기는 원래 상자 그대로(투명) */
-{ function alignLobbyTreads(root){
+{ function joinStairRail(front){
+  const hole=W.holes.find(v=>v.room==='balcony');
+  if(!hole)return;
+  const t=THREE,side=new t.Group(),a=6.78-7*.3895,b=6.78;
+  const x=hole.x0-.08,z0=hole.z0+.09,z1=hole.z1-.045;
+  side.name='Balcony • stair return';
+  // Keep seven complete iron repeats and the original moulded timber rail.
+  front.traverse(o=>{
+    if(!o.isMesh)return;
+    const src=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+    const p=src.attributes.position,u=src.attributes.uv,xyz=[],uv=[];
+    for(let i=0;i<p.count;i+=3){
+      if(Math.max(p.getY(i),p.getY(i+1),p.getY(i+2))<4.24)continue;
+      if(Math.max(p.getX(i),p.getX(i+1),p.getX(i+2))<=a)continue;
+      for(let j=i;j<i+3;j++){
+        const along=(Math.max(a,p.getX(j))-a)/(b-a);
+        xyz.push(x-(p.getZ(j)-1.93),4.5+(p.getY(j)-4.2)*1.1/1.02,z0+along*(z1-z0));
+        uv.push(u.getX(j),u.getY(j))
+      }
+    }
+    if(!xyz.length)return;
+    const geo=new t.BufferGeometry();
+    geo.setAttribute('position',new t.Float32BufferAttribute(xyz,3));
+    geo.setAttribute('uv',new t.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+    const rail=new t.Mesh(geo,o.material);rail.userData.deco=true;rail.raycast=()=>{};side.add(rail)
+  });
+  S.add(side)
+}
+function alignLobbyTreads(root){
   // stair.glb local coordinates. Keep the rounded starter and right wall fixed.
   root.traverse(o=>{
     if(!o.isMesh)return;
@@ -1329,7 +1357,7 @@ const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM
   });
 }
  const fit = (n, from, to) => loadGlb(n).then(src => { const g = new THREE.Group(), m = src.clone(true), k = i => (to[i][1] - to[i][0]) / (from[i][1] - from[i][0]); if(n==='stair')alignLobbyTreads(m); g.add(m); g.scale.set(k(0), k(1), k(2)); g.position.set(to[0][0] - from[0][0] * k(0), to[1][0] - from[1][0] * k(1), to[2][0] - from[2][0] * k(2)); const done = new Set(); g.traverse(o => { o.userData.deco = true; if (o.isMesh) [].concat(o.material).forEach(x => { if (!done.has(x)) { done.add(x); roomShade(x); x.needsUpdate = true } }) }); S.add(g); return g });
-  fit('balcony_rail', [[-8.81, 6.85], [4.2, 5.22], [1.89, 2.07]], [[-10.1375, 7.8875], [4.5, 5.6], [4.79, 4.97]]).then(() => (groups.railing || []).filter(m => m.userData.info.room === 'balcony').forEach(m => { m.material = clearBox(); m.children.forEach(c => c.visible = false) }));
+  fit('balcony_rail', [[-8.81, 6.85], [4.2, 5.22], [1.89, 2.07]], [[-10.1375, 7.8875], [4.5, 5.6], [4.79, 4.97]]).then(front=>{joinStairRail(front);return front}).then(() => (groups.railing || []).filter(m => m.userData.info.room === 'balcony').forEach(m => { m.material = clearBox(); m.children.forEach(c => c.visible = false) }));
   const st = W.stairs[0]; fit('stair', [[6.3, 8.8], [0, 4.2], [1.93, 5.88]], [[st.x0 - .1, st.x1 + .05], [0, 4.5], [1.75, 5.25]]).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
 /* 살롱: 3D 가 없는 물건은 코드로 대강(salon_deco.js) */
 { const deco = boxSalonDeco({ tag, clearBox, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); ITEMS.forEach(deco) }

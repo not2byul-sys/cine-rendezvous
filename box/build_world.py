@@ -661,9 +661,6 @@ for p in P:                                                      # 12/24 08:54 �
 _ed = json.load(open(os.path.join(OUT, "edit_applied.json")))
 for p in P:
   if p["id"] in _ed: p.update(_ed[p["id"]])
-for cx, t, ch in ((-2.6, "table_set_398", ("armchair_set_399", "armchair_set_400", "armchair_set_401", "armchair_set_402")), (2.6, "table_set_403", ("armchair_set_404", "armchair_set_405", "armchair_set_406", "armchair_set_407"))):   # 「앞에 테이블 세트 정렬」: 옮긴 자리 가운데에 맞춰 좌우 · 앞뒤 대칭
-  move(t, x=cx, z=13.1, rot=0)
-  for i, c in enumerate(ch): move(c, x=r2(cx + (-1.12 if i < 2 else 1.12)), z=13.1 + (-.67 if i % 2 == 0 else .67), rot=-1.571 if i < 2 else 1.571)
 # 12/24 09:43 샹들리에 = 원래 게임 크기 · 길이(게임 × .875): 가운데 몸체 1.5m · 천장에서 3.16m, 양옆 0.7배 · 2.38m. 살롱(천장 3.9m)은 줄 없는 원래 크기
 catalog["chandelier_salon"] = dict(json.loads(json.dumps(catalog["chandelier"])), name="살롱 샹들리에", w=.92, h=1.14, d=.92)
 for k, w, h in (("chandelier_big", 1.312, 2.765), ("chandelier", .919, 2.084)): catalog[k].update(w=w, h=h, d=w)
@@ -671,6 +668,10 @@ for p in P:
   if p["kind"] in ("chandelier", "chandelier_big"):
     if p["room"] == "salon": p["kind"] = "chandelier_salon"; p["y"] = 3.9 - .57
     else: p["y"] = round(8.9 - catalog[p["kind"]]["h"] / 2, 4)
+# 12/24 10:06 서인님: 소파 뒤 액자 3개 = 보내 주신 포스터(index.html 의 POSTER). 보내 주신 액자 비율(가로 .71)에 맞춰 폭만 넓힘
+catalog["poster_frame"] = dict(json.loads(json.dumps(catalog["poster"])), name="포스터 액자(소파 뒤)", w=.94, d=.045)
+for p in P:
+  if p["id"] in ("poster_420", "poster_422", "poster_424"): p["kind"] = "poster_frame"
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

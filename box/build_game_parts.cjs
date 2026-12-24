@@ -76,6 +76,8 @@ const swap = (list => { const hit = list.map(() => 0); return { run: c => list.r
   [/\/\* 12\/04: 앨리스의 저녁 최종편집본[^\n]*?\*\/\{id:'alice-dinner-20261204',[^\n]*?license:'제작자 제공 파일'\}/, "{id:'ENPBNSDsCeU',thumb:'../media/alice-dinner-20261204.jpg',poster:'../media/alice-dinner-poster.webp',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}"],
   /* 12/24 12:18 서인님 「2층에 관을 3개 만들어줘. 2,3,4관」: 3 · 4관은 준비 중으로 상영작 목록에 */
   ["license:'제작자 공개 영상(임베드)'}]},", "license:'제작자 공개 영상(임베드)'}]},\n  ...[3,4].map(id=>({id,name:id+'관',genre:'',hue:300,films:[{id:'soon-'+id,title:'준비 중입니다',credit:'',dur:300,color:'#e8a0c4',syn:'상영작을 모집하고 있어요'}]})),"],
+  /* 12/24 12:55 한글 자막: 자막을 켠 채 시작(언어는 game_hall.js 가 한국어로 바꿈) */
+  ['playsinline:1,start:off,', "playsinline:1,start:off,cc_load_policy:1,cc_lang_pref:'ko',hl:'ko',"],
   ['CLOSEDH=new Set([2])', 'CLOSEDH=new Set([2,3,4])'],
   ['const P=get();if(!P.intros.length)return;', 'const P={intros:[]};'],
   ["if(window.qa284Title)await qa284Title(box,()=>my===RUN,{title:'랑데뷰 뉴스',sub:'Paris · 1965'});if(my!==RUN)return;", '']]);

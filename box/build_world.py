@@ -683,6 +683,12 @@ catalog["poster_land"] = dict(json.loads(json.dumps(catalog["poster"])), name="�
 for p in P:
   if p["id"] == "sofa_club_068": p.update(kind="sofa_chester3", z=-2.74)
   if p["id"] in ("poster_073", "poster_074"): p.update(kind="poster_land", x={"poster_073": -7.35, "poster_074": -5.8}[p["id"]])
+# 12/24 12:55 서인님 「좌석 30% 줄여줘 · 스크린이랑 공간 크기는 고정」: 좌석 크기와 간격을 .7배(관 가운데 · z −6.7 기준). 보이는 좌석은 index.html 상영관 비주얼에서 같은 식으로 줄임
+HS, HSZ = .7, -6.7
+for p in P:
+  if p["kind"] == "seat_cinema": _hx = 200 if p["room"] == "hall1" else 300; p.update(x=round(_hx + (p["x"] - _hx) * HS, 3), z=round(HSZ + (p["z"] - HSZ) * HS, 3))
+_c = catalog["seat_cinema"]; _c.update(w=round(_c["w"] * HS, 3), h=round(_c["h"] * HS, 3), d=round(_c["d"] * HS, 3))
+for a in _c["anchors"]: a["p"] = [round(v * HS, 3) for v in a["p"]]
 # 12/24 12:18 관 3개: 문 사이 · 양 끝으로 2층 물건을 다시 놓음(소파 + 포스터 = 2 · 3관 사이, 포스터 2장 = 3 · 4관 사이, 벽등 = 양 끝, 가로 사진 = 왼쪽 벽)
 _B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "picture_light_417": dict(x=-3.1, y=7.735), "poster_big_415": dict(x=2.42), "picture_light_418": dict(x=2.42), "poster_big_416": dict(x=3.78), "picture_light_419": dict(x=3.78),
   "wall_lamp_076": dict(x=-8.95, y=7.1), "wall_lamp_077": dict(x=8.95, y=7.1), "plant_small_072": dict(x=8.95), "poster_073": dict(x=-10.115, z=1.0, rot=-1.571), "poster_074": dict(x=-10.115, z=2.75, rot=-1.571), "table_cafe_064": dict(x=-3.1), "chair_thonet_065": dict(x=-3.96), "chair_thonet_066": dict(x=-2.24)}

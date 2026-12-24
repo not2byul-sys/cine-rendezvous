@@ -22,6 +22,7 @@
     const disp = it.swap.getObjectByName('lobby-christmas-display'), root = disp && disp.getObjectByName('xmas-tree-1965-glb'); if (!root || !root.getObjectByName('tree_star')) return false;
     const par = disp.parent; disp.updateMatrix(); const loc = disp.matrix.clone();
     const sync = () => { par.updateWorldMatrix(true, false); disp.matrix.multiplyMatrices(par.matrixWorld, loc); disp.matrix.decompose(disp.position, disp.quaternion, disp.scale); disp.matrixWorldNeedsUpdate = true; };
+    W.S.traverse(o => { if (o !== disp && o.name === 'lobby-christmas-display') o.name = 'mini-christmas-display' }); /* 2층 작은 트리도 같은 이름이라 게임 점등식이 그쪽을 잡지 않게 */
     W.S.add(disp); sync(); disp.updateMatrixWorld(true);
     /* 게임 점등식이 찾는 모양: 전구 144개(InstancedMesh) · 별(ExtrudeGeometry) — 곧 BindGLB 가 실제 전구 180개 · tree_star 로 바꿔 숨김 */
     disp.add(new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 144)); disp.add(new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(1, 0), new THREE.Vector2(0, 1)]), { depth: .01, bevelEnabled: false }), new THREE.MeshBasicMaterial()));

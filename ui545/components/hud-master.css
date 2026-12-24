@@ -124,3 +124,44 @@
  font-size:0;line-height:0;filter:none;background:currentColor;
  mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M2%205h20v4a3%203%200%200%200%200%206v4H2v-4a3%203%200%200%200%200-6Z%20M12%2015.5l-3.2-3.2C6.4%209.5%2010%207%2012%209.6c2-2.6%205.6-.1%203.2%202.7Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat
 }
+
+/* Use one dock baseline for the bar, contextual actions, hints and snack tray. */
+html.ui545{
+ --cine-hud-height:calc(var(--ds-dim-primitive-number-60) * 1px);
+ --cine-hud-item-height:calc(var(--cine-hud-height) - 2 * var(--cine-hud-padding));
+ --cine-hud-item-radius:calc(var(--cine-hud-item-height) / 2);
+ --cine-lower-icon:calc(var(--ds-dim-primitive-number-18) * 1px);
+}
+#ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-hud-icon:var(--cine-lower-icon)}
+html.ui545 :is(#ctxbar,#actorMenu:not(.cine-npc-menu)) .cine-hud-action{
+ --cine-hud-icon:var(--cine-lower-icon);
+ --ds-dim-hud-action-padding-x:var(--spacing-14);
+ --ds-rsp-button-gap:var(--spacing-6);
+}
+
+/* Match the inset corners to the 16px glass shell. Preserve NPC placement and row targets. */
+html.ui545 #actorMenu.cine-npc-menu{
+ --ds-dim-size-npc-choice-menu-gap:var(--spacing-2);
+ --ds-dim-radius-npc-choice-row:calc(var(--cine-npc-radius) - var(--ds-dim-size-npc-choice-menu-padding-x));
+}
+html.ui545 #actorMenu.cine-npc-menu .cine-npc-choice[data-role="farewell"]:not(:first-child){
+ box-shadow:0 calc(-1 * var(--stroke-width-1)) 0 var(--ds-color-semantic-liquid-line);
+}
+html.ui545 .cine-hud-dropdown--emoji{
+ justify-content:center;
+ max-inline-size:min(calc(100vw - 2 * var(--spacing-12)),calc(7 * var(--size-hud-channel-option-height-40) + 6 * var(--spacing-2) + 2 * var(--spacing-8) + 2 * var(--stroke-width-1)));
+}
+html.ui545 .cine-hud-dropdown--emoji .cine-hud-emoji{border-radius:var(--spacing-8)}
+html.ui545 :is(#actorMenu.cine-npc-menu .cine-npc-choice,.cine-hud-dropdown--emoji .cine-hud-emoji):not(:disabled):active{
+ background-color:var(--ds-color-semantic-liquid-pressed);
+}
+html.ui545 :is(.cine-hud-dock>.cine-hud-item,.cine-hud-action,.cine-hud-dropdown--emoji .cine-hud-emoji,#actorMenu.cine-npc-menu .cine-npc-choice):focus-visible{
+ outline:var(--stroke-width-1) solid var(--ds-color-semantic-liquid-ink);
+ outline-offset:calc(-1 * var(--spacing-2));
+}
+@media(max-width:333px){
+ html.ui545 .cine-hud-dropdown--emoji{
+  padding-inline:var(--spacing-4);
+  column-gap:var(--stroke-width-1);
+ }
+}

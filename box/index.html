@@ -735,9 +735,13 @@ const DOORS = W.doors.map(d => { const room = ROOM[d.rooms[0]], y0 = room.floor,
   const ls = d.leaves === 1 ? [leaf(d.w, -d.w / 2, 1)] : [leaf(d.w / 2, -d.w / 2, 1), leaf(d.w / 2, d.w / 2, -1)]; return { d, g, ls, sec: 0, leaf: 0, want: 0, far: 0, was: 0, side: 1, y0 } });
 /* 12/24 11:25 서인님 「모든 문은 자동으로 열리면 안되고 터치하면 열려야해」: want = 눌러서 열린 상태(책장 문은 1 책장 비킴 · 2 나무문 열림). 닫힌 문은 길을 막음. 멀어지면 다시 닫힘 */
 DOORS.forEach(D => { const d = D.d, X = d.axis === 'x'; D.col = { kind: 'box', x: X ? d.at : d.c, z: X ? d.c : d.at, w: X ? .16 : d.w, d: X ? d.w : .16, y0: D.y0, y1: D.y0 + d.h, rot: 0, id: 'col_' + d.id }; COL.push(D.col) });
+/* 12/24 22:34 서인님 「안이 너무 까맣지 않게 상영관스러운 공간」: 상영관 문 안쪽 = 실제 상영관을 입구에서 찍은 그림 한 장(models/tex/hall_peek.webp) + 어두운 벽 · 바닥. 문을 누른 뒤 처음 한 번만 불러오고, 열려 있을 때만 그림 */
+window.hallPeek = D => { const g = D.g.userData.peek = new THREE.Group(), y = -D.d.h / 2, dk = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }), put = (w, h, m, x, yy, z, rx, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, yy, z); o.rotation.set(rx, ry, 0); o.userData.deco = true; g.add(o) };
+  const map = new THREE.TextureLoader().load('models/tex/hall_peek.webp'); map.encoding = THREE.sRGBEncoding; put(7.6, 4.56, new THREE.MeshBasicMaterial({ map }), 0, y + 1.62, -3.1, 0, 0); put(7.6, 3, dk(0x120608), 0, y + .004, -1.62, -Math.PI / 2, 0); [-1, 1].forEach(s => put(3, 5, dk(0x17080a), s * 2.6, y + 2, -1.62, 0, Math.PI / 2)); D.g.add(g); g.visible = false };
 let rdvOpen = false; rdvFront.setOpen(false);
 const openDoor = D => { const id = D.d.id, two = id === 'door_lobby_club'; if (id === 'door_balcony_lounge') { goal = null; path = []; DEST = null; boxMember.show(); return false } /* 3층 = 에투알 회원(피그마 08 · Membership) */
   const h = /^portal_hall(\d)_in$/.exec(D.d.portal || ''); if (h && window.boxHallPass && !window.boxFree && !boxHallPass(+h[1])) return true; /* 티켓이 없거나 닫힌 관: 문은 그대로, 앞까지 가면 안내 */
+  if (h) { D.arm = 1; return true } /* 12/24 22:34 상영관 문은 누를 때가 아니라 문 앞에 도착했을 때 열림(아래 매 프레임) */
   if (two && window.boxClubLocked && D.want && boxClubLocked()) return false; D.want = two ? Math.min(2, D.want + 1) : 1; D.far = 0; D.was = 0; return true };
 
 // Auditorium entrances only. Each texture uses the original 1024px photograph.
@@ -871,19 +875,30 @@ const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia
 let HVIEW = null;
 const hallLight = on => { const hk = window.boxHLF == null ? 1 : window.boxHLF; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
-function hallCam(r) {
-  const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
+/* 12/24 22:34 서인님 「객석은 무조건 화면 안에 · 객석과 스크린을 나눠서」: 불이 켜져 있을 때 = 무대 전체 + 객석, 상영 중 = 아래에 객석을 창 폭에 맞춰 전부, 위에 남는 자리를 스크린(16:9)이 꽉 채움. 소등되는 동안 부드럽게 이어짐 */
+const SEATS = { half: 3.86, near: 2.68, far: 10.95, head: .95, me: 1.6 }; /* 뒷벽 기준: 객석 반폭 · 맨 뒷줄 · 맨 앞줄 · 머리 높이 · 입구에 선 내 자리 */
+function hallLit(r) {
+  const f = r.floor, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
   const a = C.aspect, port = a < 1, fw = port ? .94 : .64, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG;
   const hvz = back - 4.1 * HG, hvy = f + 1.2 * HG, head = f + 1.15 * HG;
   let zc = back + (port ? Math.max(6, -4.1 + 2) : Math.max(4, -4.1 + 2)) * HG, t = 0, sh = 0;
-  for (let k = 0; k < 40; k++) { t = SW / (2 * (zc - SCZ) * fw * a); if (t > 1.1) { zc += HG; continue } sh = topT - (top - yc) / ((zc - SCZ) * t);
+  for (let k = 0; k < 60; k++) { t = SW / (2 * (zc - SCZ) * fw * a); if (t > 1.1) { zc += HG; continue } sh = topT - (top - yc) / ((zc - SCZ) * t);
     const nb = (head - yc) / ((zc - hvz) * t) + sh, nm = (hvy - .4 * HG - yc) / ((zc - hvz) * t) + sh, lim = port ? -.62 : -.8;
-    if (port && PHONE && (5.65 + .62) * HG / ((zc - (back - .65 * HG)) * t * a) > .97) { zc += .5 * HG; continue }
+    if (SEATS.half / ((zc - (back - SEATS.near)) * t * a) > .97) { zc += .5 * HG; continue }
     if (nb >= lim && nm >= lim) break; zc += .5 * HG }
   if (port && PHONE) { const zb = back - .55 * HG; sh = -.8 - (f - yc) / ((zc - zb) * t); const topN = (top - yc) / ((zc - SCZ) * t) + sh; if (topN > .96) sh -= topN - .96 }
+  return { yc, zc, t, sh } }
+function hallPlay(r) {
+  const f = r.floor, back = r.rect[3], a = C.aspect, port = a < 1, zc = back + 3.5, dn = zc - (back - SEATS.me), dr = zc - (back - SEATS.near), df = zc - (back - SEATS.far), h = SEATS.head;
+  const pad = (port ? 96 : 10) / innerHeight, y0 = port ? 64 : 0, g = Math.min(.5, Math.max(.3, 1 - (innerWidth * 9 / 16 + y0 + 20) / innerHeight - pad)), Sp = 2 * g;
+  let t = SEATS.half / (dr * a * .97), y = (Sp * t - h / df) / (1 / dn - 1 / df); if (y < 1.7) { y = 1.7; t = Math.max(t, ((h - y) / df + y / dn) / Sp) } y = Math.min(y, 7);
+  const sh = -1 + 2 * pad + y / (dn * t), bot = (1 - ((h - y) / (df * t) + sh)) / 2 * innerHeight - 14, H = Math.min(bot - y0, innerWidth * 9 / 16), w = H * 16 / 9;
+  return { yc: f + y, zc, t, sh, rect: { left: (innerWidth - w) / 2, top: y0 + (bot - y0 - H) / 2, width: w, height: H } } }
+function hallCam(r) {
+  const hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], q = 1 - (window.boxHLF == null ? 1 : window.boxHLF), k = q * q * (3 - 2 * q), A = k < 1 ? hallLit(r) : null, B = k > 0 ? hallPlay(r) : null, m = n => !A ? B[n] : !B ? A[n] : A[n] + (B[n] - A[n]) * k, yc = m('yc'), zc = m('zc');
   C.position.set(hx, yc, zc); C.lookAt(hx, yc, zc - 10);
-  C.fov = 2 * Math.atan(t) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
-  C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
+  C.fov = 2 * Math.atan(m('t')) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
+  C.setViewOffset(innerWidth, innerHeight, 0, m('sh') * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }
 function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
 function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if (HALLMESH[id]) HALLMESH[id].visible = !!hr && hr.id === id }); hallLight(!!hr); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
@@ -931,10 +946,11 @@ function frame(dt) {
     cool -= dt; if (cool <= 0) for (const D of DOORS) { const d = D.d; if (!d.portal || Math.abs(pos.y - D.y0) > 1) continue; const along = d.axis === 'x' ? pos.z : pos.x, across = d.axis === 'x' ? pos.x : pos.z; if (Math.abs(along - d.c) < d.w / 2 && Math.abs(across - d.at) < .45) { if (D.leaf < .55) { const h = /^portal_hall(\d)_in$/.exec(d.portal); if (!h || !window.boxHallPass || window.boxFree || boxHallPass(+h[1])) continue /* 닫힌 문 = 눌러야 열림 */ } D.want = 0; portalGo(d.portal); break } }
   }
   DOORS.forEach(D => { const m = Math.abs(pos.y - D.y0) < 1.5 ? Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) : 99;
+    if (D.arm) { if (!D.g.userData.peek && window.hallPeek) hallPeek(D); if (m < 1.9) { D.arm = 0; D.want = 1; D.far = D.was = 0 } else if (DEST ? Math.hypot(DEST.x - D.g.position.x, DEST.z - D.g.position.z) > 1.2 : !goal) D.arm = 0 }
     if (D.want) { if (m < 2.6) { D.was = 1; D.far = 0 } else D.far += dt; if (D.far > (D.was ? .9 : 14)) D.want = 0 }
     if (D.want && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 }
     const two = D.d.id === 'door_lobby_club'; D.sec += ((D.want ? 1 : 0) - D.sec) * Math.min(1, dt * 5); D.leaf = two ? D.leaf + ((D.want > 1 ? 1 : 0) - D.leaf) * Math.min(1, dt * 5) : D.sec; D.col.y0 = D.leaf > .55 ? 1e6 : D.y0;
-    const a = D.sec * 1.45 * D.side; if (!two) { D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a } if (D.slide) D.slide(D.sec, D.leaf) });
+    if (D.g.userData.peek) D.g.userData.peek.visible = D.sec > .01; const a = D.sec * 1.45 * D.side; if (!two) { D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a } if (D.slide) D.slide(D.sec, D.leaf) });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
   WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
   if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam() }
@@ -1438,7 +1454,7 @@ fetch('models/game/halls.json').then(r => r.json()).then(j => { const all = RAW.
       room.children.map(o => { const b = bx(o); return [o, b.getSize(new THREE.Vector3()), b.getCenter(new THREE.Vector3())] }).forEach(([o, s, c]) => { const X = c.x - cx, side = Math.sign(X) * 7.18, in_ = (v, a, b) => v > a && v < b;
         if (o.type === 'Group' && s.x > 9) about(o, cx, f, -6.7); /* 좌석 */
         else if (in_(Math.abs(X), .3, .75) && c.y < 1 && c.z < -.5 && s.x < 1.2) about(o, cx, f, -6.7); /* 통로 표시등 */
-        else if (s.z > 14 && s.y < .1 && s.x < 2) about(o, cx, f, -6.7, K, 1, 1); /* 가운데 통로 카펫 = 폭만 */
+        else if (s.z > 14 && s.y < .1 && s.x < 2) o.visible = false; /* 12/24 22:34 서인님 「중간 레드카펫 삭제」 */
         else if (Math.abs(X) > 6.5 && in_(c.y, 2, 3.6) && (o.isSprite || (o.type === 'Group' && s.y > 2))) o.userData.wallLamp = 1; /* 12/24 19:07: 벽등은 기존 크기 */
         else if (Math.abs(X) > 7 && in_(c.y, 3, 3.4) && o.type === 'Group') about(o, cx + side, c.y, c.z); /* 액자 */
         else if (c.y > 9.7 && s.x < 1 && s.z < 1) about(o, c.x, c.y + s.y / 2, c.z) }) }
@@ -1559,7 +1575,7 @@ function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, p
   if (d > 1e-4 && d < .5 && !SIT) { ME.blend = Math.min(1, ME.blend + dt * 5); ME.stride += d / ME.s * (6 / 3.4) } else ME.blend = Math.max(0, ME.blend - dt * 8);
   const sw = Math.sin(ME.stride) * .45 * ME.blend; ME.legs[0].rotation.x = sw; ME.legs[1].rotation.x = -sw; ME.arms[0].rotation.x = -sw * .7; ME.arms[1].rotation.x = sw * .7 }
 
-window.__box = { DS: DOORS, S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, seatStand, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) }, foyerDay, foyerOpen };
+window.__box = { DS: DOORS, S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), hallScreen: () => { const r = hallRoom(); return r && hallPlay(r).rect }, climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, seatStand, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) }, foyerDay, foyerOpen };
 window.boxReady && boxReady(window.__box);
 // Soft contact shading for both levels of the lobby. No shadow-map pass.
 const lobbyShade=(()=>{

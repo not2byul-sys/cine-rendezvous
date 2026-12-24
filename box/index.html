@@ -756,7 +756,9 @@ DOORS.forEach(D => { const d = D.d, X = d.axis === 'x'; D.col = { kind: 'box', x
 /* 12/24 22:34 서인님 「안이 너무 까맣지 않게 상영관스러운 공간」: 상영관 문 안쪽 = 실제 상영관을 입구에서 찍은 그림 한 장(models/tex/hall_peek.webp) + 어두운 벽 · 바닥. 문을 누른 뒤 처음 한 번만 불러오고, 열려 있을 때만 그림 */
 window.hallPeek = D => { const g = D.g.userData.peek = new THREE.Group(), y = -D.d.h / 2, dk = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }), put = (w, h, m, x, yy, z, rx, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, yy, z); o.rotation.set(rx, ry, 0); o.userData.deco = true; g.add(o) };
   const map = new THREE.TextureLoader().load('models/tex/hall_peek.webp'); map.encoding = THREE.sRGBEncoding; put(7.6, 4.56, new THREE.MeshBasicMaterial({ map }), 0, y + 1.62, -3.1, 0, 0); put(7.6, 3, dk(0x120608), 0, y + .004, -1.62, -Math.PI / 2, 0); [-1, 1].forEach(s => put(3, 5, dk(0x17080a), s * 2.6, y + 2, -1.62, 0, Math.PI / 2)); D.g.add(g); g.visible = false };
-let rdvOpen = false; rdvFront.setOpen(false);
+/* 12/25 01:0x 서인님 「터치해서 이동하고 다가갔을 때만 자동으로 열리고, 그냥 옆으로 지나갈 때는 열리면 안 돼」: 정문을 누른 뒤(rdvArm) 문 앞에 도착하면 열리고, 문에서 떠나면 닫힘. 여닫는 모션은 처음 그대로 */
+let rdvOpen = false, rdvArm = false; rdvFront.setOpen(false); const RDV_Z = ROOM.lobby.rect[3];
+const rdvTick = () => { const d = Math.abs(pos.y) < 1 ? Math.hypot(pos.x, pos.z - RDV_Z) : 99; if (rdvArm && d < 1.75) { rdvArm = false; rdvOpen = true; rdvFront.setOpen(true) } else if (rdvArm && !goal && !DEST) rdvArm = false; if (rdvOpen && d > 2.5) { rdvOpen = false; rdvFront.setOpen(false) } };
 const openDoor = D => { const id = D.d.id, two = id === 'door_lobby_club'; if (id === 'door_balcony_lounge') { goal = null; path = []; DEST = null; boxMember.show(); return false } /* 3층 = 에투알 회원(피그마 08 · Membership) */
   const h = /^portal_hall(\d)_in$/.exec(D.d.portal || ''); if (h && window.boxHallPass && !window.boxFree && !boxHallPass(+h[1])) return true; /* 티켓이 없거나 닫힌 관: 문은 그대로, 앞까지 가면 안내 */
   if (h) { D.arm = 1; return true } /* 12/24 22:34 상영관 문은 누를 때가 아니라 문 앞에 도착했을 때 열림(아래 매 프레임) */
@@ -953,7 +955,7 @@ function frame(dt) {
   sitFrame(dt);
   if (CLIMB) climbFrame(dt);
   if(rdvFront.wall)rdvFront.root.visible=rdvFront.wall.visible;
-  rdvFront.update(dt,pos);
+  rdvTick();rdvFront.update(dt,pos);
   nightFrame(dt);
   parisExterior.update(dt,rdvFront.root.visible && Math.abs(pos.x)<12 && pos.y<9 && pos.z>0);
   phoneBooth.frame(dt); /* 공중전화: 문 · 들어가기 · 전화기 가까이 보기(models/phone/phone_booth.js) */
@@ -1011,12 +1013,13 @@ function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) ret
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
   { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
-  const it = ITEMS.find(i => i.m === h.object); if (it && it.p.kind === 'entrance_main') { rdvOpen = !rdvOpen; rdvFront.setOpen(rdvOpen); return } /* 정문도 누르면 열리고 다시 누르면 닫힘 */ if (it && !it.c.stair) return; SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
+  const it = ITEMS.find(i => i.m === h.object); const front = !!it && it.p.kind === 'entrance_main'; rdvArm = front; if (!front && it && !it.c.stair) return; SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
   const door = DOORS.find(D => D.ls.some(l => { for (let x = h.object; x; x = x.parent) if (x === l) return true; return false })); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
   if (door) { if (!openDoor(door)) return; if (door.d.id === 'door_lobby_club' && door.want < 2) { g.x += .95 } /* 책장만 비킴 → 문 앞까지 */ else if (!door.d.portal) { const X = door.d.axis === 'x', s = Math.sign((X ? pos.x : pos.z) - door.d.at) || 1; X ? g.x -= s * .9 : g.z -= s * .9 } }
   /* 12/22 22:17 서인님 「계단을 터치하면 한번에 올라가게」: 계단 면 · 옆벽 · 난간을 누르면 누른 자리 대신 계단 반대쪽 끝 너머(0.8m)까지 한 번에 걸어감. 아래층에 있으면 위로, 위층에 있으면 아래로 */
   const sid = (h.object.userData.info || {}).stair, st = sid && W.stairs.find(s => s.id === sid);
   if (st) g = stairGoal(st);
+  if (front) g = new THREE.Vector3(0, 0, RDV_Z - 1.25); /* 정문을 누르면 문 앞까지 걸어감 */
   path = findPath(pos, g, !!door); goal = path.length ? path.shift() : null; DEST = g.clone(); DEST_NEAR = !!door; replanN = 0; if (goal) { const gy = ground(g.x, g.y + .3, g.z); tapMark(new THREE.Vector3(g.x, gy > -Infinity ? gy : g.y, g.z)) } }
 /* 마우스 손가락 모양(게임 index.html 2629~2631줄처럼 cv.style.cursor): tap() 이 반응하는 것만 — NPC · 앉을 소파/의자 · 문 · 계단. 마우스일 때만, 한 프레임에 한 번 */
 let curQ = 0, curE = null;

@@ -1293,6 +1293,9 @@ DRESS = it => { if (it.swap) return; if(isFixture(it.p))return dressFixture(it);
   else m.position.y = -c.h / 2;
   lampGlow(it.p.kind, g, m, c, size, it.p.room === 'lobby');
   if(/^(table_|chair_|armchair_|sofa_)/.test(it.p.kind))receiveWindowLight(g);
+  if(k0==='table_pouf'){/* 12/25 07:50 서인님: 매점 앞 스툴 탁자에도 설탕통(자리가 없어 못 먹는 일이 없게) */
+    const bowl=lobbyPieces('sugar'),b=new THREE.Box3().setFromObject(g);bowl.position.set(0,b.max.y,0);g.add(bowl);
+  }
   if(k0==='table_cafe'&&/^(lobby|balcony)$/.test(it.p.room)){/* 12/25 04:04: 2층 카페 테이블도 조명 · 설탕통 */
     const top=m.position.y+size.y;
     const lamp=cafeLamp(it),bowl=lobbyPieces('sugar');

@@ -28,12 +28,9 @@ window.boxMember = (() => {
 #boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
 #boxMember .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
 #boxMember .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
+#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.26;filter:grayscale(1)}
 #boxMember .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
 #boxMember .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
-#boxMember .bm-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--rule);margin:0 18px;padding:14px 0;font-size:13px;line-height:20px;font-weight:500}
-#boxMember .bm-track{display:flex;flex:1;max-width:42%;gap:4px}
-#boxMember .bm-track i{height:5px;flex:1;border-radius:3px;background:var(--rule)}
-#boxMember .bm-track i.bm-filled{background:var(--accent)}
 /* Optional compact edition: lettering, original seals and counts. */
 #boxMember .bm-card.bm-simple{background:var(--paper);-webkit-mask:none;mask:none;border-radius:16px}
 #boxMember .bm-simple .bm-head{height:auto;padding:24px 0 20px}
@@ -42,7 +39,7 @@ window.boxMember = (() => {
 #boxMember .bm-simple .bm-grid img{width:min(72%,60px);margin-bottom:6px}
 #boxMember .bm-simple .bm-grid li{gap:2px}
 #boxMember .bm-simple .bm-done .bm-status{background:none;color:var(--accent);padding:0;font-weight:600}
-@media(max-width:360px){#boxMember .bm-grid{margin:0 10px}#boxMember .bm-grid li{font-size:12px}#boxMember .bm-summary{margin:0 12px}}
+@media(max-width:360px){#boxMember .bm-grid{margin:0 10px}#boxMember .bm-grid li{font-size:12px}}
 `;
   let dlg = null;
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -51,10 +48,9 @@ window.boxMember = (() => {
     const x = E('button', 'cine-icon-hit'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.innerHTML = '<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; head.append(hd, x);
     const body = E('div', 'cine-dialog-body'), card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + (R ? 'rendezvous.webp' : 'etoile.webp'); nm.alt = R ? 'Rendez-vous' : 'Étoile'; if (R) card.dataset.g = 'rdv'; const ul = E('ul', 'bm-grid');
     const entries = R ? rdv() : rows();
-    const banner = E('div','bm-head'), summary = E('div','bm-summary'), track = E('span','bm-track');
+    const banner = E('div','bm-head');
     if (simple) { card.classList.add('bm-simple'); banner.append(nm); }
     else banner.append(E('span','bm-place',R ? 'LE SALON' : 'LE TOIT'), nm);
-    track.setAttribute('aria-hidden','true');
     let count = 0;
     entries.forEach(([k, n, goal, value]) => {
       const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;
@@ -65,11 +61,8 @@ window.boxMember = (() => {
       li.append(im,E('span','',pending ? n + ' ' + goal + '회' : n),status);
       ul.append(li);
     });
-    entries.forEach((_,i)=>track.append(E('i', i < count ? 'bm-filled' : '')));
-    summary.append(E('span','',count === entries.length ? '모든 미션 완료' : '미션 ' + count + ' / ' + entries.length + ' 완료'),track);
     card.append(banner,ul);
-    if (!simple) card.append(summary);
-    else ul.setAttribute('aria-label', summary.firstChild.textContent);
+    ul.setAttribute('aria-label', count === entries.length ? '모든 미션 완료' : '미션 ' + count + ' / ' + entries.length + ' 완료');
     body.append(card);
     const foot = E('footer', 'cine-dialog-footer'), ok = E('button', 'cine-btn pri', done ? '살롱 들어가기' : '확인'); ok.type = 'button'; ok.dataset.size = 'xlarge'; ok.dataset.style = 'primary'; foot.append(ok); d.append(st, head, body, foot); document.body.append(d);
     const close = () => { if (!dlg) return; dlg = null; try { d.close(); } catch (e) {} d.remove(); }; x.onclick = close; ok.onclick = () => { close(); if (done) go(); }; d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('pointerdown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } }); d.showModal(); ok.focus({ preventScroll: true }); }

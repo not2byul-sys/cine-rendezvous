@@ -5,7 +5,7 @@ const CONFIG={
  AD:{provider:'gpt',test:true,fallback:true,seconds:5,client:'',units:{ticket:'',order:'',vend:''}},/* provider: gpt(Google Ad Manager 웹 보상형) · h5(AdSense H5 보상형) · mock(예시). test=true면 구글 공식 테스트 광고 */
  CHANNELS:[{id:'CH01',cap:30},{id:'CH02',cap:30},{id:'CH03',cap:30},{id:'CH04',cap:30},{id:'CH05',cap:30}],/* QA285: 한 채널 적정 인원 30명 */
  HALLS:[
-  {id:1,name:'1관',genre:''/* QA102: 장르명 표시 안 함 */,hue:28,films:[/* 12/04: 앨리스의 저녁 최종편집본(효과음) 임시 파일 상영 — 유튜브 공개 후 id 링크로 되돌릴 예정. 이전: id:'YTK21v_oEgk' */{id:'alice-dinner-20261204',src:'../media/alice-dinner-20261204.mp4',thumb:'../media/alice-dinner-20261204.jpg',title:'앨리스의 저녁',credit:'SEOIN LEE',dur:206/* 실제 205.17초 — 편성 길이가 영상보다 짧으면 영상이 끝나기 전에 상영이 닫혀 엔딩 크레딧이 안 나옴 */,auto:true,color:'#9fd8c9',syn:'이상한 나라의 앨리스를 익숙하면서 낯설게 재해석한 단편',source:'씨네 랑데부 직접 상영',license:'제작자 제공 파일'}]},
+  {id:1,name:'1관',genre:''/* QA102: 장르명 표시 안 함 */,hue:28,films:[{id:'ENPBNSDsCeU',thumb:'../media/alice-dinner-20261204.jpg',poster:'../media/alice-dinner-poster.webp',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}]},
   {id:2,name:'2관',genre:'',hue:300,films:[{id:'r4_aMhM6w74',title:'앨리스의 저녁 (테스트)',credit:'제작 Psyche_26 · AI 창작',dur:300,auto:true,color:'#e8a0c4',syn:'준비 중',source:'YouTube · Psyche_26',license:'제작자 공개 영상(임베드)'}]},
  ]
 };
@@ -1469,10 +1469,10 @@ async function qa40Open(entry){if(!me||QA66.open)return;QA66.open=true;try{close
    cv.style.opacity=k>.8?(1-k)*5*.92:k<.1?k*10*.92:.92;requestAnimationFrame(f)})()})}
  const ramp=(ms,fn)=>new Promise(res=>{const t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);fn(k);if(k<1)requestAnimationFrame(step);else res()};step()});
  async function run(){const hall=typeof curSp!=='undefined'&&curSp?curSp.hall:1;if(SHOWN===hall)return;/* 같은 관에서 자리만 옮기면 다시 틀지 않음 */const cine=$('cine');if(!cine)return;const my=++RUN;SHOWN=hall;let box=$('qa110pre');if(box)box.remove();
-  const P=get();if(!P.intros.length)return;box=document.createElement('div');box.id='qa110pre';cine.appendChild(box);window.__qa171fade=true;
+  const P={intros:[]};box=document.createElement('div');box.id='qa110pre';cine.appendChild(box);window.__qa171fade=true;
   holdFilm();const hold=setInterval(()=>{if(my!==RUN){clearInterval(hold);return}holdFilm();if(CUR&&CUR.tagName==='VIDEO'){CUR.muted=MUTED();if(!CUR.__fading)CUR.volume=VOL()}},200);
   /* QA173: 간식 고르는 창이 떠 있는 동안은 아무것도 시작하지 않음 */while(my===RUN&&document.querySelector('.qa134[data-kind="snack"]'))await wait(150)/* 12/12 칸반 26: 자리 옮기기 같은 다른 확인 창(.qa134)이 떠 있으면 상영 전 순서가 영영 멈춰 본편이 시작되지 않던 것 */;if(my!==RUN)return;
-  /* 12/22 02:27 서인님: 랑데뷰 뉴스 전 지지직(영사기 필름 노이즈) 화면 삭제 */   /* 12/22 01:54 서인님 「서서히 어두워지는 불 → 랑데뷰 뉴스라고 나오고 이어서 영화」: 뉴스 앞 제목 카드(본편 제목 카드와 같은 모양) */if(window.qa284Title)await qa284Title(box,()=>my===RUN,{title:'랑데뷰 뉴스',sub:'Paris · 1965'});if(my!==RUN)return;
+  /* 12/22 02:27 서인님: 랑데뷰 뉴스 전 지지직(영사기 필름 노이즈) 화면 삭제 */   /* 12/22 01:54 서인님 「서서히 어두워지는 불 → 랑데뷰 뉴스라고 나오고 이어서 영화」: 뉴스 앞 제목 카드(본편 제목 카드와 같은 모양) */
   let last=null,ix=0;for(const f of P.intros){if(my!==RUN)return;if(last)rm(last);MORE=++ix<P.intros.length;last=await clip(box,f.src)}
   clearInterval(hold);if(my!==RUN)return;
   /* 인트로 페이드아웃(영상·소리) */if(last){last.__fading=1;const yv=!!last.__yt,v0=last.tagName==='VIDEO'?last.volume:VOL();last.style.opacity=0;await ramp(1200,k=>{try{if(last.tagName==='VIDEO')last.volume=v0*(1-k);else if(yv)last.__ytVol(v0*(1-k))}catch(e){}});rm(last)}

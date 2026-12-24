@@ -71,8 +71,13 @@ const NOMEMO2 = /try\{const M=J\('aic\.memos',\[\]\)[^\n]*?에게 들은 힌트�
 const fix = c => c.replace(NOMEMO, '').replace(NOMEMO2, '').replace(/(['"`(])(\.\/)?(qa95_assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/')
   /* 회색 공간의 상영관은 휴대폰에서도 8줄 × 8석(배치 목록 그대로)이라 좌석표도 8 × 8 로 맞춤 */
   .replace("((typeof QA386M!=='undefined'&&QA386M)?'IJ':'')", "''").replace("SEATS_PER_SIDE=(typeof QA386M!=='undefined'&&QA386M)?3:4", 'SEATS_PER_SIDE=4');
+/* 12/24 12:13 서인님: 회색 공간 1관 상영작 = 하멜른의 피리 부는 사나이(유튜브, 실제 5211초). 썸네일 · 포스터 그림은 나중에 바꾸기로 해 지금 것 그대로. 상영 전 「랑데뷰 뉴스」(제목 카드 · 영상)는 뺌 */
+const swap = (list => { const hit = list.map(() => 0); return { run: c => list.reduce((x, [from, to], i) => x.replace(from, () => { hit[i]++; return to }), c), check: () => hit.forEach((n, i) => { if (n !== 1) throw new Error('바꿀 곳 ' + i + ' = ' + n + '곳(1곳이어야 함)') }) } })([
+  [/\/\* 12\/04: 앨리스의 저녁 최종편집본[^\n]*?\*\/\{id:'alice-dinner-20261204',[^\n]*?license:'제작자 제공 파일'\}/, "{id:'ENPBNSDsCeU',thumb:'../media/alice-dinner-20261204.jpg',poster:'../media/alice-dinner-poster.webp',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}"],
+  ['const P=get();if(!P.intros.length)return;', 'const P={intros:[]};'],
+  ["if(window.qa284Title)await qa284Title(box,()=>my===RUN,{title:'랑데뷰 뉴스',sub:'Paris · 1965'});if(my!==RUN)return;", '']]);
 /* 게임에서 ui545 파일들이 끼어드는 줄 번호로 나눔(불러오는 순서 유지) */
 const cutLine = f => lineAt(html.indexOf(f)), cuts = [cutLine('src="ui545/pattern-dialog.js"'), cutLine('src="ui545/overlay-pattern.js"'), cutLine('src="ui545/app.js"'), Infinity]; let from = 0;
 cuts.forEach((to, i) => { const part = L.filter(u => u.line >= from && u.line < to); from = to; const f = 'game_parts_' + (i + 1) + '.js';
-  fs.writeFileSync(path.join(__dirname, f), '/* 자동 생성 — box/build_game_parts.cjs 가 게임 index.html 에서 그대로 뽑음. 직접 고치지 않는다 */\n' + part.map(u => fix(u.code)).join('\n') + '\n'); console.log(f, part.length + '개', part.map(u => u.id + ':' + u.line).filter((x, k, a) => !/^main|^qa40/.test(x)).join(' ')) });
-console.log('최상위', inc.size); if (process.argv[2]) { const def = new Set([...inc].flatMap(u => u.names)); console.log([...inc].filter(u => u.id === 'main').map(u => u.line + ' ' + u.names.join(',').slice(0, 40) + ' ' + u.code.length).join('\n')) }
+  fs.writeFileSync(path.join(__dirname, f), '/* 자동 생성 — box/build_game_parts.cjs 가 게임 index.html 에서 그대로 뽑음. 직접 고치지 않는다 */\n' + part.map(u => swap.run(fix(u.code))).join('\n') + '\n'); console.log(f, part.length + '개', part.map(u => u.id + ':' + u.line).filter((x, k, a) => !/^main|^qa40/.test(x)).join(' ')) });
+swap.check(); console.log('최상위', inc.size); if (process.argv[2]) { const def = new Set([...inc].flatMap(u => u.names)); console.log([...inc].filter(u => u.id === 'main').map(u => u.line + ' ' + u.names.join(',').slice(0, 40) + ' ' + u.code.length).join('\n')) }

@@ -855,7 +855,7 @@ const MENU={vendor:['rose1','rosebouquet'],/* QA485: 노션 간식 표(11/29 정
 const VEN={ouv:{name:'안내원 자닌'/* QA462: 우브뢰즈 → 안내원 자닌(Travelling avant, 1987) */,pt:{x:200,z:-3.2,zone:'H1'},ct:[200,1,-3.2]},vendor:{name:'꽃 파는 소녀 · 《시티 라이트》',pt:{x:0,z:0,zone:'L0'}},shop:{name:'🍿 매점',pt:{x:5.0,z:14.0,zone:'L0'}},cafe:{name:'☕ 카페',pt:{x:5.0,z:9.85,zone:'L0'}},/* 지하 아지트 바 3곳(광고 보고 이용) */cbcafe:{name:'아지트 카페',pt:{x:BCX-6,z:BCZ-5.4,zone:'B'},ct:[BCX-6,1.08,BCZ-6.4]},cbwine:{name:'와인 바',pt:{x:BCX+6,z:BCZ-5.4,zone:'B'},ct:[BCX+6,1.08,BCZ-6.4]},cbsnack:{name:'스낵 바',pt:{x:BCX-6,z:BCZ+5.4,zone:'B'},ct:[BCX-6,1.08,BCZ+6.4]}};
 const MAXH=Infinity;
 let HELD=[],ORD=null,SLOW=null;
-const SNACK_MAX=5,SNACK_LIMIT_MSG='간식은 최대 5개까지 구매할 수 있어요.'/* 224: 공간 무관 같은 안내 → 317(12/16 09:22 서인님): 가진 개수 제한 없음 · 한 번에 5개까지 구매 */;
+const SNACK_MAX=Infinity/* 12/24 22:52 서인님: 간식 최대 주문 개수 제한 모두 제거 */,SNACK_LIMIT_MSG=''/* 224: 공간 무관 같은 안내 → 317(12/16 09:22 서인님): 가진 개수 제한 없음 · 한 번에 5개까지 구매 */;
 function snackRoom(){/* 317(12/16 09:22 서인님 「소지 개수는 제어하지 말고 한 번 구매할 때 5개까지만」): 가방 · 받지 않은 주문과 상관없이 한 번에 살 수 있는 수 */return SNACK_MAX}
 function snackPurchaseBlocked(){return !!(window.QA234SEQ||(curSp&&!CINE_DONE&&!window.QA421P/* 12/22 02:47: 잠시멈춤 중엔 안내원에게 살 수 있음 */))}
 function snackPurchaseGuard(v,items=[]){if(v==='ouv'&&snackPurchaseBlocked()){toast('상영 중에는 간식을 구매할 수 없어요');return false}if(v!=='vendor'&&(snackRoom()<=0||items.filter(k=>!isFlower(k)).length>snackRoom())){toast(SNACK_LIMIT_MSG);return false}return true}

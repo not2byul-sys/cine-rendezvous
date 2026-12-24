@@ -6,11 +6,15 @@
 
   /* ---------- ① 쟁반: 주문한 메뉴는 카운터마다 줄을 서고, 맨 앞 하나만 쟁반에 올라온다. 가져가야 다음 것이 올라옴(자동 보관 없음) ---------- */
   const KEY = 'aic.orderQ', V = { shop: 'bar_snack', cafe: 'bar_cafe' }, AT = { shop: ['confiserie', -1.36, .882, -.70, .25], cafe: ['cafe', -1.415, .902, -.70, .2] }, Q = [], TR = {}; let seq = 0, HAND = null, SEL = null, GO = null;
-  const prep = k => { let s = 5; try { s = CineOrderPickup204.prepareSeconds(k); } catch (e) {} return Math.min(10, s === 30 ? 5 : s) * 1000; };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q.map(e => ({ id: e.id, k: e.k, v: e.v, left: e.left })))); } catch (e) {} };
-  const front = v => Q.find(e => e.v === v), ready = v => { const e = front(v); return e && e.at && Date.now() >= e.at ? e : null; };
+  /* 12/24 22:52 서인님 「10초~5분, 비싼 메뉴일수록 길게」: 가격 데이터가 없어 노션 이용 등급과 손이 가는 정도로 매긴 순서(초) */
+  const SEC = { eau_gazeuse: 10, orangeade: 20, dragee: 30, noisette: 40, pastille: 60, nougat: 90, pate_fruit: 180, marron: 300,
+    espresso: 10, tea_black: 20, tea_mint: 30, creme: 40, jus_orange: 60, citron_presse: 80, croi: 100, pain_choc: 130, eclair: 160, cake: 200, apple_pie: 240, sable: 300 };
+  const prep = k => (SEC[k] || 30) * 1000;
+  W.cineMenuWait = (v, k) => { if (!(v in V)) return ''; const s = SEC[k] || 30, m = Math.floor(s / 60), r = s % 60; return [m && m + '분', r && r + '초'].filter(Boolean).join(' '); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q.map(e => ({ id: e.id, k: e.k, v: e.v, left: e.left, at: e.at, d: e.d })))); } catch (e) {} };
+  /* 메뉴마다 따로 셈. 쟁반에는 먼저 다 된 것부터 하나씩(올라온 것은 가져갈 때까지 그대로) */ const ready = v => { const n = Date.now(), L = Q.filter(e => e.v === v && n >= e.at); return L.find(e => TR[v] && e.id === TR[v].id) || L.sort((a, b) => a.at - b.at)[0] || null; };
   W.cineOrderPending = () => Q.length; W.cineOrderHas = k => Q.some(e => e.k === k); W.cineOrderQueued = v => v in V; W.cineOrderPrep = () => null; W.cineOrderCtx = () => {}; Object.assign(A, { ordEat() {}, ordBag() {} });
-  W.cineOrderEnqueue = (v, items) => { items.forEach(k => Q.push({ id: 'o' + Date.now().toString(36) + (++seq), k, v })); save(); say1(VSTAFF[v], items.length > 1 ? '준비되는 대로 쟁반에 하나씩 올려 드릴게요!' : '준비되면 쟁반에 올려 드릴게요!'); hudUpd(); };
+  W.cineOrderEnqueue = (v, items) => { const n = Date.now(); items.forEach(k => Q.push({ id: 'o' + n.toString(36) + (++seq), k, v, d: prep(k), at: n + prep(k) })); save(); say1(VSTAFF[v], items.length > 1 ? '준비되는 대로 쟁반에 하나씩 올려 드릴게요!' : '준비되면 쟁반에 올려 드릴게요!'); hudUpd(); };
   const mat = (c, s = 60) => new THREE.MeshPhongMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), specular: 0x8a6a3a, shininess: s });
   /* 놋쇠 쟁반: 둥근 네모 판 + 말린 테 + 양쪽 손잡이, 카페만 종이 받침 */
   const tray = (hw, paper) => { const g = new THREE.Group(), hd = .155, R = .06, brass = mat(0xb98f4c), lip = mat(0xdab56c), shape = (w, d, r) => { const s = new THREE.Shape(); s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.absarc(w - r, -d + r, r, -Math.PI / 2, 0); s.lineTo(w, d - r); s.absarc(w - r, d - r, r, 0, Math.PI / 2); s.lineTo(-w + r, d); s.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -d + r); s.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5); return s; };
@@ -78,10 +82,27 @@
     if (eating()) { if (cineEatSwapThen(() => { drop(e); HELD.unshift(it); QA115_OFF = false; QA88_N = HELD.length; refreshMe(); startEat(0); hudUpd(); })) { SEL = null; hudUpd(); } else toast('지금은 바꿀 수 없어요'); return; }
     if (HAND) { const i = HELD.indexOf(HAND); if (i >= 0) { HELD.splice(i, 1); HELD.push(HAND); } HAND = null; SEL = null; take(e); try { cineBagTip('가방에 넣었어요!'); } catch (x) {} } };
   const cardTick = () => { if (!SEL) { shutCard(); return; } if (!busy()) { const e = SEL; SEL = null; shutCard(); take(e); return; } /* 그사이 다 먹었으면 바로 손에 듦 */ if (!CARD || CARD.e !== SEL) openCard(SEL); const q = eating(); if (CARD && q) { const n = performance.now() / 1000; CARD.querySelector('.sw-cur .sw-pic').style.setProperty('--k', Math.max(0, Math.min(1, (q.until - n) / QA341_EAT)).toFixed(3)); } };
-  W.cineOrderTick = () => { build(); cardTick(); const now = Date.now(), t = performance.now(); if (HAND && (HELD.indexOf(HAND) < 0 || QA115_OFF || (typeof EAT !== 'undefined' && EAT))) handOff(); if (SEL && (Q.indexOf(SEL) < 0 || !TR[SEL.v] || !near(SEL.v))) { SEL = null; hudUpd(); }
+  /* 12/24 22:52 · 22:53 서인님: 준비 중 = 점원 머리 위에 원형 메뉴(ui545/components/snack-pickup.css 의 칩 그대로) + 남은 시간. 준비 중 배경은 흰색 */
+  D.head.insertAdjacentHTML('beforeend', `<style>
+.bx-prep{position:fixed;left:0;top:0;z-index:20;width:max-content;pointer-events:none;transform-origin:50% 100%}.bx-prep[hidden]{display:none}
+.bx-prep .cine-order-pickup__items{flex-wrap:nowrap}.bx-prep .cine-order-pickup__item{pointer-events:none}
+.bx-prep .cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.bx-prep .cine-order-pickup__item:not([data-ready="true"]) .cine-order-pickup__tile>img{opacity:.5}
+.bx-prep .cine-order-pickup__tile::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#84202f var(--cine-order-angle,0deg),rgba(132,32,47,.16) 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px))}
+.bx-prep .cine-order-pickup__item[data-ready="true"] .cine-order-pickup__tile::after{display:none}
+.bx-prep__more{align-self:center}</style>`);
+  const HEAD = {}, clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const headTick = () => { const b = B(), X = W.__box; if (!b || !X || !X.NPCS) return; const now = Date.now(); for (const v in V) { let h = HEAD[v]; const L = Q.filter(e => e.v === v && !(TR[v] && TR[v].id === e.id)).sort((a, c) => a.at - c.at), n = X.NPCS.find(o => o.staff === v), hide = () => { if (h) h.el.hidden = true; };
+      if (!L.length || !n || (n.obj.userData.b)) { hide(); continue; } /* 말하는 동안은 말풍선이 그 자리를 씀 */
+      const p = n.obj.position, d = Math.hypot(p.x - X.C.position.x, p.z - X.C.position.z), q = new THREE.Vector3(p.x, n.top + .34, p.z).project(X.C); if (q.z > 1 || d > 15 || Math.abs(p.y - b.pos.y) > 2.5) { hide(); continue; }
+      if (!h) { const el = E('div', 'bx-prep'), row = E('div', 'cine-order-pickup__items'); el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'off'); el.append(row); D.body.append(el); h = HEAD[v] = { el, row, sig: '' }; }
+      const S4 = L.slice(0, 4), sig = S4.map(e => e.id).join() + L.length; if (sig !== h.sig) { h.sig = sig; h.row.replaceChildren(...S4.map(e => { const i = E('div', 'cine-order-pickup__item'), t = E('span', 'cine-order-pickup__tile'), im = E('img'); im.alt = name(e.k) + ' 준비 중'; im.src = W.qa115Thumb(e.k); t.append(im); i.append(t, E('span', 'cine-order-pickup__status')); return i; })); if (L.length > 4) h.row.append(E('span', 'cine-order-pickup__status bx-prep__more', '+' + (L.length - 4))); }
+      S4.forEach((e, i) => { const c = h.row.children[i], left = e.at - now, ok = left <= 0, st = c.lastChild; c.dataset.ready = String(ok); c.firstChild.style.setProperty('--cine-order-angle', (1 - Math.max(0, left) / Math.max(1, e.d)) * 360 + 'deg'); st.hidden = ok; const tx = ok ? '' : clock(left); if (st.textContent !== tx) st.textContent = tx; });
+      h.el.hidden = false; h.el.style.transform = `translate(${((q.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - q.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%) scale(${Math.max(.6, Math.min(1, 5 / d)).toFixed(3)})`; } };
+  W.cineOrderTick = () => { build(); cardTick(); headTick(); const t = performance.now(); if (HAND && (HELD.indexOf(HAND) < 0 || QA115_OFF || (typeof EAT !== 'undefined' && EAT))) handOff(); if (SEL && (Q.indexOf(SEL) < 0 || !TR[SEL.v] || !near(SEL.v))) { SEL = null; hudUpd(); }
     if (GO) { const e = ready(GO.v); if (!e || e.id !== GO.id || t - GO.t > 20000) GO = null; else if (near(GO.v)) { GO = null; const b = B(), T = TR[e.v]; b.P.rotation.y = Math.atan2(T.g.position.x - b.pos.x, T.g.position.z - b.pos.z); take(e); } else if (t - GO.t > 1500 && !W.boxMoving()) GO = null; }
-    for (const v in V) { const e = front(v), T = TR[v]; if (e && !e.at) e.at = now + prep(e.k); if (!T) continue; const r = ready(v); if ((r ? r.id : null) !== T.id) { put(T, r); if (r) { try { beep(); } catch (x) {} say1(VSTAFF[v], name(r.k) + ' 나왔어요!', 3); } } if (T.it && T.pop) { const k = Math.min(1, (t - T.pop) / 260); T.it.position.y = T.base + .08 * (1 - k) * (1 - k); if (k === 1) T.pop = 0; } } };
-  try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(o => { if (o && IT[o.k] && o.v in V) Q.push({ id: o.id || 'r' + (++seq), k: o.k, v: o.v, left: o.left == null ? undefined : o.left, at: 1 }); }); } catch (e) {}
+    for (const v in V) { const T = TR[v]; if (!T) continue; const r = ready(v); if ((r ? r.id : null) !== T.id) { put(T, r); if (r) { try { beep(); } catch (x) {} say1(VSTAFF[v], name(r.k) + ' 나왔어요!', 3); } } if (T.it && T.pop) { const k = Math.min(1, (t - T.pop) / 260); T.it.position.y = T.base + .08 * (1 - k) * (1 - k); if (k === 1) T.pop = 0; } } };
+  try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(o => { if (o && IT[o.k] && o.v in V) Q.push({ id: o.id || 'r' + (++seq), k: o.k, v: o.v, left: o.left == null ? undefined : o.left, at: o.at || 1, d: o.d || 1 }); }); } catch (e) {}
   W.CINE_ORDQ = { Q, TR, state: () => ({ hand: HAND && HAND.k, sel: SEL && SEL.k }) };
 
   /* ---------- ② 티켓 창: 게임의 공통 모달 + 수첩 「친구」와 같은 가로 목록. 여러 편을 골라 한 번에 구매 → 가방에 저장(펀칭은 입장할 때) ---------- */

@@ -81,6 +81,7 @@ window.openCinemaOrder=({modal,title,items,onSubmit,onReset,intro='원하는 메
   if(item.artworkShape==='square')visual.dataset.shape='square';visual.dataset.fit='item';
   const placeholder=()=>visual.prepend(E('span','vc-order-placeholder','이미지 준비 중'));
   if(item.src){const im=E('img','vc-order-img');im.alt='';im.onerror=()=>{if(item.fallback&&im.src!==item.fallback){im.src=item.fallback}else{im.remove();placeholder()}};im.src=item.src;visual.append(im)}else placeholder();
+  if(item.wait&&!item.disabled){const wt=E('span','cine-slot__wait',item.wait);wt.setAttribute('aria-label','준비 시간 '+item.wait);visual.append(wt)}/* 12/24 22:52 서인님: 메뉴마다 준비 시간 — 슬롯 왼쪽 위에 작게 */
   const description=item.disabled?(item.disabledText||'이미 가방에 있어요.'):item.desc;
   const detail=E('span','vc-order-description cine-slot__subtitle',description||'');
   detail.id='order-desc-'+item.id;if(description)card.setAttribute('aria-describedby',detail.id);else detail.hidden=true;

@@ -131,7 +131,15 @@ function sync(){const bar=D.querySelector('.bar'),act=$('act');const zone=safe((
   hud.setPressed('mute',!safe(()=>CinemaAudio.muted,false))}
  else renderZone(kind)}
 let soon=0;const syncSoon=()=>{if(soon)return;soon=setTimeout(()=>{soon=0;safe(sync)},40)};U.sync=syncSoon;
-new MutationObserver(syncSoon).observe(D.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-pressed','aria-disabled','aria-label','style']});
+// World nameplates move every frame. Only ignore batches consisting entirely
+// of their style updates. Keep mixed batches and the 600ms fallback.
+new MutationObserver(records=>{
+ if(soon)return;
+ for(const record of records){
+  if(record.attributeName==='style'&&record.target.classList.contains('cine-nameplate--world'))continue;
+  syncSoon();break;
+ }
+}).observe(D.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-pressed','aria-disabled','aria-label','style']});
 setInterval(()=>safe(sync),600);addEventListener('resize',syncSoon);
 
 /* ── 도움말 · 설정 ─────────────────────────────────────── */

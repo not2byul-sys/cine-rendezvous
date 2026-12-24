@@ -898,7 +898,10 @@ addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; retur
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
-function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); const h = seen(rc.intersectObjects(pickables(), false))[0]; if (!h) return;
+function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); let h = seen(rc.intersectObjects(pickables(), false))[0];
+  /* 아지트 · 영사실 문은 다가가면 투명 문짝이 열려 비켜나므로, 문 구멍 자리를 눌러도 문을 누른 것으로 침(12/24 09:17) */
+  for (const D of DOORS) { const d = D.d; if (!d.portal || !/^(club|booth)$/.test(d.rooms[0]) || Math.abs(pos.y - D.y0) > 1) continue; const o = rc.ray.origin, v = rc.ray.direction, X = d.axis === 'x', t = (d.at - (X ? o.x : o.z)) / (X ? v.x : v.z); if (!(t > 0) || t > 14 || (h && h.distance < t - .35)) continue; const q = o.clone().addScaledVector(v, t); if (Math.abs((X ? q.z : q.x) - d.c) < d.w / 2 && q.y > D.y0 && q.y < D.y0 + d.h) { h = { object: D.ls[0].children[0], point: q, distance: t }; break } }
+  if (!h) return;
   { const bi = ITEMS.find(i => i.m === h.object); if (!SIT && bi && /^(bar_snack|bar_cafe|booth_ticket)$/.test(bi.p.kind) && window.boxTalk) { /* 카운터 안쪽 직원의 몸을 누르면 카운터보다 직원이 먼저(팝오버) */
       const st = NPCS.find(n => n.staff && rc.intersectObject(n.obj, true).some(x => x.distance < h.distance + 3 && x.object.isMesh)); if (st) { window.boxTalk(st); return } } }
   if (!SIT && phoneBooth.tap(h)) return;

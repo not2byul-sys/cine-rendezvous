@@ -101,3 +101,26 @@
 .cine-screen-pp[hidden]{display:none}
 
 
+
+/* Compact upper HUD. Keep dock, touch targets and modal controls independent. */
+#ui545 .vc-hud{
+ --size-hud-control-height:var(--ds-dim-hud-action-height);
+ --hud-top-icon:calc(var(--ds-dim-primitive-number-18) * 1px);
+}
+#ui545 .vc-hud .vc-system{--ds-rsp-icon-button-size-lg:var(--size-hud-control-height);--cine-hud-icon:var(--hud-top-icon)}
+#ui545 .vc-hud .vc-system>button.cine-hud-glass-control{
+ width:var(--size-hud-control-height);height:var(--size-hud-control-height);flex-basis:var(--size-hud-control-height)
+}
+#ui545 .vc-hud .vc-lobby-tools .vc-channel.cine-hud-channel{font-size:var(--type-size-13)}
+#ui545 .vc-hud .vc-system button[data-action=music][aria-pressed=false]>.vc-music-slash{display:none}
+#ui545 .vc-hud .vc-system button[data-action=music][aria-pressed=false]>img{visibility:hidden}
+#ui545 .vc-hud .vc-system button[data-action=music][aria-pressed=false]::after{
+ content:"";position:absolute;inset:0;margin:auto;pointer-events:none;
+ width:var(--hud-top-icon);height:var(--hud-top-icon);background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M10%2017V4l9%202.5V10%20M10%2017a3.8%203%200%201%201-7.6%200%203.8%203%200%201%201%207.6%200%20M15%2014l6%206m0-6-6%206%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat
+}
+#ui545 .vc-hud .vc-system .cine-donate-btn>.cine-donate-btn__icon{
+ display:block;width:var(--hud-top-icon);height:var(--hud-top-icon);overflow:hidden;
+ font-size:0;line-height:0;filter:none;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M2%205h20v4a3%203%200%200%200%200%206v4H2v-4a3%203%200%200%200%200-6Z%20M12%2015.5l-3.2-3.2C6.4%209.5%2010%207%2012%209.6c2-2.6%205.6-.1%203.2%202.7Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat
+}

@@ -58,7 +58,10 @@ rooms = [
 doors = [
   {"id": "door_lobby_salon",   "rooms": ["lobby", "salon"],   "axis": "z", "at": 1.75, "c": -5.16, "w": 2.3, "h": 2.3, "leaves": 2},
   {"id": "door_lobby_hall1",   "rooms": ["lobby"],            "axis": "z", "at": 1.75, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall1_in"},
-  {"id": "door_balcony_hall2", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall2_in"},
+  # 12/24 12:18 서인님 「2층에 관을 3개 만들어줘. 2,3,4관」: 왼쪽부터 2 · 3 · 4관을 같은 간격으로(3관이 가운데)
+  {"id": "door_balcony_hall2", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": -6.2,  "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall2_in"},
+  {"id": "door_balcony_hall3", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall3_in"},
+  {"id": "door_balcony_hall4", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 6.2,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall4_in"},
   {"id": "door_lounge_rooftop","rooms": ["lounge", "rooftop"],"axis": "z", "at": RZ,   "c": 0.0, "w": 2.3, "h": 2.3, "leaves": 2},
   # 12/23 02:25 「기존 게임과 같은 구조」: 3층 계단 없음 — 2층 동쪽 벽(로비 계단 쪽) 문으로 3층에 드나듦
   {"id": "door_balcony_lounge","rooms": ["balcony"],          "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_lounge_in"},
@@ -73,7 +76,8 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_lounge_in": [-3.7, F3, -.4, 1.5708], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
-  "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [0, F2, -2.3, 0],
+  "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [-6.2, F2, -2.3, 0],
+  "portal_hall3_in": [300, F1, -1.9, 3.1416], "portal_hall4_in": [300, F1, -1.9, 3.1416],   # 3 · 4관은 닫혀 있어 안 쓰임(열 때 상영관 자리를 정함)
   "portal_booth_in": [699.475, F1, .96, 3.1416], "portal_club_from_booth": [506.7, F1, 2.19, -1.5708],
   "portal_club_in": [505.5, F1, 2.7, -2.606], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
 }
@@ -679,6 +683,11 @@ catalog["poster_land"] = dict(json.loads(json.dumps(catalog["poster"])), name="�
 for p in P:
   if p["id"] == "sofa_club_068": p.update(kind="sofa_chester3", z=-2.74)
   if p["id"] in ("poster_073", "poster_074"): p.update(kind="poster_land", x={"poster_073": -7.35, "poster_074": -5.8}[p["id"]])
+# 12/24 12:18 관 3개: 문 사이 · 양 끝으로 2층 물건을 다시 놓음(소파 + 포스터 = 2 · 3관 사이, 포스터 2장 = 3 · 4관 사이, 벽등 = 양 끝, 가로 사진 = 왼쪽 벽)
+_B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "picture_light_417": dict(x=-3.1, y=7.735), "poster_big_415": dict(x=2.42), "picture_light_418": dict(x=2.42), "poster_big_416": dict(x=3.78), "picture_light_419": dict(x=3.78),
+  "wall_lamp_076": dict(x=-8.95, y=7.1), "wall_lamp_077": dict(x=8.95, y=7.1), "plant_small_072": dict(x=8.95), "poster_073": dict(x=-10.115, z=1.0, rot=-1.571), "poster_074": dict(x=-10.115, z=2.75, rot=-1.571), "table_cafe_064": dict(x=-3.1), "chair_thonet_065": dict(x=-3.96), "chair_thonet_066": dict(x=-2.24)}
+for p in P:
+  if p["id"] in _B2: p.update(_B2[p["id"]])
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

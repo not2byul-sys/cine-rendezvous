@@ -7,6 +7,7 @@ const CONFIG={
  HALLS:[
   {id:1,name:'1관',genre:''/* QA102: 장르명 표시 안 함 */,hue:28,films:[{id:'ENPBNSDsCeU',thumb:'../media/alice-dinner-20261204.jpg',poster:'../media/alice-dinner-poster.webp',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}]},
   {id:2,name:'2관',genre:'',hue:300,films:[{id:'r4_aMhM6w74',title:'앨리스의 저녁 (테스트)',credit:'제작 Psyche_26 · AI 창작',dur:300,auto:true,color:'#e8a0c4',syn:'준비 중',source:'YouTube · Psyche_26',license:'제작자 공개 영상(임베드)'}]},
+  ...[3,4].map(id=>({id,name:id+'관',genre:'',hue:300,films:[{id:'soon-'+id,title:'준비 중입니다',credit:'',dur:300,color:'#e8a0c4',syn:'상영작을 모집하고 있어요'}]})),
  ]
 };
 const $=i=>document.getElementById(i),TM={},mat=c=>TM[c]||new THREE.MeshLambertMaterial({color:c});
@@ -533,7 +534,7 @@ function puffs(g,n,rad,y0,seed,sz=.075,cols){const R_=rng(seed|0);for(let i=0;i<
 function popTub(x,y,z,s=1,par=S,band){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);par.add(g);const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.21,.55,16,1,true),tubMat);c.position.y=.275;g.add(c);const b=new THREE.Mesh(new THREE.CircleGeometry(.21,16),mat(0xc0392b));b.rotation.x=-Math.PI/2;b.position.y=.01;g.add(b);
  if(band!=null){const r=new THREE.Mesh(new THREE.CylinderGeometry(.306,.297,.08,16,1,true),new THREE.MeshLambertMaterial({color:band,side:THREE.DoubleSide}));r.position.y=.45;g.add(r)}
  puffs(g,15,.25,.5,(x*7+z*13+y*3)*100);return g}
-const CLOSEDH=new Set([2]);
+const CLOSEDH=new Set([2,3,4]);
 const HALL_BOARDS=[],FILM_INFO_KEY='aic.filmInfo';
 const filmInfoId=(h,f)=>h.id+':'+(f.id||f.src||f.title);
 function filmBoardInfo(h,f){const custom=(store.get(FILM_INFO_KEY)||{})[filmInfoId(h,f)]||{};return{source:custom.source||f.source||'',license:custom.license||f.license||'',title:custom.title||f.title,credit:custom.credit||f.credit||'',syn:custom.syn||f.syn||'',duration:custom.duration||Math.round(f.dur/60)+'분',notice:custom.notice||'좌석을 선택하고 앉아 관람하세요',director:custom.director||f.director||'',donate:custom.donate||f.donate||'',acct:custom.acct||'',yt:custom.yt||'',poster:f.id==='alice-dinner-20261204'?ALICE_POSTER_SRC:(custom.poster||f.poster||''),thumb:custom.thumb||f.thumb||''/* QA339 · 12/04: 파일 상영작의 기본 썸네일 */}}

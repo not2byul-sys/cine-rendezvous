@@ -3,6 +3,7 @@
    불러오는 순서: game_bridge.js → 이 파일 → game_parts_1~4.js */
 (() => {
   const SOON2 = '2관은 12월 31일에 「아침식사」로 문을 열어요'; /* 12/24 02:14 서인님 */
+  const soonMsg = h => h === 2 ? SOON2 : h + '관은 상영작을 모집하고 있어요'; /* 12/24 12:18 서인님 「2층에 관을 3개」: 3 · 4관은 문과 간판만, 상영작이 정해지면 엶 */
   window.soonT = h => h.id === 2 ? '아침식사' : '준비 중입니다'; window.soonD = h => h.id === 2 ? '12월 31일 개봉예정작' : '상영작을 모집하고 있어요'; window.soonI = h => h.id === 2 ? '../media/breakfast-thumb-20261224.jpg' : ''; /* ui545 상영작 정보 창이 읽음 */
   const W = window, D = document, none = () => {}, B = () => W.boxB, hallNo = () => { const b = B(); if (!b) return 0; const r = b.roomAt(b.pos.x, b.pos.y + .1, b.pos.z), m = r && /^hall(\d)/.exec(r.id); return m ? +m[1] : 0; };
   /* 게임 화면에 있던 상영 요소(index.html 13 · 16 · 18줄과 같은 이름) */
@@ -30,8 +31,8 @@
   /* 입장: 펀칭한 티켓이 있으면 상영관 문까지 걸어가 들어감. 티켓 없이 문에 닿으면 게임과 같은 안내 + 「매표소 가기」 */
   const pass = h => { W.refTK(); const t = nowS(); return W.TK.find(k => k.hall === h && k.end > t && k.punched); };
   W.boxHallPass = h => !CLOSEDH.has(h) && !!pass(h);
-  W.enterHall = id => { W.refTK(); const tk = W.TK.find(k => k.id === id); if (!tk) { toast('티켓을 찾을 수 없어요'); return; } if (CLOSEDH.has(tk.hall)) { toast(SOON2); return; } const d = B().DOORS.find(d => d.d.portal === 'portal_hall' + tk.hall + '_in'); if (d) d.want = 1, B().setGoal(new THREE.Vector3(d.g.position.x, d.y0, d.g.position.z), true); };
-  W.boxGate = name => { const m = /^portal_hall(\d)_in$/.exec(name); if (!m || W.boxFree) return true; const h = +m[1]; if (CLOSEDH.has(h)) { toast(SOON2); return false; } if (pass(h)) return true; const own = W.TK.find(k => k.hall === h && k.end > nowS()); if (own) { qa24Enter(own); return false; } toast('티켓이 없네요. 매표소에서 티켓을 구입해 주세요.'); qa17NoTicket(null); return false; };
+  W.enterHall = id => { W.refTK(); const tk = W.TK.find(k => k.id === id); if (!tk) { toast('티켓을 찾을 수 없어요'); return; } if (CLOSEDH.has(tk.hall)) { toast(soonMsg(tk.hall)); return; } const d = B().DOORS.find(d => d.d.portal === 'portal_hall' + tk.hall + '_in'); if (d) d.want = 1, B().setGoal(new THREE.Vector3(d.g.position.x, d.y0, d.g.position.z), true); };
+  W.boxGate = name => { const m = /^portal_hall(\d)_in$/.exec(name); if (!m || W.boxFree) return true; const h = +m[1]; if (CLOSEDH.has(h)) { toast(soonMsg(h)); return false; } if (pass(h)) return true; const own = W.TK.find(k => k.hall === h && k.end > nowS()); if (own) { qa24Enter(own); return false; } toast('티켓이 없네요. 매표소에서 티켓을 구입해 주세요.'); qa17NoTicket(null); return false; };
   Object.defineProperty(W, 'QA17_BOOTH', { configurable: true, get: () => { const b = B(), a = b && b.anchorByName('counter_ticket'); return a && { x: a.x, z: a.z, zone: 'L0' }; } });
   /* 상영 중에 다른 곳을 누르면 먼저 멈추고 물어봄(게임 cine195Ask) */
   W.boxCineTap = () => { if (!hallNo() || !curSp || CINE_DONE) return !!W.QA234SEQ; if (!W.QA421P) cine195Ask(); return true; };

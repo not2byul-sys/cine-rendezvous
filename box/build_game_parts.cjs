@@ -78,8 +78,11 @@ const swap = (list => { const hit = list.map(() => 0); return { run: c => list.r
   [/\{id:'r4_aMhM6w74',[^\n]*?license:'제작자 공개 영상\(임베드\)'\}\]\},/, "{id:'Isi_bUuHiLI',title:'로열 웨딩',dir:'Royal Wedding · 1951',credit:'Stanley Donen',dur:5556,auto:true,color:'#e8a0c4',syn:'영국 왕실 결혼식을 앞두고 런던으로 떠난 남매 댄서에게 예기치 않은 사랑이 찾아온다. 프레드 아스테어가 벽과 천장 위에서 추는 명장면으로 유명하다.',source:'YouTube · Classic Movie Haven',license:'유튜브 공개 영상(임베드)'}]},\n  {id:3,name:'3관',genre:'',hue:30,films:[{id:'WtqETOgYx7Q',title:'소공녀',dir:'The Little Princess · 1939',credit:'Walter Lang',dur:5566,auto:true,color:'#e0b06a',syn:'아버지가 전쟁터로 떠난 뒤 하루아침에 빈털터리가 된 세라가 기숙학교에서 버티는 이야기다. 따뜻한 색감의 테크니컬러와 훈훈한 결말이 매력적인 셜리 템플 주연작이다.',source:'YouTube · Global Well-Being',license:'유튜브 공개 영상(임베드)'}]},\n  {id:4,name:'4관',genre:'',hue:210,films:[{id:'VhGNhwOtbVs',title:'샤레이드',dir:'Charade · 1963',credit:'Stanley Donen',dur:6785,auto:true,color:'#8fb0d8',syn:'파리로 돌아온 레지나는 남편의 죽음과 사라진 거액의 비밀에 휘말린다. 정체를 알 수 없는 매력적인 남자와 쫓고 쫓기는 경쾌한 서스펜스 로맨스다.',source:'YouTube · Cult Cinema Classics',license:'유튜브 공개 영상(임베드)'}]},"],
   ["bt('actorBuyH1','','1관 티켓 구매하기')", "[1,2,3,4].map(h=>bt('actorBuyH'+h,'',h+'관 티켓 구매하기')).join('')"],
   ["H1:'1관',H2:'2관'}[curZone(me)]", "H1:'1관',H2:'2관',H3:'3관',H4:'4관'}[curZone(me)]"],
-  /* 박스는 로비 → 2층이 멀어 15초 안에 못 갈 수 있음: 도착 확인을 90초까지 */
-  ['else if(performance.now()-t0>15000)clearInterval(iv)', 'else if(performance.now()-t0>90000)clearInterval(iv)'],
+  /* 박스는 로비 → 2층이 멀어 15초 안에 못 갈 수 있음: 도착 확인을 5분까지 */
+  ['else if(performance.now()-t0>15000)clearInterval(iv)', 'else if(performance.now()-t0>300000)clearInterval(iv)'],
+  /* 계단 앞뒤에서 걷기가 잠깐 끊겨도 취소로 보지 않음(10초 넘게 멈춰 있을 때만 취소) */
+  ['else if(idle&&!near&&performance.now()-t0>800){clearInterval(iv)}', 'else if(idle&&!near&&performance.now()-t0>800){if(++go.n>66)clearInterval(iv)}'],
+  ['walkTo(me,pt.x,pt.z,pt.zone,{after:fire});const t0=', 'walkTo(me,pt.x,pt.z,pt.zone,{after:fire});go.n=0;const t0='],
   /* 2관 티켓을 사면 옮겨 선 맥스 앞으로 걸어감(원래 값은 게임 좌표) */
   ["{x:-1.6,z:LB+1.4,zone:'L1'}", "{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'}"],
   /* 12/24 13:25 서인님: 리액션은 3개만(👍 👏 ❤️), 간식 말풍선은 검정 대신 다른 말풍선과 같은 흰색 */

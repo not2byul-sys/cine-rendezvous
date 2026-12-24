@@ -68,7 +68,7 @@
   /* 손에 든 것 · 티켓(읽기: 게임 API.tickets 와 같은 규칙, 문 닫은 2관 제외) */
   W.HELD = []; W.holdAdd = L => L.forEach(k => W.HELD.push({ k }));
   const tickets = () => { const n = Date.now() / 1000, d = new Date().setHours(0, 0, 0, 0) / 1000; return J('aic.tickets', []).filter(x => (x.end > n || x.punched || x.punchX != null || x.punch) && (x.start || 0) >= d && x.end <= d + 86460); };
-  W.API = { tickets }; W.TK = []; W.refTK = () => { W.TK = tickets().filter(t => t.hall !== 2); };
+  W.API = { tickets }; W.TK = []; W.refTK = () => { W.TK = tickets(); }; /* 2관도 열려 있음(12/24 13:08) */
 
   /* 아직 회색 공간에 없는 기능은 눌렀을 때 그렇다고 알려 준다 */
   const later = t => () => { try { toast(t + ' 회색 공간에 아직 연결되지 않았어요'); } catch (e) {} };

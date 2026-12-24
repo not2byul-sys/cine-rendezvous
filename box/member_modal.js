@@ -13,15 +13,15 @@ window.boxMember = (() => {
   const simple = new URLSearchParams(window.location.search).get('coupon') === 'simple';
   // Outline seals share the artwork's 100-unit circular frame.
   const motifs = {
-    friend:'M49 30L38 19 7 50 38 81 68 50 56 38 M51 70L62 81 93 50 62 19 32 50 44 62 M44 36L38 30 18 50 38 70 57 50 51 44 M56 64L62 70 82 50 62 30 43 50 49 56',
-    film:'M36 79a14 14 0 1 0 28 0a14 14 0 1 0-28 0 M48 79a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M44 73h2m8 0h2M44 85h2m8 0h2 M46 65L41 8M54 65L59 8M41 68L19 19M59 68L81 19M37 73L9 41M63 73L91 41M35 79L10 64M65 79L90 64',
-    snack:'M23 29H58M72 29H77L50 58Z M50 58V79L37 83H63L50 79 M32 38H68M54 45L62 35M69 24L73 17 M59 29a6 6 0 1 0 12 0a6 6 0 1 0-12 0',
-    exp:'M9 62Q15 51 34 46C58 40 76 28 65 10 M15 74Q19 56 44 50T74 15 M31 88Q28 67 55 60T87 30 M48 92Q40 75 65 69T92 50 M60 91Q51 79 73 76L84 72 M17 52C13 19 46 11 61 20M31 44Q35 24 56 30',
-    watch:'M7 50H93M35 50A15 15 0 0 1 65 50 M50 35V7M43 36L31 12M57 36L69 12M38 41L16 24M62 41L84 24M35 45L9 39M65 45L91 39 M9 57H91M32 66V61H68V66M26 73V67H74V73M21 79V74H79V79M30 82H70',
-    visit:'M14 73V50A36 36 0 0 1 86 50V73 M23 82V50A27 27 0 0 1 77 50V82 M18 78H82M26 85H74 M43 12H57L53 27H47Z M48 27Q48 50 28 58Q36 62 33 78 M52 27Q52 50 72 58Q64 62 67 78 M50 43V78 M36 63H64M41 52V78M59 52V78'
+    friend:'M50 39L39 28 17 50 39 72 61 50 55 44 M50 61L61 72 83 50 61 28 39 50 45 56',
+    film:'M38 68a12 12 0 1 0 24 0 12 12 0 1 0-24 0 M50 65a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M39 60L16 39M44 54L33 22M56 54L67 22M61 60L84 39',
+    snack:'M24 34H57M70 34H76L50 60Z M50 60V77M38 77H62 M63 29a5 5 0 1 0 0 10 5 5 0 1 0 0-10 M66 29L72 20',
+    exp:'M24 50Q33 23 58 30 M19 66C28 41 60 54 68 23 M32 77C40 49 73 63 81 34 M42 70Q65 77 76 50',
+    watch:'M17 50H83 M35 50a15 15 0 0 1 30 0 M50 28V18M34 34L27 26M66 34L73 26 M35 61H65 M27 71H73',
+    visit:'M25 76V48a25 25 0 0 1 50 0V76 M20 76H80 M50 23Q50 46 32 56Q40 63 38 76 M50 23Q50 46 68 56Q60 63 62 76'
   };
   function outline(key, ink) {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="'+ink+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="43" stroke-width="1"/><path d="'+motifs[key]+'"/></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="'+ink+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="48"/><path d="'+motifs[key]+'"/></svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
   const css = `
@@ -41,7 +41,7 @@ window.boxMember = (() => {
 #boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
 #boxMember .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
 #boxMember .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
-#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.52;filter:none}
+#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.32;filter:none}
 #boxMember .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
 #boxMember .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
 /* Optional compact edition: lettering, original seals and counts. */

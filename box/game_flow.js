@@ -12,17 +12,31 @@
   W.cineOrderPending = () => Q.length; W.cineOrderHas = k => Q.some(e => e.k === k); W.cineOrderQueued = v => v in V; W.cineOrderPrep = () => null; W.cineOrderCtx = () => {}; Object.assign(A, { ordEat() {}, ordBag() {} });
   W.cineOrderEnqueue = (v, items) => { items.forEach(k => Q.push({ id: 'o' + Date.now().toString(36) + (++seq), k, v })); save(); say1(VSTAFF[v], items.length > 1 ? '준비되는 대로 쟁반에 하나씩 올려 드릴게요!' : '준비되면 쟁반에 올려 드릴게요!'); hudUpd(); };
   const mat = (c, s = 60) => new THREE.MeshPhongMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), specular: 0x8a6a3a, shininess: s });
-  /* 놋쇠 쟁반: 둥근 네모 판 + 말린 테 + 양쪽 손잡이, 가운데 흰 종이 받침 */
-  const tray = hw => { const g = new THREE.Group(), hd = .155, R = .06, brass = mat(0xb98f4c), lip = mat(0xdab56c), shape = (w, d, r) => { const s = new THREE.Shape(); s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.absarc(w - r, -d + r, r, -Math.PI / 2, 0); s.lineTo(w, d - r); s.absarc(w - r, d - r, r, 0, Math.PI / 2); s.lineTo(-w + r, d); s.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -d + r); s.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5); return s; };
+  /* 놋쇠 쟁반: 둥근 네모 판 + 말린 테 + 양쪽 손잡이, 카페만 종이 받침 */
+  const tray = (hw, paper) => { const g = new THREE.Group(), hd = .155, R = .06, brass = mat(0xb98f4c), lip = mat(0xdab56c), shape = (w, d, r) => { const s = new THREE.Shape(); s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.absarc(w - r, -d + r, r, -Math.PI / 2, 0); s.lineTo(w, d - r); s.absarc(w - r, d - r, r, 0, Math.PI / 2); s.lineTo(-w + r, d); s.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -d + r); s.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5); return s; };
     const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.rotation.x = -Math.PI / 2; o.position.y = y; g.add(o); return o; }; add(new THREE.ExtrudeGeometry(shape(hw, hd, R), { depth: .008, bevelEnabled: false, curveSegments: 10 }), brass, 0);
     const pts = shape(hw, hd, R).getPoints(10).map(p => new THREE.Vector3(p.x, .017, p.y)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 90, .008, 8, true), lip));
     [-1, 1].forEach(s => { const h = new THREE.Mesh(new THREE.TorusGeometry(.045, .006, 8, 16, Math.PI), lip); h.position.set(s * (hw + .002), .018, 0); h.rotation.set(Math.PI / 2, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2); g.add(h); });
-    add(new THREE.CircleGeometry(.105, 32), new THREE.MeshLambertMaterial({ color: 0xf1eadc }), .0095); return g; };
+    if (paper) add(new THREE.CircleGeometry(.105, 32), new THREE.MeshLambertMaterial({ color: 0xf1eadc }), .0095); return g; };
   const build = () => { const b = B(); if (!b || !b.ITEMS) return; for (const v in V) if (!TR[v]) { const it = b.ITEMS.find(i => i.p.kind === V[v]); if (!it || !it.ext) continue; let host; it.ext.traverse(o => { if (o.name === AT[v][0]) host = o; }); if (!host) continue;
-      it.ext.updateMatrixWorld(true); const [, x, y, z, hw] = AT[v], g = tray(hw), sc = host.getWorldScale(new THREE.Vector3()).x; g.position.copy(host.localToWorld(new THREE.Vector3(x, y, z))); g.rotation.y = (it.p.rot || 0) + Math.PI; g.scale.setScalar(sc); g.name = 'box-tray-' + v; g.traverse(o => { o.userData.deco = true; });
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + .08, .42, .4), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .2; hit.userData.deco = true; g.add(hit); b.S.add(g); TR[v] = { g, hit, it: null, id: null }; } };
+      // bar_snack.glb 앞줄의 조명과 돔을 정렬하고 사탕병을 옆 진열대 앞으로 이동
+      if (v === 'shop') it.ext.traverse(o => {
+        if (!o.isMesh || !['confiserie_props','treat_food','treat_glass_stand','treat_glass_dome'].includes(o.name)) return;
+        const geo = o.geometry.clone(), p = geo.attributes.position;
+        for(let i=0;i<p.count;i++){
+          const x=p.getX(i), z=p.getZ(i);
+          if(z>=-.4) continue;
+          if(o.name==='confiserie_props'){
+            if(x<0){p.setX(i,x-.08);p.setZ(i,z-.055)}
+          } else if(x<-.65){p.setX(i,x-.466);p.setZ(i,z+.33)}
+          else p.setX(i,x+(x<.08?-.055:-.075));
+        }
+        geo.computeBoundingBox();geo.computeBoundingSphere();o.geometry=geo;
+      });
+      it.ext.updateMatrixWorld(true); const [, x, y, z, hw] = AT[v], g = tray(hw, v === "cafe"), sc = host.getWorldScale(new THREE.Vector3()).x; g.position.copy(host.localToWorld(new THREE.Vector3(x, y, z))); g.rotation.y = (it.p.rot || 0) + Math.PI; g.scale.setScalar(sc); g.name = 'box-tray-' + v; g.traverse(o => { o.userData.deco = true; });
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + .08, .42, .4), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .2; hit.userData.deco = true; g.add(hit); b.S.add(g); TR[v] = { base: v === "shop" ? .008 : .012, g, hit, it: null, id: null }; } };
   /* 쟁반 위 메뉴: 손에 드는 모양과 같은 것을 쟁반 크기에 맞춤 */
-  const put = (T, e) => { if (T.it) { T.g.remove(T.it); T.it = null; } T.id = e ? e.id : null; if (!e) return; let m; try { m = itemMesh(e.k); } catch (x) { return; } const h = new THREE.Group(); h.add(m); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); const bb = new THREE.Box3().setFromObject(m), s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), k = .27 / Math.max(s.x, s.y, s.z, .01); m.position.set(-c.x, -bb.min.y, -c.z); h.scale.setScalar(k); h.position.y = .012; h.traverse(o => { o.userData.deco = true; }); T.g.add(h); T.it = h; T.pop = performance.now(); };
+  const put = (T, e) => { if (T.it) { T.g.remove(T.it); T.it = null; } T.id = e ? e.id : null; if (!e) return; let m; try { m = itemMesh(e.k); } catch (x) { return; } const h = new THREE.Group(); h.add(m); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); const bb = new THREE.Box3().setFromObject(m), s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), k = .27 / Math.max(s.x, s.y, s.z, .01); m.position.set(-c.x, -bb.min.y, -c.z); h.scale.setScalar(k); h.position.y = T.base; h.traverse(o => { o.userData.deco = true; }); T.g.add(h); T.it = h; T.pop = performance.now(); };
   const busy = () => (typeof EAT !== 'undefined' && EAT && !EAT.cancel) || !!HAND;
   const drop = e => { const i = Q.indexOf(e); if (i >= 0) Q.splice(i, 1); if (SEL === e) SEL = null; save(); }, handOff = () => { HAND = null; hudUpd(); };
   const take = e => { if (busy()) { SEL = e; SEL.t = performance.now(); hudUpd(); return; } const it = { k: e.k }; if (e.left != null) it.left = e.left; drop(e); HELD.unshift(it); QA115_OFF = false; QA88_N = HELD.length; HAND = it; refreshMe(); hudUpd(); };
@@ -35,7 +49,7 @@
   W.boxCtx = add => { if (SEL) { add('boxTrayBag', '가방에 넣기'); add('boxTrayDrop', '버리기'); return true; } if (HAND) { add('boxEat', '먹기'); add('boxBag', '가방에 넣기'); return true; } return false; };
   W.cineOrderTick = () => { build(); const now = Date.now(), t = performance.now(); if (HAND && (HELD.indexOf(HAND) < 0 || QA115_OFF || (typeof EAT !== 'undefined' && EAT))) handOff(); if (SEL && (Q.indexOf(SEL) < 0 || t - SEL.t > 20000 || !TR[SEL.v] || !near(SEL.v))) { SEL = null; hudUpd(); }
     if (GO) { const e = ready(GO.v); if (!e || e.id !== GO.id || t - GO.t > 20000) GO = null; else if (near(GO.v)) { GO = null; const b = B(), T = TR[e.v]; b.P.rotation.y = Math.atan2(T.g.position.x - b.pos.x, T.g.position.z - b.pos.z); take(e); } else if (t - GO.t > 1500 && !W.boxMoving()) GO = null; }
-    for (const v in V) { const e = front(v), T = TR[v]; if (e && !e.at) e.at = now + prep(e.k); if (!T) continue; const r = ready(v); if ((r ? r.id : null) !== T.id) { put(T, r); if (r) { try { beep(); } catch (x) {} say1(VSTAFF[v], name(r.k) + ' 나왔어요!', 3); } } if (T.it && T.pop) { const k = Math.min(1, (t - T.pop) / 260); T.it.position.y = .012 + .08 * (1 - k) * (1 - k); if (k === 1) T.pop = 0; } } };
+    for (const v in V) { const e = front(v), T = TR[v]; if (e && !e.at) e.at = now + prep(e.k); if (!T) continue; const r = ready(v); if ((r ? r.id : null) !== T.id) { put(T, r); if (r) { try { beep(); } catch (x) {} say1(VSTAFF[v], name(r.k) + ' 나왔어요!', 3); } } if (T.it && T.pop) { const k = Math.min(1, (t - T.pop) / 260); T.it.position.y = T.base + .08 * (1 - k) * (1 - k); if (k === 1) T.pop = 0; } } };
   try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(o => { if (o && IT[o.k] && o.v in V) Q.push({ id: o.id || 'r' + (++seq), k: o.k, v: o.v, left: o.left == null ? undefined : o.left, at: 1 }); }); } catch (e) {}
   W.CINE_ORDQ = { Q, TR, state: () => ({ hand: HAND && HAND.k, sel: SEL && SEL.k }) };
 

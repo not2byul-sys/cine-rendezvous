@@ -11,6 +11,19 @@ window.boxMember = (() => {
   /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
   const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
   const simple = new URLSearchParams(window.location.search).get('coupon') === 'simple';
+  // Outline seals share the artwork's 100-unit circular frame.
+  const motifs = {
+    friend:'M50 39L39 28 17 50 39 72 61 50 55 44 M50 61L61 72 83 50 61 28 39 50 45 56',
+    film:'M38 68a12 12 0 1 0 24 0 12 12 0 1 0-24 0 M50 65a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M39 60L16 39M44 54L33 22M56 54L67 22M61 60L84 39',
+    snack:'M24 34H57M70 34H76L50 60Z M50 60V77M38 77H62 M63 29a5 5 0 1 0 0 10 5 5 0 1 0 0-10 M66 29L72 20',
+    exp:'M24 50Q33 23 58 30 M19 66C28 41 60 54 68 23 M32 77C40 49 73 63 81 34 M42 70Q65 77 76 50',
+    watch:'M17 50H83 M35 50a15 15 0 0 1 30 0 M50 28V18M34 34L27 26M66 34L73 26 M35 61H65 M27 71H73',
+    visit:'M25 76V48a25 25 0 0 1 50 0V76 M20 76H80 M50 23Q50 46 32 56Q40 63 38 76 M50 23Q50 46 68 56Q60 63 62 76'
+  };
+  function outline(key, ink) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="'+ink+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="48"/><path d="'+motifs[key]+'"/></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
   const css = `
 #boxMember .bm-card{
  --paper:#611e30;--ink:#fff1d5;--rule:#e8c68880;--accent:#f2d198;
@@ -28,7 +41,7 @@ window.boxMember = (() => {
 #boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
 #boxMember .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
 #boxMember .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
-#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.26;filter:grayscale(1)}
+#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.32;filter:none}
 #boxMember .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
 #boxMember .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
 /* Optional compact edition: lettering, original seals and counts. */
@@ -57,7 +70,7 @@ window.boxMember = (() => {
       const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;
       const pending = (k === 'watch' || k === 'visit') && !now;
       if (complete) { li.className = 'bm-done'; count++; }
-      im.src = P + k + (complete ? '_on' : '_off') + '.webp'; im.alt = '';
+      im.src = complete || simple ? P + k + (complete ? '_on' : '_off') + '.webp' : outline(k, R ? '#742938' : '#f2d198'); im.alt = '';
       const status = E('span','bm-status',complete ? '✓ 완료' : pending ? '집계 전' : now + ' / ' + goal);
       li.append(im,E('span','',pending ? n + ' ' + goal + '회' : n),status);
       ul.append(li);

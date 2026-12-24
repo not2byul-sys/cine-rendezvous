@@ -19,7 +19,31 @@
 #cine-pov-quiz .bx-watch.hurry{color:#b3261e}
 #cine-pov-quiz .bx-step{position:absolute;top:12px;left:12px;height:32px;padding:0 12px;display:flex;align-items:center;gap:10px;border-radius:99px;background:#fff;color:var(--cine-burgundy,#3b151d);font:600 14px/20px var(--type-family-ui);font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}#cine-pov-quiz .bx-step i{font-style:normal;font-weight:400}
 @media(prefers-reduced-motion:no-preference){#cine-pov-quiz .bx-watch.hurry{animation:bxTick 1s ease-in-out infinite}}@keyframes bxTick{50%{transform:scale(1.07)}}
-@media(max-width:520px){#cine-pov-quiz.bx-pov{--cine-pov-art-w:100%}#cine-pov-quiz .bx-watch{top:8px;right:8px;width:48px;height:48px}#cine-pov-quiz .bx-watch b{font-size:18px}#cine-pov-quiz .bx-step{top:8px;left:8px;height:28px;font-size:13px}}`; D.head.append(st);
+@media(max-width:520px){#cine-pov-quiz.bx-pov{--cine-pov-art-w:100%}#cine-pov-quiz .bx-watch{top:8px;right:8px;width:48px;height:48px}#cine-pov-quiz .bx-watch b{font-size:18px}#cine-pov-quiz .bx-step{top:8px;left:8px;height:28px;font-size:13px}}
+/* Photo dialogue: the speaker, prompt and replies share one paper surface. */
+#cine-pov-quiz.bx-scene{--cine-pov-art-w:min(100%,clamp(380px,calc((100dvh - 360px) * 16 / 9),600px));--cine-pov-gap:16px}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__panel{padding:0;gap:0;overflow:visible;flex:none}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__photo{border-radius:0}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__question{
+ width:100%;align-items:flex-start;text-align:left;min-height:0;background:transparent;
+ padding:20px 24px 16px;gap:4px;font:400 15px/22px var(--type-family-ui)
+}
+#cine-pov-quiz.bx-scene .bx-speaker{margin:0 0 2px;color:var(--cine-burgundy);font:600 13px/18px var(--type-family-ui)}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__question p:last-child{font-size:17px;line-height:25px;font-weight:500}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__choices{box-sizing:border-box;padding:0 24px 24px}
+#cine-pov-quiz.bx-scene .cine-choice-row{height:auto;min-height:48px}
+#cine-pov-quiz.bx-scene .cine-choice-row__label{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+#cine-pov-quiz.bx-scene .cine-choice-row:focus-visible{outline:2px solid var(--cine-burgundy);outline-offset:2px}
+#cine-pov-quiz.bx-view .cine-choice-row{padding:12px;justify-content:flex-start;text-align:left;background:rgba(255,255,255,.42);border-color:rgba(40,18,25,.25)}
+#cine-pov-quiz.bx-view .cine-choice-row__label{display:flex;flex-direction:column;gap:4px;font:500 15px/20px var(--type-family-ui)}
+#cine-pov-quiz.bx-view .bx-detail{font:400 13px/19px var(--type-family-ui);opacity:.8}
+#cine-pov-quiz.bx-view .cine-choice-row:is(:hover,:focus-visible,:active){background:var(--cine-burgundy);color:var(--cine-cream);--choice-ink:var(--cine-cream)}
+@media(max-width:520px){
+ #cine-pov-quiz.bx-scene .cine-pov-quiz__question{padding:16px 16px 12px}
+ #cine-pov-quiz.bx-scene .cine-pov-quiz__choices{padding:0 16px 16px}
+ #cine-pov-quiz.bx-view .cine-choice-row{padding:10px 14px}
+}
+`; D.head.append(st);
 
   /* 12/24 21:20 · 21:35 서인님: 장면 사진을 보고 영화 제목 맞히기 10문제를 이어서 풀고 8개 이상 맞히면 초대장. 쉬운 문제부터 나옴.
      사진(피클 · PR #64) = qa95_assets/quiz_thumbs/<파일>_01.jpg · _02.jpg 중 하나. [난이도, 파일, 정답, 오답 3개] */
@@ -37,7 +61,25 @@
   const DIR = '../qa95_assets/quiz_thumbs/', PASS = 8, mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ① 사진이 있는 창은 모두 16:9 */
-  const P = W.CinePovQuiz, open0 = P.open; P.open = o => { const r = open0(o); if (r && o && o.src) r.classList.add('bx-pov'); return r; };
+  function layoutScene(root, o) {
+    const photo = root.querySelector('.cine-pov-quiz__photo');
+    const prompt = root.querySelector('.cine-pov-quiz__question');
+    const title = root.querySelector('.cine-overlay__title');
+    if (!photo || !prompt || !title) return;
+    root.classList.add('bx-scene');
+    photo.after(prompt);
+    title.className = 'bx-speaker';
+    prompt.prepend(title);
+    const choices = o.choices || [];
+    if (o.key !== 'npc' || choices.length !== 2 || choices[0].text !== '함께보기' || choices[1].text !== '혼자보기') return;
+    const labels = root.querySelectorAll('.cine-choice-row__label');
+    if (labels.length !== 2) return;
+    root.classList.add('bx-view');
+    prompt.replaceChildren(title, E('p', '', '영화가 이미 시작됐어요. 어떻게 보시겠어요?'));
+    labels[0].append(E('span','bx-detail','다른 관객과 지금 장면부터'));
+    labels[1].append(E('span','bx-detail','나만의 상영관에서 처음부터'));
+  }
+  const P = W.CinePovQuiz, open0 = P.open; P.open = o => { const r = open0(o); if (r && o && o.src) { r.classList.add('bx-pov'); if (o.key === 'npc' || o.key === 'quiz') layoutScene(r,o); } return r; };
 
   /* ② 퀴즈 진행. 한 창 안에서 사진 · 질문 · 보기만 갈아 끼움 */
   const LIMIT = 10, R = 24, LEN = 2 * Math.PI * R; let timer = 0, run = null; const stop = () => { clearInterval(timer); timer = 0; };

@@ -657,6 +657,20 @@ for p in P:                                                      # 3인 소파�
 for p in P:                                                      # 12/24 08:54 벽등 1.5배: 부스 · 액자 · 안내판 · 화분과 닿지 않게 옆으로 조금, 로비 양옆 벽은 높이도 같이
   p["z"] = {"wall_lamp_037": 6.68, "wall_lamp_039": 19.13, "wall_lamp_041": 14.955, "wall_lamp_078": -1.5}.get(p["id"], p["z"])
   if p["id"] in ("wall_lamp_037", "wall_lamp_038", "wall_lamp_039", "wall_lamp_040", "wall_lamp_041", "wall_lamp_042"): p["y"] = 2.72
+# ---------- 12/24 09:43 서인님이 편집 화면(?edit=1)에서 직접 옮긴 자리 = world/edit_applied.json 그대로 ----------
+_ed = json.load(open(os.path.join(OUT, "edit_applied.json")))
+for p in P:
+  if p["id"] in _ed: p.update(_ed[p["id"]])
+for cx, t, ch in ((-2.6, "table_set_398", ("armchair_set_399", "armchair_set_400", "armchair_set_401", "armchair_set_402")), (2.6, "table_set_403", ("armchair_set_404", "armchair_set_405", "armchair_set_406", "armchair_set_407"))):   # 「앞에 테이블 세트 정렬」: 옮긴 자리 가운데에 맞춰 좌우 · 앞뒤 대칭
+  move(t, x=cx, z=13.1, rot=0)
+  for i, c in enumerate(ch): move(c, x=r2(cx + (-1.12 if i < 2 else 1.12)), z=13.1 + (-.67 if i % 2 == 0 else .67), rot=-1.571 if i < 2 else 1.571)
+# 12/24 09:43 샹들리에 = 원래 게임 크기 · 길이(게임 × .875): 가운데 몸체 1.5m · 천장에서 3.16m, 양옆 0.7배 · 2.38m. 살롱(천장 3.9m)은 줄 없는 원래 크기
+catalog["chandelier_salon"] = dict(json.loads(json.dumps(catalog["chandelier"])), name="살롱 샹들리에", w=.92, h=1.14, d=.92)
+for k, w, h in (("chandelier_big", 1.312, 2.765), ("chandelier", .919, 2.084)): catalog[k].update(w=w, h=h, d=w)
+for p in P:
+  if p["kind"] in ("chandelier", "chandelier_big"):
+    if p["room"] == "salon": p["kind"] = "chandelier_salon"; p["y"] = 3.9 - .57
+    else: p["y"] = round(8.9 - catalog[p["kind"]]["h"] / 2, 4)
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

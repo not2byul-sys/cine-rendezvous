@@ -15,7 +15,7 @@ def cyl_ok(a,b):
   r=b.get('rot',0);dx,dz=a['x']-b['x'],a['z']-b['z'];lx=dx*math.cos(r)-dz*math.sin(r);lz=dx*math.sin(r)+dz*math.cos(r)
   qx=max(-cb['w']/2,min(cb['w']/2,lx));qz=max(-cb['d']/2,min(cb['d']/2,lz));return math.hypot(lx-qx,lz-qz)>=ca['w']/2
 fl=lambda p:R[p['room']]['floor']
-items=[p for p in P if not C[p['kind']]['wall'] and not C[p['kind']].get('struct') and p['kind'] not in('rug','chandelier','chandelier_big','screen','pendant_big','pendant_bar','pendant_bar_low','pendant_lounge','magazine','table_lamp')]
+items=[p for p in P if not C[p['kind']]['wall'] and not C[p['kind']].get('struct') and p['kind'] not in('rug','chandelier','chandelier_big','chandelier_salon','screen','pendant_big','pendant_bar','pendant_bar_low','pendant_lounge','magazine','table_lamp')]
 bad=0
 for i,a in enumerate(items):
   A=fp(a)

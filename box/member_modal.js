@@ -11,6 +11,19 @@ window.boxMember = (() => {
   /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
   const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
   const simple = new URLSearchParams(window.location.search).get('coupon') === 'simple';
+  // Outline seals share the artwork's 100-unit circular frame.
+  const motifs = {
+    friend:'M49 30L38 19 7 50 38 81 68 50 56 38 M51 70L62 81 93 50 62 19 32 50 44 62 M44 36L38 30 18 50 38 70 57 50 51 44 M56 64L62 70 82 50 62 30 43 50 49 56',
+    film:'M36 79a14 14 0 1 0 28 0a14 14 0 1 0-28 0 M48 79a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M44 73h2m8 0h2M44 85h2m8 0h2 M46 65L41 8M54 65L59 8M41 68L19 19M59 68L81 19M37 73L9 41M63 73L91 41M35 79L10 64M65 79L90 64',
+    snack:'M23 29H58M72 29H77L50 58Z M50 58V79L37 83H63L50 79 M32 38H68M54 45L62 35M69 24L73 17 M59 29a6 6 0 1 0 12 0a6 6 0 1 0-12 0',
+    exp:'M9 62Q15 51 34 46C58 40 76 28 65 10 M15 74Q19 56 44 50T74 15 M31 88Q28 67 55 60T87 30 M48 92Q40 75 65 69T92 50 M60 91Q51 79 73 76L84 72 M17 52C13 19 46 11 61 20M31 44Q35 24 56 30',
+    watch:'M7 50H93M35 50A15 15 0 0 1 65 50 M50 35V7M43 36L31 12M57 36L69 12M38 41L16 24M62 41L84 24M35 45L9 39M65 45L91 39 M9 57H91M32 66V61H68V66M26 73V67H74V73M21 79V74H79V79M30 82H70',
+    visit:'M14 73V50A36 36 0 0 1 86 50V73 M23 82V50A27 27 0 0 1 77 50V82 M18 78H82M26 85H74 M43 12H57L53 27H47Z M48 27Q48 50 28 58Q36 62 33 78 M52 27Q52 50 72 58Q64 62 67 78 M50 43V78 M36 63H64M41 52V78M59 52V78'
+  };
+  function outline(key, ink) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="'+ink+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="43" stroke-width="1"/><path d="'+motifs[key]+'"/></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
   const css = `
 #boxMember .bm-card{
  --paper:#611e30;--ink:#fff1d5;--rule:#e8c68880;--accent:#f2d198;
@@ -28,7 +41,7 @@ window.boxMember = (() => {
 #boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
 #boxMember .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
 #boxMember .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
-#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.26;filter:grayscale(1)}
+#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.52;filter:none}
 #boxMember .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
 #boxMember .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
 /* Optional compact edition: lettering, original seals and counts. */
@@ -57,7 +70,7 @@ window.boxMember = (() => {
       const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;
       const pending = (k === 'watch' || k === 'visit') && !now;
       if (complete) { li.className = 'bm-done'; count++; }
-      im.src = P + k + (complete ? '_on' : '_off') + '.webp'; im.alt = '';
+      im.src = complete || simple ? P + k + (complete ? '_on' : '_off') + '.webp' : outline(k, R ? '#742938' : '#f2d198'); im.alt = '';
       const status = E('span','bm-status',complete ? '✓ 완료' : pending ? '집계 전' : now + ' / ' + goal);
       li.append(im,E('span','',pending ? n + ' ' + goal + '회' : n),status);
       ul.append(li);

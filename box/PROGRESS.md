@@ -268,3 +268,4 @@ game_hall.js: 스텁 중 `usherCall · qa194react · qa230buy` 3개 삭제(게�
 - 12/24 21:09 카페 테이블 조명 = `box/models/lobby/lamp_cafe.glb`(받은 「테이블조명.glb」에서 검은 원판을 떼고 기둥은 코드로 채움). 알프레도 · 에밀 감독 자리 = `CAST_SEAT`(armchair_set_400 · 402).
 - 12/24 21:18 인물 대화 창 = `box/npc_talk.js`(퀴즈 창 CinePovQuiz 공용, 사진 16:9). `boxNpcTalk({name, photo, lines, choices, onSkip})`. 상영관 안내(함께/혼자보기)가 첫 사용처.
 - 12/24 21:20 알프레도 퀴즈 = 장면 사진 보고 영화 제목 맞히기 10문제(`FILMS`), 10초 초시계, 못 맞히면 얼럿. 사진은 `qa95_assets/quiz_thumbs/`(PR #64, 피클). 없는 사진의 문제는 나오지 않음.
+- 12/24 21:35 퀴즈 = 10문제 이어서 풀기, 8개 이상 통과. 틀리면 정답 공개 뒤 다음 문제, 3번째 오답에서 종료(얼럿). 타이머는 원형. 아지트 문 둘레 벽 빛을 로비 벽과 같게(foyerLighting).

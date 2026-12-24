@@ -22,6 +22,7 @@
 @media(max-width:520px){#cine-pov-quiz.bx-pov{--cine-pov-art-w:100%}#cine-pov-quiz .bx-watch{top:8px;right:8px;width:48px;height:48px}#cine-pov-quiz .bx-watch b{font-size:18px}#cine-pov-quiz .bx-step{top:8px;left:8px;height:28px;font-size:13px}}
 /* Photo dialogue: the speaker, prompt and replies share one paper surface. */
 #cine-pov-quiz.bx-scene{--cine-pov-art-w:min(100%,clamp(380px,calc((100dvh - 360px) * 16 / 9),600px));--cine-pov-gap:16px}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__media{border-radius:var(--ds-rsp-modal-radius)}
 #cine-pov-quiz.bx-scene .cine-pov-quiz__panel{padding:0;gap:0;overflow:visible;flex:none}
 #cine-pov-quiz.bx-scene .cine-pov-quiz__photo{border-radius:0}
 #cine-pov-quiz.bx-scene .cine-pov-quiz__question{

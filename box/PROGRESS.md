@@ -265,3 +265,4 @@ game_hall.js: 스텁 중 `usherCall · qa194react · qa230buy` 3개 삭제(게�
 - `box/game_flow.js` `#bxSwap`: 먹는 중 쟁반의 새 메뉴를 누르면 「바꿔 먹기 · 가방에 넣기 · 버리기」를 물음.
 - 지피티 비주얼(7e78808a · 583c1dba)과 그 뒤 모자 커밋 3개 포함. STAIR3D=true 유지.
 - 콘솔 8단계 본 패치 3개(점등식 · 경험 카드) 포함. 보류 패치(8-1 구역 판정 · D02 · D08)는 아직 안 넣음.
+- 12/24 21:09 카페 테이블 조명 = `box/models/lobby/lamp_cafe.glb`(받은 「테이블조명.glb」에서 검은 원판을 떼고 기둥은 코드로 채움). 알프레도 · 에밀 감독 자리 = `CAST_SEAT`(armchair_set_400 · 402).

@@ -20,7 +20,7 @@
     /* 그리기 직전마다: 걷기 자세(box) 뒤에 게임의 먹기 · 손에 쥐기 자세를 얹는다(둘 다 팔을 움직이므로 순서가 중요) */
     if (!b.R.__boxFrame) { b.R.__boxFrame = true; const orig = b.R.render.bind(b.R); let last = performance.now();
       b.R.render = function (...a) { const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n;
-        try { if (W.me && typeof eatTick === 'function' && W.me.userData.arms) { if (!W.__carryInit && W.me.children.length) { W.__carryInit = true; refreshMe(); } eatTick(dt, n / 1000); carryPose(n / 1000); } } catch (e) { console.error(e); }
+        try { if (W.me && typeof eatTick === 'function' && W.me.userData.arms) { if (!W.__carryInit && W.me.children.length) { W.__carryInit = true; refreshMe(); } const A0 = W.me.userData.arms[0], sx = A0.rotation.x; eatTick(dt, n / 1000); const bag = HELD.splice(1); try { carryPose(n / 1000); } finally { HELD.push(...bag); } /* 손에는 늘 1개 — 가방에 3개 이상이면 게임의 손 자세가 풀려 컵이 따로 뜨던 것 */ A0.rotation.x = sx; /* 12/25 01:39 서인님: 간식을 든 오른팔만 고정, 왼팔은 걸을 때처럼 흔들림(가방에 간식이 더 있으면 왼팔도 들리던 것) */ } } catch (e) { console.error(e); }
         return orig(...a); }; }
     fakeS.real = b.S; if (fakeS._obr) b.S.onBeforeRender = fakeS._obr; W.S = b.S; W.C = b.C; W.R = b.R; W.boxB = b;
     const cam = (k, scale) => ({ configurable: true, get: () => b.cam3()[k] / scale, set: v => b.setCam(b.cam3().yaw, k === 'pitch' ? v : b.cam3().pitch, k === 'dist' ? v * scale : b.cam3().dist) });

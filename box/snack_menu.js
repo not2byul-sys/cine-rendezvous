@@ -23,7 +23,7 @@
     ['vienna', '비엔나 커피', '뜨거운 커피에 생크림을 듬뿍 올렸어요.', '☕'], ['tea_chamomile', '캐모마일 티', '캐모마일 꽃을 띄운 은은한 차.', '🍵'], ['soda_peach', '피치 소다', '복숭아 시럽을 탄 달콤한 탄산음료.', '🍑'], ['tarte_citron', '레몬 타르트', '새콤한 레몬 크림을 채운 바삭한 타르트.', '🥧'], ['almond_cake', '아몬드 잼 케이크', '아몬드 크림과 잼을 겹겹이 쌓은 케이크.', '🍰']];
   /* 파는 곳과 순서 = 노션 「판매처」 · 「공간 순서」. 살롱(키르 · 샴페인)은 그림이 없어 아직 연결하지 않음 */
   const PLACE = { shop: ['noisette', 'pastille', 'dragee', 'nougat', 'pate_fruit', 'marron', 'orangeade', 'eau_gazeuse'],
-    cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange'],
+    cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'almond_cake' /* 12/25 01:35: 카운터 돔에 진열된 케이크 */],
     ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['allonge', 'chocchaud'], bar: ['crokm', 'liegeois', 'cake', 'croi', 'iced_coffee', 'iced_latte', 'soda_mint', 'milk_tea'],
     lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake'] };
   const NEWPIC = ['espresso', 'creme', 'eclair', 'cake', 'croi']; /* 원래 있던 메뉴도 노션의 새 카페 그림으로 */

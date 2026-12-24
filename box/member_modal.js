@@ -10,21 +10,54 @@ window.boxMember = (() => {
   const full = () => rdv().every(r => r[3] >= r[2]);
   /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
   const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
-  const css = `#boxMember .bm-card{position:relative;box-sizing:border-box;width:100%;padding:26px 20px 36px;/* 12/25 02:04 서인님: 외곽 라인 삭제 · 하단 여백 +12 */border-radius:19px;background:#661f2d;color:#ffe8b7;display:flex;flex-direction:column;align-items:center;gap:12px}
-#boxMember .bm-name{height:42px;margin:12px 0;display:block}#boxMember .bm-cut{align-self:stretch;height:0;border:0;border-top:.5px solid rgba(229,218,202,.45);margin:0}
-#boxMember .bm-lead{margin:0;font-size:14px;line-height:22px;font-weight:500;text-align:center;word-break:keep-all}
-#boxMember .bm-grid{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,76px);column-gap:26px;row-gap:20px;justify-content:center}
-#boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;line-height:14px;color:#f5ebdf;white-space:nowrap}#boxMember .bm-grid img{width:76px;height:76px;display:block}#boxMember .bm-grid span{display:block;text-align:center}
-#boxMember .bm-card[data-g="rdv"]{background:#faf5ea;color:#661f2d}#boxMember .bm-card[data-g="rdv"] .bm-cut{border-top-color:#542932}#boxMember .bm-card[data-g="rdv"] .bm-grid li{color:#661f2d}
-@media (max-width:400px){#boxMember .bm-grid{column-gap:16px}}`;
+  const css = `
+#boxMember .bm-card{
+ --paper:#611e30;--ink:#fff1d5;--rule:#e8c68880;--accent:#f2d198;
+ color:var(--ink);background:linear-gradient(120deg,#ffffff08,transparent 52%),var(--paper);
+ width:100%;box-sizing:border-box;border-radius:18px;flex:none;
+ -webkit-mask:radial-gradient(circle at 0 92px,transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% 92px,transparent 7px,#000 8px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 92px,transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% 92px,transparent 7px,#000 8px) right/51% 100% no-repeat;
+}
+#boxMember .bm-card[data-g="rdv"]{--paper:#f7efdf;--ink:#501c28;--rule:#783d304f;--accent:#742938}
+#boxMember .bm-head{height:92px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
+#boxMember .bm-place{display:flex;align-items:center;gap:10px;font:600 10px/14px Georgia,serif;letter-spacing:2px}
+#boxMember .bm-place::before,#boxMember .bm-place::after{content:"";width:24px;height:1px;background:var(--rule)}
+#boxMember .bm-name{height:36px;max-width:80%;object-fit:contain}
+#boxMember .bm-grid{list-style:none;margin:0 14px;padding:20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 4px;border-top:1px dashed var(--rule)}
+#boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
+#boxMember .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
+#boxMember .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
+#boxMember .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
+#boxMember .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
+#boxMember .bm-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--rule);margin:0 18px;padding:14px 0;font-size:13px;line-height:20px;font-weight:500}
+#boxMember .bm-track{display:flex;flex:1;max-width:42%;gap:4px}
+#boxMember .bm-track i{height:5px;flex:1;border-radius:3px;background:var(--rule)}
+#boxMember .bm-track i.bm-filled{background:var(--accent)}
+@media(max-width:360px){#boxMember .bm-grid{margin:0 10px}#boxMember .bm-grid li{font-size:12px}#boxMember .bm-summary{margin:0 12px}}
+`;
   let dlg = null;
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   function show(kind, go) { if (dlg) return; const R = kind === 'rdv', done = R && !!go;  const st = E('style'); st.textContent = css; const d = dlg = E('dialog', 'cine-dialog-frame'); d.id = 'boxMember'; d.dataset.cinePattern = 'general'; d.setAttribute('aria-labelledby', 'bmT');
-    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', done ? '랑데부 회원이 되셨어요' : R ? '멤버십 회원만 들어갈 수 있어요' : '에투알 회원 카드만 입장할 수 있어요'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', done ? '이제 살롱에 들어갈 수 있어요.' : R ? '세 가지를 하나씩 모으면 살롱이 열려요.' : '에투알 회원부터 입장할 수 있어요.'));
+    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', done ? '랑데부 회원이 되셨어요' : R ? '살롱 입장 안내' : '루프탑 입장 안내'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', done ? '이제 살롱에 들어갈 수 있어요.' : R ? '세 가지 미션을 마치면 랑데부 회원이 돼요.' : '루프탑은 에투알 회원 전용 공간이에요.'));
     const x = E('button', 'cine-icon-hit'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.innerHTML = '<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; head.append(hd, x);
     const body = E('div', 'cine-dialog-body'), card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + (R ? 'rendezvous.webp' : 'etoile.webp'); nm.alt = R ? 'Rendez-vous' : 'Étoile'; if (R) card.dataset.g = 'rdv'; const ul = E('ul', 'bm-grid');
-    (R ? rdv() : rows()).forEach(([k, n, goal, now]) => { const li = E('li'), im = E('img'), s = E('span'); now = Math.min(now, goal); im.src = P + k + (now >= goal ? '_on' : '_off') + '.webp'; im.alt = ''; s.append(E('span', '', n), E('span', '', now + ' / ' + goal)); li.append(im, s); ul.append(li); });
-    card.append(nm, E('hr', 'bm-cut'), E('p', 'bm-lead', done ? '미션을 모두 완료했어요.' : '다음 미션을 완료하고 ' + (R ? '랑데부' : '에투알') + ' 회원이 되세요.'), ul); body.append(card);
+    const entries = R ? rdv() : rows();
+    const banner = E('div','bm-head'), summary = E('div','bm-summary'), track = E('span','bm-track');
+    banner.append(E('span','bm-place',R ? 'LE SALON' : 'LE TOIT'), nm);
+    track.setAttribute('aria-hidden','true');
+    let count = 0;
+    entries.forEach(([k, n, goal, value]) => {
+      const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;
+      const pending = (k === 'watch' || k === 'visit') && !now;
+      if (complete) { li.className = 'bm-done'; count++; }
+      im.src = P + k + (complete ? '_on' : '_off') + '.webp'; im.alt = '';
+      const status = E('span','bm-status',complete ? '✓ 완료' : pending ? '집계 전' : now + ' / ' + goal);
+      li.append(im,E('span','',pending ? n + ' ' + goal + '회' : n),status);
+      ul.append(li);
+    });
+    entries.forEach((_,i)=>track.append(E('i', i < count ? 'bm-filled' : '')));
+    summary.append(E('span','',count === entries.length ? '모든 미션 완료' : '미션 ' + count + ' / ' + entries.length + ' 완료'),track);
+    card.append(banner,ul,summary); body.append(card);
     const foot = E('footer', 'cine-dialog-footer'), ok = E('button', 'cine-btn pri', done ? '살롱 들어가기' : '확인'); ok.type = 'button'; ok.dataset.size = 'xlarge'; ok.dataset.style = 'primary'; foot.append(ok); d.append(st, head, body, foot); document.body.append(d);
     const close = () => { if (!dlg) return; dlg = null; try { d.close(); } catch (e) {} d.remove(); }; x.onclick = close; ok.onclick = () => { close(); if (done) go(); }; d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('pointerdown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } }); d.showModal(); ok.focus({ preventScroll: true }); }
   /* 살롱 문: 회원이면 바로, 처음 다 모았으면 완성 창 → 들어가기, 아니면 쿠폰 창 */

@@ -11,7 +11,7 @@
     espresso: 10, tea_black: 20, tea_mint: 30, creme: 40, jus_orange: 60, citron_presse: 80, croi: 100, pain_choc: 130, eclair: 160, cake: 200, almond_cake: 220, apple_pie: 240, sable: 300 };
   const prep = k => (SEC[k] || 30) * 1000;
   /* 12/24 23:03 서인님 「등급 표기」: 메뉴 이용 등급 = 노션 간식 테이블(미정은 잠그지 않음). 회원 등급 기능이 아직 없어 지금은 모두 「랑데부」로 봄 → 에투알부터 잠김. 등급이 생기면 cineMyGrade 만 바꾸면 됨 */
-  const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { noisette: 1, dragee: 1, orangeade: 1, citron_presse: 2, tea_black: 2, tea_mint: 2, pastille: 2, nougat: 2, pate_fruit: 3, marron: 3, sable: 3 };
+  const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { noisette: 1, dragee: 1, orangeade: 1, citron_presse: 2, tea_black: 2, tea_mint: 2, pastille: 2, nougat: 2, pate_fruit: 1, marron: 1, apple_pie: 1, almond_cake: 1, sable: 3 }; /* 12/25 04:45 서인님: 애플파이 · 아몬드 잼 케이크 · 과일 젤리 큐브 · 설탕 절임 밤 = 랑데부 회원부터 */
   W.cineMyGrade = W.cineMyGrade || (() => '랑데부'); W.cineMenuGrade = k => GR[k] || 0; W.cineMenuLock = (v, k) => v in V && (GR[k] || 0) > RANK.indexOf(W.cineMyGrade()) ? RANK[GR[k]] : '';
   W.cineMenuWait = (v, k) => { if (!(v in V)) return ''; const s = SEC[k] || 30, m = Math.floor(s / 60), r = s % 60; return [m && m + '분', r && r + '초'].filter(Boolean).join(' '); };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q.map(e => ({ id: e.id, k: e.k, v: e.v, left: e.left, at: e.at, d: e.d })))); } catch (e) {} };
@@ -111,6 +111,14 @@
 </style>`);
   const CK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const CV = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  /* 12/25 05:00 서인님: 영상 출처 삭제 · 주연 · 제작국가 · 기록 · 개봉 당시 포스터 문구(우리말 옮김). 문구 원문: emovieposter.com 원본 포스터 기록. 평점은 사이트 사용 허가가 필요해 넣지 않음 */
+  const FACT = {
+    '러브 어페어': { cast: '아이린 던, 샤를 부아예, 마리아 우스펜스카야', nation: '미국', note: '아카데미 작품상 등 6개 부문 후보', ad: '거부할 수 없는 사랑이 두 사람을 휩쓸었다!' },
+    '하멜른의 피리 부는 사나이': { cast: '밴 존슨, 클로드 레인스, 로리 넬슨', nation: '미국', note: '1957년 미국 NBC 추수감사절 특집' },
+    '로열 웨딩': { cast: '프레드 아스테어, 제인 파월, 피터 로퍼드', nation: '미국', note: '아카데미 주제가상 후보', ad: 'MGM에서 가장 유쾌한 테크니컬러 뮤지컬!' },
+    '소공녀': { cast: '셜리 템플, 리처드 그린, 애니타 루이즈', nation: '미국', note: '셜리 템플의 첫 테크니컬러 영화', ad: '위대한 고전이 찬란한 테크니컬러로 살아난다!' },
+    '샤레이드': { cast: '캐리 그랜트, 오드리 헵번, 월터 매소', nation: '미국', note: '아카데미 주제가상 후보, 2022년 미국 국립영화등기부 등재', ad: '두 사람이 만나면, 뜻밖의 일을 기대해도 좋다.' }
+  };
   W.boxTickets = () => { try { dismissActor(); } catch (e) {} const films = UI545.inv.films().filter(f => !f.closed && f.hallId), own = h => { refTK(); return TK.some(k => k.hall === h && k.end > nowS()); }, pick = new Set(), wide = f => /^[\w-]{11}$/.test(f.id || '') ? `https://i.ytimg.com/vi/${f.id}/mqdefault.jpg` : (f.info && f.info.thumb) || f.src || '' /* 관마다 그 영화의 16:9 그림(1관은 다른 영화 사진이 들어 있었음) */; let d = null, back = null, top = 0;
     const buy = () => { const n = [...pick].sort().map(h => { const sc = hallSC(hallCfg(h)); SC[sc.id] = sc; return API.buyTicket(sc); }).filter(r => r.ok).length; if (!n) return false; refTK(); setTimeout(() => { hudUpd(); toast('티켓 ' + n + '장을 가방에 넣었어요'); try { cineBagTip('티켓을 넣었어요!'); } catch (e) {} }, 0); };
     const drop = () => { if (back) back.remove(); back = null; if (d) d.style.height = ''; }, bodyOf = () => d.querySelector('.vc-modal-body');
@@ -124,18 +132,18 @@
     /* 영화 소개: 창 크기는 그대로, X 자리에 같은 규격의 이전 버튼. Esc 도 목록으로 */
     const detail = f => { top = bodyOf().scrollTop; const H = d.getBoundingClientRect().height, has = own(f.hallId), on = pick.has(f.hallId), [orig, year] = String((f.raw && f.raw.dir) || '').split(' · '), root = E('div', 'bx-fd'), im = E('img'); im.alt = f.title + '의 한 장면'; im.src = wide(f); im.onerror = () => im.remove();
       if (/i\.ytimg\.com/.test(im.src)) { const q = new Image(); q.onload = () => { if (q.naturalWidth > 640) im.src = q.src; }; q.src = `https://i.ytimg.com/vi/${f.id}/maxresdefault.jpg`; } /* 큰 그림이 있으면 선명한 것으로 */
-      root.append(im); if (f.syn) { const s = E('section'); s.append(E('h3', '', '줄거리'), E('p', '', f.syn)); root.append(s); }
-      const s = E('section'), dl = E('dl'); [['감독', f.credit], ['개봉', year && year + '년'], ['상영 시간', f.duration], ['상영관', f.hall], ['영상 출처', f.info && f.info.source]].forEach(([a, b]) => { if (!b) return; const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); dl.append(r); }); s.append(E('h3', '', '작품 정보'), dl); root.append(s);
+      const ft = FACT[f.title] || {}; root.append(im); if (ft.ad) { const s = E('section'); s.append(E('h3', '', '개봉 당시 포스터 문구'), E('p', '', '“' + ft.ad + '”')); root.append(s); } if (f.syn) { const s = E('section'); s.append(E('h3', '', '줄거리'), E('p', '', f.syn)); root.append(s); }
+      const s = E('section'), dl = E('dl'); [['감독', f.credit], ['주연', ft.cast], ['제작국가', ft.nation], ['개봉', year && year + '년'], ['상영 시간', f.duration], ['상영관', f.hall], ['기록', ft.note]].forEach(([a, b]) => { if (!b) return; const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); dl.append(r); }); s.append(E('h3', '', '작품 정보'), dl); root.append(s);
       const ret = () => { list(true, f.hallId); return false; }, acts = [{ label: '목록으로', onClick: ret }]; if (!has) acts.push({ label: on ? '선택 해제' : '선택하기', primary: true, onClick: () => { on ? pick.delete(f.hallId) : pick.add(f.hallId); return ret(); } });
       drop(); UI545.modal.open({ reuse: true, contentPattern: true, hideClose: true, title: f.title, description: [orig, has && '구매한 티켓이 있어요'].filter(Boolean).join(' · '), content: root, buttons: acts }); d.style.height = H + 'px'; bodyOf().scrollTop = 0;
       const x = d.querySelector('.vc-modal-close'); back = x.cloneNode(true); back.hidden = false; back.disabled = false; back.setAttribute('aria-label', '목록으로 돌아가기'); back.querySelector('path').setAttribute('d', 'm15 5-7 7 7 7'); back.querySelector('path').setAttribute('stroke-linejoin', 'round'); back.onclick = ret; x.after(back); };
     list(false); const esc = e => { if (!back) return; e.preventDefault(); e.stopImmediatePropagation(); back.click(); }; d.addEventListener('cancel', esc, true); d.addEventListener('close', () => { drop(); d.removeEventListener('cancel', esc, true); }, { once: true }); };
   PANELS.booth = W.boxTickets; A.boxBuy = W.boxTickets; if (UI545._prodBooth) UI545._prodBooth = W.boxTickets;
   /* 직원 팝오버: 매표소 = 「티켓 구매하기」 하나. 검표원 = 올드 톰(1층 1 · 2관) · 맥스(2층 3 · 4 · 5관): 티켓이 있는 관마다 입장하기, 맥스에게는 구매도 가능 */
-  const mine = h => TK.find(k => k.hall === h && k.end > nowS()), TEAM = { 1: [1, 2], 3: [3, 4, 5] }, halls = u => TEAM[u.ticketHall] || [];
-  W.boxStaffBtns = (u, bt) => { if (!u.ticketHall) return ''; return halls(u).filter(mine).map(h => bt('boxIn' + h, '', h + '관 입장하기')).join('') + (u.ticketHall === 3 ? bt('boxBuy', '', '티켓 구매하기') : ''); };
+  const mine = h => TK.find(k => k.hall === h && k.end > nowS()), TEAM = { 1: [1], 2: [2], 3: [3], 4: [4], 5: [5] } /* 12/25 05:07: 관마다 한 명 */, halls = u => TEAM[u.ticketHall] || [];
+  W.boxStaffBtns = (u, bt) => { if (!u.ticketHall) return ''; return halls(u).filter(mine).map(h => bt('boxIn' + h, '', h + '관 입장하기')).join('') + (u.ticketHall >= 3 ? bt('boxBuy', '', '티켓 구매하기') : ''); };
   [1, 2, 3, 4, 5].forEach(h => { A['boxIn' + h] = () => { refTK(); const tk = mine(h); dismissActor(); if (tk) qa24Enter(tk, { staff: 1 }); }; });
-  const greet = lead => () => { const st = STAFF[lead]; if (!st) return; refTK(); const u = st.userData, has = TEAM[lead].some(mine); u.ticketHall = lead; if (W.me) st.rotation.y = Math.atan2(W.me.position.x - st.position.x, W.me.position.z - st.position.z); say1(st, has ? '어서 오세요. 입장하시겠어요?' : lead === 3 ? '어서 오세요. 티켓은 여기서도 구매하실 수 있어요.' : '티켓이 없네요. 매표소에서 티켓을 구입해 주세요.', 5); if (!has && lead === 1) return; try { dismissActor(); ACTOR_SESSION = { target: st, phase: 'menu', saved: { path: [], spot: u.spot, after: u.after, roamActive: u.roamActive } }; showActorMenu(st, true); } catch (e) {} };
+  const greet = lead => () => { const st = STAFF[lead]; if (!st) return; refTK(); const u = st.userData, has = TEAM[lead].some(mine); u.ticketHall = lead; if (W.me) st.rotation.y = Math.atan2(W.me.position.x - st.position.x, W.me.position.z - st.position.z); say1(st, has ? '어서 오세요. 입장하시겠어요?' : lead >= 3 ? '어서 오세요. 티켓은 여기서도 구매하실 수 있어요.' : '티켓이 없네요. 매표소에서 티켓을 구입해 주세요.', 5); if (!has && lead < 3) return; try { dismissActor(); ACTOR_SESSION = { target: st, phase: 'menu', saved: { path: [], spot: u.spot, after: u.after, roamActive: u.roamActive } }; showActorMenu(st, true); } catch (e) {} };
   Object.keys(TEAM).forEach(k => { const lead = +k, wait = setInterval(() => { if (!STAFF[lead]) return; clearInterval(wait); const g = greet(lead); TEAM[lead].forEach(h => { STAFF[h] = STAFF[lead]; __guide198[h] = g; }); }, 300); });
 
   /* ---------- ③ 상영관: 들어서면 상영 중인 영화가 보이고, 안내원이 랜턴을 들고 다가와 물음 ---------- */

@@ -32,17 +32,17 @@
   const pass = h => { W.refTK(); const t = nowS(); return W.TK.find(k => k.hall === h && k.end > t && k.punched); };
   W.boxHallPass = h => !CLOSEDH.has(h) && !!pass(h);
   W.enterHall = id => { W.refTK(); const tk = W.TK.find(k => k.id === id); if (!tk) { toast('티켓을 찾을 수 없어요'); return; } if (CLOSEDH.has(tk.hall)) { toast(soonMsg(tk.hall)); return; } const d = B().DOORS.find(d => d.d.portal === 'portal_hall' + tk.hall + '_in'); if (d) d.want = 1, B().setGoal(new THREE.Vector3(d.g.position.x, d.y0, d.g.position.z), true); };
-  W.boxGate = name => { const m = /^portal_hall(\d)_in$/.exec(name); if (!m || W.boxFree) return true; const h = +m[1]; if (CLOSEDH.has(h)) { toast(soonMsg(h)); return false; } if (pass(h)) return true; const own = W.TK.find(k => k.hall === h && k.end > nowS()); if (own) { qa24Enter(own); return false; } toast('티켓이 없네요. 매표소에서 티켓을 구입해 주세요.'); qa17NoTicket(null); return false; };
+  W.boxGate = name => { const m = /^portal_hall(\d)_in$/.exec(name); if (!m || W.boxFree) return true; const h = +m[1]; if (CLOSEDH.has(h)) { toast(soonMsg(h)); return false; } if (pass(h)) return true; const own = W.TK.find(k => k.hall === h && k.end > nowS()); if (own) { cine296Go(own); return false; } /* 12/24 19:40: 펀칭은 문 앞 검표원이 */ toast('티켓이 없네요. 매표소에서 티켓을 구입해 주세요.'); qa17NoTicket(null); return false; };
   Object.defineProperty(W, 'QA17_BOOTH', { configurable: true, get: () => { const b = B(), a = b && b.anchorByName('counter_ticket'); return a && { x: a.x, z: a.z, zone: 'L0' }; } });
   /* 상영 중에 다른 곳을 누르면 먼저 멈추고 물어봄(게임 cine195Ask) */
-  W.boxCineTap = () => { if (!hallNo() || !curSp || CINE_DONE) return !!W.QA234SEQ; if (!W.QA421P) cine195Ask(); return true; };
+  W.boxCineTap = () => { if (W.boxTalkOpen && boxTalkOpen()) return true; /* 안내원이 묻는 동안 */ if (!hallNo() || !curSp || CINE_DONE) return !!W.QA234SEQ; if (!mine()) return false; /* 함께보기: 앉기 전에는 자리를 고를 수 있음 */ if (!W.QA421P) cine195Ask(); return true; };
 
   /* 하단 버튼 줄: 게임 hudUpd 의 상영관 부분과 같은 구성. 안내원 · 리액션은 6단계 */
   const lobby = D.getElementById('act').innerHTML, btn = (a, t, x = '') => `<button class="fx" type="button" data-a="${a}"${x}><span>${t}</span></button>`; let last = '';
   const later = t => () => toast(t + ' 회색 공간에 아직 연결되지 않았어요');
   Object.assign(W.A, { cstop: none });
   const base = W.hudUpd; W.hudUpd = () => { base(); const h = hallNo(), act = D.getElementById('act'); let s = lobby;
-    if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : btn('qa371map', '좌석표')) + btn('qa219eat', '간식') + (st ? btn('usherCall', '안내원') + btn('qa194react', '리액션') : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
+    if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : btn('qa371map', '좌석표')) + btn('qa219eat', '간식') + (st ? btn('qa194react', '리액션') : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
     if (s !== last) { last = s; act.innerHTML = s; } };
 
   /* 커튼: 게임의 벨벳 커튼(80 × 34칸 천)을 같은 식으로 접음. 0 = 닫힘 · 1 = 벽 쪽으로 걷힘, 3초 */
@@ -63,9 +63,9 @@
   let HL = 1, seated = null, t0 = performance.now(), inside = 0;
   /* 스크린 위에 영상을 맞춤(게임 place 와 같은 계산, 스크린 자리만 회색 공간 것) */
   const v = new THREE.Vector3(); W.place = () => { const s = D.getElementById('cine').style; if (FULL) { s.left = s.top = '0px'; s.width = '100vw'; s.height = '100vh'; return; } const H = HALLN[curSp.hall], q = [[-1, 1], [1, -1]].map(([a, c]) => { v.set(a * H.w / 2, c * H.h / 2, .03).add(H.scr.position).project(B().C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }); s.left = q[0][0] + 'px'; s.top = q[0][1] + 'px'; s.width = q[1][0] - q[0][0] + 'px'; s.height = q[1][1] - q[0][1] + 'px'; const w = D.getElementById('watch').style; w.left = w.top = ''; };
-  (function tick() { requestAnimationFrame(tick); const now = performance.now(), dt = Math.min(.3, (now - t0) / 1000); t0 = now; capFit(now); try { const b = B(); if (!b || typeof curSp === 'undefined') return; build(); const h = hallNo(); D.body.classList.toggle('inhall', !!h); if (inside !== h) { inside = h; if (h) QA17_NOTK = false; W.hudUpd(); }
+  (function tick() { requestAnimationFrame(tick); const now = performance.now(), dt = Math.min(.3, (now - t0) / 1000); t0 = now; capFit(now); try { const b = B(); if (!b || typeof curSp === 'undefined') return; build(); const h = hallNo(); D.body.classList.toggle('inhall', !!h); if (inside !== h) { inside = h; if (h) { QA17_NOTK = false; if (!CUR[h]) findCurtain(h); } if (W.boxHallEnter) boxHallEnter(h); if (h && W.boxLive && boxLive() && CUR[h]) { HL = 0; CUR[h].k = 1; fold(CUR[h], 1); } W.hudUpd(); }
       if (W.me && !Object.getOwnPropertyDescriptor(W.me.userData, 'seat').get) Object.defineProperty(W.me.userData, 'seat', { configurable: true, get: mine, set: sp => { if (sp && sp.kind === 'cine') b.reseat(bySeat(sp)); } });
-      const s = h ? mine() : null; if (s !== seated) { const was = seated; seated = s; moving = null; W.hudUpd(); if (s && (!was || !curSp)) W.sit(W.me, s); else if (!s && (curSp || W.QA234SEQ)) { try { A.cstand && W.QA234SEQ && A.qa219stop(); } catch (e) {} if (curSp) closeCine(); } }
+      const s = h ? mine() : null; if (s !== seated) { const was = seated; seated = s; moving = null; W.hudUpd(); if (W.boxLive && boxLive() && h) { if (curSp) { curSp = boxLiveSeat(s); } } else if (s && (!was || !curSp)) W.sit(W.me, s); else if (!s && (curSp || W.QA234SEQ)) { try { A.cstand && W.QA234SEQ && A.qa219stop(); } catch (e) {} if (curSp) closeCine(); } }
       if (!h) { if (HL !== 1) { HL = 1; W.boxHLF = 1; } return; } if (!CUR[h]) findCurtain(h); const c = CUR[h];
       const open = W.CINE_FIN === h ? 0 : (W.QA234CT || {})[h] || (curSp && curSp.hall === h) ? 1 : 0; if (c && Math.abs(open - c.k) > 1e-3) { c.k += Math.sign(open - c.k) * Math.min(Math.abs(open - c.k), dt / 3); fold(c, c.k * c.k * (3 - 2 * c.k)); }
       const lit = !(curSp && curSc && curSp.hall === h && !CINE_DONE) && !(W.QA234SEQ && W.QA234SEQ.hall === h && W.QA234SEQ.dark) && W.CINE183DARK !== h; HL = lit ? Math.min(1, HL + dt / 4) : Math.max(0, HL - dt / 3); W.boxHLF = HLF = HL;

@@ -954,7 +954,7 @@ addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; retur
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
-function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); let h = seen(rc.intersectObjects(pickables(), false))[0];
+function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); if (window.boxTrayTap && boxTrayTap(rc)) return; /* 매점 · 카페 쟁반의 메뉴(game_flow.js) */ let h = seen(rc.intersectObjects(pickables(), false))[0];
   /* 문 구멍 자리를 누르면 문을 누른 것으로 침(책장 · 유리 · 비켜난 문짝 포함). 열린 두 방 사이 문은 건너편 바닥을 누를 수 있게 제외 */
   for (const D of DOORS) { const d = D.d; if (/^hall/.test(d.rooms[0]) || Math.abs(pos.y - D.y0) > 1 || (!d.portal && D.sec > .5)) continue; const o = rc.ray.origin, v = rc.ray.direction, X = d.axis === 'x', t = (d.at - (X ? o.x : o.z)) / (X ? v.x : v.z); if (!(t > 0) || t > 16 || (h && h.distance < t - .5)) continue; const q = o.clone().addScaledVector(v, t); if (Math.abs((X ? q.z : q.x) - d.c) < d.w / 2 && q.y > D.y0 && q.y < D.y0 + d.h) { h = { object: D.ls[0].children[0], point: q, distance: t }; break } }
   if (!h) return;
@@ -1285,10 +1285,9 @@ new THREE.TextureLoader().load(lobbyFinish, tx => {
     if(room==='lobby')for(let i=0;i<p.count;i++){const y=p.getY(i)+m.position.y;if(Math.abs(y-4.5)<.002)p.setY(i,p.getY(i)-.05)}
     m.geometry=g;m.material=mat;m.children.forEach(c=>c.visible=false)
   }
-  /* 12/24 19:09 서인님: 뒷벽과 계단 사이 틈을 막고, 계단 옆면을 1층과 같은 나무벽으로 */
-  {const x1=8.33,xs=8.285,quad=(pts,uvOf)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(pts.flatMap(q=>[uvOf(q)/period,q[1]/(verticalLobby?2.4:9)]),2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.userData.deco=true;o.raycast=()=>{};S.add(o)};
-    const a=[7.7,0,1.75],b=[x1,0,1.75],c=[x1,4.45,1.75],d=[7.7,4.45,1.75];quad([a,b,c,a,c,d],q=>q[0]);
-    quad([[xs,0,1.75],[xs,0,5.016],[xs,4.29,1.75]],q=>q[2]);quad([[8.312,.2,1.75],[8.312,.2,5.016],[8.312,4.49,1.75]],q=>q[2]) /* 옆판 아래로 남는 석고 띠 */}
+  /* 12/24 19:09 서인님: 뒷벽과 계단 사이 틈을 막음 */
+  {const x1=8.33,quad=(pts,uvOf)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(pts.flatMap(q=>[uvOf(q)/period,q[1]/(verticalLobby?2.4:9)]),2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.userData.deco=true;o.raycast=()=>{};S.add(o)};
+    const a=[7.7,0,1.75],b=[x1,0,1.75],c=[x1,4.45,1.75],d=[7.7,4.45,1.75];quad([a,b,c,a,c,d],q=>q[0]);}
 });
 /* 12/24 09:09 서인님: 살롱 바닥 = 올리브 카펫, 벽 = 살롱 입구(로비)와 같은 나무벽. 한 장 = 바닥 3.6m · 벽 2.4m, 이음새가 안 보이게 번갈아 뒤집음 */
 const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM.salon.rect[1] - .1, 3.9, ROOM.salon.rect[3] - .1];
@@ -1313,7 +1312,8 @@ const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM
 /* 12/24 11:23 서인님 「없는거면 테스트배포 버전에서 가져와서」: 2층 난간 · 계단 = 게임의 balcony_rail.glb · stair.glb 를 박스 크기에 맞춤. 충돌 · 걷기 · 누르기는 원래 상자 그대로(투명) */
 { const fit = (n, from, to) => loadGlb(n).then(src => { const g = new THREE.Group(), m = src.clone(true), k = i => (to[i][1] - to[i][0]) / (from[i][1] - from[i][0]); g.add(m); g.scale.set(k(0), k(1), k(2)); g.position.set(to[0][0] - from[0][0] * k(0), to[1][0] - from[1][0] * k(1), to[2][0] - from[2][0] * k(2)); const done = new Set(); g.traverse(o => { o.userData.deco = true; if (o.isMesh) [].concat(o.material).forEach(x => { if (!done.has(x)) { done.add(x); roomShade(x); x.needsUpdate = true } }) }); S.add(g); return g });
   fit('balcony_rail', [[-8.81, 6.85], [4.2, 5.22], [1.89, 2.07]], [[-10.1375, 7.8875], [4.5, 5.6], [4.79, 4.97]]).then(() => (groups.railing || []).filter(m => m.userData.info.room === 'balcony').forEach(m => { m.material = clearBox(); m.children.forEach(c => c.visible = false) }));
-  const st = W.stairs[0]; fit('stair', [[6.3, 8.8], [0, 4.2], [1.93, 5.88]], [[st.x0 - .1, st.x1 + .05], [0, 4.5], [1.75, 5.25]]).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
+  /* 12/24 19:58 서인님 「계단이 어긋난 것 같아 기존 그레이박스 형태로 원복 · 계단 난간 포함」: stair.glb 를 빼고 원래 상자 계단 · 계단 난간을 그대로 보임 */
+  ITEMS.filter(i => i.p.kind === 'rail_balcony').forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) }) }
 /* 살롱: 3D 가 없는 물건은 코드로 대강(salon_deco.js) */
 { const deco = boxSalonDeco({ tag, clearBox, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); ITEMS.forEach(deco) }
 /* 12/24 11:03 서인님이 준 문 그림: 2층 → 3층 양문, 계단 옆 기록실(검은 문), 책장 뒤 지하로 내려가는 나무문. 문짝 · 문틀을 그 그림으로 */
@@ -1641,6 +1641,7 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <script src="game_parts_4.js"></script>
 <script src="game_start.js"></script>
 <script src="snack_menu.js"></script>
+<script src="game_flow.js"></script>
 <script src="npc_extra.js"></script>
 <script src="game_quest.js"></script>
 <script src="../ui545/nameplate-dom.js"></script>

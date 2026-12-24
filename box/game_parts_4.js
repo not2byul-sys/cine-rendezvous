@@ -47,44 +47,6 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
  const close=()=>{e.classList.remove('on');setTimeout(()=>e.remove(),500)};cl.onclick=close;
  keys.filter(k=>IT[k]).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=IT[k][1];b.onclick=()=>{close();clubSelfEat(k)};ls.append(b)});
  e.append(p,sp,ls,r);document.body.append(e);requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('on')))};
-/* 204 v9(서인님 최종 확정 · #9 7707106304 · 7707310102, 12/15 06:04 「204 이어서」): 주문한 간식은 매대에 놓지 않고 화면 상단 플로팅 수령 HUD(GPT 디자인 코드 CineOrderPickup204)로.
-   상품별 준비 시간 10 · 5 · 3초를 동시에 셈(독립 카운트다운) → 완료되면 칩을 눌러 [먹기] [보관]. 받으면 칩이 사라짐.
-   주문한 것이 모두 준비된 때부터 60초가 지나도록 받지 않은 것만 가방에 자동 보관 + 검정 툴팁 안내. 새로고침해도 남은 시간 그대로 복원(aic.orderQ, 시각은 epoch ms).
-   이전(칸반 114) 매대 3D 오브제 · 매대 클릭 수령 · 점원 「하나씩 준비 / 매대에서 가져가세요」 대사는 삭제. */
-(function(){if(typeof THREE==='undefined'||typeof HELD==='undefined')return;
- const KEY='aic.orderQ',QV=new Set(['shop','cafe']/* 216: 아지트는 셀프(주문 없음) */),AUTO=60000;
- const Q=[];let seq=0,UI=null,lastSig=null,autoAt=0;const busy=new Set();
- const OP=()=>window.CineOrderPickup204;const prepMs=k=>{try{return OP().prepareSeconds(k)*1000}catch(e){return 3000}};
- const pending=()=>Q.filter(e=>e.st==='queued'||e.st==='ready');
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pending().map(e=>({id:e.id,k:e.k,v:e.v,left:e.left,s:e.startedAt,r:e.readyAt}))))}catch(e){}};
- const src=k=>{const P=window.QA287SNACK||{};return P[k]||(window.QA287PKG||{})[k]||(typeof window.qa115Thumb==='function'?qa115Thumb(k):'')/* 227: 사진 없는 간식(아메리카노 등)은 주문 창과 같은 3D 그림 — 빈 그림 깨짐 표시가 뜨던 것 */};
- const ui=()=>{if(UI||!OP())return UI;try{UI=OP().createPickup({mount:document.body,onReceive:(id,mode)=>receive(id,mode)})}catch(e){UI=null}return UI};
- const sync=()=>{const L=pending(),sig=L.map(e=>e.id+e.st).join(',');document.body.classList.toggle('cine-order-active',L.length>0);if(sig===lastSig&&UI)return;lastSig=sig;const u=ui();if(!u)return;u.sync(L.map(e=>({id:e.id,name:(IT[e.k]||[])[1]||e.k,src:src(e.k),startedAt:e.startedAt,readyAt:e.readyAt,state:e.st})))};
- /* 예약량 = 아직 받지 않은(준비 중 · 완료) 간식. snackRoom() 이 보유 + 예약을 함께 셈 */
- window.cineOrderPending=()=>pending().filter(e=>!isFlower(e.k)).length;
- window.cineOrderHas=k=>pending().some(e=>e.k===k);
- window.cineOrderQueued=v=>QV.has(v);
- window.cineOrderEnqueue=(v,items)=>{const t0=Date.now();items.forEach(k=>{Q.push({id:'o'+t0.toString(36)+(++seq),k,v,st:'queued',startedAt:t0,readyAt:t0+prepMs(k)})});autoAt=0;save();sync();try{const sf_=typeof VSTAFF!=='undefined'&&VSTAFF[v],tx_=(OP()&&OP().COPY.preparing)||'간식을 준비할게요! 화면 상단에서 확인하실 수 있어요.';if(sf_)(typeof sayB==='function'?sayB:say)(sf_,tx_,4)/* 262(12/16 00:22 서인님): 알림이 아니라 매점 · 카페 직원 대사(말풍선) */}catch(e){}hudUpd()};
- window.cineOrderPrep=()=>null/* 204: 준비 상태는 수령 HUD 칩이 보여 줌 */;
- window.cineOrderTick=t=>{const n=Date.now();let ch=false;Q.forEach(e=>{if(e.st==='queued'&&n>=e.readyAt){e.st='ready';ch=true}});
-  const L=pending();if(L.length&&L.every(e=>e.st==='ready')){const all=Math.max(...L.map(e=>e.readyAt));autoAt=all+AUTO;if(n>=autoAt)autoStore()}
-  if(ch){save();sync();hudUpd()}};
- /* 받기(먹기 · 보관): 같은 칩을 두 번 눌러도 한 번만(busy). 성공 확정 후 true → 칩 삭제 */
- function give(e,eat){const it={k:e.k};if(e.left!=null)it.left=e.left;
-  if(eat){HELD.unshift(it);e.st='eating';QA115_OFF=false;QA88_N=HELD.length;refreshMe();startEat(0)}
-  else{const blank=!HELD.length||QA115_OFF;HELD.push(it);e.st='bag';QA88_N=HELD.length;QA115_OFF=blank;refreshMe()}
-  Q.splice(Q.indexOf(e),1);save();hudUpd()}
- function receive(id,mode){const e=Q.find(x=>x.id===id);if(!e||e.st!=='ready'||busy.has(id)||!me)return false;if(mode==='auto'){/* 264(12/16 00:44 서인님): 칩을 누르면 먹는 중이 아니면 먹기, 먹는 중이면 가방에 보관 + 독바 가방 위 칩 */const eating=typeof EAT!=='undefined'&&!!EAT;busy.add(id);try{give(e,!eating)}finally{busy.delete(id)}if(eating)try{cineBagTip('가방에 넣었어요!')}catch(_){}lastSig=null;sync();return true}const eat=mode==='eat';
-  if(eat&&typeof EAT!=='undefined'&&EAT){/* 224: 먹는 중이면 바로 바꾸기(먹던 건 가방으로 · 칩) */busy.add(id);if(window.cineEatSwapThen&&cineEatSwapThen(()=>{try{give(e,true)}finally{busy.delete(id);lastSig=null;sync()}}))return true;busy.delete(id);toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요');return false}
-  busy.add(id);try{give(e,eat)/* 263(12/16 00:22 서인님): 수령 칩 「보관」 뒤 상단 알림 「~를 가방에 넣었어요」 삭제 */}finally{busy.delete(id)}lastSig=null;sync();return true}
- let tipT=0;function autoStore(){const L=Q.filter(e=>e.st==='ready'&&!busy.has(e.id));if(!L.length)return;L.forEach(e=>give(e,false));lastSig=null;sync();
-  try{toast(OP().COPY.autoStored)/* 265(12/16 00:44 서인님): 검정 툴팁 대신 일반 아이보리 알림 */}catch(e){}}
- Object.assign(A,{ordEat:()=>{},ordBag:()=>{}});window.cineOrderCtx=()=>{};
- /* 재접속: 남은 준비 시간 그대로(이미 지났으면 완료) — 옛 기록(시각 없음)은 바로 완료 */
- const restore=()=>{if(typeof me==='undefined'||!me){setTimeout(restore,600);return}try{const L=JSON.parse(localStorage.getItem(KEY)||'[]'),n=Date.now();L.forEach(o=>{if(!o||!IT[o.k]||!QV.has(o.v)||Q.some(e=>e.id===o.id))return;const s0=typeof o.s==='number'?o.s:n-prepMs(o.k),r0=typeof o.r==='number'?o.r:n;const e={id:o.id,k:o.k,v:o.v,startedAt:s0,readyAt:r0,st:n>=r0?'ready':'queued'};if(o.left!=null)e.left=o.left;Q.push(e)});sync();hudUpd()}catch(e){}};
- setTimeout(restore,800);
- window.CINE_ORDQ={Q,pending,receive,sync};
-})();
 /* 194(12/14 23:12 서인님 · 12/15 이모지 14개 확정): 상영관 독바 「리액션」 — 이모지를 고르면 내 머리 위 말풍선 + 같은 상영관 다른 유저에게도 */
 (function(){const EM=['👍','👏','❤️'];let pop=null;
  const close=()=>{if(pop){pop.remove();pop=null;document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc)}};
@@ -101,7 +63,7 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
  const paint=()=>{const P=!!window.QA421P,k=P?'play':'pause';if(pp.dataset.k!==k){pp.dataset.k=k;pp.innerHTML=IC[k];pp.setAttribute('aria-label',P?'이어보기':'일시정지')}pp.hidden=!(typeof curSp!=='undefined'&&curSp&&typeof CINE_DONE!=='undefined'&&!CINE_DONE)};
  pp.addEventListener('pointerdown',e=>e.stopPropagation());pp.addEventListener('click',e=>{e.stopPropagation();try{if(window.QA421P)A.qa219play();else A.qa219stop()}catch(_){}paint();on()});c.appendChild(pp);paint();setInterval(paint,400);sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')on()});c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&c.classList.contains('cine-yt-ui'))on()},true)})();
 /* 195(12/14 23:12 서인님): 상영 중 다른 곳 터치 → 확인 창. 잠시정지 = 영상 멈춤 + 불 켜짐(기존 일시정지 QA421) · 나가기 = 독바 「나가기」와 같은 동작 */
-window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa219stop();return}if(m.isOpen&&m.isOpen())return;try{A.qa219stop()}catch(e){}/* 275(12/16 01:20 서인님): 상영 중 바닥 · 다른 곳을 누르면 영상을 먼저 멈추고 묻는다 */m.open({notice:true,title:'영화를 잠시 멈출까요?',description:'\'이어보기\'로 다시 볼 수 있어요.'/* 309(12/16 08:23 서인님) */,buttons:[{label:'잠시멈춤',onClick:()=>{}},{label:'나가기',primary:true,onClick:()=>{setTimeout(()=>{try{const sp=me&&me.userData.seat;A.exithall({k:String(sp&&sp.hall||curSp&&curSp.hall||1),ok:1})}catch(e){}},0)}}]})}catch(e){}};
+window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa219stop();return}if(m.isOpen&&m.isOpen())return;try{A.qa219stop()}catch(e){}/* 275(12/16 01:20 서인님): 상영 중 바닥 · 다른 곳을 누르면 영상을 먼저 멈추고 묻는다 */m.open({notice:true,onClose:r=>{if(/^(close|escape|backdrop)$/.test(r)&&window.QA421P)try{A.qa219play()}catch(e){}},title:'영화를 잠시 멈출까요?',description:'\'이어보기\'로 다시 볼 수 있어요.'/* 309(12/16 08:23 서인님) */,buttons:[{label:'잠시멈춤',onClick:()=>{}},{label:'나가기',primary:true,onClick:()=>{setTimeout(()=>{try{const sp=me&&me.userData.seat;A.exithall({k:String(sp&&sp.hall||curSp&&curSp.hall||1),ok:1})}catch(e){}},0)}}]})}catch(e){}};
 /* 183 · 184(12/14 22:19 서인님): 착석 → 간식 선택 모달 → (안 먹을래요: 「영화가 시작합니다.」) → 3초간 서서히 소등 → 뉴스(상영 시작). 고른 간식 이모지는 이름표 위 말풍선(상영관 안에서 유지, 로비로 나가면 제거, 다른 유저에게도) */
 (function(){if(typeof sit!=='function')return;
  const S4={set(c,em){if(!c)return;const u=c.userData;if(u.snack184){c.remove(u.snack184);try{u.snack184.material.map.dispose();u.snack184.material.dispose()}catch(e){}u.snack184=null}if(!em)return;const sp=bubble(em);/* 274(12/16 01:11 서인님): 영화 볼 때 먹는 표시 말풍선 = 블랙 배경(어두운 상영관에 방해되지 않게) */qa78Bubble(c,sp);sp.renderOrder=11;c.add(sp);u.snack184=sp;u.snack184em=em}};window.cineSnack184=S4;

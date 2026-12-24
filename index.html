@@ -4791,7 +4791,7 @@ LOOK10.push(
 const QA40={thumbs:null,sel:null,announceT:0};
 /* QA66: 외형 저장 형식 aic.look = 'id,top,bot,gl,hat,bag,shoes,hatc,glc,bagc,shoec' — '-'는 그 캐릭터의 원래 모습. id 'auto'는 닉네임으로 정해지는 기본 캐릭터. 예전 6칸 형식도 읽음 */
 const hex6=n=>n.toString(16).padStart(6,'0');
-const QA66={items:{gl:['none','round','sun','square'],hat:['none','beret','fedora','cloche','bowler'],bag:['none','crossbody','shoulder','rattan','briefcase','messenger'],shoes:['loafer','ballet','sneaker','ankle','knee','maryjane']},legacy:{gl:{'0':'none','1':'round','2':'sun'},hat:{flat:'flatcap',cap:'flatcap'},bag:{cross:'crossbody'},shoes:{}},open:false,P:null};
+const QA66={items:{gl:['none','round','sun','square'],hat:['none','beret','flatcap','fedora','cloche','bowler'],bag:['none','crossbody','shoulder','rattan','briefcase','messenger'],shoes:['loafer','ballet','sneaker','ankle','knee','maryjane']},legacy:{gl:{'0':'none','1':'round','2':'sun'},hat:{flat:'flatcap',cap:'flatcap'},bag:{cross:'crossbody'},shoes:{}},open:false,P:null};
 /* 'auto~닉네임'은 그 닉네임으로 정해진 기본 캐릭터를 고정한 것(닉네임을 바꿔도 모습 유지) */
 try{LOOK10.forEach(l=>{l.o=qa381Auto(l.id,l.o)/* QA381 */;qa358Lift(l.o)})}catch(e){}/* QA358 */
 /* QA469: 기준 몸통 — 어떤 옷을 입혀도 비교의 기준이 되는 '옷 없는 몸'. mk()의 같은 몸 비율(BODYK)을 그대로 쓰고, 옷 부위를 모두 한 가지 점토색으로 통일(무늬·모자·안경·가방 없음). 외형 옵션 o를 주면 그 위에 덮어씀 */

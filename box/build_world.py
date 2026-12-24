@@ -615,7 +615,7 @@ FCH = 1.3
 REAL = {"plant_small": (.7, 1.1, .7), "plant_large": (1.0, 1.7, 1.0), "sofa_chester3": (2.1, .78, .9), "sofa_chester1": (1.0, .78, .9), "table_coffee": (1.2, .45, .6), "rug": (2.8, .01, 4.2), "floor_lamp": (.56, 1.6, .56),
   "table_cafe": (.6, .75, .6), "trash_bin": (.4, .7, .4), "pedestal": (.49, 1.1, .49), "poster_big": (1.0, 1.5, .04), "board": (1.0, 1.0, .06), "clock": (.8, .8, .06), "poster": (.69, 1.02, .04), "sofa_club": (.65, .80, .75), "tree_mini": (.7, 1.1, .7),
   "bookcase": (1.2, 1.2, .35), "coat_stand": (.45, 1.8, .45), "umbrella_stand": (.25, .5, .25), "poster_small": (.54, .75, .03), "planter": (2.2, .75, .5), "side_table_vase": (.5, 1.1, .4), "table_lamp": (.3, .45, .3), "table_oval": (1.1, .45, 2.0),
-  "chair_lounge": (.70, .83, .80), "magazine_rack": (.9, 1.2, .35), "magazine_wall": (2.4, 1.8, .35), "magazine": (.3, .05, .22), "bookstand": (.8, 1.0, .3), "record_player": (1.4, .6, .5), "gallery": (2.0, 1.2, .05), "wall_lamp": (.53, .31, .30),
+  "chair_lounge": (.70, .83, .80), "magazine_rack": (.9, 1.2, .35), "magazine_wall": (2.4, 1.8, .35), "magazine": (.3, .05, .22), "bookstand": (.8, 1.0, .3), "record_player": (1.4, .6, .5), "gallery": (2.0, 1.2, .05), "wall_lamp": (.795, .465, .45),   # 12/24 08:54 서인님: 벽등 1.5배
   "chandelier": (.91, 1.12, .91), "chandelier_big": (1.3, 1.6, 1.3), "pendant_big": (.7, 1.6, .7), "pendant_bar_low": (.3, .8, .3), "sofa_out3": (2.1, .75, .85), "sofa_out2": (1.5, .75, .85), "chair_out": (.8, .75, .8), "olive_tree": (1.0, 2.2, 1.0), "topiary": (.6, .9, .6),
   "table_low": (.7, .38, .7), "sofa_floor": (2.1, .6, .9), "pouf": (.55, .35, .55), "lantern": (.22, .4, .22), "firepit": (1.0, .45, 1.0), "table_high": (.6, 1.05, .6), "bar_stool": (.38, .75, .38), "table_set": (.5, .55, .5), "armchair_set": (.75, .8, .75),
   "picture_light": (.5, .07, .14), "magazine_stand": (.5, 1.3, .3)}
@@ -654,6 +654,9 @@ for p in P:                                                      # 3인 소파�
         if m["id"] == "sofa_chester1_008": m["z"] = 19.04
         if m["id"] == "plant_large_012": m["z"] = 20.3
         if m["id"] in ("sofa_chester1_007", "sofa_chester1_008", "rug_009"): m["x"] = r2(m["x"] + dx * (1 if m["kind"] != "rug" else .6))
+for p in P:                                                      # 12/24 08:54 벽등 1.5배: 부스 · 액자 · 안내판 · 화분과 닿지 않게 옆으로 조금, 로비 양옆 벽은 높이도 같이
+  p["z"] = {"wall_lamp_037": 6.68, "wall_lamp_039": 19.13, "wall_lamp_041": 14.955, "wall_lamp_078": -1.5}.get(p["id"], p["z"])
+  if p["id"] in ("wall_lamp_037", "wall_lamp_038", "wall_lamp_039", "wall_lamp_040", "wall_lamp_041", "wall_lamp_042"): p["y"] = 2.72
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

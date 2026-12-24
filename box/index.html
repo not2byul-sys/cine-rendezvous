@@ -855,7 +855,10 @@ const meSize = () => { if (!ME || !ME.o) return; const k = hallRoom() ? HALL_SMA
 let ME = null; /* 유저 캐릭터(게임에서 뽑은 그대로) — 아래 「게임 인물」에서 채움 */
 const sp = anchorByName('spawn_entry'), pos = new THREE.Vector3(sp.x, sp.y, sp.z); let yaw = sp.face + Math.PI, pitch = .5, dist = 6; P.rotation.y = sp.face; /* 첫 화면은 게임처럼 뒷모습 */
 const K = {};
-addEventListener('keydown', e => { K[e.key.toLowerCase()] = true; if (e.key === 'Escape') { standUp() } }); addEventListener('keyup', e => { K[e.key.toLowerCase()] = false });
+/* 12/25 01:57 서인님 「오버레이가 뜨면 딤드 뒤 조작은 불가능하게」: 모달 창이 떠 있으면 걷기 키 · 화면 회전 · 확대 · 누르기를 모두 막고, 눌려 있던 키도 풂 */
+const modalOn = window.boxModal = () => { const d = document.querySelectorAll('dialog[open]'); for (const x of d) { try { if (x.matches(':modal')) return true } catch (e) { return true } } return false };
+['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchstart', 'touchmove', 'keydown'].forEach(t => addEventListener(t, e => { if (!modalOn()) return; for (const k in K) K[k] = false; drag = null; pinch = null; if (t !== 'keydown' && e.target === R.domElement) { e.stopImmediatePropagation(); e.cancelable && e.preventDefault() } }, { capture: true, passive: false }));
+addEventListener('keydown', e => { if (modalOn()) return; K[e.key.toLowerCase()] = true; if (e.key === 'Escape') { standUp() } }); addEventListener('keyup', e => { K[e.key.toLowerCase()] = false });
 let goal = null, path = [], cool = 0, FADING = false, DEST = null, DEST_NEAR = false, replanT = 0, replanN = 0, SIT = null, SEATGO = null;
 
 /* 길찾기(0.25m 칸 A*, 층 차 0.5m 이내) */
@@ -982,7 +985,7 @@ function frame(dt) {
     if (D.g.userData.peek) D.g.userData.peek.visible = D.sec > .01; const a = D.sec * 1.45 * D.side; if (!two) { D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a } if (D.slide) D.slide(D.sec, D.leaf) });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
   WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
-  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam() }
+  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam(); window.boxTable && boxTable.frame() /* 카페 테이블 가까이 보기(table_time.js) */ }
 
 /* ---------- 누르기: 바닥 · 문 = 걷기 · 물건 = 메뉴(크기 확인 · 이동 · 삭제) ---------- */
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(); let drag = null, moved = 0;
@@ -1000,7 +1003,7 @@ addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; retur
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
-function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); if (window.boxTrayTap && boxTrayTap(rc)) return; /* 매점 · 카페 쟁반의 메뉴(game_flow.js) */ let h = seen(rc.intersectObjects(pickables(), false))[0];
+function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); if (window.boxTable && boxTable.tap(rc)) return; if (window.boxTrayTap && boxTrayTap(rc)) return; /* 매점 · 카페 쟁반의 메뉴(game_flow.js) */ let h = seen(rc.intersectObjects(pickables(), false))[0];
   /* 문 구멍 자리를 누르면 문을 누른 것으로 침(책장 · 유리 · 비켜난 문짝 포함). 열린 두 방 사이 문은 건너편 바닥을 누를 수 있게 제외 */
   for (const D of DOORS) { const d = D.d; if (/^hall/.test(d.rooms[0]) || Math.abs(pos.y - D.y0) > 1 || (!d.portal && D.sec > .5)) continue; const o = rc.ray.origin, v = rc.ray.direction, X = d.axis === 'x', t = (d.at - (X ? o.x : o.z)) / (X ? v.x : v.z); if (!(t > 0) || t > 16 || (h && h.distance < t - .5)) continue; const q = o.clone().addScaledVector(v, t); if (Math.abs((X ? q.z : q.x) - d.c) < d.w / 2 && q.y > D.y0 && q.y < D.y0 + d.h) { h = { object: D.ls[0].children[0], point: q, distance: t }; break } }
   if (!h) return;
@@ -1459,7 +1462,8 @@ function alignLobbyTreads(root){
  const fit = (n, from, to) => loadGlb(n).then(src => { const g = new THREE.Group(), m = src.clone(true), k = i => (to[i][1] - to[i][0]) / (from[i][1] - from[i][0]); if(n==='stair')alignLobbyTreads(m); g.add(m); g.scale.set(k(0), k(1), k(2)); g.position.set(to[0][0] - from[0][0] * k(0), to[1][0] - from[1][0] * k(1), to[2][0] - from[2][0] * k(2)); const done = new Set(); g.traverse(o => { o.userData.deco = true; if (o.isMesh) [].concat(o.material).forEach(x => { if (!done.has(x)) { done.add(x); roomShade(x); x.needsUpdate = true } }) }); S.add(g); return g });
   fit('balcony_rail', [[-8.81, 6.85], [4.2, 5.22], [1.89, 2.07]], [[-10.1375, 7.8875], [4.5, 5.6], [4.79, 4.97]]).then(front=>{if(STAIR3D)joinStairRail(front);lowerRail(front,/^static_balcony_rail/,()=>4.2);roundCorner();setTimeout(roundCorner,6000);return front}).then(() => (groups.railing || []).filter(m => m.userData.info.room === 'balcony').forEach(m => { m.material = clearBox(); m.children.forEach(c => c.visible = false) }));
   if (!STAIR3D) ITEMS.filter(i => i.p.kind === 'rail_balcony').forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) });
-  const st = W.stairs[0]; if (STAIR3D) fit('stair', [[6.3, 8.8], [0, 4.2], [1.93, 5.88]], [[st.x0 - .1, st.x1 + .05], [0, 4.5], [1.75, 5.25]]).then(g => lowerRail(g, /^static_stair_rail/, z => z > 5.8 ? .26 : z < 2.13 ? 4.2 : .26 + (5.82 - z) * 1.059)).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
+  const st = W.stairs[0]; if (STAIR3D) fit('stair', [[6.3, 8.8], [0, 4.2], [1.93, 5.88]], [[st.x0 - .1, st.x1 + .05], [0, 4.5], [1.75, 5.25]]).then(g => { /* 12/25 02:05 서인님: 맨 위 디딤판과 2층 바닥 사이 약 5cm 틈을 같은 나무로 메움 */ let m = null; g.traverse(o => { if (o.isMesh && o.material.name === 'walnut_across') m = o.material });
+    const f = new THREE.Mesh(new THREE.BoxGeometry(st.x1 + .15 - st.x0, .11, .13), m || new THREE.MeshLambertMaterial({ color: 0x4a2c1c })); { const u = f.geometry.attributes.uv, q = f.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, .3 + q.getZ(i) * .4, q.getX(i) / 1.7) } f.position.set((st.x0 + st.x1 + .15) / 2, 4.443, 1.775); f.userData.deco = true; f.raycast = () => {}; S.add(f); return g }).then(g => lowerRail(g, /^static_stair_rail/, z => z > 5.8 ? .26 : z < 2.13 ? 4.2 : .26 + (5.82 - z) * 1.059)).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
 /* 살롱: 3D 가 없는 물건은 코드로 대강(salon_deco.js) */
 { const deco = boxSalonDeco({ tag, clearBox, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); ITEMS.forEach(deco) }
 /* 12/24 11:03 서인님이 준 문 그림: 2층 → 3층 양문, 계단 옆 기록실(검은 문), 책장 뒤 지하로 내려가는 나무문. 문짝 · 문틀을 그 그림으로 */
@@ -1810,7 +1814,7 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <script src="game_start.js"></script>
 <script src="snack_3d.js"></script>
 <script src="snack_menu.js"></script>
-<script src="npc_talk.js"></script><script src="game_flow.js"></script><script src="rig.js"></script><script src="film_ui.js"></script>
+<script src="npc_talk.js"></script><script src="game_flow.js"></script><script src="table_time.js"></script><script src="rig.js"></script><script src="film_ui.js"></script>
 <script src="npc_extra.js"></script>
 <script src="game_quest.js"></script>
 <script src="../ui545/nameplate-dom.js"></script>

@@ -4,9 +4,7 @@ window.boxMember = (() => {
   const J = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v.length : Object.keys(v || {}).length; } catch (e) { return 0; } }, P = 'models/member/';
   /* 도장: [그림, 이름, 목표, 지금 수]. 간식 구매 · 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
   const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, 0], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
-  const css = `#boxMember .bm-card{position:relative;box-sizing:border-box;width:100%;padding:26px 20px 24px;border-radius:19px;background:#661f2d;color:#ffe8b7;display:flex;flex-direction:column;align-items:center;gap:12px}
-#boxMember .bm-card::before,#boxMember .bm-card::after{content:"";position:absolute;pointer-events:none}
-#boxMember .bm-card::before{inset:8px;border:.5px solid rgba(255,232,183,.8);border-radius:12px}#boxMember .bm-card::after{inset:12px;border:.75px solid rgba(255,232,183,.52);border-radius:9px}
+  const css = `#boxMember .bm-card{position:relative;box-sizing:border-box;width:100%;padding:26px 20px 36px;/* 12/25 02:04 서인님: 외곽 라인 삭제 · 하단 여백 +12 */border-radius:19px;background:#661f2d;color:#ffe8b7;display:flex;flex-direction:column;align-items:center;gap:12px}
 #boxMember .bm-name{height:42px;margin:12px 0;display:block}#boxMember .bm-cut{align-self:stretch;height:0;border:0;border-top:.5px solid rgba(229,218,202,.45);margin:0}
 #boxMember .bm-lead{margin:0;font-size:14px;line-height:22px;font-weight:500;text-align:center;word-break:keep-all}
 #boxMember .bm-grid{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,76px);column-gap:26px;row-gap:20px;justify-content:center}
@@ -15,7 +13,7 @@ window.boxMember = (() => {
   let dlg = null;
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   function show() { if (dlg) return; const st = E('style'); st.textContent = css; const d = dlg = E('dialog', 'cine-dialog-frame'); d.id = 'boxMember'; d.dataset.cinePattern = 'general'; d.setAttribute('aria-labelledby', 'bmT');
-    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', '에투알 회원 카드를 보여 주세요'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', '에투알 회원부터 입장할 수 있어요.'));
+    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', '에투알 회원 카드만 입장할 수 있어요'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', '에투알 회원부터 입장할 수 있어요.'));
     const x = E('button', 'cine-icon-hit'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.innerHTML = '<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; head.append(hd, x);
     const body = E('div', 'cine-dialog-body'), card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + 'etoile.webp'; nm.alt = 'Étoile'; const ul = E('ul', 'bm-grid');
     rows().forEach(([k, n, goal, now]) => { const li = E('li'), im = E('img'), s = E('span'); now = Math.min(now, goal); im.src = P + k + (now >= goal ? '_on' : '_off') + '.webp'; im.alt = ''; s.append(E('span', '', n), E('span', '', now + ' / ' + goal)); li.append(im, s); ul.append(li); });

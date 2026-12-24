@@ -58,7 +58,7 @@ const J = async f => (await fetch('world/' + f, { cache: 'no-store' })).json();
 const W = await J('rooms.json'), CAT = await J('catalog.json'), ANC = await J('anchors.json');
 let PL = await J('placements.json');
 const EDIT = new URLSearchParams(location.search).get('edit') === '1', BASE_PL = {}; /* 배치 옮기기(?edit=1): 옮긴 자리는 이 브라우저에만 임시로, 편집 주소에서만 보임 */
-if (EDIT) { const r3 = v => Math.round(v * 1000) / 1000; let sv = {}; try { sv = JSON.parse(localStorage.getItem('box.edit2') || 'null'); if (!sv) { /* 이미 공식 배치에 반영한 것(edit_applied.json)은 빼고, 그 뒤에 더 옮긴 것만 이어받음 */ const done = await J('edit_applied.json').catch(() => ({})), o = JSON.parse(localStorage.getItem('box.edit') || '{}'); sv = {}; Object.keys(o).forEach(k => { const a = o[k], b = done[k]; if (!b || a.x !== b.x || a.z !== b.z || a.rot !== b.rot || a.y !== b.y) sv[k] = a }); localStorage.setItem('box.edit2', JSON.stringify(sv)) } } catch (e) { sv = sv || {} } PL.forEach(p => { p.x = r3(p.x); p.z = r3(p.z); p.rot = r3(p.rot || 0); BASE_PL[p.id] = { x: p.x, z: p.z, rot: p.rot, y: p.y == null ? undefined : (p.y = r3(p.y)) }; const q = sv[p.id]; if (q) { p.x = q.x; p.z = q.z; p.rot = q.rot; if (q.y != null) p.y = q.y } }) }
+if (EDIT) { const r3 = v => Math.round(v * 1000) / 1000; let sv = {}; try { sv = JSON.parse(localStorage.getItem('box.edit2') || 'null'); if (!sv) { /* 이미 공식 배치에 반영한 것(edit_applied.json)은 빼고, 그 뒤에 더 옮긴 것만 이어받음 */ const done = await J('edit_applied.json').catch(() => ({})), o = JSON.parse(localStorage.getItem('box.edit') || '{}'); sv = {}; Object.keys(o).forEach(k => { const a = o[k], b = done[k]; if (!b || a.x !== b.x || a.z !== b.z || a.rot !== b.rot || a.y !== b.y) sv[k] = a }); localStorage.setItem('box.edit2', JSON.stringify(sv)) } } catch (e) { sv = sv || {} } PL.forEach(p => { p.x = r3(p.x); p.z = r3(p.z); p.rot = r3(p.rot || 0); BASE_PL[p.id] = { x: p.x, z: p.z, rot: p.rot, y: p.y == null ? undefined : (p.y = r3(p.y)) }; const q = sv[p.id]; if (q && !(p.kind==='phone_booth'&&q.z>1.75)) { p.x = q.x; p.z = q.z; p.rot = q.rot; if (q.y != null) p.y = q.y } }) }
 /* 12/24 05:57 배치 편집 기능을 없애 저장된 옛 배치(box2.placements)는 읽지 않음 */
 const ROOM = Object.fromEntries(W.rooms.map(r => [r.id, r]));
 
@@ -1109,7 +1109,7 @@ function placeCinemaLamp(it){
  const spill=piece(new T.PlaneGeometry(1.63,2.08),glow,0,twin?.13:0,.033);spill.renderOrder=2;
  for(const k of twin?[-1,1]:[0])piece(new T.PlaneGeometry(.66,.77),glow,k*.2,twin?.14:0,twin?-.242:-.156);
  /* 12/24 19:07 서인님: 벽등 = 기존 크기(1.5배 이전 상자에 맞춤), 뒤판은 벽에 붙임 */
- const fit=Math.min(it.c.w/.55,it.c.h/.51,1);g.scale.setScalar(fit);g.position.z=it.c.d/2-.11*fit;
+ const fit=Math.min( .53/.628,.31/.565,1);g.scale.setScalar(fit);g.position.z=it.c.d/2-.11*fit;
  tag(g,it.m.userData.info,it.m);it.m.material=clearBox();it.m.children[0].visible=false;it.m.add(g);it.swap=g
 }
 
@@ -1179,6 +1179,16 @@ const lobbyPieces=(()=>{
   }
   cache.set(k,g);return g.clone()
  }
+ const polished=brushed.clone();
+ polished.color.setHex(0xc9a261);polished.specular.setHex(0xffdfa2);polished.shininess=52;
+ // Broad, warm highlights on the shared brushed brass grain.
+ const env=document.createElement('canvas');env.width=env.height=128;
+ const ctx=env.getContext('2d'),grad=ctx.createLinearGradient(0,0,0,128);
+ for(const [t,c] of [[0,'#443122'],[.33,'#cfad79'],[.47,'#fff1ba'],[.52,'#76502a'],[.76,'#3a261b'],[1,'#be9457']])grad.addColorStop(t,c);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+ const sky=new T.CubeTexture(Array(6).fill(env));sky.needsUpdate=true;
+ polished.envMap=sky;polished.combine=T.MixOperation;polished.reflectivity=.29;
+ model.sofaMetal=polished;
  return model
 })();
 function dressFixture(it){
@@ -1206,8 +1216,9 @@ ITEMS.filter(i=>isFixture(i.p)||i.p.room==='lobby'&&i.p.kind==='wall_lamp'&&Math
 const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
     const src = k === "table_set" ? await loadWoodTable() : def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
+    if(k==='sofa_round')src.traverse(o=>{if(o.isMesh&&['walnut','gold','brass'].includes(o.material.name))o.material=lobbyPieces.sofaMetal});
     if (def.prop === 'tree_xmas') src.traverse(m => { if (m.name === 'tree_star' && m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(0xb98a3e); m.material.emissive.setHex(0x4a3212) } }); /* 12/24 11:20 서인님 「별만 비정상적으로 노랗다」 → 금색 방울과 같은 색 */
-    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...def.fit, rotY: def.turn });
+    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...(k==="wall_lamp"?{w:.53,h:.31,d:.30}:def.fit), rotY: def.turn });
     if (def.stretch) { const g = new THREE.Group(); g.add(fix); g.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); fix = g; size = new THREE.Vector3(c.w, c.h, c.d) } /* 너비 · 깊이 · 높이를 각각 상자에 맞춤(바닥 가운데 기준) */
     TPL[k] = { fix, size, def }; INFO[k] = { file: k === "table_set" ? "models/lobby/coffee_wood2.glb.b64" : def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
     ITEMS.filter(i => i.p.kind === k || SALON_AS[i.p.kind] === k).forEach(DRESS) } catch (e) { console.error(k, e); note(`✗ ${k} 게임 모델을 읽지 못함`, true) } })).then(() => { note(`✓ 로비 1층 게임 모델 ${Object.keys(INFO).length}종 교체`); loadDone.swap() });
@@ -1299,16 +1310,21 @@ const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM
     (groups[grp] || []).filter(m => m.userData.info.room === room).forEach(m => { const p = m.geometry.attributes.position, uv = m.geometry.attributes.uv, n = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++) uv.setXY(i, ...uvOf(p.getX(i) + m.position.x, p.getY(i) + m.position.y, p.getZ(i) + m.position.z, Math.abs(n.getX(i)) > .5).map(v => v / T)); uv.needsUpdate = true; m.material = mat; m.children.forEach(c => c.visible = false) }) });
   skin('models/tex/salon_carpet_olive.webp', 'floor', 3.6, .1, (x, y, z) => [x, z]); skin(walnutSource, 'wall', 2.4, .19, (x, y, z, side) => [side ? z : x, y]);
   skin('models/tex/balcony_carpet_burgundy.webp', 'floor', 1.8, .1, (x, y, z) => [x, z], 'balcony') /* 12/24 11:23 서인님: 2층 = 버건디 카펫 */ }
-/* 12/24 10:06 서인님: 소파 뒤 액자 3개. 액자(호두나무 테 + 흰 여백지) 모양은 보내 주신 액자 그림 그대로 셋 다 같게, 그림만 다름. 앞 = -Z */
-{ const G0 = '../qa95_assets/img-', POSTER = { poster_424: 'about', poster_422: 'cleo', poster_420: 'cahiers',
-    /* 2층 뒷벽 · 2층 높이 옆벽 = 원래 게임의 그림(WALLIMG 01~04 · 11 · 12, 앨리스의 저녁) */ poster_047: G0 + 'bad9bd6fab.jpg', poster_048: G0 + '79c715dd6c.jpg', poster_049: G0 + '6fc6a01dc2.jpg', poster_050: G0 + '34c725eca2.jpg', poster_073: G0 + '331aca9a96.jpg', poster_074: G0 + '957fc909fc.jpg', poster_big_415: '../media/alice-dinner-poster.webp', poster_big_075: G0 + '88344f82dd.jpg', poster_big_416: '../media/film-posters/M001.jpg' }, TL = new THREE.TextureLoader(), T = n => { const t = TL.load(n.includes('/') ? n : `models/posters/${n}.webp`); t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t };
-  const lam = (map, color, k) => new THREE.MeshLambertMaterial({ map, color, emissive: map ? 0xffffff : color, emissiveMap: map, emissiveIntensity: k }), wt = T('frame'); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; const wood = lam(wt, 0xffffff, .12), mat = lam(null, 0xf1f0ec, .2), line = new THREE.MeshLambertMaterial({ color: 0xb9b6ae });
+/* 12/24 10:06 서인님: 소파 뒤 액자 3개. 액자(호두나무 테 + 전면 인쇄) 모양은 보내 주신 액자 그림 그대로 셋 다 같게, 그림만 다름. 앞 = -Z */
+{ const G0 = '../qa95_assets/img-', bill=n=>'models/posters/salle-'+n+'.webp', POSTER = { poster_big_034:bill(1),poster_big_408:'about',board_043:bill(4),board_044:bill(2), poster_424: 'about', poster_422: 'cleo', poster_420: 'cahiers',
+    /* 2층 뒷벽 · 2층 높이 옆벽 = 원래 게임의 그림(WALLIMG 01~04 · 11 · 12, 앨리스의 저녁) */ poster_047: G0 + 'bad9bd6fab.jpg', poster_048: G0 + '79c715dd6c.jpg', poster_049: G0 + '6fc6a01dc2.jpg', poster_050: G0 + '34c725eca2.jpg', poster_073: G0 + '331aca9a96.jpg', poster_074: G0 + '957fc909fc.jpg', poster_big_415: '../media/alice-dinner-poster.webp', poster_big_075:bill(2),poster_big_415:bill(3),poster_big_416:bill(4) }, TL = new THREE.TextureLoader(), T = n => { const t = TL.load(n.includes('/') ? n : `models/posters/${n}.webp`); t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t };
+  const lam = (map, color, k) => new THREE.MeshLambertMaterial({ map, color, emissive: map ? 0xffffff : color, emissiveMap: map, emissiveIntensity: k }), wt = T('frame'); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; const wood = lam(wt, 0xffffff, .12), mat = lam(null, 0x342117, .1);
   ITEMS.filter(i => POSTER[i.p.id]).forEach(i => { const { w, h, d } = i.c, F = .036, g = new THREE.Group(), z0 = d / 2;
     /* 테 네 변: 모서리를 45°로 맞댄 사다리꼴 막대 */
     [[w, h, 0], [h, w, Math.PI / 2], [w, h, Math.PI], [h, w, -Math.PI / 2]].forEach(([L, H, q]) => { const sh = new THREE.Shape(); sh.moveTo(-L / 2, H / 2); sh.lineTo(L / 2, H / 2); sh.lineTo(L / 2 - F, H / 2 - F); sh.lineTo(-L / 2 + F, H / 2 - F); sh.closePath();
       const e = new THREE.ExtrudeGeometry(sh, { depth: d - .006, bevelEnabled: true, bevelThickness: .003, bevelSize: .002, bevelOffset: -.002, bevelSegments: 1 }), p = e.attributes.position, uv = e.attributes.uv; for (let k = 0; k < p.count; k++) uv.setXY(k, (p.getY(k) + p.getZ(k)) / .045, p.getX(k) / 1.3 + .5); const m = new THREE.Mesh(e, wood); m.rotation.z = q; m.position.z = -d / 2 + .003; g.add(m) });
     const back = new THREE.Mesh(new THREE.PlaneGeometry(w - F, h - F), mat), pic = (W, H, m, z) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); o.position.z = z; g.add(o); return o }; back.position.z = d / 2 - .016; g.add(back); g.rotation.y = Math.PI;
-    const tx = T(POSTER[i.p.id]), put = () => { const r = tx.image.width / tx.image.height, AW = w - 2 * F - .115, AH = h - 2 * F - .115, W = Math.min(AW, AH * r), H = W / r; pic(W + .006, H + .006, line, d / 2 - .0145); pic(W, H, lam(tx, 0xffffff, .2), d / 2 - .013); tag(g, i.m.userData.info, i.m) }; const wait = setInterval(() => { if (tx.image && tx.image.width) { clearInterval(wait); put() } }, 60);
+    TL.load(POSTER[i.p.id].includes('/')?POSTER[i.p.id]:'models/posters/'+POSTER[i.p.id]+'.webp',tx=>{
+      const W=w-2*F+.006,H=h-2*F+.006,r=tx.image.width/tx.image.height;
+      tx.repeat.set(Math.min(1,W/H/r),Math.min(1,H/W*r));tx.offset.set((1-tx.repeat.x)/2,(1-tx.repeat.y)/2);
+      tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+      pic(W,H,lam(tx,0xffffff,.2),d/2-.013);tag(g,i.m.userData.info,i.m)
+    });
     tag(g, i.m.userData.info, i.m); i.m.add(g); i.m.material = clearBox(); i.m.children[0].visible = false }) }
 /* 12/24 11:23 서인님 「없는거면 테스트배포 버전에서 가져와서」: 2층 난간 · 계단 = 게임의 balcony_rail.glb · stair.glb 를 박스 크기에 맞춤. 충돌 · 걷기 · 누르기는 원래 상자 그대로(투명) */
 { function joinStairRail(front){

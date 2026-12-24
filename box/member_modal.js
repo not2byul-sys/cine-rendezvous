@@ -10,6 +10,7 @@ window.boxMember = (() => {
   const full = () => rdv().every(r => r[3] >= r[2]);
   /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
   const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
+  const simple = new URLSearchParams(window.location.search).get('coupon') === 'simple';
   const css = `
 #boxMember .bm-card{
  --paper:#611e30;--ink:#fff1d5;--rule:#e8c68880;--accent:#f2d198;
@@ -33,6 +34,14 @@ window.boxMember = (() => {
 #boxMember .bm-track{display:flex;flex:1;max-width:42%;gap:4px}
 #boxMember .bm-track i{height:5px;flex:1;border-radius:3px;background:var(--rule)}
 #boxMember .bm-track i.bm-filled{background:var(--accent)}
+/* Optional compact edition: lettering, original seals and counts. */
+#boxMember .bm-card.bm-simple{background:var(--paper);-webkit-mask:none;mask:none;border-radius:16px}
+#boxMember .bm-simple .bm-head{height:auto;padding:24px 0 20px}
+#boxMember .bm-simple .bm-name{height:32px}
+#boxMember .bm-simple .bm-grid{border:0;padding:0 0 24px;row-gap:20px}
+#boxMember .bm-simple .bm-grid img{width:min(72%,60px);margin-bottom:6px}
+#boxMember .bm-simple .bm-grid li{gap:2px}
+#boxMember .bm-simple .bm-done .bm-status{background:none;color:var(--accent);padding:0;font-weight:600}
 @media(max-width:360px){#boxMember .bm-grid{margin:0 10px}#boxMember .bm-grid li{font-size:12px}#boxMember .bm-summary{margin:0 12px}}
 `;
   let dlg = null;
@@ -43,7 +52,8 @@ window.boxMember = (() => {
     const body = E('div', 'cine-dialog-body'), card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + (R ? 'rendezvous.webp' : 'etoile.webp'); nm.alt = R ? 'Rendez-vous' : 'Étoile'; if (R) card.dataset.g = 'rdv'; const ul = E('ul', 'bm-grid');
     const entries = R ? rdv() : rows();
     const banner = E('div','bm-head'), summary = E('div','bm-summary'), track = E('span','bm-track');
-    banner.append(E('span','bm-place',R ? 'LE SALON' : 'LE TOIT'), nm);
+    if (simple) { card.classList.add('bm-simple'); banner.append(nm); }
+    else banner.append(E('span','bm-place',R ? 'LE SALON' : 'LE TOIT'), nm);
     track.setAttribute('aria-hidden','true');
     let count = 0;
     entries.forEach(([k, n, goal, value]) => {
@@ -57,7 +67,10 @@ window.boxMember = (() => {
     });
     entries.forEach((_,i)=>track.append(E('i', i < count ? 'bm-filled' : '')));
     summary.append(E('span','',count === entries.length ? '모든 미션 완료' : '미션 ' + count + ' / ' + entries.length + ' 완료'),track);
-    card.append(banner,ul,summary); body.append(card);
+    card.append(banner,ul);
+    if (!simple) card.append(summary);
+    else ul.setAttribute('aria-label', summary.firstChild.textContent);
+    body.append(card);
     const foot = E('footer', 'cine-dialog-footer'), ok = E('button', 'cine-btn pri', done ? '살롱 들어가기' : '확인'); ok.type = 'button'; ok.dataset.size = 'xlarge'; ok.dataset.style = 'primary'; foot.append(ok); d.append(st, head, body, foot); document.body.append(d);
     const close = () => { if (!dlg) return; dlg = null; try { d.close(); } catch (e) {} d.remove(); }; x.onclick = close; ok.onclick = () => { close(); if (done) go(); }; d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('pointerdown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } }); d.showModal(); ok.focus({ preventScroll: true }); }
   /* 살롱 문: 회원이면 바로, 처음 다 모았으면 완성 창 → 들어가기, 아니면 쿠폰 창 */

@@ -280,3 +280,4 @@ game_hall.js: 스텁 중 `usherCall · qa194react · qa230buy` 3개 삭제(게�
 - 12/24 23:28~23:40: 옷감(`rig.js` FAB · `build_fabric.py` → tex/fabric_*.webp 8종, 상의/소매/치마/바지별 자동 배정) · 앉은 다리 = 한 줄로 휘는 관(`seatRig`) · 이름표 = 머리 꼭대기에 붙고 거리 3단계(`plate`) · 샹들리에 불빛 · 2층 천장등 3개 · 입구 크리스털 샹들리에(`chandelier_crystal.glb`) · 기금 창: 모바일 「카카오페이 열기」, PC 는 QR 만
 - 12/24 23:53~23:56: 입구 줄 샹들리에 3개 = 크리스털(`chandelier_glow.webp` 발광 그림 · 촛불 별빛), 천장에 빛 번짐(`ceilWash`), 밤 밝기 .5 · 신발 = 한 덩어리 모형 + 그림(`shoeGeo` · `shoeTex`) · 앉으면 치마가 다리를 따라 접힘(`skirtRig`) · 허벅지를 방석 위로, 원형 소파도 방석 높이를 재서 앉음
 - 12/25 00:21 포스터 5장 보관(아직 벽에 걸지 않음): `models/posters/` vivre-sa-vie · cahiers-english-5 · nouvelle-vague · pierrot-le-fou · cannabis
+- 12/25 00:25~00:34: 정문 통창 = 한쪽 6×4칸(칸 높이 10% ↑, `PH`), 나무 벽 1.2→.92, 간판 위 유리 한 단, 아치 한 단 올림(`YF`), 창 위 · 아치 둘레 덧댄 몰딩 삭제, 문은 그대로 · 입구 샹들리에는 가운데 하나만(양옆 = 원래 조명), 파츠 분리(`build_chandelier.py`: 불꽃 · 초 · 구슬 · 물방울 · 황동)와 광택 반사 그림(`ENV`)

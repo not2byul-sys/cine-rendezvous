@@ -661,9 +661,10 @@ for p in P:                                                      # 12/24 08:54 �
 _ed = json.load(open(os.path.join(OUT, "edit_applied.json")))
 for p in P:
   if p["id"] in _ed: p.update(_ed[p["id"]])
+# 12/24 11:20 서인님 「더 크게 · 더 내려오게」: 아래 원래 크기에서 몸체 1.5배, 내려온 길이 약 1.45배
 # 12/24 09:43 샹들리에 = 원래 게임 크기 · 길이(게임 × .875): 가운데 몸체 1.5m · 천장에서 3.16m, 양옆 0.7배 · 2.38m. 살롱(천장 3.9m)은 줄 없는 원래 크기
 catalog["chandelier_salon"] = dict(json.loads(json.dumps(catalog["chandelier"])), name="살롱 샹들리에", w=.92, h=1.14, d=.92)
-for k, w, h in (("chandelier_big", 1.312, 2.765), ("chandelier", .919, 2.084)): catalog[k].update(w=w, h=h, d=w)
+for k, w, h in (("chandelier_big", 1.97, 3.95), ("chandelier", 1.38, 3.05)): catalog[k].update(w=w, h=h, d=w)
 for p in P:
   if p["kind"] in ("chandelier", "chandelier_big"):
     if p["room"] == "salon": p["kind"] = "chandelier_salon"; p["y"] = 3.9 - .57
@@ -672,6 +673,12 @@ for p in P:
 catalog["poster_frame"] = dict(json.loads(json.dumps(catalog["poster"])), name="포스터 액자(소파 뒤)", w=.94, d=.045)
 for p in P:
   if p["id"] in ("poster_420", "poster_422", "poster_424"): p["kind"] = "poster_frame"
+# 12/24 11:23 서인님 「2층의 회색박스들도 1층과 같은 3D · 없으면 테스트 배포에서」: 1인 소파 3칸 → 1층과 같은 가죽 3인 소파(게임도 2층은 가죽 소파), 왼쪽 액자 2개는 게임처럼 가로 사진
+P[:] = [p for p in P if p["id"] not in ("sofa_club_067", "sofa_club_069")]
+catalog["poster_land"] = dict(json.loads(json.dumps(catalog["poster"])), name="가로 사진 액자", w=1.35, h=1.03, d=.045)
+for p in P:
+  if p["id"] == "sofa_club_068": p.update(kind="sofa_chester3", z=-2.74)
+  if p["id"] in ("poster_073", "poster_074"): p.update(kind="poster_land", x={"poster_073": -7.35, "poster_074": -5.8}[p["id"]])
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

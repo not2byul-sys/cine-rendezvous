@@ -29,7 +29,8 @@
 
   /* 입장: 펀칭한 티켓이 있으면 상영관 문까지 걸어가 들어감. 티켓 없이 문에 닿으면 게임과 같은 안내 + 「매표소 가기」 */
   const pass = h => { W.refTK(); const t = nowS(); return W.TK.find(k => k.hall === h && k.end > t && k.punched); };
-  W.enterHall = id => { W.refTK(); const tk = W.TK.find(k => k.id === id); if (!tk) { toast('티켓을 찾을 수 없어요'); return; } if (CLOSEDH.has(tk.hall)) { toast(SOON2); return; } const d = B().DOORS.find(d => d.d.portal === 'portal_hall' + tk.hall + '_in'); if (d) B().setGoal(new THREE.Vector3(d.g.position.x, d.y0, d.g.position.z), true); };
+  W.boxHallPass = h => !CLOSEDH.has(h) && !!pass(h);
+  W.enterHall = id => { W.refTK(); const tk = W.TK.find(k => k.id === id); if (!tk) { toast('티켓을 찾을 수 없어요'); return; } if (CLOSEDH.has(tk.hall)) { toast(SOON2); return; } const d = B().DOORS.find(d => d.d.portal === 'portal_hall' + tk.hall + '_in'); if (d) d.want = 1, B().setGoal(new THREE.Vector3(d.g.position.x, d.y0, d.g.position.z), true); };
   W.boxGate = name => { const m = /^portal_hall(\d)_in$/.exec(name); if (!m || W.boxFree) return true; const h = +m[1]; if (CLOSEDH.has(h)) { toast(SOON2); return false; } if (pass(h)) return true; const own = W.TK.find(k => k.hall === h && k.end > nowS()); if (own) { qa24Enter(own); return false; } toast('티켓이 없네요. 매표소에서 티켓을 구입해 주세요.'); qa17NoTicket(null); return false; };
   Object.defineProperty(W, 'QA17_BOOTH', { configurable: true, get: () => { const b = B(), a = b && b.anchorByName('counter_ticket'); return a && { x: a.x, z: a.z, zone: 'L0' }; } });
   /* 상영 중에 다른 곳을 누르면 먼저 멈추고 물어봄(게임 cine195Ask) */

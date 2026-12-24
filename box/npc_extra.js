@@ -20,7 +20,7 @@
     b.NPCS.forEach(n => { const o = n.obj, u = o.userData; if (!u.boxNpc) return; const t = u.boxTag || (u.boxTag = makeTag(o, n.name)); t.position.y = u.headTop;
       let a = 0; if (zone(roomId(o)) === mine) a = inH ? (play ? 0 : 1) : Math.max(0, Math.min(1, (18 * K - t.getWorldPosition(V).distanceTo(b.C.position)) / (4 * K))); t.material.opacity = a; t.visible = a > .01; });
     /* 내 캐릭터: 옷을 갈아입으면(몸이 바뀌면) 머리 높이를 다시 잼. 게임 말풍선이 읽는 headTop 이 없어 2.1m 로 떠 있었음 */
-    const g = me.children[0], u = me.userData; if (g && g.isGroup && u.topOf !== g.uuid && g.children.length) { const y = topY(g); if (isFinite(y)) { u.topOf = g.uuid; u.headTop = y - me.position.y + .005; } }
+    const g = me.children[0], u = me.userData, ss = b.sitState && b.sitState(), key = g && g.uuid + (ss ? (ss.k > .97 ? 's' : 'm' + Math.round(ss.k * 6)) : ''); /* 앉으면 몸이 낮아지므로 다시 잼(12/24 11:20 이름표가 떠 있던 것) */ if (g && g.isGroup && u.topOf !== key && g.children.length) { const y = topY(g); if (isFinite(y)) { u.topOf = key; u.headTop = y - me.position.y + .005; } }
     if (u.headTop) { const t = u.boxTag && u.boxTag.parent === me ? u.boxTag : (u.boxTag = makeTag(me, u.displayName || '', true)); t.position.y = u.headTop; W.qa100Tag(); } }
   W.qa100Tag = () => { const t = W.me && W.me.userData.boxTag; if (!t) return; const nm = W.me.userData.displayName || ''; let em = ''; try { em = SNACKW.items.map(k => IT[k][0]).join('') || (EAT && !EAT.cancel ? IT[EAT.it.k][0] : ''); } catch (e) {} t.userData.npText = em ? nm + ' ' + em : nm; }; /* 게임과 같음: 먹는 동안 이름 옆에 간식 */
 

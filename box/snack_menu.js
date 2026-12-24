@@ -20,9 +20,10 @@
   MENU.shop.splice(0);
   const FOOD = ['crokm', 'cake', 'croi', 'liegeois'],
     /* 12/24 02:14 · 03:09 서인님 간식 최종안(노션 간식 테이블): 매점에서 뺀 3종 · 로비 카페의 뱅 쇼와 클럽의 와인 · 치즈는 루프탑 라운지로 · 상영관 간식(에스키모 노르 등)은 안내원만. 이름표는 남겨 두어 이미 가방에 있는 것은 그대로 먹을 수 있다 */
-    OFF = new Set(['esquimau', 'caramel_sel', 'sirop']), LOUNGE = ['wine', 'wwine', 'vinchaud', 'cheese'];
+    OFF = new Set(['esquimau', 'caramel_sel', 'sirop']), LOUNGE = ['wine', 'wwine', 'vinchaud', 'cheese'],
+    CAFE = new Set(['sable', 'citron_presse']); /* 12/24 11:20 서인님: 사블레 · 마들렌과 생레몬 워터는 매점 → 카페 */
   MENU.cafe.splice(0, MENU.cafe.length, ...MENU.cafe.filter(k => !LOUNGE.includes(k)));
-  NEW.forEach(([k, name, desc, em]) => { IT[k] = [em, name]; W.QA115_DESC[k] = desc; W.QA287SNACK[k] = 'models/snacks/' + k + '.webp'; if (!OFF.has(k)) MENU.shop.push(k); });
+  NEW.forEach(([k, name, desc, em]) => { IT[k] = [em, name]; W.QA115_DESC[k] = desc; W.QA287SNACK[k] = 'models/snacks/' + k + '.webp'; if (!OFF.has(k)) (CAFE.has(k) ? MENU.cafe : MENU.shop).push(k); });
   W.qa115Thumb = k => W.QA287SNACK[k] || '';
 
   /* 새 간식은 원래 게임이 모르는 이름이라, 게임과 함께 쓰는 가방 기록(aic.heldLocal · 계정 저장)에는 넣지 않고 따로 저장한다 */

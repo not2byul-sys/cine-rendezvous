@@ -45,6 +45,7 @@
 <script src="models/cafe/glass.js"></script>
 <script src="models/phone/phone_booth.js"></script>
 <script src="salon_deco.js"></script>
+<script src="member_modal.js"></script>
 <script src="raw_rooms.js"></script>
 <script>
 /* 12/22 서인님 B안 — /box/ 새로 작성
@@ -726,7 +727,13 @@ drawAnchors();
 /* ---------- 문: 문짝 열림(다가가면 1.45rad, 초당 5배로 따라감) · 순간이동 문 ---------- */
 const DOORS = W.doors.map(d => { const room = ROOM[d.rooms[0]], y0 = room.floor, g = new THREE.Group(); g.position.set(d.axis === 'x' ? d.at : d.c, y0 + d.h / 2, d.axis === 'x' ? d.c : d.at); if (d.axis === 'x') g.rotation.y = Math.PI / 2; S.add(g);
   const leaf = (w, hx, dir) => { const p = new THREE.Group(); p.position.x = hx; const geo = new THREE.BoxGeometry(w, d.h, .05), m = new THREE.Mesh(geo, MAT); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), LINE)); m.position.x = dir * w / 2; m.userData.info = { name: d.id, w: d.w, h: d.h, d: .05 }; p.add(m); g.add(p); return p };
-  const ls = d.leaves === 1 ? [leaf(d.w, -d.w / 2, 1)] : [leaf(d.w / 2, -d.w / 2, 1), leaf(d.w / 2, d.w / 2, -1)]; return { d, g, ls, sec: 0, side: 1, y0 } });
+  const ls = d.leaves === 1 ? [leaf(d.w, -d.w / 2, 1)] : [leaf(d.w / 2, -d.w / 2, 1), leaf(d.w / 2, d.w / 2, -1)]; return { d, g, ls, sec: 0, leaf: 0, want: 0, far: 0, was: 0, side: 1, y0 } });
+/* 12/24 11:25 서인님 「모든 문은 자동으로 열리면 안되고 터치하면 열려야해」: want = 눌러서 열린 상태(책장 문은 1 책장 비킴 · 2 나무문 열림). 닫힌 문은 길을 막음. 멀어지면 다시 닫힘 */
+DOORS.forEach(D => { const d = D.d, X = d.axis === 'x'; D.col = { kind: 'box', x: X ? d.at : d.c, z: X ? d.c : d.at, w: X ? .16 : d.w, d: X ? d.w : .16, y0: D.y0, y1: D.y0 + d.h, rot: 0, id: 'col_' + d.id }; COL.push(D.col) });
+let rdvOpen = false; rdvFront.setOpen(false);
+const openDoor = D => { const id = D.d.id, two = id === 'door_lobby_club'; if (id === 'door_balcony_lounge') { goal = null; path = []; DEST = null; boxMember.show(); return false } /* 3층 = 에투알 회원(피그마 08 · Membership) */
+  const h = /^portal_hall(\d)_in$/.exec(D.d.portal || ''); if (h && window.boxHallPass && !window.boxFree && !boxHallPass(+h[1])) return true; /* 티켓이 없거나 닫힌 관: 문은 그대로, 앞까지 가면 안내 */
+  if (two && window.boxClubLocked && D.want && boxClubLocked()) return false; D.want = two ? Math.min(2, D.want + 1) : 1; D.far = 0; D.was = 0; return true };
 
 // Auditorium entrances only. Each texture uses the original 1024px photograph.
 {
@@ -910,9 +917,13 @@ function frame(dt) {
     if (!goal && DEST && Math.hypot(DEST.x - pos.x, DEST.z - pos.z) < .45) { DEST = null; replanN = 0; if (SEATGO) { const a = SEATGO; SEATGO = null; sitDown(a) } }
     const g = ground(pos.x, pos.y, pos.z); if (g > -Infinity) pos.y = g > pos.y ? g : Math.max(g, pos.y - 9 * dt);
     if (cool <= 0) for (const w of WELLS) if (Math.abs(pos.y - w.y) < .6 && pos.x > w.v.x1 - .3 && pos.x < w.v.x1 + .15 && pos.z > w.v.z0 && pos.z < w.cz - .1) { climb(w, false); break }
-    cool -= dt; if (cool <= 0) for (const D of DOORS) { const d = D.d; if (!d.portal || Math.abs(pos.y - D.y0) > 1) continue; const along = d.axis === 'x' ? pos.z : pos.x, across = d.axis === 'x' ? pos.x : pos.z; if (Math.abs(along - d.c) < d.w / 2 && Math.abs(across - d.at) < .45) { if (d.id === 'door_lobby_club' && window.boxClubLocked && boxClubLocked()) { cool = 2; break } /* 초대장 없으면 못 들어감(기본 꺼짐, game_quest.js) */ portalGo(d.portal); break } }
+    cool -= dt; if (cool <= 0) for (const D of DOORS) { const d = D.d; if (!d.portal || Math.abs(pos.y - D.y0) > 1) continue; const along = d.axis === 'x' ? pos.z : pos.x, across = d.axis === 'x' ? pos.x : pos.z; if (Math.abs(along - d.c) < d.w / 2 && Math.abs(across - d.at) < .45) { if (D.leaf < .55) { const h = /^portal_hall(\d)_in$/.exec(d.portal); if (!h || !window.boxHallPass || window.boxFree || boxHallPass(+h[1])) continue /* 닫힌 문 = 눌러야 열림 */ } D.want = 0; portalGo(d.portal); break } }
   }
-  DOORS.forEach(D => { const near = Math.abs(pos.y - D.y0) < 1.5 && Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) < 2.3 ? 1 : 0; if (near && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 } D.sec += (near - D.sec) * Math.min(1, dt * 5); const a = D.sec * 1.45 * D.side; D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a; if (D.slide) D.slide(D.sec) });
+  DOORS.forEach(D => { const m = Math.abs(pos.y - D.y0) < 1.5 ? Math.hypot(pos.x - D.g.position.x, pos.z - D.g.position.z) : 99;
+    if (D.want) { if (m < 2.6) { D.was = 1; D.far = 0 } else D.far += dt; if (D.far > (D.was ? .9 : 14)) D.want = 0 }
+    if (D.want && D.sec < .02) { const v = new THREE.Vector3(pos.x - D.g.position.x, 0, pos.z - D.g.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -D.g.rotation.y); D.side = v.z > 0 ? 1 : -1 }
+    const two = D.d.id === 'door_lobby_club'; D.sec += ((D.want ? 1 : 0) - D.sec) * Math.min(1, dt * 5); D.leaf = two ? D.leaf + ((D.want > 1 ? 1 : 0) - D.leaf) * Math.min(1, dt * 5) : D.sec; D.col.y0 = D.leaf > .55 ? 1e6 : D.y0;
+    const a = D.sec * 1.45 * D.side; if (!two) { D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a } if (D.slide) D.slide(D.sec, D.leaf) });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
   WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
   if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam() }
@@ -934,8 +945,8 @@ R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) di
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); let h = seen(rc.intersectObjects(pickables(), false))[0];
-  /* 아지트 · 영사실 문은 다가가면 투명 문짝이 열려 비켜나므로, 문 구멍 자리를 눌러도 문을 누른 것으로 침(12/24 09:17) */
-  for (const D of DOORS) { const d = D.d; if (!d.portal || !/^(club|booth)$/.test(d.rooms[0]) || Math.abs(pos.y - D.y0) > 1) continue; const o = rc.ray.origin, v = rc.ray.direction, X = d.axis === 'x', t = (d.at - (X ? o.x : o.z)) / (X ? v.x : v.z); if (!(t > 0) || t > 14 || (h && h.distance < t - .35)) continue; const q = o.clone().addScaledVector(v, t); if (Math.abs((X ? q.z : q.x) - d.c) < d.w / 2 && q.y > D.y0 && q.y < D.y0 + d.h) { h = { object: D.ls[0].children[0], point: q, distance: t }; break } }
+  /* 문 구멍 자리를 누르면 문을 누른 것으로 침(책장 · 유리 · 비켜난 문짝 포함). 열린 두 방 사이 문은 건너편 바닥을 누를 수 있게 제외 */
+  for (const D of DOORS) { const d = D.d; if (/^hall/.test(d.rooms[0]) || Math.abs(pos.y - D.y0) > 1 || (!d.portal && D.sec > .5)) continue; const o = rc.ray.origin, v = rc.ray.direction, X = d.axis === 'x', t = (d.at - (X ? o.x : o.z)) / (X ? v.x : v.z); if (!(t > 0) || t > 16 || (h && h.distance < t - .5)) continue; const q = o.clone().addScaledVector(v, t); if (Math.abs((X ? q.z : q.x) - d.c) < d.w / 2 && q.y > D.y0 && q.y < D.y0 + d.h) { h = { object: D.ls[0].children[0], point: q, distance: t }; break } }
   if (!h) return;
   { const bi = ITEMS.find(i => i.m === h.object); if (!SIT && bi && /^(bar_snack|bar_cafe|booth_ticket)$/.test(bi.p.kind) && window.boxTalk) { /* 카운터 안쪽 직원의 몸을 누르면 카운터보다 직원이 먼저(팝오버) */
       const st = NPCS.find(n => n.staff && rc.intersectObject(n.obj, true).some(x => x.distance < h.distance + 3 && x.object.isMesh)); if (st) { window.boxTalk(st); return } } }
@@ -948,8 +959,9 @@ function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) ret
   { const am = AMESH.indexOf(h.object), sa = am >= 0 && ANCH[am] && ANCH[am].base.startsWith('seat_') ? ANCH[am] : null, si = !sa && ITEMS.find(i => i.m === h.object && seatsOf(i).length);
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
   { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
-  const it = ITEMS.find(i => i.m === h.object); if (it && !it.c.stair) return; SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
+  const it = ITEMS.find(i => i.m === h.object); if (it && it.p.kind === 'entrance_main') { rdvOpen = !rdvOpen; rdvFront.setOpen(rdvOpen); return } /* 정문도 누르면 열리고 다시 누르면 닫힘 */ if (it && !it.c.stair) return; SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
   const door = DOORS.find(D => D.ls.some(l => { for (let x = h.object; x; x = x.parent) if (x === l) return true; return false })); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
+  if (door) { if (!openDoor(door)) return; if (door.d.id === 'door_lobby_club' && door.want < 2) { g.x += .95 } /* 책장만 비킴 → 문 앞까지 */ else if (!door.d.portal) { const X = door.d.axis === 'x', s = Math.sign((X ? pos.x : pos.z) - door.d.at) || 1; X ? g.x -= s * .9 : g.z -= s * .9 } }
   /* 12/22 22:17 서인님 「계단을 터치하면 한번에 올라가게」: 계단 면 · 옆벽 · 난간을 누르면 누른 자리 대신 계단 반대쪽 끝 너머(0.8m)까지 한 번에 걸어감. 아래층에 있으면 위로, 위층에 있으면 아래로 */
   const sid = (h.object.userData.info || {}).stair, st = sid && W.stairs.find(s => s.id === sid);
   if (st) g = stairGoal(st);
@@ -989,7 +1001,7 @@ const TONE = {};
 const tone = (k, o) => o.traverse(m => { const t = m.isMesh && TONE[k] && TONE[k][m.material.name]; if (t) m.material.color.setRGB(...t) });
 MODELS.filter(k => CAT[k]).forEach(k => Promise.resolve().then(() => { GL.load(CAT[k].model, gl => { gameLook(gl.scene); tone(k, gl.scene); applyGlass(gl.scene); const cat = CAT[k], { fix, sc, size } = fitGLB(gl.scene, cat);
   if (cat.struct) { swapStruct(k, fix, cat); el.innerHTML += `<div>✓ ${k}.glb 구조물 교체 · 자동 배율 ${sc.toFixed(3)} · 결과 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (목표 ${cat.w} × ${cat.h} × ${cat.d})</div>`; return }
-  ITEMS.filter(i => i.p.kind === k).forEach(i => { const m = fix.clone(); m.position.set(i.p.x, itemY(i.p), i.p.z); m.rotation.y = i.p.rot || 0; S.add(m); i.ext = m; i.m.material = clearBox(); /* 투명 상자가 깊이를 남기면 그 뒤의 유리가 안 그려짐 */ i.m.children[0].visible = false });
+  ITEMS.filter(i => i.p.kind === k).forEach(i => { const m = fix.clone(); m.position.set(i.p.x, itemY(i.p), i.p.z); m.rotation.y = i.p.rot || 0; S.add(m); i.ext = m; if (k === 'phone_booth') m.traverse(o => { const q = o.isMesh && o.material, t = q && { booth_bake: [.96, .95, 1.0], booth_photo: [.82, .78, .8] }[q.name]; if (t && !q.userData.tone) { q.userData.tone = 1; q.color.setRGB(...t.map(v => Math.pow(v, 2.2))) } }); /* 12/24 11:20: 받은 원본 그림의 나무색에 맞춤 */ i.m.material = clearBox(); /* 투명 상자가 깊이를 남기면 그 뒤의 유리가 안 그려짐 */ i.m.children[0].visible = false });
   }, undefined, () => console.error(k + '.glb 파일을 읽지 못함')) }));
 window.__fitGLB = fitGLB;
 
@@ -997,7 +1009,7 @@ window.__fitGLB = fitGLB;
    파일이 있으면 media/models/*.glb 를 그대로, 코드로만 그리는 것은 게임에서 뽑은 models/game/props.json. turn = 원본 앞을 박스 앞(−Z)으로 돌리는 값
    models/index.json 에 같은 종류의 GLB(Tripo 등)가 오면 그쪽이 우선 ---------- */
 const PI = Math.PI, SWAP = {
-  booth_ticket: { glb: 'billetterie_v2', turn: PI }, tree_xmas: { prop: 'tree_xmas', file: 'tree', turn: PI / 2 }, sofa_round: { glb: 'borne', turn: 0 },
+  booth_ticket: { glb: 'billetterie_v2', turn: PI }, tree_xmas: { prop: 'tree_xmas', file: 'tree', turn: PI / 2 }, tree_mini: { prop: 'tree_xmas', file: 'tree', turn: PI / 2 }, chandelier_salon: { glb: 'chandelier', turn: 0, mount: 'ceil' }, sofa_round: { glb: 'borne', turn: 0 },
   wall_lamp: { glb: 'sconce', turn: PI, mount: 'wall' }, chandelier: { glb: 'chandelier', turn: 0, mount: 'ceil' }, chandelier_big: { glb: 'chandelier', turn: 0, mount: 'ceil' },
   /* 12/24 08:15 서인님이 보낸 카페 의자 · 원탁 · 로비 소파 */
   sofa_chester3: { glb: 'box/models/lobby/sofa_chairman', turn: PI }, sofa_arm_red: { glb: 'box/models/lobby/armchair_red', turn: PI }, armchair_set: { glb: 'box/models/lobby/armchair_green', turn: PI }, phone_booth: { prop: 'phone_booth', turn: PI / 2 },
@@ -1034,8 +1046,8 @@ const lampGlow = (() => { const cv = document.createElement('canvas'); cv.width 
     g.setIndex(off.concat(on)); g.clearGroups(); g.addGroup(0, off.length, 0); g.addGroup(off.length, on.length, 1); const k = m.material.clone(); k.emissive.setRGB(.46, .34, .2); k.emissiveMap = k.map; m.material = [m.material, k] });
   return (kind, g, m, c, size, real) => { if (kind === 'wall_lamp') { warm(m); const z = c.d / 2, y = size.y * .2; for (const s of [-1, 1]) ball(g, .85, s * size.x * .36, y, z - size.z * .62); pool(g, wall, 2.5, 2.7, 0, y + .15, z - .012, 0, Math.PI) }
     else if (kind === 'floor_lamp') { shade(m); const y = -c.h / 2 + size.y * .83; ball(g, 1.7, 0, y, 0); pool(g, floor, 2.6, 2.6, 0, -c.h / 2 + .03, 0, -Math.PI / 2, 0); pool(g, wall, 2.6, 2.6, 0, y, c.d / 2 + .02, 0, Math.PI); if (real) { const L = new THREE.PointLight(0xffc27a, .28, 4.6, 1.6); L.position.y = y - .1; g.add(L) } } } })();
-const SALON_USE = /^(sofa_chester3|chair_lounge|floor_lamp|plant_large|plant_small|wall_lamp)$/, SALON_AS = { sofa_chester1: 'sofa_arm_red', chandelier_salon: 'chandelier' };
-DRESS = it => { if (it.swap) return; const k0 = it.p.kind, t = it.p.room === 'lobby' ? TPL[k0] : it.p.room === 'salon' ? TPL[SALON_AS[k0] || (SALON_USE.test(k0) ? k0 : '')] : null; if (!t) return; const c = it.c, g = new THREE.Group(), m = t.fix.clone(); g.add(m); let size = t.size;
+const SALON_USE = /^(sofa_chester3|chair_lounge|floor_lamp|plant_large|plant_small|wall_lamp|chandelier_salon|chair_thonet|table_cafe|tree_mini)$/, SALON_AS = { sofa_chester1: 'sofa_arm_red' };
+DRESS = it => { if (it.swap) return; const k0 = it.p.kind, t = it.p.room === 'lobby' ? TPL[k0] : /^(salon|balcony)$/.test(it.p.room) ? TPL[SALON_AS[k0] || (SALON_USE.test(k0) ? k0 : '')] : null; if (!t) return; const c = it.c, g = new THREE.Group(), m = t.fix.clone(); g.add(m); let size = t.size;
   if (t.def.mount === 'ceil') { /* 윗끝 = 박스 윗끝(천장 9.0m), 남는 높이는 게임과 같은 봉(체인)으로 이어 붙임 */
     const L = c.h - size.y; m.position.y = c.h / 2 - L - size.y; if (L > .01) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, L, 6), new THREE.MeshPhongMaterial({ color: 0xb8904a, shininess: 40 })); rod.position.y = c.h / 2 - L / 2; g.add(rod) } }
   else if (t.def.mount === 'wall') m.position.set(0, -size.y / 2, c.d / 2 - size.z / 2); /* 뒷면 = 벽면 */
@@ -1046,6 +1058,7 @@ DRESS = it => { if (it.swap) return; const k0 = it.p.kind, t = it.p.room === 'lo
 const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
     const src = def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
+    if (def.prop === 'tree_xmas') src.traverse(m => { if (m.name === 'tree_star' && m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(0xb98a3e); m.material.emissive.setHex(0x4a3212) } }); /* 12/24 11:20 서인님 「별만 비정상적으로 노랗다」 → 금색 방울과 같은 색 */
     let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...def.fit, rotY: def.turn });
     if (def.stretch) { const g = new THREE.Group(); g.add(fix); g.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); fix = g; size = new THREE.Vector3(c.w, c.h, c.d) } /* 너비 · 깊이 · 높이를 각각 상자에 맞춤(바닥 가운데 기준) */
     TPL[k] = { fix, size, def }; INFO[k] = { file: def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
@@ -1080,19 +1093,22 @@ new THREE.TextureLoader().load(lobbyFinish, tx => { if(verticalLobby)tx.wrapT=TH
   foyerLighting(mat,false); rdvFront.dressFront(mat,T,V);
   (groups.wall || []).forEach(m => { const id = m.userData.info.room; if (id !== 'lobby' && id !== 'balcony') return; const { w, h, d } = m.userData.info, base = ROOM[id].floor, lo = m.position.y - h / 2, cut = base + WH, split = cut > lo + .01 && cut < lo + h - .01;
     const g = new THREE.BoxGeometry(w, h, d, 1, split ? 2 : 1, 1), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
+    if (id === 'lobby') for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) + m.position.y - 4.5) < .01 && p.getY(i) > 0) p.setY(i, p.getY(i) - .05);
     if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) + m.position.y - base, along = Math.abs(n.getX(i)) > .5 ? p.getZ(i) + m.position.z : p.getX(i) + m.position.x; uv.setXY(i, along / T, verticalLobby ? (y+base)/2.4 : y <= WH + 1e-4 ? Math.max(0, y) / WH * V : .34 + Math.min(1, (y - WH) / 7.8) * .64) }
     m.geometry = g; m.material = mat; m.children.forEach(c => c.visible = false) }) });
 /* 12/24 09:09 서인님: 살롱 바닥 = 올리브 카펫, 벽 = 살롱 입구(로비)와 같은 나무벽. 한 장 = 바닥 3.6m · 벽 2.4m, 이음새가 안 보이게 번갈아 뒤집음 */
 const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM.salon.rect[1] - .1, 3.9, ROOM.salon.rect[3] - .1];
 (groups.ceiling || []).filter(m => m.userData.info.room === 'salon').forEach(m => roomShade(m.material, SALO, SALH));
-(groups.floor || []).filter(m => m.userData.info.room === 'balcony').forEach(m => roomShade(m.material)); (groups.railing || []).filter(m => m.userData.info.room === 'balcony').forEach(m => { m.material = roomShade(m.material.clone()) });
-{ const skin = (file, grp, T, em, uvOf) => new THREE.TextureLoader().load(file, tx => { tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-    const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: em }); roomShade(mat, SALO, SALH);
-    (groups[grp] || []).filter(m => m.userData.info.room === 'salon').forEach(m => { const p = m.geometry.attributes.position, uv = m.geometry.attributes.uv, n = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++) uv.setXY(i, ...uvOf(p.getX(i) + m.position.x, p.getY(i) + m.position.y, p.getZ(i) + m.position.z, Math.abs(n.getX(i)) > .5).map(v => v / T)); uv.needsUpdate = true; m.material = mat; m.children.forEach(c => c.visible = false) }) });
-  skin('models/tex/salon_carpet_olive.webp', 'floor', 3.6, .1, (x, y, z) => [x, z]); skin(walnutSource, 'wall', 2.4, .19, (x, y, z, side) => [side ? z : x, y]) }
+
+{ const skin = (file, grp, T, em, uvOf, room = 'salon') => new THREE.TextureLoader().load(file, tx => { const bal = room === 'balcony'; tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+    const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: em }); bal ? roomShade(mat) : roomShade(mat, SALO, SALH);
+    (groups[grp] || []).filter(m => m.userData.info.room === room).forEach(m => { const p = m.geometry.attributes.position, uv = m.geometry.attributes.uv, n = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++) uv.setXY(i, ...uvOf(p.getX(i) + m.position.x, p.getY(i) + m.position.y, p.getZ(i) + m.position.z, Math.abs(n.getX(i)) > .5).map(v => v / T)); uv.needsUpdate = true; m.material = mat; m.children.forEach(c => c.visible = false) }) });
+  skin('models/tex/salon_carpet_olive.webp', 'floor', 3.6, .1, (x, y, z) => [x, z]); skin(walnutSource, 'wall', 2.4, .19, (x, y, z, side) => [side ? z : x, y]);
+  skin('models/tex/balcony_carpet_burgundy.webp', 'floor', 1.8, .1, (x, y, z) => [x, z], 'balcony') /* 12/24 11:23 서인님: 2층 = 버건디 카펫 */ }
 /* 12/24 10:06 서인님: 소파 뒤 액자 3개. 액자(호두나무 테 + 흰 여백지) 모양은 보내 주신 액자 그림 그대로 셋 다 같게, 그림만 다름. 앞 = -Z */
-{ const POSTER = { poster_424: 'about', poster_422: 'cleo', poster_420: 'cahiers' }, TL = new THREE.TextureLoader(), T = n => { const t = TL.load(`models/posters/${n}.webp`); t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t };
+{ const G0 = '../qa95_assets/img-', POSTER = { poster_424: 'about', poster_422: 'cleo', poster_420: 'cahiers',
+    /* 2층 뒷벽 · 2층 높이 옆벽 = 원래 게임의 그림(WALLIMG 01~04 · 11 · 12, 앨리스의 저녁) */ poster_047: G0 + 'bad9bd6fab.jpg', poster_048: G0 + '79c715dd6c.jpg', poster_049: G0 + '6fc6a01dc2.jpg', poster_050: G0 + '34c725eca2.jpg', poster_073: G0 + '331aca9a96.jpg', poster_074: G0 + '957fc909fc.jpg', poster_big_415: '../media/alice-dinner-poster.webp', poster_big_075: G0 + '88344f82dd.jpg', poster_big_416: '../media/film-posters/M001.jpg' }, TL = new THREE.TextureLoader(), T = n => { const t = TL.load(n.includes('/') ? n : `models/posters/${n}.webp`); t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t };
   const lam = (map, color, k) => new THREE.MeshLambertMaterial({ map, color, emissive: map ? 0xffffff : color, emissiveMap: map, emissiveIntensity: k }), wt = T('frame'); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; const wood = lam(wt, 0xffffff, .12), mat = lam(null, 0xf1f0ec, .2), line = new THREE.MeshLambertMaterial({ color: 0xb9b6ae });
   ITEMS.filter(i => POSTER[i.p.id]).forEach(i => { const { w, h, d } = i.c, F = .036, g = new THREE.Group(), z0 = d / 2;
     /* 테 네 변: 모서리를 45°로 맞댄 사다리꼴 막대 */
@@ -1101,6 +1117,10 @@ const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM
     const back = new THREE.Mesh(new THREE.PlaneGeometry(w - F, h - F), mat), pic = (W, H, m, z) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); o.position.z = z; g.add(o); return o }; back.position.z = d / 2 - .016; g.add(back); g.rotation.y = Math.PI;
     const tx = T(POSTER[i.p.id]), put = () => { const r = tx.image.width / tx.image.height, AW = w - 2 * F - .115, AH = h - 2 * F - .115, W = Math.min(AW, AH * r), H = W / r; pic(W + .006, H + .006, line, d / 2 - .0145); pic(W, H, lam(tx, 0xffffff, .2), d / 2 - .013); tag(g, i.m.userData.info, i.m) }; const wait = setInterval(() => { if (tx.image && tx.image.width) { clearInterval(wait); put() } }, 60);
     tag(g, i.m.userData.info, i.m); i.m.add(g); i.m.material = clearBox(); i.m.children[0].visible = false }) }
+/* 12/24 11:23 서인님 「없는거면 테스트배포 버전에서 가져와서」: 2층 난간 · 계단 = 게임의 balcony_rail.glb · stair.glb 를 박스 크기에 맞춤. 충돌 · 걷기 · 누르기는 원래 상자 그대로(투명) */
+{ const fit = (n, from, to) => loadGlb(n).then(src => { const g = new THREE.Group(), m = src.clone(true), k = i => (to[i][1] - to[i][0]) / (from[i][1] - from[i][0]); g.add(m); g.scale.set(k(0), k(1), k(2)); g.position.set(to[0][0] - from[0][0] * k(0), to[1][0] - from[1][0] * k(1), to[2][0] - from[2][0] * k(2)); const done = new Set(); g.traverse(o => { o.userData.deco = true; if (o.isMesh) [].concat(o.material).forEach(x => { if (!done.has(x)) { done.add(x); roomShade(x); x.needsUpdate = true } }) }); S.add(g); return g });
+  fit('balcony_rail', [[-8.81, 6.85], [4.2, 5.22], [1.89, 2.07]], [[-10.1375, 7.8875], [4.5, 5.6], [4.79, 4.97]]).then(() => (groups.railing || []).filter(m => m.userData.info.room === 'balcony').forEach(m => { m.material = clearBox(); m.children.forEach(c => c.visible = false) }));
+  const st = W.stairs[0]; fit('stair', [[6.3, 8.8], [0, 4.2], [1.93, 5.88]], [[st.x0 - .1, st.x1 + .05], [0, 4.5], [1.75, 5.25]]).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
 /* 살롱: 3D 가 없는 물건은 코드로 대강(salon_deco.js) */
 { const deco = boxSalonDeco({ tag, clearBox, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); ITEMS.forEach(deco) }
 /* 12/24 11:03 서인님이 준 문 그림: 2층 → 3층 양문, 계단 옆 기록실(검은 문), 책장 뒤 지하로 내려가는 나무문. 문짝 · 문틀을 그 그림으로 */
@@ -1117,7 +1137,7 @@ const SALO = [ROOM.salon.rect[0] + .1, 0, ROOM.salon.rect[2] + .1], SALH = [ROOM
     const pan = (pw, ph, x, y) => { const o = face(g, pw, ph, wall, x, y, -.02), p = o.geometry.attributes.position, uv = o.geometry.attributes.uv; for (let k = 0; k < p.count; k++) uv.setXY(k, (D.d.c - p.getX(k) - x) / 2.4, (p.getY(k) + y + h / 2) / 2.4) }, sw = (w - lw) / 2; pan(sw, h, -(lw + sw) / 2, 0); pan(sw, h, (lw + sw) / 2, 0); pan(lw, h - lh, 0, h / 2 - (h - lh) / 2);
     const dark = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, .9), new THREE.MeshBasicMaterial({ color: 0x050403, side: THREE.BackSide })); dark.position.set(0, y0 + lh / 2, -.475); g.add(dark); const fr = new THREE.Group(); frame(fr, lw, lh, f, 'door_wood', 1, .0); fr.position.y = y0 + lh / 2; g.add(fr);
     const pv = new THREE.Group(), leaf = new THREE.Group(); pv.position.set(-lw / 2, y0 + lh / 2, -.03); leaf.position.x = lw / 2; slabOf(leaf, lw - .006, lh - .006, .04, 0, 0, 0); face(leaf, lw - .006, lh - .006, mk('door_wood_leaf'), 0, 0, .0215); pv.add(leaf); g.add(pv); D.g.add(g); g.traverse(o => { if (o.isMesh) o.userData = inf(D) });
-    shelfGot.then(() => { const s0 = D.slide; D.slide = k => { s0(k); pv.rotation.y = Math.max(0, (k - .72) / .28) * 1.15 } }) } }
+    shelfGot.then(() => { const s0 = D.slide; D.slide = (k, leafK) => { s0(k); pv.rotation.y = (leafK || 0) * 1.15 } }) } }
 /* 벽에 붙은 것(벽등 · 액자 · 간판 · 시계 · 게시판 · 기록실 문) 뒤로 번지는 부드러운 그림자. 물건에 붙어 있어 옮기면 따라감 */
 { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), im = x.createImageData(128, 128), e = v => { const t = Math.min(1, Math.max(0, (1 - Math.abs(v)) / .42)); return t * t * (3 - 2 * t) }; for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) im.data[(j * 128 + i) * 4 + 3] = 255 * e((i - 63.5) / 63.5) * e((j - 63.5) / 63.5); x.putImageData(im, 0, 0);
   const map = new THREE.CanvasTexture(cv), geo = new THREE.PlaneGeometry(1, 1), mk = o => new THREE.MeshBasicMaterial({ map, color: 0x160a05, transparent: true, opacity: o, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), soft = mk(.46), faint = mk(.34);
@@ -1203,7 +1223,7 @@ const HIP = .45 * CH;
 function goSit(a) { if (!a) return; if (TAKEN.has(a.name)) return; if (SIT) standUp(); const s = seatStand(a); path = findPath(pos, s, false); goal = path.length ? path.shift() : null; DEST = s; DEST_NEAR = false; replanN = 0; SEATGO = a;
   if (!goal && Math.hypot(s.x - pos.x, s.z - pos.z) > .45) { SEATGO = null; DEST = null } else tapMark(s) }
 /* 소파에 앉기 = 게임 sit() 식: 엉덩이 = 쿠션 윗면 - .45×키비율 + .012, 앞끝이 멀면 (앞끝 - .30×키비율)만큼 앞으로. 쿠션 높이 · 앞끝은 교체한 모델을 위에서 광선으로 잼 */
-function sofaSeat(a, sc) { if (!/^(sofa_|armchair_|chair_thonet)/.test(a.of.p.kind) || !TPL[a.of.p.kind] || !/^(lobby|salon)$/.test(a.of.p.room)) return null; const yaw = a.face + Math.PI, fx = Math.sin(yaw), fz = Math.cos(yaw), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), floor = roomOf(a.of.p).floor;
+function sofaSeat(a, sc) { if (!/^(sofa_|armchair_|chair_thonet)/.test(a.of.p.kind) || !TPL[a.of.p.kind] || !/^(lobby|salon|balcony)$/.test(a.of.p.room)) return null; const yaw = a.face + Math.PI, fx = Math.sin(yaw), fz = Math.cos(yaw), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), floor = roomOf(a.of.p).floor;
   a.of.m.updateMatrixWorld(true); const top = d => { ray.set(new THREE.Vector3(a.x + fx * d, floor + .75, a.z + fz * d), down); const h = ray.intersectObjects(a.of.m.children, true).find(h => h.object.isMesh && h.object.visible); return h ? h.point.y - floor : 0 };
   const height = top(0); if (height < .2) return null; let front = 0; while (front < .6 && top(front + .02) > height - .08) front += .02;
   const f = Math.max(0, front - .30 * sc); return { x: a.x + fx * f, y: floor + height - .45 * sc + .012, z: a.z + fz * f, height, front } }
@@ -1265,7 +1285,7 @@ function meAnim(dt) { if (!ME) return; const d = Math.hypot(pos.x - ME.last.x, p
   if (d > 1e-4 && d < .5 && !SIT) { ME.blend = Math.min(1, ME.blend + dt * 5); ME.stride += d / ME.s * (6 / 3.4) } else ME.blend = Math.max(0, ME.blend - dt * 8);
   const sw = Math.sin(ME.stride) * .45 * ME.blend; ME.legs[0].rotation.x = sw; ME.legs[1].rotation.x = -sw; ME.arms[0].rotation.x = -sw * .7; ME.arms[1].rotation.x = sw * .7 }
 
-window.__box = { S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, seatStand, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
+window.__box = { DS: DOORS, S, R, C, P, KS, hasMe: () => !!ME, inHall: () => !!hallRoom(), climbing: () => !!CLIMB, sitState: () => SIT && { seat: SIT.a.name, k: +SIT.k.toFixed(2), dir: SIT.dir }, cam3: () => ({ pitch: +pitch.toFixed(3), dist: +dist.toFixed(3), yaw: +yaw.toFixed(3) }), goSit, seatsOf, standUp, TAKEN, reseat: a => { const s = seatStand(a); SIT = null; pos.set(s.x, pos.y, s.z); sitDown(a); SIT.k = 1 }, NPCS, isFading: () => FADING, portalGo, scr: v => { const p = new THREE.Vector3(v.x, v.y, v.z).project(C); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight] }, freeAt: (x, y, z) => Math.abs(ground(x, y, z) - y) < .3 && !blockedBy(COL, x, y, z), cam: () => C.position.clone(), setCam: (y_, p_, d_) => { yaw = y_; pitch = p_; dist = d_ }, seatStand, roomAt, stairGoal: id => stairGoal(W.stairs.find(s => s.id === id)), pos, findPath, ground, anchorByName, ITEMS, COL, DOORS, CHECK_BAD, setGoal: (p, n) => { path = findPath(pos, p, n); goal = path.length ? path.shift() : null; return path.length + (goal ? 1 : 0) } };
 window.boxReady && boxReady(window.__box);
 // Soft contact shading for both levels of the lobby. No shadow-map pass.
 const lobbyShade=(()=>{

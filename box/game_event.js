@@ -56,7 +56,39 @@
     /* 박스는 매 프레임 그리기 직전에 낮·밤 조명 값을 다시 쓰므로, 점등식 시계(게임 qa13TreeTick)도 그리기 직전에 돌려야 어두워진 값이 화면에 남는다 */
     const hookR = () => { const b = B(); if (!b) return setTimeout(hookR, 200); const o = b.R.render.bind(b.R); b.R.render = function (...a) { frame(); return o(...a) } }; hookR(); }
 
-  /* 트리 누르기(index.html tap → boxAct) */
-  W.boxAct = (o, it) => { if (it && it.p.kind === 'tree_xmas') { W.boxTreeTap(); return true } return false };
-  { const mark = () => { const b = B(); if (!b || !b.ITEMS.length) return setTimeout(mark, 500); b.ITEMS.forEach(i => { if (i.p.kind === 'tree_xmas') i.m.userData.hit = true }) }; mark(); }
+  /* 8-3 경험 카드(발견): 게임 cine-discover 스크립트(game_parts_4.js · 그대로)의 발견 조건을 회색 공간 물건에 이어 준다.
+     D01 정문 열림 · D03/10/11 앉기 · D04/05 정문 창 · D06 트리 점등식 · D07 책장 · D12 바닥 카드 · D13 휴지통. (D02 열 번째 티켓 · D08 상영 중 에스키모는 다른 작업이 맡아 이번에는 뺌)
+     D09 에펠탑은 회색 공간 루프탑에 에펠탑 물건이 없어 연결하지 않음 */
+  const award = (id, ex) => { try { return W.cineDiscover && W.cineDiscover.award(id, ex) } catch (e) { console.error(e) } };
+  /* 걸어가서(도착하면) 실행: 게임 approachObject 와 같은 순서 */
+  W.boxGo = (x, z, fn) => { const b = B(); if (!b || !W.me) return; const d = Math.hypot(b.pos.x - x, b.pos.z - z);
+    if (d <= .8) { fn(); W.hudUpd(); return } W.walkTo(W.me, x, z); const t0 = performance.now(), w = setInterval(() => { if (W.boxMoving() && performance.now() - t0 < 12000) return; clearInterval(w); fn(); W.hudUpd() }, 100) };
+  const front = it => { const day = B().foyerDay.value >= .45; W.boxGo(it.p.x, it.p.z - 1.1, () => award(day ? 'D05' : 'D04')) }; /* 게임 창가 보기: 낮이면 D05, 저녁 · 밤이면 D04 */
+  const TAPK = { window_front: front,
+    bookcase_club: it => W.boxGo(it.p.x + (it.p.x > 495 ? 1.2 : 0), it.p.z, () => award('D07')), magazine_stand: it => W.boxGo(it.p.x + 1.1, it.p.z, () => award('D07')),
+    trash_bin: it => W.boxGo(it.p.x, it.p.z, () => { try { askTrash() } catch (e) { console.error(e) } }), trash_bin_raw: it => W.boxGo(it.p.x, it.p.z, () => { try { askTrash() } catch (e) { console.error(e) } }) };
+  W.boxAct = (o, it, pt) => {
+    if (!it) for (let x = o.parent; x && !it; x = x.parent) it = B().ITEMS.find(i => i.m === x && (TAPK[i.p.kind] || i.p.kind === 'tree_xmas')); /* 물건 안쪽 장식을 눌러도 그 물건 */
+    if (!it && pt && o.isMesh && !(o.userData && o.userData.act)) { const c = pt; let bd = .9; B().ITEMS.forEach(i => { if (!TAPK[i.p.kind] || Math.abs(i.m.position.y - c.y) > 2.5) return; const d = Math.hypot(i.m.position.x - c.x, i.m.position.z - c.z); if (d < bd) { bd = d; it = i } }) } /* 물건과 따로 놓인 모양(휴지통 등)을 눌러도 바로 옆 그 물건 */
+    if (it && it.p.kind === 'tree_xmas') { W.boxTreeTap(); return true }
+    if (it && TAPK[it.p.kind]) { TAPK[it.p.kind](it); return true }
+    const a = !it && o.userData && o.userData.act; if (a && a.pt && typeof a.fn === 'function' && o !== W.__treeHit) { W.boxGo(a.pt.x, a.pt.z, a.fn); return true } return false };
+  { const mark = () => { const b = B(); if (!b || !b.ITEMS.length) return setTimeout(mark, 500); b.ITEMS.forEach(i => { if (TAPK[i.p.kind] || i.p.kind === 'tree_xmas') i.m.userData.hit = true }) }; mark(); }
+  /* D01: 정문이 열리는 순간(게임 entryDoorPlay 호출 자리) */
+  W.entryDoorPlay = W.entryDoorPlay || (() => {});
+  /* 바닥 타로카드 자리는 게임과 따로 저장(게임 좌표로 정한 자리가 회색 공간 가구 속에 들어가지 않게) */
+  { const gi = Storage.prototype.getItem, si = Storage.prototype.setItem, k = x => x === 'aic.tarot' ? 'aic.tarot.box' : x; Storage.prototype.getItem = function (x) { return gi.call(this, k(x)) }; Storage.prototype.setItem = function (x, v) { return si.call(this, k(x), v) }; }
+  /* D03·D10·D11: 앉았을 때(게임 sit(me, 자리)) · 자리 정보는 방 · 좌표 · 소파 여부로 */
+  { let seat = null, door = false; const tick = () => { requestAnimationFrame(tick); const b = B(); if (!b || !W.me) return;
+      try { const ss = b.sitState(), key = ss && ss.seat; if (key && key !== seat) { const a = b.anchorByName(key), z = zoneAt(b.pos);
+          if (a) W.sit(W.me, { zone: z, x: a.x, z: a.z, kind: /sofa|armchair/.test(key) ? 'sofa' : 'chair', window: z === 'L0' && a.z > LD - 3, taken: W.me }) }
+        seat = key || null;
+        const fo = b.foyerOpen.value; if (fo > .35 && !door) { door = true; if (inL0(b.pos)) W.entryDoorPlay() } else if (fo < .1) door = false } catch (e) { console.error(e) } };
+    requestAnimationFrame(tick); }
+  /* D12 바닥 카드: 게임의 자리 뽑기(로비 · 아지트 · 루프탑 중 빈 바닥)가 쓰는 구역 · 막힘 · 자리 목록을 회색 공간 것으로. 준비되기 전에는 뽑지 않게 blocked 를 비워 둠(게임은 1초마다 다시 시도) */
+  document.addEventListener('DOMContentLoaded', () => { W.blocked = null }); /* 게임 코드가 모두 불러진 뒤 비워 둠 */
+  { const w = setInterval(() => { const b = B(); if (!b || !W.me || W.__treeReady === undefined || !b.ITEMS.length) return; clearInterval(w);
+      setTimeout(() => { W.SPOTS = []; b.ITEMS.forEach(i => { try { b.seatsOf(i).forEach(a => W.SPOTS.push({ x: a.x, z: a.z })) } catch (e) {} });
+        W.zoneOf = (x, z, l) => { const r = b.roomAt(x, l ? 5.5 : .1, z); return (r && ZONE[r.id]) || null };
+        W.blocked = (x, z, l) => !b.freeAt(x, l ? 5.4 : 0, z) }, 4000) }, 500); }
 })();

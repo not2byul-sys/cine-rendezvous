@@ -231,6 +231,7 @@ const DEF=[
   ['D11','낙서가 남은 영수증','어느 자리','자리에 앉았을 때','구겨진 영수증 뒷면에 누군가 끄적인 낙서가 있어요. 영화 제목 하나와 작은 하트.'],
   ['D12','우연히 주운 타로카드','어딘가','바닥에 떨어진 카드를 주웠을 때','《녹색 광선》의 델핀처럼, 바닥에 떨어진 카드 한 장을 우연히 주웠어요.'],
   ['D13','휴지통 속 불어 낙서 영수증','휴지통','휴지통을 뒤졌을 때','누군가 구겨 버린 카페 영수증 뒷면에 불어 낙서가 남아 있어요. « À demain, peut-être ? » — 내일 봐요, 어쩌면?']];
+const ARC=['0 바보','I 마법사','II 여사제','III 여황제','IV 황제','V 교황','VI 연인','VII 전차','VIII 힘','IX 은둔자','X 운명의 수레바퀴','XI 정의','XII 매달린 사람','XIII 죽음','XIV 절제','XV 악마','XVI 탑','XVII 별','XVIII 달','XIX 태양','XX 심판','XXI 세계'];
 const KEY='aic.discover',J=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){return []}},W=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 const blank=(()=>{let u='';return()=>{if(u)return u;const c=document.createElement('canvas');c.width=640;c.height=660;const x=c.getContext('2d');x.fillStyle='#efe7d8';x.fillRect(0,0,640,660);u=c.toDataURL('image/png');return u}})();
 const ymd=t=>{const d=new Date(t||Date.now());return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
@@ -244,6 +245,24 @@ const mk_=(d,t,ex)=>Promise.resolve(typeof qa255Compose==='function'?qa255Compos
 function award(id,ex){const d=def(id);if(!d||BUSY.has(id)||J().some(x=>x.id===id))return false;BUSY.add(id);const t=Date.now();ex=ex||{};
   mk_(d,t,ex).then(src=>{const L=J();if(!L.some(x=>x.id===id)){L.push({id,src,t,v:2,...ex});W(L)}BUSY.delete(id);show(d,src,meta(d,t,ex))});return true}
 window.cineDiscover={DEF,award,list:()=>{const L=J();return L.map(x=>{const d=def(x.id);return d?{id:x.id,src:x.src,t:x.t,title:d[1],desc:d[4]+(x.arc?' 오늘의 카드는 「'+x.arc.replace(/^[0IVX]+ /,'')+'」.':''),meta:meta(d,x.t,x),place:(x.place||d[2])+' · '+(x.arc||d[3])}:null}).filter(Boolean)},total:DEF.length};
+const hookDoor=()=>{const o=window.entryDoorPlay;if(typeof o!=='function'){setTimeout(hookDoor,1000);return}if(o.__disc)return;const w=function(){const r=o.apply(this,arguments);try{if(me&&curZone(me)==='L0')setTimeout(()=>award('D01'),1200)}catch(e){}return r};w.__disc=1;window.entryDoorPlay=w};
+hookDoor();
+const SEED=(()=>{let s=localStorage.getItem('aic.discseed');if(!s){s=String(Math.random()*1e9|0);try{localStorage.setItem('aic.discseed',s)}catch(e){}}return s})();
+const seatOk=sp=>{if(!sp)return false;const z=sp.zone;if(z==='B'||z==='L1'||z==='R')return true;if(z!=='L0')return false;if(sp.window&&sp.z>LD-3)return true/* 정문 창가 */;if(sp.kind==='sofa'&&sp.x<-6&&sp.z>13)return true/* 공중전화 옆 소파 */;if(sp.kind==='sofa'&&sp.z<-4)return true/* 살롱 */;return false};
+const seatPlace=sp=>({B:'아지트',L1:'2층',R:sp.x>RCX?'루프탑':'3층 라운지'})[sp.zone]||(sp.window?'창가 자리':sp.z<-4?'살롱':'공중전화 옆 소파');
+const seatCard=sp=>['D03','D10','D11'][Math.abs(hash(SEED+'|'+sp.zone+'|'+sp.x.toFixed(1)+'|'+sp.z.toFixed(1)))%3];
+try{const os=sit;sit=function(c,sp){const r=os.apply(this,arguments);try{if(c===me&&seatOk(sp)){const id=seatCard(sp);setTimeout(()=>award(id,{place:seatPlace(sp)}),900)}}catch(e){}return r}}catch(e){}
+setInterval(()=>{try{if(window.QA_TREE_ON&&me&&curZone(me)==='L0')award('D06')}catch(e){}},1000);
+(function(){const K='aic.tarot';let T=null;try{T=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  const have=()=>J().some(x=>x.id==='D12');if(have())return;
+  /* 의자 · 탁자 밑에 숨지 않게: 모든 자리에서 1.6m 이상 떨어진 빈 바닥만 */const clear=(x,y)=>{try{return !SPOTS.some(s=>Math.hypot(s.x-x,s.z-y)<1.6)}catch(e){return true}};
+  const pick=()=>{const Z=[['L0',-LW+1,LW-1,BF+1,LD-1.5,'로비'],['B',BCX-CBW+1,BCX+CBW-1,BCZ-CBD+1,BCZ+CBD-1,'아지트'],['R',RCX-RIW+1,RCX+RRW-1,RCZ-RD+1,RCZ+RD-1,'루프탑']];for(let k=0;k<400;k++){const z=Z[Math.random()*Z.length|0],x=z[1]+Math.random()*(z[2]-z[1]),y=z[3]+Math.random()*(z[4]-z[3]);try{if(zoneOf(x,y,0)===z[0]&&clear(x,y)&&!blocked(x,y,0)&&!blocked(x+.5,y,0)&&!blocked(x-.5,y,0)&&!blocked(x,y+.5,0)&&!blocked(x,y-.5,0))return {zone:z[0],x,z:y,place:z[0]==='R'?(x>RCX?'루프탑':'3층 라운지'):z[5],arc:ARC[Math.random()*ARC.length|0],r:Math.random()*Math.PI*2}}catch(e){}}return null};
+  const go=()=>{if(typeof S==='undefined'||typeof blocked!=='function'){setTimeout(go,1000);return}if(T&&!clear(T.x,T.z))T=null/* 예전에 탁자 밑으로 정해진 자리는 다시 고름 */;if(!T){T=pick();if(!T)return;try{localStorage.setItem(K,JSON.stringify(T))}catch(e){}}
+   const tx=(()=>{const c=document.createElement('canvas');c.width=128;c.height=208;const x=c.getContext('2d');x.fillStyle='#1d2a4a';x.fillRect(0,0,128,208);x.strokeStyle='#d9b45a';x.lineWidth=6;x.strokeRect(8,8,112,192);x.lineWidth=2;x.strokeRect(18,18,92,172);x.fillStyle='#d9b45a';x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?12:28;x.lineTo(64+Math.cos(a)*r,104+Math.sin(a)*r)}x.fill();const t=new THREE.CanvasTexture(c);return t})();
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(.1375,.2375),new THREE.MeshBasicMaterial({map:tx}))/* 12/22 08:13 서인님 「너무 작아 — 2.5배」: 0.055×0.095 → 0.1375×0.2375 *//* 12/22 08:07 서인님 「아이템은 현실 비율에 가깝게」: 실제 타로카드 7×12cm ÷ 사람 키 165cm 비율 × 게임 키 1.3 ≈ 0.055×0.095 (이전 0.26×0.42 = 약 4.4배) */;m.rotation.x=-Math.PI/2;m.rotation.z=T.r;m.position.set(T.x,.012,T.z);m.name='tarot-card';S.add(m);
+   const hb=hitbox(T.x,.08,T.z,.35,.16,.35,{ctx:'카드 줍기'/* 카드가 작아 누름 영역은 카드보다 조금 넓게(35cm 사방) */,info:'바닥에 카드 한 장이 떨어져 있어요.',fn:()=>{if(award('D12',{arc:T.arc,place:T.place})){S.remove(m);S.remove(hb);const i=INTER.indexOf(hb);if(i>=0)INTER.splice(i,1)}},pt:{x:T.x+.6,z:T.z,zone:T.zone}});
+   window.cineTarot={pos:T,mesh:m}};setTimeout(go,3000)})();
+try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl='휴지통';try{pl=({L0:'로비 휴지통',L1:'2층 휴지통',B:'아지트 휴지통'})[curZone(me)]||(curZone(me)[0]==='H'?'상영관 휴지통':'휴지통')}catch(e){}award('D13',{place:pl});if(!HELD.length)return}return oa.apply(this,arguments)}}catch(e){}
 })();
 /* 12/22 12:14 서인님 「피그잼 NPC 대화 규칙 반영」(CINÉ RENDEZ-VOUS · NPC Interaction v0.1)
    만남 단계: 처음 만남(첫 인사를 한 날) · 구면(첫 인사 다음 날부터) · 친구(수첩 친구 목록).

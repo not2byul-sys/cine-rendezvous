@@ -630,10 +630,12 @@ function updateEntranceSnow(dt, t) {
 // Project the glazed bays from their real lobby coordinates; use no offscreen render pass.
 const foyerDay={value:1},foyerOpen={value:0};
 /* 밤 불빛(12/24 23:10): 벽등 · 스탠드 · 샹들리에 둘레 벽 · 바닥 · 가구 · 인물에 번지는 따뜻한 빛. [x,y,z,닿는 거리], 거리 6 초과 = 샹들리에(넓고 약하게) */
-const foyerNight={value:0},foyerLamp={value:[[-9.52,1.45,14.34,3.6],[-3.483,2.3,2.2,2.9],[2.467,2.3,2.2,2.9],[-9.85,3.3,6.63,3.1],[-9.85,3.3,13.43,3.1],[-9.85,3.3,19.64,3.1],[9.85,3.3,8.15,3.1],[9.85,3.3,14.94,3.1],[9.85,3.3,20.47,3.1],[0,6.7,8.7,10],[0,6.9,18.8,9.0],[-6.8,7.1,5.16,8.4],[-6.8,7.1,12,8.4],[-6.8,6.9,18.8,9.0],[6.8,7.1,5.16,8.4],[6.8,7.1,12,8.4],[6.8,6.9,18.8,9.0],[-8.95,7.1,-3.1,3],[8.95,7.1,-3.1,3],[-6.825,8.6,-0.28,6.6],[0,8.6,-0.28,6.6],[6.825,8.6,-0.28,6.6]].map(a=>new THREE.Vector4(...a))};
+const foyerNight={value:0},foyerLamp={value:[[-9.52,1.45,14.34,3.6],[-3.483,2.3,2.2,2.9],[2.467,2.3,2.2,2.9],[-9.85,3.3,6.63,3.1],[-9.85,3.3,13.43,3.1],[-9.85,3.3,19.64,3.1],[9.85,3.3,8.15,3.1],[9.85,3.3,14.94,3.1],[9.85,3.3,20.47,3.1],[0,5.6,8.7,10],[0,6.25,18.8,9.0],[-6.8,6.25,5.16,8.4],[-6.8,6.25,12,8.4],[-6.8,6.25,18.8,9.0],[6.8,6.25,5.16,8.4],[6.8,6.25,12,8.4],[6.8,6.25,18.8,9.0],[-8.95,7.1,-3.1,3],[8.95,7.1,-3.1,3],[-6.825,8.6,-0.28,6.6],[0,8.6,-0.28,6.6],[6.825,8.6,-0.28,6.6]].map(a=>new THREE.Vector4(...a))};
 const lampGlowGLSL=`
    uniform float foyerNight;uniform vec4 foyerLamp[22];
    vec3 lampSum(vec3 p){vec3 c=vec3(0.);for(int i=0;i<22;i++){float r=foyerLamp[i].w,d=max(0.,1.-distance(p,foyerLamp[i].xyz)/r);c+=(r>6.?vec3(1.35,1.02,.66):vec3(2.1,1.4,.76))*d*d;}return c*foyerNight;}
+   /* 12/25 03:32 서인님 승인 「바닥에 빛 웅덩이」: 샹들리에 · 벽등 바로 아래 바닥이 은은하게 밝아짐(1층 바닥만) */
+   vec3 lampPool(vec3 p){vec3 c=vec3(0.);for(int i=0;i<22;i++){vec4 l=foyerLamp[i];if(l.z<0.)continue;float q=distance(p.xz,l.xz),big=step(6.,l.w);c+=mix(vec3(1.5,1.05,.62)*.20*exp(-q*q/2.6),vec3(1.35,1.02,.66)*.44*exp(-q*q/4.6),big);}return c*foyerNight;}
 `;
 /* 12/24 11:07 서인님 「구석 · 계단 난간 아래 · 2층 구역에 은은한 그림자로 깊이감」: 면마다 벽 · 바닥 · 천장이 만나는 곳까지의 거리로 어두워지는 정도를 계산(그림자 지도 없음).
    자기가 붙은 면(거리 0)은 빼고 나머지 면만 더함 */
@@ -668,7 +670,7 @@ function roomShade(material,lo,hi){ /* 로비가 아닌 방 · 면에 같은 음
  return material
 }
 function foyerLighting(material, floor, receiver=false){
- material.customProgramCacheKey=()=>receiver?'foyer-receiver-v3':floor?'foyer-ground-v2':'foyer-walls-v2';
+ material.customProgramCacheKey=()=>receiver?'foyer-receiver-v4'+(receiver==='keep'?'-keep':''):floor?'foyer-ground-v3':'foyer-walls-v2';
  material.onBeforeCompile=shader=>{
   shader.uniforms.foyerDay=foyerDay;shader.uniforms.foyerOpen=foyerOpen;shader.uniforms.foyerNight=foyerNight;shader.uniforms.foyerLamp=foyerLamp;
   shader.vertexShader='varying vec3 foyerPos;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n foyerPos=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -721,6 +723,7 @@ function foyerLighting(material, floor, receiver=false){
     outgoingLight*=foyerAO(foyerPos);
    `}
    if(foyerNight>.01)outgoingLight+=diffuseColor.rgb*lampSum(foyerPos)*${receiver?'.62':'1.'};
+   ${receiver?(receiver==='keep'?'':'outgoingLight*=1.-.18*clamp((foyerNight-.2)/.8,0.,1.); /* 가구 · 인물: 밤에 18%만 어둡게 */'):floor?'if(foyerNight>.01&&foyerPos.y<.5)outgoingLight+=diffuseColor.rgb*lampPool(foyerPos);':''}
    gl_FragColor.rgb=outgoingLight;}
    #include <tonemapping_fragment>
   `);
@@ -732,13 +735,13 @@ function foyerLighting(material, floor, receiver=false){
 function ceilWash(m){m.customProgramCacheKey=()=>'ceil-wash';m.onBeforeCompile=sh=>{sh.uniforms.foyerNight=foyerNight;sh.uniforms.foyerLamp=foyerLamp;sh.vertexShader='varying vec3 washPos;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n washPos=(modelMatrix*vec4(transformed,1.)).xyz;');sh.fragmentShader='varying vec3 washPos;'+lampGlowGLSL+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=vec3(1.)-foyerNight*vec3(.02,.09,.22);gl_FragColor.rgb+=diffuseColor.rgb*lampSum(washPos)*.62;\n#include <tonemapping_fragment>')};m.needsUpdate=true}
 
 const windowReceivers=new WeakSet();
-window.boxReceive=r=>receiveWindowLight(r);
-function receiveWindowLight(root){
+window.boxReceive=r=>receiveWindowLight(r,'keep'); /* 간식 · 쟁반은 밤에도 밝기 그대로 */
+function receiveWindowLight(root,mode=true){
  root.traverse(o=>{
   if(!o.isMesh||o.isInstancedMesh)return;
   for(const m of [].concat(o.material)){
    if(!m||windowReceivers.has(m)||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial))continue;
-   windowReceivers.add(m);foyerLighting(m,true,true);m.needsUpdate=true;
+   windowReceivers.add(m);foyerLighting(m,true,mode);m.needsUpdate=true;
   }
  })
 }
@@ -1284,7 +1287,7 @@ DRESS = it => { if (it.swap) return; if(isFixture(it.p))return dressFixture(it);
   else if (t.def.mount === 'wall') m.position.set(0, -size.y / 2, c.d / 2 - size.z / 2); /* 뒷면 = 벽면 */
   else m.position.y = -c.h / 2;
   lampGlow(it.p.kind, g, m, c, size, it.p.room === 'lobby');
-  if(/^(table_|chair_|armchair_|sofa_)/.test(it.p.kind))receiveWindowLight(g);
+  if(/^(table_|chair_|armchair_|sofa_)/.test(it.p.kind)||it.p.room==='lobby'&&/^(plant_|magazine_stand|pedestal)/.test(it.p.kind))receiveWindowLight(g);
   if(k0==='table_cafe'&&it.p.room==='lobby'){
     const top=m.position.y+size.y;
     const lamp=cafeLamp(it),bowl=lobbyPieces('sugar');
@@ -1711,7 +1714,7 @@ const lobbyShade=(()=>{
  const layer=new THREE.InstancedMesh(geo,mat,limit),tmp=new THREE.Object3D();
  layer.name='Lobby contact shadows';layer.frustumCulled=false;layer.renderOrder=1;layer.count=0;
  layer.userData.deco=true;layer.raycast=()=>{};S.add(layer);
- let n=0;
+ let n=0,deep=1;/* 12/25 03:32: 가구 · 인물 밑 그림자를 진하게(밤에 더) */
  function spot(x,y,z,w,d,turn,kind,opacity,falloff){
   if(n>=limit)return;
   const u=w+falloff*2,v=d+falloff*2;
@@ -1733,13 +1736,13 @@ const lobbyShade=(()=>{
  function actor(o,y){
   if(!o||!o.visible)return;
   const {x,z}=o.position,h=floorAt(x,z,y);
-  if(h!==null)castShade(x,h,z,.48,.32,1.4);if(h!==null)spot(x,h,z,.49,.33,0,1,.22,.18)
+  if(h!==null)castShade(x,h,z,.48,.32,1.4);if(h!==null)spot(x,h,z,.49,.33,0,1,.36*deep,.16)
  }
  return function(){
   layer.visible=Math.abs(pos.x)<10.4&&pos.z>=-15.6&&pos.z<22.4&&pos.y<8.8;
   if(!layer.visible)return;
   foyerDay.value=parisExterior.daylight;foyerOpen.value=Math.abs(rdvFront.leaves[0].rotation.y)/1.45;
-  n=0;
+  n=0;deep=1+.35*Math.max(0,(foyerNight.value-.2)/.8);
   for(const m of groups.wall){
    const i=m.userData.info;
    if(!m.visible||!['lobby','balcony'].includes(i.room))continue;
@@ -1753,7 +1756,7 @@ const lobbyShade=(()=>{
    const round=c.shape==='cylinder'||/^(chair|table|plant|tree|floor_lamp)/.test(p.kind);
    const k=/^(plant|tree|floor_lamp)/.test(p.kind)?.55:round?1.06:.92;
    castShade(m.position.x,ROOM[p.room].floor,m.position.z,c.w*k,c.d*k,c.h);
-   spot(m.position.x,ROOM[p.room].floor,m.position.z,c.w*k,c.d*k,m.rotation.y,round?1:0,round?.225:.17,round?.26:.29)
+   spot(m.position.x,ROOM[p.room].floor,m.position.z,c.w*k,c.d*k,m.rotation.y,round?1:0,(round?.40:.32)*deep,round?.24:.29)
   }
   for(const npc of NPCS)if(!npc.sit)actor(npc.obj,npc.y);
   if(!SIT)actor(P,pos.y);

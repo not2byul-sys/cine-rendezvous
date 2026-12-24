@@ -111,5 +111,14 @@ function style(){if(ST)return ST;const cs=getComputedStyle(document.documentElem
  const o={paper:g('paper'),ink:g('ink'),numericFont:g('numeric-font'),serifFont:g('serif-font'),titleFont:g('title-font'),agingLight:g('aging-light'),agingDark:g('aging-dark'),fiberDark:g('fiber-dark'),fiberLight:g('fiber-light'),printSpeckDark:g('print-speck-dark'),printSpeckLight:g('print-speck-light')};
  for(const [k,c] of [['frameStroke','frame-stroke'],['serialSize','serial-size'],['serialTracking','serial-tracking'],['dateSize','date-size'],['dateTracking','date-tracking'],['markSize','mark-size'],['markTracking','mark-tracking'],['titleSize','title-size'],['titleWeight','title-weight'],['titleTracking','title-tracking'],['hallSize','hall-size'],['hallNumberSize','hall-number-size'],['hallTracking','hall-tracking'],['regularWeight','regular-weight'],['punchRadius','punch-radius'],['grainOpacity','grain-opacity'],['cloudOpacity','cloud-opacity'],['fiberOpacity','fiber-opacity'],['printDisplacement','print-displacement'],['agingLightOpacity','aging-light-opacity'],['agingMiddleOpacity','aging-middle-opacity'],['agingDarkOpacity','aging-dark-opacity']])o[k]=n(c);
  if(!o.paper)return null/* 토큰이 아직 안 읽히면(스타일 로드 전) 다음 호출에 다시 */;ST=o;return o}
-window.CineTicket1965={render:(data)=>renderTicket1965(data,style()),purchaseDate,newPunch,style};
+/* 12/25 08:13 서인님: 1965 레트로 5색 최종 디자인(cine-ticket-1965-final.js, 받은 파일 그대로)으로 교체. 여기서는 저장된 티켓 값만 넘긴다 — 색 = 관(1~5), 날짜 = month/day.
+   파일이 없는 화면(운영 index.html)은 이전 그림을 그대로 쓴다. 제목이 안쪽 테두리(폭 316)보다 길면 글자만 줄인다 */
+function retro(data,doc=document){
+ const R=window.CineTicketRetro1965,root=doc.createElement('div');root.className='cine-ticket';root.dataset.punched=String(!!data.punched);
+ root.innerHTML=R.renderSVG({hall:data.hall,title:data.title,memNo:visitorText(data.visitorNo),month:data.month,day:data.day,purchasedAt:data.purchasedAt,punched:!!data.punched,punch:data.punched?(p=>({x:Math.min(p.x,397),y:p.y}))(punchPoint(data.punch)):null/* 저장값은 그대로, 그릴 때만 새 안쪽 테두리(x 418) 안으로 */});
+ const tt=root.querySelector('text[font-size="33"]'),MAX=290;
+ if(tt&&tt.textContent){const wide=[...tt.textContent].reduce((w,c)=>w+(/[가-힣]/.test(c)?1:c===' '?.3:.6),0)*34.2;if(wide>MAX)tt.setAttribute('font-size',(33*MAX/wide).toFixed(1));/* 붙이기 전 어림값(목록은 문자열로도 쓰임) → 붙은 뒤 실제 폭으로 한 번 더 */
+  const fit=()=>{if(!tt.isConnected||!tt.getComputedTextLength)return;tt.setAttribute('font-size',33);const w=tt.getComputedTextLength();if(w>MAX)tt.setAttribute('font-size',(33*MAX/w).toFixed(1))};if(typeof requestAnimationFrame==='function')requestAnimationFrame(fit);doc.fonts?.ready?.then(fit)}
+ return root}
+window.CineTicket1965={render:(data)=>window.CineTicketRetro1965?retro(data):renderTicket1965(data,style()),purchaseDate,newPunch,style};
 })();

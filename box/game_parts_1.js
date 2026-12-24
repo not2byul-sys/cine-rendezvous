@@ -134,7 +134,7 @@ const PAT41={/* QA456: 60~70년대 벽지·원단 무드의 새 패턴 8종(참�
  vstripe(c,W,H,B,A){c.fillStyle=B;c.fillRect(0,0,W,H);let x=0,k=0;const ws=[6,3,10,2,5,8,3,4];while(x<W){const w=ws[k%ws.length];if(k%2===0){c.fillStyle=A[(k/2|0)%A.length];c.fillRect(x,0,w,H)}x+=w;k++}}};
 const WINTER_WARDROBE=[0xe5dbc5,0xbe9a6b,0xb39745,0xac5738,0x813b43,0xc18d89,0x777a48,0x8a9b84,0x78929e,0x79566c,0x573521,0x393638];
 function winterWardrobeColor(v){if(typeof v!=='number'||WINTER_WARDROBE.includes(v))return v;const rgb=n=>[(n>>16)&255,(n>>8)&255,n&255],a=rgb(v);return WINTER_WARDROBE.reduce((best,k)=>{const d=n=>rgb(n).reduce((sum,x,i)=>sum+(x-a[i])**2,0);return d(k)<d(best)?k:best})}
-function winterWardrobe(o){const out={...o},F=v=>Array.isArray(v)?v.map(F):winterWardrobeColor(v);for(const k of ['coat','dress','skirt','pants','shirt','scarf','hatc','tie','tneck','vest','belt','bagc','shoe','pinaforeInner'])if(typeof out[k]==='number')out[k]=F(out[k]);if(typeof out.legs==='number'&&!Object.values(SK).includes(out.legs))out.legs=F(out.legs);for(const k of ['pat','dressPat','skirtPat','pantsPat','hatPat','scarfPat'])if(Array.isArray(out[k])){const p=out[k].slice();p[1]=F(p[1]);p[2]=F(p[2]);out[k]=p}return out}
+function winterWardrobe(o){if(o.retro)return {...o};const out={...o},F=v=>Array.isArray(v)?v.map(F):winterWardrobeColor(v);for(const k of ['coat','dress','skirt','pants','shirt','scarf','hatc','tie','tneck','vest','belt','bagc','shoe','pinaforeInner'])if(typeof out[k]==='number')out[k]=F(out[k]);if(typeof out.legs==='number'&&!Object.values(SK).includes(out.legs))out.legs=F(out.legs);for(const k of ['pat','dressPat','skirtPat','pantsPat','hatPat','scarfPat'])if(Array.isArray(out[k])){const p=out[k].slice();p[1]=F(p[1]);p[2]=F(p[2]);out[k]=p}return out}
 function patTex(type,base,acc){const key=type+base+'_'+acc;if(PATC.has(key))return PATC.get(key);const hx=c=>'#'+new THREE.Color(c).getHexString();
  if(PAT41[type]){const t=art(128,128,(c,W,H)=>PAT41[type](c,W,H,hx(base),(Array.isArray(acc)?acc:[acc]).map(hx)));t.wrapS=t.wrapT=THREE.RepeatWrapping;PATC.set(key,t);return t}
  const t=art(64,64,(c,W,H)=>{c.fillStyle=hx(base);c.fillRect(0,0,W,H);const A=hx(acc);
@@ -398,6 +398,12 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
   else if(SS==='sneaker'){const wh=M(0xf3efe6);so.material=wh;so.scale.set(1.03,.3,1.53);so.position.y=-.47;tongue.material=wh;add(new THREE.SphereGeometry(.07,10,8),wh,0,-.445,.185,a).scale.set(1.25,.6,.8);[-.02,.03].forEach(z=>add(new THREE.BoxGeometry(.1,.01,.016),wh,0,-.392,.09+z,a))}
   else if(SS==='ankle'){add(new THREE.CylinderGeometry(.11,.108,.15,14),sc_,0,-.355,0,a);add(new THREE.BoxGeometry(.2,.03,.14),sd_,0,-.483,-.02,a)}
   else if(SS==='knee'){add(new THREE.CylinderGeometry(.112,.108,.37,14),sc_,0,-.245,0,a);add(new THREE.CylinderGeometry(.115,.115,.03,14),sd_,0,-.065,0,a);add(new THREE.BoxGeometry(.2,.03,.14),sd_,0,-.483,-.02,a)}
+  else if(['mod_white_boot','chelsea_cream','hightop_80s'].includes(SS)){
+   const tall=SS==='mod_white_boot',hi=SS==='hightop_80s',h=tall?.34:hi?.123:.16;
+   add(new THREE.CylinderGeometry(.118,.11,h,14),sc_,0,-.425+h/2,0,a);
+   if(hi){so.material=M(0xf5e7cb);add(new THREE.CylinderGeometry(.121,.121,.033,14),M(0x91352d),0,-.32,0,a)}
+   else if(!tall)for(let k of [-1,1])add(new THREE.BoxGeometry(.01,.094,.069),sd_,k*.111,-.319,0,a)
+  }
   else if(SS==='maryjane'){tongue.visible=false;sh.scale.set(1,.46,1.5);sh.position.y=-.45;add(new THREE.BoxGeometry(.215,.024,.04),sc_,0,-.4,.02,a);add(new THREE.SphereGeometry(.014,8,6),GOLD,.1,-.4,.03,a)}});
  [-1,1].forEach(side=>{const so=add(new THREE.SphereGeometry(.116,12,8),sole,side*.12,.067,.48,seatedLegs);so.scale.set(1,.19,1.5)});{const hip=add(new THREE.CylinderGeometry(.15,.15,.44,16),(o.skirt||o.dress?M(o.skirt||o.dress):LGM()),0,.49,-.03,seatedLegs);hip.rotation.z=Math.PI/2;hip.scale.set(1,1,1.12)}/* QA259: 앉았을 때 엉덩이(골반) — 다리 자세가 순서로 찾으므로 맨 뒤에 추가 */
  /* 12/21 00:48 서인님: 몸통 가로만 10% 좁게(옆 두께는 그대로) — 다리·앉은 다리는 제외, 팔은 간격만 안쪽으로, 큰 몸통 덩어리는 가로 배율 .9, 작은 장식은 위치만 *//* 12/21 01:48 서인님: 다리 굵기 5% 얇게 — 서 있는 다리·앉은 다리의 원통(바지)만 가로·앞뒤 .95, 신발은 그대로 */[...legs,seatedLegs].forEach(L=>L&&L.traverse(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='CylinderGeometry'){c.scale.x*=.855;c.scale.z*=.855/* 12/21 08:29 서인님 「다리 10% 더 얇게」: .95 → .855(.95×.9) */}}));
@@ -405,6 +411,13 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
  /* 머리 */const headStart=n.children.length;const hd=add(new THREE.SphereGeometry(.48,26,20),sm,0,1.6,0);hd.scale.set(.93,1.04,.93);/* QA18: 첨부 3D 캐릭터처럼 살짝 세로로 긴 두상 */
  const hsK=o.hs||'bob',covEar=['bob','wavy','flip','fullbang','sidebang','curtainbang','mop'].includes(hsK)/* QA160: 귀를 덮는 복고 헤어 */;[-1,1].forEach(sx=>{if(!covEar){const e=add(new THREE.SphereGeometry(.085,10,8),sm,sx*.47,1.56,0);e.scale.set(.55,1,.8)}if(o.ear)add(new THREE.SphereGeometry(.026,8,6),GOLD,sx*.48,1.45,.02)});
  [-.15,.15].forEach(x=>{const e=add(new THREE.SphereGeometry(.036,10,8),M(0x1e120d),x,1.555,.425);e.scale.set(.82,1.3,.5)});
+ // Makeup follows the head before headGroup applies its scale.
+ if(o.makeup)for(const side of [-1,1]){
+  const stroke=(x,y,z,w,h,angle,color)=>{const a=add(new THREE.SphereGeometry(1,10,6),M(color),side*x,y,z);a.scale.set(w,h,.01);a.rotation.order='YXZ';a.rotation.y=side*.4;a.rotation.z=side*angle};
+  if(o.makeup==='godard'){stroke(.185,1.588,.439,.056,.011,.34,0x201316);stroke(.196,1.601,.432,.024,.006,.84,0x201316)}
+  if(o.makeup==='twiggy')for(let i=-1;i<=1;i++)stroke(.15+i*.023,1.50,.443-i*.008,.005,.016,i*.35,0x291618);
+  if(o.makeup==='blush')stroke(.222,1.457,.397,.052,.026,.08,0xda887a);
+ }
  {const ns=add(new THREE.SphereGeometry(.036,10,8),M(new THREE.Color(skin).multiplyScalar(.95).getHex()),0,1.49,.452);ns.scale.set(.85,1.2,.8)}/* QA18: 코 */
  /* 작은 눈빛, 자연스러운 눈썹과 입술선 */
  [-1,1].forEach(side=>{const gl=add(new THREE.SphereGeometry(.009,8,6),new THREE.MeshBasicMaterial({color:0xfff8ed}),side*.16-.009,1.571,.461);gl.scale.z=.35;if(!o.marcus){const brow=add(new THREE.SphereGeometry(.047,10,6),hm,side*.16,1.65,.427);brow.scale.set(1,.16,.27);brow.rotation.z=side*-.07}if(!covEar){const ear=add(new THREE.SphereGeometry(.043,10,6),M(new THREE.Color(skin).multiplyScalar(.88).getHex()),side*.497,1.56,.027);ear.scale.set(.28,1,.65)}});
@@ -412,7 +425,7 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
 
  /* QA18: 볼터치 제거(첨부 캐릭터 스타일) */
  if(o.stache){const st=add(new THREE.CylinderGeometry(.024,.024,.15,8),M(o.stache),0,1.43,.465);st.rotation.z=Math.PI/2}
- /* 헤어 */const hs=o.hs||'bob',HR=.515,hairStart=n.children.length;
+ /* 헤어 */const hs=({pixie_seberg:'short',bangs_annakarina:'fullbang',wavy_sidepart:'wavy',bowl_mod:'mop',shag_70s:'wavy',perm_80s:'curly'})[o.hs]||o.hs||'bob',HR=.515,hairStart=n.children.length;
  if(hs==='curly'){add(new THREE.SphereGeometry(HR,24,14,0,Math.PI*2,0,Math.PI*.37),hm,0,1.62,0);add(new THREE.SphereGeometry(HR-.005,24,14,Math.PI*.5+1.0,Math.PI*2-2.0,Math.PI*.3,Math.PI*.28),hm,0,1.62,0)}
  else{/* 한 장의 머리 껍질: 얼굴 쪽 헤어라인을 곡선(앞머리 아치 → 관자놀이 → 옆머리)으로 깎아 네모난 틈이 생기지 않게 */
   const bob=['bob','wavy','flip','fullbang','sidebang','curtainbang','mop'].includes(hs),SH=['short','pomp','slick','afro'].includes(hs),TM=Math.PI*(bob?.76:.6),TF=Math.PI*(SH?.36:.4),TE=Math.PI*(SH?.33:.36),W=1.02,g_=new THREE.SphereGeometry(HR+.006,48,22,0,Math.PI*2,0,TM),pa=g_.attributes.position,uv=g_.attributes.uv;
@@ -432,6 +445,13 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
   if(hs==='bun'){E(.2,0,1.72,-.52,1,1,.85);if(!hat)E(.28,.08,1.98,.24,1.2,.34,.62,-.2)}/* 40s 쉬뇽 */
   if(hs==='pony'){E(.2,0,1.92,-.44,1,1,1);E(.18,0,1.52,-.6,.9,2,.8);add(new THREE.TorusGeometry(.1,.025,6,14),M(0xb3202e),0,1.86,-.5).rotation.x=Math.PI/2.4}/* 60s 하이 포니테일 */}
  if(o.long&&hs!=='wavy'){const lh=add(new THREE.SphereGeometry(.5,18,12),hm,0,1.42,-.22);lh.scale.set(1.05,1.05,.62)}
+ const lock=(x,y,z,w,h,d,r=0)=>{let a=add(new THREE.SphereGeometry(1,12,8),hm,x,y,z);a.scale.set(w,h,d);a.rotation.z=r};
+ if(o.hs==='pixie_seberg')lock(-.105,1.86,.348,.26,.085,.093,.36);
+ if(o.hs==='bangs_annakarina')for(let i=-3;i<=3;i++)lock(i*.09,1.825,.442-i*i*.011,.082,.122,.044,.09);
+ if(o.hs==='wavy_sidepart')lock(.135,1.87,.37,.286,.113,.079,-.38);
+ if(o.hs==='bowl_mod')lock(0,1.84,.344,.395,.131,.13);
+ if(o.hs==='shag_70s')for(let side of [-1,1])for(let j=0;j<3;j++)lock(side*(.411+j*.027),1.53-j*.059,.17-j*.14,.09,.245,.106,side*.24);
+ if(o.hs==='perm_80s')for(let i=0;i<11;i++){let t=i*Math.PI/10;lock(.451*Math.cos(t),1.61+.438*Math.sin(t),.146,.123,.12,.14)}
  /* Hair/hat fit: keep the full visible hairline and side/back volume. Only trim vertices that would cross the actual crown of the selected hat. */
  if(['flat','cap','beret','cloche','fedora','bowler'].includes(o.hat)){
   const cap=o.hat,eps=.012;
@@ -462,6 +482,18 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
    a.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingBox();q.geometry.computeBoundingSphere()
   })
  }
+ if(o.frame){
+  const cat=o.frame==='cateye_tort',white=o.frame==='mod_white_round',square=o.frame==='amber_sq70';
+  const rim=M(o.glc??(cat?0x64331e:white?0xffefd3:square?0xb2631f:0xc69448));
+  for(const side of [-1,1]){
+   const x=side*.156;
+   if(square){for(const s of [-1,1]){add(new THREE.BoxGeometry(.212,.021,.02),rim,x,1.56+s*.087,.469);add(new THREE.BoxGeometry(.02,.18,.02),rim,x+s*.099,1.56,.469)}}
+   else {const ring=add(new THREE.TorusGeometry(.104,cat?.014:white?.021:.009,6,24),rim,x,1.56,.47);
+    if(cat){ring.scale.set(1.11,.76,1);ring.rotation.z=side*.18;add(new THREE.BoxGeometry(.095,.028,.02),rim,side*.251,1.623,.47).rotation.z=side*.45}}
+   if(!cat)add(square?new THREE.PlaneGeometry(.187,.166):new THREE.CircleGeometry(.101,20),new THREE.MeshPhongMaterial({color:white?0x221718:0x9e4c0a,transparent:true,opacity:white?.86:.61}),x,1.56,.46);
+  }
+  add(new THREE.BoxGeometry(.11,.015,.02),rim,0,1.57,.475);
+ }
  if(o.glasses!=null&&o.glasses!==false){const gm=M(o.glc||(typeof o.glasses==='number'&&o.glasses>1?o.glasses:0x1a1a1a));[-.16,.16].forEach(x=>add(new THREE.TorusGeometry(.085,.014,6,18),gm,x,1.56,.455));add(new THREE.BoxGeometry(.08,.014,.014),gm,0,1.57,.465)}
  if(o.gsq){/* QA66: 사각 안경 */const gm=M(o.glc||0x1a1a1a);[-.16,.16].forEach(x=>{[[0,.062,.17,.016],[0,-.062,.17,.016],[-.077,0,.016,.14],[.077,0,.016,.14]].forEach(([dx,dy,w,h])=>add(new THREE.BoxGeometry(w,h,.014),gm,x+dx,1.56+dy,.458))});add(new THREE.BoxGeometry(.15,.014,.014),gm,0,1.585,.465)}
  if(o.sung){/* QA41: 선글라스 *//* QA454·455: 70년대 조종사 안경 풍 — 큼직한 물방울 렌즈(눈이 비치는 호박빛 브라운), 가는 금테, 위쪽 가로 바 + 아래 브리지(상표·로고 없음) */const fm=new THREE.MeshPhongMaterial({color:o.glc||0xc9a545,shininess:70,specular:0x665522,emissive:0x2e2208}),lm=new THREE.MeshBasicMaterial({color:0x8f4f1e,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide});const R_=.128;[-1,1].forEach(sd=>{const P=[];for(let k=0;k<40;k++){const t=k/40*Math.PI*2,r=R_*(1+.17*Math.cos(t+Math.PI/4))/* 바깥 아래로 처지는 물방울 */;let x=Math.cos(t)*r*1.12,y=Math.sin(t)*r;y=Math.min(y,R_*.7)/* 윗변은 평평하게 */;P.push(new THREE.Vector2(sd*x,y))}const sh=new THREE.Shape(P),l=add(new THREE.ShapeGeometry(sh),lm,sd*.168,1.535,.462);l.renderOrder=3;const cv=new THREE.CatmullRomCurve3(P.map(v=>new THREE.Vector3(v.x,v.y,0)),true);add(new THREE.TubeGeometry(cv,60,.009,6,true),fm,sd*.168,1.535,.462)});add(new THREE.BoxGeometry(.25,.011,.011),fm,0,1.535+R_*.7,.468)/* 위쪽 가로 바 */;add(new THREE.BoxGeometry(.085,.011,.011),fm,0,1.57,.468)/* 아래 브리지 */}
@@ -490,6 +522,21 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
   strap=(pts,m,rr=.013)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(24,pts.length*4),rr,6,false),m,0,0,0),
   /* 어깨에 걸쳐 바깥쪽(팔 바깥)으로 내려오는 끈: 앞 가닥 → 어깨 위 → 뒤 가닥 */
   sideStrap=(sx,bx,top,m,rr)=>strap([V3(bx,top,.06),V3(sx*.44,.97,.075),V3(sx*.38,1.12,.05),V3(sx*.26,1.17,0),V3(sx*.38,1.12,-.05),V3(sx*.44,.97,-.075),V3(bx,top,-.06)],m,rr)/* QA197: 끈을 어깨·팔에 더 붙게 */;
+ if(['boxbag','chainbag','hobo_suede','vinyl_tote'].includes(o.bag)){
+  const chain=o.bag==='chainbag',hobo=o.bag==='hobo_suede',tote=o.bag==='vinyl_tote',box=o.bag==='boxbag';
+  const body=M(BGC),trim=M(BGD),p=new THREE.Group(),h=tote?.30:.195;
+  if(box){arms[0].add(p);p.position.set(0,-.58-AL,.035)}
+  else{n.add(p);p.position.set(.33,BY(.565),.253);
+   strap([V3(.23,.64,.26),V3(.24,.87,.33),V3(.30,1.15,.14),V3(.36,1.10,-.04),V3(.46,.83,.16),V3(.43,.64,.26)],chain?GOLD:trim,chain?.009:.014)}
+  if(hobo){add(new THREE.SphereGeometry(1,16,10),body,0,0,0,p).scale.set(.147,.112,.073);
+   for(let i=-4;i<=4;i++)add(new THREE.BoxGeometry(.012,.087,.011),trim,i*.025,-.09,.06,p)}
+  else{
+   add(new THREE.BoxGeometry(.265,h,.093),body,0,0,0,p);
+   if(box||tote)add(new THREE.TorusGeometry(.068,.01,6,16,Math.PI),trim,0,h/2,0,p);
+   if(chain)for(let j=-2;j<=2;j++)for(let k of [-1,1])add(new THREE.BoxGeometry(.003,.138,.005),trim,j*.04,0,.048,p).rotation.z=k*.52;
+   if(!tote){add(new THREE.BoxGeometry(.266,.057,.015),trim,0,.05,.05,p);add(new THREE.BoxGeometry(.04,.036,.014),GOLD,0,.016,.065,p)}
+  }
+ }
  if(o.bag==='cross'||o.bag==='messenger'){/* 왼쪽 어깨 → 가슴·등을 대각선으로 → 오른쪽 골반 앞 */const sm_=M(BGD),bx=.275,by=.665,bz=SURF(bx,by,1)+.03;
   const bg=new THREE.Group();bg.position.set(bx,BY(by),bz);bg.rotation.y=.62;n.add(bg);
   const wide=o.bag==='messenger',width=wide?.31:.2,height=wide?.22:.17;
@@ -1401,6 +1448,21 @@ LOOK10.push(
  {id:'winter-dress-03',n:'빈티지 체크 원피스',o:{skin:SK.lt,hair:0x3a2620,hs:'curtainbang',dress:0x78929e,dressPat:['plaid',0x78929e,[0xe5dbc5,0x393638,0x813b43]],pinafore:1,pinaforeInner:0x393638,tneck:0x393638,shirt:0x393638,bot:'mini',open:0,nobtn:1,pinaforeButtons:1,legs:0x393638,shoe:0x393638}},
  {id:'winter-dress-04',n:'멀티 트위드 원피스',o:{skin:SK.lt,hair:0x6b4632,hs:'lowbun',dress:0xe5dbc5,dressPat:QA381P.winter2.slice(),pinafore:1,pinaforeInner:0x777a48,tneck:0x777a48,shirt:0x777a48,bot:'mini',open:0,nobtn:1,pinaforePocket:1,pinaforeButtons:1,legs:0x573521,shoe:0x393638}}
 );
+// Retro wardrobe: preserve original fabric palettes across preview and spawn.
+function retroLook(id,n,hs,hair,details){
+ const o={retro:true,skin:SK.lt,hs,hair,shoe:0x352222,pants:0x32292a,...details};
+ if(id.startsWith('gw'))o.makeup='godard';
+ for(const k of ['pat','pantsPat','dressPat','skirtPat','hatPat','scarfPat'])
+  if(typeof o[k]==='string')o[k]=QA381P[o[k]].slice();
+ return {id,n,o};
+}
+LOOK10.push(
+ retroLook('gw01','하운드투스 베레','bangs_annakarina',0x342019,{coat:0xead6b0,pat:'e2',dbl:1,skirt:0xd9c6aa,skirtPat:'e2',bot:'mini',legs:0x312327,hat:'beret',hatc:0x7f1e31,frame:'cateye_tort',bag:'boxbag',bagc:0x702334}),
+ retroLook('gw02','네이비 피코트','pixie_seberg',0xe3bb74,{coat:0x182f48,dbl:1,shirt:'stripe',scarf:0xb2332b,pants:0x1c2631,bag:'messenger',bagc:0x8f4826,shoeStyle:'ankle'}),
+ retroLook('gw03','옵아트 웨이브','wavy_sidepart',0x593525,{dress:0xd19a35,dressPat:'p5',bot:'mini',legs:SK.lt,frame:'mod_white_round',scarf:0xf3e4c9,scarfLong:1,shoeStyle:'mod_white_boot',shoe:0xf7ead2}),
+ retroLook('gw04','폴카도트 카디건','fullbang',0x2b1917,{coat:0x732538,open:1,shirt:0x195444,skirt:0x155245,skirtPat:'e5',legs:0x39272a,bag:'chainbag',bagc:0x2e2426,shoeStyle:'maryjane'}),
+ retroLook('gw05','캐멀 트렌치','sidebang',0x743d22,{coat:0xc29159,dbl:1,belt:0x734020,scarf:0x91522f,scarfPat:'e6',skirt:0xc29159,legs:0x693821,shoeStyle:'knee',bag:'hobo_suede',bagc:0xa55b29})
+);
 const QA40={thumbs:null,sel:null,announceT:0};
 const hex6=n=>n.toString(16).padStart(6,'0');
 const QA66={items:{gl:['none','round','sun','square'],hat:['none','beret','flatcap','fedora','cloche','bowler'],bag:['none','crossbody','shoulder','rattan','briefcase','messenger'],shoes:['loafer','ballet','sneaker','ankle','knee','maryjane']},legacy:{gl:{'0':'none','1':'round','2':'sun'},hat:{flat:'flatcap',cap:'flatcap'},bag:{cross:'crossbody'},shoes:{}},open:false,P:null};
@@ -1418,7 +1480,7 @@ function qa44Build(id,c,name){const o=qa66Base(id,name);c=c||{};
  /* QA381: 색 칩 = 민무늬 색, 패턴 칩 = 패턴 고유 색(둘 중 하나) */const PP=k=>QA381P[k]?QA381P[k].slice():null;
  if(c.top!=null){if(o.dress){o.dress=c.top;o.dressPat=null}else{o.coat=c.top;o.pat=null}}else if(PP(c.tp)){if(o.dress)o.dressPat=PP(c.tp);else{o.pat=PP(c.tp);if(o.vest&&!o.critic)delete o.vest}}
  if(c.bot!=null){if(o.skirt){o.skirt=c.bot;o.skirtPat=null}else if(o.dress)o.legs=c.bot;else{o.pants=c.bot;o.pantsPat=null}}else if(PP(c.bp)){if(o.skirt)o.skirtPat=PP(c.bp);else if(o.dress)o.dressPat=PP(c.bp);else o.pantsPat=PP(c.bp)}
- if(c.gl&&c.gl!=='-'){delete o.glasses;delete o.sung;delete o.gsq;if(c.gl==='round')o.glasses=0x1a1a1a;else if(c.gl==='sun')o.sung=1;else if(c.gl==='square')o.gsq=1}
+ if(c.gl&&c.gl!=='-'){delete o.frame;delete o.glasses;delete o.sung;delete o.gsq;if(c.gl==='round')o.glasses=0x1a1a1a;else if(c.gl==='sun')o.sung=1;else if(c.gl==='square')o.gsq=1}
  if(c.glc!=null)o.glc=c.glc;
  if(c.hat==='none')delete o.hat;else if(c.hat&&c.hat!=='-'){o.hat=c.hat==='flatcap'?'flat':c.hat;o.hatPick=1;if(!o.hatc)o.hatc=0x3a2a22}
  if(c.hatc!=null){o.hatc=c.hatc;o.hatPat=null}else if(PP(c.hp))o.hatPat=PP(c.hp);

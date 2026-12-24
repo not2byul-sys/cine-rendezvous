@@ -45,7 +45,7 @@
   /* 걷는 중인지: 위치가 바뀌는 동안 · 길찾기 시작 직후 */
   let lastP = null, lastMove = 0, grace = 0; W.boxMoving = () => performance.now() < grace || performance.now() - lastMove < 700;
   (function watch() { requestAnimationFrame(watch); const b = W.boxB; if (!b) return; const p = b.pos; if (lastP && (Math.abs(p.x - lastP[0]) + Math.abs(p.z - lastP[1])) > .002) lastMove = performance.now(); lastP = [p.x, p.z]; })();
-  W.walkTo = (c, x, z) => { const b = W.boxB; if (!b) return; grace = performance.now() + 500; b.setGoal(new THREE.Vector3(x, b.pos.y, z), true); };
+  W.walkTo = (c, x, z, zone) => { /* L1 = 2층(2관 검표원 맥스) */ const b = W.boxB; if (!b) return; grace = performance.now() + 500; b.setGoal(new THREE.Vector3(x, zone === 'L1' ? 4.5 : b.pos.y, z), true); };
   /* 게임의 selectAvatar 는 게임의 길찾기 · 충돌 · 카메라와 얽혀 있어서, 같은 순서(다가가기 → 마주 보기 → 팝오버)만 여기서 잇는다 */
   W.boxTalk = (rec, seated) => { const g = rec.obj, b = W.boxB; if (!W.me || !b) return;
     if (/^ouv\d$/.test(rec.staff || '')) { const O = window.QA230OUV && QA230OUV[+rec.staff[3]]; if (O && !O.busy) A.usherCall(); return } /* 안내원 자닌 누르기 = 게임 안내원 누르기(hitbox act): 부르기 */

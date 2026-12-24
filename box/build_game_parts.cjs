@@ -74,11 +74,20 @@ const fix = c => c.replace(NOMEMO, '').replace(NOMEMO2, '').replace(/(['"`(])(\.
 /* 12/24 12:13 서인님: 회색 공간 1관 상영작 = 하멜른의 피리 부는 사나이(유튜브, 실제 5211초). 썸네일 · 포스터 그림은 나중에 바꾸기로 해 지금 것 그대로. 상영 전 「랑데뷰 뉴스」(제목 카드 · 영상)는 뺌 */
 const swap = (list => { const hit = list.map(() => 0); return { run: c => list.reduce((x, [from, to], i) => x.replace(from, () => { hit[i]++; return to }), c), check: () => hit.forEach((n, i) => { if (n !== 1) throw new Error('바꿀 곳 ' + i + ' = ' + n + '곳(1곳이어야 함)') }) } })([
   [/\/\* 12\/04: 앨리스의 저녁 최종편집본[^\n]*?\*\/\{id:'alice-dinner-20261204',[^\n]*?license:'제작자 제공 파일'\}/, "{id:'ENPBNSDsCeU',thumb:'../media/alice-dinner-20261204.jpg',poster:'../media/alice-dinner-poster.webp',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}"],
-  /* 12/24 12:18 서인님 「2층에 관을 3개 만들어줘. 2,3,4관」: 3 · 4관은 준비 중으로 상영작 목록에 */
-  ["license:'제작자 공개 영상(임베드)'}]},", "license:'제작자 공개 영상(임베드)'}]},\n  ...[3,4].map(id=>({id,name:id+'관',genre:'',hue:300,films:[{id:'soon-'+id,title:'준비 중입니다',credit:'',dur:300,color:'#e8a0c4',syn:'상영작을 모집하고 있어요'}]})),"],
+  /* 12/24 13:08 서인님: 2관 로열 웨딩 · 3관 소공녀 · 4관 샤레이드 */
+  [/\{id:'r4_aMhM6w74',[^\n]*?license:'제작자 공개 영상\(임베드\)'\}\]\},/, "{id:'Isi_bUuHiLI',title:'로열 웨딩',dir:'Royal Wedding · 1951',credit:'Stanley Donen',dur:5556,auto:true,color:'#e8a0c4',syn:'영국 왕실 결혼식을 앞두고 런던으로 떠난 남매 댄서에게 예기치 않은 사랑이 찾아온다. 프레드 아스테어가 벽과 천장 위에서 추는 명장면으로 유명하다.',source:'YouTube · Classic Movie Haven',license:'유튜브 공개 영상(임베드)'}]},\n  {id:3,name:'3관',genre:'',hue:30,films:[{id:'WtqETOgYx7Q',title:'소공녀',dir:'The Little Princess · 1939',credit:'Walter Lang',dur:5566,auto:true,color:'#e0b06a',syn:'아버지가 전쟁터로 떠난 뒤 하루아침에 빈털터리가 된 세라가 기숙학교에서 버티는 이야기다. 따뜻한 색감의 테크니컬러와 훈훈한 결말이 매력적인 셜리 템플 주연작이다.',source:'YouTube · Global Well-Being',license:'유튜브 공개 영상(임베드)'}]},\n  {id:4,name:'4관',genre:'',hue:210,films:[{id:'VhGNhwOtbVs',title:'샤레이드',dir:'Charade · 1963',credit:'Stanley Donen',dur:6785,auto:true,color:'#8fb0d8',syn:'파리로 돌아온 레지나는 남편의 죽음과 사라진 거액의 비밀에 휘말린다. 정체를 알 수 없는 매력적인 남자와 쫓고 쫓기는 경쾌한 서스펜스 로맨스다.',source:'YouTube · Cult Cinema Classics',license:'유튜브 공개 영상(임베드)'}]},"],
+  ["bt('actorBuyH1','','1관 티켓 구매하기')", "[1,2,3,4].map(h=>bt('actorBuyH'+h,'',h+'관 티켓 구매하기')).join('')"],
+  ["H1:'1관',H2:'2관'}[curZone(me)]", "H1:'1관',H2:'2관',H3:'3관',H4:'4관'}[curZone(me)]"],
+  /* 박스는 로비 → 2층이 멀어 15초 안에 못 갈 수 있음: 도착 확인을 90초까지 */
+  ['else if(performance.now()-t0>15000)clearInterval(iv)', 'else if(performance.now()-t0>90000)clearInterval(iv)'],
+  /* 2관 티켓을 사면 옮겨 선 맥스 앞으로 걸어감(원래 값은 게임 좌표) */
+  ["{x:-1.6,z:LB+1.4,zone:'L1'}", "{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'}"],
+  /* 12/24 13:25 서인님: 리액션은 3개만(👍 👏 ❤️), 간식 말풍선은 검정 대신 다른 말풍선과 같은 흰색 */
+  [/const EM=\['🔥','👍'[^\n]*?'🥸'\]/, "const EM=['👍','👏','❤️']"],
+  ["try{sp.userData.dom&&sp.userData.dom.classList.add('cine-speech--snack')}catch(e){}", ''],
   /* 12/24 12:55 한글 자막: 자막을 켠 채 시작(언어는 game_hall.js 가 한국어로 바꿈) */
   ['playsinline:1,start:off,', "playsinline:1,start:off,cc_load_policy:1,cc_lang_pref:'ko',hl:'ko',"],
-  ['CLOSEDH=new Set([2])', 'CLOSEDH=new Set([2,3,4])'],
+  ['CLOSEDH=new Set([2])', 'CLOSEDH=new Set()'],
   ['const P=get();if(!P.intros.length)return;', 'const P={intros:[]};'],
   ["if(window.qa284Title)await qa284Title(box,()=>my===RUN,{title:'랑데뷰 뉴스',sub:'Paris · 1965'});if(my!==RUN)return;", '']]);
 /* 게임에서 ui545 파일들이 끼어드는 줄 번호로 나눔(불러오는 순서 유지) */

@@ -86,7 +86,7 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
  window.CINE_ORDQ={Q,pending,receive,sync};
 })();
 /* 194(12/14 23:12 서인님 · 12/15 이모지 14개 확정): 상영관 독바 「리액션」 — 이모지를 고르면 내 머리 위 말풍선 + 같은 상영관 다른 유저에게도 */
-(function(){const EM=['🔥','👍','👏','❤️'/* 229(12/15 서인님): 비얼굴 먼저, 얼굴 다음 */,'😴','🤔','🙁','😓','😄','😍','😲','🥺','😭','🥸'];let pop=null;
+(function(){const EM=['👍','👏','❤️'];let pop=null;
  const close=()=>{if(pop){pop.remove();pop=null;document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc)}};
  const out=e=>{if(pop&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-a="qa194react"]')))close()},esc=e=>{if(e.key==='Escape')close()};
  A.qa194react=()=>{if(pop){close();return}if(!me)return;pop=document.createElement('div');pop.className='cine-hud-dropdown cine-hud-dropdown--emoji';pop.setAttribute('role','menu');pop.setAttribute('aria-label','리액션');
@@ -104,7 +104,7 @@ window.clubSelfSheet=(title,keys)=>{const old=document.getElementById('club-self
 window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa219stop();return}if(m.isOpen&&m.isOpen())return;try{A.qa219stop()}catch(e){}/* 275(12/16 01:20 서인님): 상영 중 바닥 · 다른 곳을 누르면 영상을 먼저 멈추고 묻는다 */m.open({notice:true,title:'영화를 잠시 멈출까요?',description:'\'이어보기\'로 다시 볼 수 있어요.'/* 309(12/16 08:23 서인님) */,buttons:[{label:'잠시멈춤',onClick:()=>{}},{label:'나가기',primary:true,onClick:()=>{setTimeout(()=>{try{const sp=me&&me.userData.seat;A.exithall({k:String(sp&&sp.hall||curSp&&curSp.hall||1),ok:1})}catch(e){}},0)}}]})}catch(e){}};
 /* 183 · 184(12/14 22:19 서인님): 착석 → 간식 선택 모달 → (안 먹을래요: 「영화가 시작합니다.」) → 3초간 서서히 소등 → 뉴스(상영 시작). 고른 간식 이모지는 이름표 위 말풍선(상영관 안에서 유지, 로비로 나가면 제거, 다른 유저에게도) */
 (function(){if(typeof sit!=='function')return;
- const S4={set(c,em){if(!c)return;const u=c.userData;if(u.snack184){c.remove(u.snack184);try{u.snack184.material.map.dispose();u.snack184.material.dispose()}catch(e){}u.snack184=null}if(!em)return;const sp=bubble(em);try{sp.userData.dom&&sp.userData.dom.classList.add('cine-speech--snack')}catch(e){}/* 274(12/16 01:11 서인님): 영화 볼 때 먹는 표시 말풍선 = 블랙 배경(어두운 상영관에 방해되지 않게) */qa78Bubble(c,sp);sp.renderOrder=11;c.add(sp);u.snack184=sp;u.snack184em=em}};window.cineSnack184=S4;
+ const S4={set(c,em){if(!c)return;const u=c.userData;if(u.snack184){c.remove(u.snack184);try{u.snack184.material.map.dispose();u.snack184.material.dispose()}catch(e){}u.snack184=null}if(!em)return;const sp=bubble(em);/* 274(12/16 01:11 서인님): 영화 볼 때 먹는 표시 말풍선 = 블랙 배경(어두운 상영관에 방해되지 않게) */qa78Bubble(c,sp);sp.renderOrder=11;c.add(sp);u.snack184=sp;u.snack184em=em}};window.cineSnack184=S4;
  let busy=false,picked=0;
  const inHall=c=>{try{return String(curZone(c))[0]==='H'}catch(e){return false}};
  const restore=()=>{window.CINE183DARK=0;window.CINE_FIN=0};window.cineLights183Restore=restore;
@@ -140,7 +140,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const faceCam=t=>{try{const th=Math.atan2(t.x-me.position.x,t.z-me.position.z);camYaw=camYaw+Math.atan2(Math.sin(th-camYaw),Math.cos(th-camYaw));yawV=0}catch(e){}}/* 295: camYawS 가 따라가며 부드럽게 회전 */;
  window.cineFaceCam=faceCam;
  /* 도착 확인: walkTo 의 after 는 목표 바로 앞에서 멈추면 불리지 않을 때가 있어, 경로가 끝나고 가까우면 직접 부른다(다른 곳을 누르면 취소) */
- let tok=0;const go=(pt,cb)=>{const my=++tok;if(Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<.6){cb();return}let done=false;const fire=()=>{if(done||my!==tok)return;done=true;cb()};walkTo(me,pt.x,pt.z,pt.zone,{after:fire});const t0=performance.now();const iv=setInterval(()=>{if(my!==tok||done){clearInterval(iv);return}const idle=!(me.userData.path&&me.userData.path.length),near=Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<1.0;if(idle&&near){clearInterval(iv);fire()}else if(idle&&!near&&performance.now()-t0>800){clearInterval(iv)}/* 도중에 다른 곳을 눌러 경로가 바뀌면 그만 */else if(performance.now()-t0>15000)clearInterval(iv)},150)};
+ let tok=0;const go=(pt,cb)=>{const my=++tok;if(Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<.6){cb();return}let done=false;const fire=()=>{if(done||my!==tok)return;done=true;cb()};walkTo(me,pt.x,pt.z,pt.zone,{after:fire});const t0=performance.now();const iv=setInterval(()=>{if(my!==tok||done){clearInterval(iv);return}const idle=!(me.userData.path&&me.userData.path.length),near=Math.hypot(me.position.x-pt.x,me.position.z-pt.z)<1.0;if(idle&&near){clearInterval(iv);fire()}else if(idle&&!near&&performance.now()-t0>800){clearInterval(iv)}/* 도중에 다른 곳을 눌러 경로가 바뀌면 그만 */else if(performance.now()-t0>90000)clearInterval(iv)},150)};
  window.cineStaffTap=function(kind,pt){if(!me)return;const st=kind==='booth'?window.BOOTHST:VSTAFF[kind];if(!st||!pt){openPanel(kind);return}
   /* 배치 보정(shTo · 저장 배치)으로 카운터가 옮겨져도 맞게 — 도착점은 직원 실제 위치에서 카운터 앞쪽(매점 · 카페 = -x 1.95m, 매표소 = +x 1.72m) */pt={x:st.position.x+(kind==='booth'?1.72:-1.95),z:st.position.z,zone:curZone(st)};
   try{dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);
@@ -150,7 +150,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
   go(pt,arrive)};
  window.cine296Go=function(tk){if(!me||!tk)return;const hid=tk.hall,st=STAFF[hid],g=window.__guide198&&__guide198[hid];if(!st||!g){qa24Enter(tk);return}
   try{closePanel();dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);ENTER_TK=tk.id;/* 12/21 04:22 서인님: 말 없이 올드 톰에게 빠르게 걸어감(걷는 속도 1.8배) · 카메라는 기본 거리(5.6)로 두고 돌리지 않음 */me.userData.fastWalk=1.8;camDistT=5.6;
-  const pt=hid===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'};
+  const pt=hid===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'};
   go(pt,()=>{if(!me)return;me.userData.fastWalk=0;me.rotation.y=Math.atan2(st.position.x-me.position.x,st.position.z-me.position.z);g()})/* 12/21: 도착 카메라 회전 삭제 */;setTimeout(()=>{if(me)me.userData.fastWalk=0},15000)};
 })();
 /* 12/21 08:39 서인님: NPC 팝오버 「어떤 영화를 좋아하세요?」(인사하기 바로 아래) → 「이유가 뭔가요?」 → 「와, 그 영화 저도 좋아해요 / 저도 보고 싶어요 / 제 취향은 아니네요」.

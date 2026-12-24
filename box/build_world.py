@@ -48,6 +48,9 @@ rooms = [
   {"id": "rooftop",  "name": "루프탑",   "floor": F3, "height": 0, "rect": [LX0, LX1, RZ, UZ1], "railing": 1.1, "open": ["-z"]},
   {"id": "hall1",    "name": "1관",      "floor": F1, "height": 10.15, "rect": [200 - 7.44, 200 + 7.44, -15.75, 0]},
   {"id": "hall2",    "name": "2관",      "floor": F1, "height": 10.15, "rect": [300 - 7.44, 300 + 7.44, -15.75, 0]},
+  # 12/24 13:08 서인님이 2 · 3 · 4관 상영작을 정해 모두 엶: 3 · 4관 안 = 2관과 같은 방
+  {"id": "hall3",    "name": "3관",      "floor": F1, "height": 10.15, "rect": [400 - 7.44, 400 + 7.44, -15.75, 0]},
+  {"id": "hall4",    "name": "4관",      "floor": F1, "height": 10.15, "rect": [900 - 7.44, 900 + 7.44, -15.75, 0]},
   {"id": "club",     "name": "아지트",   "floor": F1, "height": 5.6, "rect": [500 - 7.875, 500 + 7.875, -6.56, 6.56]},
   {"id": "corridor", "name": "지하 복도", "floor": F1, "height": 2.8, "rect": [600 - 1.84, 600 + 1.84, -6.56, 6.56]},
   {"id": "booth",    "name": "영사실",   "floor": F1, "height": 3.15, "rect": [700 - 3.68, 700 + 3.68, -2.98, 2.98]},
@@ -67,6 +70,8 @@ doors = [
   {"id": "door_balcony_lounge","rooms": ["balcony"],          "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_lounge_in"},
   {"id": "door_hall1_exit",    "rooms": ["hall1"],            "axis": "z", "at": 0.0,  "c": 200.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall1"},
   {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall2"},
+  {"id": "door_hall3_exit",    "rooms": ["hall3"],            "axis": "z", "at": 0.0,  "c": 400.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall3"},
+  {"id": "door_hall4_exit",    "rooms": ["hall4"],            "axis": "z", "at": 0.0,  "c": 900.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall4"},
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
   {"id": "door_club_booth",    "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 2.19, "w": 1.14, "h": 2.2, "leaves": 1, "portal": "portal_booth_in"},
   {"id": "door_booth_exit",    "rooms": ["booth"],            "axis": "z", "at": 2.98,   "c": 701.05, "w": .9, "h": 2.2, "leaves": 1, "portal": "portal_club_from_booth"},
@@ -77,7 +82,8 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
   "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [-6.2, F2, -2.3, 0],
-  "portal_hall3_in": [300, F1, -1.9, 3.1416], "portal_hall4_in": [300, F1, -1.9, 3.1416],   # 3 · 4관은 닫혀 있어 안 쓰임(열 때 상영관 자리를 정함)
+  "portal_hall3_in": [400, F1, -1.9, 3.1416], "portal_balcony_from_hall3": [0, F2, -2.3, 0],
+  "portal_hall4_in": [900, F1, -1.9, 3.1416], "portal_balcony_from_hall4": [6.2, F2, -2.3, 0],
   "portal_booth_in": [699.475, F1, .96, 3.1416], "portal_club_from_booth": [506.7, F1, 2.19, -1.5708],
   "portal_club_in": [505.5, F1, 2.7, -2.606], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
 }
@@ -689,6 +695,9 @@ for p in P:
   if p["kind"] == "seat_cinema": _hx = 200 if p["room"] == "hall1" else 300; p.update(x=round(_hx + (p["x"] - _hx) * HS, 3), z=round(HSZ + (p["z"] - HSZ) * HS, 3))
 _c = catalog["seat_cinema"]; _c.update(w=round(_c["w"] * HS, 3), h=round(_c["h"] * HS, 3), d=round(_c["d"] * HS, 3))
 for a in _c["anchors"]: a["p"] = [round(v * HS, 3) for v in a["p"]]
+# 3 · 4관 물건 = 2관 것을 그대로 옮겨 놓음(이름 뒤에 _h3 · _h4, 다른 물건 번호는 그대로)
+for _n, _dx in ((3, 100), (4, 600)):
+  P += [{**p, "id": f'{p["id"]}_h{_n}', "room": f"hall{_n}", "x": round(p["x"] + _dx, 3)} for p in list(P) if p["room"] == "hall2" and p["kind"] in ("seat_cinema", "screen", "trash_bin", "trash_bin_raw")]
 # 12/24 12:18 관 3개: 문 사이 · 양 끝으로 2층 물건을 다시 놓음(소파 + 포스터 = 2 · 3관 사이, 포스터 2장 = 3 · 4관 사이, 벽등 = 양 끝, 가로 사진 = 왼쪽 벽)
 _B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "picture_light_417": dict(x=-3.1, y=7.735), "poster_big_415": dict(x=2.42), "picture_light_418": dict(x=2.42), "poster_big_416": dict(x=3.78), "picture_light_419": dict(x=3.78),
   "wall_lamp_076": dict(x=-8.95, y=7.1), "wall_lamp_077": dict(x=8.95, y=7.1), "plant_small_072": dict(x=8.95), "poster_073": dict(x=-10.115, z=1.0, rot=-1.571), "poster_074": dict(x=-10.115, z=2.75, rot=-1.571), "table_cafe_064": dict(x=-3.1), "chair_thonet_065": dict(x=-3.96), "chair_thonet_066": dict(x=-2.24)}

@@ -32,6 +32,8 @@
 <link rel="stylesheet" href="../ui545/onboarding.css">
 <link rel="stylesheet" href="../ui545/legacy-inline/05-after-onboarding.css">
 <style>
+  /* 12/24 13:25 서인님 「기존 이모지의 공통 사이즈를 1px씩 줄여줘」: 리액션 · 간식 목록과 이모지 말풍선 24 → 23, 글 속 이모지도 1px 작게 */
+  html body .cine-hud-emoji,html body .cine-speech.cine-speech--emoji{font-size:calc(var(--type-size-24) - 1px)} html body .cine-speech .cine-speech-emo{font-size:calc(.82em - 1px)}
   html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
   canvas{touch-action:none}
   html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -819,6 +821,7 @@ const ground = (x, y, z) => { let g = -Infinity; rampY(x, z).forEach(v => { if (
 /* 12/22 22:29 서인님 「캐릭터 원통을 실제 게임 캐릭터로」: 게임의 기본 손님 캐릭터(mk · 닉네임 '관객' 기본 차림)를 그대로 GLB 로 뽑아 models/character.glb 로 씀.
    P = 발바닥 기준 그룹. 키 1.40m(CH)에 맞춰 비율 유지 자동 배율 · 바닥 가운데 정렬. 게임과 같이 모델 앞 = +Z, 걷는 방향으로 돌림. 못 읽으면 원통 그대로 */
 const pg = new THREE.CylinderGeometry(CR, CR, CH, 16), P = new THREE.Group(), PC = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0x888888 })); PC.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), LINE)); PC.position.y = CH / 2; P.add(PC); S.add(P);
+const HALL_IDS = ['hall1', 'hall2', 'hall3', 'hall4'], HALLMESH = {}; window.HALLMESH = HALLMESH; /* 상영관 모형: 그 관 안에 있을 때만 그림 */
 const HALL_SMALL = .7; /* 12/24 12:55 서인님: 상영관에서는 사람 · 좌석 · 인테리어를 로비의 70% 크기로 */
 const meSize = () => { if (!ME || !ME.o) return; const k = hallRoom() ? HALL_SMALL : 1; if (ME.k === k) return; ME.k = k; ME.s = ME.s0 * k; ME.foot = ME.foot0 * k; ME.o.scale.setScalar(ME.s); ME.o.position.y = -ME.foot };
 let ME = null; /* 유저 캐릭터(게임에서 뽑은 그대로) — 아래 「게임 인물」에서 채움 */
@@ -879,7 +882,7 @@ function hallCam(r) {
   C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }
 function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
-function updCam() { meSize(); const hr = hallRoom(); hallLight(!!hr); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
+function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if (HALLMESH[id]) HALLMESH[id].visible = !!hr && hr.id === id }); hallLight(!!hr); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
   ITEMS.forEach(i => { if (!/^(pendant|chandelier)/.test(i.p.kind)) return; if (i.swap) { i.swap.visible = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) >= 2.2; return } if (i.m.material.opacity === 0) return; const near = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) < 2.2; i.m.material.opacity = near ? .06 : .5; i.m.children[0].visible = !near }); /* 카메라 가까이 매달린 조명은 거의 숨김 */
   if (LCEIL) LCEIL.visible = C.position.y < 8.5 && pos.y < 8.5 && !hr && (groups.ceiling || []).some(q => q.visible);
   SLABS.forEach(q => { if (q.kind === 'floor' && q.y > 8.8) q.mesh.visible = !(LCEIL && LCEIL.visible) }); /* 천장 모델과 1cm 차이인 3층 바닥판은 아래에서 볼 때 숨김(z-파이팅) */
@@ -894,7 +897,7 @@ function orbitCam() { const q2 = window.QA49CAM, dist0 = dist; tgt.set(P.positio
 /* 공간 이동 로딩: 도착할 공간에 필요한 파일이 다 읽힐 때까지(최대 20초) 검은 막을 유지 */
 const LOADS = {}, loadDone = {}, loadOf = k => LOADS[k] || (LOADS[k] = new Promise(ok => loadDone[k] = () => { LOADS[k].ready = true; ok() }));
 ['swap', 'shelf', 'booth', 'club', 'halls', 'salondoor', 'cast'].forEach(loadOf);
-const NEED = { lobby: ['swap', 'shelf', 'cast', 'salondoor'], salon: ['cast', 'salondoor'], balcony: ['cast'], lounge: ['cast'], rooftop: ['cast'], club: ['cast', 'shelf', 'club'], booth: ['booth'], hall1: ['halls', 'cast'], hall2: ['halls', 'cast'] };
+const NEED = { lobby: ['swap', 'shelf', 'cast', 'salondoor'], salon: ['cast', 'salondoor'], balcony: ['cast'], lounge: ['cast'], rooftop: ['cast'], club: ['cast', 'shelf', 'club'], booth: ['booth'], hall1: ['halls', 'cast'], hall2: ['halls', 'cast'], hall3: ['halls', 'cast'], hall4: ['halls', 'cast'] };
 const waitRoom = id => { const need = (NEED[id] || []).filter(k => !LOADS[k].ready); if (!need.length) return null;
   fade.style.display = 'flex'; fade.style.alignItems = fade.style.justifyContent = 'center'; fade.style.color = '#fff'; return Promise.race([Promise.all(need.map(k => LOADS[k])), new Promise(ok => setTimeout(ok, 20000))]) };
 const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none'; document.body.appendChild(fade);
@@ -1172,10 +1175,10 @@ fetch('models/game/props.json').then(r => r.json()).then(j => { const all = new 
   note('✓ 1관 영사실 충돌') }).catch(e => { console.error(e); note('✗ 영사실을 읽지 못함', true) });
 /* 상영관 1 · 2관: 게임이 코드로 그린 비주얼(스크린 · 커튼 · 좌석 · 벽 장식 · 천장 등)을 그대로(models/game/halls.json = export_halls.py). 게임×.875, 게임 바닥 높이(.32)만큼 내려 바닥을 맞춤.
    박스 벽 · 천장 · 좌석 · 스크린 · 문짝은 투명하게 남겨 충돌 · 앉기 · 카메라 계산은 그대로 */
-fetch('models/game/halls.json').then(r => r.json()).then(j => { const all = RAW.parse(j);
-  ['hall1', 'hall2'].forEach(id => { const f = ROOM[id].floor, cx = (ROOM[id].rect[0] + ROOM[id].rect[1]) / 2, get = n => { const o = all.getObjectByName(n); o.traverse(m => m.layers.set(0)); return o };
+fetch('models/game/halls.json').then(r => r.json()).then(j => { const all = RAW.parse(j); [3, 4].forEach(n => ['', '_floor'].forEach(s => { const c = all.getObjectByName('hall2' + s).clone(true); c.name = 'hall' + n + s; all.add(c) })); /* 3 · 4관 = 2관과 같은 모양 */
+  HALL_IDS.forEach(id => { const f = ROOM[id].floor, cx = (ROOM[id].rect[0] + ROOM[id].rect[1]) / 2, get = n => { const o = all.getObjectByName(n); o.traverse(m => m.layers.set(0)); return o };
     const room = get(id); room.scale.setScalar(HG); room.position.set(cx, f - .32 * HG, 0);
-    { const l = new THREE.PointLight(0xffe8c0, 0, 44.8 * HG, 1); l.position.set(cx, f + (11 - .32) * HG, -9 * HG); S.add(l); HPL.push(l) } S.add(room); room.updateMatrixWorld(true); room.traverse(o => o.userData.deco = true); room.userData.raw = true; /* 장식은 누르기에서 제외 */
+    HALLMESH[id] = room; if (/[12]$/.test(id)) { const l = new THREE.PointLight(0xffe8c0, 0, 44.8 * HG, 1); l.position.set(cx, f + (11 - .32) * HG, -9 * HG); S.add(l); HPL.push(l) } room.visible = false; S.add(room); room.updateMatrixWorld(true); room.traverse(o => o.userData.deco = true); room.userData.raw = true; /* 장식은 누르기에서 제외 */
     room.children.forEach(o => { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (c.z > ROOM[id].rect[3] - 1.2) o.visible = false }); /* 뒷벽 · 출입구 장식은 게임처럼 카메라 앞에서 숨김 */
     /* 12/24 12:55 서인님 「좌석 · 벽등 같은 인테리어 모두 30%씩 줄여줘, 스크린과 공간 크기는 고정」: 좌석 · 통로 표시등 = 관 가운데(z −6.7) 기준으로 크기와 간격을 함께, 벽등(빛 번짐 포함) · 벽 액자 · 천장등 = 제자리에서 크기만. 벽 · 기둥 · 스크린 · 커튼 · 무대는 그대로 */
     { const K = HALL_SMALL, T = new THREE.Vector3(), bx = o => new THREE.Box3().setFromObject(o), about = (o, ax, ay, az, kx = K, ky = K, kz = K) => { T.set(ax, ay, az); room.worldToLocal(T); o.position.set(T.x + (o.position.x - T.x) * kx, T.y + (o.position.y - T.y) * ky, T.z + (o.position.z - T.z) * kz); o.scale.set(o.scale.x * kx, o.scale.y * ky, o.scale.z * kz) }; room.updateMatrixWorld(true);
@@ -1191,7 +1194,7 @@ fetch('models/game/halls.json').then(r => r.json()).then(j => { const all = RAW.
     for (let i = SLABS.length - 1; i >= 0; i--) if (SLABS[i].kind === 'ceiling' && SLABS[i].mesh.userData.info.room === id) SLABS.splice(i, 1);
     ITEMS.filter(i => i.p.room === id && (i.p.kind === 'seat_cinema' || i.p.kind === 'screen')).forEach(i => { i.m.material = clearBox(); i.m.userData.hit = i.p.kind === 'seat_cinema'; i.m.children.forEach(c => c.visible = false) });
     const D = DOORS.find(D => D.d.id === 'door_' + id + '_exit'); D.g.traverse(o => { if (o.isLine) o.visible = false; else if (o.isMesh) o.material = clearBox() }) });
-  RAW.halls(); /* 색 계산 · 조명 = 게임 그대로 */ ['hall1', 'hall2'].forEach(id => { const get = n => all.getObjectByName(n); let fm; get(id + '_floor').traverse(o => { if (o.isMesh) fm = o.material }); (groups.floor || []).filter(m => m.userData.info.room === id).forEach(m => m.material = fm) });
+  RAW.halls(); /* 색 계산 · 조명 = 게임 그대로 */ HALL_IDS.forEach(id => { const get = n => all.getObjectByName(n); let fm; get(id + '_floor').traverse(o => { if (o.isMesh) fm = o.material }); (groups.floor || []).filter(m => m.userData.info.room === id).forEach(m => m.material = fm) });
   S.traverse(o => { if (o.isLine && o.parent && isHall(roomAt(o.getWorldPosition(new THREE.Vector3()).x, o.getWorldPosition(new THREE.Vector3()).y + .1, o.getWorldPosition(new THREE.Vector3()).z - .2))) o.visible = false });
   note('✓ 상영관 1 · 2관 게임 비주얼'); loadDone.halls() }).catch(e => { console.error(e); note('✗ 상영관 비주얼을 읽지 못함', true) });
 /* 살롱 문(로비 1층): 게임 salon_door.glb 의 문짝 둘을 박스 문짝의 경첩 축에 달고, 문틀은 같은 비율로 문 구멍에 맞춤 */
@@ -1283,6 +1286,7 @@ fetch('models/game/staff.json').then(r => r.json()).then(j => new THREE.ObjectLo
   const uniTex = t => { if (!uniT.has(t)) { const im = t.image, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = im.width; c.height = im.height; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), q = d.data; for (let i = 0; i < q.length; i += 4) { const a = q[i], b = q[i + 1], e = q[i + 2]; if ((a < 60 && b < 60 && e < 70 && Math.abs(a - e) < 16) || (a > 70 && a < 110 && b < 30 && e < 50)) { q[i] = 0x89; q[i + 1] = 0x13; q[i + 2] = 0x2a } } x.putImageData(d, 0, 0); const n = t.clone(); n.image = c; n.needsUpdate = true; uniT.set(t, n) } return uniT.get(t) };
   const uniform = o => o.traverse(m => { if (!m.isMesh || !m.material || Array.isArray(m.material)) return; const x = m.material, hx = x.color ? x.color.clone().convertLinearToSRGB().getHexString() : '', body = m.parent && m.parent.name === 'qa18-body', arm = /^arm/.test(m.parent && m.parent.name || ''), sleeve = arm && /^(f7e6c5|fef9ee)$/.test(hx), cap = /^(fef9ee)$/.test(hx) && !arm && !body; let to = UNI[hx] || (sleeve || cap ? RED : null); const pic = x.map && x.map.image && x.map.image.width >= 256;
     if (!to && !pic) return; const k = x.uuid + (sleeve || cap ? 's' : ''); if (!uniC.has(k)) { const c = x.clone(); if (pic) { c.map = uniTex(x.map); if (c.emissiveMap) c.emissiveMap = c.map; c.color.setHex(0xffffff) } else c.color.setStyle('#' + to); uniC.set(k, c) } m.material = uniC.get(k) }); /* 카운터 위로 얼굴 · 상반신이 보이는 자리(직원 기준 옆 · 높이). 매점 · 카페 = 직원 단 0.2m, 매표소 = 의자에 앉은 높이, 카페는 금전등록기 옆 진열장 뒤 */
+  { const o2 = j.staff.find(n => n.key === 'ouv2'); [[3, 100], [4, 600]].forEach(([k, dx]) => { HCX[k] = 300 + dx; if (!o2) return; by['ouv' + k] = by.ouv2.clone(true); j.staff.push({ ...o2, key: 'ouv' + k, x: o2.x + dx }) }) } /* 3 · 4관 안내원 */
   j.staff.forEach(n => { const o = by[n.key]; let x, z, y, face = n.ry; const SK = SC * (n.x > 100 ? HALL_SMALL : 1);
     if (COUNTER[n.key]) { const a = anchorByName(COUNTER[n.key]), k = a && ANC.kinds[a.of.p.kind].find(q => q.id === a.base); if (!k) return; const r = a.of.p.rot || 0, c = Math.cos(r), i = Math.sin(r), q = [k.staff[0] - AT[n.key][0], k.staff[1] + AT[n.key][1], k.staff[2]]; x = a.of.p.x + q[0] * c + q[2] * i; z = a.of.p.z - q[0] * i + q[2] * c; y = roomOf(a.of.p).floor + q[1]; face = r + PI }
     else { [x, z] = boxXZ(n); const f = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); if (n.x > 100) y = f + .45 * .875; /* 무대 왼쪽 끝 */ else { if (n.key === 'hall2') { const d2 = W.doors.find(d => d.id === 'door_balcony_hall2'); x += d2.c } /* 맥스 = 2관 문 옆(문을 옮긴 만큼) */ [x, z] = standFree(x, f, z); y = f; COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: f, y1: f + CH, rot: 0, npc: 1, id: 'staff_' + n.key }) } }

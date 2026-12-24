@@ -3,9 +3,11 @@
 window.boxRawRooms = X => {
   const { S, R, C, P, W, ROOM, HG, groups, SLABS, ITEMS, DOORS, clearBox, roomAt, pos, ready } = X;
   /* 방마다의 조명: 게임에서 켜져 있던 값 그대로(위치 · 거리만 ×.875). 상영관은 객석 불이 켜진 값이고 상영 중에는 game_hall.js 의 boxHLF 로 어두워짐 */
-  const HALL = [{ t: 'HemisphereLight', c: 0xffe4bc, g: 0x9a7a5e, i: .30, f: [.1, .9] }, { t: 'DirectionalLight', c: 0xffeccc, i: .10, p: [-8, 16, 13], f: [.08, .92] }, { t: 'PointLight', c: 0xffe8c0, i: .333, d: 44.8, k: 1, p: [0, 11 - .32, -9], f: [.12, .88] }];
+  const HALL = [{ t: 'HemisphereLight', c: 0xffe4bc, g: 0x9a7a5e, i: .30, f: [.1, .9] }, { t: 'DirectionalLight', c: 0xffeccc, i: .10, p: [-8, 16, 13], f: [.08, .92] }, { t: 'PointLight', c: 0xffe8c0, i: .333, d: 44.8, k: 1, p: [0, 11 - .32, -9], f: [.12, .88] },
+    { t: 'SpotLight', c: 0xfff0d8, i: 0, spill: 1 }]; /* 상영 중 스크린에서 객석으로 번지는 빛(운영 버전 qa139, 12/24 18:59 서인님 「조명이 운영버전과 달라」) */
   const SETS = {}, rawDo = f => { const w = THREE.__gameColor; THREE.__gameColor = true; try { return f(); } finally { THREE.__gameColor = w; } };
-  const addLights = (id, list) => { const r = ROOM[id], cx = (r.rect[0] + r.rect[1]) / 2; SETS[id] = rawDo(() => list.map(q => { const l = q.t === 'HemisphereLight' ? new THREE.HemisphereLight(q.c, q.g, q.i) : q.t === 'DirectionalLight' ? new THREE.DirectionalLight(q.c, q.i) : new THREE.PointLight(q.c, q.i, q.d * HG, q.k);
+  const addLights = (id, list) => { const r = ROOM[id], cx = (r.rect[0] + r.rect[1]) / 2; SETS[id] = rawDo(() => list.map(q => { const l = q.t === 'HemisphereLight' ? new THREE.HemisphereLight(q.c, q.g, q.i) : q.t === 'DirectionalLight' ? new THREE.DirectionalLight(q.c, q.i) : q.t === 'SpotLight' ? new THREE.SpotLight(q.c, 0, 24 * HG, .68, .7, 1) : new THREE.PointLight(q.c, q.i, q.d * HG, q.k);
+    if (q.spill) { l.position.set(cx, r.floor + 5.25, (-17.55 + .8) * HG); l.target.position.set(cx, r.floor + .5 * HG, -6.7); l.userData.spill = 1; S.add(l.target); }
     if (q.t === 'PointLight') l.position.set(cx + q.p[0] * HG, r.floor + q.p[1] * HG, q.p[2] * HG); else if (q.t === 'DirectionalLight') { if (Math.abs(q.p[0]) > 50 || q.p[1] < 5) l.userData.follow = 1; else l.position.fromArray(q.p); } /* follow = 게임의 카메라 쪽 보조 조명(사람 앞면) */
     l.userData.rawLight = 1; l.userData.base = q.i; l.userData.f = q.f; l.visible = false; S.add(l); if (l.target) { l.target.userData.rawLight = 1; if (l.userData.follow) S.add(l.target); } return l; })); };
 
@@ -26,7 +28,7 @@ window.boxRawRooms = X => {
   const NP = new Set(); let tk = 0;
   X.tick = () => { const r = roomAt(pos.x, pos.y + .1, pos.z), id = r && SETS[r.id] ? r.id : null; enter(id); clubTick(id === 'club'); if (!id) return; toRaw(P); const hk = window.boxHLF == null ? 1 : window.boxHLF;
     tk = (tk + 1) % 20; X.NPCS.forEach(n => { if (NP.has(n)) { if (!tk) toRaw(n.obj); /* 나중에 손에 든 것(안내원 손전등 · 바구니)도 */ return; } const q = roomAt(n.obj.position.x, n.obj.position.y + .3, n.obj.position.z); if (q && SETS[q.id]) { NP.add(n); toRaw(n.obj); } });
-    SETS[id].forEach(l => { const f = l.userData.f; if (f) l.intensity = l.userData.base * (f[0] + f[1] * hk); if (l.userData.follow) { l.position.copy(C.position); l.target.position.set(pos.x, pos.y + 1, pos.z); l.target.updateMatrixWorld(); } }); };
+    SETS[id].forEach(l => { const f = l.userData.f; if (l.userData.spill) { const t = performance.now() / 1000; l.intensity = (1 - hk) * (2.6 + .2 * Math.sin(t * 1.7) + .12 * Math.sin(t * 5.3)); } if (f) l.intensity = l.userData.base * (f[0] + f[1] * hk); if (l.userData.follow) { l.position.copy(C.position); l.target.position.set(pos.x, pos.y + 1, pos.z); l.target.updateMatrixWorld(); } }); };
   X.isRaw = () => now;
 
   /* ── 같은 재질끼리 한 덩어리로 합침(아지트는 물건이 3천 개라 그대로 그리면 느림). 모양은 그대로 */

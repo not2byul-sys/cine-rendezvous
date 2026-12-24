@@ -625,7 +625,7 @@ FCH = 1.3
 REAL = {"plant_small": (.7, 1.1, .7), "plant_large": (1.0, 1.7, 1.0), "sofa_chester3": (2.1, .78, .9), "sofa_chester1": (1.0, .78, .9), "table_coffee": (1.2, .45, .6), "rug": (2.8, .01, 4.2), "floor_lamp": (.56, 1.6, .56),
   "table_cafe": (.6, .75, .6), "trash_bin": (.4, .7, .4), "pedestal": (.49, 1.1, .49), "poster_big": (1.0, 1.5, .04), "board": (1.0, 1.0, .06), "clock": (.8, .8, .06), "poster": (.69, 1.02, .04), "sofa_club": (.65, .80, .75), "tree_mini": (.7, 1.1, .7),
   "bookcase": (1.2, 1.2, .35), "coat_stand": (.45, 1.8, .45), "umbrella_stand": (.25, .5, .25), "poster_small": (.54, .75, .03), "planter": (2.2, .75, .5), "side_table_vase": (.5, 1.1, .4), "table_lamp": (.3, .45, .3), "table_oval": (1.1, .45, 2.0),
-  "chair_lounge": (.70, .83, .80), "magazine_rack": (.9, 1.2, .35), "magazine_wall": (2.4, 1.8, .35), "magazine": (.3, .05, .22), "bookstand": (.8, 1.0, .3), "record_player": (1.4, .6, .5), "gallery": (2.0, 1.2, .05), "wall_lamp": (.795, .465, .45),   # 12/24 08:54 서인님: 벽등 1.5배
+  "chair_lounge": (.70, .83, .80), "magazine_rack": (.9, 1.2, .35), "magazine_wall": (2.4, 1.8, .35), "magazine": (.3, .05, .22), "bookstand": (.8, 1.0, .3), "record_player": (1.4, .6, .5), "gallery": (2.0, 1.2, .05), "wall_lamp": (.53, .31, .30),   # 12/24 08:54 서인님: 벽등 1.5배
   "chandelier": (.91, 1.12, .91), "chandelier_big": (1.3, 1.6, 1.3), "pendant_big": (.7, 1.6, .7), "pendant_bar_low": (.3, .8, .3), "sofa_out3": (2.1, .75, .85), "sofa_out2": (1.5, .75, .85), "chair_out": (.8, .75, .8), "olive_tree": (1.0, 2.2, 1.0), "topiary": (.6, .9, .6),
   "table_low": (.7, .38, .7), "sofa_floor": (2.1, .6, .9), "pouf": (.55, .35, .55), "lantern": (.22, .4, .22), "firepit": (1.0, .45, 1.0), "table_high": (.6, 1.05, .6), "bar_stool": (.38, .75, .38), "table_set": (.5, .55, .5), "armchair_set": (.75, .8, .75),
   "picture_light": (.5, .07, .14), "magazine_stand": (.5, 1.3, .3)}
@@ -671,6 +671,7 @@ for p in P:                                                      # 12/24 08:54 �
 _ed = json.load(open(os.path.join(OUT, "edit_applied.json")))
 for p in P:
   if p["id"] in _ed: p.update(_ed[p["id"]])
+  if p["id"] in _ed and p["kind"] == "wall_lamp": p["x"] = round(math.copysign(10.1385 - catalog["wall_lamp"]["d"] / 2, p["x"]), 3)   # 12/24 19:07 벽등 기존 크기: 옮긴 높이 · 앞뒤는 그대로, 뒤만 벽에 붙임
 # 12/24 11:20 서인님 「더 크게 · 더 내려오게」: 아래 원래 크기에서 몸체 1.5배, 내려온 길이 약 1.45배
 # 12/24 09:43 샹들리에 = 원래 게임 크기 · 길이(게임 × .875): 가운데 몸체 1.5m · 천장에서 3.16m, 양옆 0.7배 · 2.38m. 살롱(천장 3.9m)은 줄 없는 원래 크기
 catalog["chandelier_salon"] = dict(json.loads(json.dumps(catalog["chandelier"])), name="살롱 샹들리에", w=.92, h=1.14, d=.92)

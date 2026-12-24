@@ -704,6 +704,14 @@ _B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "pi
   "wall_lamp_076": dict(x=-8.95, y=7.1), "wall_lamp_077": dict(x=8.95, y=7.1), "plant_small_072": dict(x=8.95), "poster_073": dict(x=-10.115, z=1.0, rot=-1.571), "poster_074": dict(x=-10.115, z=2.75, rot=-1.571), "table_cafe_064": dict(x=-3.1), "chair_thonet_065": dict(x=-3.96), "chair_thonet_066": dict(x=-2.24)}
 for p in P:
   if p["id"] in _B2: p.update(_B2[p["id"]])
+  if p["id"] == "phone_booth_011": p.update(room="salon", x=-9.56, z=.97, rot=-1.571)  # 살롱 서쪽 벽, 문은 실내 방향
+  if p["id"] in ("poster_big_034", "picture_light_410"): p.update(x=3.32)
+  if p['id'] in ('board_043','board_044'): p.update(kind='poster_big',y=6.45,x=math.copysign(10.112,p['x']))
+  if p['id'] in ('poster_047','poster_048','poster_049','poster_050'):
+    p.update(kind='poster_big', y=6.45,z=4.25 if p['id'] in ('poster_047','poster_049') else 6.07,x=math.copysign(10.112,p['x']))
+  if p['id'] in ('poster_073','poster_074'): p.update(z=.61 if p['id']=='poster_073' else 2.43,y=6.45)
+  if p['id'] in ('poster_big_415','picture_light_418'): p.update(x=2.19)
+  if p['id'] in ('poster_big_416','picture_light_419'): p.update(x=4.01)
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)
@@ -724,3 +732,4 @@ os.makedirs(os.path.join(os.path.dirname(__file__), "models"), exist_ok=True)
 mi = os.path.join(os.path.dirname(__file__), "models", "index.json")
 if not os.path.exists(mi): json.dump([], open(mi, "w"))  # 넣은 GLB 이름 목록(종류 id). 없으면 박스로 표시
 print(len(P), "placements ·", len(catalog), "kinds ·", len(rooms), "rooms")
+

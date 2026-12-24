@@ -38,7 +38,7 @@
   W.nameTag = () => new THREE.Group(); W.npcLook = () => ({});
 
   /* NPC 대화: 회색 공간의 실제 NPC(__box.NPCS)를 게임 대화 코드(game_parts · 게임에서 그대로 뽑음)가 다루게 이어 준다 */
-  const npcExtra = { '꽃 파는 소녀': { trayVendor: true } };
+  const npcExtra = { '꽃 파는 소녀': { trayVendor: true }, '알프레도 할아버지': { buff: true } };
   const linkNpc = rec => { const o = rec.obj, u = o.userData; if (u.boxNpc) return; const h = (rec.top - o.position.y) / (o.scale.y || 1);
     Object.assign(u, { boxNpc: true, npc: true, displayName: rec.name, seat: rec.sit ? { kind: 'box' } : null, path: [], headTop: h, lookSrc: typeof LOOK !== 'undefined' ? LOOK[rec.name] : undefined }, npcExtra[rec.name]); o.visible = true; W.NPCS.push(o); };
   setInterval(() => { if (W.boxB) W.boxB.NPCS.forEach(linkNpc); }, 300);

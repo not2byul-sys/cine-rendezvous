@@ -1,7 +1,25 @@
 /* 자동 생성 — box/build_game_parts.cjs 가 게임 index.html 에서 그대로 뽑음. 직접 고치지 않는다 */
+(function(){
+const NM='마리',KEY='aic.marieCross';
+const solved=()=>store.get(KEY)===1;
+const relay=()=>{try{const Q=store.get('aic.rooftopQuest');if(Q&&Q.phase==='searching'){store.set('aic.rooftopQuest',{...Q,phase:'contact',member:'marie'});toast('마리에게 로맹에게 전할 말을 들었어요')}}catch(e){}
+  try{const M=JSON.parse(localStorage.getItem('aic.memos')||'[]');const t='마리: 오늘은 루프탑에서 기다린다고 로맹에게 전해 달래요.';if(!M.some(m=>m&&m.t===t)){M.push({t,kind:'미션',from:NM,at:Date.now()});localStorage.setItem('aic.memos',JSON.stringify(M.slice(-300)))}}catch(e){}};
+const waiting=()=>{try{const Q=store.get('aic.rooftopQuest');return !!(Q&&Q.phase==='searching')}catch(e){return false}};
+const done=()=>{store.set(KEY,1);const g=window.CineMarieNpc;try{if(g&&g.visible)sayB(g,'풀었다! 고마워요. 로맹에게 전해 줄래요? 오늘은 루프탑에서 기다린다고요.',9)}catch(e){}
+  relay();
+  try{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)}catch(e){}};
+window.CineMarie={solved,line:()=>solved()&&waiting()?(relay(),'로맹에게 전해 줄래요? 오늘은 루프탑에서 기다린다고요.'):solved()?(['로맹이 루프탑에 왔을까요?','「남과 여」의 그 장면, 오늘 밤엔 우리 얘기 같아요.','십자말 덕분에 머리가 맑아졌어요.'])[Math.random()*3|0]:(()=>{try{window.CineMarieNpc.userData.marieAsked=ACTOR_SESSION}catch(e){}return '잠시만요, 일단 이 문제를 풀고 대답해 줄게요.'})()};
+Object.assign(A,{marieHelp:()=>{const g=window.CineMarieNpc;if(!g||solved())return;try{dismissActor()}catch(e){}A.qa71cross({onSolved:done})}});
+const sm=showActorMenu;
+showActorMenu=function(target){const r=sm.apply(this,arguments);try{const g=window.CineMarieNpc,m=document.getElementById('actorMenu');if(g&&target===g&&!solved()&&m&&g.userData.marieAsked&&g.userData.marieAsked===ACTOR_SESSION/* 「잠시만요…」를 들은 뒤에만 */&&!m.querySelector('[data-a="marieHelp"]')){const b=document.createElement('button');b.setAttribute('role','menuitem');b.className='cine-npc-choice';b.dataset.role='standard';b.dataset.a='marieHelp';b.innerHTML='<span class="cine-choice-label"><span class="cine-choice-text">도와주기</span></span>';m.prepend(b)}}catch(e){}return r};
+})();
 {const NM='마리';
 CHARINFO[NM]='마리예요. 빨간 목도리는 제 표시 같은 거예요. 제일 좋아하는 영화는 「남과 여」. 2년 전 이 극장 매표소 줄에서 누군가를 처음 만났죠.';
 LOOK[NM]={skin:SK.lt,hair:0x5a3424,hs:'wavy',coat:0x9a7a5a,open:0,scarf:0xb8202a,skirt:0x3a2a2a,legs:0x2a2624,shoe:0x2a1c18,ear:1};}
+(function(){
+const LINES=['「네 멋대로 해라」 점프컷 알지? 그거 원래 상영 시간 줄이려다 나온 거야. 다들 몰라.','롱테이크 하나 제대로 못 찍으면 감독이라고 부르면 안 되지. 내 기준엔 그래.','흑백이 진짜 영화야. 컬러는… 뭐, 대중용이지.','「400번의 구타」 마지막 정지 화면, 그거 보고 울었다는 사람 다 거짓말이야. 난 안 울었거든.','누벨바그? 난 유행 타기 전부터 좋아했어.','자막으로 보면 반은 놓치는 거야. 난 프랑스어로… 거의 알아들어.','여기 스크린에 뭐 틀지는 사실 내가 다 골라. 마리한텐 비밀이고.','히치콕이 왜 카메오로 나오는지 알아? …알면 너도 이제 반은 고참이다.'];
+window.CineSnob={line:()=>LINES[Math.random()*LINES.length|0]};
+})();
 {const NM='바스티앙';
 CHARINFO[NM]='바스티앙. 이 아지트 고참이야. 고다르는 다 봤고, 트뤼포는 대사까지 외워. …물론 전부 본 건 아니지만.';
 LOOK[NM]={skin:SK.lt,hair:0x2e201c,coat:0x24222a,pants:0x2c2a30,hat:'beret',hatc:0x1c1a1e,shoe:0x1a1410,ear:1};}

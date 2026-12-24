@@ -1020,7 +1020,7 @@ const PI = Math.PI, SWAP = {
   chair_thonet: { glb: 'box/models/lobby/chair_cane', turn: PI }, chair_lounge: { prop: 'chair_lounge', turn: PI, stretch: true }, 
   /* 12/24 06:14 서인님이 보낸 로비 오브제(box/models/lobby · 텍스처 JPEG 1024, 면 수 줄임). fit = 보이는 크기(잎은 충돌 상자보다 넓음) */
   magazine_stand: { glb: 'box/models/lobby/magazine_stand', turn: PI },
-  floor_lamp: { glb: 'box/models/lobby/floor_lamp', turn: 0 }, pedestal: { glb: 'box/models/lobby/pedestal', turn: 0 }, table_cafe: { glb: 'box/models/lobby/table_marble', turn: 0 }, table_set: { glb: 'box/models/lobby/table_marble', turn: 0 },
+  floor_lamp: { glb: 'box/models/lobby/floor_lamp', turn: 0 }, pedestal: { glb: 'box/models/lobby/pedestal', turn: 0 }, table_cafe: { glb: 'box/models/lobby/table_marble', turn: 0 }, table_set: { glb: 'box/models/lobby/coffee_wood2', turn: 0 },
   plant_large: { glb: 'box/models/lobby/plant_palm', turn: 0, fit: { w: 1.63, h: 2.15, d: 1.63 } }, plant_small: { glb: 'box/models/lobby/plant_fiddle', turn: 0, fit: { w: 1.1, h: 1.43, d: 1.1 } } };
 const INFO = window.__swap = {};
 const note = (t, bad) => { if (bad) console.error(t) };
@@ -1031,6 +1031,12 @@ const creaseNormals = root => { root.traverse(m => { if (!m.isMesh || m.geometry
   for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); b.sub(a); c.sub(a); const q = b.clone().cross(c), l = q.length(); fn.push([q.x, q.y, q.z, l || 1e-9]); for (let k = 0; k < 3; k++) { const t = K[i + k] = key(i + k); if (!M.has(t)) M.set(t, []); M.get(t).push(i / 3) } }
   for (let i = 0; i < n; i++) { const f = fn[i / 3 | 0]; let x = 0, y = 0, z = 0; M.get(K[i]).forEach(j => { const h = fn[j]; if ((f[0] * h[0] + f[1] * h[1] + f[2] * h[2]) / (f[3] * h[3]) > .64) { x += h[0]; y += h[1]; z += h[2] } }); const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l }
   g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); m.geometry = g }); return root };
+const loadWoodTable=async()=>{
+  const res=await fetch('models/lobby/coffee_wood2.glb.b64');
+  if(!res.ok)throw new Error('coffee table '+res.status);
+  const bytes=Uint8Array.from(atob(await res.text()),c=>c.charCodeAt(0));
+  return new Promise((ok,no)=>GL.parse(bytes.buffer,'',g=>ok(gameLook(creaseNormals(g.scene))),no));
+};
 const glbCache = {}, loadGlb = n => glbCache[n] || (glbCache[n] = new Promise((ok, no) => GL.load(n.startsWith('box/') ? `../${n}.glb` : `../media/models/${n}.glb`, g => ok(gameLook(creaseNormals(g.scene))), undefined, no)));
 const clearBox = mat => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
 const tag = (o, info, host) => o.traverse(m => { if (m.isMesh) m.userData = { info, host } });
@@ -1110,11 +1116,11 @@ DRESS = it => { if (it.swap) return; if(it.p.room==='lobby'&&it.p.kind==='wall_l
 ITEMS.filter(i=>i.p.room==='lobby'&&i.p.kind==='wall_lamp'&&Math.abs(i.p.x)>9).forEach(DRESS);
 const propFiles = {}; const loadProp = async (k, file = 'props') => { propFiles[file] = propFiles[file] || fetch(`models/game/${file}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + '.json ' + r.status); return r.json() }).then(j => new Promise(ok => { let o; const mng = new THREE.LoadingManager(); let busy = false; mng.onStart = () => busy = true; mng.onLoad = () => ok(o); o = new THREE.ObjectLoader(mng).parse(j); setTimeout(() => { if (!busy) ok(o) }, 0) })); const o = (await propFiles[file]).getObjectByName(k); if (!o) throw new Error(k + ' 없음'); o.traverse(m => m.layers.set(0)); return o.clone() };
 Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).map(async ([k, def]) => { try {
-    const src = def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
+    const src = k === "table_set" ? await loadWoodTable() : def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
     if (def.prop === 'tree_xmas') src.traverse(m => { if (m.name === 'tree_star' && m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(0xb98a3e); m.material.emissive.setHex(0x4a3212) } }); /* 12/24 11:20 서인님 「별만 비정상적으로 노랗다」 → 금색 방울과 같은 색 */
     let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...def.fit, rotY: def.turn });
     if (def.stretch) { const g = new THREE.Group(); g.add(fix); g.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); fix = g; size = new THREE.Vector3(c.w, c.h, c.d) } /* 너비 · 깊이 · 높이를 각각 상자에 맞춤(바닥 가운데 기준) */
-    TPL[k] = { fix, size, def }; INFO[k] = { file: def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
+    TPL[k] = { fix, size, def }; INFO[k] = { file: k === "table_set" ? "models/lobby/coffee_wood2.glb.b64" : def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
     ITEMS.filter(i => i.p.kind === k || SALON_AS[i.p.kind] === k).forEach(DRESS) } catch (e) { console.error(k, e); note(`✗ ${k} 게임 모델을 읽지 못함`, true) } })).then(() => { note(`✓ 로비 1층 게임 모델 ${Object.keys(INFO).length}종 교체`); loadDone.swap() });
 
 /* 바닥: 게임 로비 바닥(대리석 체커) 재질만 적용. 4×4칸 = 2.88m × 박스 비율(.875) */

@@ -41,8 +41,9 @@
   const lobby = D.getElementById('act').innerHTML, btn = (a, t, x = '') => `<button class="fx" type="button" data-a="${a}"${x}><span>${t}</span></button>`; let last = '';
   const later = t => () => toast(t + ' 회색 공간에 아직 연결되지 않았어요');
   Object.assign(W.A, { cstop: none });
+  const IFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.78" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/></svg>';
   const base = W.hudUpd; W.hudUpd = () => { base(); const h = hallNo(), act = D.getElementById('act'); let s = lobby;
-    if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : btn('qa371map', '좌석표')) + btn('qa219eat', '간식') + (st ? btn('qa194react', '리액션') : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
+    if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : btn('qa371map', '좌석표')) + btn('qa219eat', '간식') + (st ? btn('qa194react', '리액션') + `<button class="fx${W.boxInfoOn ? ' qa373on' : ''}" type="button" data-a="boxInfo">${IFO}<span>영화 정보</span></button>` : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
     if (s !== last) { last = s; act.innerHTML = s; } };
 
   /* 커튼: 게임의 벨벳 커튼(80 × 34칸 천)을 같은 식으로 접음. 0 = 닫힘 · 1 = 벽 쪽으로 걷힘, 3초 */
@@ -92,4 +93,16 @@
   /* 12/25 05:32 서인님 「상영관에선 모든 알림들이 자동으로 사라지게」: X 로만 닫히던 알림도 4초 뒤 닫힘. 로비에서 띄운 채 들어온 알림도 같음 */
   { const HOLD = 4000; whenFn('cineToastKind', k0 => { W.cineToastKind = t => { const k = k0(t); return hallNo() && k.kind === 'sticky' ? { kind: 'confirm', close: true, ms: HOLD } : k; }; });
     let cur = null, t0 = 0; setInterval(() => { const e = D.getElementById('toast'); if (!hallNo() || !e || e.hidden || e.dataset.toastKind !== 'sticky') { cur = null; return; } if (cur !== toast._cur) { cur = toast._cur; t0 = Date.now(); } else if (Date.now() - t0 > HOLD) { cur = null; toast._hide && toast._hide(); } }, 400); }
+
+  /* 12/25 06:50 서인님 「상영 중 영화 정보 = 독바에 추가」: 영상은 멈추지 않고, PC 오른쪽 · 모바일 아래에 반투명 패널. 내용은 티켓 창의 영화 소개와 같음 */
+  { D.head.insertAdjacentHTML('beforeend', `<style>
+#bxInfo{position:fixed;z-index:60;right:16px;top:72px;box-sizing:border-box;width:340px;max-height:calc(100dvh - 72px - 96px);display:flex;flex-direction:column;border-radius:var(--radius-24,24px);background:rgba(38,20,26,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(245,235,223,.14);color:var(--cine-modal-ink,#f5ebdf);font-family:var(--type-family-ui);opacity:0;transform:translateX(24px);transition:opacity .28s ease,transform .28s ease}
+#bxInfo[data-on]{opacity:1;transform:none}#bxInfo header{flex:none;display:flex;align-items:flex-start;gap:12px;padding:20px 12px 12px 24px}#bxInfo header div{flex:1;min-width:0}#bxInfo h2{margin:0;font-size:var(--type-size-18,18px);line-height:26px;font-weight:600}#bxInfo header p{margin:2px 0 0;font-size:var(--type-size-13,13px);line-height:20px;color:var(--ds-color-semantic-text-description-on-dark,#c9bbb5)}
+#bxInfo .x{flex:none;width:44px;height:44px;margin-top:-8px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;border-radius:22px}#bxInfo .x:focus-visible{outline:2px solid #f5ebdf;outline-offset:-4px}#bxInfo .bx-fd{overflow:auto;padding:4px 24px 24px;overscroll-behavior:contain}
+@media(max-width:560px){#bxInfo{right:12px;left:12px;top:auto;width:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px);max-height:46dvh;transform:translateY(24px)}}@media(prefers-reduced-motion:reduce){#bxInfo{transition:none}}</style>`);
+    let el = null, was = null; const off = () => { if (!el) return; const e = el; el = null; W.boxInfoOn = false; e.removeAttribute('data-on'); setTimeout(() => e.remove(), 300); W.hudUpd(); };
+    const open = () => { const h = hallNo(), f = W.UI545 && UI545.inv.films().find(q => q.hallId === h && !q.closed); if (!f || !W.boxFilmFill) return; el = D.createElement('section'); el.id = 'bxInfo'; el.setAttribute('aria-label', '관람 중인 영화 정보'); el.innerHTML = '<header><div><h2></h2><p></p></div><button class="x" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="bx-fd" tabindex="0"></div>';
+      el.querySelector('h2').textContent = f.title; el.querySelector('p').textContent = String((f.raw && f.raw.dir) || '').split(' · ')[0]; W.boxFilmFill(el.querySelector('.bx-fd'), f); el.querySelector('.x').onclick = off; ['pointerdown', 'pointerup', 'pointermove', 'click', 'dblclick', 'wheel', 'touchstart', 'touchend'].forEach(t => el.addEventListener(t, e => e.stopPropagation())); D.body.append(el); was = h; W.boxInfoOn = true; const e = el; requestAnimationFrame(() => requestAnimationFrame(() => e.setAttribute('data-on', ''))); W.hudUpd(); };
+    Object.assign(W.A, { boxInfo() { el ? off() : open(); } }); D.addEventListener('keydown', e => { if (el && e.key === 'Escape' && !D.querySelector('dialog[open]')) { e.stopPropagation(); off(); } }, true);
+    setInterval(() => { if (el && (hallNo() !== was || !mine())) off(); }, 400); }
 })();

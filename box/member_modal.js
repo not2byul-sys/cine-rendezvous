@@ -16,11 +16,11 @@ window.boxMember = (() => {
  --paper:#611e30;--ink:#fff1d5;--rule:#e8c68880;--accent:#f2d198;
  color:var(--ink);background:linear-gradient(120deg,#ffffff08,transparent 52%),var(--paper);
  width:100%;box-sizing:border-box;border-radius:18px;flex:none;
- -webkit-mask:radial-gradient(circle at 0 92px,transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% 92px,transparent 7px,#000 8px) right/51% 100% no-repeat;
- mask:radial-gradient(circle at 0 92px,transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% 92px,transparent 7px,#000 8px) right/51% 100% no-repeat;
+ -webkit-mask:radial-gradient(circle at 0 var(--bm-head-height,92px),transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--bm-head-height,92px),transparent 7px,#000 8px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 var(--bm-head-height,92px),transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--bm-head-height,92px),transparent 7px,#000 8px) right/51% 100% no-repeat;
 }
-#boxMember .bm-card[data-g="rdv"]{--paper:#f7efdf;--ink:#501c28;--rule:#783d304f;--accent:#742938}
-#boxMember .bm-head{height:92px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
+#boxMember .bm-card[data-g="rdv"]{--bm-head-height:72px;--paper:#f7efdf;--ink:#501c28;--rule:#783d304f;--accent:#742938}
+#boxMember .bm-head{height:var(--bm-head-height,92px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
 #boxMember .bm-place{display:flex;align-items:center;gap:10px;font:600 10px/14px Georgia,serif;letter-spacing:2px}
 #boxMember .bm-place::before,#boxMember .bm-place::after{content:"";width:24px;height:1px;background:var(--rule)}
 #boxMember .bm-name{height:36px;max-width:80%;object-fit:contain}
@@ -50,7 +50,8 @@ window.boxMember = (() => {
     const entries = R ? rdv() : rows();
     const banner = E('div','bm-head');
     if (simple) { card.classList.add('bm-simple'); banner.append(nm); }
-    else banner.append(E('span','bm-place',R ? 'LE SALON' : 'LE TOIT'), nm);
+    else if (R) banner.append(nm);
+    else banner.append(E('span','bm-place','LE TOIT'), nm);
     let count = 0;
     entries.forEach(([k, n, goal, value]) => {
       const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;

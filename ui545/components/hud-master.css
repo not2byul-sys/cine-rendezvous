@@ -15,7 +15,7 @@
 }
 .cine-hud-dock,#ui545 .vc-hud .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]{display:flex;width:min(var(--cine-dock-limit,100%),var(--cine-dock-width,376px));height:var(--cine-hud-height);min-height:var(--cine-hud-height);gap:var(--cine-hud-gap);padding:var(--cine-hud-padding);border-radius:var(--cine-hud-radius);align-items:center;justify-content:center;background:var(--hud-c-bg,var(--ds-color-semantic-liquid-surface));backdrop-filter:var(--hud-c-blur,blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation)));-webkit-backdrop-filter:var(--hud-c-blur,blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation)))}
 .cine-hud-item,.cine-hud-channel,.cine-hud-option,.cine-hud-action{appearance:none;margin:0;cursor:pointer}
-.cine-hud-item,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item{display:flex;flex:1 1 var(--cine-dock-item-width);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:var(--cine-hud-gap);height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);width:var(--cine-dock-item-width);max-width:var(--cine-dock-item-width);padding:var(--spacing-2) var(--spacing-0);border:0;border-radius:var(--cine-hud-item-radius);background:transparent;color:var(--ds-color-semantic-text-title-on-dark);font-family:var(--type-family-ui);font-size:var(--type-size-11)/* 180(12/14 서인님): 독바 글자 +1px */;line-height:var(--type-line-height-14);font-weight:var(--type-weight-regular);letter-spacing:var(--type-tracking-10)}
+.cine-hud-item,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock>.cine-hud-item,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item{display:flex;flex:1 1 var(--cine-dock-item-width);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:var(--cine-hud-gap);height:var(--cine-hud-item-height);min-height:var(--cine-hud-item-height);width:var(--cine-dock-item-width);max-width:var(--cine-dock-item-width);padding:var(--spacing-2) var(--spacing-0);border:0;border-radius:var(--cine-hud-item-radius);background:transparent;color:var(--ds-color-semantic-text-title-on-dark);font-family:var(--type-family-ui);font-size:var(--cine-dock-label-size,var(--type-size-11));line-height:var(--type-line-height-14);font-weight:var(--cine-dock-label-weight,var(--type-weight-regular));letter-spacing:var(--type-tracking-10)}
 .cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg,#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>img{display:block;width:var(--cine-hud-icon);height:var(--cine-hud-icon);flex:none}
 .cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[aria-pressed="true"],#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[data-context-primary],#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item[aria-pressed="true"]{background:var(--ds-color-semantic-surface-light);color:var(--cine-wine)}
 .cine-hud-channel,.cine-hud-option,#ui545 .vc-hud .vc-channel.cine-hud-channel,#ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel.cine-hud-channel,#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown>.cine-hud-option{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-0);font-weight:var(--type-weight-medium);font-size:var(--type-size-13);line-height:var(--ds-type-semantic-line-height-19);letter-spacing:var(--type-tracking-13);text-align:left}
@@ -54,7 +54,7 @@
 #ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock{--cine-dock-width:var(--ds-dim-hud-dock-width-4)}
 /* 12/11 20:00 서인님 제보: 상영관용 독바 폭(302 = 항목 4개 기준)에 아지트 · 복도는 항목이 5개라 「로비로 나가기」 글자가 칸을 넘쳐 바깥 여백을 먹었다 → 항목이 5개인 독바는 로비 독바(항목 5개)와 같은 폭 376 을 쓴다 */
 #ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock:has(>.cine-hud-item:nth-child(5)){--cine-dock-width:var(--ds-dim-hud-dock-width-5)}
-#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>span,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item>span{display:block;font:inherit;letter-spacing:inherit;white-space:nowrap}
+#ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>span,#ui545 .vc-hud.vc-zone-hud[data-zone] .vc-dock.cine-hud-dock[data-playing="true"]>.cine-hud-item>span{display:block;font:inherit;letter-spacing:inherit;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.08333}
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item>svg:not([data-figma-playing-icon]){stroke-width:var(--cine-hud-icon-stroke)}
 #ui545 .vc-hud .vc-dock.cine-hud-dock>.cine-hud-item[hidden],#ui545 .vc-hud .vc-channel-menu.cine-hud-dropdown[hidden]{display:none}
 #ui545 .vc-hud .vc-channel.cine-hud-channel>img{width:var(--type-size-14);height:var(--type-size-14);flex:none}
@@ -127,12 +127,21 @@
 
 /* Use one dock baseline for the bar, contextual actions, hints and snack tray. */
 html.ui545{
- --cine-hud-height:calc(var(--ds-dim-primitive-number-60) * 1px);
+ --cine-hud-height:calc(var(--ds-dim-primitive-number-64) * 1px);
  --cine-hud-item-height:calc(var(--cine-hud-height) - 2 * var(--cine-hud-padding));
  --cine-hud-item-radius:calc(var(--cine-hud-item-height) / 2);
  --cine-lower-icon:calc(var(--ds-dim-primitive-number-18) * 1px);
 }
-#ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-hud-icon:var(--cine-lower-icon)}
+#ui545 .vc-hud .vc-dock.cine-hud-dock{
+ --cine-hud-icon:calc(var(--ds-dim-primitive-number-22) * 1px);
+ --cine-hud-icon-stroke:calc(var(--ds-dim-primitive-number-1-5) * 1px);
+ --hud-c-bg:rgba(46,26,32,.54);
+ --cine-dock-label-size:var(--type-size-12);
+ --cine-dock-label-weight:var(--type-weight-medium);
+}
+@media(max-width:360px){
+ #ui545 .vc-hud .vc-dock.cine-hud-dock{--cine-dock-label-size:var(--type-size-10)}
+}
 html.ui545 :is(#ctxbar,#actorMenu:not(.cine-npc-menu)) .cine-hud-action{
  --cine-hud-icon:var(--cine-lower-icon);
  --ds-dim-hud-action-padding-x:var(--spacing-14);

@@ -38,6 +38,13 @@
   /* 트리 누르기 = 게임 approachObject(qa20Obj): 점등 자리로 걸어가 도착하면 「트리 점등」 실행 */
   W.boxTreeTap = () => { const h = W.__treeHit, a = h && h.userData.act; if (!a || !W.me || !W.__treeReady) return; const b = B();
     const go = () => { const d = Math.hypot(b.pos.x - a.pt.x, b.pos.z - a.pt.z); if (d > .6) { W.walkTo(W.me, a.pt.x, a.pt.z); const t0 = performance.now(), w = setInterval(() => { if (W.boxMoving() && performance.now() - t0 < 12000) return; clearInterval(w); a.fn(); W.hudUpd() }, 100) } else { a.fn(); W.hudUpd() } }; go(); };
+  /* 12/25 00:47 서인님 「트리 작은 전구는 반짝이고 있게」: 점등식이 아닐 때 전구 180개가 저마다 다른 박자로 은은하게 반짝임. 점등식 중에는 게임 코드가 맡음 */
+  let TWK = null; const twinkle = () => { const d = W.__treeDisp; if (!d || !W.__treeReady) return; const im = TWK ? TWK.im : d.getObjectByName('xmas-tree-lights-180'); if (!im) return;
+    if (!TWK) { const n = im.count, m = new THREE.Matrix4(), v = new THREE.Vector3(), P = new Float32Array(n * 3), cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, 1], [.12, .8], [.35, .22], [1, 0]].forEach(([t, a]) => r.addColorStop(t, `rgba(255,255,255,${a})`)); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+      for (let k = 0; k < n; k++) { im.getMatrixAt(k, m); v.setFromMatrixPosition(m); P.set([v.x, v.y, v.z], k * 3) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+      const o = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(cv), size: .2, sizeAttenuation: true, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); o.name = 'tree-twinkle'; o.raycast = () => {}; o.userData.deco = true; o.frustumCulled = false; o.renderOrder = 9; d.add(o); TWK = { im, o, c: new THREE.Color(), at: 0 } }
+    TWK.o.visible = !W.QA_TREE_ON; if (W.QA_TREE_ON) return; const t = performance.now(); if (t - TWK.at < 50) return; TWK.at = t; const a = TWK.o.geometry.attributes.color, s = t / 1000;
+    for (let k = 0; k < im.count; k++) { const w = Math.pow(.5 + .5 * Math.sin(s * (1.5 + (k * 37 % 17) / 8) + k * 2.4), 2.2), b = .5 + .6 * w; im.setColorAt(k, TWK.c.setRGB(b, .86 * b, .58 * b)); const h = .1 + .75 * w; a.setXYZ(k, h, .74 * h, .38 * h) } im.instanceColor.needsUpdate = true; a.needsUpdate = true };
   /* 점등식 동안: 인물 목록 = 로비·살롱의 실제 인물 · 박스 조명(벽등·스탠드 후광 · 창문 빛)도 게임이 낮추는 만큼 함께 낮추고, 끝나면 처음 값으로 */
   { const nf = W.NPCS.filter; W.NPCS.filter = function (f) { return W.QA_TREE_ON ? Array.prototype.filter.call(W.NPCS, c => inL0(c.position)).filter(f) : nf.call(W.NPCS, f) };
     let on = false, exm = [], ref = null, ref0 = 0, rots = null, halos = null, fdBase = 1, K = 1, fdHooked = false;
@@ -53,6 +60,7 @@
         if (on) { const k = !W.QA_TREE_ON ? 1 : (ref && ref0 ? ref.intensity / ref0 : 1); K = k; halos.forEach(([m, o]) => m.opacity = o * k); exm.forEach(([m, key, c]) => m[key].copy(c).multiplyScalar(Math.max(.1, k)));
           if (!W.QA_TREE_ON) { on = false; K = 1; halos.forEach(([m, o]) => m.opacity = o); halos = null; exm.forEach(([m, key, c]) => m[key].copy(c)); exm = []; if (rots) rots.forEach(([c, r]) => c.rotation.y = r); rots = null; ref = null } }
         if (W.__treeSync) W.__treeSync();
+        twinkle();
       } catch (e) { console.error(e) } };
     /* 박스는 매 프레임 그리기 직전에 낮·밤 조명 값을 다시 쓰므로, 점등식 시계(게임 qa13TreeTick)도 그리기 직전에 돌려야 어두워진 값이 화면에 남는다 */
     const hookR = () => { const b = B(); if (!b) return setTimeout(hookR, 200); const o = b.R.render.bind(b.R); b.R.render = function (...a) { frame(); return o(...a) } }; hookR(); }

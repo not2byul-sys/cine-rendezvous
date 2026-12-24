@@ -13,7 +13,7 @@ window.boxRawRooms = X => {
 
   /* ── 사람(그 방의 인물 · 내 캐릭터 · 손에 든 것)의 색도 게임 값으로: 회색 공간용으로 바꿔 담은 색을 되돌린 재질을 따로 만들어 씀 */
   const MM = new Map(), TT = new Map(), tex = t => { if (!t) return t; if (!TT.has(t)) { const c = t.clone(); c.encoding = THREE.LinearEncoding; c.needsUpdate = !!t.image; TT.set(t, c); } return TT.get(t); };
-  const rawMat = (m, mine) => { if (m.userData.isRaw) return m; if (MM.has(m)) return MM.get(m); const c = m.clone(); c.userData = { isRaw: 1 }; const o = m.userData.own; /* 내 캐릭터는 회색 공간에서 밝기를 올려 둔 것(×1.15 · 자체 발광)을 원래 값으로 */
+  const rawMat = (m, mine) => { if (m.userData.isRaw) return m; if (MM.has(m)) return MM.get(m); const c = m.clone(); c.userData = { isRaw: 1 }; const o = m.userData.own && m.userData.own.map(q => q && q.isColor ? q : new THREE.Color(q)); /* 12/25 00:48: 옷감 재질을 복사하면 색이 숫자로 바뀌어 아지트에서 옷이 새까맣던 것 */ /* 내 캐릭터는 회색 공간에서 밝기를 올려 둔 것(×1.15 · 자체 발광)을 원래 값으로 */
     if (c.color) (o ? c.color.copy(o[0]) : c.color).convertLinearToSRGB(); if (c.emissive) (o ? c.emissive.copy(o[1]) : c.emissive).convertLinearToSRGB(); if (c.specular) c.specular.convertLinearToSRGB();
     const same = m.emissiveMap && m.emissiveMap === m.map; c.map = tex(m.map); if ('emissiveMap' in c) c.emissiveMap = same ? null : tex(m.emissiveMap); MM.set(m, c); return c; };
   const half = root => { try { if (typeof cine325Half === 'function') cine325Half(root); } catch (e) {} }; /* 게임: 사람은 점광 절반 · 흰빛으로만 받음 */

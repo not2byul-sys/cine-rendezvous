@@ -1044,6 +1044,11 @@ new THREE.TextureLoader().load(lobbyFinish, tx => { if(verticalLobby)tx.wrapT=TH
     if (split) for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1e-6) p.setY(i, cut - m.position.y);
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) + m.position.y - base, along = Math.abs(n.getX(i)) > .5 ? p.getZ(i) + m.position.z : p.getX(i) + m.position.x; uv.setXY(i, along / T, verticalLobby ? (y+base)/2.4 : y <= WH + 1e-4 ? Math.max(0, y) / WH * V : .34 + Math.min(1, (y - WH) / 7.8) * .64) }
     m.geometry = g; m.material = mat; m.children.forEach(c => c.visible = false) }) });
+/* 12/24 09:09 서인님: 살롱 바닥 = 올리브 카펫, 벽 = 살롱 입구(로비)와 같은 나무벽. 한 장 = 바닥 3.6m · 벽 2.4m, 이음새가 안 보이게 번갈아 뒤집음 */
+{ const skin = (file, grp, T, em, uvOf) => new THREE.TextureLoader().load(file, tx => { tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+    const mat = new THREE.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: em });
+    (groups[grp] || []).filter(m => m.userData.info.room === 'salon').forEach(m => { const p = m.geometry.attributes.position, uv = m.geometry.attributes.uv, n = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++) uv.setXY(i, ...uvOf(p.getX(i) + m.position.x, p.getY(i) + m.position.y, p.getZ(i) + m.position.z, Math.abs(n.getX(i)) > .5).map(v => v / T)); uv.needsUpdate = true; m.material = mat; m.children.forEach(c => c.visible = false) }) });
+  skin('models/tex/salon_carpet_olive.webp', 'floor', 3.6, .1, (x, y, z) => [x, z]); skin(walnutSource, 'wall', 2.4, .19, (x, y, z, side) => [side ? z : x, y]) }
 /* 2층 돌출부 밑면 조명(12/23 05:53): 황동 테 + 유리 원판 5개와 약한 점광 3개. 임시 모양(게임 모델 아님) */
 { const bal = ROOM.balcony, y = bal.floor - .105, z = (ROOM.lobby.rect[2] + bal.rect[3]) / 2, brass = new THREE.MeshPhongMaterial({ color: 0xb8893a, shininess: 70 }), glow = new THREE.MeshBasicMaterial({ color: 0xfff1cc });
   [-7.6, -4.2, -.8, 2.6, 6].forEach(x => { const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .06, 24), brass), lens = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glow);

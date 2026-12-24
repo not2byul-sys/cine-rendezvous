@@ -1148,7 +1148,33 @@ new THREE.TextureLoader().load(lobbyFinish, tx => {
   const period=verticalLobby?2.4:4.5;
   if(wallVariant==='wood-light'){mat.color.multiplyScalar(1.18);mat.emissiveIntensity*=1.18}
   if(!verticalLobby){mat.color.setRGB(1,.89,.735);mat.emissive.copy(mat.color)}
-  foyerLighting(mat,false);rdvFront.dressFront(mat,period);
+  foyerLighting(mat,false);
+  if(!verticalLobby){
+    const walnut=new THREE.TextureLoader().load(walnutSource);
+    walnut.wrapS=THREE.RepeatWrapping;walnut.wrapT=THREE.MirroredRepeatWrapping;
+    walnut.anisotropy=tx.anisotropy;
+    const lightWall=mat.onBeforeCompile;
+    mat.customProgramCacheKey=()=>'foyer-walls-walnut-1f';
+    mat.onBeforeCompile=shader=>{
+      lightWall(shader);
+      shader.uniforms.walnut1F={value:walnut};
+      shader.fragmentShader='uniform sampler2D walnut1F;\n'+shader.fragmentShader
+        .replace('#include <map_fragment>',`
+          vec4 lobbyWood=texture2D(walnut1F,vUv*vec2(4.5,9.0)/2.4);
+          if(foyerPos.y<4.5){
+            diffuseColor.rgb=mapTexelToLinear(lobbyWood).rgb;
+          }else{
+            #include <map_fragment>
+          }`)
+        .replace('#include <emissivemap_fragment>',`
+          if(foyerPos.y<4.5){
+            totalEmissiveRadiance=.19*emissiveMapTexelToLinear(lobbyWood).rgb;
+          }else{
+            #include <emissivemap_fragment>
+          }`);
+    };
+  }
+  rdvFront.dressFront(mat,period);
   // Continuous world coordinates across wall segments and both storeys.
   for(const m of groups.wall||[]){
     const {room,w,h,d}=m.userData.info;

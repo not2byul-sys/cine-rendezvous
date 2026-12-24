@@ -261,7 +261,8 @@ function buildItem(p) { if (CAT[p.kind] && CAT[p.kind].struct) return null; /* �
 PL.forEach(buildItem);
 // Three.js r128. Local +Z faces lobby. Units: metres.
 function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
- const k=Math.sqrt(1.3),H=5.6*k,D=3*k,A=1.45*k,R=1.79,Y=D+.62;
+ /* 12/25 00:31 서인님 스케치: 통창 = 한쪽 가로 6 × 세로 4칸, 칸 높이 10% 크게(PH). 간판 윗선(Y) 위로 한 단을 더 올려 창 윗선 · 아치 밑선(YF)을 맞춤. 문 · 간판은 그대로 */
+ const k=Math.sqrt(1.3),D=3*k,A=1.45*k,R=1.79,Y=D+.62,PH=(Y-1.2)/3*1.1,YF=Y+PH,H=YF+R+.45;
  const mat=(color,specular=0x19110c)=>new T.MeshPhongMaterial({color,specular,shininess:32});
  const oak=mat(0x59331f),dark=mat(0x321c15),bronze=mat(0x49372a),brass=mat(0xbb8844,0xf5cb82),stone=mat(0xe0c5a1),trim=mat(0xc3a585);
  const pane=glass||new T.MeshPhongMaterial({color:0xaac8de,transparent:true,opacity:.11,depthWrite:false,side:T.DoubleSide});
@@ -285,18 +286,18 @@ function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
  };
  const panel=(p,x,y,w,h)=>mesh(p,new T.PlaneGeometry(w,h),pane,x,y,0);
  const frame=group(root,'Stonework'),fan=group(root,'Fanlight'),leaves=[];
- const woodBand=oak.clone(),bandHeight=1.2;
+ const woodBand=oak.clone(),bandHeight=Y-3*PH/* 나무 벽 1.2 → 약 .92 */;
  function pier(x,w){
   box(frame,woodBand,x,bandHeight/2,w,bandHeight,.2);
-  box(frame,stone,x,(Y+R+bandHeight)/2,w,Y+R-bandHeight,.2);
+  box(frame,stone,x,(YF+R+bandHeight)/2,w,YF+R-bandHeight,.2);
  }
- box(frame,stone,0,(H+Y+R)/2,2*half,H-Y-R,.2);
+ box(frame,stone,0,(H+YF+R)/2,2*half,H-YF-R,.2);
  for(const s of [-1,1]){
-  const side=s<0?'Left':'Right',end=2.18,edge=half-.56,w=edge-end,c=s*(edge+end)/2,b=bandHeight,h=Y+.56;
+  const side=s<0?'Left':'Right',end=2.18,edge=half-.56,w=edge-end,c=s*(edge+end)/2,b=bandHeight,h=YF;
   const win=group(root,'Window'+side,c);
   pier(s*(half-.28),.56);
   pier(s*(R+end)/2,end-R);
-  box(frame,stone,c,(h+Y+R)/2,w,Y+R-h,.2);
+  box(frame,stone,c,(h+YF+R)/2,w,YF+R-h,.2);
   for(const j of [-1,1]){
    box(win,bronze,j*(w/2-.048),h/2,.096,h,.2);
    box(win,trim,j*(w/2+.055),h/2,.11,h,.12,.22)
@@ -304,13 +305,14 @@ function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
   box(frame,woodBand,c,b/2,w,b,.2);box(win,dark,0,b,w+.16,.065,.51);
   panel(win,0,(h+b)/2,w-.12,h-b);
   for(let i=-2;i<=2;i++)box(win,bronze,i*w/6,(h+b)/2,.048,h-b,.095);
-  for(let i=1;i<3;i++)box(win,bronze,0,b+i*(Y-b)/3,w,.048,.095);
+  for(let i=1;i<3;i++)box(win,bronze,0,b+i*PH,w,.048,.095);
   for(const y of [Y,h]){box(win,bronze,0,y,w,.104,.18);box(win,brass,0,y+.035,w,.013,.012,.097)}
-  box(win,trim,0,h+.12,w+.35,.12,.57);box(win,stone,0,h+.19,w+.4,.055,.62);
+  /* 12/25 00:32 서인님: 통창 위 · 아치 둘레에 덧댄 나무 몰딩 삭제 */
   box(frame,oak,s*(A+R)/2,Y/2,R-A,Y,.33);
   box(frame,dark,s*(R-.012),Y/2,.045,Y,.078,.165);
-  box(frame,oak,s*(R+.078),Y/2,.127,Y,.11,.15);
-  box(frame,brass,s*(R+.146),Y/2,.012,Y,.027,.197);
+  /* 간판 위 직사각 유리 한 단: 양쪽 문틀을 아치 밑선까지 이음 */
+  box(frame,oak,s*(A+R)/2,(Y+YF)/2,R-A,PH,.33);box(frame,dark,s*(R-.012),(Y+YF)/2,.045,PH,.078,.165);
+  panel(frame,s*A/2,(Y+YF)/2,A-.05,PH-.06);
   const door=group(root,'Door'+side,s*A);leaves.push(door);
   const a=A-.012,x=-s*a/2;
   for(const j of [-1,1])box(door,oak,x+j*(a-.135)/2,D/2,.135,D,.102);
@@ -331,16 +333,17 @@ function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
    box(door,brass,-s*(a-.077),1.16,.074,.23,.066,j*.071)
   }
  }
+ box(frame,bronze,0,(Y+YF)/2,.075,PH,.12);box(frame,bronze,0,Y+.03,2*A,.06,.14);box(frame,bronze,0,YF,2*A,.104,.18);box(frame,brass,0,YF+.035,2*A,.013,.012,.097);
  const sh=new T.Shape();sh.moveTo(-R,0);sh.absarc(0,0,R,Math.PI,0,true);sh.lineTo(R,R);sh.lineTo(-R,R);sh.closePath();
- mesh(frame,new T.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false,curveSegments:40}),stone,0,Y,-.1);
- mesh(fan,new T.CircleGeometry(R-.07,64,0,Math.PI),pane,0,Y,0);
- for(const [r,t,m,d] of [[R-.06,.075,oak,.05],[R,.024,brass,.125],[R+.085,.065,trim,.21],[R+.16,.024,stone,.245]])
+ mesh(frame,new T.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false,curveSegments:40}),stone,0,YF,-.1);
+ mesh(fan,new T.CircleGeometry(R-.07,64,0,Math.PI),pane,0,YF,0);
+ for(const [r,t,m,d] of [[R-.06,.075,oak,.05],[R,.024,brass,.125]])
  {
   const arc=new T.TorusGeometry(r,t,12,96,Math.PI),uv=arc.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,.35+.04*Math.cos(uv.getY(i)*Math.PI*2),uv.getX(i)*3.1);
-  mesh(fan,arc,m===stone?dark:m,0,Y,d);
+  mesh(fan,arc,m===stone?dark:m,0,YF,d);
  }
- for(let i=1;i<6;i++){let q=i*Math.PI/6,l=R-.1;box(fan,bronze,l/2*Math.cos(q),Y+l/2*Math.sin(q),l,.043,.08,.02).rotation.z=q}
+ for(let i=1;i<6;i++){let q=i*Math.PI/6,l=R-.1;box(fan,bronze,l/2*Math.cos(q),YF+l/2*Math.sin(q),l,.043,.08,.02).rotation.z=q}
  const sign=group(root,'Marquee');box(sign,dark,0,(D+Y)/2,2*R,Y-D,.33);
  for(const y of [D+.04,Y-.04])box(sign,brass,0,y,2*R,.019,.018,.17);
  const cv=document.createElement('canvas');cv.width=1536;cv.height=144;
@@ -382,7 +385,7 @@ function createRendezvous(T,scene,{z=20,half=9,glass=null}={}){
   }
   woodBand.dispose()
  }
- return {root,leaves,dressFront,setOpen(value){manual=value},update(dt,p){
+ return {root,leaves,H,YF,PH,sill:bandHeight,dressFront,setOpen(value){manual=value},update(dt,p){
   if(p&&Math.abs(p.x)<1.95&&Math.abs(p.z-z)<2.65&&Math.abs(p.y)<1)hold=1.35;else hold=Math.max(0,hold-dt);
   phase=Math.max(0,Math.min(1,phase+dt*((manual??(hold>0))?1.12:-.84)));
   const angle=phase*phase*(3-2*phase)*1.45;
@@ -395,7 +398,7 @@ const rdvFront = createRendezvous(THREE,S,{half:ROOM.lobby.rect[1],z:ROOM.lobby.
  for(const wall of groups.wall){
    const info=wall.userData.info;
    if(info.room!=='lobby'||Math.abs(wall.position.z-ROOM.lobby.rect[3])>.01||info.w<19)continue;
-   const top=wall.position.y+info.h/2,base=5.6*Math.sqrt(1.3);
+   const top=wall.position.y+info.h/2,base=rdvFront.H;
    const collider=COL.find(c=>c.mesh===wall);
    if(collider){collider.mesh=new THREE.Mesh(wall.geometry.clone(),wall.material);collider.mesh.position.copy(wall.position);collider.mesh.updateMatrixWorld(true)}
    rdvFront.wall=wall;
@@ -680,13 +683,13 @@ function foyerLighting(material, floor, receiver=false){
    ${floor?`
     float x=abs(foyerPos.x-depthIn*.29),y=foyerPos.y+depthIn*.38;
     float blur=${receiver?".065":".035"}+depthIn*.014;
-    float side=band(x,2.18,9.6775,blur*2.)*band(y,1.2,4.60,blur*1.65);
+    float side=band(x,2.18,9.6775,blur*2.)*band(y,.916,5.08,blur*1.65);
     float mx=abs(fract((x-2.18)/1.24958+.5)-.5)*1.24958;
-    float my=abs(fract((y-1.2)/.947+.5)-.5)*.947;
-    float bars=max(rail(mx,.049,blur),max(rail(my,.042,blur),rail(y-4.04,.08,blur)));
+    float my=abs(fract((y-.916)/1.0415+.5)-.5)*1.0415;
+    float bars=max(rail(mx,.049,blur),rail(my,.05,blur));
     float doors=band(x,0.,1.55,blur)*band(y,.62,3.23,blur);
     float leafBars=max(rail(x,.145,blur),max(rail(x-.825,.045,blur),rail(abs(fract((y-.62)/.6525+.5)-.5)*.6525,.04,blur)));
-    float fan=band(length(vec2(x,y-4.04)),0.,1.71,blur)*smoothstep(4.04-blur,4.04+blur,y);
+    float fan=band(length(vec2(x,y-5.082)),0.,1.71,blur)*smoothstep(5.082-blur,5.082+blur,y)+band(x,.05,1.62,blur)*band(y,4.09,5.03,blur);
     float projected=side*(1.-.92*bars)+mix(doors*(1.-leafBars),band(x,-1.,1.62,blur)*band(y,-1.,3.42,blur),foyerOpen)+fan*.73;
     ${receiver?`
     float roomMask=band(foyerPos.x,-10.2,10.2,.12)*band(foyerPos.z,5.,22.15,.12)*band(foyerPos.y,-.2,4.2,.1);
@@ -1583,7 +1586,7 @@ fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoa
     const me = by.me; wear(me); try { parisExterior.cast(me) } catch(e) { console.warn('Paris pedestrians',e) } window.boxSetMe = (g, u) => { u.legs.forEach((l, k) => l.name = 'leg' + k); u.arms.forEach((a, k) => a.name = 'arm' + k); wear(g); if (window.__cast) __cast.me = g }; window.boxMeReady && boxMeReady();
   j.npcs.forEach(n => placeCast(n, by[n.key]));
   /* 정문 리스 = 게임 모양. 박스(초록)는 숨김 */
-  ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.position.y=4.92; w.rotation.set(0, i.p.rot || 0, 0); i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });
+  ITEMS.filter(i => i.p.kind === 'wreath').forEach(i => { const w = by.wreath; w.scale.setScalar(.875); w.position.copy(i.m.position); w.position.y=rdvFront.YF+.88; w.rotation.set(0, i.p.rot || 0, 0); i.m.material = new THREE.MeshBasicMaterial({ visible: false }); i.m.children.forEach(c => c.visible = false); w.traverse(m => { if (m.isMesh) m.userData.info = { name: '정문 리스', w: 1.1, h: 1.2, d: .3 } }); S.add(w) });
   window.__cast = { me, n: NPCS.length }; loadDone.cast() }));
 /* ③-2 직원(12/24 00:56 서인님 「직원 배치 시작」): 매점 미스 모지 · 카페 미스 콜레트 · 매표소 미시즈 퍼재컬리 · 검표원 올드 톰(1관) · 맥스(2관) · 상영관 안내원 자닌. models/game/staff.json = export_staff.py 가 실제 게임에서 뽑은 모양.
    카운터 직원 = 표시점(anchors.json counter_*)의 staff 자리, 나머지 = 게임 자리를 지금 박스 배치로 환산(인물과 같은 식). 키는 인물과 같은 기준(1.40m) */

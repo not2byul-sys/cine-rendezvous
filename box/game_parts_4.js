@@ -112,7 +112,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
   go(pt,arrive)};
  window.cine296Go=function(tk){if(!me||!tk)return;const hid=tk.hall,st=STAFF[hid],g=window.__guide198&&__guide198[hid];if(!st||!g){qa24Enter(tk);return}
   try{closePanel();dismissActor()}catch(e){}if(me.userData.seat)standUp(me,true);ENTER_TK=tk.id;/* 12/21 04:22 서인님: 말 없이 올드 톰에게 빠르게 걸어감(걷는 속도 1.8배) · 카메라는 기본 거리(5.6)로 두고 돌리지 않음 */me.userData.fastWalk=1.8;camDistT=5.6;
-  const pt=hid===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'};
+  const pt=hid<3?{x:st.position.x,z:st.position.z+1.1,zone:'L0'}:{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'};
   go(pt,()=>{if(!me)return;me.userData.fastWalk=0;me.rotation.y=Math.atan2(st.position.x-me.position.x,st.position.z-me.position.z);g()})/* 12/21: 도착 카메라 회전 삭제 */;setTimeout(()=>{if(me)me.userData.fastWalk=0},15000)};
 })();
 /* 12/21 08:39 서인님: NPC 팝오버 「어떤 영화를 좋아하세요?」(인사하기 바로 아래) → 「이유가 뭔가요?」 → 「와, 그 영화 저도 좋아해요 / 저도 보고 싶어요 / 제 취향은 아니네요」.

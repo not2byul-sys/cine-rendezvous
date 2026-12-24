@@ -1206,6 +1206,36 @@
   "model": "models/ceiling_hall4.glb",
   "rotY": 0
  },
+ "shell_hall5": {
+  "name": "방 껍데기 · 5관(바닥 + 벽 + 문 위 벽)",
+  "w": 15.08,
+  "h": 10.15,
+  "d": 15.95,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "shell",
+   "ref": "hall5"
+  },
+  "model": "models/shell_hall5.glb",
+  "rotY": 0
+ },
+ "ceiling_hall5": {
+  "name": "천장 · 5관",
+  "w": 14.88,
+  "h": 0.1,
+  "d": 15.75,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "ceiling",
+   "ref": "hall5"
+  },
+  "model": "models/ceiling_hall5.glb",
+  "rotY": 0
+ },
  "shell_club": {
   "name": "방 껍데기 · 아지트(바닥 + 벽 + 문 위 벽)",
   "w": 15.95,
@@ -1325,9 +1355,10 @@
    "doors": [
     "door_lobby_salon",
     "door_lobby_hall1",
-    "door_balcony_hall2",
+    "door_lobby_hall2",
     "door_balcony_hall3",
     "door_balcony_hall4",
+    "door_balcony_hall5",
     "door_lounge_rooftop"
    ]
   },
@@ -1349,8 +1380,8 @@
   "model": "models/frame_door_lobby_hall1.glb",
   "rotY": 0
  },
- "frame_door_balcony_hall2": {
-  "name": "문틀 · door_balcony_hall2(구멍 2.3 × 2.3)",
+ "frame_door_lobby_hall2": {
+  "name": "문틀 · door_lobby_hall2(구멍 2.3 × 2.3)",
   "w": 3.3,
   "h": 3.4,
   "d": 0.3,
@@ -1359,9 +1390,9 @@
   "wall": false,
   "struct": {
    "type": "door_frame",
-   "ref": "door_balcony_hall2"
+   "ref": "door_lobby_hall2"
   },
-  "model": "models/frame_door_balcony_hall2.glb",
+  "model": "models/frame_door_lobby_hall2.glb",
   "rotY": 0
  },
  "frame_door_balcony_hall3": {
@@ -1392,6 +1423,21 @@
    "ref": "door_balcony_hall4"
   },
   "model": "models/frame_door_balcony_hall4.glb",
+  "rotY": 0
+ },
+ "frame_door_balcony_hall5": {
+  "name": "문틀 · door_balcony_hall5(구멍 2.3 × 2.3)",
+  "w": 3.3,
+  "h": 3.4,
+  "d": 0.3,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "door_frame",
+   "ref": "door_balcony_hall5"
+  },
+  "model": "models/frame_door_balcony_hall5.glb",
   "rotY": 0
  },
  "frame_door_lounge_rooftop": {
@@ -1472,7 +1518,8 @@
     "door_hall1_exit",
     "door_hall2_exit",
     "door_hall3_exit",
-    "door_hall4_exit"
+    "door_hall4_exit",
+    "door_hall5_exit"
    ]
   },
   "model": "models/leaf_1_575x3_15.glb",
@@ -1521,6 +1568,21 @@
    "ref": "door_hall4_exit"
   },
   "model": "models/frame_door_hall4_exit.glb",
+  "rotY": 0
+ },
+ "frame_door_hall5_exit": {
+  "name": "문틀 · door_hall5_exit(구멍 3.15 × 3.15)",
+  "w": 4.15,
+  "h": 4.25,
+  "d": 0.3,
+  "shape": "box",
+  "col": false,
+  "wall": false,
+  "struct": {
+   "type": "door_frame",
+   "ref": "door_hall5_exit"
+  },
+  "model": "models/frame_door_hall5_exit.glb",
   "rotY": 0
  },
  "frame_door_lobby_club": {

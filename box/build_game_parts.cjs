@@ -76,11 +76,11 @@ const NOMEMO2 = /try\{const M=J\('aic\.memos',\[\]\)[^\n]*?에게 들은 힌트�
 const fix = c => c.replace(NOMEMO, '').replace(NOMEMO2, '').replace(/(['"`(])(\.\/)?(qa95_assets|assets|media|ui545|editor|vendor|qa-assets)\//g, '$1../$3/')
   /* 회색 공간의 상영관은 휴대폰에서도 8줄 × 8석(배치 목록 그대로)이라 좌석표도 8 × 8 로 맞춤 */
   .replace("((typeof QA386M!=='undefined'&&QA386M)?'IJ':'')", "''").replace("SEATS_PER_SIDE=(typeof QA386M!=='undefined'&&QA386M)?3:4", 'SEATS_PER_SIDE=4');
-/* 12/24 12:13 서인님: 회색 공간 1관 상영작 = 하멜른의 피리 부는 사나이(유튜브, 실제 5211초). 썸네일 · 포스터 그림은 나중에 바꾸기로 해 지금 것 그대로. 상영 전 「랑데뷰 뉴스」(제목 카드 · 영상)는 뺌 */
+/* 12/24 12:13 서인님: 회색 공간 1관 상영작 = 하멜른의 피리 부는 사나이(유튜브, 실제 5211초) → 12/24 22:10 러브 어페어(실제 5198초), 하멜른은 2관으로. 상영 전 「랑데뷰 뉴스」(제목 카드 · 영상)는 뺌 */
 const swap = (list => { const hit = list.map(() => 0); return { run: c => list.reduce((x, [from, to], i) => x.replace(from, () => { hit[i]++; return to }), c), check: () => hit.forEach((n, i) => { if (n !== 1) throw new Error('바꿀 곳 ' + i + ' = ' + n + '곳(1곳이어야 함)') }) } })([
-  [/\/\* 12\/04: 앨리스의 저녁 최종편집본[^\n]*?\*\/\{id:'alice-dinner-20261204',[^\n]*?license:'제작자 제공 파일'\}/, "{id:'ENPBNSDsCeU',thumb:'../media/alice-dinner-20261204.jpg',poster:'../media/alice-dinner-poster.webp',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}"],
-  /* 12/24 13:08 서인님: 2관 로열 웨딩 · 3관 소공녀 · 4관 샤레이드 */
-  [/\{id:'r4_aMhM6w74',[^\n]*?license:'제작자 공개 영상\(임베드\)'\}\]\},/, "{id:'Isi_bUuHiLI',title:'로열 웨딩',dir:'Royal Wedding · 1951',credit:'Stanley Donen',dur:5556,auto:true,color:'#e8a0c4',syn:'영국 왕실 결혼식을 앞두고 런던으로 떠난 남매 댄서에게 예기치 않은 사랑이 찾아온다. 프레드 아스테어가 벽과 천장 위에서 추는 명장면으로 유명하다.',source:'YouTube · Classic Movie Haven',license:'유튜브 공개 영상(임베드)'}]},\n  {id:3,name:'3관',genre:'',hue:30,films:[{id:'WtqETOgYx7Q',title:'소공녀',dir:'The Little Princess · 1939',credit:'Walter Lang',dur:5566,auto:true,color:'#e0b06a',syn:'아버지가 전쟁터로 떠난 뒤 하루아침에 빈털터리가 된 세라가 기숙학교에서 버티는 이야기다. 따뜻한 색감의 테크니컬러와 훈훈한 결말이 매력적인 셜리 템플 주연작이다.',source:'YouTube · Global Well-Being',license:'유튜브 공개 영상(임베드)'}]},\n  {id:4,name:'4관',genre:'',hue:210,films:[{id:'VhGNhwOtbVs',title:'샤레이드',dir:'Charade · 1963',credit:'Stanley Donen',dur:6785,auto:true,color:'#8fb0d8',syn:'파리로 돌아온 레지나는 남편의 죽음과 사라진 거액의 비밀에 휘말린다. 정체를 알 수 없는 매력적인 남자와 쫓고 쫓기는 경쾌한 서스펜스 로맨스다.',source:'YouTube · Cult Cinema Classics',license:'유튜브 공개 영상(임베드)'}]},"],
+  [/\/\* 12\/04: 앨리스의 저녁 최종편집본[^\n]*?\*\/\{id:'alice-dinner-20261204',[^\n]*?license:'제작자 제공 파일'\}/, "{id:'CYqOYzvmDjU',title:'러브 어페어',dir:'Love Affair · 1939',credit:'Leo McCarey',dur:5198,auto:true,color:'#d8b48c',syn:'대서양 횡단 여객선에서 사랑에 빠진 프랑스 남자와 미국 가수가 6개월 뒤 재회를 약속한다. 훗날 〈어페어 투 리멤버〉로 다시 만들어진 로맨스의 원작이다.',source:'YouTube · Film Masters TV',license:'유튜브 공개 영상(임베드)'}"],
+  /* 12/24 13:08 · 22:10 서인님: 2관 하멜른(원래 1관) · 3관 로열 웨딩 · 4관 소공녀 · 5관 샤레이드 */
+  [/\{id:'r4_aMhM6w74',[^\n]*?license:'제작자 공개 영상\(임베드\)'\}\]\},/, "{id:'ENPBNSDsCeU',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}]},\n  {id:3,name:'3관',genre:'',hue:300,films:[{id:'Isi_bUuHiLI',title:'로열 웨딩',dir:'Royal Wedding · 1951',credit:'Stanley Donen',dur:5556,auto:true,color:'#e8a0c4',syn:'영국 왕실 결혼식을 앞두고 런던으로 떠난 남매 댄서에게 예기치 않은 사랑이 찾아온다. 프레드 아스테어가 벽과 천장 위에서 추는 명장면으로 유명하다.',source:'YouTube · Classic Movie Haven',license:'유튜브 공개 영상(임베드)'}]},\n  {id:4,name:'4관',genre:'',hue:30,films:[{id:'WtqETOgYx7Q',title:'소공녀',dir:'The Little Princess · 1939',credit:'Walter Lang',dur:5566,auto:true,color:'#e0b06a',syn:'아버지가 전쟁터로 떠난 뒤 하루아침에 빈털터리가 된 세라가 기숙학교에서 버티는 이야기다. 따뜻한 색감의 테크니컬러와 훈훈한 결말이 매력적인 셜리 템플 주연작이다.',source:'YouTube · Global Well-Being',license:'유튜브 공개 영상(임베드)'}]},\n  {id:5,name:'5관',genre:'',hue:210,films:[{id:'VhGNhwOtbVs',title:'샤레이드',dir:'Charade · 1963',credit:'Stanley Donen',dur:6785,auto:true,color:'#8fb0d8',syn:'파리로 돌아온 레지나는 남편의 죽음과 사라진 거액의 비밀에 휘말린다. 정체를 알 수 없는 매력적인 남자와 쫓고 쫓기는 경쾌한 서스펜스 로맨스다.',source:'YouTube · Cult Cinema Classics',license:'유튜브 공개 영상(임베드)'}]},"],
   /* 12/24 19:40 서인님: 매표소 팝오버는 「티켓 구매하기」 하나 · 검표원 버튼은 game_flow.js(맥스 = 2 · 3 · 4관 입장 + 구매) */
   [/bt\('actorBuyH1','','1관 티켓 구매하기'\)\+bt\('actorTT','','상영표 보기'\)/, "bt('boxBuy','','티켓 구매하기')"],
   ["(u_.ticketHall&&typeof TK!=='undefined'&&TK.some(k=>k.hall===u_.ticketHall&&k.end>nowS())?bt('actorTicket','','입장하기')", "(u_.ticketHall?boxStaffBtns(u_,bt)"],
@@ -89,19 +89,22 @@ const swap = (list => { const hit = list.map(() => 0); return { run: c => list.r
   ["if(window.QA_TREE_ON||window.QA304ON){add(", "if(window.boxCtx&&boxCtx(add)){}else if(window.QA_TREE_ON||window.QA304ON){add("],
   /* 잠시멈춤 알림에서 X(또는 바깥 · Esc) = 그대로 이어서 재생 */
   ["m.open({notice:true,title:'영화를 잠시 멈출까요?',", "m.open({notice:true,onClose:r=>{if(/^(close|escape|backdrop)$/.test(r)&&window.QA421P)try{A.qa219play()}catch(e){}},title:'영화를 잠시 멈출까요?',"],
-  ["H1:'1관',H2:'2관'}[curZone(me)]", "H1:'1관',H2:'2관',H3:'3관',H4:'4관'}[curZone(me)]"],
+  ["H1:'1관',H2:'2관'}[curZone(me)]", "H1:'1관',H2:'2관',H3:'3관',H4:'4관',H5:'5관'}[curZone(me)]"],
   /* 박스는 로비 → 2층이 멀어 15초 안에 못 갈 수 있음: 도착 확인을 5분까지 */
   ['else if(performance.now()-t0>15000)clearInterval(iv)', 'else if(performance.now()-t0>300000)clearInterval(iv)'],
   /* 계단 앞뒤에서 걷기가 잠깐 끊겨도 취소로 보지 않음(10초 넘게 멈춰 있을 때만 취소) */
   ['else if(idle&&!near&&performance.now()-t0>800){clearInterval(iv)}', 'else if(idle&&!near&&performance.now()-t0>800){if(++go.n>66)clearInterval(iv)}'],
   ['walkTo(me,pt.x,pt.z,pt.zone,{after:fire});const t0=', 'walkTo(me,pt.x,pt.z,pt.zone,{after:fire});go.n=0;const t0='],
   /* 2관 티켓을 사면 옮겨 선 맥스 앞으로 걸어감(원래 값은 게임 좌표) */
-  ["{x:-1.6,z:LB+1.4,zone:'L1'}", "{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'}"],
+  ["hid===1?{x:-1.8,z:BF+2.1,zone:'L0'}:{x:-1.6,z:LB+1.4,zone:'L1'}", "hid<3?{x:st.position.x,z:st.position.z+1.1,zone:'L0'}:{x:st.position.x+1.1,z:st.position.z+.5,zone:'L1'}"],
   /* 12/24 13:25 서인님: 리액션은 3개만(👍 👏 ❤️), 간식 말풍선은 검정 대신 다른 말풍선과 같은 흰색 */
   [/const EM=\['🔥','👍'[^\n]*?'🥸'\]/, "const EM=['👍','👏','❤️']"],
   ["try{sp.userData.dom&&sp.userData.dom.classList.add('cine-speech--snack')}catch(e){}", ''],
   /* 12/24 12:55 한글 자막: 자막을 켠 채 시작(언어는 game_hall.js 가 한국어로 바꿈) */
   ['playsinline:1,start:off,', "playsinline:1,start:off,cc_load_policy:1,cc_lang_pref:'ko',hl:'ko',"],
+  /* 12/24 22:10 검표원 한 명이 여러 관을 맡음(올드 톰 1 · 2관, 맥스 3 · 4 · 5관) · 맥스 소개글의 관 번호 */
+  ['!TK.some(k=>k.hall===hid&&k.end>t)})()', '!TK.some(k=>STAFF[k.hall]===target&&k.end>t)})()'],
+  ['지금은 이 극장 2관의 문을', '지금은 이 극장 2층 상영관의 문을'], ['모시며 2관 문 앞을', '모시며 2층 상영관 문 앞을'],
   ['CLOSEDH=new Set([2])', 'CLOSEDH=new Set()'],
   ['const P=get();if(!P.intros.length)return;', 'const P={intros:[]};'],
   ["if(window.qa284Title)await qa284Title(box,()=>my===RUN,{title:'랑데뷰 뉴스',sub:'Paris · 1965'});if(my!==RUN)return;", '']]);

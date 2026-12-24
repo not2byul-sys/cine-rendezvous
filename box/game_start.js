@@ -30,6 +30,6 @@
     W.me = P; Object.assign(P.userData, ud); Object.defineProperty(P.userData, 'path', { get: () => (W.boxMoving() ? [1] : []), set: () => {}, configurable: true });
     dress(n, qa40MyLook(n)); }; /* 이름을 정하기 전의 노란 코트도 같은 방법으로 만들어야 팔이 이어져 먹기가 됨 */
   /* 2 · 3 · 4관 티켓 구매 = 게임의 「1관 티켓 구매하기」(actorBuyH1)와 같은 동작(12/24 13:08) */
-  [2, 3, 4].forEach(h => { A['actorBuyH' + h] = () => { dismissActor(); try { const hl = hallCfg(h), sc = hallSC(hl); SC[sc.id] = sc; const w = document.createElement('div'); w.innerHTML = bkHTML(hl, sc); const b = w.querySelector('button[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a]({ ...b.dataset }); else openPanel('booth'); } catch (e) { openPanel('booth'); } }; });
+  [2, 3, 4, 5].forEach(h => { A['actorBuyH' + h] = () => { dismissActor(); try { const hl = hallCfg(h), sc = hallSC(hl); SC[sc.id] = sc; const w = document.createElement('div'); w.innerHTML = bkHTML(hl, sc); const b = w.querySelector('button[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a]({ ...b.dataset }); else openPanel('booth'); } catch (e) { openPanel('booth'); } }; });
   if (W.boxB && W.boxB.hasMe()) W.boxMeReady();
 })();

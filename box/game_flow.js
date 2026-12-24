@@ -131,12 +131,12 @@
       const x = d.querySelector('.vc-modal-close'); back = x.cloneNode(true); back.hidden = false; back.disabled = false; back.setAttribute('aria-label', '목록으로 돌아가기'); back.querySelector('path').setAttribute('d', 'm15 5-7 7 7 7'); back.querySelector('path').setAttribute('stroke-linejoin', 'round'); back.onclick = ret; x.after(back); };
     list(false); const esc = e => { if (!back) return; e.preventDefault(); e.stopImmediatePropagation(); back.click(); }; d.addEventListener('cancel', esc, true); d.addEventListener('close', () => { drop(); d.removeEventListener('cancel', esc, true); }, { once: true }); };
   PANELS.booth = W.boxTickets; A.boxBuy = W.boxTickets; if (UI545._prodBooth) UI545._prodBooth = W.boxTickets;
-  /* 직원 팝오버: 매표소 = 「티켓 구매하기」 하나. 검표원 = 티켓이 있으면 입장하기(맥스는 2 · 3 · 4관), 맥스에게는 구매도 가능 */
-  const mine = h => TK.find(k => k.hall === h && k.end > nowS()), halls = u => u.ticketHall === 2 ? [2, 3, 4] : [u.ticketHall];
-  W.boxStaffBtns = (u, bt) => { if (!u.ticketHall) return ''; const L = halls(u).filter(mine); return L.map(h => bt('boxIn' + h, '', L.length > 1 || h > 2 ? h + '관 입장하기' : '입장하기')).join('') + (u.ticketHall === 2 ? bt('boxBuy', '', '티켓 구매하기') : ''); };
-  [1, 2, 3, 4].forEach(h => { A['boxIn' + h] = () => { refTK(); const tk = mine(h); dismissActor(); if (tk) qa24Enter(tk, { staff: 1 }); }; });
-  const max = () => { const st = STAFF[2]; if (!st) return; refTK(); const u = st.userData; u.ticketHall = 2; if (W.me) st.rotation.y = Math.atan2(W.me.position.x - st.position.x, W.me.position.z - st.position.z); say1(st, [2, 3, 4].some(mine) ? '어서 오세요. 입장하시겠어요?' : '어서 오세요. 티켓은 여기서도 구매하실 수 있어요.', 5); try { dismissActor(); ACTOR_SESSION = { target: st, phase: 'menu', saved: { path: [], spot: u.spot, after: u.after, roamActive: u.roamActive } }; showActorMenu(st, true); } catch (e) {} };
-  const wait = setInterval(() => { if (!STAFF[2]) return; clearInterval(wait); STAFF[3] = STAFF[4] = STAFF[2]; [2, 3, 4].forEach(h => { __guide198[h] = max; }); }, 300);
+  /* 직원 팝오버: 매표소 = 「티켓 구매하기」 하나. 검표원 = 올드 톰(1층 1 · 2관) · 맥스(2층 3 · 4 · 5관): 티켓이 있는 관마다 입장하기, 맥스에게는 구매도 가능 */
+  const mine = h => TK.find(k => k.hall === h && k.end > nowS()), TEAM = { 1: [1, 2], 3: [3, 4, 5] }, halls = u => TEAM[u.ticketHall] || [];
+  W.boxStaffBtns = (u, bt) => { if (!u.ticketHall) return ''; return halls(u).filter(mine).map(h => bt('boxIn' + h, '', h + '관 입장하기')).join('') + (u.ticketHall === 3 ? bt('boxBuy', '', '티켓 구매하기') : ''); };
+  [1, 2, 3, 4, 5].forEach(h => { A['boxIn' + h] = () => { refTK(); const tk = mine(h); dismissActor(); if (tk) qa24Enter(tk, { staff: 1 }); }; });
+  const greet = lead => () => { const st = STAFF[lead]; if (!st) return; refTK(); const u = st.userData, has = TEAM[lead].some(mine); u.ticketHall = lead; if (W.me) st.rotation.y = Math.atan2(W.me.position.x - st.position.x, W.me.position.z - st.position.z); say1(st, has ? '어서 오세요. 입장하시겠어요?' : lead === 3 ? '어서 오세요. 티켓은 여기서도 구매하실 수 있어요.' : '티켓이 없네요. 매표소에서 티켓을 구입해 주세요.', 5); if (!has && lead === 1) return; try { dismissActor(); ACTOR_SESSION = { target: st, phase: 'menu', saved: { path: [], spot: u.spot, after: u.after, roamActive: u.roamActive } }; showActorMenu(st, true); } catch (e) {} };
+  Object.keys(TEAM).forEach(k => { const lead = +k, wait = setInterval(() => { if (!STAFF[lead]) return; clearInterval(wait); const g = greet(lead); TEAM[lead].forEach(h => { STAFF[h] = STAFF[lead]; __guide198[h] = g; }); }, 300); });
 
   /* ---------- ③ 상영관: 들어서면 상영 중인 영화가 보이고, 안내원이 랜턴을 들고 다가와 물음 ---------- */
   D.head.insertAdjacentHTML('beforeend', `<style>

@@ -51,6 +51,7 @@ rooms = [
   # 12/24 13:08 서인님이 2 · 3 · 4관 상영작을 정해 모두 엶: 3 · 4관 안 = 2관과 같은 방
   {"id": "hall3",    "name": "3관",      "floor": F1, "height": 10.15, "rect": [400 - 7.44, 400 + 7.44, -15.75, 0]},
   {"id": "hall4",    "name": "4관",      "floor": F1, "height": 10.15, "rect": [900 - 7.44, 900 + 7.44, -15.75, 0]},
+  {"id": "hall5",    "name": "5관",      "floor": F1, "height": 10.15, "rect": [1000 - 7.44, 1000 + 7.44, -15.75, 0]},  # 12/24 22:10 관 하나 더
   {"id": "club",     "name": "아지트",   "floor": F1, "height": 5.6, "rect": [500 - 7.875, 500 + 7.875, -6.56, 6.56]},
   {"id": "corridor", "name": "지하 복도", "floor": F1, "height": 2.8, "rect": [600 - 1.84, 600 + 1.84, -6.56, 6.56]},
   {"id": "booth",    "name": "영사실",   "floor": F1, "height": 3.15, "rect": [700 - 3.68, 700 + 3.68, -2.98, 2.98]},
@@ -61,17 +62,19 @@ rooms = [
 doors = [
   {"id": "door_lobby_salon",   "rooms": ["lobby", "salon"],   "axis": "z", "at": 1.75, "c": -5.16, "w": 2.3, "h": 2.3, "leaves": 2},
   {"id": "door_lobby_hall1",   "rooms": ["lobby"],            "axis": "z", "at": 1.75, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall1_in"},
-  # 12/24 12:18 서인님 「2층에 관을 3개 만들어줘. 2,3,4관」: 왼쪽부터 2 · 3 · 4관을 같은 간격으로(3관이 가운데)
-  {"id": "door_balcony_hall2", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": -6.2,  "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall2_in"},
-  {"id": "door_balcony_hall3", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall3_in"},
-  {"id": "door_balcony_hall4", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 6.2,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall4_in"},
+  # 12/24 22:10 서인님 「기존 기록실 문이 있던 곳에 2관」: 1층 = 1 · 2관, 2층 문 셋은 왼쪽부터 3 · 4 · 5관
+  {"id": "door_lobby_hall2",   "rooms": ["lobby"],            "axis": "z", "at": 1.75, "c": 6.2,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall2_in"},
+  {"id": "door_balcony_hall3", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": -6.2,  "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall3_in"},
+  {"id": "door_balcony_hall4", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 0.0,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall4_in"},
+  {"id": "door_balcony_hall5", "rooms": ["balcony"],          "axis": "z", "at": -3.5, "c": 6.2,   "w": 2.3, "h": 2.3, "leaves": 2, "portal": "portal_hall5_in"},
   {"id": "door_lounge_rooftop","rooms": ["lounge", "rooftop"],"axis": "z", "at": RZ,   "c": 0.0, "w": 2.3, "h": 2.3, "leaves": 2},
   # 12/23 02:25 「기존 게임과 같은 구조」: 3층 계단 없음 — 2층 동쪽 벽(로비 계단 쪽) 문으로 3층에 드나듦
   {"id": "door_balcony_lounge","rooms": ["balcony"],          "axis": "x", "at": LX1, "c": -.6,  "w": 1.6, "h": 2.3, "leaves": 2, "portal": "portal_lounge_in"},
   {"id": "door_hall1_exit",    "rooms": ["hall1"],            "axis": "z", "at": 0.0,  "c": 200.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall1"},
-  {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall2"},
+  {"id": "door_hall2_exit",    "rooms": ["hall2"],            "axis": "z", "at": 0.0,  "c": 300.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_lobby_from_hall2"},
   {"id": "door_hall3_exit",    "rooms": ["hall3"],            "axis": "z", "at": 0.0,  "c": 400.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall3"},
   {"id": "door_hall4_exit",    "rooms": ["hall4"],            "axis": "z", "at": 0.0,  "c": 900.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall4"},
+  {"id": "door_hall5_exit",    "rooms": ["hall5"],            "axis": "z", "at": 0.0,  "c": 1000.0, "w": 3.15,"h": 3.15,"leaves": 2, "portal": "portal_balcony_from_hall5"},
   {"id": "door_lobby_club",    "rooms": ["lobby"],            "axis": "x", "at": LX0,"c": sz(3.5),  "w": 2.9, "h": 2.2, "leaves": 1, "portal": "portal_club_in", "panel": "bookshelf"},
   {"id": "door_club_booth",    "rooms": ["club"],             "axis": "x", "at": 507.875,"c": 2.19, "w": 1.14, "h": 2.2, "leaves": 1, "portal": "portal_booth_in"},
   {"id": "door_booth_exit",    "rooms": ["booth"],            "axis": "z", "at": 2.98,   "c": 701.05, "w": .9, "h": 2.2, "leaves": 1, "portal": "portal_club_from_booth"},
@@ -81,9 +84,10 @@ portals = {  # 도착 표시점(위치 · 바라보는 방향)
   "portal_lounge_in": [-3.7, F3, -.4, 1.5708], "portal_balcony_from_lounge": [LX1 - 1.5, F2, -.6, -1.5708],
   "portal_salon_view": [-5.16, F1, -3.1, 3.1416],
   "portal_hall1_in": [200, F1, -1.9, 3.1416], "portal_lobby_from_hall1": [0, F1, 3.0, 0],
-  "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_balcony_from_hall2": [-6.2, F2, -2.3, 0],
-  "portal_hall3_in": [400, F1, -1.9, 3.1416], "portal_balcony_from_hall3": [0, F2, -2.3, 0],
-  "portal_hall4_in": [900, F1, -1.9, 3.1416], "portal_balcony_from_hall4": [6.2, F2, -2.3, 0],
+  "portal_hall2_in": [300, F1, -1.9, 3.1416], "portal_lobby_from_hall2": [6.2, F1, 3.0, 0],
+  "portal_hall3_in": [400, F1, -1.9, 3.1416], "portal_balcony_from_hall3": [-6.2, F2, -2.3, 0],
+  "portal_hall4_in": [900, F1, -1.9, 3.1416], "portal_balcony_from_hall4": [0, F2, -2.3, 0],
+  "portal_hall5_in": [1000, F1, -1.9, 3.1416], "portal_balcony_from_hall5": [6.2, F2, -2.3, 0],
   "portal_booth_in": [699.475, F1, .96, 3.1416], "portal_club_from_booth": [506.7, F1, 2.19, -1.5708],
   "portal_club_in": [505.5, F1, 2.7, -2.606], "portal_lobby_from_club": [LX0 + 1.475, F1, sz(3.5), 1.57],
 }
@@ -697,7 +701,7 @@ for p in P:
 _c = catalog["seat_cinema"]; _c.update(w=round(_c["w"] * HS, 3), h=round(_c["h"] * HS, 3), d=round(_c["d"] * HS, 3))
 for a in _c["anchors"]: a["p"] = [round(v * HS, 3) for v in a["p"]]
 # 3 · 4관 물건 = 2관 것을 그대로 옮겨 놓음(이름 뒤에 _h3 · _h4, 다른 물건 번호는 그대로)
-for _n, _dx in ((3, 100), (4, 600)):
+for _n, _dx in ((3, 100), (4, 600), (5, 700)):
   P += [{**p, "id": f'{p["id"]}_h{_n}', "room": f"hall{_n}", "x": round(p["x"] + _dx, 3)} for p in list(P) if p["room"] == "hall2" and p["kind"] in ("seat_cinema", "screen", "trash_bin", "trash_bin_raw")]
 # 12/24 12:18 관 3개: 문 사이 · 양 끝으로 2층 물건을 다시 놓음(소파 + 포스터 = 2 · 3관 사이, 포스터 2장 = 3 · 4관 사이, 벽등 = 양 끝, 가로 사진 = 왼쪽 벽)
 _B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "picture_light_417": dict(x=-3.1, y=7.735), "poster_big_415": dict(x=2.42), "picture_light_418": dict(x=2.42), "poster_big_416": dict(x=3.78), "picture_light_419": dict(x=3.78),
@@ -705,13 +709,15 @@ _B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "pi
 for p in P:
   if p["id"] in _B2: p.update(_B2[p["id"]])
   if p["id"] == "phone_booth_011": p.update(room="salon", x=-9.56, z=.97, rot=-1.571)  # 살롱 서쪽 벽, 문은 실내 방향
-  if p["id"] in ("poster_big_034", "picture_light_410"): p.update(x=4.15)
+  if p["id"] in ("poster_big_034", "picture_light_410"): p.update(x=3.47)  # 12/24 22:10 2관 포스터: 1관 오른쪽 벽등과 2관 문틀 사이 가운데
   if p['id'] in ('board_043','board_044'): p.update(kind='poster_big',y=6.45,x=math.copysign(10.112,p['x']))
   if p['id'] in ('poster_047','poster_048','poster_049','poster_050'):
     p.update(kind='poster_big', y=6.45,z=4.25 if p['id'] in ('poster_047','poster_049') else 6.07,x=math.copysign(10.112,p['x']))
   if p['id'] in ('poster_073','poster_074'): p.update(z=.61 if p['id']=='poster_073' else 2.43,y=6.45)
   if p['id'] in ('poster_big_415','picture_light_418'): p.update(x=2.19)
   if p['id'] in ('poster_big_416','picture_light_419'): p.update(x=4.01)
+# 12/24 22:10 기록실 문 → 2관 문. 1관 포스터 + 그림 조명은 살롱 문틀과 1관 왼쪽 벽등 사이(물건 번호가 밀리지 않게 맨 뒤에 더함)
+P[:] = [p for p in P if p["id"] != "door_archive_033"]
 # Full-bleed portraits, with a common 3:4 outer frame.
 P[:] = [p for p in P if p["id"] not in {"poster_047", "poster_048"}]
 for k,width in [('poster_frame',.94),('poster',.897),('poster_small',.702),('poster_big',1.30)]:
@@ -741,6 +747,7 @@ holes = [{"room": "balcony", "x0": stairs[0]["x0"], "x1": LX1, "z0": stairs[0]["
 json.dump({"wells": wells, "holes": holes, "unit": "m", "character": {"height": 1.4, "radius": .2}, "floors": [F1, F2, F3], "rooms": rooms, "doors": doors, "stairs": stairs, "portals": portals}, open(f"{OUT}/rooms.json", "w"), ensure_ascii=False, indent=1)
 KA = {k: v.pop("anchors") for k, v in catalog.items()}
 json.dump(catalog, open(f"{OUT}/catalog.json", "w"), ensure_ascii=False, indent=1)
+for _s, _t in (("poster_big_034", "poster_hall1"), ("picture_light_410", "picture_light_hall1")): P.append({**next(p for p in P if p["id"] == _s), "id": _t, "x": -3.15})
 json.dump(P, open(f"{OUT}/placements.json", "w"), ensure_ascii=False, indent=0)
 json.dump({"kinds": {k: a for k, a in KA.items() if a}, "spawn": spawn, "npc": npc, "note": "kinds = 물건 종류별 표시점(물건 원점 기준 상대 좌표, 앞 = -Z, 위 = +Y, 회전은 물건을 따라감). 코드는 이름(seat_* · door_* · portal_* · stair_* · counter_* · interact_* · npc_spawn_*)으로만 찾음"}, open(f"{OUT}/anchors.json", "w"), ensure_ascii=False, indent=1)
 os.makedirs(os.path.join(os.path.dirname(__file__), "models"), exist_ok=True)

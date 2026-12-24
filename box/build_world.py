@@ -705,13 +705,28 @@ _B2 = {"sofa_club_068": dict(x=-3.1), "poster_big_075": dict(x=-3.1, y=6.6), "pi
 for p in P:
   if p["id"] in _B2: p.update(_B2[p["id"]])
   if p["id"] == "phone_booth_011": p.update(room="salon", x=-9.56, z=.97, rot=-1.571)  # 살롱 서쪽 벽, 문은 실내 방향
-  if p["id"] in ("poster_big_034", "picture_light_410"): p.update(x=3.32)
+  if p["id"] in ("poster_big_034", "picture_light_410"): p.update(x=4.15)
   if p['id'] in ('board_043','board_044'): p.update(kind='poster_big',y=6.45,x=math.copysign(10.112,p['x']))
   if p['id'] in ('poster_047','poster_048','poster_049','poster_050'):
     p.update(kind='poster_big', y=6.45,z=4.25 if p['id'] in ('poster_047','poster_049') else 6.07,x=math.copysign(10.112,p['x']))
   if p['id'] in ('poster_073','poster_074'): p.update(z=.61 if p['id']=='poster_073' else 2.43,y=6.45)
   if p['id'] in ('poster_big_415','picture_light_418'): p.update(x=2.19)
   if p['id'] in ('poster_big_416','picture_light_419'): p.update(x=4.01)
+# Full-bleed portraits, with a common 3:4 outer frame.
+P[:] = [p for p in P if p["id"] not in {"poster_047", "poster_048"}]
+for k,width in [('poster_frame',.94),('poster',.897),('poster_small',.702),('poster_big',1.30)]:
+  catalog[k].update(w=width,h=width*4/3)
+catalog['poster_big']['name']='대형 세로 포스터'
+pairs={'poster_big_034':'picture_light_410','poster_big_408':'picture_light_409','poster_big_075':'picture_light_417','poster_big_415':'picture_light_418','poster_big_416':'picture_light_419','poster_420':'picture_light_421','poster_422':'picture_light_423','poster_424':'picture_light_425'}
+by_id={p['id']:p for p in P}
+for key,lamp in pairs.items():
+  p=by_id[key]
+  p['kind']='poster_frame'
+  if key.startswith('poster_big_'): p['y']=1.75 if p['room']=='lobby' else 6.425
+  by_id[lamp].update(y=round(p['y']+.94*2/3+.16,4))
+# Wide moulding centre in the 4.5 m repeating wall map.
+for key,side,bay in [('poster_049',-1,2),('board_044',-1,3),('board_043',1,2),('poster_050',1,3)]:
+  by_id[key].update(kind='poster_big',x=side*10.112,rot=round(side*math.pi/2,3),y=6.587,z=round(4.5*(bay+416.5/1024),4))
 for k, v in catalog.items(): v.setdefault("model", f"models/{k}.glb"); v.setdefault("rotY", 0)
 
 # NPC 시작 자리(예시 · 이름으로만 씀)

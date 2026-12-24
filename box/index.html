@@ -1109,7 +1109,7 @@ function placeCinemaLamp(it){
  const spill=piece(new T.PlaneGeometry(1.63,2.08),glow,0,twin?.13:0,.033);spill.renderOrder=2;
  for(const k of twin?[-1,1]:[0])piece(new T.PlaneGeometry(.66,.77),glow,k*.2,twin?.14:0,twin?-.242:-.156);
  /* 12/24 19:07 서인님: 벽등 = 기존 크기(1.5배 이전 상자에 맞춤), 뒤판은 벽에 붙임 */
- const fit=Math.min( .53/.628,.31/.565,1);g.scale.setScalar(fit);g.position.z=it.c.d/2-.11*fit;
+ const fit=Math.min(it.c.w/.55,it.c.h/.51,1);g.scale.setScalar(fit);g.position.z=it.c.d/2-.11*fit;
  tag(g,it.m.userData.info,it.m);it.m.material=clearBox();it.m.children[0].visible=false;it.m.add(g);it.swap=g
 }
 
@@ -1218,7 +1218,7 @@ Promise.all(Object.entries(SWAP).filter(([k]) => CAT[k] && !MODELS.includes(k)).
     const src = k === "table_set" ? await loadWoodTable() : def.glb ? (await loadGlb(def.glb)).clone() : await loadProp(def.prop, def.file), c = CAT[k];
     if(k==='sofa_round')src.traverse(o=>{if(o.isMesh&&['walnut','gold','brass'].includes(o.material.name))o.material=lobbyPieces.sofaMetal});
     if (def.prop === 'tree_xmas') src.traverse(m => { if (m.name === 'tree_star' && m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(0xb98a3e); m.material.emissive.setHex(0x4a3212) } }); /* 12/24 11:20 서인님 「별만 비정상적으로 노랗다」 → 금색 방울과 같은 색 */
-    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...(k==="wall_lamp"?{w:.53,h:.31,d:.30}:def.fit), rotY: def.turn });
+    let { fix, sc, size } = fitGLB(src, { w: c.w, h: c.h, d: c.d, ...def.fit, rotY: def.turn });
     if (def.stretch) { const g = new THREE.Group(); g.add(fix); g.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); fix = g; size = new THREE.Vector3(c.w, c.h, c.d) } /* 너비 · 깊이 · 높이를 각각 상자에 맞춤(바닥 가운데 기준) */
     TPL[k] = { fix, size, def }; INFO[k] = { file: k === "table_set" ? "models/lobby/coffee_wood2.glb.b64" : def.glb ? `media/models/${def.glb}.glb` : `models/game/${def.file || 'props'}.json (게임 코드 모양)`, size: [size.x, size.y + (def.mount === 'ceil' ? c.h - size.y : 0), size.z].map(v => +v.toFixed(2)), body: +size.y.toFixed(2), box: [c.w, c.h, c.d], sc: +sc.toFixed(3) };
     ITEMS.filter(i => i.p.kind === k || SALON_AS[i.p.kind] === k).forEach(DRESS) } catch (e) { console.error(k, e); note(`✗ ${k} 게임 모델을 읽지 못함`, true) } })).then(() => { note(`✓ 로비 1층 게임 모델 ${Object.keys(INFO).length}종 교체`); loadDone.swap() });

@@ -932,7 +932,8 @@ function hallCam(r) {
     if (port && PHONE && (5.65 + .62) * HG / ((zc - (back - .65 * HG)) * t * a) > .97) { zc += .5 * HG; continue }
     if (nb >= lim && nm >= lim) break; zc += .5 * HG }
   if (port && PHONE) { const zb = back - .55 * HG; sh = -.8 - (f - yc) / ((zc - zb) * t); const topN = (top - yc) / ((zc - SCZ) * t) + sh; if (topN > .96) sh -= topN - .96 }
-  C.position.set(hx, yc, zc); C.lookAt(hx, yc, zc - 10);
+  let ycc = yc; { const q = window.boxHallView && boxHallView(port); if (q) { ycc += q.y; zc = Math.max(SCZ + 6, zc + q.d); t = SW / (2 * (zc - SCZ) * fw * q.s * a); sh = topT + q.v - (top - ycc) / ((zc - SCZ) * t) } } /* 투시(12/25 14:32 서인님): 스크린 비율 · 원근 · 눈높이 · 위아래 = hall_set.js 의 view */
+  C.position.set(hx, ycc, zc); C.lookAt(hx, ycc, zc - 10);
   C.fov = 2 * Math.atan(t) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
   C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }

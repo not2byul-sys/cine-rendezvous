@@ -143,7 +143,40 @@
   PANELS.booth = W.boxTickets; A.boxBuy = W.boxTickets; if (UI545._prodBooth) UI545._prodBooth = W.boxTickets;
   /* 직원 팝오버: 매표소 = 「티켓 구매하기」 하나. 검표원 = 올드 톰(1층 1 · 2관) · 맥스(2층 3 · 4 · 5관): 티켓이 있는 관마다 입장하기, 맥스에게는 구매도 가능 */
   const mine = h => TK.find(k => k.hall === h && k.end > nowS()), TEAM = { 1: [1], 2: [2], 3: [3], 4: [4], 5: [5] } /* 12/25 05:07: 관마다 한 명 */, halls = u => TEAM[u.ticketHall] || [];
-  W.boxStaffBtns = (u, bt) => { if (!u.ticketHall) return ''; return halls(u).filter(mine).map(h => bt('boxIn' + h, '', h + '관 입장하기')).join('') + (u.ticketHall >= 3 ? bt('boxBuy', '', '티켓 구매하기') : ''); };
+  /* Gate staff only. Keep the shared actor menu, placement and action handlers. */
+  const gateStyle = D.createElement('style');
+  const gateMenu = 'html.ui545 body #actorMenu[id][id][id].cine-npc-menu[data-dialogue="npc"]:has(> .bx-gate-name)';
+  gateStyle.textContent = `
+${gateMenu}{
+ box-sizing:border-box!important;width:158px!important;min-width:0!important;max-width:calc(100vw - 24px)!important;
+ padding:10px 8px 5px!important;gap:0!important;border:1px solid #ffe5c334!important;
+ border-radius:18px!important;background:rgba(52,30,24,.83)!important;color:#fff6e3!important;
+ box-shadow:0 5px 24px #13060355!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+}
+${gateMenu} > .bx-gate-name{display:block;padding:3px 12px 0;line-height:22px;font-size:14px;font-weight:600;color:#fff6e3;text-align:left}
+${gateMenu} > button[data-a]{
+ margin:0!important;padding:0 12px!important;height:42px!important;min-height:42px!important;
+ width:100%!important;max-width:none!important;border:0!important;border-radius:10px!important;
+ box-shadow:none!important;background:transparent!important;text-align:left!important;
+ color:#f5d5a6!important;align-items:center!important;justify-content:space-between!important
+}
+${gateMenu} > button[data-a] .cine-choice-label,${gateMenu} > button[data-a] .cine-choice-text{
+ color:inherit!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;text-align:left!important
+}
+${gateMenu} > button[data-a]::before{content:none!important}
+${gateMenu} > button[data-a]:not([data-a="actorBye"])::after{content:'›'!important;position:static!important;background:none!important;width:auto!important;height:auto!important;color:inherit;font:18px/1 Georgia;opacity:.92}
+${gateMenu} > button[data-a="actorBye"]{position:absolute!important;right:3px!important;top:1px!important;width:40px!important;min-width:0!important;padding:0!important;justify-content:center!important;color:#f4e4d1aa!important}
+${gateMenu} > button[data-a="actorBye"] .cine-choice-label{position:absolute!important;clip-path:inset(50%);width:1px;height:1px}
+${gateMenu} > button[data-a="actorBye"]::after{content:'×'!important;position:static!important;background:none!important;font:16px/1 sans-serif}
+${gateMenu} > button[data-a]:is(:hover,:focus-visible){background:#ffffff12!important}
+`;
+  D.head.appendChild(gateStyle);
+  W.boxStaffBtns = (u, bt) => {
+    if (!u.ticketHall) return '';
+    const entry = halls(u).filter(mine).map(h => bt('boxIn' + h, '', mine(h).punched ? h + '관 재입장' : '티켓 보여주기')).join('');
+    const buy = u.ticketHall >= 3 ? bt('boxBuy', '', '티켓 구매하기') : '';
+    return entry || buy ? '<span class="bx-gate-name" role="presentation">검표원</span>' + entry + buy : '';
+  };
   [1, 2, 3, 4, 5].forEach(h => { A['boxIn' + h] = () => { refTK(); const tk = mine(h); dismissActor(); if (tk) qa24Enter(tk, { staff: 1 }); }; });
   const greet = lead => () => { const st = STAFF[lead]; if (!st) return; refTK(); const u = st.userData, has = TEAM[lead].some(mine); u.ticketHall = lead; if (W.me) st.rotation.y = Math.atan2(W.me.position.x - st.position.x, W.me.position.z - st.position.z); say1(st, has ? '어서 오세요. 입장하시겠어요?' : lead >= 3 ? '어서 오세요. 티켓은 여기서도 구매하실 수 있어요.' : '티켓이 없네요. 매표소에서 티켓을 구입해 주세요.', 5); if (!has && lead < 3) return; try { dismissActor(); ACTOR_SESSION = { target: st, phase: 'menu', saved: { path: [], spot: u.spot, after: u.after, roamActive: u.roamActive } }; showActorMenu(st, true); } catch (e) {} };
   Object.keys(TEAM).forEach(k => { const lead = +k, wait = setInterval(() => { if (!STAFF[lead]) return; clearInterval(wait); const g = greet(lead); TEAM[lead].forEach(h => { STAFF[h] = STAFF[lead]; __guide198[h] = g; }); }, 300); });

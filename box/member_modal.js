@@ -4,12 +4,13 @@ window.boxMember = (() => {
   const J = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v.length : Object.keys(v || {}).length; } catch (e) { return 0; } }, P = 'models/member/';
   /* 12/25 05:45 서인님 「살롱도 기존 등급제 적용」: 살롱 = 랑데부 회원(친구 1 · 영화 카드 1 · 간식 구매 1, 노션 「멤버십 회원 등급과 공간 입장」 1번 표). 문구 = 5번 표, 쿠폰 = 피그마 2178:53.
      간식 누적 = aic.snackbuys(매점 · 카페에서 주문한 개수). 기록이 생기기 전에 산 것은 모은 포장지 수 · 가방에 있는 수로 대신 인정. 한 번 오른 등급은 내려가지 않음(aic.rank) */
+  const rec = k => window.boxRecord ? boxRecord[k]() : 0; /* 12/25 17:07: 영화 카드 = 좋아하는 + 보고 싶은 영화(같은 영화는 한 번), 관람 = 펀칭한 티켓, 방문 = 들어온 날의 수(collect.js) */
   const num = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }, setN = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
   const snacks = () => { let w = 0, h = 0; try { w = Object.values(qa121Api.get()).reduce((a, b) => a + (+b || 0), 0); } catch (e) {} try { h = HELD.filter(x => !x.gift && !isFlower(x.k)).length; } catch (e) {} return Math.max(num('aic.snackbuys'), w, h); };
-  const bought = n => setN('aic.snackbuys', snacks() + n), rdv = () => [['friend', '친구', 1, J('aic.friends')], ['film', '영화 카드', 1, J('aic.cards')], ['snack', '간식 구매', 1, snacks()]];
+  const bought = n => setN('aic.snackbuys', snacks() + n), rdv = () => [['friend', '친구', 1, J('aic.friends')], ['film', '영화 카드', 1, rec('film')], ['snack', '간식 구매', 1, snacks()]];
   const full = () => rdv().every(r => r[3] >= r[2]);
-  /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
-  const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
+  /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수 = collect.js 의 기록 */
+  const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, rec('film')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, rec('watch')], ['visit', '방문 횟수', 3, rec('visit')]];
   const simple = new URLSearchParams(window.location.search).get('coupon') === 'simple';
   // Outline seals share the artwork's 100-unit circular frame.
   const motifs = {
@@ -56,8 +57,8 @@ window.boxMember = (() => {
 `;
   let dlg = null;
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  function show(kind, go) { if (dlg) return; const R = kind === 'rdv', done = R && !!go;  const st = E('style'); st.textContent = css; const d = dlg = E('dialog', 'cine-dialog-frame'); d.id = 'boxMember'; d.dataset.cinePattern = 'general'; d.setAttribute('aria-labelledby', 'bmT');
-    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', done ? '랑데부 회원이 되셨어요' : R ? '랑데부 회원 전용 공간' : '루프탑 입장 안내'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', done ? '이제 살롱에 들어갈 수 있어요.' : R ? '세 가지 미션을 마치면 랑데부 회원이 돼요.' : '루프탑은 에투알 회원 전용 공간이에요.'));
+  function show(kind, go) { if (dlg) return; const R = kind === 'rdv', done = (R || kind === 'etoile') && !!go;  const st = E('style'); st.textContent = css; const d = dlg = E('dialog', 'cine-dialog-frame'); d.id = 'boxMember'; d.dataset.cinePattern = 'general'; d.setAttribute('aria-labelledby', 'bmT');
+    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', done && !R ? '에투알 회원이 되셨어요' : done ? '랑데부 회원이 되셨어요' : R ? '랑데부 회원 전용 공간' : '루프탑 입장 안내'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', done && !R ? '이제 에투알 회원 메뉴를 주문할 수 있어요.' : done ? '이제 살롱에 들어갈 수 있어요.' : R ? '세 가지 미션을 마치면 랑데부 회원이 돼요.' : '루프탑은 에투알 회원 전용 공간이에요.'));
     const x = E('button', 'cine-icon-hit'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.innerHTML = '<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; head.append(hd, x);
     const body = E('div', 'cine-dialog-body'), card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + (R ? 'rendezvous.webp' : 'etoile.webp'); nm.alt = R ? 'Rendez-vous' : 'Étoile'; if (R) card.dataset.g = 'rdv'; const ul = E('ul', 'bm-grid');
     const entries = R ? rdv() : rows();
@@ -68,7 +69,7 @@ window.boxMember = (() => {
     let count = 0;
     entries.forEach(([k, n, goal, value]) => {
       const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;
-      const pending = (k === 'watch' || k === 'visit') && !now;
+      const pending = false;
       if (complete) { li.className = 'bm-done'; count++; }
       im.src = complete || simple ? P + k + (complete ? '_on' : '_off') + '.webp' : outline(k, R ? '#742938' : '#f2d198'); im.alt = '';
       const status = E('span','bm-status',complete ? '✓ 완료' : pending ? '집계 전' : now + ' / ' + goal);
@@ -78,9 +79,10 @@ window.boxMember = (() => {
     card.append(banner,ul);
     ul.setAttribute('aria-label', count === entries.length ? '모든 미션 완료' : '미션 ' + count + ' / ' + entries.length + ' 완료');
     body.append(card);
-    const foot = E('footer', 'cine-dialog-footer'), ok = E('button', 'cine-btn pri', done ? '살롱 들어가기' : '확인'); ok.type = 'button'; ok.dataset.size = 'xlarge'; ok.dataset.style = 'primary'; foot.append(ok); d.append(st, head, body, foot); document.body.append(d);
+    const foot = E('footer', 'cine-dialog-footer'), ok = E('button', 'cine-btn pri', done && R ? '살롱 들어가기' : '확인'); ok.type = 'button'; ok.dataset.size = 'xlarge'; ok.dataset.style = 'primary'; foot.append(ok); d.append(st, head, body, foot); document.body.append(d);
     const close = () => { if (!dlg) return; dlg = null; try { d.close(); } catch (e) {} d.remove(); }; x.onclick = close; ok.onclick = () => { close(); if (done) go(); }; d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('pointerdown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } }); d.showModal(); ok.focus({ preventScroll: true }); }
   /* 살롱 문: 회원이면 바로, 처음 다 모았으면 완성 창 → 들어가기, 아니면 쿠폰 창 */
   const salon = go => { if (window.boxFree || num('aic.rank') >= 1) return true; if (full()) { setN('aic.rank', 1); show('rdv', go); } else show('rdv'); return false; };
-  return { show, rows, salon, bought, get open() { return !!dlg; } };
+  /* 에투알: 여섯 가지를 다 채우면 한 번만 */ const etoile = () => { if (num('aic.rank') >= 2 || dlg || !rows().every(r => r[3] >= r[2])) return; setN('aic.rank', 2); show('etoile', () => {}); };
+  return { show, rows, salon, etoile, bought, get open() { return !!dlg; } };
 })();

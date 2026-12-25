@@ -810,7 +810,7 @@ window.hallPeek = D => { const g = D.g.userData.peek = new THREE.Group(), y = -D
 /* 12/25 01:0x 서인님 「터치해서 이동하고 다가갔을 때만 자동으로 열리고, 그냥 옆으로 지나갈 때는 열리면 안 돼」: 정문을 누른 뒤(rdvArm) 문 앞에 도착하면 열리고, 문에서 떠나면 닫힘. 여닫는 모션은 처음 그대로 */
 let rdvOpen = false, rdvArm = false; rdvFront.setOpen(false); const RDV_Z = ROOM.lobby.rect[3];
 const rdvTick = () => { const d = Math.abs(pos.y) < 1 ? Math.hypot(pos.x, pos.z - RDV_Z) : 99; if (rdvArm && d < 1.75) { rdvArm = false; rdvOpen = true; rdvFront.setOpen(true) } else if (rdvArm && !goal && !DEST) rdvArm = false; if (rdvOpen && d > 2.5) { rdvOpen = false; rdvFront.setOpen(false) } };
-const openDoor = D => { const id = D.d.id, two = id === 'door_lobby_club'; if (id === 'door_balcony_lounge') { goal = null; path = []; DEST = null; boxMember.show(); return false } /* 3층 = 에투알 회원(피그마 08 · Membership) */
+const openDoor = D => { const id = D.d.id, two = id === 'door_lobby_club'; if (id === 'door_balcony_lounge') { goal = null; path = []; DEST = null; window.boxQuest && boxQuest.roof(); boxMember.show(); return false } /* 3층 = 에투알 회원(피그마 08 · Membership) */
   if (id === 'door_lobby_salon' && !D.want && pos.z > D.d.at && !boxMember.salon(() => { if (openDoor(D)) { const g = new THREE.Vector3(D.d.c, 0, D.d.at + .9); path = findPath(pos, g, false); goal = path.length ? path.shift() : null; DEST = g; DEST_NEAR = false; replanN = 0 } })) { goal = null; path = []; DEST = null; return false } /* 살롱 = 랑데부 회원(12/25 05:45) */
   const h = /^portal_hall(\d)_in$/.exec(D.d.portal || ''); if (h && window.boxHallPass && !window.boxFree && !boxHallPass(+h[1])) return true; /* 티켓이 없거나 닫힌 관: 문은 그대로, 앞까지 가면 안내 */
   if (h) { D.arm = 1; return true } /* 12/24 22:34 상영관 문은 누를 때가 아니라 문 앞에 도착했을 때 열림(아래 매 프레임) */
@@ -1928,7 +1928,7 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <script src="../ui545/overlay-pattern.js"></script>
 <script src="../ui545/pov-quiz.js"></script>
 <script src="game_parts_3.js"></script>
-<script src="../qa479-props.js"></script>
+<script src="collect.js"></script><script src="../qa479-props.js"></script>
 <script src="../ui545/cine-ticket-1965-final.js"></script>
 <script src="../ui545/ticket1965.js"></script>
 <script src="../ui545/proto.js"></script>

@@ -12,7 +12,7 @@
   const prep = k => (SEC[k] || 30) * 1000;
   /* 12/24 23:03 서인님 「등급 표기」: 메뉴 이용 등급 = 노션 간식 테이블(미정은 잠그지 않음). 회원 등급 기능이 아직 없어 지금은 모두 「랑데부」로 봄 → 에투알부터 잠김. 등급이 생기면 cineMyGrade 만 바꾸면 됨 */
   const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { caramel_sel: 1, noisette: 1, dragee: 1, orangeade: 1, citron_presse: 2, tea_black: 2, tea_mint: 2, pastille: 2, nougat: 2, pate_fruit: 1, marron: 1, apple_pie: 1, almond_cake: 1, sable: 3 }; /* 12/25 04:45 서인님: 애플파이 · 아몬드 잼 케이크 · 과일 젤리 큐브 · 설탕 절임 밤 = 랑데부 회원부터 */
-  W.cineMyGrade = W.cineMyGrade || (() => '랑데부'); W.cineMenuGrade = k => GR[k] || 0; W.cineMenuLock = (v, k) => v in V && (GR[k] || 0) > RANK.indexOf(W.cineMyGrade()) ? RANK[GR[k]] : '';
+  W.cineMyGrade = W.cineMyGrade || (() => +localStorage.getItem('aic.rank') >= 2 ? '에투알' : '랑데부'); W.cineMenuGrade = k => GR[k] || 0; W.cineMenuLock = (v, k) => v in V && (GR[k] || 0) > RANK.indexOf(W.cineMyGrade()) ? RANK[GR[k]] : '';
   W.cineMenuWait = (v, k) => { if (!(v in V)) return ''; const s = SEC[k] || 30, m = Math.floor(s / 60), r = s % 60; return [m && m + '분', r && r + '초'].filter(Boolean).join(' '); };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q.map(e => ({ id: e.id, k: e.k, v: e.v, left: e.left, at: e.at, d: e.d })))); } catch (e) {} };
   /* 메뉴마다 따로 셈. 다 된 것은 3단 트레이 빈자리에 바로 올라감(최대 5개) */ const on = (v, id) => TR[v] ? TR[v].slots.find(q => q && (id ? q.e.id === id : true)) : null;

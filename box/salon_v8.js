@@ -5,10 +5,11 @@ window.boxSalonV8 = ({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, shadeRoo
   const PI = Math.PI, T = THREE, N = i => +(i.p.id.match(/\d+$/) || [0])[0];
   /* n = 자리 번호별로 고르는 모형. turn = 앞을 상자 앞(-Z)으로. fill = 상자 크기에 맞춤(위에 놓인 물건이 뜨지 않게) · two = 나란히 2개 */
   const PICK = i => { const k = i.p.kind, n = N(i);
-    if (k === 'sofa_chester3') return { f: 'cognac-sofa', turn: PI };
+    const KEEP = 1 / .95; /* 12/26 06:19 로비 의자 · 테이블만 5% 작게: 같은 종류를 쓰는 살롱은 보이는 크기 그대로 */
+    if (k === 'sofa_chester3') return { f: 'cognac-sofa', turn: PI, k: KEEP };
     if (k === 'sofa_chester1') return { f: 'cognac-armchair', turn: PI };
     if (k === 'chair_lounge') return { f: /^(287|288|299)$/.test(n) ? 'sage-armchair' : 'cognac-armchair', turn: PI };
-    if (k === 'table_coffee') return { f: 'oval-coffee-table', turn: 0, fill: 1 };
+    if (k === 'table_coffee') return { f: 'oval-coffee-table', turn: 0, fill: 1, k: KEEP };
     if (k === 'table_oval') return { f: 'oval-coffee-table', turn: PI / 2, fill: 1 };
     if (k === 'bookcase') return { f: 'open-bookcase', turn: PI, two: 1 };
     if (k === 'magazine_rack') return { f: 'magazine-rack', turn: PI };
@@ -25,7 +26,7 @@ window.boxSalonV8 = ({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, shadeRoo
   const put = (it, d, src) => { const c = it.c, g = new T.Group();
     if (d.two) for (const s of [-1, 1]) { const { fix, size } = fitGLB(src.clone(), { w: c.w / 2, h: 0, d: 0, rotY: d.turn }); fix.position.set(s * c.w / 4, -c.h / 2, c.d / 2 - size.z / 2); g.add(fix); }
     else if (d.ceil) { const w = 1.5, { fix, size } = fitGLB(src.clone(), { w, h: 0, d: 0, rotY: 0 }), top = 3.9 - it.m.position.y; fix.position.y = top - size.y; g.add(fix); lampGlow.ball(g, 2.3, 0, top - size.y * .55, 0); }
-    else { const { fix, size } = fitGLB(src.clone(), { w: c.w, h: c.h, d: c.d, rotY: d.turn }); const o = new T.Group(); o.add(fix); if (d.fill) o.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); o.position.y = -c.h / 2; g.add(o); if (d.top) { const t = turntable(); t.position.set(-c.w * .2, size.y - c.h / 2, 0); g.add(t); } }
+    else { const kk = d.k || 1, { fix, size } = fitGLB(src.clone(), { w: c.w * kk, h: c.h * kk, d: c.d * kk, rotY: d.turn }); const o = new T.Group(); o.add(fix); if (d.fill) o.scale.set(c.w * kk / size.x, c.h * kk / size.y, c.d * kk / size.z); o.position.y = -c.h / 2; g.add(o); if (d.top) { const t = turntable(); t.position.set(-c.w * .2, size.y - c.h / 2, 0); g.add(t); } }
     if (it.swap) it.m.remove(it.swap); tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.v8 = 1; it.m.material = clearBox(); if (it.m.children[0] && !it.m.children[0].isGroup) it.m.children[0].visible = false; };
   const L = ITEMS.filter(i => i.p.room === 'salon').map(i => [i, PICK(i)]).filter(q => q[1]), tex = f => new Promise((ok, no) => new T.TextureLoader().load('models/salon_v8/textures/' + f + '.webp', t => { t.anisotropy = aniso; ok(t); }, undefined, no));
   /* 그림은 흰 바탕을 뺀 안쪽만 잘라 씀(px, 768×1024) */
@@ -38,7 +39,7 @@ window.boxSalonV8 = ({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, shadeRoo
   const PO = { poster_315: ['a-bout-de-souffle'], poster_316: ['une-femme-est-une-femme'], gallery_314: ['very-private-affair', 'vivre-sa-vie', 'la-chinoise'], poster_salon_001: ['cahiers-122'], poster_salon_002: ['kodak-v620'] }, WD = new T.MeshPhongMaterial({ color: 0x3a2013, specular: 0x1a1512, shininess: 18 });
   const art = k => new Promise((ok, no) => new T.TextureLoader().load('models/posters/salon/' + k + '.webp', t => { t.anisotropy = aniso; ok(t); }, undefined, no));
   const posters = Object.keys(PO).map(async id => { const it = ITEMS.find(i => i.p.id === id); if (!it) return; const L = await Promise.all(PO[id].map(art)), g = new T.Group(), n = L.length, H = it.c.h, F = .05;
-    L.forEach((t, i) => { const q = t.image.width / t.image.height, w = Math.min((H - F * 2) * q, it.c.w / n - F * 2 - (n > 1 ? .04 : 0)), h = w / q, X = n > 1 ? -(i - (n - 1) / 2) * it.c.w / n : 0, b = new T.Mesh(new T.BoxGeometry(w + F * 2, h + F * 2, .04), WD), p = new T.Mesh(new T.PlaneGeometry(w, h), lam(t, .16)); b.position.set(X, 0, it.c.d / 2 - .02); p.position.set(X, 0, it.c.d / 2 - .0415); p.rotation.y = PI; g.add(b, p); });
+    L.forEach((t, i) => { const q = t.image.width / t.image.height, w = Math.min((H - F * 2) * q, it.c.w / n - F * 2 - (n > 1 ? .04 : 0)), h = w / q, X = n > 1 ? -(i - (n - 1) / 2) * it.c.w / n : 0, b = new T.Mesh(new T.BoxGeometry(w + F * 2, h + F * 2, .04), WD), p = new T.Mesh(new T.PlaneGeometry(w, h), lam(t, .16)); b.position.set(X, 0, it.c.d / 2 - .02); p.position.set(X, 0, it.c.d / 2 - .0415); p.rotation.y = PI; boxPrint(p); g.add(b, p); });
     if (it.swap) it.m.remove(it.swap); tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.v8 = 1; it.m.material = clearBox(); if (it.m.children[0] && !it.m.children[0].isGroup) it.m.children[0].visible = false; });
   return Promise.all([...posters, rug, bar.then(f => f && f()), ...L.map(([it, d]) => load(d.f).then(src => put(it, d, src)).catch(e => console.error('salon_v8', d.f, e)))].map(p => p.catch(e => console.error('salon_v8', e))));
 };

@@ -248,7 +248,7 @@ const items=()=>{const out=[];
   try{HELD.forEach((it,i)=>{if(i===eating()||it.slow)return;out.push({t:'held',i,k:it.k,nm:(IT[it.k]||[])[1]||'',img:QA338.cut((window.QA287SNACK||{})[it.k]||''),em:(IT[it.k]||[])[0]||'🎁'})})}catch(e){}
   try{J('aic.keeps',[]).forEach((x,i)=>out.push({t:'keep',i,nm:x.nm||'',em:'🎁',img:(window.QA336&&QA336.img(x.nm||''))||''}))}catch(e){}
   try{qa255Cards.list().forEach((c,i)=>{if(c&&c.src)out.push({t:'card',i,nm:c.n||'',img:c.src})})}catch(e){}
-  try{const A_=window.qa121Api,o=A_?A_.get():{};Object.keys(o).forEach(id=>{if(!(o[id]>0))return;const [k,vi]=id.split(':');if(!A_.D[k])return;out.push({t:'wrap',id,nm:A_.D[k].nm,img:QA338.cut(A_.draw(k,+vi))})})}catch(e){}
+  try{const A_=window.qa121Api,o=A_&&window.CINE_WRAPS!==false?A_.get():{};Object.keys(o).forEach(id=>{if(!(o[id]>0))return;const [k,vi]=id.split(':');if(!A_.D[k])return;out.push({t:'wrap',id,nm:A_.D[k].nm,img:QA338.cut(A_.draw(k,+vi))})})}catch(e){}
   return out};
 window.qa295Items=items;
 window.qa295Has=()=>items().length>0;

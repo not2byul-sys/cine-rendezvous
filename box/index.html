@@ -754,6 +754,8 @@ window.boxReceive=r=>receiveWindowLight(r);
 window.boxCharReceive=m=>{if(windowReceivers.has(m))return;windowReceivers.add(m);foyerLighting(m,true,true,charLight.lamp);m.needsUpdate=true}; /* 캐릭터 = char_light.js 의 lamp 값으로 받음 */
 /* 12/25 14:59 서인님 「모든 오브제는 전등 · 창문빛을 받게」: 로비 · 2층의 물건 전부. 스스로 빛나는 갓 · 전구 · 빛무리 · 유리는 제외. OBJ_LIGHT = 오브제 공통 토큰(lamp = 전등 빛을 받는 정도, print = 그림 밝기 그대로인 재질(카운터 음식 · 간판)이 받는 정도) */
 window.OBJ_LIGHT={lamp:.62,print:.2};
+/* 12/26 05:41 서인님 「포장지 플레이 일괄 숨김」: 수집함 · 선물 · 알림에서 포장지를 보이지 않음. 기록(aic.wraps)은 그대로 쌓이므로 true 로 바꾸면 다시 나타남 */
+window.CINE_WRAPS=false;
 const objLamp={value:OBJ_LIGHT.lamp},objPrint={value:OBJ_LIGHT.print};
 function objectLight(root,lamp){root&&root.traverse(o=>{if(!o.isMesh||!o.material)return;for(const m of [].concat(o.material)){
  if(!m||windowReceivers.has(m)||m.userData.lamp||m.userData.isRaw||m.userData.cl||m.visible===false||m.blending===THREE.AdditiveBlending||m.transparent||m.isShaderMaterial)continue;
@@ -763,7 +765,7 @@ function objectLight(root,lamp){root&&root.traverse(o=>{if(!o.isMesh||!o.materia
  windowReceivers.add(m);foyerLighting(m,true,true,basic||lamp?objPrint:objLamp);const f=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{own&&own.call(m,sh,r);f(sh)};m.customProgramCacheKey=()=>'foyer-obj-v1'+key;m.needsUpdate=true}})}
 /* 12/25 16:00 서인님 「오브제도 캐릭터처럼 기준을 하나로 · 황동색은 한 가지로」 + 16:08 「조명마다의 칼라는 다른 게 맞음」: 자체 발광 3단계 = 전구(조명마다 만든 색 · 밝기 그대로) · 그림(art) · 가구(object). 값은 표면색 × 숫자.
    brass = 황동 한 가지(노랑 · 주황이 강하지 않은 색). 바로 보기: 콘솔에서 objLight.set({object:.15}) */
-Object.assign(OBJ_LIGHT,{art:.2,object:.1,brass:0xbd9f70,brassSpec:0x9c8c6c,brassShine:44});
+Object.assign(OBJ_LIGHT,{art:.1/* 12/26 05:42 서인님 「그림 발광도 0.1」(예전 .2) */,object:.1,brass:0xbd9f70,brassSpec:0x9c8c6c,brassShine:44});
 const objTone=(()=>{const T=THREE,done=new Map(),avg=new WeakMap(),VG=new WeakSet();
  const mean=t=>{const im=t.image;if(!im||!(im.width||im.naturalWidth))return null;if(avg.has(im))return avg.get(im);let v=[1,1,1];try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;v=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)v[k]+=Math.pow(d[i+k]/255,2.2)/256}catch(e){}avg.set(im,v);return v};
  const isBrass=(m,o)=>{if(/^(gift|orn|gold)_/.test(m.name)||m.transparent||!m.isMeshPhongMaterial)return false;if(/brass/.test(m.name))return true;const {r,g,b}=m.color,s=m.shininess;return r>.28&&r<.9&&g/r>.42&&g/r<.8&&b/r>.1&&b/r<.42&&s>=(m.map?38:22)};

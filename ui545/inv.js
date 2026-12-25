@@ -28,7 +28,7 @@ const INVITE='영화클럽 초대장',data={
  films(k){/* 12/21 08:39 서인님: 씨네필 카드(좋아하는 영화 · 보고 싶은 영화) */return safe(()=>cineFilmCards.list(k),[]).map((c,i)=>({t:'film',list:k,kind:'card',film:true,i,title:c.n,src:c.src,n:c.n,from:c.from||'',caption:(c.from?c.from+' 추천 · ':'')+ymd(c.t),back:safe(()=>window.cineFilmBack(c),'')||c.back||''}))},
  filmSlots(n){return Math.max(6,Math.ceil((n+1)/3)*3)},
  people(){return safe(()=>qa255Cards.list(),[]).filter(c=>!c.item)/* 12/21: 아이템 카드 제거 */.map((c,i)=>({t:'card',kind:'card',i,title:c.n||'카드',src:c.src,n:c.n,item:!!c.item,raw:c}))},
- wrap(){const A_=window.qa121Api,o=A_?A_.get():{};return Object.keys(o).filter(id=>o[id]>0&&A_.D[id.split(':')[0]]).map(id=>{const [k,vi]=id.split(':'),v=A_.D[k].v[+vi]||{};return {t:'wrap',kind:'wrap',id,title:A_.D[k].nm,sub:'패키지',caption:[v.t,v.s].filter(Boolean).join(' — '),qty:o[id],src:safe(()=>QA338.cut(A_.draw(k,+vi)),'')}})},
+ wrap(){const A_=window.qa121Api,o=A_&&window.CINE_WRAPS!==false?A_.get():{};return Object.keys(o).filter(id=>o[id]>0&&A_.D[id.split(':')[0]]).map(id=>{const [k,vi]=id.split(':'),v=A_.D[k].v[+vi]||{};return {t:'wrap',kind:'wrap',id,title:A_.D[k].nm,sub:'패키지',caption:[v.t,v.s].filter(Boolean).join(' — '),qty:o[id],src:safe(()=>QA338.cut(A_.draw(k,+vi)),'')}})},
  photo(){return safe(()=>qa68List(),[]).map((p,i)=>({t:'photo',kind:'photo',i,title:'사진 '+(i+1),src:p.src}))},
  cardSlots(){let tot=5;safe(()=>{tot+=new Set(NPCS.filter(n=>n!==me&&!n.userData.remote&&n.userData.displayName).map(n=>n.userData.displayName)).size});return tot}
 };
@@ -49,7 +49,7 @@ function discard(x){safe(()=>{
 const tabSpec={bag:[['snack','간식'],['ticket','티켓'],['photo','사진첩']],notebook:[['people','카드'],['found','발견'],['etc','받은 선물']/* 12/22 05:23 서인님: 소품 → 받은 선물 *//* 12/22 04:13 서인님: 간식 패키지는 소품으로 합치고 그 자리에 「발견」 *//* ,['things','소문'] — 이번 버전 숨김 */],diary:[['friends','친구'],['fav','좋아하는 영화'],['wish','보고 싶은 영화']]};
 const titleMap={bag:'가방',notebook:'수집함',diary:'수첩',film:'상영작 안내'};
 /* 12/22 03:33 서인님: 가방 · 수집함 · 수첩 각 탭 목록 위 「어떻게 모으나요」 한 줄 안내 */
-const hintMap={snack:'매점에서 사거나, 상영 중엔 안내원을 불러 살 수 있어요.',ticket:'상영 티켓을 사면 여기 담겨요. 그날 하루만 쓸 수 있어요.',photo:'카메라로 찍은 사진이 여기 모여요.',people:'캐릭터와 이야기하며 친해지면 카드를 받을 수 있어요.',wrap:'간식을 다 먹으면 포장지가 패키지로 남아요.',etc:'캐릭터나 다른 관객에게 받은 선물이 여기 모여요.',found:'극장을 거닐며 겪은 순간, 직접 찾은 소품, 다 먹은 간식 포장지가 여기 모여요.',friends:'캐릭터에게 「친구가 되고 싶어요」라고 말해 보세요.',fav:'캐릭터와 좋아하는 영화가 같으면 카드로 남아요.',wish:'캐릭터가 추천한 영화를 보고 싶다고 하면 카드로 남아요.'};
+const hintMap={snack:'매점에서 사거나, 상영 중엔 안내원을 불러 살 수 있어요.',ticket:'상영 티켓을 사면 여기 담겨요. 그날 하루만 쓸 수 있어요.',photo:'카메라로 찍은 사진이 여기 모여요.',people:'캐릭터와 이야기하며 친해지면 카드를 받을 수 있어요.',wrap:'간식을 다 먹으면 포장지가 패키지로 남아요.',etc:'캐릭터나 다른 관객에게 받은 선물이 여기 모여요.',get found(){return window.CINE_WRAPS===false?'극장을 거닐며 겪은 순간과 직접 찾은 소품이 여기 모여요.':'극장을 거닐며 겪은 순간, 직접 찾은 소품, 다 먹은 간식 포장지가 여기 모여요.'},friends:'캐릭터에게 「친구가 되고 싶어요」라고 말해 보세요.',fav:'캐릭터와 좋아하는 영화가 같으면 카드로 남아요.',wish:'캐릭터가 추천한 영화를 보고 싶다고 하면 카드로 남아요.'};
 const emptyMap={snack:'간식이 없어요.',ticket:'티켓이 없어요.',photo:'찍은 사진이 없어요.',people:'아직 수집한 카드가 없어요.',etc:'아직 받은 선물이 없어요.',things:'아직 들은 소문이 없어요.',reviews:'아직 남긴 영화 감상기록이 없어요.',friends:'아직 친구가 없어요.',wrap:'아직 수집한 패키지가 없어요.',found:'아직 발견한 순간이 없어요.',fav:'아직 모은 영화 카드가 없어요.',wish:'아직 모은 영화 카드가 없어요.'}/* 12/22 05:13 서인님 「소개글과 빈 화면 글이 겹침」 규칙: 탭 아래 한 줄 = 얻는 방법(항상) · 빈 화면 = 「아직 ~이 없어요.」만(방법을 되풀이하지 않음) · 빈 화면은 모든 탭이 같은 가운데 정렬 부품(cine-empty) · 개수가 정해진 탭(카드 · 발견)은 빈 화면 글 없이 「?」 자리만 */;
 let kind='bag',tab='snack',noteTab='things';const remembered={bag:'snack',notebook:'people',diary:'friends'};const isNote=()=>false/* 12/22 02:56: 가방 안 수첩(소문 · 친구) 2뎁스 없앰 — 수첩은 독바 단독 */;const listTab=k=>k==='things'||k==='friends';
 const ticketArt=t=>window.cinemaTicketPreview({hall:t.hn||'',title:t.title||''},U.ticketView?U.ticketView(t):t);
@@ -73,7 +73,7 @@ function onInvClose(k){return reason=>{
 let gift=null;
 function openGift(target,L,choose){safe(()=>closePanel());safe(()=>qa270.close());const of=x=>x.t==='held'?(safe(()=>isFlower(x.k),false)?'etc':'snack'):x.t==='keep'?'etc':x.t==='card'?'people':'wrap';const first=(giftTabs.find(([id])=>L.some(x=>of(x)===id))||giftTabs[0])[0];gift={target,L,choose,sel:null,tab:first,of};kind='bag';renderGift()}
 /* 선물 모드 탭 = 줄 수 있는 종류(간식 · 소품 · 카드 · 패키지). 가방과 같은 Tab(pill) 부품. */
-const giftTabs=[['snack','간식'],['etc','소품'],['people','카드'],['wrap','패키지']];
+const giftTabs=[['snack','간식'],['etc','소품'],['people','카드'],['wrap','패키지']].filter(([k])=>k!=='wrap'||window.CINE_WRAPS!==false);
 const giftEmpty={snack:'선물할 간식이 없어요.',etc:'선물할 소품이 없어요.',people:'선물할 카드가 없어요.',wrap:'선물할 패키지가 없어요.'};
 function renderGift(focusTab){const g=gift;if(!g)return;
  const root=E('div','vc-inventory iv-list cine-list-module');root.dataset.kind='bag';root.dataset.tab=g.tab;

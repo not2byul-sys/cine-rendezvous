@@ -421,7 +421,7 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
  {const BWX=.9;n.children.forEach(q=>{if(legs.includes(q)||q===seatedLegs)return;q.position.x*=BWX;if(arms.includes(q))return;let r=0;if(q.geometry){if(!q.geometry.boundingSphere)q.geometry.computeBoundingSphere();r=q.geometry.boundingSphere.radius*Math.max(q.scale.x,q.scale.y,q.scale.z)}if(r>.2)q.scale.x*=BWX})}
  /* 머리 */const headStart=n.children.length;const hd=add(new THREE.SphereGeometry(.48,26,20),sm,0,1.6,0);hd.scale.set(.93,1.04,.93);/* QA18: 첨부 3D 캐릭터처럼 살짝 세로로 긴 두상 */
  const hsK=retroHairBase(o.hs)||'bob',covEar=['bob','wavy','flip','fullbang','sidebang','curtainbang','mop'].includes(hsK)/* QA160: 귀를 덮는 복고 헤어 */;[-1,1].forEach(sx=>{if(!covEar){const e=add(new THREE.SphereGeometry(.085,10,8),sm,sx*.47,1.56,0);e.scale.set(.55,1,.8)}if(o.ear)add(new THREE.SphereGeometry(.026,8,6),GOLD,sx*.48,1.45,.02)});
- [-.15,.15].forEach(x=>{const e=add(new THREE.SphereGeometry(.036,10,8),M(0x1e120d),x,1.555,.425);e.scale.set(.82,1.3,.5)});
+ [-.15,.15].forEach(x=>{const e=add(new THREE.SphereGeometry(.036,16,12),M(0x1e120d),x,1.555,.425);e.scale.set(.9,1.22,.5)});
  // Makeup follows the head before headGroup applies its scale.
  if(o.makeup)for(const side of [-1,1]){
   const stroke=(x,y,z,w,h,angle,color)=>{const a=add(new THREE.SphereGeometry(1,10,6),M(color),side*x,y,z);a.scale.set(w,h,.01);a.rotation.order='YXZ';a.rotation.y=side*.4;a.rotation.z=side*angle};
@@ -1470,7 +1470,7 @@ LOOK10.push(
 // Retro wardrobe: preserve original fabric palettes across preview and spawn.
 function retroLook(id,n,hs,hair,details){
  const o={retro:true,skin:SK.lt,hs,hair,shoe:0x352222,pants:0x32292a,...details};
- if(id.startsWith('gw'))o.makeup='godard';
+
  for(const k of ['pat','pantsPat','dressPat','skirtPat','hatPat','scarfPat'])
   if(typeof o[k]==='string')o[k]=QA381P[o[k]].slice();
  return {id,n,o};
@@ -1499,7 +1499,7 @@ const hex6=n=>n.toString(16).padStart(6,'0');
 const QA66={items:{gl:['none','round','sun','square'],hat:['none','beret','flatcap','fedora','cloche','bowler'],bag:['none','crossbody','shoulder','rattan','briefcase','messenger'],shoes:['loafer','ballet','sneaker','ankle','knee','maryjane']},legacy:{gl:{'0':'none','1':'round','2':'sun'},hat:{flat:'flatcap',cap:'flatcap'},bag:{cross:'crossbody'},shoes:{}},open:false,P:null};
 const retroOptions={
  makeup:[['godard','윙 아이라인'],['twiggy','언더래시'],['blush','피치 볼터치']],
- hs:[['pixie_seberg','픽시컷'],['bowl_mod','모드 보울컷'],['shag_70s','샤기컷'],['perm_80s','볼륨 펌'],['bangs_annakarina','일자 풀뱅'],['wavy_sidepart','사이드 웨이브']],
+ hs:[['short','쇼트컷'],['bob','단발'],['mop','모프컷'],['pomp','퐁파두르'],['slick','올백'],['curly','컬리'],['wavy','웨이브'],['pony','포니테일'],['bun','올림머리'],['lowbun','로우번'],['flip','플립 단발'],['fullbang','풀뱅'],['sidebang','사이드뱅'],['curtainbang','커튼뱅'],['pixie_seberg','픽시컷'],['bowl_mod','모드 보울컷'],['shag_70s','샤기컷'],['perm_80s','볼륨 펌'],['bangs_annakarina','일자 풀뱅'],['wavy_sidepart','사이드 웨이브']],
  glasses:[['cateye_tort','톨토이즈 캣아이'],['mod_white_round','모드 라운드'],['amber_sq70','앰버 스퀘어'],['lennon_amber','앰버 틴트']],
  hat:[['newsboy','뉴스보이 캡'],['beanie_knit','니트 비니'],['pillbox','필박스 햇']],
  bag:[['boxbag','박스백'],['chainbag','퀼팅 체인백'],['hobo_suede','프린지 호보백'],['camera_strap','필름 카메라'],['vinyl_tote','비닐 토트']],
@@ -1511,14 +1511,15 @@ for(const [k,list] of Object.entries(retroOptions)){
  if(!QA66.items[key]){QA66.items[key]=[key==='hs'?'default':'none'];QA66.legacy[key]={}}
  QA66.items[key].push(...list.map(row=>row[0]));
 }
-function retroThumbs(){
- if(!QA40.retroThumbs){
-  const pairs=Object.entries(retroOptions).flatMap(([key,rows])=>rows.map(([id])=>[key,id]));
+function retroThumbs(section){
+ const cacheKey=section==='hs'?'hairThumbs':'retroThumbs';
+ if(!QA40[cacheKey]){
+  const pairs=Object.entries(retroOptions).filter(([key])=>(key==='hs')===(section==='hs')).flatMap(([key,rows])=>rows.map(([id])=>[key,id]));
   const looks=pairs.map(([k,id])=>qa44Build('m00',{[k==='glasses'?'gl':k]:id,hat:k==='hat'?id:'none',gl:k==='glasses'?id:'none',bag:k==='bag'?id:'none'},'Paris'));
   const images=qa40Render(looks);
-  QA40.retroThumbs=Object.fromEntries(pairs.map(([,id],i)=>[id,images[i]]));
+  QA40[cacheKey]=Object.fromEntries(pairs.map(([,id],i)=>[id,images[i]]));
  }
- return QA40.retroThumbs;
+ return QA40[cacheKey];
 }
 const CINE_FAV_KEYS=['frame','makeup','hatPick','retro','scarfPat','bagc','glc','coat','open','shirt','pants','skirt','dress','legs','shoe','scarf','hat','hatc','tie','vest','apron','sweater','pat','dbl','btn','belt','bow','bib','pockets','dots','dressPat','skirtPat','pantsPat','tneck','fair','shear','nobtn','shoeStyle'];
 function cineFavList(){try{return JSON.parse(localStorage.getItem('aic.favlooks')||'[]')||[]}catch(e){return []}}
@@ -1536,7 +1537,7 @@ function qa44Build(id,c,name){const o=qa66Base(id,name);c=c||{};
  if(c.bot!=null){if(o.skirt){o.skirt=c.bot;o.skirtPat=null}else if(o.dress)o.legs=c.bot;else{o.pants=c.bot;o.pantsPat=null}}else if(PP(c.bp)){if(o.skirt)o.skirtPat=PP(c.bp);else if(o.dress)o.dressPat=PP(c.bp);else o.pantsPat=PP(c.bp)}
  if(c.gl&&c.gl!=='-'){delete o.frame;delete o.glasses;delete o.sung;delete o.gsq;if(retroHas('glasses',c.gl)){o.frame=c.gl;delete o.glc}else if(c.gl==='round')o.glasses=0x1a1a1a;else if(c.gl==='sun')o.sung=1;else if(c.gl==='square')o.gsq=1}
  if(c.glc!=null)o.glc=c.glc;
- if(retroHas('hs',c.hs))o.hs=c.hs;
+ if(retroHas('hs',c.hs)&&c.hs!==o.hs){o.hs=c.hs;delete o.long}
  if(c.makeup==='none')delete o.makeup;else if(retroHas('makeup',c.makeup))o.makeup=c.makeup;
  if(c.bag&&c.bag!=='-'&&(o.retro||retroHas('bag',c.bag))){delete o.camera;delete o.tote}
  if(retroHas('shoes',c.shoes)&&c.shoec==null)o.shoe=c.shoes==='chelsea_cream'?0xead7b4:0xf8f3e8;

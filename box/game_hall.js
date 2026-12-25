@@ -63,7 +63,8 @@
   let capYT = null, capAt = 0; const capKo = () => { if (W.boxSubOn) return; try { const p = yt, cur = p.getOption('captions', 'track'); if (!cur || !cur.languageCode || cur.languageCode === 'ko' || performance.now() - capAt < 2500) return; const ko = (p.getOption('captions', 'tracklist') || []).find(t => t.languageCode === 'ko' && t.kind !== 'asr'); capAt = performance.now(); p.setOption('captions', 'track', ko || { languageCode: cur.languageCode, kind: cur.kind, vss_id: cur.vss_id, translationLanguage: { languageCode: 'ko', languageName: '한국어' } }); } catch (e) {} };
   setInterval(() => { try { if (typeof yt === 'undefined' || !yt || yt === capYT || !yt.addEventListener || !yt.getOption) return; capYT = yt; yt.addEventListener('onApiChange', capKo); capKo(); } catch (e) {} }, 500);
   /* 유튜브 화면은 위아래 60px 를 잘라 제목 · 로고를 숨기는데, 자막도 거기 있어 가려졌음 → 재생이 4.5초 이상 이어지는 동안만 꽉 맞춰 자막이 보이게, 멈추면 곧바로 다시 자름 */
-  D.head.insertAdjacentHTML('beforeend', '<style>html body.boxcap #cine#cine#cine iframe#yt{top:0!important;height:100%!important}</style>'); let playAt = 0;
+  /* 12/25 08:58 서인님 「멈췄다 다시 볼 때 흔들려」: 재생 상태에 따라 영상 칸 크기를 바꾸던 것(유튜브가 화면을 다시 짬)을 없앰 → 크기는 늘 같고, 제목 · 로고 자리만 위아래 검은 그늘로 가렸다가 서서히 걷음 */
+  D.head.insertAdjacentHTML('beforeend', '<style>html body #cine#cine#cine iframe#yt{top:0!important;height:100%!important}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:64px;z-index:1;pointer-events:none;opacity:1;transition:opacity .7s ease}#cine::before{top:0;background:linear-gradient(#000 74%,transparent)}#cine::after{bottom:0;background:linear-gradient(transparent,#000 26%)}body.boxcap #cine::before,body.boxcap #cine::after{opacity:0}</style>'); let playAt = 0;
   const capFit = now => { let on = false; try { on = !!curSp && typeof yt !== 'undefined' && yt && yt.getPlayerState && yt.getPlayerState() === 1; } catch (e) {} if (!on) playAt = 0; else if (!playAt) playAt = now; D.body.classList.toggle('boxcap', !!playAt && now - playAt > 4500); };
   let HL = 1, seated = null, t0 = performance.now(), inside = 0;
   /* 스크린 위에 영상을 맞춤(게임 place 와 같은 계산, 스크린 자리만 회색 공간 것) */
@@ -87,6 +88,8 @@
 
   /* 12/25 05:31 서인님: 상영 중 누르기 = 「잠시멈춤 / 계속 보기」. X · Esc · 바깥 누름 = 계속 보기. 나가기는 독바에 있음 */
   const whenFn = (k, fn) => { const w = setInterval(() => { if (typeof W[k] !== 'function') return; clearInterval(w); fn(W[k]); }, 200); }; /* 게임 스크립트(game_parts)가 뒤에 읽히므로 생긴 뒤에 바꿈 */
+  /* 12/25 09:11 서인님 「엑스 버튼이 있지만 일정 시간이 지나면 닫히게」: 획득 · 가방 · 수집함 알림도 5초(상영관 4초) 뒤 닫힘. 저장 실패처럼 꼭 봐야 하는 것만 남김 */
+  whenFn('cineToastKind', () => { const k0 = cineToastKind; cineToastKind = t => { const r = k0(t); return r.kind === 'sticky' && !/저장|사라질|멈췄어요/.test(String(t)) ? { kind: 'confirm', close: true, ms: hallNo() ? 4000 : 5000 } : r; }; });
   whenFn('cine195Ask', () => { W.cine195Ask = () => { const m = W.UI545 && UI545.modal; if (!m) { A.qa219stop(); return; } if (m.isOpen && m.isOpen()) return; try { A.qa219stop(); } catch (e) {} const go = () => { if (W.QA421P) try { A.qa219play(); } catch (e) {} };
     m.open({ notice: true, onClose: r => { if (/^(close|escape|backdrop)$/.test(r)) go(); }, title: '영화를 잠시 멈출까요?', hideClose: false, buttons: [{ label: '잠시멈춤', onClick: () => {} }, { label: '계속 보기', primary: true, onClick: () => { setTimeout(go, 0); } }] }); }; });
 

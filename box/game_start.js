@@ -32,4 +32,14 @@
   /* 2 · 3 · 4관 티켓 구매 = 게임의 「1관 티켓 구매하기」(actorBuyH1)와 같은 동작(12/24 13:08) */
   [2, 3, 4, 5].forEach(h => { A['actorBuyH' + h] = () => { dismissActor(); try { const hl = hallCfg(h), sc = hallSC(hl); SC[sc.id] = sc; const w = document.createElement('div'); w.innerHTML = bkHTML(hl, sc); const b = w.querySelector('button[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a]({ ...b.dataset }); else openPanel('booth'); } catch (e) { openPanel('booth'); } }; });
   if (W.boxB && W.boxB.hasMe()) W.boxMeReady();
+
+  /* 12/25 09:10 서인님 「처음 입장할 때 나오는 로딩화면과 캐릭터 선택화면이 없네」: 로비 모델 · 인물 · 그림이 다 올라오면 로딩을 걷고, 이름이 없는 첫 방문이면 게임의 「이대로 입장할까요?」(qa406Dice)를 먼저 보여 줌.
+     주소에 ?first=1 = 저장을 바꾸지 않고 첫 입장 화면만 다시 보기, ?nodice = 건너뛰기 */
+  const el = D.getElementById('cine-first-load'), q = location.search, had = (localStorage.getItem('aic.nick') || '').trim(), look = /[?&]first=1/.test(q), first = (!had || look) && !/[?&](nodice|edit)/.test(q);
+  const M = THREE.DefaultLoadingManager, sleep = ms => new Promise(ok => setTimeout(ok, ms)); let busy = 0; const s0 = M.itemStart, e0 = M.itemEnd; M.itemStart = u => { busy++; s0(u); }; M.itemEnd = u => { busy--; e0(u); };
+  const quiet = async () => { const t = performance.now(); let n = 0; while (performance.now() - t < 8000 && n < 4) { await sleep(120); n = busy > 0 ? 0 : n + 1; } };
+  const reveal = () => { D.documentElement.dataset.cinemaReady = '1'; if (el) setTimeout(() => { el.classList.add('cine-loaded'); setTimeout(() => el.remove(), 800); }, 350); };
+  const enter = (n, seed, dressId) => { mk = mk1; if (look && had) return; try { if (dressId) localStorage.setItem('aic.look', dressId); else if (seed && seed !== n) localStorage.setItem('aic.look', 'auto~' + encodeURIComponent(seed)); localStorage.setItem('aic.nick', n); } catch (e) {} W.MYNAME = n; W.boxMeReady(); };
+  const mk1 = mk; Promise.race([(async () => { while (!W.boxLoaded) await sleep(50); await W.boxLoaded; await quiet(); })(), sleep(25000)]).then(async () => { for (let i = 0; i < 100 && !(W.me && W.me.userData.displayName); i++) await sleep(100);
+    if (first) try { mk = function () { return swap(true, () => mk1.apply(this, arguments)); }; W.qa406Dice(RAND_FILMS[Math.random() * RAND_FILMS.length | 0], enter); } catch (e) { mk = mk1; console.error('첫 입장', e); } reveal(); });
 })();

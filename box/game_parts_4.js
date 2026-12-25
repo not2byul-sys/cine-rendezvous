@@ -303,8 +303,9 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
    if(d.step<=1)return bt('dlgMissionGreet','','인사하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:43 서인님: 「꽃을 사고 싶어요」는 항상 — 인사 전에도, 꽃을 산 뒤 다시 말을 걸어도 */;return bt('dlgMissionTalk','','대화하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:49 서인님: 꽃 파는 소녀는 「패션이 멋져요」 없음 · 인사하기 → 대화 이어가기 */}
   if(d.step<=1)return bt('dlgGreet','',st==='first'?'인사하기'/* 12/22 12:50 서인님: 첫 인사하기 → 인사하기 */:'안부인사')+sit;
   /* 12/25 18:20 서인님: 있는 공간에 대한 이야기(만날 때마다 한 번) */const place=u.placeSes!==ACTOR_SESSION&&A.dlgPlace?bt('dlgPlace','','이 공간이 참 근사하네요'):'';
+  const job=J('aic.introwait',[]).includes(n)&&A.dlgJob?bt('dlgJob','','어떤 일을 하세요?'):'';
   if(d.step===2){const film=st==='friend'?(()=>{const t=window.cineNextFilm&&cineNextFilm(n);return t?bt('cineFilmHear','','《'+t+'》에 대해 듣기'):''})():bt('dlgFilmAsk','','어떤 영화를 좋아하세요?');
-   return bt('dlgTalk','','대화하기')/* 12/22 12:51 서인님: 대화 이어가기 → 대화하기 */+place+sit+film+praise+friend}
+   return job+bt('dlgTalk','','대화하기')/* 12/22 12:51 서인님: 대화 이어가기 → 대화하기 */+place+sit+film+praise+friend}
   /* 12/25 18:16 서인님: 좋아하는 영화를 말하면 「좋은 이유는요?」만 → 이유를 들은 뒤에 대화 이어가기 · 저도 좋아해요 · 저도 보고 싶어요(이유를 꼭 듣고 카드 수집) */
   const cf=u.cineFilm&&u.cineFilm.ses===ACTOR_SESSION?u.cineFilm:null;
   if(cf&&cf.step===1)return bt('dlgFilmWhy','','좋은 이유는요?');

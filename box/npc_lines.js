@@ -126,6 +126,8 @@
     hall: [
       ['상영 전의 이 어둠을 좋아합니다.', '저도요. 커튼이 닫혀 있을 때가 제일 많은 영화를 볼 수 있는 때 같아요.', '아직 무엇이든 될 수 있으니까요.', '맞아요. 커튼이 열리면 한 편으로 정해지잖아요.'],
       ['벨벳 좌석이 참 잘 어울리는 방이네요.', '소리도 조금 삼켜요. 그래서 옆 사람 숨소리까지는 안 들리고, 웃음소리만 들려요.', '함께 보는 데 알맞은 거리군요.', '가깝지만 방해하지 않는 거리요. 극장이 그걸 제일 잘 알아요.']] };
+  /* 자기소개 글에 하는 일이 없는 인물만 따로(카드의 직업 · 이야기에 있는 내용) */
+  const JOBSAY = { '나디아': '나디아예요. 병원에서 일해요. 쉬는 날엔 혼자 영화를 보러 와요.', '로맹': '로맹이에요. 건축 사무소 신입이에요. 오늘은 여자친구를 기다리고 있어요.', '오딜': '오딜이에요. 세밀화를 그려요. 상영관 다섯째 줄이 늘 제 자리예요.', '앨런': '앨런이에요. 뉴욕에서 왔어요. 하는 일보다 영화 보는 시간이 더 길어서, 영화 애호가라고 소개하곤 해요.', '마리': '마리예요. 이 극장 영화클럽 회원이에요. 빨간 목도리는 제 표시 같은 거예요.', '뤼시앵': '뤼시앵이에요. 소르본에서 철학을 공부해요. 밤마다 이 아지트에서 영화와 삶의 의미를 붙들고 씨름하죠.' };
   const placeOf = g => { const z = String(curZone(g)); if (z[0] === 'H') return 'hall'; const b = W.__box, r = b && b.roomAt(g.position.x, g.position.y + .3, g.position.z); return r && PLACE[r.id] ? r.id : 'lobby'; };
   const OWN = { '장': [['인상 깊게 보신 영화가 있나요?', 0], ['곧 상영인데, 들어가지 않으시나요?', 1], ['영화는 꼭 극장에서 보시는 편인가요?', 2]], '미셸': [['오늘 신문에 흥미로운 기사가 있나요?', 0], ['영화란에도 눈에 띄는 소식이 있나요?', 1], ['시네마테크에도 자주 들르시나요?', 2]], '클레르': [['커피를 즐겨 드시나요?', 0], ['늘 앉으시는 자리가 있나요?', 1], ['요즘 새로 익히고 계신 것이 있나요?', 2]], '나디아': [['특별히 아끼시는 장면이 있나요?', 0], ['영화가 끝난 뒤의 시간은 어떻게 보내세요?', 1], ['오늘은 혼자 오셨나 봐요.', 2]], '앙리': [['흥미로운 기사라도 있나요?', 0], ['신문을 서서 읽으시는 이유가 있을까요?', 1], ['이번 주 개봉작이 많은가 봐요.', 2]], '로맹': [['기다리는 분이 있으신가 봐요.', 0], ['장미가 참 아름답네요.', 1], ['많이 늦으시는 모양이네요.', 2]] };
   const PARISIAN = new Set(['장', '미셸', '클레르', '나디아', '앙리', '로맹', '에밀 감독', '클로에', '마들렌 할머니', '쥘리에트', '마르셀', '이베트', '오딜', '뤼시앵', '엘로디', '카미유', '필리프', '시몬', '가스통', '앙드레', '셜록 영사기사']);
@@ -163,7 +165,9 @@
   Object.assign(A, {
     dlgGreet: () => { const g = T(); if (!g || !me || g.userData.qaMorePending) return; const u = g.userData, n = u.displayName, st = cineMeetStage(n), ses = ACTOR_SESSION, my = (me.userData.displayName || '').trim(), p = any(u.snobNpc ? SNOB : HI[st]);
       say2(g, p[0], typeof p[1] === 'function' ? p[1](my ? my + ' 님, ' : '') : p[1], () => { u.qaGreeted = 1; const L = J('aic.greeted', []); if (!L.includes(n)) { L.push(n); save('aic.greeted', L); } const M = J('aic.metday', {}); if (!M[n] && st === 'first') { (window.cineMetNow = window.cineMetNow || {})[n] = ACTOR_SESSION; M[n] = today(); save('aic.metday', M); } const G = J('aic.greetday', {}); G[n] = today(); save('aic.greetday', G); try { u.hop = .4; } catch (e) {} step(g, 2);
-        if (st !== 'first') return again(g, 1200); setTimeout(() => { if (T() !== g || ACTOR_SESSION !== ses || !g.visible) { u.qaMorePending = false; return; } try { npcCard(g, n); } catch (e) {} again(g, 1200); }, 2600); }); },
+        if (st === 'first') { const Q = J('aic.introwait', []); if (!Q.includes(n)) { Q.push(n); save('aic.introwait', Q); } } /* 자기소개는 유저가 물을 때 */ again(g, 1200); }); },
+    /* 12/25 서인님 「자기소개 전에 유저가 먼저 직업을 묻고, 대답으로 자연스럽게 자기소개」 */
+    dlgJob: () => { const g = T(); if (!g || !me || hold(g, 'dlgJob')) return; const n = g.userData.displayName; save('aic.introwait', J('aic.introwait', []).filter(q => q !== n)); step(g, 2); say2(g, '실례지만, 어떤 일을 하시는지 여쭤봐도 될까요?', JOBSAY[n] || CHARINFO[n] || '이 극장을 좋아하는 사람이에요.'); },
     dlgTalk: () => { const g = T(); if (!g || !me || hold(g, 'dlgTalk')) return; near(g); step(g, 3); go(g, true); },
     dlgPlace: () => { const g = T(); if (!g || !me || hold(g, 'dlgPlace')) return; near(g); const u = g.userData, k = placeOf(g), a = turn('place_' + k, PLACE[k]), q = []; for (let i = 0; i < a.length; i += 2) q.push([a[i], a[i + 1]]); u.placeSes = u.talkSes = ACTOR_SESSION; u.talk = q; step(g, 3); go(g, false); },
     dlgMore: () => { const g = T(); if (!g || !me || hold(g, 'dlgMore')) return; step(g, 4); go(g, false); },

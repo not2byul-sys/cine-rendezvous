@@ -20,17 +20,20 @@
     ['tea_black', '홍차', '레몬 한 조각을 띄운 따뜻한 홍차.', '🍵'], ['tea_mint', '민트 티', '생민트 잎을 우려 향이 맑은 차.', '🍵'], ['pain_choc', '팽 오 쇼콜라', '버터 결 사이에 초콜릿을 넣어 구운 빵.', '🥐'],
     ['apple_pie', '애플파이', '얇게 썬 사과를 겹겹이 올려 구운 파이.', '🥧'], ['jus_orange', '오렌지 주스', '오렌지를 바로 짜서 담은 주스.', '🍊'],
     ['iced_coffee', '아이스 커피', '진하게 내려 얼음에 부은 커피.', '🧊'], ['iced_latte', '아이스 라떼', '차가운 우유에 에스프레소를 천천히 부었어요.', '🧊'], ['soda_mint', '민트 소다', '민트 시럽을 탄산수에 탄 초록빛 음료.', '🥤'], ['milk_tea', '밀크티', '홍차에 따뜻한 우유를 부드럽게 섞었어요.', '🍵'],
-    ['vienna', '비엔나 커피', '뜨거운 커피에 생크림을 듬뿍 올렸어요.', '☕'], ['tea_chamomile', '캐모마일 티', '캐모마일 꽃을 띄운 은은한 차.', '🍵'], ['soda_peach', '피치 소다', '복숭아 시럽을 탄 달콤한 탄산음료.', '🍑'], ['tarte_citron', '레몬 타르트', '새콤한 레몬 크림을 채운 바삭한 타르트.', '🥧'], ['almond_cake', '아몬드 잼 케이크', '아몬드 크림과 잼을 겹겹이 쌓은 케이크.', '🍰']];
+    ['vienna', '비엔나 커피', '뜨거운 커피에 생크림을 듬뿍 올렸어요.', '☕'], ['tea_chamomile', '캐모마일 티', '캐모마일 꽃을 띄운 은은한 차.', '🍵'], ['soda_peach', '피치 소다', '복숭아 시럽을 탄 달콤한 탄산음료.', '🍑'], ['tarte_citron', '레몬 타르트', '새콤한 레몬 크림을 채운 바삭한 타르트.', '🥧'], ['almond_cake', '아몬드 잼 케이크', '아몬드 크림과 잼을 겹겹이 쌓은 케이크.', '🍰'],
+    /* 12/25 12:14: 노션에 새로 올라온 5종 */
+    ['lemonade', '레모네이드', '레몬즙에 물과 설탕을 섞고 얼음을 띄운 음료.', '🍋'], ['syrup_soda', '시럽 소다', '붉은 시럽을 탄산수에 탄 음료.', '🥤'], ['sparkling', '스파클링 워터', '레몬 한 조각을 넣은 탄산수.', '💧'],
+    ['caramel_reglisse', '카라멜 레글리스', '감초를 넣은 캐러멜. 하나씩 종이에 싸여 있어요.', '🍬'], ['baton_glace', '바통 글라세 (우유 아이스바)', '우유로 만든 막대 아이스바.', '🍦']];
   /* 파는 곳과 순서 = 노션 「판매처」 · 「공간 순서」. 살롱(키르 · 샴페인)은 그림이 없어 아직 연결하지 않음 */
-  const PLACE = { /* 12/25 10:12 서인님 「매점은 카페와 겹치지 않는 것 · 진열된 것과 파는 메뉴가 같게」: 오렌지 탄산(진열 없음)을 빼고, 진열대에 보이는 캐러멜 · 과일 봉봉을 더함. 판초콜릿 · 설탕 절임 밤 · 캔디 틴 · 캐러멜은 카운터 위에 상품을 놓음(아래 DISPLAY) */
-    shop: ['eau_gazeuse' /* 10:24 서인님: 화분에 줄 물을 매점에서 */, 'fruitc', 'dragee', 'noisette', 'caramel_sel', 'pate_fruit', 'marron', 'nougat', 'pastille'],
-    cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'almond_cake' /* 12/25 01:35: 카운터 돔에 진열된 케이크 */],
-    ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['allonge', 'chocchaud'], bar: ['crokm', 'liegeois', 'cake', 'croi', 'soda_mint', 'milk_tea'] /* 12/25 10:12 서인님 「아이스 커피 · 아이스 라떼는 당시 파리에 없었어」 → 삭제 */,
-    lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake'] };
-  const NEWPIC = ['espresso', 'creme', 'eclair', 'cake', 'croi']; /* 원래 있던 메뉴도 노션의 새 카페 그림으로 */
+  const PLACE = { /* 12/25 12:14 서인님 「간식 리스트 업데이트했어. 이대로 반영해줘」: 아래 전부 노션 표 그대로. 다른 점 두 가지 = 아이스 라떼는 10:12 지시(당시 파리에 없음)로 뺌 · 아몬드 잼 케이크는 카페 유리돔에 진열돼 있어 카페에도 둠 */
+    shop: ['noisette', 'pastille', 'dragee', 'nougat', 'pate_fruit', 'marron', 'orangeade', 'eau_gazeuse' /* 화분 물 주기에도 씀 */, 'cone', 'glacier', 'bebert', 'caramel_reglisse', 'baton_glace', 'lemon', 'fruitc', 'reglisse', 'sucette', 'esquimau', 'caramel_sel'],
+    cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'allonge', 'milk_tea', 'lemonade', 'syrup_soda', 'almond_cake'],
+    ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['lemon'], bar: ['cake', 'croi', 'chocchaud', 'crokm', 'liegeois', 'soda_mint'],
+    lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake', 'sirop', 'sparkling'] };
+  const NEWPIC = ['espresso', 'creme', 'eclair', 'cake', 'croi', 'allonge', 'crokm', 'liegeois', 'chocchaud', 'cacahuete', 'rose1', 'rosebouquet']; /* 원래 있던 메뉴도 노션에 남긴 그림으로 */
   const IS = new Set(NEW.map(n => n[0])), KEY = 'box.snacks', W = window;
   NEW.forEach(([k, name, desc, em]) => { IT[k] = [em, name]; W.QA115_DESC[k] = desc; W.QA287SNACK[k] = 'models/snacks/' + k + '.webp'; });
-  Object.assign(W.QA115_DESC, { crokm: '버터에 구운 식빵 사이에 잠봉과 그뤼에르 치즈. 파리 카페의 고전.', croi: '버터 향이 바삭한 크루아상. 파리의 아침 맛.', wine: '붉은 와인 한 잔. 시네클럽의 긴 토론에 어울려요.' }); /* 설명 = 노션 */
+  Object.assign(W.QA115_DESC, { crokm: '버터에 구운 식빵 사이에 잠봉과 그뤼에르 치즈. 파리 카페의 고전.', croi: '버터 향이 바삭한 크루아상. 파리의 아침 맛.', wine: '붉은 와인 한 잔. 시네클럽의 긴 토론에 어울려요.', sucette: '버터 캐러멜로 만든 막대사탕.' }); /* 설명 = 노션 */
   NEWPIC.forEach(k => { W.QA287SNACK[k] = 'models/snacks/' + k + '.webp'; });
   ['shop', 'cafe', 'ouv'].forEach(v => MENU[v].splice(0, MENU[v].length, ...PLACE[v]));
   W.qa115Thumb = k => W.QA287SNACK[k] || '';

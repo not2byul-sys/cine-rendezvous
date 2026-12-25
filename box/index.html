@@ -921,30 +921,20 @@ const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia
 let HVIEW = null;
 const hallLight = on => { const hk = window.boxHLF == null ? 1 : window.boxHLF; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
-/* 12/24 22:34 서인님 「객석은 무조건 화면 안에 · 객석과 스크린을 나눠서」: 불이 켜져 있을 때 = 무대 전체 + 객석, 상영 중 = 아래에 객석을 창 폭에 맞춰 전부, 위에 남는 자리를 스크린(16:9)이 꽉 채움. 소등되는 동안 부드럽게 이어짐 */
-const SEATS = { half: 3.86, near: 2.68, far: 10.95, head: .95, me: 1.6 }; /* 뒷벽 기준: 객석 반폭 · 맨 뒷줄 · 맨 앞줄 · 머리 높이 · 입구에 선 내 자리 */
-function hallLit(r) {
-  const f = r.floor, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
+/* 12/25 12:39 서인님 「객석을 화면 폭에 맞춘 작업 이전으로 객석이랑 스크린 사이즈만 돌려줘」: 12/24 22:43(9e2db9a) 이전 시점 그대로. 상영 중에도 같은 시점(12/25 08:58) */
+function hallCam(r) {
+  const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
   const a = C.aspect, port = a < 1, fw = port ? .94 : .64, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG;
   const hvz = back - 4.1 * HG, hvy = f + 1.2 * HG, head = f + 1.15 * HG;
   let zc = back + (port ? Math.max(6, -4.1 + 2) : Math.max(4, -4.1 + 2)) * HG, t = 0, sh = 0;
-  for (let k = 0; k < 60; k++) { t = SW / (2 * (zc - SCZ) * fw * a); if (t > 1.1) { zc += HG; continue } sh = topT - (top - yc) / ((zc - SCZ) * t);
+  for (let k = 0; k < 40; k++) { t = SW / (2 * (zc - SCZ) * fw * a); if (t > 1.1) { zc += HG; continue } sh = topT - (top - yc) / ((zc - SCZ) * t);
     const nb = (head - yc) / ((zc - hvz) * t) + sh, nm = (hvy - .4 * HG - yc) / ((zc - hvz) * t) + sh, lim = port ? -.62 : -.8;
-    if (SEATS.half / ((zc - (back - SEATS.near)) * t * a) > .97) { zc += .5 * HG; continue }
+    if (port && PHONE && (5.65 + .62) * HG / ((zc - (back - .65 * HG)) * t * a) > .97) { zc += .5 * HG; continue }
     if (nb >= lim && nm >= lim) break; zc += .5 * HG }
   if (port && PHONE) { const zb = back - .55 * HG; sh = -.8 - (f - yc) / ((zc - zb) * t); const topN = (top - yc) / ((zc - SCZ) * t) + sh; if (topN > .96) sh -= topN - .96 }
-  return { yc, zc, t, sh } }
-function hallPlay(r) {
-  const f = r.floor, back = r.rect[3], a = C.aspect, port = a < 1, zc = back + 3.5, dn = zc - (back - SEATS.me), dr = zc - (back - SEATS.near), df = zc - (back - SEATS.far), h = SEATS.head;
-  const pad = (port ? 96 : 10) / innerHeight, y0 = port ? 64 : 0, g = Math.min(.5, Math.max(.3, 1 - (innerWidth * 9 / 16 + y0 + 20) / innerHeight - pad)), Sp = 2 * g;
-  let t = SEATS.half / (dr * a * .97), y = (Sp * t - h / df) / (1 / dn - 1 / df); if (y < 1.7) { y = 1.7; t = Math.max(t, ((h - y) / df + y / dn) / Sp) } y = Math.min(y, 7);
-  const sh = -1 + 2 * pad + y / (dn * t), bot = (1 - ((h - y) / (df * t) + sh)) / 2 * innerHeight - 14, H = Math.min(bot - y0, innerWidth * 9 / 16), w = H * 16 / 9;
-  return { yc: f + y, zc, t, sh, rect: { left: (innerWidth - w) / 2, top: y0 + (bot - y0 - H) / 2, width: w, height: H } } }
-function hallCam(r) {
-  const hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], q = 1 - (window.boxHLF == null ? 1 : window.boxHLF), k = 0 /* 12/25 08:58 서인님 「좌석 시점이 너무 낮아 불편 · 이전 시점이 몰입감 있어 좋았어 · 멈췄다 다시 볼 때 흔들려」: 불이 꺼져도 시점을 바꾸지 않고 예전 시점 하나로 고정 */, A = k < 1 ? hallLit(r) : null, B = k > 0 ? hallPlay(r) : null, m = n => !A ? B[n] : !B ? A[n] : A[n] + (B[n] - A[n]) * k, yc = m('yc'), zc = m('zc');
   C.position.set(hx, yc, zc); C.lookAt(hx, yc, zc - 10);
-  C.fov = 2 * Math.atan(m('t')) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
-  C.setViewOffset(innerWidth, innerHeight, 0, m('sh') * innerHeight / 2, innerWidth, innerHeight);
+  C.fov = 2 * Math.atan(t) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
+  C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }
 function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
 function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if (HALLMESH[id]) HALLMESH[id].visible = !!hr && hr.id === id }); hallLight(!!hr); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }

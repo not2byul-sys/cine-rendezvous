@@ -28,6 +28,24 @@
   const CARPET = 'models/salon/olive-carpet.webp'; /* 1024×1024 · 한 장 = 3.6m (기존 살롱 카펫과 같은 간격) */
   const CARPET_T = 3.6;
 
+  /* ---- 살롱 벽면 누벨바그 포스터 7종 (models/salon/posters/*.webp, 2026-12-25) ----
+     살롱 안쪽 벽면 좌표: 서쪽 벽 x = -10.137 · 동쪽 벽 x = -1.76 · 북쪽(문) 벽 z = 1.65 (천장 4.0).
+     x·z = 벽면 위 액자 중심, y = 액자 중심 높이, rot = 인쇄면(로컬 -Z)이 방 안쪽을 보도록 돌리는 각도.
+     w = h × 원본 비율(WebP 를 그 비율 그대로 잘라 넣음 → 그림이 늘어나지 않음).
+     1) 북쪽 벽(문과 코트걸이 사이 빈 벽): 고다르 2종(Une Femme Est Une Femme · À Bout de Souffle)을 나란히.
+     2) 서쪽 벽(LP 수납장 위 ~ 잡지 거치대 앞 빈 벽): A Very Private Affair + La Chinoise.
+     3) 동쪽 벽(집필 책상 위): Cahiers du Cinéma 122(주인공) · Vivre Sa Vie(l'Avant-Scène) · Kodak V620(작게). */
+  const POSTER_DIR = 'models/salon/posters/';
+  const POSTERS = [
+    { key: 'a-bout-de-souffle', title: 'À Bout de Souffle', h: 1.55, rat: 711 / 1024, x: -4.901, y: 2.14, z: 1.65, rot: 0 },
+    { key: 'une-femme-est-une-femme', title: 'Une Femme Est Une Femme', h: 1.55, rat: 683 / 1024, x: -3.446, y: 2.14, z: 1.65, rot: 0 },
+    { key: 'very-private-affair', title: 'A Very Private Affair', h: 1.44, rat: 669 / 1024, x: -10.137, y: 2.22, z: -11.416, rot: -PI / 2 },
+    { key: 'la-chinoise', title: 'La Chinoise', h: 1.30, rat: 784 / 1024, x: -10.137, y: 2.22, z: -10.0, rot: -PI / 2 },
+    { key: 'cahiers-122', title: 'Cahiers du Cinéma No. 122', h: 1.15, rat: 563 / 814, x: -1.76, y: 2.14, z: -11.353, rot: PI / 2 },
+    { key: 'vivre-sa-vie', title: "Vivre Sa Vie (l'Avant-Scène No. 19)", h: 1.0, rat: 500 / 737, x: -1.76, y: 2.14, z: -10.416, rot: PI / 2 },
+    { key: 'kodak-v620', title: 'Kodak Film Verichrome V620', h: 0.8, rat: 330 / 500, x: -1.76, y: 2.14, z: -9.612, rot: PI / 2 }
+  ];
+
   /* turn = 모델 앞면을 물건 상자 앞(-Z)으로 돌리는 각도
        와인 바    : 손님 쪽 긴 상판이 모델 -X → -π/2 (상자 앞 = 방 안쪽 +X). 열린 바텐더 자리(+X)는 벽 쪽.
        바 스툴    : 등받이 = 모델 -X · 앉는 쪽 = +X → +π/2
@@ -163,6 +181,30 @@
         if (meshes.length) { report.carpet = { file: CARPET, meshes: meshes.length, tile: CARPET_T, material: 'MeshLambertMaterial (무광 · specular 없음 = roughness 1.0 상당, metalness 0)' }; return }
         if (tries < 40) setTimeout(apply, 500); else report.warnings.push('살롱 바닥 재질을 찾지 못해 카펫 교체 실패') };
       apply() }, undefined, () => { report.warnings.push('카펫 텍스처를 읽지 못함: ' + CARPET) });
+
+    /* ---- 살롱 벽면 포스터 7종: 기존 살롱 포스터(salon_deco BUILD.poster)와 같은 짜임새의 액자를 벽면에 바로 붙인다.
+            어두운 월넛 액자 판(벽 속 0.8cm 박힘 · 벽 앞 3.2cm) → 안쪽 몰딩 4줄(앞 3.95cm) → 인쇄면(3.75cm, 몰딩에 2mm 들어간 모양).
+            인쇄면은 메시 램버트(무광) + emissiveMap 0.16(기존 ARTM 과 같은 값) → 벽등 빛이 반사되어 번들거리지 않는다. */
+    const FRM = new T.MeshLambertMaterial({ color: 0x3d2214 });  /* 액자 판 — 기존 포스터 테두리와 같은 월넛 */
+    const MOLD = new T.MeshLambertMaterial({ color: 0x59351f }); /* 안쪽 몰딩 — 살짝 밝은 월넛 */
+    const ptex = new T.TextureLoader();
+    POSTERS.forEach(pp => {
+      const w = Math.round(pp.h * pp.rat * 1000) / 1000, h = pp.h;
+      const g = new T.Group(); g.name = 'salon_poster_' + pp.key;
+      g.position.set(pp.x, pp.y, pp.z); g.rotation.y = pp.rot;
+      const slab = new T.Mesh(new T.BoxGeometry(w, h, 0.040), FRM); slab.position.z = -0.012; g.add(slab);
+      const bw = 0.018, bd = 0.008, bz = -0.0355;
+      const top = new T.Mesh(new T.BoxGeometry(w - 0.004, bw, bd), MOLD); top.position.set(0, h / 2 - 0.002 - bw / 2, bz); g.add(top);
+      const bot = new T.Mesh(new T.BoxGeometry(w - 0.004, bw, bd), MOLD); bot.position.set(0, -(h / 2 - 0.002 - bw / 2), bz); g.add(bot);
+      const lft = new T.Mesh(new T.BoxGeometry(bw, h - 0.004 - 2 * bw, bd), MOLD); lft.position.set(-(w / 2 - 0.002 - bw / 2), 0, bz); g.add(lft);
+      const rgt = new T.Mesh(new T.BoxGeometry(bw, h - 0.004 - 2 * bw, bd), MOLD); rgt.position.set(w / 2 - 0.002 - bw / 2, 0, bz); g.add(rgt);
+      const tx = ptex.load(POSTER_DIR + pp.key + '.webp', t => { t.anisotropy = Math.min(8, b.R.capabilities.getMaxAnisotropy()); t.needsUpdate = true }, undefined, () => report.warnings.push('포스터 그림을 읽지 못함: ' + pp.key));
+      tx.encoding = T.sRGBEncoding;
+      const mat = new T.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.16, color: 0xffffff });
+      const print = new T.Mesh(new T.PlaneGeometry(w - 0.040, h - 0.040), mat); print.position.z = -0.0375; print.rotation.y = PI; g.add(print);
+      b.S.add(g);
+      (report.posters = report.posters || []).push({ key: pp.key, title: pp.title, w, h, x: pp.x, y: pp.y, z: pp.z, rot: +pp.rot.toFixed(3), face: pp.rot === 0 ? '-z (북쪽 문 벽)' : pp.rot > 0 ? '-x (동쪽 벽)' : '+x (서쪽 벽)' });
+    });
 
     report.ready = Promise.all(jobs).then(() => { console.log('[salon_glb] 적용', JSON.stringify(report)); return report });
     W.__salonGlb = report;

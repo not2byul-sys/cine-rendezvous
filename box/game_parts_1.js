@@ -1658,7 +1658,7 @@ const hex6=n=>n.toString(16).padStart(6,'0');
 const QA66={items:{gl:['none','round','sun','square'],hat:['none','beret','flatcap','fedora','cloche','bowler'],bag:['none','crossbody','shoulder','rattan','briefcase','messenger'],shoes:['loafer','ballet','sneaker','ankle','knee','maryjane']},legacy:{gl:{'0':'none','1':'round','2':'sun'},hat:{flat:'flatcap',cap:'flatcap'},bag:{cross:'crossbody'},shoes:{}},open:false,P:null};
 const retroOptions={
  makeup:[['godard','윙 아이라인'],['twiggy','트위기 속눈썹'],['mod_shadow','모드 블루 섀도'],['smoky','스모키 아이'],['red_lip','레드 립'],['beauty_mark','뷰티 마크']],
- hs:[['short','쇼트컷'],['bob','칼단발'],['mop','모프컷'],['pomp','퐁파두르'],['slick','올백'],['curly','컬리'],['wavy','웨이브'],['pony','포니테일'],['bun','올림머리'],['lowbun','로우번'],['flip','플립 단발'],['curtainbang','커튼뱅'],['pixie_seberg','픽시컷'],['bangs_annakarina','일자 풀뱅'],['wavy_sidepart','사이드 웨이브'],['part28','2:8 가르마'],['band_bang','머리띠 뱅'],['bang_long','뱅 긴 생머리'],['gypsy_long','집시 긴 생머리']],
+ hs:[['short','쇼트컷'],['bob','칼단발'],['mop','모프컷'],['pomp','퐁파두르'],['slick','올백'],['curly','컬리'],['wavy','웨이브'],['pony','포니테일'],['bun','올림머리'],['lowbun','로우번'],['flip','플립 단발'],['curtainbang','커튼뱅'],['pixie_seberg','픽시컷'],['twiggy','트위기 컷'],['bangs_annakarina','일자 풀뱅'],['wavy_sidepart','사이드 웨이브'],['part28','2:8 가르마'],['band_bang','머리띠 뱅'],['bang_long','뱅 긴 생머리'],['gypsy_long','집시 긴 생머리']],
  glasses:[['cateye_tort','톨토이즈 캣아이'],['mod_white_round','모드 라운드'],['amber_sq70','앰버 스퀘어'],['lennon_amber','앰버 틴트']],
  hat:[['newsboy','뉴스보이 캡'],['beanie_knit','니트 비니'],['pillbox','필박스 햇']],
  bag:[['boxbag','박스백'],['chainbag','퀼팅 체인백'],['hobo_suede','프린지 호보백'],['dome_circle','서클 돔백'],['dome_flower','플라워 돔백'],['curve_red','레드 커브백'],['curve_mustard','머스터드 커브백'],['camera_strap','필름 카메라'],['vinyl_tote','비닐 토트']],

@@ -414,11 +414,16 @@ function qa400Top(o,coat,CM,PROF,rAt,n){const W=512,H=256,Y0=.45,Y1=1.16,cv=docu
   T.forEach(([k,t,y,px])=>{if(k==='s'){x.font=SER.replace('%px',px);x.fillText(t,0,y)}else if(k==='c')sp(t,y,px,CAP,px*.32);else if(k==='l'){x.fillRect(-px/2,y,px,1.4)}});x.restore()}
  if(o.fair){/* QA404: 페어아일 니트 요크 — 가슴 둘레 띠 무늬 */const [c1,c2]=o.fair.map(hx),y0=V(1.1),y1=V(.88),bh=y1-y0;x.fillStyle=c1;x.fillRect(0,y0+bh*.08,W,bh*.06);x.fillRect(0,y0+bh*.86,W,bh*.06);for(let i=0;i<W;i+=16){x.fillStyle=c2;x.beginPath();x.moveTo(i+8,y0+bh*.24);x.lineTo(i+15,y0+bh*.5);x.lineTo(i+8,y0+bh*.76);x.lineTo(i+1,y0+bh*.5);x.closePath();x.fill();x.fillStyle=c1;x.fillRect(i+6.5,y0+bh*.44,3,bh*.12)}}
  if(o.vest){x.fillStyle=hx(o.vest);x.fillRect(W*.29,V(1.08),W*.42,V(.5)-V(1.08));poly([[-.1,1.12],[.1,1.12],[0,.9]],hx(shirt),0);x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1.5;x.strokeRect(W*.29,V(1.08),W*.42,V(.5)-V(1.08));for(let k=0;k<3;k++)dot(0,.87-k*.085,5.5,GD)}
+ if(o.retro&&o.pat?.[0]==='retroBands'){
+  rect(0,.81,.038,.69,'#f3e0bc',0);
+  for(const side of [-1,1])poly([[side*.128,.625],[side*.15,.625],[side*.195,.778],[side*.173,.778]],'#f3e0bc',0);
+  rect(.14,.933,.09,.022,'#782739',0);
+ }
  const openV=o.open!==0&&!o.dress&&!o.vest;
- if(openV){const bot=o.dbl?.86:.68;poly([[-.1,1.12],[.1,1.12],[0,bot]],hx(shirt));if(o.shirt==='stripe'){x.save();x.beginPath();[[-.1,1.12],[.1,1.12],[0,bot]].forEach(([a,b],i)=>i?x.lineTo(U(a,b),V(b)):x.moveTo(U(a,b),V(b)));x.closePath();x.clip();x.fillStyle='#1f2440';for(let y=0;y<H;y+=8)x.fillRect(0,y,W,4);x.restore()}}
+ if(openV){const bot=o.knitSleeve?.96:o.dbl?.86:.68;poly([[-.1,1.12],[.1,1.12],[0,bot]],hx(shirt));if(o.shirt==='stripe'){x.save();x.beginPath();[[-.1,1.12],[.1,1.12],[0,bot]].forEach(([a,b],i)=>i?x.lineTo(U(a,b),V(b)):x.moveTo(U(a,b),V(b)));x.closePath();x.clip();x.fillStyle='#1f2440';for(let y=0;y<H;y+=8)x.fillRect(0,y,W,4);x.restore()}}
  if(o.tie){poly([[-.026,1.075],[.026,1.075],[.032,.84],[0,.8],[-.032,.84]],hx(o.tie));rect(0,1.1,.06,.05,hx(o.tie))}
  if(o.bow){poly([[0,1.08],[-.075,1.11],[-.075,1.05]],hx(o.bow));poly([[0,1.08],[.075,1.11],[.075,1.05]],hx(o.bow));dot(0,1.08,4,hx(o.bow))}
- if(openV&&!o.apron)[-1,1].forEach(sd=>{poly([[sd*.07,1.105],[sd*.185,.995],[sd*.105,.91],[sd*.035,.79],[sd*.065,1.015]],o.shear?hx(o.shear):dk(coat,1.09))});
+ if(openV&&!o.apron&&!o.knitSleeve)[-1,1].forEach(sd=>{poly([[sd*.07,1.105],[sd*.185,.995],[sd*.105,.91],[sd*.035,.79],[sd*.065,1.015]],o.shear?hx(o.shear):dk(coat,o.retro?.93:1.09))});
  if(o.shear){/* QA404: 시어링(무스탕) 코트 — 앞여밈·밑단·뒤 깃 털 테두리 */const fc=hx(o.shear);[-1,1].forEach(sd=>poly([[sd*.035,.79],[sd*.06,.79],[sd*.06,.45],[sd*.035,.45]],fc,0));x.fillStyle=fc;x.fillRect(0,V(.5),W,V(.45)-V(.5));x.fillRect(0,0,W*.2,V(1.1));x.fillRect(W*.8,0,W*.2,V(1.1));x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<260;k++)x.fillRect((k*53)%W,V(.5)+((k*29)%12),2,2)}
  if(o.dbl){for(let k=0;k<3;k++)[-1,1].forEach(sd=>dot(sd*.1,.82-k*.11,6.5,GD))}else if(!o.vest&&o.open===0&&!o.nobtn){for(let k=0;k<4;k++)dot(0,1.0-k*.12,6.5,'#5a3a26')}
  if(openV&&!o.apron&&!o.pockets){rect(-.15,.875,.1,.015,dk(coat,.78),0);dot(.035,.69,5,dk(coat,.78))}
@@ -459,6 +464,7 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
   cape.geometry.computeVertexNormals();cape.geometry.computeBoundingSphere();
  }else if(o.longCoat){
   const cloth=CM?CM.clone():M(coat);cloth.side=THREE.DoubleSide;
+  if(cloth.map){cloth.map=cloth.map.clone();cloth.map.repeat.y*=.39;cloth.map.needsUpdate=true}
   lathe([[.341,.318],[.333,.44],[.318,.595]],cloth);
  }
  if(o.dress){const sm=CM?CM.clone():M(o.dress);sm.side=THREE.DoubleSide;lathe((o.pinafore?[[.29,.62],[.32,.52],[.36,.40],[.39,.32],[.39,.30],[0,.30]]:BOT==='mini'?[[.3,.62],[.33,.54],[.365,.46],[.36,.44],[0,.44]]:[[.3,.62],[.33,.52],[.37,.4],[.395,.3],[.39,.28],[0,.28]]).reverse(),sm)/* QA400: 원피스는 무릎 길이 A라인 · QA404: 모드 미니 원피스 */}
@@ -467,7 +473,9 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
  /* 칼라 */{const c_=add(new THREE.TorusGeometry(.17,.04,8,16),M(o.pinafore?o.pinaforeInner||o.tneck||0x393638:o.vest||o.dress?o.shirt||0xf0e6d2:coat),0,1.13,0);c_.rotation.x=Math.PI/2;c_.scale.y=.85}
  if(o.tneck){/* QA40: 터틀넥 */const tn=add(new THREE.TorusGeometry(.125,.062,10,20),M(o.tneck),0,1.155,0);tn.rotation.x=Math.PI/2}
  if(o.scarf){/* QA400: 목도리 — 둥근 부분과 내려온 꼬리를 붙이고(꼬리가 가슴 면을 따라 내려옴), 상의 무늬가 없거나 은은하면 목도리에 무늬 */const SM=qa400ScarfMat(o,M);const sc=add(new THREE.TorusGeometry(.18,.05,8,16),SM,0,1.14,0);sc.rotation.x=Math.PI/2;const TL=o.scarfLong?.5:.3,TX=o.tee!=null?.16:.075/* QA404: 긴 니트 머플러 · 타이포 티는 글자를 가리지 않게 옆으로 */,tg=new THREE.BoxGeometry(.085,TL,.03,1,10,1),tp=tg.attributes.position;for(let j=0;j<tp.count;j++){const y=1.15-TL/2+tp.getY(j),x=TX+(1.12-y)*.12+tp.getX(j),r=Math.max(rAt(Math.min(y,1.12)),.17);tp.setXYZ(j,x,y,Math.sqrt(Math.max(0,r*r-x*x))*.82+.024+(tp.getZ(j)+.015))}tg.computeVertexNormals();const scarfTail=add(tg,SM,0,0,0);scarfTail.userData.entryScarf=true}
- /* 팔(재킷 소매) */const AL=.05/* QA40: 팔 길이 +3px */,arms=[-1,1].map(sx=>{const A=new THREE.Group();A.position.set(sx*.31,1.06,0);const slv=o.knitSleeve?M(o.knitSleeve):o.pinafore?M(o.pinaforeInner||o.tneck||0x393638):(CM||M(o.vest?o.shirt:(o.dress||coat)));add(new THREE.CylinderGeometry(.071,.08,.39+AL,14),slv,0,-.225-AL/2,0,A);/* QA40: 어깨를 둥글게 — 잘린 원통 윗면 대신 반구 캡 */add(new THREE.SphereGeometry(.0712,16,12),slv,0,-.03,0,A);add(new THREE.SphereGeometry(.072,10,8),sm,0,-.45-AL,0,A);A.rotation.z=sx*.1;n.add(A);return A});
+ /* 팔(재킷 소매) */const AL=.05/* QA40: 팔 길이 +3px */,arms=[-1,1].map(sx=>{const A=new THREE.Group();A.position.set(sx*.31,1.06,0);const slv=o.knitSleeve?M(o.knitSleeve):o.pinafore?M(o.pinaforeInner||o.tneck||0x393638):(CM||M(o.vest?o.shirt:(o.dress||coat)));let sleeve=slv;
+  if(o.retro&&slv.map){sleeve=slv.clone();sleeve.map=slv.map.clone();sleeve.map.repeat.x*=.24;sleeve.map.needsUpdate=true}
+  add(new THREE.CylinderGeometry(.071,.08,.39+AL,14),sleeve,0,-.225-AL/2,0,A);/* QA40: 어깨를 둥글게 — 잘린 원통 윗면 대신 반구 캡 */add(new THREE.SphereGeometry(.0712,16,12),slv,0,-.03,0,A);add(new THREE.SphereGeometry(.072,10,8),sm,0,-.45-AL,0,A);A.rotation.z=sx*.1;n.add(A);return A});
  /* 공통 의복 디테일: 소맷단, 손가락 대신 엄지, 가죽 밑창 */
  const trim=M(new THREE.Color(coat).multiplyScalar(.78).getHex()),sole=M(0x382b25),leather=M(o.shoe?new THREE.Color(o.shoe).multiplyScalar(1.15).getHex():0x936346);
  arms.forEach((a,i)=>{add(new THREE.CylinderGeometry(.073,.075,.035,12),trim,0,-.395-AL,0,a);add(new THREE.SphereGeometry(.023,8,6),sm,i?-.052:.052,-.448-AL,.035,a);add(new THREE.SphereGeometry(.009,6,4),trim,0,-.365-AL,.074,a)});
@@ -1553,6 +1561,8 @@ LOOK10.push(
 // Retro wardrobe: preserve original fabric palettes across preview and spawn.
 function retroLook(id,n,hs,hair,details){
  const o={retro:true,skin:SK.lt,hs,hair,shoe:0x352222,pants:0x32292a,...details};
+ if(['rm02','rm03','rm05','rm06','rm08','rp06','rp09','rp10','rc03','rc05'].includes(id))o.open=0;
+ if(['rm02','rm08'].includes(id))o.nobtn=1;
 
  for(const k of ['pat','pantsPat','dressPat','skirtPat','hatPat','scarfPat'])
   if(typeof o[k]==='string')o[k]=QA381P[o[k]].slice();
@@ -1575,15 +1585,15 @@ LOOK10.push(
 );
 LOOK10.push(
  retroLook('rm01','어닝 스트라이프','bowl_mod',0x271917,{coat:0x89293a,pat:['retroStripe',0xf6dfb6,[0x702237,0xb07a32],[6,1]],glasses:0x63391e,tneck:0xf4e5cf,open:1,shirt:0xf5e7d1,pants:0x702038,flare:1,shoeStyle:'chelsea_cream',shoe:0xead7b4}),
- retroLook('rm02','지그재그 보헤미안','shag_70s',0x79401e,{coat:0xe7c796,pat:['zig',0xf0ddb9,[0xa2482e,0x6c7438,0xd09332],[4,1]],bag:'messenger',bagc:0x794328,nobtn:1,frame:'amber_sq70',pants:0xa44928,flare:1}),
- retroLook('rm03','틸 옵아트','short',0x282020,{coat:0x176763,pat:['retroCircle',0x245553,[0xe0c993,0xcda956,0x244947],[4,1.55]],longCoat:1,glasses:0x34251f,scarfPat:0,hat:'newsboy',hatPick:1,hatc:0x83654b,scarf:0xd49526,pants:0xe1cfaa}),
- retroLook('rm04','소르본 아가일','curly',0x573424,{coat:0x5b2e20,pat:'e3',glasses:0x382118,knitSleeve:0xf2dfbd,bow:1,shirt:0xfbead4,hat:'beret',hatc:0xd99b27,pants:0x747039,bag:'camera_strap'}),
- retroLook('rm05','하운드투스 아티스트','wavy_sidepart',0x241919,{coat:0xefe1ce,pat:['hound2',0xf6e3ca,[0x782c30]],glasses:0x30201c,pants:0x956434,pantsPat:['plaid',0xaa7441,[0x613d25,0xd9aa65,0x75412e],[2,3]],scarf:0xb43129,scarfPat:['tartan',0xa62425,0x421617],scarfLong:1,bag:'briefcase',bagc:0x573324}),
+ retroLook('rm02','지그재그 보헤미안','shag_70s',0x79401e,{coat:0xe7c796,pat:['zig',0xf0ddb9,[0xa2482e,0x6c7438,0xd09332],[6,1]],bag:'messenger',bagc:0x794328,nobtn:1,frame:'amber_sq70',pants:0xa44928,flare:1}),
+ retroLook('rm03','틸 옵아트','short',0x282020,{coat:0x176763,pat:['retroCircle',0x245553,[0xe0c993,0xcda956,0x244947],[4,1.65]],longCoat:1,glasses:0x34251f,scarfPat:0,hat:'newsboy',hatPick:1,hatc:0x83654b,scarf:0xd49526,pants:0xe1cfaa}),
+ retroLook('rm04','소르본 아가일','curly',0x573424,{coat:0x5b2e20,pat:['argyle',0x5b2e20,[0x9f4340,0xd79a36,0x936141],[5,2.5]],glasses:0x382118,knitSleeve:0xf2dfbd,bow:0x6a2632,shirt:0xfbead4,hat:'beret',hatc:0xd99b27,pants:0x747039,bag:'camera_strap'}),
+ retroLook('rm05','하운드투스 아티스트','wavy_sidepart',0x241919,{coat:0xefe1ce,pat:['hound2',0xf6e3ca,[0x782c30],[8,3]],glasses:0x30201c,pants:0x956434,pantsPat:['plaid',0xaa7441,[0x613d25,0xd9aa65,0x75412e],[2,3]],scarf:0xb43129,scarfPat:['tartan',0xa62425,0x421617],scarfLong:1,bag:'briefcase',bagc:0x573324}),
  retroLook('rm06','멤피스 컬러블록','perm_80s',0x39261c,{coat:0x196475,pat:['retroBands',0x21666a,[0xe5a435,0x892b36],[1,1]],nobtn:1,frame:'mod_white_round',pants:0x806f64,shoeStyle:'hightop_80s',shoe:0xf5e3c7}),
  retroLook('rm07','플럼 타탄','shag_70s',0x59371e,{coat:0x552045,pat:['plaid',0x612c3d,[0x37232b,0xc59160,0xe0ba85],[5,2]],longCoat:1,dbl:1,open:1,tneck:0xd8a546,frame:'lennon_amber',pants:0x6a2039,flare:1,bag:'messenger',bagc:0x995227}),
  retroLook('rm08','스텝 다이아','short',0x392c21,{coat:0xe5cc9e,pat:['stepdia',0xe9d8b7,[0xb55632,0x244f4c],[4,1]],glasses:0x34261c,hat:'flat',hatPick:1,hatc:0x5a3d30,scarf:0x166b64,scarfPat:['starlat',0x215453,[0xe0dabe,0x9ab6a4,0x233c48]],scarfLong:1,pants:0x154d4c,pantsPat:['cord',0x154d4c,0x103a38]}),
  retroLook('rm09','러스트 헤링본','sidebang',0x553725,{coat:0xa34b2f,pat:['herring',0xa3522b,0x783c22],longCoat:1,glasses:0x372121,bag:'briefcase',bagc:0x59311e,hat:'flat',hatPick:1,hatPat:'winter2',scarf:0xe1b16c,scarfPat:['plaid',0xcb963e,[0x6c6a30,0xf4e2be,0xf5dcaf],[1,2]],pants:0x432418,flare:1}),
- retroLook('rm10','크림 윈도우페인','short',0x29211d,{coat:0xe7dac0,pat:['grid2',0xefe0c6,[0xa66b58,0xdcbca0]],glasses:0x372321,open:1,tneck:0xc58929,pants:0x213f34,hat:'beret',hatc:0x802037,bag:'vinyl_tote',bagc:0xb38955})
+ retroLook('rm10','크림 윈도우페인','short',0x29211d,{coat:0xe7dac0,pat:['grid2',0xefe0c6,[0xa66b58,0xdcbca0]],glasses:0x372321,open:1,shirt:0xc58929,tneck:0xc58929,pants:0x213f34,hat:'beret',hatc:0x802037,bag:'vinyl_tote',bagc:0xb38955})
 );
 // Second reference sheet, in reading order.
 LOOK10.push(

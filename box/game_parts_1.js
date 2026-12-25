@@ -478,8 +478,7 @@ function qa400Top(o,coat,CM,PROF,rAt,n){const W=512,H=256,Y0=.45,Y1=1.16,cv=docu
  const g=new THREE.LatheGeometry(PROF.map(([r,y])=>new THREE.Vector2(r,y)),28,Math.PI),uv=g.attributes.uv,ps=g.attributes.position;for(let j=0;j<uv.count;j++)uv.setY(j,(ps.getY(j)-Y0)/(Y1-Y0));
  const m=new THREE.MeshPhongMaterial({map:tx,emissiveMap:tx,color:0xffffff,emissive:0xffffff,shininess:10});m.color.setScalar(typeof CTONE!=='undefined'?CTONE.surf:.9);m.emissive.setScalar(typeof CTONE!=='undefined'?CTONE.emis:.2);m.userData.print=1;
  const L=new THREE.Mesh(g,m);L.scale.z=.82;n.add(L);return L}
-function retroHairBase(key){return ({pixie_seberg:'short',bangs_annakarina:'fullbang',wavy_sidepart:'wavy',bowl_mod:'mop',shag_70s:'wavy',perm_80s:'curly'})[key]||key}
-function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 찜 — 이 인물을 만든 원래 옷차림 */;if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);if(o.hs==='beehive')o={...o,hs:'fullbang'};if(o.hs==='afro')o={...o,hs:'wavy'}/* 12/22 03:43 서인님: 위로 크게 솟는 디스코풍(아프로) 제거 → 60s 웨이브 */;o=qa381Bal(o);if((o.hat==='flat'||o.hat==='cap')&&!o.hatPick){o={...o};delete o.hat;delete o.hatPat}/* 플랫캡 계열 삭제(사용자 지시 12/02): NPC·기본 외형은 모자 없음 · 12/24 21:51 캐릭터 꾸미기에서 직접 고른 플랫캡(hatPick)은 씌움 */{/* QA262: 내 캐릭터 포함 모든 캐릭터 같은 수치 */o=Object.assign({},o);['coat','shirt','pants','skirt','dress','scarf','hatc','legs','tie','vest','apron','sweater'].forEach(k=>{if(!o.retro&&typeof o[k]==='number')o[k]=VIVR(o[k])});if(o.pants==null&&!o.staff&&!o.me)o.pants=VIVR([0x6e6a66,0x4a4a52,0x5a4a3a][Math.random()*3|0]);if(col!=null&&col!==0)col=VIVR(col);}
+function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 찜 — 이 인물을 만든 원래 옷차림 */;if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);if(o.hs==='afro')o={...o,hs:'wavy'}/* 12/22 03:43 서인님: 위로 크게 솟는 디스코풍(아프로) 제거 → 60s 웨이브 */;if(o.hs!=='default')o={...o,hs:hairKey(o.hs)}/* 12/25 레트로 가발 16종(hair_wigs.js) */;o=qa381Bal(o);if((o.hat==='flat'||o.hat==='cap')&&!o.hatPick){o={...o};delete o.hat;delete o.hatPat}/* 플랫캡 계열 삭제(사용자 지시 12/02): NPC·기본 외형은 모자 없음 · 12/24 21:51 캐릭터 꾸미기에서 직접 고른 플랫캡(hatPick)은 씌움 */{/* QA262: 내 캐릭터 포함 모든 캐릭터 같은 수치 */o=Object.assign({},o);['coat','shirt','pants','skirt','dress','scarf','hatc','legs','tie','vest','apron','sweater'].forEach(k=>{if(!o.retro&&typeof o[k]==='number')o[k]=VIVR(o[k])});if(o.pants==null&&!o.staff&&!o.me)o.pants=VIVR([0x6e6a66,0x4a4a52,0x5a4a3a][Math.random()*3|0]);if(col!=null&&col!==0)col=VIVR(col);}
  const g=new THREE.Group(),n=new THREE.Group();g.add(n);
  const skin=SK.lt/* QA249·QA421: 얼굴은 모두 같은 피부색(영화 속 배우도 예외 없음) */,hair=o.hair??[0x5a3a26,0x3a2620,0x2e201c,0x7a5236][Math.random()*4|0],coat=o.coat!=null?o.coat:(col!=null?col:0x8a6a4a),pants=o.pants||(o.staff?0x262c42:[0x6e6a66,0x4a4a52,0x5a4a3a][Math.random()*3|0]);
  const M=c=>{const m_=new THREE.MeshPhongMaterial({color:c,shininess:14,specular:0x151515,emissive:new THREE.Color(c).multiplyScalar(.4)/* QA249: 캐릭터 조명 10% 밝게(.3→.4) */});if(typeof c==='number')m_.userData.cb=c;return m_},sm=M(skin),hm=M(hair),cm=M(coat),GOLD=new THREE.MeshPhongMaterial({color:0xc9a24a,shininess:80,specular:0x775522,emissive:0x3a2a08});
@@ -549,7 +548,7 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
  /* 12/21 00:48 서인님: 몸통 가로만 10% 좁게(옆 두께는 그대로) — 다리·앉은 다리는 제외, 팔은 간격만 안쪽으로, 큰 몸통 덩어리는 가로 배율 .9, 작은 장식은 위치만 *//* 12/21 01:48 서인님: 다리 굵기 5% 얇게 — 서 있는 다리·앉은 다리의 원통(바지)만 가로·앞뒤 .95, 신발은 그대로 */[...legs,seatedLegs].forEach(L=>L&&L.traverse(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='CylinderGeometry'){c.scale.x*=.855;c.scale.z*=.855/* 12/21 08:29 서인님 「다리 10% 더 얇게」: .95 → .855(.95×.9) */}}));
  {const BWX=.9;n.children.forEach(q=>{if(legs.includes(q)||q===seatedLegs)return;q.position.x*=BWX;if(arms.includes(q))return;let r=0;if(q.geometry){if(!q.geometry.boundingSphere)q.geometry.computeBoundingSphere();r=q.geometry.boundingSphere.radius*Math.max(q.scale.x,q.scale.y,q.scale.z)}if(r>.2)q.scale.x*=BWX})}
  /* 머리 */const headStart=n.children.length;const hd=add(new THREE.SphereGeometry(.48,26,20),sm,0,1.6,0);hd.scale.set(.93,1.04,.93);/* QA18: 첨부 3D 캐릭터처럼 살짝 세로로 긴 두상 */
- const hsK=retroHairBase(o.hs)||'bob',covEar=['bob','wavy','flip','fullbang','sidebang','curtainbang','mop'].includes(hsK)/* QA160: 귀를 덮는 복고 헤어 */;[-1,1].forEach(sx=>{if(!covEar){const e=add(new THREE.SphereGeometry(.085,10,8),sm,sx*.47,1.56,0);e.scale.set(.55,1,.8)}if(o.ear)add(new THREE.SphereGeometry(.026,8,6),GOLD,sx*.48,1.45,.02)});
+ const covEar=!hairEar(o.hs)/* 귀를 덮는 머리 */;[-1,1].forEach(sx=>{if(!covEar){const e=add(new THREE.SphereGeometry(.085,10,8),sm,sx*.47,1.56,0);e.scale.set(.55,1,.8)}if(o.ear)add(new THREE.SphereGeometry(.026,8,6),GOLD,sx*.48,1.45,.02)});
  [-.15,.15].forEach(x=>{const e=add(new THREE.SphereGeometry(.036,16,12),M(0x1e120d),x,1.555,.425);e.scale.set(.9,1.22,.5)});
  // Makeup follows the head before headGroup applies its scale.
  if(o.makeup)for(const side of [-1,1]){
@@ -565,35 +564,9 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
 
  /* QA18: 볼터치 제거(첨부 캐릭터 스타일) */
  if(o.stache){const st=add(new THREE.CylinderGeometry(.024,.024,.15,8),M(o.stache),0,1.43,.465);st.rotation.z=Math.PI/2}
- /* 헤어 */const hs=retroHairBase(o.hs)||'bob',HR=.515,hairStart=n.children.length;
- if(hs==='curly'){add(new THREE.SphereGeometry(HR,24,14,0,Math.PI*2,0,Math.PI*.37),hm,0,1.62,0);add(new THREE.SphereGeometry(HR-.005,24,14,Math.PI*.5+1.0,Math.PI*2-2.0,Math.PI*.3,Math.PI*.28),hm,0,1.62,0)}
- else{/* 한 장의 머리 껍질: 얼굴 쪽 헤어라인을 곡선(앞머리 아치 → 관자놀이 → 옆머리)으로 깎아 네모난 틈이 생기지 않게 */
-  const bob=['bob','wavy','flip','fullbang','sidebang','curtainbang','mop'].includes(hs),SH=['short','pomp','slick','afro'].includes(hs),TM=Math.PI*(bob?.76:.6),TF=Math.PI*(SH?.36:.4),TE=Math.PI*(SH?.33:.36),W=1.02,g_=new THREE.SphereGeometry(HR+.006,48,22,0,Math.PI*2,0,TM),pa=g_.attributes.position,uv=g_.attributes.uv;
-  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-  for(let i=0;i<pa.count;i++){const u=uv.getX(i),v=1-uv.getY(i),ph=u*Math.PI*2;const signed=Math.atan2(Math.sin(ph-Math.PI/2),Math.cos(ph-Math.PI/2)),d=Math.abs(signed);
-   /* Sculpt the fringe directly into the continuous hair shell. */let front=TF-(TF-TE)*Math.pow(d/W,2);if(hs==='fullbang'||hs==='lowbun')front=Math.PI*(.465-.055*Math.pow(Math.min(1,d/W),2));else if(hs==='sidebang')front=Math.PI*(.407+.056*Math.sin(signed*1.85)-.02*Math.pow(Math.min(1,d/W),2));else if(hs==='curtainbang')front=Math.PI*(.325+.125*ss(.04,.7,d));const lim=front+(TM-front)*ss(W-.28,W+.12,d),th=v*Math.min(TM,lim),r=HR+.006+(bob?.012*ss(Math.PI*.4,TM,th):0);pa.setXYZ(i,-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th),r*Math.sin(ph)*Math.sin(th))}
-  g_.computeVertexNormals();add(g_,hm,0,1.62,0);
-  if(hs==='wavy'){[-1,1].forEach(sx=>{add(new THREE.SphereGeometry(.17,10,8),hm,sx*.42,1.2,-.12);add(new THREE.SphereGeometry(.15,10,8),hm,sx*.3,1.12,-.24)});const bk=add(new THREE.SphereGeometry(.42,14,10),hm,0,1.32,-.24);bk.scale.set(1.05,.85,.7)}}
- if(hs==='curly'){const ht_=!!o.hat/* QA197: 모자 쓰면 정수리 컬은 빼고 옆 컬만 모자 아래로 */;for(let k=0;k<14;k++){const a=k/14*Math.PI*2,r=.43;const b=add(new THREE.SphereGeometry(ht_?.15:.17,10,8),hm,Math.cos(a)*r*(Math.sin(a)>.4?.85:1),1.82+Math.sin(k*1.7)*.05-(Math.sin(a)>.4?.06:0),Math.sin(a)*r*.95-.03);}if(!ht_)for(let k=0;k<6;k++)add(new THREE.SphereGeometry(.18,10,8),hm,(k-2.5)*.12,2.0,(k%2)*.1-.05)}
- /* QA160: 복고 헤어 — 20~70년대. 모자를 쓰면 높이 솟는 부분은 생략 */{const E=(r,x,y,z,sx,sy,sz,rz)=>{const m=add(new THREE.SphereGeometry(r,16,12),hm,x,y,z);m.scale.set(sx,sy,sz);if(rz)m.rotation.z=rz;return m},hat=!!o.hat;
-  if(hs==='pomp'&&!hat){E(.3,0,2.06,.2,1.05,.6,.85);E(.26,0,2.1,-.08,1.15,.5,1)}/* 50s 퐁파두르 */
-  if(hs==='slick'){if(!hat)E(.3,-.1,2.02,.22,1.25,.3,.7,.18)/* 12/22 03:43: 모자 쓰면 솟는 앞머리 생략(모자 뚫림) */;E(.47,0,1.86,-.12,1.04,.62,1)}/* 30s 가르마 슬릭백 */
-  if(hs==='lowbun'){E(.235,0,1.43,-.36,1.05,.96,.72);E(.175,0,1.36,-.49,1.05,.83,.85)}/* 낮은 쉬뇽: 목덜미에 연결 */
-  if(hs==='flip'){[-1,1].forEach(sx=>E(.16,sx*.5,1.2,-.02,1.25,.5,1.4,sx*-.5));if(!hat)E(.3,0,1.98,.25,1.2,.35,.6)}/* 60s 플립 보브 */
-  if(hs==='mop'){if(!hat)E(.42,0,1.92,.22,1.05,.42,.62);E(.5,0,1.86,-.06,1.06,.72,1.02)}/* 60s 모프톱 */
-  if(hs==='afro'){if(hat)E(.55,0,1.66,-.12,1.1,.8,1.02)/* QA197: 모자 쓰면 모자 아래로 눌린 아프로 */;else E(.62,0,1.98,-.14,1.04,1,1)}/* 70s 아프로 */
-  if(hs==='bun'){E(.2,0,1.72,-.52,1,1,.85);if(!hat)E(.28,.08,1.98,.24,1.2,.34,.62,-.2)}/* 40s 쉬뇽 */
-  if(hs==='pony'){E(.2,0,1.92,-.44,1,1,1);E(.18,0,1.52,-.6,.9,2,.8);add(new THREE.TorusGeometry(.1,.025,6,14),M(0xb3202e),0,1.86,-.5).rotation.x=Math.PI/2.4}/* 60s 하이 포니테일 */}
- if(o.long&&hs!=='wavy'){const lh=add(new THREE.SphereGeometry(.5,18,12),hm,0,1.42,-.22);lh.scale.set(1.05,1.05,.62)}
- const lock=(x,y,z,w,h,d,r=0)=>{let a=add(new THREE.SphereGeometry(1,12,8),hm,x,y,z);a.scale.set(w,h,d);a.rotation.z=r};
- if(o.hs==='pixie_seberg')lock(-.105,1.86,.348,.26,.085,.093,.36);
- if(o.hs==='bangs_annakarina')for(let i=-3;i<=3;i++)lock(i*.09,1.825,.442-i*i*.011,.082,.122,.044,.09);
- if(o.hs==='wavy_sidepart')lock(.135,1.87,.37,.286,.113,.079,-.38);
- if(o.hs==='bowl_mod')lock(0,1.84,.344,.395,.131,.13);
- if(o.hs==='shag_70s')for(let side of [-1,1])for(let j=0;j<3;j++)lock(side*(.411+j*.027),1.53-j*.059,.17-j*.14,.09,.245,.106,side*.24);
- if(o.hs==='perm_80s')for(let i=0;i<11;i++){let t=i*Math.PI/10;lock(.451*Math.cos(t),1.61+.438*Math.sin(t),.146,.123,.12,.14)}
+ /* 헤어 = 한 덩어리 가발을 머리에 씌움(12/25 12:51 서인님). 예전의 조각 붙이기 방식은 삭제 */
  /* Hair/hat fit: keep the full visible hairline and side/back volume. Only trim vertices that would cross the actual crown of the selected hat. */
- if(['flat','cap','beret','cloche','fedora','bowler','newsboy'].includes(o.hat)){
+ let hatFit=null;if(['flat','cap','beret','cloche','fedora','bowler','newsboy'].includes(o.hat)){
   const cap=o.hat==='newsboy'?'flat':o.hat,eps=.012;
   const dome=(x,z,cx,cz,rx,rz,base,height)=>{const r2=((x-cx)/rx)**2+((z-cz)/rz)**2;return r2<1?base+height*Math.sqrt(1-r2)-eps:base-eps};
   function fitHatHair(v){
@@ -614,14 +587,11 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
    if(v.y>top)v.y=top;
    return v
   }
-  n.children.slice(hairStart).forEach(q=>{
-   if(q.material!==hm||!q.geometry?.attributes?.position)return;
-   q.updateMatrix();const p=q.geometry.attributes.position,inv=q.matrix.clone().invert(),v=new THREE.Vector3();
-   q.geometry=q.geometry.clone();const a=q.geometry.attributes.position;
-   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(q.matrix);fitHatHair(v);v.applyMatrix4(inv);a.setXYZ(i,v.x,v.y,v.z)}
-   a.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingBox();q.geometry.computeBoundingSphere()
-  })
+  hatFit=o.originalViewing?fitHatHair:v=>{const K=.88;v.y=(v.y-1.65)/K+1.6;v.x/=K;v.z/=K;fitHatHair(v);v.x*=K;v.z*=K;v.y=(v.y-1.6)*K+1.65;return v}/* 모자는 뒤에서 12% 줄고 .05 올라가므로 그 크기에 맞춤 */
  }
+ {const wm=hm.clone();wm.vertexColors=true/* 결 사이 그늘 */;const wig=add(boxWig(o.hs,o.hat||null,hatFit),wm,0,0,0);wig.name='wig';
+  if(hairKey(o.hs)==='pony'&&!o.hat)add(new THREE.TorusGeometry(.092,.03,8,18),M(0xb3202e),0,2.0,-.515).rotation.x=-.25/* 머리끈 */}
+
  if(o.frame){
   const cat=o.frame==='cateye_tort',white=o.frame==='mod_white_round',square=o.frame==='amber_sq70';
   const rim=M(o.glc??(cat?0x64331e:white?0xffefd3:square?0xb2631f:0xc69448));
@@ -1680,7 +1650,7 @@ const hex6=n=>n.toString(16).padStart(6,'0');
 const QA66={items:{gl:['none','round','sun','square'],hat:['none','beret','flatcap','fedora','cloche','bowler'],bag:['none','crossbody','shoulder','rattan','briefcase','messenger'],shoes:['loafer','ballet','sneaker','ankle','knee','maryjane']},legacy:{gl:{'0':'none','1':'round','2':'sun'},hat:{flat:'flatcap',cap:'flatcap'},bag:{cross:'crossbody'},shoes:{}},open:false,P:null};
 const retroOptions={
  makeup:[['godard','윙 아이라인'],['twiggy','언더래시'],['blush','피치 볼터치']],
- hs:[['short','쇼트컷'],['bob','단발'],['mop','모프컷'],['pomp','퐁파두르'],['slick','올백'],['curly','컬리'],['wavy','웨이브'],['pony','포니테일'],['bun','올림머리'],['lowbun','로우번'],['flip','플립 단발'],['fullbang','풀뱅'],['sidebang','사이드뱅'],['curtainbang','커튼뱅'],['pixie_seberg','픽시컷'],['bowl_mod','모드 보울컷'],['shag_70s','샤기컷'],['perm_80s','볼륨 펌'],['bangs_annakarina','일자 풀뱅'],['wavy_sidepart','사이드 웨이브']],
+ hs:[['short','쇼트컷'],['bob','단발'],['mop','모프컷'],['pomp','퐁파두르'],['slick','올백'],['curly','컬리'],['wavy','웨이브'],['pony','포니테일'],['bun','올림머리'],['lowbun','로우번'],['flip','플립 단발'],['curtainbang','커튼뱅'],['pixie_seberg','픽시컷'],['bowl_mod','모드 보울컷'],['bangs_annakarina','일자 풀뱅'],['wavy_sidepart','사이드 웨이브']],
  glasses:[['cateye_tort','톨토이즈 캣아이'],['mod_white_round','모드 라운드'],['amber_sq70','앰버 스퀘어'],['lennon_amber','앰버 틴트']],
  hat:[['newsboy','뉴스보이 캡'],['beanie_knit','니트 비니'],['pillbox','필박스 햇']],
  bag:[['boxbag','박스백'],['chainbag','퀼팅 체인백'],['hobo_suede','프린지 호보백'],['camera_strap','필름 카메라'],['vinyl_tote','비닐 토트']],
@@ -1692,6 +1662,7 @@ for(const [k,list] of Object.entries(retroOptions)){
  if(!QA66.items[key]){QA66.items[key]=[key==='hs'?'default':'none'];QA66.legacy[key]={}}
  QA66.items[key].push(...list.map(row=>row[0]));
 }
+Object.assign(QA66.legacy.hs,{shag_70s:'curtainbang',perm_80s:'curly',sidebang:'wavy_sidepart',fullbang:'bangs_annakarina'})/* 12/25: 뺀 스타일로 저장된 모습은 가장 가까운 레트로 스타일로 */;
 function retroThumbs(section){
  const cacheKey=section==='hs'?'hairThumbs':'retroThumbs';
  if(!QA40[cacheKey]){
@@ -1709,7 +1680,7 @@ function cineFavSave(g,really){const nm=g&&g.userData&&g.userData.displayName;if
 function cineFavBase(id,name){let nm='';try{nm=decodeURIComponent(String(id).slice(4))}catch(e){}const seed=name||(me&&me.userData.displayName)||'관객',mine=!name||!me||name===me.userData.displayName/* 다른 접속자는 그 사람 기본 얼굴 */,saved=mine?qa40Saved():null,b=JSON.parse(JSON.stringify(saved&&!String(saved.id).startsWith('fav~')?qa66BaseRaw(saved.id,seed):qaUserLook(seed)));const f=(cineFavList().find(x=>x.n===nm)||{}).o||cineFavClothes(LOOK[nm])/* 다른 사람 화면: 고정 인물은 같은 옷, 무작위 옷 인물은 기본 옷차림으로 보일 수 있음 */;const body={};['hair','hs','skin','ear','stache','kid','avatarId'].forEach(k=>{if(b[k]!=null)body[k]=b[k]})/* 12/22 03:43 서인님 「의상을 바꾸면 이전 옷이 일부 남는 경우 — 전체를 고른 스타일로」: 얼굴 · 머리만 남기고 옷은 모두 새로 */;return Object.assign(body,JSON.parse(JSON.stringify(f)))}
 function qa66BaseRaw(id,name){const L=LOOK10.find(l=>l.id===id);let seed=name||(me&&me.userData.displayName)||'관객';if(!L&&String(id).startsWith('auto~'))try{seed=decodeURIComponent(String(id).slice(5))||seed}catch(e){}return JSON.parse(JSON.stringify(L?L.o:qaUserLook(seed)))}
 function qa66Base(id,name){if(String(id).startsWith('fav~'))return cineFavBase(id,name);const L=LOOK10.find(l=>l.id===id);let seed=name||(me&&me.userData.displayName)||'관객';if(!L&&String(id).startsWith('auto~'))try{seed=decodeURIComponent(String(id).slice(5))||seed}catch(e){}return JSON.parse(JSON.stringify(L?L.o:qaUserLook(seed)))}
-function qa66Nat(o){return {hs:retroHas('hs',o.hs)?o.hs:'default',makeup:o.makeup||'none',gl:o.frame?o.frame:o.sung?'sun':o.gsq?'square':(o.glasses!=null&&o.glasses!==false)?'round':'none',hat:retroHas('hat',o.hat)?o.hat:!o.hat?'none':({beret:'beret',flat:'flatcap',cap:'flatcap',fedora:'fedora',cloche:'cloche',bowler:'bowler'})[o.hat]||'other',bag:retroHas('bag',o.bag)?o.bag:!o.bag?'none':({cross:'crossbody',shoulder:'shoulder',rattan:'rattan',briefcase:'briefcase',messenger:'messenger'})[o.bag]||'other',shoes:o.shoeStyle||'default'}}
+function qa66Nat(o){return {hs:o.hs&&o.hs!=='default'?hairKey(o.hs):'default',makeup:o.makeup||'none',gl:o.frame?o.frame:o.sung?'sun':o.gsq?'square':(o.glasses!=null&&o.glasses!==false)?'round':'none',hat:retroHas('hat',o.hat)?o.hat:!o.hat?'none':({beret:'beret',flat:'flatcap',cap:'flatcap',fedora:'fedora',cloche:'cloche',bowler:'bowler'})[o.hat]||'other',bag:retroHas('bag',o.bag)?o.bag:!o.bag?'none':({cross:'crossbody',shoulder:'shoulder',rattan:'rattan',briefcase:'briefcase',messenger:'messenger'})[o.bag]||'other',shoes:o.shoeStyle||'default'}}
 function qa44Parse(str){const p=String(str||'').split(',');if(p[0]!=='auto'&&!/^auto~[A-Za-z0-9%._~!*'()-]{1,200}$/.test(p[0])&&!/^fav~[A-Za-z0-9%._~!*'()-]{1,200}$/.test(p[0])&&!LOOK10.some(l=>l.id===p[0]))return null;const col=v=>/^[0-9a-f]{6}$/i.test(v||'')?parseInt(v,16):null,pid=v=>v&&QA381P[v]?v:null/* QA381: 패턴 ID */,it=(k,v)=>{v=QA66.legacy[k][v]||v;return QA66.items[k].includes(v)?v:'-'};return {id:p[0],c:{top:col(p[1]),bot:col(p[2]),gl:it('gl',p[3]),hat:it('hat',p[4]),bag:it('bag',p[5]),shoes:it('shoes',p[6]),hatc:col(p[7]),glc:col(p[8]),bagc:col(p[9]),shoec:col(p[10]),tp:pid(p[11]),bp:pid(p[12]),hp:pid(p[13]),ts:QA408S.top[p[14]]?p[14]:null,bs:QA408S.bottom[p[15]]?p[15]:null,mf:p[16]==='1',hs:it('hs',p[17]),makeup:it('makeup',p[18]),hair:col(p[19])}}}
 function qa44Spec(id,c){const h=v=>v==null?'-':hex6(v);return [id,h(c.top),h(c.bot),c.gl||'-',c.hat||'-',c.bag||'-',c.shoes||'-',h(c.hatc),h(c.glc),h(c.bagc),h(c.shoec)].concat((()=>{const e=[c.tp||'-',c.bp||'-',c.hp||'-',c.ts||'-',c.bs||'-',c.mf?'1':'-',c.hs||'-',c.makeup||'-',h(c.hair)];while(e.length&&e[e.length-1]==='-')e.pop();return e})()).join(',')}
 function qa44Build(id,c,name){const o=qa66Base(id,name);c=c||{};

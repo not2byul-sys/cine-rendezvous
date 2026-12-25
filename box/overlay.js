@@ -8,6 +8,8 @@ html body :is(#qa276gate,#qa305,#qa68photo)[id][id][id]{background:${DIM}!import
 html body #bxAd .ad-ask{background:${DIM};-webkit-backdrop-filter:blur(${BLUR});backdrop-filter:blur(${BLUR})}
 html body :is(.cine-overlay>.cine-overlay__close,#qa68photo[id][id][id] .ph-close,#cine-phone-pov .cine-pov-close){position:fixed!important;z-index:5;top:max(16px,env(safe-area-inset-top))!important;right:max(16px,env(safe-area-inset-right))!important;left:auto!important;bottom:auto!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;border-radius:22px!important;background:rgba(0,0,0,.55)!important;color:#fff!important;cursor:pointer}
 html body :is(.cine-overlay>.cine-overlay__close,#qa68photo .ph-close)>svg{display:block;width:20px;height:20px}
+/* 12/26 06:45 서인님 「딤드가 다 날아갔어」: 창 바탕과 ::before 에 같은 딤드가 두 겹(72% + 72%) 깔려 까맣게 보이던 것 → ::before 한 겹만 */
+html body .cine-overlay[data-cine-overlay="runtime"]:not(dialog)[class][class],html body .cine-overlay:not([data-cine-overlay]):not(dialog)#qa338v[id]{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 dialog[data-box-under]::backdrop{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>`);
   const X = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';

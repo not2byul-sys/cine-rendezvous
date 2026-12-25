@@ -1738,7 +1738,10 @@ function placeCast(n, o) { skinTone(o, n.name); charLight.add(o); if (n.x > 100 
   o.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(o.getObjectByName('body') || o).max.y + .005 * n.scale;
   const rec = { name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name } }; NPCS.push(rec); if(Math.abs(x)<10.3)receiveWindowLight(o);
   if (seatA) loadOf('swap').then(() => { const q = sofaSeat(seatA, n.scale); if (!q) return; const dy = q.y - o.position.y; o.position.set(q.x, q.y, q.z); rec.pos.copy(o.position); rec.top += dy }) }
-fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
+/* 12/26 06:39 서인님: 눈동자 하얀 점 삭제(미리 만들어 둔 인물) */
+window.boxNoGlint = root => { const L = []; root.traverse(m => { const g = m.isMesh && m.geometry.parameters; if (g && g.radius === .009 && Math.abs(m.position.z - .461) < .01) L.push(m) }); L.forEach(m => m.parent.remove(m)) }; [8, 16, 30, 60].forEach(t => setTimeout(() => boxNoGlint(S), t * 1000));
+fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => { boxNoGlint(root);
+  /* 12/26 06:43 서인님: 마들렌 할머니는 찻잔 없이 일반 인물처럼 */ { const q = j.npcs.find(n => n.name === '마들렌 할머니'), m = q && root.getObjectByName(q.key); if (m) ['arm0', 'arm1'].forEach(n => { const a = m.getObjectByName(n); if (!a) return; a.rotation.set(-.35, 0, 0); a.children.filter(c => c.isGroup).forEach(c => a.remove(c)) }) }
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
   let cur = null; const wear = me => { const part = n => me.getObjectByName(n); if (cur) P.remove(cur); cur = me; me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); charLight.add(me); /* 조명 = 캐릭터 공통 토큰(char_light.js) */
     PC.visible = false; srgbMaps(me);
@@ -1750,7 +1753,7 @@ fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoa
   window.__cast = { me, n: NPCS.length }; loadDone.cast() }));
 /* ③-2 직원(12/24 00:56 서인님 「직원 배치 시작」): 매점 미스 모지 · 카페 미스 콜레트 · 매표소 미시즈 퍼재컬리 · 검표원 올드 톰(1관) · 맥스(2관) · 상영관 안내원 자닌. models/game/staff.json = export_staff.py 가 실제 게임에서 뽑은 모양.
    카운터 직원 = 표시점(anchors.json counter_*)의 staff 자리, 나머지 = 게임 자리를 지금 박스 배치로 환산(인물과 같은 식). 키는 인물과 같은 기준(1.40m) */
-fetch('models/game/staff.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
+fetch('models/game/staff.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => { boxNoGlint(root);
   const by = {}; root.children.slice().forEach(c => by[c.name] = c); const SC = j.staff[0].scale, COUNTER = { shop: 'counter_snack', cafe: 'counter_cafe', booth: 'counter_ticket' },
     AT = { shop: [.02, .29], cafe: [.73, .29], booth: [.06, .46] }; /* 12/24 07:21 서인님: 부스가 1.1배여도 직원은 커지기 전만큼 보이게 — 단상 .29m 위에 섬 */
   const STAGE = new THREE.MeshLambertMaterial({ color: 0x4a2a1c });

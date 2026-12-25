@@ -177,3 +177,8 @@
   W.qa421Tell = (g) => go(g, false);
   W.boxTalkLines = { TALK, OWN, PLACE, story, GIFT: () => QA18_GIFT };
 })();
+/* 12/26 06:43 · 06:44 서인님 「항상 떠 있지 말고 대화가 멈췄을 때만 · 대화 이어가기와 다음에 봐요는 항상 기본」: 말이 오가는 동안과 인물의 말을 읽을 시간 동안 선택지를 감추고, 멈추면 다시 보임 */
+(() => { const W = window, wait = setInterval(() => { if (typeof sayB !== 'function' || typeof actorMenuTick !== 'function') return; clearInterval(wait);
+  const s0 = sayB; sayB = function (c, t) { try { const s = ACTOR_SESSION; if (s && c === s.target) c.userData.boxSaid = performance.now() + Math.max(900, Math.min(3200, String(t).length * 55)); } catch (e) {} return s0.apply(this, arguments); };
+  document.head.insertAdjacentHTML('beforeend', '<style>#actorMenu.cine-npc-menu{transition:opacity .25s}#actorMenu.cine-npc-menu[data-talking]{opacity:0;visibility:hidden;pointer-events:none}</style>');
+  setInterval(() => { const m = document.getElementById('actorMenu'), s = ACTOR_SESSION, u = s && s.target && s.target.userData; if (!m || !u) return; m.toggleAttribute('data-talking', !!(u.qaMorePending || u.cineBusy || performance.now() < (u.boxSaid || 0))); }, 60); }, 300); })();

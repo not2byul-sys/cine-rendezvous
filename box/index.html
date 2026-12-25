@@ -1012,7 +1012,7 @@ function frame(dt) {
     if (D.g.userData.peek) D.g.userData.peek.visible = D.sec > .01; const a = D.sec * 1.45 * D.side; if (!two) { D.ls[0].rotation.y = a; if (D.ls[1]) D.ls[1].rotation.y = -a } if (D.slide) D.slide(D.sec, D.leaf) });
   if (TM.t >= 0) { TM.t += dt; const k = Math.min(1, TM.t / .6), e = 1 - Math.pow(1 - k, 3); TM.r1.scale.setScalar(.35 + e * .85); TM.r1.material.opacity = .95 * (1 - k); if (k >= 1) { TM.r1.visible = false; TM.t = -1 } }
   WELLS.forEach(w => { const on = Math.abs(pos.y - w.y) < 1.5; w.parts.forEach(m => m.visible = on); w.cap.visible = !on });
-  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam(); window.boxTable && boxTable.frame() /* 카페 테이블 가까이 보기(table_time.js) */ }
+  if (!SIT) P.position.set(pos.x, pos.y, pos.z); meAnim(dt); updCam(); phoneBooth.cam(); window.boxTable && boxTable.frame(); window.boxPov && boxPov.frame() /* 카페 테이블 가까이 보기(table_time.js) */ }
 
 /* ---------- 누르기: 바닥 · 문 = 걷기 · 물건 = 메뉴(크기 확인 · 이동 · 삭제) ---------- */
 const rc = new THREE.Raycaster(), mv = new THREE.Vector2(); let drag = null, moved = 0;
@@ -1030,7 +1030,7 @@ addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; retur
 R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
-function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); if (window.boxTable && boxTable.tap(rc)) return; if (window.boxTrayTap && boxTrayTap(rc)) return; /* 매점 · 카페 쟁반의 메뉴(game_flow.js) */ let h = seen(rc.intersectObjects(pickables(), false))[0];
+function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); if (window.boxPov && boxPov.tap(rc)) return; if (window.boxTable && boxTable.tap(rc)) return; if (window.boxTrayTap && boxTrayTap(rc)) return; /* 매점 · 카페 쟁반의 메뉴(game_flow.js) */ let h = seen(rc.intersectObjects(pickables(), false))[0];
   /* 문 구멍 자리를 누르면 문을 누른 것으로 침(책장 · 유리 · 비켜난 문짝 포함). 열린 두 방 사이 문은 건너편 바닥을 누를 수 있게 제외 */
   for (const D of DOORS) { const d = D.d; if (/^hall/.test(d.rooms[0]) || Math.abs(pos.y - D.y0) > 1 || (!d.portal && D.sec > .5)) continue; const o = rc.ray.origin, v = rc.ray.direction, X = d.axis === 'x', t = (d.at - (X ? o.x : o.z)) / (X ? v.x : v.z); if (!(t > 0) || t > 16 || (h && h.distance < t - .5)) continue; const q = o.clone().addScaledVector(v, t); if (Math.abs((X ? q.z : q.x) - d.c) < d.w / 2 && q.y > D.y0 && q.y < D.y0 + d.h) { h = { object: D.ls[0].children[0], point: q, distance: t }; break } }
   if (!h) return;
@@ -1911,7 +1911,8 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <script src="game_start.js"></script>
 <script src="snack_3d.js"></script>
 <script src="snack_menu.js"></script>
-<script src="npc_talk.js"></script><script src="game_flow.js"></script><script src="table_time.js"></script><script src="rig.js"></script><script src="film_ui.js"></script><script src="overlay.js"></script>
+<script src="npc_talk.js"></script><script src="game_flow.js"></script><script src="table_time.js"></script>
+<script src="pov.js"></script><script src="rig.js"></script><script src="film_ui.js"></script><script src="overlay.js"></script>
 <script src="npc_extra.js"></script>
 <script src="game_quest.js"></script>
 <script src="../ui545/nameplate-dom.js"></script>

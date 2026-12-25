@@ -1568,6 +1568,7 @@ function alignLobbyTreads(root){
     const f = new THREE.Mesh(new THREE.BoxGeometry(st.x1 + .15 - st.x0, .11, .13), m || new THREE.MeshLambertMaterial({ color: 0x4a2c1c })); { const u = f.geometry.attributes.uv, q = f.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, .3 + q.getZ(i) * .4, q.getX(i) / 1.7) } f.position.set((st.x0 + st.x1 + .15) / 2, 4.443, 1.775); f.userData.deco = true; f.raycast = () => {}; S.add(f); return wallHandrail(g) }).then(g => lowerRail(g, /^static_stair_rail/, z => z > 5.8 ? .26 : z < 2.13 ? 4.2 : .26 + (5.82 - z) * 1.059) || trimStair(g)).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
 /* 살롱: 3D 가 없는 물건은 코드로 대강(salon_deco.js) */
 { const deco = boxSalonDeco({ tag, clearBox, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); ITEMS.forEach(deco);
+  /* 12/26 07:33 서인님: 로비 소파 앞 대리석 탁자에도 설탕통 */ ITEMS.forEach(it => { if (it.p.kind !== 'table_coffee' || it.p.room !== 'lobby' || !it.swap) return; const bowl = lobbyPieces('sugar'); bowl.position.set(.12, it.c.h + .003, 0); it.swap.add(bowl); });
   /* 12/26 살롱 v8 3D(salon_v8.js) */ boxSalonV8({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()), turntable: deco.turntable }).then(loadDone.salonv8) }
 /* 12/24 11:03 서인님이 준 문 그림: 2층 → 3층 양문, 계단 옆 기록실(검은 문), 책장 뒤 지하로 내려가는 나무문. 문짝 · 문틀을 그 그림으로 */
 { const TL = new THREE.TextureLoader(), T = n => { const t = TL.load(n.startsWith('data:') ? n : `models/tex/${n}.webp`); t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t }, mk = (n, k = .2) => { const map = T(n); return new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: k }) }, edge = new THREE.MeshLambertMaterial({ color: 0x3a2115 });
@@ -1649,7 +1650,7 @@ fetch('models/game/halls.json').then(r => r.json()).then(j => { const all = RAW.
         else if (in_(Math.abs(X), .3, .75) && c.y < 1 && c.z < -.5 && s.x < 1.2) about(o, cx, f, -6.7); /* 통로 표시등 */
         else if (s.z > 14 && s.y < .1 && s.x < 2) o.visible = false; /* 12/24 22:34 서인님 「중간 레드카펫 삭제」 */
         else if (Math.abs(X) > 6.5 && in_(c.y, 2, 3.6) && (o.isSprite || (o.type === 'Group' && s.y > 2))) o.userData.wallLamp = 1; /* 12/24 19:07: 벽등은 기존 크기 */
-        else if (Math.abs(X) > 7 && in_(c.y, 3, 3.4) && o.type === 'Group') about(o, cx + side, c.y, c.z); /* 액자 */
+        else if (Math.abs(X) > 7 && in_(c.y, 3, 3.4) && o.type === 'Group') room.remove(o); /* 12/26 07:37 서인님 「상영관의 좌우 액자는 삭제」 */
         else if (c.y > 9.7 && s.x < 1 && s.z < 1) about(o, c.x, c.y + s.y / 2, c.z) }) }
     let fm; get(id + '_floor').traverse(o => { if (o.isMesh) fm = o.material }); (groups.floor || []).filter(m => m.userData.info.room === id).forEach(m => { m.material = fm; m.children[0].visible = false });
     ['wall', 'ceiling'].forEach(k => (groups[k] || []).filter(m => m.userData.info.room === id).forEach(m => { m.material = clearBox(); m.children.forEach(c => c.visible = false) }));

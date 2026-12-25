@@ -1,0 +1,32 @@
+/* 12/26 04:35 서인님 승인: 살롱 v8(PR #66 · 피클) 3D 9종 중 8종과 그림 3장을 연결. 자리 · 충돌 · 앉기는 원래 상자 그대로, 보이는 모양만 교체.
+   원본은 models/salon_v8/glb, 게임은 가볍게 줄인 models/salon_v8/web 을 씀(면 수 · 그림 용량). 책상 의자(desk-chair)는 책상 3D 가 오면 함께 놓음.
+   3D 를 읽기 전 · 못 읽었을 때는 salon_deco.js 의 코드 모양이 그대로 보임 */
+window.boxSalonV8 = ({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, shadeRoom, aniso, turntable }) => {
+  const PI = Math.PI, T = THREE, N = i => +(i.p.id.match(/\d+$/) || [0])[0];
+  /* n = 자리 번호별로 고르는 모형. turn = 앞을 상자 앞(-Z)으로. fill = 상자 크기에 맞춤(위에 놓인 물건이 뜨지 않게) · two = 나란히 2개 */
+  const PICK = i => { const k = i.p.kind, n = N(i);
+    if (k === 'sofa_chester3') return { f: 'cognac-sofa', turn: PI };
+    if (k === 'sofa_chester1') return { f: 'cognac-armchair', turn: PI };
+    if (k === 'chair_lounge') return { f: /^(287|288|299)$/.test(n) ? 'sage-armchair' : 'cognac-armchair', turn: PI };
+    if (k === 'table_coffee') return { f: 'oval-coffee-table', turn: 0, fill: 1 };
+    if (k === 'table_oval') return { f: 'oval-coffee-table', turn: PI / 2, fill: 1 };
+    if (k === 'bookcase') return { f: 'open-bookcase', turn: PI, two: 1 };
+    if (k === 'magazine_rack') return { f: 'magazine-rack', turn: PI };
+    if (k === 'record_player') return { f: 'lp-display', turn: PI, top: 1 };
+    if (k === 'chandelier_salon' || k === 'pendant_big') return { f: 'drum-chandelier', turn: 0, ceil: 1 };
+    return null; };
+  const got = {}, load = f => got[f] || (got[f] = loadGlb('box/models/salon_v8/web/' + f).then(o => { if (f === 'drum-chandelier') o.traverse(m => { if (m.isMesh) { const k = m.material; k.emissive.setRGB(.78, .68, .5); k.emissiveMap = k.map; k.shininess = 60; k.userData.lamp = 1; } }); return o; }));
+  const put = (it, d, src) => { const c = it.c, g = new T.Group();
+    if (d.two) for (const s of [-1, 1]) { const { fix, size } = fitGLB(src.clone(), { w: c.w / 2, h: 0, d: 0, rotY: d.turn }); fix.position.set(s * c.w / 4, -c.h / 2, c.d / 2 - size.z / 2); g.add(fix); }
+    else if (d.ceil) { const w = 1.5, { fix, size } = fitGLB(src.clone(), { w, h: 0, d: 0, rotY: 0 }), top = 3.9 - it.m.position.y; fix.position.y = top - size.y; g.add(fix); lampGlow.ball(g, 3.1, 0, top - size.y * .55, 0); }
+    else { const { fix, size } = fitGLB(src.clone(), { w: c.w, h: c.h, d: c.d, rotY: d.turn }); const o = new T.Group(); o.add(fix); if (d.fill) o.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); o.position.y = -c.h / 2; g.add(o); if (d.top) { const t = turntable(); t.position.set(-c.w * .2, size.y - c.h / 2, 0); g.add(t); } }
+    if (it.swap) it.m.remove(it.swap); tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.v8 = 1; it.m.material = clearBox(); if (it.m.children[0] && !it.m.children[0].isGroup) it.m.children[0].visible = false; };
+  const L = ITEMS.filter(i => i.p.room === 'salon').map(i => [i, PICK(i)]).filter(q => q[1]), tex = f => new Promise((ok, no) => new T.TextureLoader().load('models/salon_v8/textures/' + f + '.webp', t => { t.anisotropy = aniso; ok(t); }, undefined, no));
+  /* 그림은 흰 바탕을 뺀 안쪽만 잘라 씀(px, 768×1024) */
+  const cut = (geo, [x0, y0, x1, y1]) => { const u = geo.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (x0 + (x1 - x0) * u.getX(i)) / 768, 1 - (y1 + (y0 - y1) * u.getY(i)) / 1024); return geo; };
+  const lam = (map, k) => new T.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: k });
+  const rug = tex('persian-rug').then(t => { const it = ITEMS.find(i => i.p.kind === 'rug' && i.p.room === 'salon'); if (!it) return; const g = new T.Group(), m = new T.Mesh(cut(new T.PlaneGeometry(it.c.w, it.c.d), [24, 24, 745, 1001]), lam(t, .12)); m.rotation.x = -PI / 2; m.position.y = -it.c.h / 2 + .016; g.add(m); if (it.swap) it.m.remove(it.swap); tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.v8 = 1; });
+  /* 백바 선반: 왼쪽 벽, LP 진열장 위 */
+  const bar = tex('backbar-shelf').then(t => { const it = ITEMS.find(i => i.p.kind === 'record_player' && i.p.room === 'salon'); if (!it) return; const h = 1.9, w = h * 462 / 814, d = .2, brass = new T.MeshPhongMaterial({ color: 0xa9834a, specular: 0x8a6a40, shininess: 50 }), g = new T.Group(), o = new T.Mesh(new T.BoxGeometry(w, h, d), brass), f = new T.Mesh(cut(new T.PlaneGeometry(w, h), [155, 110, 613, 920]), lam(t, .22)); f.rotation.y = PI; f.position.z = -d / 2 - .002; g.add(o, f); g.position.set(0, 1.2 + h / 2 - it.m.position.y, it.c.d / 2 - d / 2 + .02); g.userData.deco = true; return () => { tag(g, it.m.userData.info, it.m); it.m.add(g); }; });
+  return Promise.all([rug, bar.then(f => f && f()), ...L.map(([it, d]) => load(d.f).then(src => put(it, d, src)).catch(e => console.error('salon_v8', d.f, e)))].map(p => p.catch(e => console.error('salon_v8', e))));
+};

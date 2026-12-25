@@ -58,6 +58,7 @@ window.qa340Run=(box,done)=>{const bar=box.querySelector('.b i'),n=box.querySele
 <script src="salon_deco.js"></script>
 <script src="member_modal.js"></script>
 <script src="raw_rooms.js"></script>
+<script src="char_light.js"></script>
 <script>
 /* 12/22 서인님 B안 — /box/ 새로 작성
    원본: world/rooms.json(방 · 문 구멍 · 계단 · 순간이동) · world/catalog.json(물건 종류 · 실제 치수) · world/placements.json(단일 배치 목록) · world/anchors.json(표시점)
@@ -681,15 +682,15 @@ function roomShade(material,lo,hi){ /* 로비가 아닌 방 · 면에 같은 음
   sh.fragmentShader='varying vec3 shadePos;'+roomAO+sh.fragmentShader.replace('#include <tonemapping_fragment>',`gl_FragColor.rgb*=${call};\n#include <tonemapping_fragment>`)};
  return material
 }
-function foyerLighting(material, floor, receiver=false){
- material.customProgramCacheKey=()=>receiver?'foyer-receiver-v3':floor?'foyer-ground-v4':'foyer-walls-v2';
+function foyerLighting(material, floor, receiver=false, charLamp=null){
+ material.customProgramCacheKey=()=>charLamp?'foyer-char-v1':receiver?'foyer-receiver-v3':floor?'foyer-ground-v4':'foyer-walls-v2';
  material.onBeforeCompile=shader=>{
-  shader.uniforms.foyerDay=foyerDay;shader.uniforms.foyerOpen=foyerOpen;shader.uniforms.foyerNight=foyerNight;shader.uniforms.foyerLamp=foyerLamp;
-  shader.vertexShader='varying vec3 foyerPos;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n foyerPos=(modelMatrix*vec4(transformed,1.)).xyz;');
+  shader.uniforms.foyerDay=foyerDay;shader.uniforms.foyerOpen=foyerOpen;shader.uniforms.foyerNight=foyerNight;shader.uniforms.foyerLamp=foyerLamp;if(charLamp)shader.uniforms.charLamp=charLamp;
+  shader.vertexShader='varying vec3 foyerPos;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n #ifdef USE_INSTANCING\n foyerPos=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n #else\n foyerPos=(modelMatrix*vec4(transformed,1.)).xyz;\n #endif\n');
   if(receiver)shader.vertexShader='varying vec3 foyerN;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n foyerN=normalMatrix*normal;');
   shader.fragmentShader=`
    varying vec3 foyerPos;
-   ${receiver?'varying vec3 foyerN;':''}
+   ${receiver?'varying vec3 foyerN;':''}${charLamp?'uniform float charLamp;':''}
    uniform float foyerDay,foyerOpen;
    float band(float x,float a,float b,float blur){
     return smoothstep(a-blur,a+blur,x)*(1.-smoothstep(b-blur,b+blur,x));
@@ -734,7 +735,7 @@ function foyerLighting(material, floor, receiver=false){
     outgoingLight*=.93-.21*corners-.27*soffit-.13*smoothstep(7.2,9.,foyerPos.y)+.10*windowLight*lightStrength;
     outgoingLight*=foyerAO(foyerPos);
    `}
-   if(foyerNight>.01)outgoingLight+=diffuseColor.rgb*${floor&&!receiver?'(foyerPos.y<.5?floorLight(foyerPos):lampSum(foyerPos))':'lampSum(foyerPos)*'+(receiver?'.62':'1.')};
+   if(foyerNight>.01)outgoingLight+=diffuseColor.rgb*${floor&&!receiver?'(foyerPos.y<.5?floorLight(foyerPos):lampSum(foyerPos))':'lampSum(foyerPos)*'+(charLamp?'charLamp':receiver?'.62':'1.')};
    gl_FragColor.rgb=outgoingLight;}
    #include <tonemapping_fragment>
   `);
@@ -747,6 +748,16 @@ function ceilWash(m){m.customProgramCacheKey=()=>'ceil-wash';m.onBeforeCompile=s
 
 const windowReceivers=new WeakSet();
 window.boxReceive=r=>receiveWindowLight(r);
+window.boxCharReceive=m=>{if(windowReceivers.has(m))return;windowReceivers.add(m);foyerLighting(m,true,true,charLight.lamp);m.needsUpdate=true}; /* 캐릭터 = char_light.js 의 lamp 값으로 받음 */
+/* 12/25 14:59 서인님 「모든 오브제는 전등 · 창문빛을 받게」: 로비 · 2층의 물건 전부. 스스로 빛나는 갓 · 전구 · 빛무리 · 유리는 제외. OBJ_LIGHT = 오브제 공통 토큰(lamp = 전등 빛을 받는 정도, print = 그림 밝기 그대로인 재질(카운터 음식 · 간판)이 받는 정도) */
+window.OBJ_LIGHT={lamp:.62,print:.2};
+const objLamp={value:OBJ_LIGHT.lamp},objPrint={value:OBJ_LIGHT.print};
+function objectLight(root,lamp){root&&root.traverse(o=>{if(!o.isMesh||!o.material)return;for(const m of [].concat(o.material)){
+ if(!m||windowReceivers.has(m)||m.userData.lamp||m.userData.isRaw||m.userData.cl||m.visible===false||m.blending===THREE.AdditiveBlending||m.transparent||m.isShaderMaterial)continue;
+ const basic=m.isMeshBasicMaterial;if(!basic&&!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial))continue;
+ if(basic&&!m.map||m.emissive&&Math.max(m.emissive.r,m.emissive.g,m.emissive.b)*(m.emissiveIntensity||0)>.9)continue; /* 전구 */
+ const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')?m.onBeforeCompile:null,key=own&&Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():own?m.uuid:'';if(/foyer/.test(key))continue;
+ windowReceivers.add(m);foyerLighting(m,true,true,basic||lamp?objPrint:objLamp);const f=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{own&&own.call(m,sh,r);f(sh)};m.customProgramCacheKey=()=>'foyer-obj-v1'+key;m.needsUpdate=true}})}
 function receiveWindowLight(root){
  root.traverse(o=>{
   if(!o.isMesh||o.isInstancedMesh)return;
@@ -971,8 +982,8 @@ const clk = new THREE.Clock(), TM = { t: -1 };
 const tapMark = p => { TM.r1.position.set(p.x, p.y + .035, p.z); TM.r1.visible = true; TM.t = 0; TM.r1.scale.setScalar(.35); TM.r1.material.opacity = .95 };
 /* 밤 정도: 하늘 밝기(DAYF)로. 로비 · 2층 · 살롱에서만, 나머지 방은 그대로 */
 const NIGHT_EXP = .5; let nightK = 0; { const seen = new WeakSet(), glow = () => S.traverse(o => { if (!o.material || (!o.isMesh && !o.isSprite && !o.isPoints)) return; [].concat(o.material).forEach(m => { if (!m || seen.has(m)) return; if (m.userData.dim) return; if (m.isSpriteMaterial || m.isMeshBasicMaterial || m.isPointsMaterial || m.isLineBasicMaterial || m.userData.lamp) { seen.add(m); if (m.toneMapped) { m.toneMapped = false; m.needsUpdate = true } } }) }); /* 12/25 01:37 서인님 「모든 아이템을 매점 · 카페 오브제처럼 자체 발광하게」: 물건 · 인물 · 쟁반 · 손에 든 간식은 밤에도 어두워지지 않음(낮 밝기 그대로). 벽 · 바닥 · 천장과, 조명의 발광체가 아닌 부분(황동 · 기둥)은 밤 밝기를 따라감 */
-  const DARK = /^(chandelier|pendant|wall_lamp|picture_light|floor_lamp|table_lamp|rug|rail|entrance|window|door_|stair|ceiling)/, br = new WeakSet(), bright = root => root && root.traverse(o => { if (o.material && !(o.isMesh && o.userData.shade)) [].concat(o.material).forEach(m => { if (!m || br.has(m) || m.userData.isRaw) return; br.add(m); if (m.toneMapped) { m.toneMapped = false; m.needsUpdate = true } }) });
-  window.boxBright = bright; const items = () => { ITEMS.forEach(i => { if (!DARK.test(i.p.kind)) [i.swap, i.ext, i.m].forEach(bright) }); NPCS.forEach(n => bright(n.obj)); bright(window.__treeDisp) };
+  const DARK = /^(rail|window|door_|stair|ceiling)/ /* 12/25 15:00 서인님 「밤 밝기는 모두 밝기 유지」: 조명 기구 · 러그 · 정문도 유지. 벽 · 바닥 · 천장 · 계단 · 난간만 밤에 어두워짐 */, br = new WeakSet(), bright = root => root && root.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (!m || br.has(m) || m.userData.isRaw || /foyer-walls|room-shade/.test(Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : '')) return; br.add(m); if (m.toneMapped) { m.toneMapped = false; m.needsUpdate = true } }) });
+  window.boxBright = bright; const items = () => { ITEMS.forEach(i => { if (!DARK.test(i.p.kind)) [i.swap, i.ext, i.m].forEach(bright) }); NPCS.forEach(n => bright(n.obj)); bright(window.__treeDisp); const ex = ['Rendezvous', 'wreath', 'shop_display', 'box-tray-shop', 'box-tray-cafe'].map(n => S.getObjectByName(n)); ex.forEach(bright); [window.__treeDisp, ...ex].forEach(q => objectLight(q)); ITEMS.forEach(i => { if (/^(lobby|balcony)$/.test(i.p.room) && !DARK.test(i.p.kind)) [i.swap, i.ext, i.m].forEach(q => objectLight(q, /^(chandelier|wall_lamp|picture_light|floor_lamp|table_lamp)/.test(i.p.kind))) }) }; /* 조명 기구의 황동은 바로 옆 전구 때문에 하얗게 날아가지 않게 약하게(print 값) 받음 */
   [3, 6, 10, 18, 32, 62].forEach(t => setTimeout(() => { glow(); items() }, t * 1000)); setInterval(() => { if (nightK > 0) { glow(); items() } }, 20000); setInterval(() => bright(P), 400) }
 function nightFrame(dt) { const r = roomAt(pos.x, pos.y + .1, pos.z), on = !r || /^(lobby|balcony|salon)$/.test(r.id), t = on ? 1 - THREE.MathUtils.smoothstep(parisExterior.daylight, .28, .62) : 0; nightK += (t - nightK) * (Math.abs(t - nightK) < .002 || !on ? 1 : Math.min(1, dt * 1.5)); foyerNight.value = on ? .2 + .8 * nightK : 0; /* 낮에도 켜져 있어 은은하게 */ R.toneMappingExposure = 1 + (NIGHT_EXP - 1) * nightK; lampGlow.night(nightK) }
 function frame(dt) {
@@ -1677,7 +1688,7 @@ const SKIN = {}; ['뤼시앵', '엘로디', '클로에', '이베트', '쥘리에
 const SKINSET = new Set(['ddbda1', 'd1b499', 'c2a68d', '826f5e', 'fedab9', 'f1cfaf', 'dfbfa2', '96806c', 'edd1c3', 'e2c7ba', 'd2b9ad', '918078', 'cfa987', 'eec29b']);
 const skinTone = (o, name) => { const to = SKIN[name]; if (!to) return; const hx = c => c.clone().convertLinearToSRGB().getHexString(), T = new THREE.Color('#' + to), done = new Map(); let base = null; const L = []; o.traverse(m => { if (m.isMesh && m.material && !Array.isArray(m.material) && m.material.color && !m.material.map && SKINSET.has(hx(m.material.color))) { L.push(m); if (!base && /^(ddbda1|fedab9|edd1c3)$/.test(hx(m.material.color))) base = m.material.color.clone().convertLinearToSRGB(); } }); if (!base) return;
   L.forEach(m => { let x = done.get(m.material); if (!x) { x = m.material.clone(); const c0 = x.color.clone(), c = c0.clone().convertLinearToSRGB(); c.setRGB(c.r * T.r / base.r, c.g * T.g / base.g, c.b * T.b / base.b).convertSRGBToLinear(); if (x.emissive) x.emissive.setRGB(x.emissive.r * c.r / (c0.r || 1), x.emissive.g * c.g / (c0.g || 1), x.emissive.b * c.b / (c0.b || 1)); x.color.copy(c); done.set(m.material, x); } m.material = x; }) };
-function placeCast(n, o) { skinTone(o, n.name); if (n.x > 100 && n.x < 400) n = { ...n, scale: n.scale * HALL_SMALL }; let [x, z] = boxXZ(n), seatA = null; const floor = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); let y = floor, face = n.ry;
+function placeCast(n, o) { skinTone(o, n.name); charLight.add(o); if (n.x > 100 && n.x < 400) n = { ...n, scale: n.scale * HALL_SMALL }; let [x, z] = boxXZ(n), seatA = null; const floor = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); let y = floor, face = n.ry;
   if (n.sit) { const a = ANCH.find(a => a.base.startsWith('seat_') && !TAKEN.has(a.name) && a.of.p.id === CAST_SEAT[n.name]) || ANCH.filter(a => a.base.startsWith('seat_') && !TAKEN.has(a.name) && Math.abs(roomOf(a.of.p).floor - floor) < .5 && Math.hypot(a.x - x, a.z - z) < 4).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0];
     if (a) { TAKEN.add(a.name); x = a.x; z = a.z; y = Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * n.scale); face = a.face + Math.PI; seatA = a } else { console.warn('앉을 자리 없음', n.name); return } }
   else { [x, z] = standFree(x, floor, z); COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: floor, y1: floor + CH, rot: 0, npc: 1, id: n.key }) }
@@ -1687,8 +1698,8 @@ function placeCast(n, o) { skinTone(o, n.name); if (n.x > 100 && n.x < 400) n = 
   if (seatA) loadOf('swap').then(() => { const q = sofaSeat(seatA, n.scale); if (!q) return; const dy = q.y - o.position.y; o.position.set(q.x, q.y, q.z); rec.pos.copy(o.position); rec.top += dy }) }
 fetch('models/game/cast.json').then(r => r.json()).then(j => new THREE.ObjectLoader().parse(j.object, root => {
   const by = {}; root.children.slice().forEach(c => by[c.name] = c);
-  let cur = null; const wear = me => { const part = n => me.getObjectByName(n); if (cur) P.remove(cur); cur = me; me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); receiveWindowLight(me); { const done = new Set(); /* 유저 조명 = NPC 규칙(표면 ×1.15, 자체 발광 = 표면색 × 따뜻한 .12) */
-    me.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(x => { if (!x.emissive || done.has(x)) return; done.add(x); x.userData.own = [x.color.clone(), x.emissive.clone()]; x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .24, x.color.g * .2, x.color.b * .155) }) }) } PC.visible = false; srgbMaps(me);
+  let cur = null; const wear = me => { const part = n => me.getObjectByName(n); if (cur) P.remove(cur); cur = me; me.scale.setScalar(j.player.scale); me.position.set(0, -j.player.foot, 0); me.rotation.set(0, 0, 0); me.traverse(m => { if (m.isMesh) m.userData.isChar = 1 }); P.add(me); charLight.add(me); /* 조명 = 캐릭터 공통 토큰(char_light.js) */
+    PC.visible = false; srgbMaps(me);
   ME = { o: me, s0: j.player.scale, foot0: j.player.foot, k: 1, s: j.player.scale, foot: j.player.foot, legs: [part('leg0'), part('leg1')], arms: [part('arm0'), part('arm1')], seated: part('seated'), stride: 0, blend: 0, last: pos.clone() } };
     const me = by.me; wear(me); try { parisExterior.cast(me) } catch(e) { console.warn('Paris pedestrians',e) } window.boxSetMe = (g, u) => { u.legs.forEach((l, k) => l.name = 'leg' + k); u.arms.forEach((a, k) => a.name = 'arm' + k); wear(g); if (window.__cast) __cast.me = g }; window.boxMeReady && boxMeReady();
   j.npcs.forEach(n => placeCast(n, by[n.key]));
@@ -1714,7 +1725,7 @@ fetch('models/game/staff.json').then(r => r.json()).then(j => new THREE.ObjectLo
   j.staff.forEach(n => { const o = by[n.key]; let x, z, y, face = n.ry; const SK = SC * (n.x > 100 ? HALL_SMALL : 1);
     if (COUNTER[n.key]) { const a = anchorByName(COUNTER[n.key]), k = a && ANC.kinds[a.of.p.kind].find(q => q.id === a.base); if (!k) return; const r = a.of.p.rot || 0, c = Math.cos(r), i = Math.sin(r), q = [k.staff[0] - AT[n.key][0], k.staff[1] + AT[n.key][1], k.staff[2]]; x = a.of.p.x + q[0] * c + q[2] * i; z = a.of.p.z - q[0] * i + q[2] * c; y = roomOf(a.of.p).floor + q[1]; face = r + PI }
     else { [x, z] = boxXZ(n); let f = n.x > 100 ? 0 : (n.lvl ? 4.5 : 0); if (n.x > 100) y = f + .45 * .875; /* 무대 왼쪽 끝 */ else { if (/^hall\d$/.test(n.key)) { const h = +n.key[4], up = h > 2, dr = W.doors.find(d => d.id === (up ? 'door_balcony_' : 'door_lobby_') + n.key); x = dr.c - 1.78; z = dr.at + 1.25; f = up ? 4.5 : 0; face = 0 } /* 12/25 05:07: 관마다 자기 문 왼쪽(포스터 · 문을 가리지 않는 자리) */ [x, z] = standFree(x, f, z); y = f; COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: f, y1: f + CH, rot: 0, npc: 1, id: 'staff_' + n.key }) } }
-    skinTone(o, n.name); uniform(o); if (n.key === 'shop' || n.key === 'cafe') { const h = AT[n.key][1], st = new THREE.Mesh(new THREE.BoxGeometry(.95, h, .6), STAGE); st.position.set(x, y - h / 2, z); st.rotation.y = face; st.userData.deco = true; S.add(st); o.userData.stage = st } /* 카운터 안쪽 단상 */
+    skinTone(o, n.name); uniform(o); charLight.add(o); if (n.key === 'shop' || n.key === 'cafe') { const h = AT[n.key][1], st = new THREE.Mesh(new THREE.BoxGeometry(.95, h, .6), STAGE); st.position.set(x, y - h / 2, z); st.rotation.y = face; st.userData.deco = true; S.add(st); o.userData.stage = st } /* 카운터 안쪽 단상 */
     o.scale.setScalar(SK); o.position.set(x, y, z); o.rotation.set(0, face, 0); o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o); o.updateMatrixWorld(true);
     /* 게임 코드가 직원을 알아보게(인사말 · 「주문하기」 메뉴 · 직원 말풍선): 게임과 같은 표시만 달아 둠 */
     const u = o.userData; try { if (n.key === 'shop' || n.key === 'cafe') { u.counterStaff = true; VSTAFF[n.key] = o } else if (n.key === 'booth') { u.counterStaff = true; u.boothStaff = 1; window.BOOTHST = o } else if (/^hall\d$/.test(n.key)) { u.staff = true; u.ticketHall = +n.key[4]; STAFF[u.ticketHall] = o /* 관마다 한 명(game_flow.js TEAM) */ } else if (/^ouv\d$/.test(n.key)) { const id = +n.key[3]; u.arms = [o.getObjectByName('arm0'), o.getObjectByName('arm1')]; u.legs = [o.getObjectByName('leg0'), o.getObjectByName('leg1')]; (window.QA230OUV = window.QA230OUV || {})[id] = { u: o, hx: x, hz: z, hy: y, base: -HRZ, cx: HCX[id], busy: false } /* 게임 상영관 안내원 자리(game_parts 의 안내원 부르기가 읽음). 걷는 높이 = 박스 바닥 0 */ } } catch (e) {}

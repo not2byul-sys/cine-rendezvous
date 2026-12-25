@@ -18,7 +18,7 @@
   const make = name => { const g = W.boxMakeNpc(name), u = g.userData, arms = u.arms || [], legs = u.legs || [], seated = u.seatedLegs, seen = new Map(); g.children.slice().forEach(c => { if (c.isSprite || c.name === 'avatar-tag' || (c.userData && c.userData.giftAvatar)) g.remove(c); });
     const drop = []; g.traverse(o => { if (o.isSprite || o.isLight || (o.isMesh && [].concat(o.material).every(m => !m.visible || (m.transparent && m.opacity < .02)))) drop.push(o); }); drop.forEach(o => o.parent && o.parent.remove(o));
     g.traverse(o => { if (!o.material) return; const f = m => { let x = seen.get(m); if (!x) { x = m.clone(); ['color', 'emissive', 'specular'].forEach(k => x[k] && x[k].convertSRGBToLinear()); seen.set(m, x); } return x; }; o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); });
-    B().cast.skinTone(g, name); /* 색을 바꾼 뒤에 밝기를 올림 */ { const up = new Set(); g.traverse(o => [].concat(o.material || []).forEach(x => { if (up.has(x) || !x.emissive || !x.color) return; up.add(x); x.color.multiplyScalar(1.15); x.emissive.setRGB(x.color.r * .24, x.color.g * .2, x.color.b * .155); })); }
+    B().cast.skinTone(g, name); W.charLight.add(g); /* 조명 = 캐릭터 공통 토큰(char_light.js) */
     g.traverse(o => { if (o !== g) o.userData = {}; }); g.children[0].name = 'body'; legs.forEach((l, i) => { l.name = 'leg' + i; }); arms.forEach((a, i) => { a.name = 'arm' + i; }); if (seated) { sitLegPose(u, 1); seated.name = 'seated'; seated.visible = false; } g.userData = { made: 1 }; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0);
      return { g, body: g.children[0], arms, legs, seated }; };
   const topOf = (o, k) => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o.getObjectByName('body') || o).max.y + .005 * k; };

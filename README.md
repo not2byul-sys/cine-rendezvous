@@ -5,3 +5,4 @@ POV 시점 플레이 검수와 배치 편집을 한 화면에서 합니다. 게�
 - 목록: 테스트 버전의 `box/pov_list.json`
 - 실행: 테스트 버전의 `box/pov_check.js` (`?admin=1`일 때만 동작)
 - 배치 「일괄 적용」: 바뀐 자리만 담은 GitHub 이슈 `[배치 적용]`을 엽니다.
+- 소리 · 이미지 탭: 자리 목록은 테스트 버전의 `box/media_slots.json`. 고른 파일은 이 브라우저에만 보관되고 「적용할 파일 받기」로 zip을 만듭니다. 적용은 게임 브랜치에서 `python3 -I box/apply_media.py <zip>`.

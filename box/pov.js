@@ -41,7 +41,7 @@
   const TRASH = [['news'], ['letter'], ['receipt'], ['butt'], ['butt'], ['metro'], ['pack'], ['chest']]; /* 신문 · 영수증 · 담배꽁초 · 지하철표 · 담뱃갑 · 군밤 봉투 */
 
   /* ── 가까이 보기 틀 ── */
-  let P = null; const box = it => new THREE.Box3().setFromObject(it.swap || it.m), KIND = k => /^(poster|poster_big|poster_frame|poster_land|gallery)$/.test(k) ? 'poster' : /^(bookcase|bookstand|magazine_wall|magazine_rack|magazine_stand|bookcase_club)$/.test(k) ? 'shelf' : k === 'window_front' ? 'window' : /^trash_bin/.test(k) ? 'trash' : k === 'bar_cafe' ? 'dome' : k === 'desk_writing' ? 'desk' : /^record_(player|club)$/.test(k) ? 'record' : null;
+  let P = null; const box = it => new THREE.Box3().setFromObject(it.swap || it.m), KIND = k => /^(poster|poster_big|poster_frame|poster_land|gallery|art_square)$/.test(k) ? 'poster' : /^(bookcase|bookstand|magazine_wall|magazine_rack|magazine_stand|bookcase_club)$/.test(k) ? 'shelf' : k === 'window_front' ? 'window' : /^trash_bin/.test(k) ? 'trash' : k === 'bar_cafe' ? 'dome' : k === 'desk_writing' ? 'desk' : /^record_(player|club)$/.test(k) ? 'record' : null;
   const nor = (b, p) => { const s = b.getSize(V3(0, 0, 0)), c = b.getCenter(V3(0, 0, 0)); return s.x < s.z ? V3(Math.sign(p.x - c.x) || 1, 0, 0) : V3(0, 0, Math.sign(p.z - c.z) || 1); };
   const fit = (h, w, fov) => Math.max(h, w / (innerWidth / innerHeight)) / 2 / Math.tan(fov * Math.PI / 360);
   const open = (type, it, pt) => { if (P || X().isFading()) return; const b = box(it), c = b.getCenter(V3(0, 0, 0)), s = b.getSize(V3(0, 0, 0)), me = X().pos, n = nor(b, me), q = P = { type, it, t0: now(), out: 0, g: new THREE.Group(), fov: port() ? 54 : 44, n, seen: new Set(), hold: null, c, s };

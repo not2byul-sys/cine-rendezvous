@@ -10,7 +10,7 @@
   /* 창 안의 미리보기 · 얼굴 그림은 게임과 같은 색 계산으로, 회색 공간에 서 있는 캐릭터는 회색 공간의 색 계산으로 만든다 */
   const swap = (raw, f) => { const was = THREE.__gameColor, keep = { ...PATC }; if (raw === !!was) return f(); THREE.__gameColor = raw; for (const k in PATC) delete PATC[k]; Object.assign(PATC, swap[raw] || {}); try { return f(); } finally { swap[raw] = { ...PATC }; for (const k in PATC) delete PATC[k]; Object.assign(PATC, keep); THREE.__gameColor = was; } };
   const raw = f => function () { return swap(true, () => f.apply(this, arguments)); };
-  qa40Render = raw(qa40Render); qa66Preview = raw(qa66Preview); W.qa194Portrait = raw(W.qa194Portrait);
+  qa40Render = raw(qa40Render); qa40Body = raw(qa40Body); qa66Preview = raw(qa66Preview); W.qa194Portrait = raw(W.qa194Portrait);
   for (const k of ['open', 'img']) W.QA336[k] = raw(W.QA336[k]);
   W.boxLOOK = () => LOOK; W.boxMakeNpc = n => swap(true, () => { const g = mk(n, 0, { ...LOOK[n], parent: new THREE.Group() }); softenObject(g); return g; });
 

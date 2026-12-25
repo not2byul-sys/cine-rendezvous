@@ -64,7 +64,7 @@ function tick(){try{if(typeof C==='undefined'||!C)return;const H=innerHeight,W=i
 (function hook(){if(typeof S==='undefined'||!S){setTimeout(hook,200);return}const o=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam){try{o&&o.apply(this,arguments)}catch(e){}if(typeof C!=='undefined'&&cam===C){tick();cinePlaceNpcPopover()}}})();
 const KEY='aic.cards';
 let CARDS=null;
-const list=()=>{if(CARDS)return CARDS;try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');CARDS=Array.isArray(v)?v.filter(x=>x&&x.n&&typeof x.src==='string'&&!FILMS.some(f=>f[0]===x.n&&f[1]>=1990)):[]}catch(e){CARDS=[]}return CARDS},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(CARDS))}catch(e){}};
+const list=()=>{if(CARDS)return CARDS;try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');CARDS=Array.isArray(v)?v.filter(x=>x&&x.n&&typeof x.src==='string'):[]}catch(e){CARDS=[]}return CARDS},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(CARDS))}catch(e){}};
 let PR=null;
 function portrait(g){if(!PR){PR=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});PR.setSize(360,420,false);PR.setPixelRatio(1)}
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a6a,.7));const dl=new THREE.DirectionalLight(0xffffff,.37)/* 302(12/16 서인님 「얼굴색 통일」 → 로비 얼굴색 기준): 같은 피부색이 화면마다 다른 조명 때문에 하얗게 보였음 → 로비 얼굴 밝기(실측)에 맞춰 빛 세기만 낮춤 — QA483 중립 흰빛은 유지 */;dl.position.set(1.5,3,4);sc.add(dl);

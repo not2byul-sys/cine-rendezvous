@@ -866,7 +866,7 @@ const CHECK_BAD = [];
 /* ---------- 충돌 · 바닥 ---------- */
 const hitCol = (c, x, z, r) => { if (c.kind === 'cyl') return Math.hypot(x - c.x, z - c.z) < c.w / 2 + r; const cs = Math.cos(-(c.rot || 0)), sn = Math.sin(-(c.rot || 0)), dx = x - c.x, dz = z - c.z, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; const qx = Math.max(-c.w / 2, Math.min(c.w / 2, lx)), qz = Math.max(-c.d / 2, Math.min(c.d / 2, lz)); return Math.hypot(lx - qx, lz - qz) < r };
 const blockedBy = (cols, x, y, z) => rampY(x, z).some(v => v > y + .5 && v < y + CH) /* 계단 밑으로 못 들어감 */ || cols.some(c => c.kind !== 'slab' && c.y1 > y + .25 && c.y0 < y + CH && hitCol(c, x, z, CR));
-const ground = (x, y, z) => { let g = -Infinity; rampY(x, z).forEach(v => { if (v <= y + .5 && v > g) g = v }); FLOORS.forEach(f => { if (f.y <= y + .5 && f.y > g && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) g = f.y }); return g };
+const ground = (x, y, z) => { let g = -Infinity; rampY(x, z).forEach(v => { if (v <= y + .5 && v > g) g = v }); FLOORS.forEach(f => { if (f.y <= y + .5 && f.y > g && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) g = f.y }); if (window.boxHallY) { const v = boxHallY(x, z); if (v > g && v <= y + .5) g = v } /* 계단식 객석(hall_set.js) */ return g };
 
 /* ---------- 캐릭터 · 입력 ---------- */
 /* 12/22 22:29 서인님 「캐릭터 원통을 실제 게임 캐릭터로」: 게임의 기본 손님 캐릭터(mk · 닉네임 '관객' 기본 차림)를 그대로 GLB 로 뽑아 models/character.glb 로 씀.
@@ -924,7 +924,7 @@ const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHa
 /* 12/25 12:39 서인님 「객석을 화면 폭에 맞춘 작업 이전으로 객석이랑 스크린 사이즈만 돌려줘」: 12/24 22:43(9e2db9a) 이전 시점 그대로. 상영 중에도 같은 시점(12/25 08:58) */
 function hallCam(r) {
   const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
-  const a = C.aspect, port = a < 1, fw = port ? .94 : .64, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG;
+  const a = C.aspect, port = a < 1, fw = port ? .94 : .64, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG + (window.boxHallUp ? boxHallUp(r.id) : 0) /* 계단식 객석이면 보는 높이도 함께(스크린 구도는 그대로) */;
   const hvz = back - 4.1 * HG, hvy = f + 1.2 * HG, head = f + 1.15 * HG;
   let zc = back + (port ? Math.max(6, -4.1 + 2) : Math.max(4, -4.1 + 2)) * HG, t = 0, sh = 0;
   for (let k = 0; k < 40; k++) { t = SW / (2 * (zc - SCZ) * fw * a); if (t > 1.1) { zc += HG; continue } sh = topT - (top - yc) / ((zc - SCZ) * t);
@@ -937,7 +937,7 @@ function hallCam(r) {
   C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }
 function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
-function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if (HALLMESH[id]) HALLMESH[id].visible = !!hr && hr.id === id }); hallLight(!!hr); if (hr) { yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
+function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if (HALLMESH[id]) HALLMESH[id].visible = !!hr && hr.id === id }); hallLight(!!hr); if (hr) { window.boxHallTick && boxHallTick(hr.id); yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
   ITEMS.forEach(i => { if (!/^(pendant|chandelier)/.test(i.p.kind)) return; if (i.swap) { i.swap.visible = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) >= 2.2; return } if (i.m.material.opacity === 0) return; const near = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) < 2.2; i.m.material.opacity = near ? .06 : .5; i.m.children[0].visible = !near }); /* 카메라 가까이 매달린 조명은 거의 숨김 */
   if (LCEIL) CEILFIX.visible = LCEIL.visible = C.position.y < 8.5 && pos.y < 8.5 && !hr && (groups.ceiling || []).some(q => q.visible);
   SLABS.forEach(q => { if (q.kind === 'floor' && q.y > 8.8) q.mesh.visible = !(LCEIL && LCEIL.visible) }); /* 천장 모델과 1cm 차이인 3층 바닥판은 아래에서 볼 때 숨김(z-파이팅) */
@@ -1039,7 +1039,7 @@ function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) ret
     if (sa || si) { goSit(sa || nearestSeat(seatsOf(si), h.point)); return } }
   { const w = WELLS.find(w => w.parts.includes(h.object)); if (w) { SEATGO = null; DEST = w.goal.clone(); DEST_NEAR = false; replanN = 0; path = findPath(pos, DEST, false); goal = path.length ? path.shift() : null; tapMark(w.goal); return } }
   const it = ITEMS.find(i => i.m === h.object); const front = !!it && it.p.kind === 'entrance_main'; rdvArm = front; if (!front && it && !it.c.stair) return; SEATGO = null; if (it) h.object.userData.info = Object.assign(h.object.userData.info || {}, { stair: it.c.stair })
-  const door = DOORS.find(D => D.ls.some(l => { for (let x = h.object; x; x = x.parent) if (x === l) return true; return false })); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : h.point.clone();
+  const door = DOORS.find(D => D.ls.some(l => { for (let x = h.object; x; x = x.parent) if (x === l) return true; return false })); let g = door ? new THREE.Vector3(door.g.position.x, door.y0, door.g.position.z) : HVIEW && window.boxHallTap ? boxHallTap(rc.ray, h.point.clone()) : h.point.clone();
   if (door) { if (!openDoor(door)) return; if (door.d.id === 'door_lobby_club' && door.want < 2) { g.x += .95 } /* 책장만 비킴 → 문 앞까지 */ else if (!door.d.portal) { const X = door.d.axis === 'x', s = Math.sign((X ? pos.x : pos.z) - door.d.at) || 1; X ? g.x -= s * .9 : g.z -= s * .9 } }
   /* 12/22 22:17 서인님 「계단을 터치하면 한번에 올라가게」: 계단 면 · 옆벽 · 난간을 누르면 누른 자리 대신 계단 반대쪽 끝 너머(0.8m)까지 한 번에 걸어감. 아래층에 있으면 위로, 위층에 있으면 아래로 */
   const sid = (h.object.userData.info || {}).stair, st = sid && W.stairs.find(s => s.id === sid);
@@ -1643,7 +1643,7 @@ addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.update
 const seatsOf = it => it ? ANCH.filter(a => a.of === it && a.base.startsWith('seat_')) : [];
 const nearestSeat = (list, p) => list.filter((a, i, all) => !TAKEN.has(a.name) || all.every(b => TAKEN.has(b.name))).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
 const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; const k = a.back ? -.6 : .6; /* back = 바 스툴: 뒤에서 앉음 */ const at = (g, b) => new THREE.Vector3(a.x - Math.sin(f) * g + Math.cos(f) * b, fl, a.z - Math.cos(f) * g - Math.sin(f) * b), w = a.of.c.w / 2 + .26;
-  /* 카페 의자처럼 앞이 탁자로 막혀 있으면 옆 → 뒤에서 앉음 */ return [at(k, 0), at(k + Math.sign(k) * .08, 0), at(k + Math.sign(k) * .16, 0), at(k + Math.sign(k) * .26, 0), at(k + Math.sign(k) * .36, 0), at(.1, w), at(.1, -w), at(-k - .1, 0)].find(v => !blockedBy(COL, v.x, v.y + .02, v.z)) || at(k, 0) };
+  /* 카페 의자처럼 앞이 탁자로 막혀 있으면 옆 → 뒤에서 앉음 */ return [at(k, 0), at(k + Math.sign(k) * .08, 0), at(k + Math.sign(k) * .16, 0), at(k + Math.sign(k) * .26, 0), at(k + Math.sign(k) * .36, 0), at(.1, w), at(.1, -w), at(-k - .1, 0)].map(v => { if (window.boxHallY) v.y += boxHallY(v.x, v.z); return v }).find(v => !blockedBy(COL, v.x, v.y + .02, v.z)) || at(k, 0) };
 const HIP = .45 * CH;
 /* 12/25 10:19 서인님 「갑자기 카메라 뷰 확 바뀌는 것 삭제 · 정적이고 은은하고 따뜻한 무빙」: 앉고 일어설 때 각도 · 거리 · 보는 높이를 1.4초에 걸쳐 천천히. 직접 돌리거나 확대하면 바로 멈춤 */
 let CE = null; const camEase = (p, d) => { CE = { p0: pitch, d0: dist, y0: tgt.y, p, d, t: performance.now() } };
@@ -1885,8 +1885,8 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <script src="hall_set.js"></script>
 <script src="game_hall.js"></script>
 <script src="game_event.js"></script>
-<script src="hair_wigs.js"></script>
-<script src="game_parts_1.js"></script>
+<script src="fabrics.js"></script><script src="hair_wigs.js"></script><script src="makeup.js"></script><script src="bags.js"></script>
+<script src="game_parts_1.js"></script><script src="wardrobe.js"></script>
 <script src="../ui545/pattern-dialog.js"></script>
 <script src="../ui545/panel-form.js"></script>
 <script src="game_parts_2.js"></script>

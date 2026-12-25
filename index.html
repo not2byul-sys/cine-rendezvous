@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>씨네 랑데부 관리자</title>
+<script>
+/* 주소만 여기서 정함. 화면 · 목록 · 색은 모두 테스트 버전에서 그때그때 읽어 오므로 이 브랜치를 고칠 일은 거의 없음 */
+const LOCAL = location.hostname === 'localhost', P = new URLSearchParams(location.search);
+const TEST = LOCAL && P.get('test') || 'https://box-space-20261222.cine-rendezvous.pages.dev', LIVE = LOCAL && P.get('live') || 'https://cine-rendezvous.pages.dev', REPO = 'not2byul-sys/cine-rendezvous', BRANCH = 'box-space-20261222';
+document.write(`<link rel="stylesheet" href="${TEST}/ui545/tokens/tokens.css">`);
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-columns:300px minmax(0,1fr);background:var(--ds-pal-primary-950);color:var(--ds-color-semantic-text-on-dark);font:400 var(--type-size-14)/1.45 var(--type-family-ui);word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ds-color-semantic-surface-light);outline-offset:2px}
+[hidden]{display:none!important}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--ds-color-semantic-surface-modal)}
+aside header{padding:var(--spacing-20) var(--spacing-20) var(--spacing-12)}
+h1{margin:0;font-size:var(--type-size-18);font-weight:600}
+.new{margin:var(--spacing-8) 0 0;font-size:var(--type-size-12);color:var(--ds-color-semantic-text-on-dark-muted)}
+.new a{color:inherit}
+nav{overflow:auto;flex:1;min-height:0;padding:0 var(--spacing-12) var(--spacing-20)}
+h2{margin:0;padding:var(--spacing-16) var(--spacing-8) var(--spacing-4);font-size:var(--type-size-13);font-weight:600;color:var(--ds-color-semantic-text-on-dark-muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--spacing-8);align-items:center;width:100%;min-height:44px;padding:var(--spacing-8);border-radius:var(--radius-8);text-align:left}
+.row b{display:block;font-weight:500}
+.row i{display:block;font-style:normal;font-size:var(--type-size-12);color:var(--ds-color-semantic-text-on-dark-muted)}
+.row em{font-style:normal;font-size:var(--type-size-12);color:var(--ds-color-semantic-text-on-dark-muted);white-space:nowrap}
+.row[aria-current=true],.seg button[aria-pressed=true],.go{background:var(--ds-color-semantic-surface-light);color:var(--ds-color-semantic-text-on-light)}
+.row[aria-current=true] i,.row[aria-current=true] em{color:inherit}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:var(--spacing-8) var(--spacing-16);align-items:center;padding:var(--spacing-12) var(--spacing-16)}
+.seg{display:flex;padding:2px;border-radius:var(--radius-10);background:var(--ds-color-semantic-surface-secondary)}
+.seg button,.btn{min-height:36px;padding:0 var(--spacing-12);border-radius:var(--radius-8);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;background:var(--ds-color-semantic-surface-secondary);color:inherit;text-decoration:none}
+.btn.go{background:var(--ds-color-semantic-surface-light);font-weight:600;color:var(--ds-color-semantic-text-on-light)}
+.time{display:flex;align-items:center;gap:var(--spacing-8)}
+.time input{width:180px;accent-color:var(--ds-color-semantic-surface-light)}
+.time output{min-width:44px;font-variant-numeric:tabular-nums}
+.end{display:flex;gap:var(--spacing-8);margin-left:auto}
+@media(hover:hover){.row:not([aria-current=true]):hover,.btn:not(.go):hover{background:var(--ds-pal-primary-700)}}
+.msg{margin:0;padding:0 var(--spacing-16) var(--spacing-12);min-height:32px;color:var(--ds-color-semantic-text-on-dark-muted)}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+iframe{position:absolute;left:50%;top:0;border:0;transform-origin:0 0;background:#000}
+.none{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--spacing-12);padding:var(--spacing-24);text-align:center;background:var(--ds-pal-primary-950)}
+.none strong{font-size:var(--type-size-18);font-weight:600}.none p{margin:0;color:var(--ds-color-semantic-text-on-dark-muted)}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:38% minmax(0,1fr)}aside header{padding:var(--spacing-12) var(--spacing-16) 0}.end{margin-left:0}}
+</style>
+</head>
+<body>
+<aside>
+  <header><h1>씨네 랑데부 관리자</h1><p class="new" id="ver" role="status">최신 버전을 확인하고 있어요</p></header>
+  <nav id="list" aria-label="검수 목록"></nav>
+</aside>
+<main>
+  <div class="bar">
+    <div class="seg" id="which" role="group" aria-label="버전"><button type="button" data-v="test">테스트 버전</button><button type="button" data-v="live">운영 버전</button></div>
+    <div class="seg" id="size" role="group" aria-label="화면 크기"><button type="button" data-s="pc">PC</button><button type="button" data-s="mo">모바일</button></div>
+    <label class="time" id="time">시각 <input type="range" min="0" max="23.5" step="0.5" aria-label="조명을 볼 시각"><output></output></label><button type="button" class="btn" id="now">지금 시각</button>
+    <div class="end"><button type="button" class="btn go" id="apply" hidden>일괄 적용</button><button type="button" class="btn" id="again">다시 시작</button><a class="btn" id="open" target="_blank" rel="noopener">새 창에서 보기</a></div>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="stage" id="stage"><iframe id="f" title="플레이 화면" allow="autoplay; fullscreen; clipboard-write"></iframe><div class="none" id="none" hidden><strong>아직 없음</strong><p></p></div></div>
+</main>
+<script>
+const $ = i => document.getElementById(i), f = $('f'), st = { id: null, v: 'test', s: 'pc', hour: null }, IDS = { test: null, live: null };
+const LAYOUT = [{ id: 'edit', name: '로비 배치', where: '1층 · 2층 · 살롱 · 3층', q: 'edit=1' }, ...[1, 2, 3, 4, 5].map(n => ({ id: 'hall' + n, name: n + '관 배치', where: '객석 · 스크린 · 안내원', q: 'hall=' + n }))];
+let GROUPS = [], loaded = '', timer = 0;
+const base = v => v === 'test' ? TEST : LIVE, find = id => LAYOUT.find(l => l.id === id) || GROUPS.flatMap(g => g.items).find(i => i.id === id), isLay = id => LAYOUT.some(l => l.id === id);
+const has = (v, id) => !!IDS[v] && (isLay(id) ? true : IDS[v].has(id));
+const say = t => { $('msg').textContent = t; };
+const getList = async v => { try { const r = await fetch(base(v) + '/box/pov_list.json', { cache: 'no-store' }); const j = JSON.parse(await r.text()); IDS[v] = new Set(j.groups.flatMap(g => g.items.map(i => i.id))); return j.groups; } catch (e) { IDS[v] = null; return null; } };
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const draw = () => { const n = $('list'); n.replaceChildren(); [...GROUPS, { name: '배치 편집', items: LAYOUT }].forEach(g => { n.append(el('h2', '', g.name)); g.items.forEach(i => { const b = el('button', 'row'), t = el('span'); b.type = 'button'; t.append(el('b', '', i.name), el('i', '', i.where)); b.append(t, el('em', '', has('live', i.id) ? '' : '운영에 없음')); b.setAttribute('aria-current', String(st.id === i.id)); b.onclick = () => pick(i.id); n.append(b); }); }); };
+const bar = () => { document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st.v))); document.querySelectorAll('#size button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === st.s))); $('apply').hidden = !isLay(st.id) || st.v !== 'test'; $('again').hidden = !st.id; $('open').hidden = !st.id || !has(st.v, st.id); if (st.id) $('open').href = url(); const h = st.hour ?? now(); $('time').querySelector('input').value = h; $('time').querySelector('output').textContent = `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`; $('now').hidden = st.hour == null; };
+const now = () => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), g = k => +p.find(q => q.type === k).value; return g('hour') + (g('minute') >= 30 ? .5 : 0); };
+const url = () => { const i = find(st.id); return `${base(st.v)}/box/?nodice&admin=1&${isLay(st.id) ? i.q : 'pov=' + st.id}${st.hour == null ? '' : '&hour=' + st.hour}`; };
+/* PC = 남는 자리를 채우되 너무 좁으면 1100px 화면을 줄여 보여 줌 · 모바일 = 390×844 를 자리에 맞게 줄임 */
+const fit = () => { const S = $('stage').getBoundingClientRect(); let w, h, k; if (st.s === 'mo') { w = 390; h = 844; k = Math.min(1, S.height / h, S.width / w); } else { k = Math.min(1, S.width / 1100); w = S.width / k; h = S.height / k; } f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = `scale(${k}) translateX(-50%)`; };
+const post = m => { try { f.contentWindow.postMessage({ cineAdmin: 1, ...m }, base(st.v)); } catch (e) {} };
+const slow = () => { clearTimeout(timer); timer = setTimeout(() => say('여는 데 오래 걸리고 있어요. 「다시 시작」을 눌러 보세요.'), 100000); };
+const show = again => { draw(); bar(); fit(); if (!st.id) { say('왼쪽에서 볼 것을 누르세요.'); return; } const i = find(st.id), ok = has(st.v, st.id); $('none').hidden = ok; if (!ok) { f.removeAttribute('src'); loaded = ''; clearTimeout(timer); $('none').querySelector('p').textContent = st.v === 'live' ? `운영 버전에는 「${i.name}」 기능이 아직 올라가지 않았어요.` : `테스트 버전에서 「${i.name}」을 찾지 못했어요.`; say(''); return; }
+  const key = st.v + (isLay(st.id) ? st.id : ''); say(`「${i.name}」 여는 중이에요.`); slow(); if (!again && loaded === key && !isLay(st.id)) return post({ pov: st.id }); loaded = key; f.src = 'about:blank'; setTimeout(() => { f.src = url(); }, 30); };
+const pick = id => { st.id = id; history.replaceState(null, '', location.search + '#' + id); show(); };
+addEventListener('message', e => { if (e.source !== f.contentWindow || !e.data || !e.data.cine) return; const d = e.data; if (d.layout) return send(d.layout); if (d.id && d.id !== st.id) return; const i = find(st.id); if (!i) return; if (d.s === 'wait') return; clearTimeout(timer); say(d.s === 'fail' ? `「${i.name}」을 시작하지 못했어요. ${d.why}` : isLay(st.id) ? '물건을 옮긴 뒤 「일괄 적용」을 누르세요. 로비와 상영관에서 바꾼 자리가 한 번에 전달돼요.' : `「${i.name}」 시작했어요. 여기서 한 플레이는 게임 기록에 남지 않아요.`); });
+/* 일괄 적용: 바뀐 자리만 GitHub 글로. 등록은 서인님이 누름 */
+let tab = null; const send = async L => { if (!L.length) { say('아직 바꾼 자리가 없어요.'); if (tab) tab.close(); tab = null; return; } const n = L.reduce((a, l) => a + l.n, 0), body = '관리자 페이지에서 보낸 배치예요.\n\n' + L.map(l => `### ${l.kind} (${l.n}곳)\n\`\`\`\n${l.text}\n\`\`\``).join('\n\n'), t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' '), u = b => `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[배치 적용] ${t}`)}&body=${encodeURIComponent(b)}`; let link = u(body), long = link.length > 7500; if (long) link = u('여기에 붙여 넣어 주세요(이미 복사돼 있어요).'); let copied = false; try { await navigator.clipboard.writeText(body); copied = true; } catch (e) {} if (tab) tab.location = link; else open(link, '_blank');
+  tab = null; say(long ? (copied ? `바꾼 자리 ${n}곳을 복사했어요. 열린 GitHub 글에 붙여 넣고 등록해 주세요.` : '바꾼 자리가 많아 자동으로 채우지 못했어요. 배치 화면의 「복사」를 눌러 붙여 넣어 주세요.') : `바꾼 자리 ${n}곳을 GitHub 글에 채웠어요. 등록한 뒤 채팅에 「배치 반영해」라고 말해 주세요.`); };
+$('apply').onclick = () => { tab = open('about:blank', '_blank'); post({ layout: 1 }); };
+$('which').onclick = e => { const v = e.target.dataset.v; if (v && v !== st.v) { st.v = v; show(); } }; $('size').onclick = e => { const s = e.target.dataset.s; if (s && s !== st.s) { st.s = s; show(true); } };
+$('again').onclick = () => show(true); $('time').querySelector('input').oninput = e => { st.hour = +e.target.value; bar(); post({ hour: st.hour }); }; $('now').onclick = () => { st.hour = null; bar(); post({ hour: null }); }; addEventListener('resize', fit);
+/* 최신 버전: 3분마다 확인. 새로 배포되면 알려 주고 목록도 다시 읽음 */
+let SHA = null; const check = async () => { if (document.hidden) return; try { const c = await (await fetch(`https://api.github.com/repos/${REPO}/commits/${BRANCH}`)).json(), k = await (await fetch(`https://api.github.com/repos/${REPO}/commits/${c.sha}/check-runs`)).json(), r = (k.check_runs || []).find(q => /Cloudflare/.test(q.name)), done = r && r.conclusion === 'success', bad = r && r.conclusion && !done, d = new Date(c.commit.committer.date).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); $('ver').textContent = `테스트 버전 ${d} · ${done ? '배포됨' : bad ? '배포 실패' : '배포하는 중'}`; if (done) { if (SHA && SHA !== c.sha) { await lists(); draw(); $('ver').append(' · 새로 배포됐어요. 「다시 시작」을 누르면 반영돼요'); } SHA = c.sha; } } catch (e) { $('ver').textContent = '최신 버전 정보를 읽지 못했어요. 화면은 그대로 최신이에요.'; } };
+const lists = async () => { const [a] = await Promise.all([getList('test'), getList('live')]); if (a) GROUPS = a; };
+(async () => { bar(); fit(); await lists(); if (!GROUPS.length) say('테스트 버전의 목록을 읽지 못했어요. 새로고침해 주세요.'); const h = location.hash.slice(1); if (find(h)) st.id = h; if (GROUPS.length || st.id) show(); check(); setInterval(check, 180000); })();
+</script>
+</body>
+</html>

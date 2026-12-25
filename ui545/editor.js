@@ -1,6 +1,17 @@
 /* QA484 · V5.45 캐릭터 꾸미기 — 핸드오프 HTML(V5.9~V5.18)의 화면 구조를 그대로 따른 편집 창.
    editor/editor.js와 같은 인자를 받는다(캐릭터 목록·3D 미리보기·저장·패턴은 운영 그대로). 스타일은 proto.css의 편집 창 규칙을 쓴다. */
 import {palette, parts, items as baseItems, itemColors, asset, defaults} from '../editor/catalog.js';
+function frameIcon(id){
+  const cat=id==='cateye_tort',mod=id==='mod_white_round',square=id==='amber_sq70';
+  const rim=cat?'#64331e':mod?'#ffefd3':square?'#b2631f':'#c69448';
+  const lens=cat?'<path d="M10 36 Q31 38 54 45 Q55 67 36 67 Q18 68 15 47Z"/>':square?'<rect x="15" y="34" width="39" height="33" rx="4"/>':'<circle cx="34" cy="50" r="19"/>';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+    <g stroke="${rim}" stroke-width="${mod?7:cat?5:square?4:3}" stroke-linejoin="round" fill="${cat?'none':mod?'#221718':'#9e4c0a'}" fill-opacity="${mod?.86:.61}">
+      <path d="M53 49 Q60 45 67 49" fill="none" stroke-width="3"/>
+      ${lens}<g transform="translate(120 0) scale(-1 1)">${lens}</g>
+    </g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 export async function openAvatarEditor({retroOptions=null,retroThumbs=null,initial={}, baseline={}, characters=[], patterns=[], styles=null, renderPreview, disposePreview, save, entry='character', naturalItems=null, favorites=[], onFavRemove=null}={}) {
   if (!characters.length || typeof save !== 'function') throw new Error('characters와 save 함수를 확인해 주세요.');
   const merge=(base,value)=>({...base,...value,items:{...base.items,...value.items},colors:{...base.colors,...value.colors},style:{top:'none',bottom:'none',muffler:'off',...base.style,...value.style}});
@@ -81,7 +92,7 @@ export async function openAvatarEditor({retroOptions=null,retroThumbs=null,initi
         section.append(chips);panel.append(section);
       }
       for(const k of groups){const sec=E('section','group cine-editor-options__group');secs[k]=sec;sec.append(heading(itemNames[k],itemNames[k]+' 초기화',()=>{draft.items[k]=hairTab?defaultHair:base.items[k];draft.colors[k]=base.colors[k];const pos=panel.scrollTop;draw();panel.scrollTop=pos}));const grid=E('div','grid cine-editor-options__slots');
-        for(const [id,n] of items[k]){if(hairTab&&id==='default'&&defaultHair!=='default')continue;const b=B('',()=>{draft.items[k]=id;/* QA161: 카드에 보이는 아이템 색 그대로 */if(itemColors[id])draft.colors[k]=itemColors[id];else if(id==='default'||id==='none'||extras.has(id))draft.colors[k]=null;if(k in parts)part=k;if(!hairTab)accessoryPart=k;const pos=panel.scrollTop;draw();panel.scrollTop=pos});slotize(b,'editor',['none','default'].includes(id)?(()=>{const e=E('span','cine-slot__empty','∅');e.setAttribute('aria-hidden','true');return e})():(()=>{const im=new Image();im.alt='';if(extras.has(id)){
+        for(const [id,n] of items[k]){if(hairTab&&id==='default'&&defaultHair!=='default')continue;const b=B('',()=>{draft.items[k]=id;/* QA161: 카드에 보이는 아이템 색 그대로 */if(itemColors[id])draft.colors[k]=itemColors[id];else if(id==='default'||id==='none'||extras.has(id))draft.colors[k]=null;if(k in parts)part=k;if(!hairTab)accessoryPart=k;const pos=panel.scrollTop;draw();panel.scrollTop=pos});slotize(b,'editor',['none','default'].includes(id)?(()=>{const e=E('span','cine-slot__empty','∅');e.setAttribute('aria-hidden','true');return e})():(()=>{const im=new Image();im.alt='';if(k==='glasses'&&extras.has(id)){im.src=frameIcon(id);im.style.objectFit='contain'}else if(extras.has(id)){
           const src=retroThumbs?.(k)[id];
           if(!src)return E('span','cine-slot__empty','◇');
           im.src=src;im.style.objectFit='contain';

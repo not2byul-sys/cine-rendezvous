@@ -27,7 +27,7 @@
   /* 파는 곳과 순서 = 노션 「판매처」 · 「공간 순서」. 살롱(키르 · 샴페인)은 그림이 없어 아직 연결하지 않음 */
   const PLACE = { /* 12/25 12:14 서인님 「간식 리스트 업데이트했어. 이대로 반영해줘」: 아래 전부 노션 표 그대로. 다른 점 두 가지 = 아이스 라떼는 10:12 지시(당시 파리에 없음)로 뺌 · 아몬드 잼 케이크는 카페 유리돔에 진열돼 있어 카페에도 둠 */
     /* 12/25 18:06 서인님: 낮은 등급부터, 등급 안에서는 같은 품목끼리(사탕 → 초콜릿 · 과자 → 아이스크림 → 음료). 카라멜 레글리스 · 소금 버터 캐러멜 봉지는 판매 삭제 */
-    shop: ['fruitc', 'reglisse', 'sucette', 'bebert', 'esquimau', 'eau_gazeuse' /* 화분 물 주기에도 씀 */, /* 랑데부 */ 'dragee', 'pate_fruit', 'cone', 'glacier', 'lemon', 'orangeade', /* 에투알 */ 'pastille', 'nougat', 'marron', 'noisette', 'baton_glace'],
+    shop: ['fruitc', 'reglisse', 'sucette', 'bebert', 'esquimau', 'eau_gazeuse', /* 랑데부 */ 'dragee', 'pate_fruit', 'cone', 'glacier', 'lemon', 'orangeade', /* 에투알 */ 'pastille', 'nougat', 'marron', 'noisette', 'baton_glace'],
     cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'allonge', 'milk_tea', 'lemonade', 'syrup_soda', 'almond_cake'],
     ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['lemon'], bar: ['cake', 'croi', 'chocchaud', 'crokm', 'liegeois', 'soda_mint'],
     lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake', 'sirop', 'sparkling'] };

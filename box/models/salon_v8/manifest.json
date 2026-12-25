@@ -1,0 +1,792 @@
+{
+  "name": "salon_v8",
+  "title": "살롱 v8 에셋 팩 (Salon v8 asset pack)",
+  "description": "CINÉ RENDEZ-VOUS 살롱(Salon) 공간용 3D 에셋 팩 — GLB 9종 + 텍스처 5파일(3종) + 확정 마스터 컨셉아트 1장. 기존 게임 코드는 수정하지 않았다.",
+  "sourceBranch": "assets/salon-v8-20261225",
+  "baseBranch": "box-space-20261222",
+  "createdAt": "2026-12-25",
+  "root": "box/models/salon_v8",
+  "counts": {
+    "glb": 9,
+    "texture": 5,
+    "concept": 1,
+    "total": 15
+  },
+  "totalBytes": 20211367,
+  "notes": [
+    "GLB는 trimesh(mikedh/trimesh)로 내보냈고, 9종 모두 최장 변이 1.0이 되도록 정규화(normalized)되어 원점 중심(bbox center ≈ 0,0,0)에 놓여 있다. 실제 미터 단위로 배치하려면 게임/씬에서 원하는 크기로 배율을 곱하고, 바닥에 닿게 하려면 y = -bbox.min.y * scale 만큼 올려야 한다.",
+    "GLB 9종 모두 정적 메시(애니메이션·스킨 없음), 머티리얼 1개, 1024×1024 PNG baseColor 텍스처 1개가 내장되어 있으며 노멀/러프니스/메탈릭 맵은 없다(roughnessFactor 1.0, metallic 미지정).",
+    "텍스처 -raw.png 는 원본 해상도 PNG, 같은 이름의 .webp 는 게임/배포용 경량 WebP 이다. 모든 텍스처는 알파 없는 RGB(흰 배경)이며, backbar-shelf(선반 전체 그림)와 persian-rug(러그 전체 그림)는 반복 타일이 아니다. dark-olive-carpet 만 반복(타일)용 바닥 재질이다.",
+    "컨셉아트의 바 카운터·바 스툴·책상·데스크 램프 4종은 아직 3D 에셋이 없어 이 팩에서 빠졌다(README 참고)."
+  ],
+  "missing": [
+    {
+      "key": "bar_counter",
+      "label": "월넛 곡선 바 카운터",
+      "note": "컨셉아트 좌측 바. 3D 변환용 단독 이미지 제작 대기"
+    },
+    {
+      "key": "bar_stool",
+      "label": "코냑 가죽 바 스툴",
+      "note": "컨셉아트 바 앞 스툴 2개. 3D 변환용 단독 이미지 제작 대기"
+    },
+    {
+      "key": "writing_desk",
+      "label": "원목 라이팅 데스크(책상)",
+      "note": "컨셉아트 우측 책상. 3D 변환용 단독 이미지 제작 대기"
+    },
+    {
+      "key": "desk_lamp",
+      "label": "황동 데스크 램프",
+      "note": "컨셉아트 우측 책상 위 스탠드. 3D 변환용 단독 이미지 제작 대기"
+    }
+  ],
+  "reusableExisting": [
+    {
+      "key": "floor_lamp",
+      "repoPath": "box/models/lobby/floor_lamp.glb",
+      "label": "플로어 램프",
+      "note": "로비 3D 재사용"
+    },
+    {
+      "key": "lamp_cafe",
+      "repoPath": "box/models/lobby/lamp_cafe.glb",
+      "label": "카페 테이블 램프",
+      "note": "로비 3D 재사용"
+    },
+    {
+      "key": "sconce",
+      "repoPath": "media/models/sconce.glb",
+      "label": "벽등(월 램프)",
+      "note": "벽면 보조등 재사용"
+    },
+    {
+      "key": "plant_palm",
+      "repoPath": "box/models/lobby/plant_palm.glb",
+      "label": "화분(팜)",
+      "note": "코너 화분 재사용"
+    },
+    {
+      "key": "plant_fiddle",
+      "repoPath": "box/models/lobby/plant_fiddle.glb",
+      "label": "화분(피들리프)",
+      "note": "코너 화분 재사용"
+    },
+    {
+      "key": "salon_door",
+      "repoPath": "media/models/salon_door.glb",
+      "label": "살롱 양문 도어",
+      "note": "살롱 입구 문 재사용"
+    },
+    {
+      "key": "posters_frame",
+      "repoPath": "box/models/posters/frame.webp",
+      "label": "포스터 액자 프레임",
+      "note": "벽면 포스터 액자 재사용(포스터 이미지는 box/models/posters/*.webp)"
+    }
+  ],
+  "files": [
+    {
+      "path": "glb/salon-v8-cognac-armchair.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-cognac-armchair.glb",
+      "bytes": 1395168,
+      "category": "glb",
+      "label": "코냑 암체어",
+      "description": "Cognac leather armchair — 살롱 라운지 코냑 가죽 암체어",
+      "sha256": "3a519e221000c10810a9b545da5a1e1515262e08c888c0bcba7cc744f550a8c8",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 15554,
+        "vertices": 9129,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1024588
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.3998,
+            -0.5005,
+            -0.4231
+          ],
+          "max": [
+            0.398,
+            0.5001,
+            0.4186
+          ],
+          "size": [
+            0.7978,
+            1.0006,
+            0.8417
+          ],
+          "center": [
+            -0.0009,
+            -0.0002,
+            -0.0023
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-cognac-sofa.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-cognac-sofa.glb",
+      "bytes": 1253676,
+      "category": "glb",
+      "label": "코냑 소파",
+      "description": "Cognac leather sofa — 좌측 벽 3인용 코냑 가죽 소파",
+      "sha256": "243c8c5385906a5c3f014076aa792f96c8e0b44ed8823def632078d414ca70e6",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 10298,
+        "vertices": 6247,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1003804
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.5,
+            -0.2292,
+            -0.241
+          ],
+          "max": [
+            0.4997,
+            0.2196,
+            0.2466
+          ],
+          "size": [
+            0.9996,
+            0.4487,
+            0.4876
+          ],
+          "center": [
+            -0.0002,
+            -0.0048,
+            0.0028
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-desk-chair.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-desk-chair.glb",
+      "bytes": 1363484,
+      "category": "glb",
+      "label": "책상 원목 의자",
+      "description": "Wooden desk chair — 우측 책상 앞 원목 의자",
+      "sha256": "7bf0950d02764589794fa034c82b605812074c9ee8cfccabc69dbc5806972629",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 9574,
+        "vertices": 6448,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1118284
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.3062,
+            -0.5004,
+            -0.2895
+          ],
+          "max": [
+            0.3072,
+            0.5003,
+            0.2897
+          ],
+          "size": [
+            0.6134,
+            1.0007,
+            0.5793
+          ],
+          "center": [
+            0.0005,
+            -0.0001,
+            0.0001
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-drum-chandelier.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-drum-chandelier.glb",
+      "bytes": 3119604,
+      "category": "glb",
+      "label": "2단 크리스탈 드럼 샹들리에",
+      "description": "Two-tier crystal drum chandelier — 천장 중앙 2단 크리스탈 드럼 샹들리에",
+      "sha256": "ea0e91d4e9dd13463d36b498af7fe2c01a52a2ec37ad675d31f99b9ac9e40421",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 71168,
+        "vertices": 51053,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1243168
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.4992,
+            -0.3601,
+            -0.5
+          ],
+          "max": [
+            0.4999,
+            0.351,
+            0.4998
+          ],
+          "size": [
+            0.9991,
+            0.7111,
+            0.9998
+          ],
+          "center": [
+            0.0003,
+            -0.0045,
+            -0.0001
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-lp-display.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-lp-display.glb",
+      "bytes": 1467084,
+      "category": "glb",
+      "label": "전면 LP 진열장",
+      "description": "Front-facing LP display — 레코드(LP) 전면 진열장",
+      "sha256": "6b7f375e3ebc0867079091916353c181e3639863f8ab4eaa3b4b28baa9a9e2b2",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 14219,
+        "vertices": 10708,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1080940
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.5005,
+            -0.1954,
+            -0.1157
+          ],
+          "max": [
+            0.5004,
+            0.1896,
+            0.1163
+          ],
+          "size": [
+            1.0009,
+            0.385,
+            0.232
+          ],
+          "center": [
+            -0.0,
+            -0.0029,
+            0.0003
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-magazine-rack.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-magazine-rack.glb",
+      "bytes": 1918664,
+      "category": "glb",
+      "label": "간이 잡지 랙",
+      "description": "Low magazine rack — 낮은 간이 잡지 랙",
+      "sha256": "8bc8471cf5de29b56f636e64652aa9ea50ac219218b3f1961bc12f1a63d6a7df",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 35916,
+        "vertices": 24308,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1000152
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.3483,
+            -0.497,
+            -0.1626
+          ],
+          "max": [
+            0.3481,
+            0.4997,
+            0.1669
+          ],
+          "size": [
+            0.6963,
+            0.9966,
+            0.3295
+          ],
+          "center": [
+            -0.0001,
+            0.0014,
+            0.0022
+          ],
+          "normalized": false,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-open-bookcase.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-open-bookcase.glb",
+      "bytes": 1390104,
+      "category": "glb",
+      "label": "오픈 책장",
+      "description": "Open bookcase — 벽면 오픈 책장",
+      "sha256": "4c7d68c40ab252315568f2b0e3147669054e521ce2695ea43970ed98429c8542",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 13730,
+        "vertices": 10188,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1020228
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.2243,
+            -0.4997,
+            -0.0945
+          ],
+          "max": [
+            0.2242,
+            0.5005,
+            0.0862
+          ],
+          "size": [
+            0.4485,
+            1.0002,
+            0.1807
+          ],
+          "center": [
+            -0.0,
+            0.0004,
+            -0.0042
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-oval-coffee-table.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-oval-coffee-table.glb",
+      "bytes": 1241716,
+      "category": "glb",
+      "label": "낮은 원목 타원 커피 테이블",
+      "description": "Low oval wooden coffee table — 중앙 낮은 원목 타원 커피 테이블",
+      "sha256": "58bd231c8639b6fdfe4f6c9d7c4abe16f75e93e1b828f8a6af026fe0dabd1a2e",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 7614,
+        "vertices": 4952,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1049956
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.5007,
+            -0.1389,
+            -0.2444
+          ],
+          "max": [
+            0.5005,
+            0.1377,
+            0.243
+          ],
+          "size": [
+            1.0012,
+            0.2766,
+            0.4874
+          ],
+          "center": [
+            -0.0001,
+            -0.0006,
+            -0.0007
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "glb/salon-v8-sage-armchair.glb",
+      "repoPath": "box/models/salon_v8/glb/salon-v8-sage-armchair.glb",
+      "bytes": 1496400,
+      "category": "glb",
+      "label": "세이지 암체어",
+      "description": "Sage green armchair — 세이지 그린 암체어",
+      "sha256": "c38a30b45eeb16f54ab16286d49a0bfe6dd06e13bbe2f71a5d609489753298a2",
+      "glb": {
+        "gltfVersion": "2.0",
+        "generator": "https://github.com/mikedh/trimesh",
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 1,
+        "triangles": 20304,
+        "vertices": 12066,
+        "materials": 1,
+        "textures": 1,
+        "images": [
+          {
+            "mimeType": "image/png",
+            "width": 1024,
+            "height": 1024,
+            "mode": "RGB",
+            "bytes": 1010080
+          }
+        ],
+        "animations": 0,
+        "skins": 0,
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "materialProps": [
+          "baseColorFactor",
+          "baseColorTexture",
+          "doubleSided",
+          "pbrMetallicRoughness",
+          "roughnessFactor"
+        ],
+        "nodeTransforms": false,
+        "bbox": {
+          "space": "glTF local / Y-up, meters (as exported)",
+          "min": [
+            -0.463,
+            -0.5004,
+            -0.4992
+          ],
+          "max": [
+            0.4597,
+            0.5003,
+            0.4965
+          ],
+          "size": [
+            0.9227,
+            1.0007,
+            0.9957
+          ],
+          "center": [
+            -0.0016,
+            -0.0,
+            -0.0014
+          ],
+          "normalized": true,
+          "yUp": true
+        }
+      }
+    },
+    {
+      "path": "textures/backbar-shelf-raw.png",
+      "repoPath": "box/models/salon_v8/textures/backbar-shelf-raw.png",
+      "bytes": 958961,
+      "category": "texture",
+      "label": "황동 독립 와인 선반(백바) — 원본 PNG",
+      "description": "Brass freestanding backbar / wine shelf (bottles & glassware) — 원본 PNG 864×1152, 흰 배경 RGB(투명 없음)",
+      "sha256": "35ce063b4802678d4e07eee3ffdd1efb3277c96d02f087f5262756e3fc380107",
+      "image": {
+        "width": 864,
+        "height": 1152,
+        "mode": "RGB",
+        "format": "PNG"
+      }
+    },
+    {
+      "path": "textures/backbar-shelf.webp",
+      "repoPath": "box/models/salon_v8/textures/backbar-shelf.webp",
+      "bytes": 58516,
+      "category": "texture",
+      "label": "황동 독립 와인 선반(백바) — WebP",
+      "description": "Brass freestanding backbar / wine shelf — 배포용 WebP 768×1024, 흰 배경 RGB(투명 없음), 반복 타일 아님",
+      "sha256": "0651b553dd4bbb1e3621ade10c4332fdea58286e3b17973cb44f26044aa2b4e3",
+      "image": {
+        "width": 768,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "WEBP"
+      }
+    },
+    {
+      "path": "textures/dark-olive-carpet-raw.png",
+      "repoPath": "box/models/salon_v8/textures/dark-olive-carpet-raw.png",
+      "bytes": 2399790,
+      "category": "texture",
+      "label": "딥 다크 올리브 카펫 — 원본 PNG",
+      "description": "Deep dark-olive carpet — 원본 PNG 1024×1024, 반복(타일)용 바닥 재질",
+      "sha256": "61e3ccae11ef3c2daea6beedbbe4f6a97882001a12f8513381a441b821564de8",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "PNG"
+      }
+    },
+    {
+      "path": "textures/dark-olive-carpet.webp",
+      "repoPath": "box/models/salon_v8/textures/dark-olive-carpet.webp",
+      "bytes": 377616,
+      "category": "texture",
+      "label": "딥 다크 올리브 카펫 — WebP",
+      "description": "Deep dark-olive carpet — 배포용 WebP 1024×1024, 반복(타일)용 바닥 재질",
+      "sha256": "f9ab714d1964288b0389db16f728b006dcc075fecaa4e955cfc54227ba5af325",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "WEBP"
+      }
+    },
+    {
+      "path": "textures/persian-rug.webp",
+      "repoPath": "box/models/salon_v8/textures/persian-rug.webp",
+      "bytes": 291500,
+      "category": "texture",
+      "label": "빈티지 페르시안 러그",
+      "description": "Vintage Persian rug — 중앙 러그 전체 이미지, 768×1024 (3:4), 흰 배경 RGB(투명 없음)",
+      "sha256": "fbc2f75ce21a31eed7b80725af463e86c2dbe419130846ff59306875a741da19",
+      "image": {
+        "width": 768,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "WEBP"
+      }
+    },
+    {
+      "path": "salon-v8-freestanding.png",
+      "repoPath": "box/models/salon_v8/salon-v8-freestanding.png",
+      "bytes": 1479084,
+      "category": "concept",
+      "label": "살롱 v8 확정 마스터 컨셉아트",
+      "description": "Approved master concept art — 살롱 v8 확정 마스터 컨셉아트 (freestanding 가구 세트) 1344×756",
+      "sha256": "9aa1bdd6dc1ee4a0ef04d2c7d0e6184a6a2fa6e8a1640f7c8ecd6bcdb01dfddc",
+      "image": {
+        "width": 1344,
+        "height": 756,
+        "mode": "RGB",
+        "format": "PNG"
+      }
+    }
+  ]
+}

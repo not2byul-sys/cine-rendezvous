@@ -51,6 +51,7 @@
 window.qa340Run=(box,done)=>{const bar=box.querySelector('.b i'),n=box.querySelector('.n');let p=0;const set=v=>{p=v;bar.style.width=p+'%';n.textContent=Math.round(p)+'%'};const t=setInterval(()=>{if(!box.isConnected){clearInterval(t);return}if(done()){set(100);clearInterval(t);return}set(p+(92-p)*.035)},100);return()=>clearInterval(t)};
 {const b=document.querySelector('#cine-first-load .qa340ld');window.QA340HTML=b?b.outerHTML:'';if(b)qa340Run(b,()=>!!document.documentElement.dataset.cinemaReady)}
 </script>
+<script src="pov_check.js"></script><!-- 관리자 페이지에서 열었을 때만 동작 -->
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/GLTFLoader.js"></script>
 <script src="models/cafe/glass.js"></script>
@@ -629,6 +630,7 @@ function updateEntranceSnow(dt, t) {
  }
  let t=0,next=60;
  return {cast,get daylight(){return DAYF},update(dt,visible){
+ if(window.boxSkyNow){window.boxSkyNow=0;next=0;if(!visible)drawSky()}/* 관리자 페이지의 시각 막대(pov_check.js) */
  S.visible=visible;if(!visible)return;
  t+=dt;if(t>=next){drawSky();next=t+60}
  updateEntranceSnow(dt,t);

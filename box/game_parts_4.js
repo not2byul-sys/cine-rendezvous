@@ -173,7 +173,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
   const back=`${from}${ga(from)} 이 영화를 좋아하는 이유\n“${why}”\n\n개봉 ${y} · ${c}\n상징 ${clean(o)||'—'}\n등장인물 ${clean(ch)}`;
   posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]})).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back,art6:1});cineFilmCards.set(kind,L2)}
    const tab=kind==='fav'?'좋아하는 영화':'보고 싶은 영화',U=window.UI545;
-   if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src,from},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['받기'/* 12/22 03:11 서인님: 닫기 → 받기 */,()=>{try{toast('수첩 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
+   if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src,from},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['닫기'/* 12/25 10:30 서인님: 가방에 자동으로 들어가니 닫기 *//* 12/22 03:11 서인님: 닫기 → 받기 */,()=>{try{toast('수첩 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
    else try{toast('씨네필 카드를 얻었어요 · 수첩 「'+tab+'」')}catch(e){}
    try{hudUpd()}catch(e){}}).catch(e=>{console.warn('film card',e);try{toast('카드를 만들지 못했어요')}catch(_){}})};
  Object.assign(A,{
@@ -239,7 +239,7 @@ const def=id=>DEF.find(d=>d[0]===id);
 const meta=(d,t,x)=>({code:d[0],name:d[1],stars:'',rows:x&&x.arc?[['카드',x.arc],['장소',x.place||d[2]],['발견',ymd(t)]]:[['장소',x&&x.place||d[2]],['순간',d[3]],['발견',ymd(t)]]});
 const BUSY=new Set();
 function show(d,src,mt){const go=()=>{if(window.QA_TREE_ON||document.querySelector('dialog[open]')){setTimeout(go,1000);return}const U=window.UI545;
-   if(U&&U.inv)U.inv.overlay({kind:'card',item:true,disc:1,title:d[1],n:d[1],src,meta:mt},{reward:true,title:'「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요.',back:d[4],backTitle:d[1],buttons:[['받기',()=>{try{toast('수집함 「발견」에 넣었어요')}catch(e){}},true]]});
+   if(U&&U.inv)U.inv.overlay({kind:'card',item:true,disc:1,title:d[1],n:d[1],src,meta:mt},{reward:true,title:'「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요.',back:d[4],backTitle:d[1],buttons:[['닫기'/* 12/25 10:30 서인님: 가방에 자동으로 들어가니 닫기 */,()=>{try{toast('수집함 「발견」에 넣었어요')}catch(e){}},true]]});
    else try{toast('「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요 · 수집함 「발견」')}catch(e){}};go()}
 const mk_=(d,t,ex)=>Promise.resolve(typeof qa255Compose==='function'?qa255Compose(d[1],(window.boxDiscArt&&boxDiscArt[d[0]])||blank(),0,'',null,{pre:'D',no:+d[0].slice(1),fill:true,noStars:1,rows:meta(d,t,ex).rows}):blank()).catch(()=>blank());
 function award(id,ex){const d=def(id);if(!d||BUSY.has(id)||J().some(x=>x.id===id))return false;BUSY.add(id);const t=Date.now();ex=ex||{};

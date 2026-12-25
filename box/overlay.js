@@ -23,9 +23,11 @@ dialog[data-box-under]::backdrop{background:transparent!important;-webkit-backdr
   /* 12/25 08:58 서인님 「경험 카드 그냥 부드럽게 페이드인」: 떠오르며 커지는 모션 삭제 → 배경 · 카드 · 글자가 제자리에서 함께 서서히 나타남 */
   D.head.insertAdjacentHTML('beforeend', `<style id="box-rise">
 @keyframes bx-fade{from{opacity:0}}
-dialog[data-box-rise][data-box-rise]::backdrop,dialog[data-box-rise][data-box-rise]::before{animation:bx-fade .8s ease-out both}dialog[data-box-rise] :is(.iv-full-art,.iv-full-title,.iv-full-desc,.iv-full-cap,.iv-full-buttons,.cine-overlay__close){animation:bx-fade .9s ease-out both}
+dialog[data-box-rise][data-box-rise]::backdrop,dialog[data-box-rise][data-box-rise]::before{animation:bx-fade 1.1s ease-in-out both}dialog[data-box-rise] :is(.iv-full-art,.iv-full-title,.iv-full-desc,.iv-full-cap,.iv-full-buttons,.cine-overlay__close){animation:bx-fade 1.5s ease-in-out both}
 html.ui545 body:has(dialog.iv-full-view[data-box-rise][open]) #ui545{display:block!important;opacity:0;pointer-events:none;transition:opacity .6s ease}
 </style>`);
+  /* 12/25 10:19 서인님 「기존 화면이 정지되고 공통 딤드 위로 카드가 은은히 페이드인」: 카드가 떠 있는 동안 3D 를 마지막 화면 그대로 멈춤(boxFreeze), 멈춘 시간만큼 연출 시계도 밀어 닫을 때 튀지 않게(boxHeld) */
+  const W_ = window; addEventListener('resize', () => { W_.boxRedraw = 1; });
   const wait = setInterval(() => { const inv = window.UI545 && UI545.inv; if (!inv || typeof inv.overlay !== 'function') return; clearInterval(wait); const o0 = inv.overlay; inv.overlay = function (item, o) { const r = o0.apply(this, arguments);
-    if (item && item.disc && o && o.reward) { const d = [...D.querySelectorAll('dialog.iv-full-view[open]')].pop(); if (d) d.dataset.boxRise = ''; } return r; }; }, 200);
+    if (item && item.disc && o && o.reward) { const d = [...D.querySelectorAll('dialog.iv-full-view[open]')].pop(); if (d) { d.dataset.boxRise = ''; if (!W_.boxFreeze) { W_.boxFreeze = performance.now(); const t = setInterval(() => { if (D.querySelector('dialog[data-box-rise][open]')) return; clearInterval(t); W_.boxHeld = (W_.boxHeld || 0) + performance.now() - W_.boxFreeze; W_.boxFreeze = 0; }, 60); } } } return r; }; }, 200);
 })();

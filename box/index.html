@@ -954,7 +954,7 @@ function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if
   SLABS.forEach(s => { const above = !solid2F(s) && s.y > (CLIMB ? CLIMB.w.y : pos.y) + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? (HVIEW ? 0 : .15) : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
 /* 12/25 01:00 서인님 「2층에서 바닥 비쳐지게 하는 거 제거」: 2층 바닥은 늘 불투명. 대신 내 캐릭터와 카메라 사이를 2층 바닥이 가리면 카메라를 바닥 이쪽으로 당김 */
 const solid2F = s => s.kind === 'floor' && Math.abs(s.y - ROOM.balcony.floor) < .01;
-function orbitCam() { const q2 = window.QA49CAM, dist0 = dist; tgt.set(P.position.x + (q2 ? q2.dx : 0), camTargetY(), P.position.z + (q2 ? q2.dz : 0)); if (q2) dist = Math.max(dist, 4.2 * .875); /* 함께 사진찍기: 두 사람 사이를 가운데로(게임 QA49CAM) */ cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
+function orbitCam() { const q2 = window.QA49CAM, dist0 = dist; tgt.set(P.position.x + (q2 ? q2.dx : 0), camTargetY(), P.position.z + (q2 ? q2.dz : 0)); camEaseTick(); if (q2) dist = Math.max(dist, 4.2 * .875); /* 함께 사진찍기: 두 사람 사이를 가운데로(게임 QA49CAM) */ cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
   const hits = COL.filter(c => c.mesh && c.kind === 'box').map(c => c.mesh).concat(ITEMS.filter(i => i.col).map(i => i.m), SLABS.filter(solid2F).map(s => s.mesh));
   const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); C.position.copy(tgt).addScaledVector(cdir, d);
   if (h && h.distance - .2 < 1.2) C.position.y = Math.max(C.position.y, tgt.y + Math.sqrt(Math.max(0, 1.44 - (h.distance - .2) ** 2)));
@@ -1026,8 +1026,8 @@ R.domElement.addEventListener('pointermove', e => { if (!PTR.has(e.pointerId)) r
 R.domElement.addEventListener('contextmenu', e => { e.preventDefault() });
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 addEventListener('pointerup', e => { const wasPinch = !!pinch; ptrEnd(e); if (drag && moved < 6 && e.target === R.domElement && !wasPinch && !FADING) tap(e); drag = null });
-addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } cursorAt(e) });
-R.domElement.addEventListener('wheel', e => { e.preventDefault(); if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
+addEventListener('pointermove', e => { if (FADING || pinch) { drag = null; return } if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (!HVIEW) { if (moved > 5) CE = null; yaw -= dx * .005; pitch = Math.max(-.2, Math.min(1.45, pitch + dy * .005)) } } cursorAt(e) });
+R.domElement.addEventListener('wheel', e => { e.preventDefault(); CE = null; if (!HVIEW) dist = Math.max(1.5, Math.min(12, dist * Math.pow(1.0015, e.deltaY))) }, { passive: false });
 const stairGoal = st => { const up = pos.y < (st.y0 + st.y1) / 2, dir = Math.sign(st.hi - st.lo) * (up ? 1 : -1), a = (up ? st.hi : st.lo) + dir * .8, c = (st.c0 + st.c1) / 2, y = up ? st.y1 : st.y0; return st.ax === 'z' ? new THREE.Vector3(c, y, a) : new THREE.Vector3(a, y, c) };
 const seen = hs => { hs.forEach(h => { if (h.object.userData.host) h.object = h.object.userData.host }); /* 교체한 모델을 누르면 원래 박스를 누른 것과 같음 */ return HVIEW ? hs.filter(h => h.point.z <= HVIEW.clipZ) : hs };
 function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) return; /* 상영 중 누르기 = 멈출지 묻기(game_hall.js) */ mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, C); if (window.boxPov && boxPov.tap(rc)) return; if (window.boxTable && boxTable.tap(rc)) return; if (window.boxTrayTap && boxTrayTap(rc)) return; /* 매점 · 카페 쟁반의 메뉴(game_flow.js) */ let h = seen(rc.intersectObjects(pickables(), false))[0];
@@ -1655,6 +1655,9 @@ const nearestSeat = (list, p) => list.filter((a, i, all) => !TAKEN.has(a.name) |
 const seatStand = a => { const f = a.face, fl = roomOf(a.of.p).floor; const k = a.back ? -.6 : .6; /* back = 바 스툴: 뒤에서 앉음 */ const at = (g, b) => new THREE.Vector3(a.x - Math.sin(f) * g + Math.cos(f) * b, fl, a.z - Math.cos(f) * g - Math.sin(f) * b), w = a.of.c.w / 2 + .26;
   /* 카페 의자처럼 앞이 탁자로 막혀 있으면 옆 → 뒤에서 앉음 */ return [at(k, 0), at(k + Math.sign(k) * .08, 0), at(k + Math.sign(k) * .16, 0), at(k + Math.sign(k) * .26, 0), at(k + Math.sign(k) * .36, 0), at(.1, w), at(.1, -w), at(-k - .1, 0)].find(v => !blockedBy(COL, v.x, v.y + .02, v.z)) || at(k, 0) };
 const HIP = .45 * CH;
+/* 12/25 10:19 서인님 「갑자기 카메라 뷰 확 바뀌는 것 삭제 · 정적이고 은은하고 따뜻한 무빙」: 앉고 일어설 때 각도 · 거리 · 보는 높이를 1.4초에 걸쳐 천천히. 직접 돌리거나 확대하면 바로 멈춤 */
+let CE = null; const camEase = (p, d) => { CE = { p0: pitch, d0: dist, y0: tgt.y, p, d, t: performance.now() } };
+const camEaseTick = () => { if (!CE) return; const u = Math.min(1, (performance.now() - CE.t) / 1400), e = u * u * (3 - 2 * u); pitch = CE.p0 + (CE.p - CE.p0) * e; dist = CE.d0 + (CE.d - CE.d0) * e; if (!CE.y0 || Math.abs(CE.y0 - tgt.y) > 2) CE.y0 = tgt.y; tgt.y = CE.y0 + (tgt.y - CE.y0) * e; if (u >= 1) CE = null };
 function goSit(a) { if (!a) return; if (TAKEN.has(a.name)) return; if (SIT) standUp(); const s = seatStand(a); path = findPath(pos, s, false); goal = path.length ? path.shift() : null; DEST = s; DEST_NEAR = false; replanN = 0; SEATGO = a;
   if (!goal && Math.hypot(s.x - pos.x, s.z - pos.z) > .45) { SEATGO = null; DEST = null } else tapMark(s) }
 /* 소파에 앉기 = 게임 sit() 식: 엉덩이 = 쿠션 윗면 - .45×키비율 + .012, 앞끝이 멀면 (앞끝 - .30×키비율)만큼 앞으로. 쿠션 높이 · 앞끝은 교체한 모델을 위에서 광선으로 잼 */
@@ -1663,8 +1666,8 @@ function sofaSeat(a, sc) { if (!/^(sofa_|armchair_|chair_thonet)/.test(a.of.p.ki
   const height = top(0); if (height < .2) return null; let front = 0; while (front < .6 && top(front + .02) > height - .08) front += .02;
   const f = Math.max(0, front - .30 * sc); return { x: a.x + fx * f, y: floor + height - .45 * sc + .012, z: a.z + fz * f, height, front } }
 function sitDown(a) { const cine = a.of.p.kind === 'seat_cinema'; const q = ME && sofaSeat(a, ME.s); SIT = { a, stand: new THREE.Vector3(pos.x, pos.y, pos.z), seat: q ? new THREE.Vector3(q.x, q.y + ME.foot, q.z) : new THREE.Vector3(a.x, Math.max(roomOf(a.of.p).floor - .2, a.y - .45 * (ME ? ME.s : CH)), a.z), k: 0, dir: 1, cam: { pitch, dist } };
-  P.rotation.y = a.face + Math.PI; pitch = cine ? .12 : .4; dist = cine ? 4.2 * KS : 3.7 * KS; }
-function standUp() { if (!SIT || SIT.dir < 0) return; SIT.dir = -1; pitch = SIT.cam.pitch; dist = SIT.cam.dist }
+  P.rotation.y = a.face + Math.PI; camEase(cine ? .12 : .4, cine ? 4.2 * KS : 3.7 * KS); }
+function standUp() { if (!SIT || SIT.dir < 0) return; SIT.dir = -1; camEase(SIT.cam.pitch, SIT.cam.dist) }
 function sitFrame(dt) { if (!SIT) return; if (SIT.dir > 0 && !HVIEW && (K.w || K.a || K.s || K.d || K.arrowup || K.arrowdown || K.arrowleft || K.arrowright)) standUp();
   SIT.k = Math.max(0, Math.min(1, SIT.k + SIT.dir * dt / (SIT.dir > 0 ? .35 : .3))); const e = SIT.k * SIT.k * (3 - 2 * SIT.k); P.position.lerpVectors(SIT.stand, SIT.seat, e);
   if (SIT.dir < 0 && SIT.k <= 0) { P.position.copy(SIT.stand); SIT = null } }
@@ -1679,7 +1682,7 @@ const standFree = (x, y, z) => { for (let r = 0; r <= 2; r += .25) for (let a = 
 /* 12/24 21:09 서인님: 알프레도 · 에밀 감독은 가운데 초록 안락의자 탁자에 마주 앉음 */
 const CAST_SEAT = { '알프레도 할아버지': 'armchair_set_400', '에밀 감독': 'armchair_set_402', '릭 블레인': 'sofa_club_068', '앨런': 'chair_thonet_540' };
 /* 12/25 05:07 서인님 「NPC들은 인종을 다양하게」: 창작 인물 · 직원만 바꿈(실제 영화 속 인물은 그 배우 모습 유지). 얼굴 · 귀 · 코 · 손 · 맨다리를 같은 비율로 물들임 */
-const SKIN = {}; ['뤼시앵', '엘로디', '마커스 교수', '에밀 감독', '클로에', '이베트', '쥘리에트', '마르셀', '오딜', '바스티앙', '미스 모지', '맥스', '노라', '메이'].forEach(n => SKIN[n] = 'd0ab8e'); /* 12/25 06:50 서인님: 에밀 감독 정도와 일반 얼굴 두 가지만 · 로맹은 백인 */
+const SKIN = {}; ['뤼시앵', '엘로디', '마커스 교수', '클로에', '이베트', '쥘리에트', '마르셀', '오딜', '바스티앙', '미스 모지', '맥스', '노라', '메이'].forEach(n => SKIN[n] = 'd0ab8e'); /* 12/25 10:47 서인님 「에밀은 기존 피부색으로」 */ /* 12/25 06:50 서인님: 에밀 감독 정도와 일반 얼굴 두 가지만 · 로맹은 백인 */
 const SKINSET = new Set(['ddbda1', 'd1b499', 'c2a68d', '826f5e', 'fedab9', 'f1cfaf', 'dfbfa2', '96806c', 'edd1c3', 'e2c7ba', 'd2b9ad', '918078', 'cfa987', 'eec29b']);
 const skinTone = (o, name) => { const to = SKIN[name]; if (!to) return; const hx = c => c.clone().convertLinearToSRGB().getHexString(), T = new THREE.Color('#' + to), done = new Map(); let base = null; const L = []; o.traverse(m => { if (m.isMesh && m.material && !Array.isArray(m.material) && m.material.color && !m.material.map && SKINSET.has(hx(m.material.color))) { L.push(m); if (!base && /^(ddbda1|fedab9|edd1c3)$/.test(hx(m.material.color))) base = m.material.color.clone().convertLinearToSRGB(); } }); if (!base) return;
   L.forEach(m => { let x = done.get(m.material); if (!x) { x = m.material.clone(); const c0 = x.color.clone(), c = c0.clone().convertLinearToSRGB(); c.setRGB(c.r * T.r / base.r, c.g * T.g / base.g, c.b * T.b / base.b).convertSRGBToLinear(); if (x.emissive) x.emissive.setRGB(x.emissive.r * c.r / (c0.r || 1), x.emissive.g * c.g / (c0.g || 1), x.emissive.b * c.b / (c0.b || 1)); x.color.copy(c); done.set(m.material, x); } m.material = x; }) };
@@ -1884,7 +1887,7 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
     window.__doorMoves = () => DOOR3.map((id, i) => Math.abs(at[i] - DOOR0[id]) > .001 ? `${id} x=${at[i]}` : '').filter(Boolean) }
   window.__edit = { get cur() { return cur }, set cur(i) { cur = i; mark() }, save, get ready() { return ready } } }
 
-(function loop() { requestAnimationFrame(loop); frame(Math.min(clk.getDelta(), .05)); RAW.tick(); lobbyShade(); srgbMaps(S); R.render(S, C) })();
+(function loop() { requestAnimationFrame(loop); if (window.boxFreeze) { clk.getDelta(); if (window.boxRedraw) { window.boxRedraw = 0; R.render(S, C) } return } /* 경험 카드가 떠 있는 동안 정지(overlay.js) */ frame(Math.min(clk.getDelta(), .05)); RAW.tick(); lobbyShade(); srgbMaps(S); R.render(S, C) })();
 })().catch(e => { console.error(e) });
 </script>
 <!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->

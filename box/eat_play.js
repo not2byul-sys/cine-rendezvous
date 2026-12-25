@@ -19,11 +19,12 @@ window.boxEatPlay = (() => {
   const uni = (a, b) => ({ uA: { value: a || V3(0, 1, 0) }, uP: { value: b || V3(1, 0, 0) }, uD: { value: new T.Vector2(99, 0) }, uI: { value: new T.Matrix4() }, uL: { value: 99 } });
 
   /* 소리: 짧은 잡음 · 뽕 · 달그락 */
-  let AC = null; const snd = (k, v = 1) => { try { if (typeof CinemaAudio !== 'undefined' && CinemaAudio.muted) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
+  let AC = null; const snd = (k, v = 1) => { if (window.boxSfx && boxSfx('eat_' + k, v, /^(pour|rip|sip)$/.test(k) ? k === 'sip' ? 650 : 320 : 0)) return; try { if (typeof CinemaAudio !== 'undefined' && CinemaAudio.muted) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
       const noise = (d, f, q, a) => { const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 2) * (k === 'bite' ? Math.random() > .55 ? 1 : .15 : 1); const s = AC.createBufferSource(), l = AC.createBiquadFilter(); s.buffer = b; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; s.connect(l); l.connect(g); g.gain.value = a * v; s.start(t); };
       const tone = (f0, f1, d, a) => { const o = AC.createOscillator(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(a * v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); o.start(t); o.stop(t + d); };
       if (k === 'bite') noise(.16, 1500, .8, .35); else if (k === 'rip') noise(.12, 3800, .7, .12); else if (k === 'fizz') noise(1.1, 6500, .6, .1); else if (k === 'pop') tone(520, 90, .12, .25); else if (k === 'plop') tone(260, 520, .1, .14); else if (k === 'clink') tone(2700, 2500, .16, .05); else if (k === 'sip') noise(.28, 900, 2.5, .12); else if (k === 'pour') noise(.2, 1200, 1.5, .05); } catch (e) {} };
 
+  if (window.boxMedia) boxMedia.syn.eat = snd;
   const smoothLay = (dx, dy, dz) => new T.Quaternion().setFromUnitVectors(UP, V3(dx, dy, dz).normalize());
 
   const start = ctx => {

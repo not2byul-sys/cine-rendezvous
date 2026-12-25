@@ -40,7 +40,7 @@ window.phoneBooth = (() => {
     if (st === 5) { close = to(close, 0, dt * 1.4); if (!close) { st = 0; A.busy = false } }
     door.rotation.y = ease(open) * 1.55; /* 경첩 = 화면 오른쪽, 바깥으로 */
     const l = to(lift, lifted ? 1 : 0, dt * 2.2); if (l !== lift) { lift = l; pose() }
-    if (!spin && queue.length) spin = { n: queue.shift(), k: 0 }; if (spin) { const g = ((HOLES[spin.n] - STOP) % 360 + 360) % 360; spin.k += dt; const t1 = .22 + g / 520, t2 = .10 + g / 300; turn = spin.k < t1 ? g * ease(spin.k / t1) : g * Math.max(0, 1 - (spin.k - t1) / t2); wheel.rotation.z = turn * Math.PI / 180; if (spin.k >= t1 + t2) { say('dial', { digit: (spin.n + 1) % 10 }); spin = null } }
+    if (!spin && queue.length) { spin = { n: queue.shift(), k: 0 }; say('spin') } if (spin) { const g = ((HOLES[spin.n] - STOP) % 360 + 360) % 360; spin.k += dt; const t1 = .22 + g / 520, t2 = .10 + g / 300; turn = spin.k < t1 ? g * ease(spin.k / t1) : g * Math.max(0, 1 - (spin.k - t1) / t2); wheel.rotation.z = turn * Math.PI / 180; if (spin.k >= t1 + t2) { say('dial', { digit: (spin.n + 1) % 10 }); spin = null } }
     B.P.visible = close < .45; document.body.classList.toggle('phoneview', st > 0) };
   A.cam = () => { if (!root || close <= 0) return; const C = B.C, a = C.aspect, t = Math.tan(C.fov * Math.PI / 360), d = Math.max(.60 / 2 / t, .40 / 2 / (t * a)), k = ease(close), L = w(LOOK), E = w([.045, 1.34, LOOK[2] - .04 - d]), q0 = C.quaternion.clone(), p0 = C.position.clone(); C.position.copy(E); C.lookAt(L); const q1 = C.quaternion.clone(); C.position.lerpVectors(p0, E, k); C.quaternion.copy(q0).slerp(q1, k); C.updateMatrixWorld();
     const z = root.worldToLocal(C.position.clone()).z; door.visible = !(close > .5 && z < -.30 && open < .9 && z > -.9) };

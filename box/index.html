@@ -51,7 +51,7 @@
 window.qa340Run=(box,done)=>{const bar=box.querySelector('.b i'),n=box.querySelector('.n');let p=0;const set=v=>{p=v;bar.style.width=p+'%';n.textContent=Math.round(p)+'%'};const t=setInterval(()=>{if(!box.isConnected){clearInterval(t);return}if(done()){set(100);clearInterval(t);return}set(p+(92-p)*.035)},100);return()=>clearInterval(t)};
 {const b=document.querySelector('#cine-first-load .qa340ld');window.QA340HTML=b?b.outerHTML:'';if(b)qa340Run(b,()=>!!document.documentElement.dataset.cinemaReady)}
 </script>
-<script src="pov_check.js"></script><!-- 관리자 페이지에서 열었을 때만 동작 -->
+<script src="pov_check.js"></script><script src="media.js"></script><!-- 관리자 페이지에서 열었을 때만 동작 -->
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/GLTFLoader.js"></script>
 <script src="models/cafe/glass.js"></script>
@@ -1478,7 +1478,7 @@ new THREE.TextureLoader().load('../assets/1965-shell/06-lobby-olive-rug-512.jpg'
       const W=w-2*F+.006,H=h-2*F+.006,r=tx.image.width/tx.image.height;
       tx.repeat.set(Math.min(1,W/H/r),Math.min(1,H/W*r));tx.offset.set((1-tx.repeat.x)/2,(1-tx.repeat.y)/2);
       tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
-      boxPrint(pic(W,H,lam(tx,0xffffff,.2),d/2-.013));tag(g,i.m.userData.info,i.m)
+      const art=pic(W,H,lam(tx,0xffffff,.2),d/2-.013);boxPrint(art);tag(g,i.m.userData.info,i.m);boxMedia.pic(i.p.id,art,POSTER[i.p.id])
     });
     tag(g, i.m.userData.info, i.m); i.m.add(g); i.m.material = clearBox(); i.m.children[0].visible = false }) }
 /* 12/24 11:23 서인님 「없는거면 테스트배포 버전에서 가져와서」: 2층 난간 · 계단 = 게임의 balcony_rail.glb · stair.glb 를 박스 크기에 맞춤. 충돌 · 걷기 · 누르기는 원래 상자 그대로(투명) */
@@ -1567,6 +1567,8 @@ function alignLobbyTreads(root){
   const st = W.stairs[0]; if (STAIR3D) fit('stair', [[6.3, 8.8], [0, 4.2], [1.93, 5.88]], [[st.x0 - .1, st.x1 + .05], [0, 4.5], [1.75, 5.25]]).then(g => { /* 12/25 02:05 서인님: 맨 위 디딤판과 2층 바닥 사이 약 5cm 틈을 같은 나무로 메움 */ let m = null; g.traverse(o => { if (o.isMesh && o.material.name === 'walnut_across') m = o.material });
     const f = new THREE.Mesh(new THREE.BoxGeometry(st.x1 + .15 - st.x0, .11, .13), m || new THREE.MeshLambertMaterial({ color: 0x4a2c1c })); { const u = f.geometry.attributes.uv, q = f.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, .3 + q.getZ(i) * .4, q.getX(i) / 1.7) } f.position.set((st.x0 + st.x1 + .15) / 2, 4.443, 1.775); f.userData.deco = true; f.raycast = () => {}; S.add(f); return wallHandrail(g) }).then(g => lowerRail(g, /^static_stair_rail/, z => z > 5.8 ? .26 : z < 2.13 ? 4.2 : .26 + (5.82 - z) * 1.059) || trimStair(g)).then(() => (groups.stair || []).filter(m => m.userData.info.stair === st.id).forEach(m => { m.material = clearBox(); m.userData.hit = true; m.children.forEach(c => c.visible = false) })).then(() => ITEMS.filter(i => /^rail_(stair|balcony)/.test(i.p.kind) && /^(lobby|balcony)$/.test(i.p.room)).forEach(i => { i.m.material = clearBox(); i.m.children.forEach(c => c.visible = false) })) }
 /* 살롱: 3D 가 없는 물건은 코드로 대강(salon_deco.js) */
+/* 3층 라운지 액자 11곳: 아직 그림이 없는 자리. 관리자에서 그림을 올리면 그때 보임(12/26 07:37) */
+ITEMS.forEach(i => { if (i.p.kind !== 'poster_small' || i.p.room !== 'lounge') return; const m = new THREE.Mesh(new THREE.PlaneGeometry(i.c.w - .06, i.c.h - .06), new THREE.MeshLambertMaterial({ emissive: 0xffffff, emissiveIntensity: .2 })); m.rotation.y = Math.PI; m.position.z = -i.c.d / 2 - .004; m.visible = false; m.userData.deco = true; i.m.add(m); boxMedia.pic(i.p.id, m, '') });
 { const deco = boxSalonDeco({ tag, clearBox, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); ITEMS.forEach(deco);
   /* 12/26 07:33 서인님: 로비 소파 앞 대리석 탁자에도 설탕통 */ ITEMS.forEach(it => { if (it.p.kind !== 'table_coffee' || it.p.room !== 'lobby' || !it.swap) return; const bowl = lobbyPieces('sugar'); bowl.position.set(.12, it.c.h + .003, 0); it.swap.add(bowl); });
   /* 12/26 살롱 v8 3D(salon_v8.js) */ boxSalonV8({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()), turntable: deco.turntable }).then(loadDone.salonv8) }

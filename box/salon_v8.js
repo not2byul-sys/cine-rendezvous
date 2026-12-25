@@ -15,10 +15,10 @@ window.boxSalonV8 = ({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, shadeRoo
     if (k === 'record_player') return { f: 'lp-display', turn: PI, top: 1 };
     if (k === 'chandelier_salon' || k === 'pendant_big') return { f: 'drum-chandelier', turn: 0, ceil: 1 };
     return null; };
-  const got = {}, load = f => got[f] || (got[f] = loadGlb('box/models/salon_v8/web/' + f).then(o => { if (f === 'drum-chandelier') o.traverse(m => { if (m.isMesh) { const k = m.material; k.emissive.setRGB(.78, .68, .5); k.emissiveMap = k.map; k.shininess = 60; k.userData.lamp = 1; } }); return o; }));
+  const got = {}, load = f => got[f] || (got[f] = loadGlb('box/models/salon_v8/web/' + f).then(o => { if (f === 'drum-chandelier') o.traverse(m => { if (m.isMesh) { const k = m.material; k.emissive.setRGB(.4, .34, .24); k.emissiveMap = k.map; k.shininess = 60; k.userData.lamp = 1; } }); return o; }));
   const put = (it, d, src) => { const c = it.c, g = new T.Group();
     if (d.two) for (const s of [-1, 1]) { const { fix, size } = fitGLB(src.clone(), { w: c.w / 2, h: 0, d: 0, rotY: d.turn }); fix.position.set(s * c.w / 4, -c.h / 2, c.d / 2 - size.z / 2); g.add(fix); }
-    else if (d.ceil) { const w = 1.5, { fix, size } = fitGLB(src.clone(), { w, h: 0, d: 0, rotY: 0 }), top = 3.9 - it.m.position.y; fix.position.y = top - size.y; g.add(fix); lampGlow.ball(g, 3.1, 0, top - size.y * .55, 0); }
+    else if (d.ceil) { const w = 1.5, { fix, size } = fitGLB(src.clone(), { w, h: 0, d: 0, rotY: 0 }), top = 3.9 - it.m.position.y; fix.position.y = top - size.y; g.add(fix); lampGlow.ball(g, 2.3, 0, top - size.y * .55, 0); }
     else { const { fix, size } = fitGLB(src.clone(), { w: c.w, h: c.h, d: c.d, rotY: d.turn }); const o = new T.Group(); o.add(fix); if (d.fill) o.scale.set(c.w / size.x, c.h / size.y, c.d / size.z); o.position.y = -c.h / 2; g.add(o); if (d.top) { const t = turntable(); t.position.set(-c.w * .2, size.y - c.h / 2, 0); g.add(t); } }
     if (it.swap) it.m.remove(it.swap); tag(g, it.m.userData.info, it.m); it.m.add(g); it.swap = g; it.v8 = 1; it.m.material = clearBox(); if (it.m.children[0] && !it.m.children[0].isGroup) it.m.children[0].visible = false; };
   const L = ITEMS.filter(i => i.p.room === 'salon').map(i => [i, PICK(i)]).filter(q => q[1]), tex = f => new Promise((ok, no) => new T.TextureLoader().load('models/salon_v8/textures/' + f + '.webp', t => { t.anisotropy = aniso; ok(t); }, undefined, no));

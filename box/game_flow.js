@@ -50,6 +50,7 @@
       if (near(v)) take(e); else { const r = T.g.rotation.y, d = 1.15; GO = { v, id: e.id, t: performance.now() }; W.walkTo(W.me, T.g.position.x + Math.sin(r) * d, T.g.position.z + Math.cos(r) * d); } return true; } return false; };
   Object.assign(A, { boxEat() { const i = HELD.indexOf(HAND); HAND = null; if (i >= 0) startEat(i); hudUpd(); }, boxBag() { QA115_OFF = true; HAND = null; refreshMe(); hudUpd(); try { cineBagTip('가방에 넣었어요!'); } catch (e) {} } });
   /* 액션 버튼(게임 qa20Ctx 맨 앞에서 부름) */
+  W.boxHandFree = () => { HAND = null; };
   W.boxCtx = add => { if (HAND) { if (W.boxTable && boxTable.need(HAND.k)) add('boxTableGo', '자리에서 먹기'); else add('boxEat', '먹기'); add('boxBag', '가방에 넣기'); return true; } return false; };
   /* 12/25 01:46 서인님 「창 없이 바로 바꿔 들기」: 들고 있던(먹던) 것은 가방으로, 새 메뉴는 손으로. 짧은 알림에 「되돌리기」(4.5초) */
   D.head.insertAdjacentHTML('beforeend', `<style>.bx-undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 156px);transform:translateX(-50%);z-index:58}.bx-undo button{min-height:var(--spacing-32);padding:0 var(--spacing-8);border:0;background:none;color:inherit;font:inherit;font-weight:var(--type-weight-semibold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>`);

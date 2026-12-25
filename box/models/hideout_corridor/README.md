@@ -207,6 +207,25 @@ downloads/hideout-corridor-assets/
 - 브랜치 `assets/hideout-corridor-v2-20261226` → `box-space-20261222` PR로 이 폴더의 v2 산출물을 올렸습니다. 기존 게임 코드는 한 줄도 수정하지 않았습니다(에셋·문서만 추가).
 - 저장소 구성: `textures/` 7장(tex-01~04, decal-01~03) · `props/` prop-01~05 · `concepts/` v2 컨셉아트 3장(`v2-01`·`v2-02`·`v2-03`) · `props-preview-v2.png` · `textures-seamless-check.png` · `DAILY_DOOR_QUOTES.js` · `DAILY_DOOR_QUOTES.md` · `README.md`.
 - **구 `props-preview.png`(v1 정직교 시트)는 저장소에 넣지 않았습니다.** 미리보기는 `props-preview-v2.png`만 씁니다. 위 1·6절의 `props-preview.png` · `downloads/...` 경로 표기는 이 폴더 기준 원문 기록입니다.
-- ⚠️ **미검증 문구 주의**: `textures/decal-02-manifesto-note.png`(「Le cinéma, c'est la vérité 24 images par seconde. — Jean-Luc Godard」)와 `textures/decal-03-manifesto-note-2.png`(「Il faut filmer ce qu'on aime. — pour ceux qui restent」)는 아직 출처를 확인하지 못한 플레이스홀더 문구입니다. `decal-01-door-collage.png`의 오른쪽 위 손글씨 쪽지(「Il faut filmer ce qu'on aime.」)도 같은 미검증 문구입니다(나머지 — Astruc 1948 / Godard 1998 — 는 검증 완료).
+- ✅ **데칼 3종 문구 검증 완료 (2026-12-26 재제작)**: `textures/decal-02-manifesto-note.png` · `textures/decal-03-manifesto-note-2.png` · `decal-01-door-collage.png` 오른쪽 위 손글씨 쪽지의 미검증 문구를 모두 `DAILY_DOOR_QUOTES.js` 의 검증 문장(id 1·2·3)으로 교체했습니다 — **9절** 참고. (아래 '그래서 … DAILY_DOOR_QUOTES.js 권장'은 그대로 유효합니다.)
 - 그래서 **비밀문 터치 → 클로즈업 일일 명대사 UI는 검증된 30선이 든 `DAILY_DOOR_QUOTES.js`를 쓰는 것을 권장**합니다.
 - `props/prop-01~05*.png`는 3D `.glb` 변환 전까지는 레퍼런스 전용입니다. `.glb`가 나오면 같은 폴더에 추가될 예정입니다.
+
+
+---
+
+## 9. 데칼 3종 재제작 — 검증 문구 (2026-12-26, `assets/hideout-corridor-v2-20261226`)
+
+- 세 장 모두 문구를 **`DAILY_DOOR_QUOTES.js` 에서 그대로** 가져와 다시 조판했습니다 (지어낸 문장 0 · 출처도 파일의 `source` 값 그대로).
+- 제작: Python Pillow · 실제 폰트(EB Garamond · Cormorant Garamond · Caveat) · 2× 슈퍼샘플 → 1024×1024 RGBA. 종이는 찢긴 가장자리 + 미색 + 미세 결, 안쪽 이중 테두리(먼지 묻은 잉크), 반투명 마스킹 테이프, 종이 그림자.
+- 알파: 완전 투명 0 · 그 외 모두 **alpha ≥ 16** · 투명 픽셀 RGB = 종이톤 `(242,233,210)` → 밉맵 검은 테두리 없음.
+- `decal-01-door-collage.png` 는 기존 콜라주(나머지 쪽지 3장 · 미니 스틸 2점 · NOUVELLE VAGUE 카드)를 **픽셀 그대로 유지**하고 오른쪽 위 손글씨 쪽지만 교체했습니다 (기존 쪽지 성분만 제거 → 주변 콜라주 변경 0 px, alpha 변화 0).
+
+| 파일 | `DAILY_DOOR_QUOTES.js` | 원문 (fr) | 출처 (source) | 조판 |
+|---|---|---|---|---|
+| `textures/decal-02-manifesto-note.png` | **id 1** · `manifesto` | « Le cinéma est en train tout simplement de devenir un moyen d'expression, ce qu'ont été tous les autres arts avant lui, ce qu'ont été en particulier la peinture et le roman… C'est pourquoi j'appelle ce nouvel âge du cinéma celui de la Caméra-stylo. » | Alexandre Astruc, « Naissance d'une nouvelle avant-garde : la caméra-stylo » (L'Écran français, 1948) | `MANIFESTE` 헤더 · Cormorant Garamond 43px · 출처 EB Garamond Italic |
+| `textures/decal-03-manifesto-note-2.png` | **id 2** · `dialogue` | « Quand on parlait, je parlais de moi, et toi de toi. Alors que tu aurais dû parler de moi, et moi de toi. » | Jean-Luc Godard, À bout de souffle (1960) | `DIALOGUE` 헤더 · Caveat 손글씨 64px · 물결 밑줄 · 출처 EB Garamond Italic |
+| `textures/decal-01-door-collage.png` 오른쪽 위 쪽지 | **id 3** · `dialogue` | « Des fois je leur dirais des choses qui seraient la vérité, ils me croiraient pas, alors je préfère dire des mensonges. » | François Truffaut, Les Quatre Cents Coups (1959) | Caveat 손글씨 35px · 출처 EB Garamond Italic |
+
+- 배치 권장 크기는 그대로입니다: `decal-01` **0.80×0.80 m** · `decal-02` **0.40×0.40 m** · `decal-03` **0.42×0.42 m**.
+- (참고) `DAILY_DOOR_QUOTES.js` 는 2026-12-24(KST) = 1번부터 30일 주기로 순환합니다. 벽면 데칼은 고정 문구 id 1~3 이고, 실제 '오늘의 비밀문 명대사' UI 는 이 파일의 `getDailyDoorQuote()` 를 그대로 쓰면 됩니다.

@@ -2,17 +2,29 @@
    창 · 머리글 · 버튼 = 게임의 공통 모달(ui545 cine-dialog-frame · cine-btn). 쿠폰과 도장만 여기서. 회원 조건을 모두 채우면 열어 주는 규칙은 아직 없음(안내만) */
 window.boxMember = (() => {
   const J = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v.length : Object.keys(v || {}).length; } catch (e) { return 0; } }, P = 'models/member/';
-  /* 12/25 05:45 서인님 「살롱도 기존 등급제 적용」: 살롱 = 랑데부 회원(친구 1 · 영화 카드 1 · 간식 구매 1, 노션 「멤버십 회원 등급과 공간 입장」 1번 표). 문구 = 5번 표, 쿠폰 = 피그마 2178:53.
+  /* 12/25 05:45 서인님 「살롱도 기존 등급제 적용」: 살롱 = 랑데부 회원(상영관 입장 · 간식 구매 · NPC 대화 각 1회, 노션 「멤버십 회원 등급과 공간 입장」 1번 표). 문구 = 5번 표, 쿠폰 = 피그마 2178:53.
      간식 누적 = aic.snackbuys(매점 · 카페에서 주문한 개수). 기록이 생기기 전에 산 것은 모은 포장지 수 · 가방에 있는 수로 대신 인정. 한 번 오른 등급은 내려가지 않음(aic.rank) */
   const num = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }, setN = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
   const snacks = () => { let w = 0, h = 0; try { w = Object.values(qa121Api.get()).reduce((a, b) => a + (+b || 0), 0); } catch (e) {} try { h = HELD.filter(x => !x.gift && !isFlower(x.k)).length; } catch (e) {} return Math.max(num('aic.snackbuys'), w, h); };
-  const bought = n => setN('aic.snackbuys', snacks() + n), rdv = () => [['friend', '친구', 1, J('aic.friends')], ['film', '영화 카드', 1, J('aic.cards')], ['snack', '간식 구매', 1, snacks()]];
+  const bought = n => setN('aic.snackbuys', snacks() + n);
+  const entered = hall => { if (+hall >= 1 && +hall <= 5 && !num('aic.salonEntry')) setN('aic.salonEntry', 1); };
+  const talked = () => {
+    try { return Number(Object.values(JSON.parse(localStorage.getItem('aic.meet') || '{}')).some(r => r && r.salonTalk === 1)); }
+    catch (_) { return 0; }
+  };
+  const rdv = () => [
+    ['entry', '영화관 입장', 1, num('aic.salonEntry')],
+    ['snack', '간식 구매', 1, num('aic.snackbuys')],
+    ['talk', 'NPC와 대화하기', 1, talked()]
+  ];
   const full = () => rdv().every(r => r[3] >= r[2]);
   /* 도장: [그림, 이름, 목표, 지금 수]. 영화 관람 · 방문 횟수는 게임에 세는 기록이 없어 0 */
   const rows = () => [['friend', '친구', 5, J('aic.friends')], ['film', '영화 카드', 5, J('aic.cards')], ['snack', '간식 구매', 5, snacks()], ['exp', '경험 카드', 1, J('aic.discover')], ['watch', '영화 관람', 1, 0], ['visit', '방문 횟수', 3, 0]];
   const simple = new URLSearchParams(window.location.search).get('coupon') === 'simple';
   // Outline seals share the artwork's 100-unit circular frame.
   const motifs = {
+    entry:'M24 74H76 M29 73V27H71V73 M36 72V34H64V72 M50 34V72 M44 53V59 M56 53V59 M42 20H58',
+    talk:'M33 61H28Q21 61 21 54V34Q21 27 28 27H62Q69 27 69 34V54Q69 61 62 61H45L33 71Z M76 41Q80 42 80 48V63Q80 69 73 69H69V77L58 69H51 M34 44H35 M44 44H45 M54 44H55',
     friend:'M50 39L39 28 17 50 39 72 61 50 55 44 M50 61L61 72 83 50 61 28 39 50 45 56',
     film:'M38 68a12 12 0 1 0 24 0 12 12 0 1 0-24 0 M50 65a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M39 60L16 39M44 54L33 22M56 54L67 22M61 60L84 39',
     snack:'M24 34H57M70 34H76L50 60Z M50 60V77M38 77H62 M63 29a5 5 0 1 0 0 10 5 5 0 1 0 0-10 M66 29L72 20',
@@ -22,6 +34,11 @@ window.boxMember = (() => {
   };
   function outline(key, ink) {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="'+ink+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="48"/><path d="'+motifs[key]+'"/></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  function missionSeal(key, complete) {
+    if (!complete) return outline(key, '#742938');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#5c1d26"/><circle cx="50" cy="50" r="45" stroke="#d5b078" stroke-width="2" fill="none"/><path fill="none" stroke="#f2d198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="'+motifs[key]+'"/></svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
   const css = `
@@ -70,7 +87,7 @@ window.boxMember = (() => {
       const li = E('li'), im = E('img'), now = Math.min(value,goal), complete = now >= goal;
       const pending = (k === 'watch' || k === 'visit') && !now;
       if (complete) { li.className = 'bm-done'; count++; }
-      im.src = complete || simple ? P + k + (complete ? '_on' : '_off') + '.webp' : outline(k, R ? '#742938' : '#f2d198'); im.alt = '';
+      im.src = R && k !== 'snack' ? missionSeal(k,complete) : complete || simple ? P + k + (complete ? '_on' : '_off') + '.webp' : outline(k, R ? '#742938' : '#f2d198'); im.alt = '';
       const status = E('span','bm-status',complete ? '✓ 완료' : pending ? '집계 전' : now + ' / ' + goal);
       li.append(im,E('span','',pending ? n + ' ' + goal + '회' : n),status);
       ul.append(li);
@@ -82,5 +99,5 @@ window.boxMember = (() => {
     const close = () => { if (!dlg) return; dlg = null; try { d.close(); } catch (e) {} d.remove(); }; x.onclick = close; ok.onclick = () => { close(); if (done) go(); }; d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('pointerdown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } }); d.showModal(); ok.focus({ preventScroll: true }); }
   /* 살롱 문: 회원이면 바로, 처음 다 모았으면 완성 창 → 들어가기, 아니면 쿠폰 창 */
   const salon = go => { if (window.boxFree || num('aic.rank') >= 1) return true; if (full()) { setN('aic.rank', 1); show('rdv', go); } else show('rdv'); return false; };
-  return { show, rows, salon, bought, get open() { return !!dlg; } };
+  return { show, rows, salon, bought, entered, get open() { return !!dlg; } };
 })();

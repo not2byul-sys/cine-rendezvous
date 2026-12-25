@@ -173,6 +173,24 @@ Object.assign(PAT41,{
  },
  winterHerring(c,w,h,b,a){c.fillStyle=b;c.fillRect(0,0,w,h);c.strokeStyle=a[0];c.lineWidth=2;for(let y=-16;y<h;y+=7){c.beginPath();for(let i=0;i<=8;i++)c.lineTo(i*16,y+i%2*14);c.stroke()}},
  winterTweed(c,w,h,b,a){c.fillStyle=b;c.fillRect(0,0,w,h);c.globalAlpha=.68;for(let i=0;i<1024;i++){c.fillStyle=a[(i*17+(i>>5))%a.length];c.fillRect((i*37)%128,(i*29+(i>>4)*7)%128,5,2)}c.globalAlpha=1},
+// Classic series: individual fabric repeats in garment space.
+ classicTV(c,w,h,b,a){
+  c.fillStyle=b;c.fillRect(0,0,w,h);
+  for(let i=0;i<2;i++){const x=32+i*64;c.fillStyle=a[0];c.fillRect(x-4,0,8,h);
+   for(let y=32+i*64;y<=96;y+=128)for(const [d,l,col] of [[62,58,a[0]],[51,48,b],[35,32,a[0]],[28,25,a[1]]]){
+    c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x-d/2,y-l/2,d,l,Math.min(11,l*.3));else c.rect(x-d/2,y-l/2,d,l);c.fill()
+   }
+  }
+ },
+ classicDot(c,w,h,b,a){c.fillStyle=b;c.fillRect(0,0,w,h);for(let j=0;j<4;j++)for(let i=0;i<4;i++){c.fillStyle=a[0];c.beginPath();c.arc(8+i*32+j%2*16,16+j*32,4,0,7);c.fill()}},
+ classicWave(c,w,h,b,a){c.fillStyle=b;c.fillRect(0,0,w,h);
+  for(let i=-1;i<=2;i++)for(let j=-1;j<=2;j++){const x=i*64+32,y=j*64+32+(i%2)*32;
+   for(const [d,col] of [[33,a[0]],[29,b],[22,a[1]],[17,a[2]],[12,b]]){
+    c.fillStyle=col;c.beginPath();for(let k=0;k<=48;k++){const t=k*Math.PI/24;c.lineTo(x+d*Math.cos(t)*(.85+.15*Math.cos(2*t)),y+d*Math.sin(t))}c.fill()
+   }
+  }
+ },
+ classicPin(c,w,h,b,a){c.fillStyle=b;c.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){c.fillStyle=a[0];c.fillRect(i,0,2,h);c.fillStyle=a[1];c.fillRect(i+3,0,2,h)}},
  retroDaisy(c,w,h,b,a){
   c.fillStyle=b;c.fillRect(0,0,w,h);
   for(let j=0;j<3;j++)for(let i=0;i<3;i++){
@@ -300,7 +318,7 @@ for(const [id,label,key,cut] of [
 ]) QA408S.top[id]=[label,o=>Object.assign(o,cut,{retro:true,coat:QA381P[key][1],pat:QA381P[key].slice()})];
 QA408S.bottom.cord_flare=['코듀로이 나팔바지',o=>{delete o.legs;Object.assign(o,{retro:true,bot:'flare',flare:1,pants:0x154d4c,pantsPat:['cord',0x154d4c,0x103a38]})}];
 QA408S.bottom.tartan_trouser=['타탄 팬츠',o=>{delete o.legs;Object.assign(o,{retro:true,bot:'pants',pants:QA381P.e1[1],pantsPat:QA381P.e1.slice()})}];
-function qa408Apply(o,c,name){const T=QA408S.top[c.ts],B=QA408S.bottom[c.bs];if(T){if(o.dress&&!B){o.skirt=o.dress}delete o.dress;delete o.dressPat;['open','dbl','vest','tie','bow','apron','pockets','belt','tee','teeTxt','fair','shear','tneck','nobtn','critic','pat','softPat','capeCut','longCoat','knitSleeve'].forEach(k=>delete o[k]);T[1](o,c.top,name)}
+function qa408Apply(o,c,name){const T=QA408S.top[c.ts],B=QA408S.bottom[c.bs];if(T){if(o.dress&&!B){o.skirt=o.dress}delete o.dress;delete o.dressPat;['open','dbl','vest','tie','bow','apron','pockets','belt','tee','teeTxt','fair','shear','tneck','nobtn','critic','pat','softPat','classic','capeCut','longCoat','knitSleeve'].forEach(k=>delete o[k]);T[1](o,c.top,name)}
  if(B){['skirt','skirtPat','dress','dressPat','flare','bot'].forEach(k=>delete o[k]);if(c.bs!=='mod'&&c.bs!=='flare')delete o.pants;if(c.bs==='mod')['pat','open','dbl','pockets','belt','tee','fair','shear'].forEach(k=>delete o[k]);B[1](o,c.bot,name)}
  if(c.mf){o.scarf=o.scarf||QA408P.red;o.scarfLong=1}return o}
 const CINE_FASHION={'마르셀':'검은 조끼에 나비넥타이, 흰 앞치마. 카페 웨이터의 정장이죠. 콧수염은 매일 아침 왁스로 다듬어요.','셜록 영사기사':'갈색 재킷에 조끼, 그리고 이 헌팅캡. 영사실은 먼지가 많아서 모자는 꼭 써요.','마커스 교수':'낡은 외투에 머플러, 페도라까지. 음악 교수처럼 보여야 하니까요. 이 덧니는… 원래 이렇소.','세실리아':'클로슈 모자에 허리띠 맨 코트예요. 월급날 산 거라 극장 갈 때만 입어요.','토토':'엄마가 줄여 준 회색 외투예요! 주머니에 필름 조각을 잔뜩 넣고 다녀요.','이자벨':'온통 검은색. 원피스도, 스타킹도. 시네마테크 어둠 속에선 이게 제일 잘 어울려.','매튜':'베이지 재킷에 흰 셔츠예요. 파리 오기 전에 샌프란시스코에서 산 거라 조금 미국 냄새가 나죠.','프레더 프레데르센':'온통 흰 옷이에요. 꼭대기 정원 사람들은 다 이렇게 입었어요. 지하에 내려가 보니 너무 눈에 띄더군요.','조니 그레이':'기관사 모자에 작업 재킷이오. 석탄 그을음이 묻어도 티가 안 나는 색이지.','존 심스':'회색 양복에 검은 넥타이, 페도라. 사무실 사람들 다 똑같이 입지. 그게 문제라오.','버드 백스터':'회색 정장에 페도라예요. 승진하면 중절모를 바꿔야 할 텐데… 아직 이걸로 버텨요.','프랜 큐벨릭':'엘리베이터 안내원 제복이에요. 남색 재킷에 필박스 모자까지 맞춰 써야 해요.','이브 해링턴':'베레모에 허리띠 맨 트렌치코트예요. 수수해 보이죠? 그게 중요해요… 지금은요.','로레인 베인스':'분홍 원피스예요! 무도회에 입고 갈 거라 엄마 몰래 미리 입어 봤어요.','수잔 밴스':'크림색 원피스에 금빛 스카프예요. 표범 쫓아다니다 보니 벌써 두 번이나 찢어졌지만요.','마리옹 슈타이너':'짙은 재킷과 치마예요. 극장 주인은 무대보다 눈에 띄면 안 되거든요. 배우일 땐 다르지만요.','테스 맥길':'허리띠 맨 베이지 코트에 회색 치마예요. 머리는 좀 줄였어요. 진지하게 보이고 싶으면 머리부터 진지해야 하니까요.','테리 맬로이':'빨강 검정 체크 재킷이지. 부두 바람 막기엔 이게 최고야. 모자는 형이 준 거고.','샘 스페이드':'트렌치코트에 페도라. 비 오는 샌프란시스코에선 이게 전부야. 넥타이는 매도 풀어도 티가 안 나지.','조 길리스':'밝은 재킷에 넥타이요. 원래 옷은 차랑 같이 압류당할 뻔했지. 요즘 옷은… 누가 사 준 거요.','조지 베일리':'갈색 양복에 빨간 넥타이, 낡은 중절모예요. 이 모자로 크리스마스이브에 동네를 다 뛰어다녔죠.','릭 블레인':'흰 디너 재킷에 검은 나비넥타이. 카페 주인은 손님보다 멋져야 하오. 술은 손님하고 안 마시지만.','일사 런드':'밝은 정장에 클로슈 모자예요. 파리에서 입던 옷은 두고 왔어요. 그날 비가 왔거든요.','앤 공주':'흰 블라우스에 긴 치마, 목에 스카프요. 궁에서 입던 드레스보다 훨씬 편해요. 소매도 직접 걷었어요!','조 브래들리':'회색 양복에 파란 넥타이요. 기자는 어디든 섞여 들어가야 하니까 눈에 안 띄는 게 최고지.','찰스 포스터 케인':'더블 버튼 정장에 빨간 넥타이요. 신문사 사장이 초라해 보이면 신문도 안 팔리지.','홀리 골라이틀리':'검은 드레스에 선글라스, 흰 스카프. 아침 먹으러 갈 땐 이게 제일 좋아요. 진주 목걸이는 오늘 쉬는 날이에요.','도로시 게일':'파란 체크 원피스예요! 숙모가 만들어 줬어요. 빨간 구두는… 오늘은 집에 두고 왔어요.','돈 록우드':'회색 양복에 빨간 넥타이, 중절모예요. 비 오는 날 우산 없이 춤춰도 멋있어 보이는 옷이죠.','스칼렛 오하라':'초록 드레스예요. 커튼으로 만들었다고요? 그게 무슨 상관이죠. 잘 어울리면 그만이에요.','마리아 폰 트랩':'수수한 회색 원피스예요. 수녀원에서 가져온 옷이 이것뿐이라서요. 아이들 옷은 커튼으로 만들어 줬어요!','노마 데즈먼드':'검은 드레스에 선글라스, 금빛 스카프. 스타는 언제나 스타처럼 입어야 해요. 사람들이 알아보든 말든.','해리 라임':'검은 코트에 중절모. 빈의 밤거리에선 그림자랑 구분이 안 되는 게 좋지.','벤자민 브래독':'남색 재킷에 흰 셔츠, 빨간 넥타이요. 졸업 파티 때 부모님이 사 준 거예요. 잠수복보단 낫죠.','엘렌 리플리':'우주선 작업복이야. 주머니가 많아서 공구 넣기 좋아. 멋보다 살아남는 게 먼저지.','마이클 코를레오네':'짙은 양복에 검은 넥타이요. 아버지가 그러셨지. 정장은 갑옷이라고.','비토 콜레오네':'검은 턱시도에 나비넥타이. 딸 결혼식 날 입은 그대로요. 단춧구멍의 장미는 오늘 빼 두었지.','트래비스 비클':'군용 재킷이야. 해병대 시절 입던 거지. 택시 안에서 밤새 입어도 안 구겨져.','스카티 퍼거슨':'회색 양복에 중절모요. 형사 시절 버릇이 남아서 아직도 넥타이는 단단히 매지.','마티 맥플라이':'빨간 조끼 멋지죠? 다들 구명조끼냐고 묻는데, 이게 유행이라고요!','필리스 디트릭슨':'흰 드레스에 선글라스예요. 발찌는 오늘 안 했어요. 눈에 띄면 곤란하거든요.','레이 킨셀라':'빨간 체크 셔츠에 야구 모자예요. 옥수수밭에서도, 야구장에서도 이 차림이죠.','제프리스':'하늘색 잠옷 셔츠요. 다리에 깁스를 했으니 어쩔 수 없지. 카메라만은 늘 목에 걸고 있소.','쥬느비에브':'분홍 원피스예요. 우산 가게 진열장 색이랑 맞췄어요. 비 오는 날엔 우산이 액세서리죠.','귀도':'검은 양복에 검은 넥타이, 중절모, 검은 안경. 감독은 어두워야 아무도 내 고민을 못 읽거든.','파트리샤':'줄무늬 티셔츠에 바지예요. 머리는 짧게 잘랐어요. 신문 팔 때 뛰어다니기 편하거든요!','알프레도 할아버지':'이 머플러랑 재킷은 영사실에서 수십 년 입은 거라네. 필름 냄새가 배어서 빨아도 안 빠지지.','꽃 파는 소녀':'수수한 치마에 앞치마예요. 꽃바구니가 주인공이라 옷은 소박하게 입어요.','미시즈 퍼재컬리':'매표소 유니폼이에요. 오늘의 상영표처럼 단정해야 손님들이 믿고 표를 사 가시죠.','미스 모지':'매점 앞치마예요. 팝콘 버터가 튀어도 티가 안 나는 색으로 골랐어요.','로맹':'줄무늬 셔츠에 베레모, 그리고 바게트. 파리 사람은 이 세 가지면 충분해요.'};
@@ -424,13 +442,37 @@ function qa400Top(o,coat,CM,PROF,rAt,n){const W=512,H=256,Y0=.45,Y1=1.16,cv=docu
  if(o.tie){poly([[-.026,1.075],[.026,1.075],[.032,.84],[0,.8],[-.032,.84]],hx(o.tie));rect(0,1.1,.06,.05,hx(o.tie))}
  if(o.bow){poly([[0,1.08],[-.075,1.11],[-.075,1.05]],hx(o.bow));poly([[0,1.08],[.075,1.11],[.075,1.05]],hx(o.bow));dot(0,1.08,4,hx(o.bow))}
  if(openV&&!o.apron&&!o.knitSleeve)[-1,1].forEach(sd=>{poly([[sd*.07,1.105],[sd*.185,.995],[sd*.105,.91],[sd*.035,.79],[sd*.065,1.015]],o.shear?hx(o.shear):dk(coat,o.retro?.93:1.09))});
- if(o.shear){/* QA404: 시어링(무스탕) 코트 — 앞여밈·밑단·뒤 깃 털 테두리 */const fc=hx(o.shear);[-1,1].forEach(sd=>poly([[sd*.035,.79],[sd*.06,.79],[sd*.06,.45],[sd*.035,.45]],fc,0));x.fillStyle=fc;x.fillRect(0,V(.5),W,V(.45)-V(.5));x.fillRect(0,0,W*.2,V(1.1));x.fillRect(W*.8,0,W*.2,V(1.1));x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<260;k++)x.fillRect((k*53)%W,V(.5)+((k*29)%12),2,2)}
- if(o.dbl){for(let k=0;k<3;k++)[-1,1].forEach(sd=>dot(sd*.1,.82-k*.11,6.5,GD))}else if(!o.vest&&o.open===0&&!o.nobtn){for(let k=0;k<4;k++)dot(0,1.0-k*.12,6.5,'#5a3a26')}
+ if(o.shear&&o.classic!=='rc09'){/* QA404: 시어링(무스탕) 코트 — 앞여밈·밑단·뒤 깃 털 테두리 */const fc=hx(o.shear);[-1,1].forEach(sd=>poly([[sd*.035,.79],[sd*.06,.79],[sd*.06,.45],[sd*.035,.45]],fc,0));x.fillStyle=fc;x.fillRect(0,V(.5),W,V(.45)-V(.5));x.fillRect(0,0,W*.2,V(1.1));x.fillRect(W*.8,0,W*.2,V(1.1));x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<260;k++)x.fillRect((k*53)%W,V(.5)+((k*29)%12),2,2)}
+ if(o.dbl){for(let k=0;k<3;k++)[-1,1].forEach(sd=>dot(sd*.1,.82-k*.11,6.5,o.classic?(o.classic==='rc06'?'#66452e':'#211e20'):GD))}else if(!o.vest&&o.open===0&&!o.nobtn){for(let k=0;k<4;k++)dot(0,1.0-k*.12,6.5,'#5a3a26')}
  if(openV&&!o.apron&&!o.pockets){rect(-.15,.875,.1,.015,dk(coat,.78),0);dot(.035,.69,5,dk(coat,.78))}
  if(o.dots)for(let k=0;k<16;k++){const a=(k*2.4)%(Math.PI*1.4)-Math.PI*.7,y=.55+((k*37)%60)/100;x.beginPath();x.arc(W/2+a/(2*Math.PI)*W,V(y),3.5,0,7);x.fillStyle='#d9a050';x.fill()}
  if(o.pockets)[-1,1].forEach(sd=>{rect(sd*.15,.98,.12,.1,dk(coat,.88));rect(sd*.16,.66,.13,.12,dk(coat,.88))});
  if(o.belt){x.fillStyle=hx(o.belt);x.fillRect(0,V(.645),W,V(.595)-V(.645));x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,V(.645),W,1.5);x.fillRect(0,V(.595)-1.5,W,1.5);rect(0,.62,.06,.05,GD)}
  if(o.apron){const ac=hx(o.apron);if(o.bib)rect(0,.94,.26,.28,ac);x.fillStyle=dk(o.apron,.9);x.fillRect(0,V(.83),W,4)/* 허리끈 */;rect(0,.64,.38,.37,ac);[-.085,.085].forEach(a=>rect(a,.6,.13,.1,dk(o.apron,.85)))}
+ if(o.classic==='rc06'){
+  rect(0,.62,.105,.067,'#644a32');rect(0,.62,.081,.044,'#ad9471',0);
+  for(const sd of [-1,1]){dot(.1*sd,.53,6,'#5b3c26');rect(.187*sd,.617,.018,.09,'#b49a78')}
+ }
+ if(o.classic==='rc04'&&o.skirt){
+  const pt=o.skirtPat; x.save();
+  poly([[-.09,1.112],[.09,1.112],[.122,.69],[.31,.69],[.31,.45],[-.31,.45],[-.31,.69],[-.122,.69]],hx(o.skirt),0);x.clip();
+  if(pt){const im=patTex(...pt).image,fill=x.createPattern(im,'repeat');fill.setTransform(new DOMMatrix().scale(W/4.3/im.width,H/1.95/im.height));x.fillStyle=fill;x.fillRect(0,0,W,H)}
+  x.restore();for(const sign of [-1,1])poly([[0,1.1],[sign*.107,1.1],[sign*.068,1.027],[0,1.06]],'#f0dfbe',0)
+ }
+ if(o.classic==='rc05')for(const sign of [-1,1])poly([[0,1.114],[sign*.12,1.09],[sign*.078,1.004],[0,1.066]],'#e7cf9f');
+ if(o.classic==='rc01')for(const sign of [-1,1])poly([[0,1.12],[sign*.13,1.109],[sign*.095,1.025],[0,1.093]],'#eaa097');
+ if(['rc07','rc08','rc09'].includes(o.classic)){
+  const inner=o.classic==='rc08'?'#e9dfc9':hx(o.tneck||shirt);
+  poly([[-.08,1.11],[.08,1.11],[.072,.48],[-.072,.48]],inner,0);
+  for(let i=0;i<13;i++)if(o.classic==='rc08')rect(0,1.065-i*.05,.148,.02,'#222a3c',0);else rect(-.063+i*.01,.78,.003,.61,'rgba(0,0,0,.12)',0);
+  if(o.shear){for(const sign of [-1,1])rect(.081*sign,.706,.021,.44,hx(o.shear),0);x.fillStyle=hx(o.shear);x.fillRect(0,V(.52),W,V(.477)-V(.52))}
+ }
+ if(o.classic){
+  x.save();x.globalAlpha=.037;
+  for(let j=0;j<H;j+=3){x.fillStyle=j%2?'#fff4df':'#241713';x.fillRect(0,j,W,1)}
+  for(let i=0;i<W;i+=4){x.fillStyle=i%8?'#fff9ea':'#1a1313';x.fillRect(i,0,1,H)}
+  x.restore()
+ }
  x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,H-6,W,6)/* 밑단 그늘 */;
  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;
  const g=new THREE.LatheGeometry(PROF.map(([r,y])=>new THREE.Vector2(r,y)),28,Math.PI),uv=g.attributes.uv,ps=g.attributes.position;for(let j=0;j<uv.count;j++)uv.setY(j,(ps.getY(j)-Y0)/(Y1-Y0));
@@ -467,12 +509,22 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
   if(cloth.map){cloth.map=cloth.map.clone();cloth.map.repeat.y*=.39;cloth.map.needsUpdate=true}
   lathe([[.341,.318],[.333,.44],[.318,.595]],cloth);
  }
- if(o.dress){const sm=CM?CM.clone():M(o.dress);sm.side=THREE.DoubleSide;lathe((o.pinafore?[[.29,.62],[.32,.52],[.36,.40],[.39,.32],[.39,.30],[0,.30]]:BOT==='mini'?[[.3,.62],[.33,.54],[.365,.46],[.36,.44],[0,.44]]:[[.3,.62],[.33,.52],[.37,.4],[.395,.3],[.39,.28],[0,.28]]).reverse(),sm)/* QA400: 원피스는 무릎 길이 A라인 · QA404: 모드 미니 원피스 */}
+ if((o.classic==='rc02'&&o.dress)||(o.skirt&&['rc01','rc03','rc04','rc05'].includes(o.classic))){
+  const dress=o.classic==='rc02',high=o.classic==='rc03',top=high?.754:o.classic==='rc04'?.675:.592,hem=o.classic==='rc05'?.36:.304;
+  const cloth=dress?(CM?CM.clone():M(o.dress)):o.skirtPat?qa381PM(o.skirtPat,[4,1]):M(o.skirt);
+  if(cloth.map){
+   cloth.map=cloth.map.clone();cloth.map.needsUpdate=true;
+   if(dress||o.classic==='rc01'){const tiles=cloth.map.repeat.y;cloth.map.repeat.y=tiles*(top-hem)/.71;cloth.map.offset.y=(hem-.45)/.71*tiles}
+  }
+  cloth.side=THREE.DoubleSide;
+  const lower=lathe([[.363,hem],[.345,(top+hem)/2],[.319,top]],cloth);
+  lower.rotation.y=Math.PI;
+ }else if(o.dress){const sm=CM?CM.clone():M(o.dress);sm.side=THREE.DoubleSide;lathe((o.pinafore?[[.29,.62],[.32,.52],[.36,.40],[.39,.32],[.39,.30],[0,.30]]:BOT==='mini'?[[.3,.62],[.33,.54],[.365,.46],[.36,.44],[0,.44]]:[[.3,.62],[.33,.52],[.37,.4],[.395,.3],[.39,.28],[0,.28]]).reverse(),sm)/* QA400: 원피스는 무릎 길이 A라인 · QA404: 모드 미니 원피스 */}
  else if(o.skirt){const sm=o.skirtPat?(()=>{const tx=patTex(o.skirtPat[0],o.skirtPat[1],o.skirtPat[2]).clone();tx.needsUpdate=true;tx.repeat.set(...(o.skirtPat[3]||[6,1.2]));return new THREE.MeshPhongMaterial({map:tx,shininess:10,emissive:0x2a2a2a})})():M(o.skirt);sm.side=THREE.DoubleSide;if(BOT==='long'){/* QA401: 긴치마는 주름(+무늬) 프린트 — 드럼통처럼 보이지 않게 */const sk=lathe([[.31,.6],[.34,.5],[.38,.34],[.42,.16],[.425,.1],[.415,.085],[0,.085]].reverse(),qa401Skirt(name,o,sm)),uv=sk.geometry.attributes.uv,ps=sk.geometry.attributes.position;for(let j=0;j<uv.count;j++)uv.setY(j,(ps.getY(j)-.085)/(.6-.085))}else lathe([[.31,.6],[.33,.52],[.35,.46],[.345,.44],[0,.44]].reverse(),sm)/* QA400: 미니스커트 */}
  /* QA400: 상의 디테일(이너 V·라펠·조끼·단추·주머니·벨트·앞치마·넥타이·나비넥타이)은 몸통에 프린트 — qa400Top */
  /* 칼라 */{const c_=add(new THREE.TorusGeometry(.17,.04,8,16),M(o.pinafore?o.pinaforeInner||o.tneck||0x393638:o.vest||o.dress?o.shirt||0xf0e6d2:coat),0,1.13,0);c_.rotation.x=Math.PI/2;c_.scale.y=.85}
  if(o.tneck){/* QA40: 터틀넥 */const tn=add(new THREE.TorusGeometry(.125,.062,10,20),M(o.tneck),0,1.155,0);tn.rotation.x=Math.PI/2}
- if(o.scarf){/* QA400: 목도리 — 둥근 부분과 내려온 꼬리를 붙이고(꼬리가 가슴 면을 따라 내려옴), 상의 무늬가 없거나 은은하면 목도리에 무늬 */const SM=qa400ScarfMat(o,M);const sc=add(new THREE.TorusGeometry(.18,.05,8,16),SM,0,1.14,0);sc.rotation.x=Math.PI/2;const TL=o.scarfLong?.5:.3,TX=o.tee!=null?.16:.075/* QA404: 긴 니트 머플러 · 타이포 티는 글자를 가리지 않게 옆으로 */,tg=new THREE.BoxGeometry(.085,TL,.03,1,10,1),tp=tg.attributes.position;for(let j=0;j<tp.count;j++){const y=1.15-TL/2+tp.getY(j),x=TX+(1.12-y)*.12+tp.getX(j),r=Math.max(rAt(Math.min(y,1.12)),.17);tp.setXYZ(j,x,y,Math.sqrt(Math.max(0,r*r-x*x))*.82+.024+(tp.getZ(j)+.015))}tg.computeVertexNormals();const scarfTail=add(tg,SM,0,0,0);scarfTail.userData.entryScarf=true}
+ if(o.scarf){/* QA400: 목도리 — 둥근 부분과 내려온 꼬리를 붙이고(꼬리가 가슴 면을 따라 내려옴), 상의 무늬가 없거나 은은하면 목도리에 무늬 */const SM=qa400ScarfMat(o,M);const sc=add(new THREE.TorusGeometry(.18,.05,8,16),SM,0,1.14,0);sc.rotation.x=Math.PI/2;const TL=o.classic?.32:o.scarfLong?.5:.3,TX=o.tee!=null?.16:.075/* QA404: 긴 니트 머플러 · 타이포 티는 글자를 가리지 않게 옆으로 */,tg=new THREE.BoxGeometry(.085,TL,.03,1,10,1),tp=tg.attributes.position;for(let j=0;j<tp.count;j++){const y=1.15-TL/2+tp.getY(j),x=TX+(1.12-y)*.12+tp.getX(j),r=Math.max(rAt(Math.min(y,1.12)),.17);tp.setXYZ(j,x,y,Math.sqrt(Math.max(0,r*r-x*x))*.82+.024+(tp.getZ(j)+.015))}tg.computeVertexNormals();if(!['rc01','rc05','rc10'].includes(o.classic)){const scarfTail=add(tg,SM,0,0,0);scarfTail.userData.entryScarf=true}else tg.dispose()}
  /* 팔(재킷 소매) */const AL=.05/* QA40: 팔 길이 +3px */,arms=[-1,1].map(sx=>{const A=new THREE.Group();A.position.set(sx*.31,1.06,0);const slv=o.knitSleeve?M(o.knitSleeve):o.pinafore?M(o.pinaforeInner||o.tneck||0x393638):(CM||M(o.vest?o.shirt:(o.dress||coat)));let sleeve=slv;
   if(o.retro&&slv.map){sleeve=slv.clone();sleeve.map=slv.map.clone();sleeve.map.repeat.x*=.24;sleeve.map.needsUpdate=true}
   add(new THREE.CylinderGeometry(.071,.08,.39+AL,14),sleeve,0,-.225-AL/2,0,A);/* QA40: 어깨를 둥글게 — 잘린 원통 윗면 대신 반구 캡 */add(new THREE.SphereGeometry(.0712,16,12),slv,0,-.03,0,A);add(new THREE.SphereGeometry(.072,10,8),sm,0,-.45-AL,0,A);A.rotation.z=sx*.1;n.add(A);return A});
@@ -578,7 +630,7 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
    if(square){for(const s of [-1,1]){add(new THREE.BoxGeometry(.212,.021,.02),rim,x,1.56+s*.087,.469);add(new THREE.BoxGeometry(.02,.18,.02),rim,x+s*.099,1.56,.469)}}
    else {const ring=add(new THREE.TorusGeometry(.104,cat?.014:white?.021:.009,6,24),rim,x,1.56,.47);
     if(cat){ring.scale.set(1.11,.76,1);ring.rotation.z=side*.18;add(new THREE.BoxGeometry(.095,.028,.02),rim,side*.251,1.623,.47).rotation.z=side*.45}}
-   if(!cat)add(square?new THREE.PlaneGeometry(.187,.166):new THREE.CircleGeometry(.101,20),new THREE.MeshPhongMaterial({color:white?0x221718:0x9e4c0a,transparent:true,opacity:white?.86:.61}),x,1.56,.46);
+   if(!cat||o.classic==='rc04')add(square?new THREE.PlaneGeometry(.187,.166):new THREE.CircleGeometry(.101,20),new THREE.MeshPhongMaterial({color:white||cat?0x221718:0x9e4c0a,transparent:true,opacity:white||cat?.86:.61}),x,1.56,.46);
   }
   add(new THREE.BoxGeometry(.11,.015,.02),rim,0,1.57,.475);
  }
@@ -1561,6 +1613,8 @@ LOOK10.push(
 // Retro wardrobe: preserve original fabric palettes across preview and spawn.
 function retroLook(id,n,hs,hair,details){
  const o={retro:true,skin:SK.lt,hs,hair,shoe:0x352222,pants:0x32292a,...details};
+ if(/^rc\d\d$/.test(id))o.classic=id;
+ if(['rc01','rc03','rc04','rc05'].includes(id)){o.open=0;o.nobtn=1}
  if(['rm02','rm03','rm05','rm06','rm08','rp06','rp09','rp10','rc03','rc05'].includes(id))o.open=0;
  if(['rm02','rm08'].includes(id))o.nobtn=1;
 
@@ -1610,16 +1664,16 @@ LOOK10.push(
 );
 // Third reference sheet. The lower row also appears on the fourth sheet.
 LOOK10.push(
- retroLook('rc01','핑크 하운드투스 투피스','pixie_seberg',0xe9c377,{coat:0xeab3aa,pat:'p1',skirt:0xeab3aa,skirtPat:'p1',bot:'mini',scarf:0xfff6e8,scarfPat:0,legs:0xfff6e8,bag:'boxbag',bagc:0xf1d4c0,shoeStyle:'mod_white_boot',shoe:0xfff6e8}),
- retroLook('rc02','레트로 TV 미니 드레스','curly',0x211918,{dress:0x246861,dressPat:['tvchain',0x266660,[0x332527,0xd66a3c,0xf7e8c7],[4,2]],bot:'mini',glasses:0x251b19,legs:0x393437,shoeStyle:'knee'}),
- retroLook('rc03','모드 데이지 미니','bob',0xdcb46b,{coat:0x181719,tneck:0x181719,nobtn:1,skirt:0x211d22,skirtPat:['retroDaisy',0x211d22,[0xffedd2,0xd93632,0xefae34,0xffedd2],[4,1]],bot:'mini',legs:0xbf2828,shoeStyle:'maryjane',shoe:0x161618}),
- retroLook('rc04','베레와 그린 도트','bangs_annakarina',0x291916,{coat:0x762037,open:1,shirt:0x255841,skirt:0x255841,skirtPat:['dots4',0x255841,[0xf2e5cc]],bot:'mini',hat:'beret',hatc:0x792136,frame:'cateye_tort',bag:'hand',bagc:0x211c1d,legs:0x38252a}),
- retroLook('rc05','머스터드 오지 재킷','wavy_sidepart',0x643926,{coat:0xae6733,pat:['ogee',0x963a20,[0xdba74a,0x6f6026]],hat:'beret',hatc:0x282328,scarf:0xffedcd,scarfPat:0,skirt:0x302b30,bot:'mini',legs:0x752132,shoeStyle:'ankle'}),
- retroLook('rc06','페도라 트렌치','slick',0x1d1917,{coat:0xc7a679,dbl:1,belt:0xae8a60,hat:'fedora',hatPick:1,hatc:0x262422,shirt:0xfff4da,tie:0x212020,pants:0x353333,bag:'briefcase',bagc:0x67391f,shoe:0x292422,longCoat:1}),
- retroLook('rc07','버건디 코듀로이 재킷','sidebang',0x241d1a,{coat:0x762334,pat:'e8',open:1,tneck:0x181718,glasses:0x24211f,bag:'messenger',bagc:0x703e24,pants:0x212122}),
- retroLook('rc08','마리니에르 피코트','short',0x392820,{coat:0x19243a,dbl:1,open:1,shirt:'stripe',hat:'beanie_knit',hatc:0x202638,scarf:0x363748,scarfPat:['tartan',0x253246,0xb58b64],scarfLong:1,pants:0x304361,shoe:0x292524}),
- retroLook('rc09','시어링 재킷과 앰버 안경','shag_70s',0x6c462b,{coat:0x875032,open:1,shear:0xeedcb8,tneck:0xefe2ca,frame:'amber_sq70',bag:'messenger',bagc:0xb2996b,pants:0x742635,flare:1,shoe:0x995d31}),
- retroLook('rc10','차콜 핀스트라이프 코트','slick',0x211d1c,{coat:0x292829,pat:['vstripe',0x292829,[0x585354,0x383435,0x403b3b]],dbl:1,scarf:0x752837,scarfPat:['tartan',0x652331,0xd2a996],scarfLong:1,pants:0x201e1d,shoe:0x231f1e,longCoat:1})
+ retroLook('rc01','핑크 하운드투스 투피스','pixie_seberg',0xe9c377,{coat:0xe9a79d,pat:['hound2',0xf2b4aa,[0xd88781],[8,3]],skirt:0xe9a79d,skirtPat:['hound2',0xf2b4aa,[0xd88781],[8,3]],bot:'mini',scarf:0xf6f2e9,scarfPat:0,legs:0xf6f2e9,bag:'boxbag',bagc:0xf1d4c0,shoeStyle:'mod_white_boot',shoe:0xf6f2e9}),
+ retroLook('rc02','레트로 TV 미니 드레스','curly',0x211918,{dress:0x496a60,dressPat:['classicTV',0x496a60,[0xe9d5b8,0xd67750],[6,3.9]],bot:'mini',glasses:0x251b19,legs:0x393536,shoeStyle:'knee'}),
+ retroLook('rc03','모드 데이지 미니','bob',0xdcb46b,{coat:0x222121,tneck:0x222121,nobtn:1,skirt:0x343033,skirtPat:['retroDaisy',0x343033,[0xf3e5cb,0xbc4638,0xe3a135,0xf3e5cb],[3,1]],bot:'mini',legs:0xab302b,shoeStyle:'maryjane',shoe:0x161618}),
+ retroLook('rc04','베레와 그린 도트','bangs_annakarina',0x291916,{coat:0x622631,open:0,shirt:0x385849,skirt:0x385849,skirtPat:['classicDot',0x385849,[0xcdd4b0],[4.3,1.05]],bot:'mini',hat:'beret',hatc:0x792136,frame:'cateye_tort',bag:'hand',bagc:0x211c1d,legs:0x38252a}),
+ retroLook('rc05','머스터드 오지 재킷','wavy_sidepart',0x643926,{coat:0x8b5f2d,pat:['classicWave',0x813d20,[0xe2b963,0x664623,0xb59a42],[7,2.8]],hat:'beret',hatc:0x282328,scarf:0xffedcd,scarfPat:0,skirt:0x302b30,bot:'mini',legs:0x752132,shoeStyle:'ankle'}),
+ retroLook('rc06','페도라 트렌치','slick',0x1d1917,{coat:0xb69a78,dbl:1,belt:0xaa8d6a,hat:'fedora',hatPick:1,hatc:0x262422,shirt:0xfff4da,tie:0x212020,pants:0x353333,bag:'briefcase',bagc:0x67391f,shoe:0x292422,longCoat:1}),
+ retroLook('rc07','버건디 코듀로이 재킷','sidebang',0x241d1a,{coat:0x642630,pat:['classicPin',0x642630,[0x7b3540,0x461c26],[10,1]],open:1,tneck:0x181718,glasses:0x24211f,bag:'messenger',bagc:0x703e24,pants:0x212122}),
+ retroLook('rc08','마리니에르 피코트','short',0x392820,{coat:0x212634,dbl:1,open:1,shirt:'stripe',hat:'beanie_knit',hatc:0x202638,scarf:0x363748,scarfPat:['plaid',0x292c38,[0x181d2c,0xb48a66,0x715445],[3,0.65]],scarfLong:1,pants:0x343b52,shoe:0x292524}),
+ retroLook('rc09','시어링 재킷과 앰버 안경','shag_70s',0x6c462b,{coat:0x70482f,open:1,shear:0xe4d1b2,tneck:0xefe2ca,frame:'amber_sq70',bag:'messenger',bagc:0xb2996b,pants:0x56242c,flare:1,shoe:0x995d31}),
+ retroLook('rc10','차콜 핀스트라이프 코트','slick',0x211d1c,{coat:0x353336,pat:['classicPin',0x353336,[0x696464,0x29272b],[6,1]],dbl:1,scarf:0x752837,scarfPat:['plaid',0x572431,[0x361829,0xb48277,0x753447],[3,.8]],scarfLong:1,pants:0x201e1d,shoe:0x231f1e,longCoat:1})
 );
 const QA40={thumbs:null,sel:null,announceT:0};
 const hex6=n=>n.toString(16).padStart(6,'0');
@@ -1648,7 +1702,7 @@ function retroThumbs(section){
  }
  return QA40[cacheKey];
 }
-const CINE_FAV_KEYS=['capeCut','longCoat','knitSleeve','frame','makeup','hatPick','retro','scarfPat','bagc','glc','coat','open','shirt','pants','skirt','dress','legs','shoe','scarf','hat','hatc','tie','vest','apron','sweater','pat','dbl','btn','belt','bow','bib','pockets','dots','dressPat','skirtPat','pantsPat','tneck','fair','shear','nobtn','shoeStyle'];
+const CINE_FAV_KEYS=['classic','capeCut','longCoat','knitSleeve','frame','makeup','hatPick','retro','scarfPat','bagc','glc','coat','open','shirt','pants','skirt','dress','legs','shoe','scarf','hat','hatc','tie','vest','apron','sweater','pat','dbl','btn','belt','bow','bib','pockets','dots','dressPat','skirtPat','pantsPat','tneck','fair','shear','nobtn','shoeStyle'];
 function cineFavList(){try{return JSON.parse(localStorage.getItem('aic.favlooks')||'[]')||[]}catch(e){return []}}
 function cineFavClothes(o){o=o||{};if(o.ch&&CHAR[o.ch])o=Object.assign({},CHAR[o.ch],o);const w={};CINE_FAV_KEYS.forEach(k=>{if(o[k]!=null)w[k]=JSON.parse(JSON.stringify(o[k]))});return w}
 function cineFavSave(g,really){const nm=g&&g.userData&&g.userData.displayName;if(!nm)return;const L=cineFavList(),src=g.userData.lookSrc||LOOK[nm]||{};if(L.some(x=>x.n===nm)){window.__favMsg=null;return}window.__favMsg=null/* 12/22 13:02 서인님: 「패션이 멋져요」를 누르면 바로 찜(상단 알림) — 「이 패션 찜하기」 메뉴 삭제 */;L.push({n:nm,o:cineFavClothes(src),t:Date.now()});try{localStorage.setItem('aic.favlooks',JSON.stringify(L))}catch(e){}try{toast('이 패션을 캐릭터 설정에 찜해두었어요.')}catch(e){}/* 12/22 06:00 서인님: 찜하기 누르면 상단 알림(🎀) */}

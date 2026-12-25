@@ -1,3 +1,4 @@
+/* !! 12/25: ChatGPT 가 game_parts_1.js 에 의상(무늬 · 레트로 복장)을 직접 넣어 둠 → 이 파일을 다시 돌리면 지워짐. 돌리지 말고 game_parts_* 의 해당 줄만 고칠 것(아래 swap 에도 같은 내용을 남김) */
 /* 게임 index.html 에서 버튼 창(HUD)에 필요한 함수 · 값만 글자 그대로 뽑아 box/game_parts_1~4.js 로 저장한다. 게임 파일은 읽기만 한다.
    실행: npm i --prefix /tmp/gp acorn eslint-scope && NODE_PATH=/tmp/gp/node_modules node box/build_game_parts.cjs
    바꾸는 것은 파일 경로뿐: 'media/…' 처럼 게임 폴더 기준인 글자를 '../media/…' 로. */
@@ -109,6 +110,12 @@ const swap = (list => { const hit = list.map(() => 0); return { run: c => list.r
   ['CLOSEDH=new Set([2])', 'CLOSEDH=new Set()'],
   ['const P=get();if(!P.intros.length)return;', 'const P={intros:[]};'],
   /* 12/25 09:18 서인님 「90년대 영화들은 너무 요즘 같아 · 모두 제외」: 1990년 이후 33편은 NPC가 좋아하는 영화 · 카드 · 무작위 닉네임에서 뺌(목록 순번 = 포스터 파일 번호라 목록 자체는 그대로) */
+  /* 12/25 10:12 서인님 「좋아하는 이유 빈칸 고치기」: 이유를 묻지 않고 바로 「저도 좋아해요」를 눌러도 이유를 채움(콘솔이 쓰는 영화별 문장 film_reasons.json 이 있으면 그것을 먼저) · 카드 앞면 「추천」 칸에 사람 이름 */
+  ["why=st.why||'';", "why=st.why||(st.why=reason(f));"],
+  ["U.inv.overlay({kind:'card',film:1,title:t,n:t,src}", "U.inv.overlay({kind:'card',film:1,title:t,n:t,src,from}"],
+  ["const reason=f=>{const [t,y,c,o,ch]=f,", "const reason=f=>{const own=window.boxFilmWhy&&boxFilmWhy[f[0]];if(own&&own.length)return pick(own);const [t,y,c,o,ch]=f,"],
+  /* 12/25 09:48 · 10:12 서인님: 버튼을 누른 순간의 장면 = 카드 그림(pov.js 가 boxDiscArt 에 넣어 줌) */
+  ["qa255Compose(d[1],blank(),0,'',null,{pre:'D'", "qa255Compose(d[1],(window.boxDiscArt&&boxDiscArt[d[0]])||blank(),0,'',null,{pre:'D'"],
   ['return FILMS[h%FILMS.length]}', 'const O=FILMS.filter(f=>f[1]<1990);return O[h%O.length]}'],
   ["filter(x=>x&&x.n&&typeof x.src==='string')", "filter(x=>x&&x.n&&typeof x.src==='string'&&!FILMS.some(f=>f[0]===x.n&&f[1]>=1990))"],
   ["map(x=>{const [t0,y]=x.split('|')", "filter(x=>+x.split('|')[1]<1990).map(x=>{const [t0,y]=x.split('|')"],

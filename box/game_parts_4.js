@@ -133,7 +133,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const clean=s=>String(s||'').replace(/\([^)]*\)/g,'').replace(/[‘’《》]/g,'').trim();
  const items=s=>String(s||'').split(/,\s*/).map(clean).filter(Boolean);
  const pick=a=>a[Math.random()*a.length|0];
- const reason=f=>{const [t,y,c,o,ch]=f,O=items(o),C=items(ch).filter(x=>!/이름 없음|내레이터/.test(x));const L=[];
+ const reason=f=>{const own=window.boxFilmWhy&&boxFilmWhy[f[0]];if(own&&own.length)return pick(own);const [t,y,c,o,ch]=f,O=items(o),C=items(ch).filter(x=>!/이름 없음|내레이터/.test(x));const L=[];
   if(O[0]){L.push(`${O[0]}${ga(O[0])} 나오는 장면이 아직도 눈에 선해요. 그것 하나만으로도 다시 볼 이유가 충분하죠.`);L.push(`${O[0]}${ga(O[0])} 화면에 비칠 때면 그 시절 공기가 그대로 느껴져요.`)}
   if(C[0])L.push(`${C[0]}${ira(C[0])} 인물 때문이에요. 화면에 나올 때마다 눈을 뗄 수가 없었어요.`);
   if(C[1])L.push(`${C[0]}${wa(C[0])} ${C[1]}${ga(C[1])} 마주하는 장면이 오래 남았어요. 두 사람 사이의 공기가 잊히지 않아요.`);
@@ -169,11 +169,11 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const talk=(mine,npc,after)=>{const g=T();if(!g||!me||g.userData.cineBusy)return;g.userData.cineBusy=1;const menu=$('actorMenu');menu&&menu.querySelectorAll('[data-a^="cineFilm"]').forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true')});
   sayB(me,mine,2.6);const ses=ACTOR_SESSION;setTimeout(()=>{g.userData.cineBusy=0;if(T()!==g||ACTOR_SESSION!==ses||!g.visible)return;face(g);const t=npc(g);if(t)sayB(g,t,Math.max(4,Math.min(12,t.length/8)));try{after&&after(g)}catch(e){console.warn(e)}re(g)},1500)};
  const award=(g,kind)=>{const st=g.userData.cineFilm,f=st&&st.f;if(!f)return;const [t,y,c,o,ch]=f,L=cineFilmCards.list(kind);if(L.some(x=>x.n===t)){try{toast('이미 모은 영화 카드예요')}catch(e){}return}
-  const no=FILMS.indexOf(f)+1,from=g.userData.displayName||'',why=st.why||'';
+  const no=FILMS.indexOf(f)+1,from=g.userData.displayName||'',why=st.why||(st.why=reason(f));
   const back=`${from}${ga(from)} 이 영화를 좋아하는 이유\n“${why}”\n\n개봉 ${y} · ${c}\n상징 ${clean(o)||'—'}\n등장인물 ${clean(ch)}`;
   posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]})).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back,art6:1});cineFilmCards.set(kind,L2)}
    const tab=kind==='fav'?'좋아하는 영화':'보고 싶은 영화',U=window.UI545;
-   if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['받기'/* 12/22 03:11 서인님: 닫기 → 받기 */,()=>{try{toast('수첩 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
+   if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src,from},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['받기'/* 12/22 03:11 서인님: 닫기 → 받기 */,()=>{try{toast('수첩 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
    else try{toast('씨네필 카드를 얻었어요 · 수첩 「'+tab+'」')}catch(e){}
    try{hudUpd()}catch(e){}}).catch(e=>{console.warn('film card',e);try{toast('카드를 만들지 못했어요')}catch(_){}})};
  Object.assign(A,{
@@ -241,7 +241,7 @@ const BUSY=new Set();
 function show(d,src,mt){const go=()=>{if(window.QA_TREE_ON||document.querySelector('dialog[open]')){setTimeout(go,1000);return}const U=window.UI545;
    if(U&&U.inv)U.inv.overlay({kind:'card',item:true,disc:1,title:d[1],n:d[1],src,meta:mt},{reward:true,title:'「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요.',back:d[4],backTitle:d[1],buttons:[['받기',()=>{try{toast('수집함 「발견」에 넣었어요')}catch(e){}},true]]});
    else try{toast('「'+d[1]+'」'+(typeof objectParticle==='function'?objectParticle(d[1]):'을')+' 발견했어요 · 수집함 「발견」')}catch(e){}};go()}
-const mk_=(d,t,ex)=>Promise.resolve(typeof qa255Compose==='function'?qa255Compose(d[1],blank(),0,'',null,{pre:'D',no:+d[0].slice(1),fill:true,noStars:1,rows:meta(d,t,ex).rows}):blank()).catch(()=>blank());
+const mk_=(d,t,ex)=>Promise.resolve(typeof qa255Compose==='function'?qa255Compose(d[1],(window.boxDiscArt&&boxDiscArt[d[0]])||blank(),0,'',null,{pre:'D',no:+d[0].slice(1),fill:true,noStars:1,rows:meta(d,t,ex).rows}):blank()).catch(()=>blank());
 function award(id,ex){const d=def(id);if(!d||BUSY.has(id)||J().some(x=>x.id===id))return false;BUSY.add(id);const t=Date.now();ex=ex||{};
   mk_(d,t,ex).then(src=>{const L=J();if(!L.some(x=>x.id===id)){L.push({id,src,t,v:2,...ex});W(L)}BUSY.delete(id);show(d,src,meta(d,t,ex))});return true}
 window.cineDiscover={DEF,award,list:()=>{const L=J();return L.map(x=>{const d=def(x.id);return d?{id:x.id,src:x.src,t:x.t,title:d[1],desc:d[4]+(x.arc?' 오늘의 카드는 「'+x.arc.replace(/^[0IVX]+ /,'')+'」.':''),meta:meta(d,x.t,x),place:(x.place||d[2])+' · '+(x.arc||d[3])}:null}).filter(Boolean)},total:DEF.length};

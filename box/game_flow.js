@@ -7,11 +7,11 @@
   /* ---------- ① 쟁반: 주문한 메뉴는 카운터마다 줄을 서고, 맨 앞 하나만 쟁반에 올라온다. 가져가야 다음 것이 올라옴(자동 보관 없음) ---------- */
   const KEY = 'aic.orderQ', V = { shop: 'bar_snack', cafe: 'bar_cafe' }, AT = { shop: ['confiserie', -1.36, .882, -.34, .25], cafe: ['cafe', -1.415, .902, -.34, .2] }, Q = [], TR = {}; let seq = 0, HAND = null, GO = null;
   /* 12/24 22:52 서인님 「10초~5분, 비싼 메뉴일수록 길게」: 가격 데이터가 없어 노션 이용 등급과 손이 가는 정도로 매긴 순서(초) */
-  const SEC = { eau_gazeuse: 10, orangeade: 20, dragee: 30, noisette: 40, pastille: 60, nougat: 90, pate_fruit: 180, marron: 300,
+  const SEC = { eau_gazeuse: 10, orangeade: 20, dragee: 30, fruitc: 20, caramel_sel: 50, noisette: 40, pastille: 60, nougat: 90, pate_fruit: 180, marron: 300,
     espresso: 10, tea_black: 20, tea_mint: 30, creme: 40, jus_orange: 60, citron_presse: 80, croi: 100, pain_choc: 130, eclair: 160, cake: 200, almond_cake: 220, apple_pie: 240, sable: 300 };
   const prep = k => (SEC[k] || 30) * 1000;
   /* 12/24 23:03 서인님 「등급 표기」: 메뉴 이용 등급 = 노션 간식 테이블(미정은 잠그지 않음). 회원 등급 기능이 아직 없어 지금은 모두 「랑데부」로 봄 → 에투알부터 잠김. 등급이 생기면 cineMyGrade 만 바꾸면 됨 */
-  const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { noisette: 1, dragee: 1, orangeade: 1, citron_presse: 2, tea_black: 2, tea_mint: 2, pastille: 2, nougat: 2, pate_fruit: 1, marron: 1, apple_pie: 1, almond_cake: 1, sable: 3 }; /* 12/25 04:45 서인님: 애플파이 · 아몬드 잼 케이크 · 과일 젤리 큐브 · 설탕 절임 밤 = 랑데부 회원부터 */
+  const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { caramel_sel: 1, noisette: 1, dragee: 1, orangeade: 1, citron_presse: 2, tea_black: 2, tea_mint: 2, pastille: 2, nougat: 2, pate_fruit: 1, marron: 1, apple_pie: 1, almond_cake: 1, sable: 3 }; /* 12/25 04:45 서인님: 애플파이 · 아몬드 잼 케이크 · 과일 젤리 큐브 · 설탕 절임 밤 = 랑데부 회원부터 */
   W.cineMyGrade = W.cineMyGrade || (() => '랑데부'); W.cineMenuGrade = k => GR[k] || 0; W.cineMenuLock = (v, k) => v in V && (GR[k] || 0) > RANK.indexOf(W.cineMyGrade()) ? RANK[GR[k]] : '';
   W.cineMenuWait = (v, k) => { if (!(v in V)) return ''; const s = SEC[k] || 30, m = Math.floor(s / 60), r = s % 60; return [m && m + '분', r && r + '초'].filter(Boolean).join(' '); };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q.map(e => ({ id: e.id, k: e.k, v: e.v, left: e.left, at: e.at, d: e.d })))); } catch (e) {} };

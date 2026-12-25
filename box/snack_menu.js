@@ -22,9 +22,10 @@
     ['iced_coffee', '아이스 커피', '진하게 내려 얼음에 부은 커피.', '🧊'], ['iced_latte', '아이스 라떼', '차가운 우유에 에스프레소를 천천히 부었어요.', '🧊'], ['soda_mint', '민트 소다', '민트 시럽을 탄산수에 탄 초록빛 음료.', '🥤'], ['milk_tea', '밀크티', '홍차에 따뜻한 우유를 부드럽게 섞었어요.', '🍵'],
     ['vienna', '비엔나 커피', '뜨거운 커피에 생크림을 듬뿍 올렸어요.', '☕'], ['tea_chamomile', '캐모마일 티', '캐모마일 꽃을 띄운 은은한 차.', '🍵'], ['soda_peach', '피치 소다', '복숭아 시럽을 탄 달콤한 탄산음료.', '🍑'], ['tarte_citron', '레몬 타르트', '새콤한 레몬 크림을 채운 바삭한 타르트.', '🥧'], ['almond_cake', '아몬드 잼 케이크', '아몬드 크림과 잼을 겹겹이 쌓은 케이크.', '🍰']];
   /* 파는 곳과 순서 = 노션 「판매처」 · 「공간 순서」. 살롱(키르 · 샴페인)은 그림이 없어 아직 연결하지 않음 */
-  const PLACE = { shop: ['noisette', 'pastille', 'dragee', 'nougat', 'pate_fruit', 'marron', 'orangeade', 'eau_gazeuse'],
+  const PLACE = { /* 12/25 10:12 서인님 「매점은 카페와 겹치지 않는 것 · 진열된 것과 파는 메뉴가 같게」: 오렌지 탄산 · 미네랄 워터(진열 없음)를 빼고, 진열대에 보이는 캐러멜 · 과일 봉봉을 더함. 판초콜릿 · 설탕 절임 밤 · 캔디 틴 · 캐러멜은 카운터 위에 상품을 놓음(아래 DISPLAY) */
+    shop: ['fruitc', 'dragee', 'noisette', 'caramel_sel', 'pate_fruit', 'marron', 'nougat', 'pastille'],
     cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'almond_cake' /* 12/25 01:35: 카운터 돔에 진열된 케이크 */],
-    ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['allonge', 'chocchaud'], bar: ['crokm', 'liegeois', 'cake', 'croi', 'iced_coffee', 'iced_latte', 'soda_mint', 'milk_tea'],
+    ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['allonge', 'chocchaud'], bar: ['crokm', 'liegeois', 'cake', 'croi', 'soda_mint', 'milk_tea'] /* 12/25 10:12 서인님 「아이스 커피 · 아이스 라떼는 당시 파리에 없었어」 → 삭제 */,
     lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake'] };
   const NEWPIC = ['espresso', 'creme', 'eclair', 'cake', 'croi']; /* 원래 있던 메뉴도 노션의 새 카페 그림으로 */
   const IS = new Set(NEW.map(n => n[0])), KEY = 'box.snacks', W = window;
@@ -43,6 +44,9 @@
   itemMesh = k => { if (!IS.has(k)) return mesh0(k); const d3 = W.boxSnack3D && boxSnack3D(k); if (d3) return d3; /* 3D 모형(snack_3d.js). 없는 것만 그림 판으로 */ const g = new THREE.Group(); pic[k] = pic[k] || (() => { const t = new THREE.TextureLoader().load(`models/snacks/${k}.webp`); t.encoding = THREE.sRGBEncoding; return new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }); })();
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.34, .34), pic[k]); m.position.y = .17; g.add(m); /* 그림 비율대로(정사각으로 눌려 보이던 것) */ const im = pic[k].map.image, fit = () => { const i = pic[k].map.image, q = i && i.width / i.height; if (!q) return; m.scale.set(Math.min(1, q), Math.min(1, 1 / q), 1); m.position.y = .17 * m.scale.y; }; if (im && im.width) fit(); else { const t = setInterval(() => { if (pic[k].map.image && pic[k].map.image.width) { clearInterval(t); fit(); } }, 80); setTimeout(() => clearInterval(t), 15000); } return g; };
   setTimeout(() => [...PLACE.shop, ...PLACE.cafe].forEach(k => IS.has(k) && itemMesh(k)), 4000); /* 쟁반에 올라오기 전에 그림을 미리 읽음 */
+  /* 매점 카운터 위 진열: 파는 상품 그대로(손에 드는 3D 와 같은 모양) */
+  { const put = () => { const b = W.__box; if (!b || !W.boxSnack3D || !b.ITEMS.length) return setTimeout(put, 500); const it = b.ITEMS.find(i => i.p.kind === 'bar_snack'); if (!it) return; const g = new THREE.Group(); g.name = 'shop_display';
+      [['marron', 0, .95, .3], ['caramel_sel', .02, 1.2, 0], ['noisette', .04, 1.43, -.35], ['pastille', -.01, 1.66, 0]].forEach(([k, dx, dz, ry]) => { const m = boxSnack3D(k); if (!m) return; const q = m.getObjectByName('grip'); if (q) q.parent.remove(q); m.scale.setScalar(.72); m.position.set(it.p.x - .72 + dx, 1.012, it.p.z - 1.87 + dz); m.rotation.y = -Math.PI / 2 + ry; g.add(m); }); g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); b.S.add(g); W.boxShopDisplay = g; }; put(); }
   let last = localStorage.getItem(KEY) || '[]'; try { JSON.parse(last).forEach(k => IS.has(k) && HELD.push({ k })); } catch (e) {}
   if (HELD.length) { QA115_OFF = true; QA88_N = HELD.length; } /* 게임처럼 다시 열었을 때는 가방에 있고 손은 빈손 */
   setInterval(() => { const v = JSON.stringify(HELD.filter(x => IS.has(x.k)).map(x => x.k)); if (v !== last) { last = v; try { localStorage.setItem(KEY, v); } catch (e) {} } }, 500);

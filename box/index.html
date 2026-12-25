@@ -1072,6 +1072,7 @@ function tap(e) { if (FADING) return; if (window.boxCineTap && boxCineTap()) ret
   { const bi = window.boxTable && ITEMS.find(i => i.m === h.object); if (bi && boxTable.sugarTap(bi, h.point)) return; } /* 카페 테이블 누르기 = 설탕통 가까이 보기(table_time.js) */
   if (SIT && !(window.boxSeatTalk && boxSeatTalk(h))) standUp(); /* 앉은 채 가까운 NPC 누르기 = 일어나지 않고 대화(game_bridge.js) */
   { const nr = window.boxTalk && NPCS.find(n => { for (let x = h.object; x; x = x.parent) if (x === n.obj) return true; return false }); if (nr) { window.boxTalk(nr); return } } /* NPC 누르기 = 게임 대화(game_bridge.js) */ /* ② 앉아 있을 때 바닥 누르기 = 일어나서 그쪽으로 걸어감 */
+  window.boxTalkLeave && boxTalkLeave(); /* 12/26 07:28 서인님: 대화하다 다른 곳을 누르면 대화 종료 */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && bi.p.kind === 'booth_ticket' && window.boxBooth) { window.boxBooth(); return } } /* 매표소 누르기 = 게임 cineStaffTap('booth') (game_bridge.js) */
   if (window.boxAct && boxAct(h.object, ITEMS.find(i => i.m === h.object), h.point)) return; /* 8단계: 트리 · 창 · 책장 · 휴지통 · 바닥 카드 누르기(game_event.js) */
   { const bi = ITEMS.find(i => i.m === h.object); if (bi && window.boxCounter && boxCounter(bi.p.kind)) return; } /* 매점 · 카페 카운터 누르기 = 주문 창(snack_menu.js) */

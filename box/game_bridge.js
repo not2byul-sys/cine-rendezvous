@@ -56,7 +56,12 @@
     session.finish = () => { if (ACTOR_SESSION !== session) return; if (u.ticketHall) { ACTOR_SESSION = null; __guide198[u.ticketHall](); return } /* 검표원 = 게임 guide(티켓 있으면 입장 팝오버) */ const dx = g.position.x - b.pos.x, dz = g.position.z - b.pos.z; if (!seated) b.P.rotation.y = Math.atan2(dx, dz); if (!u.seat) g.rotation.y = Math.atan2(-dx, -dz); session.phase = 'menu'; showActorMenu(g, true); };
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
     if (seated) { session.finish(); return }
-    if (dd > 1.6) W.walkTo(W.me, g.position.x + dx / dd * 1.1, g.position.z + dz / dd * 1.1); };
+    /* 12/26 07:27 서인님 「너무 가까이 붙음」: 마주 서는 거리를 정해 두고, 멀면 다가가고 가까우면 물러섬. 막힌 쪽이면 옆으로 조금씩 돌려 빈자리를 찾음 */
+    const gap = W.boxTalkGap(g); if (dd > gap + .35 || dd < gap - .12) { const a0 = Math.atan2(dx, dz); for (const da of [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.7, -1.7]) { const x = g.position.x + Math.sin(a0 + da) * gap, z = g.position.z + Math.cos(a0 + da) * gap; if (b.freeAt(x, b.pos.y, z)) { W.walkTo(W.me, x, z, b.pos.y > 3 ? 'L1' : 'L0'); break; } } } };
+  /* 대화 중 이동: 인사를 나눈 뒤면 상대가 짧게 인사하고 끝남. 앉은 채 대화는 일어날 때 끝남 */
+  W.boxTalkLeave = () => { const s = W.ACTOR_SESSION; if (!s || !s.target) return; const g = s.target, u = g.userData, met = s.phase === 'menu' && !u.ticketHall && !u.counterStaff && u.dlg && u.dlg.ses === s && u.dlg.step > 1; A.actorBye(); if (met) setTimeout(() => { try { if (!W.ACTOR_SESSION && g.visible) sayB(g, '다음에 봐요.', 2); } catch (e) {} }, 120); };
+  /* 마주 서는 거리: 보통 1.25m, 컵 · 신문 · 담배처럼 팔을 앞으로 뻗은 인물은 1.5m */
+  W.boxTalkGap = g => { const up = ['arm0', 'arm1'].some(n => { const a = g.getObjectByName(n); return a && a.rotation.x < -.6; }); return up ? 1.5 : 1.25; };
   W.boxSeatTalk = h => { const b = W.boxB; if (!b || !b.sitState() || !W.me) return false; let rec = null; for (let x = h.object; x && !rec; x = x.parent) rec = b.NPCS.find(n => n.obj === x); if (!rec || !rec.obj.userData.boxNpc) return false;
     if (Math.hypot(rec.obj.position.x - b.pos.x, rec.obj.position.z - b.pos.z) >= 3.2) return false; W.boxTalk(rec, true); return true; };
   (function loop() { requestAnimationFrame(loop); try { if (W.ACTOR_SESSION) { actorMenuTick(); cinePlaceNpcPopover(); } if ((W.__hf = (W.__hf || 0) + 1) % 10 === 0) W.hudUpd(); if (W.cineOrderTick) W.cineOrderTick(); /* 게임 메인 루프가 매 프레임 부르는 주문 대기열 시계 */ } catch (e) { console.error(e); } })();

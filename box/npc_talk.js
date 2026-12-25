@@ -59,6 +59,7 @@
     ['low', 'quiz_03_cinema_paradiso', '시네마 천국', '인생은 아름다워', '일 포스티노', '말레나'],
     ['low', 'quiz_04_wizard_of_oz', '오즈의 마법사', '메리 포핀스', '사운드 오브 뮤직', '이상한 나라의 앨리스'],
     ['low', 'quiz_11_back_to_the_future', '백 투 더 퓨처', 'E.T.', '구니스', '고스트버스터즈']];
+  W.boxFilmQuiz = { list: FILMS, dir: '../qa95_assets/quiz_thumbs/' }; /* 비밀문 앞 한 문제(corridor.js)도 같은 사진 */
   const DIR = '../qa95_assets/quiz_thumbs/', PASS = 8, mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ① 사진이 있는 창은 모두 16:9 */
@@ -80,7 +81,7 @@
     labels[0].append(E('span','bx-detail','다른 관객과 지금 장면부터'));
     labels[1].append(E('span','bx-detail','나만의 상영관에서 처음부터'));
   }
-  const P = W.CinePovQuiz, open0 = P.open; P.open = o => { const r = open0(o); if (r && o && o.src) { r.classList.add('bx-pov'); if (o.key === 'npc' || o.key === 'quiz') layoutScene(r,o); } return r; };
+  const P = W.CinePovQuiz, open0 = P.open; P.open = o => { const r = open0(o); if (r && o && o.src) { r.classList.add('bx-pov'); if (o.key === 'npc' || o.key === 'quiz' || o.key === 'gate') layoutScene(r,o); } return r; };
 
   /* ② 퀴즈 진행. 한 창 안에서 사진 · 질문 · 보기만 갈아 끼움 */
   const LIMIT = 10, R = 24, LEN = 2 * Math.PI * R; let timer = 0, run = null; const stop = () => { clearInterval(timer); timer = 0; };

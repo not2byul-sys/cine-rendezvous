@@ -1,7 +1,7 @@
 {
   "name": "salon_v8",
   "title": "살롱 v8 에셋 팩 (Salon v8 asset pack)",
-  "description": "CINÉ RENDEZ-VOUS 살롱(Salon) 공간용 3D 에셋 팩 — GLB 9종 + 텍스처 5파일(3종) + 확정 마스터 컨셉아트 1장. 기존 게임 코드는 수정하지 않았다.",
+  "description": "CINÉ RENDEZ-VOUS 살롱(Salon) 공간용 3D 에셋 팩 — GLB 9종 + 텍스처 5파일(3종) + 확정 마스터 컨셉아트 1장 + 누락 4종 레퍼런스 이미지 5장(개별 4장 + 2×2 미리보기 시트). 기존 게임 코드는 수정하지 않았다.",
   "sourceBranch": "assets/salon-v8-20261225",
   "baseBranch": "box-space-20261222",
   "createdAt": "2026-12-25",
@@ -10,35 +10,49 @@
     "glb": 9,
     "texture": 5,
     "concept": 1,
-    "total": 15
+    "total": 20,
+    "reference": 5
   },
-  "totalBytes": 20211367,
+  "totalBytes": 26535820,
   "notes": [
     "GLB는 trimesh(mikedh/trimesh)로 내보냈고, 9종 모두 최장 변이 1.0이 되도록 정규화(normalized)되어 원점 중심(bbox center ≈ 0,0,0)에 놓여 있다. 실제 미터 단위로 배치하려면 게임/씬에서 원하는 크기로 배율을 곱하고, 바닥에 닿게 하려면 y = -bbox.min.y * scale 만큼 올려야 한다.",
     "GLB 9종 모두 정적 메시(애니메이션·스킨 없음), 머티리얼 1개, 1024×1024 PNG baseColor 텍스처 1개가 내장되어 있으며 노멀/러프니스/메탈릭 맵은 없다(roughnessFactor 1.0, metallic 미지정).",
     "텍스처 -raw.png 는 원본 해상도 PNG, 같은 이름의 .webp 는 게임/배포용 경량 WebP 이다. 모든 텍스처는 알파 없는 RGB(흰 배경)이며, backbar-shelf(선반 전체 그림)와 persian-rug(러그 전체 그림)는 반복 타일이 아니다. dark-olive-carpet 만 반복(타일)용 바닥 재질이다.",
-    "컨셉아트의 바 카운터·바 스툴·책상·데스크 램프 4종은 아직 3D 에셋이 없어 이 팩에서 빠졌다(README 참고)."
+    "컨셉아트에는 있으나 아직 3D 에셋(.glb)이 없는 바 카운터·바 스툴·라이팅 데스크·데스크 램프 4종은 3D 변환(Tripo/TRELLIS)용 단독 스튜디오 레퍼런스 이미지를 references/ 에 추가했다(개별 4장 + 2×2 미리보기 시트 1장). 3D GLB 변환은 아직 대기 중이다.",
+    "references/ 이미지 4종은 1024×1024 RGB PNG(알파 없음, solid #F4F1EA 배경, slight 3/4 isometric, 텍스트·워터마크 없음), preview-missing-4.png 는 라벨이 들어간 2×2 미리보기 시트(2068×2408)다."
   ],
   "missing": [
     {
       "key": "bar_counter",
       "label": "월넛 곡선 바 카운터",
-      "note": "컨셉아트 좌측 바. 3D 변환용 단독 이미지 제작 대기"
+      "note": "컨셉아트 좌측 바. 레퍼런스 이미지 완료 · 3D GLB 변환 대기",
+      "referenceImage": "references/01-salon-v8-bar-counter.png",
+      "referenceReady": true,
+      "glbStatus": "pending"
     },
     {
       "key": "bar_stool",
       "label": "코냑 가죽 바 스툴",
-      "note": "컨셉아트 바 앞 스툴 2개. 3D 변환용 단독 이미지 제작 대기"
+      "note": "컨셉아트 바 앞 스툴 2개. 레퍼런스 이미지 완료 · 3D GLB 변환 대기",
+      "referenceImage": "references/02-salon-v8-bar-stool.png",
+      "referenceReady": true,
+      "glbStatus": "pending"
     },
     {
       "key": "writing_desk",
       "label": "원목 라이팅 데스크(책상)",
-      "note": "컨셉아트 우측 책상. 3D 변환용 단독 이미지 제작 대기"
+      "note": "컨셉아트 우측 책상. 레퍼런스 이미지 완료 · 3D GLB 변환 대기",
+      "referenceImage": "references/03-salon-v8-desk.png",
+      "referenceReady": true,
+      "glbStatus": "pending"
     },
     {
       "key": "desk_lamp",
       "label": "황동 데스크 램프",
-      "note": "컨셉아트 우측 책상 위 스탠드. 3D 변환용 단독 이미지 제작 대기"
+      "note": "컨셉아트 우측 책상 위 스탠드. 레퍼런스 이미지 완료 · 3D GLB 변환 대기",
+      "referenceImage": "references/04-salon-v8-desk-lamp.png",
+      "referenceReady": true,
+      "glbStatus": "pending"
     }
   ],
   "reusableExisting": [
@@ -786,6 +800,116 @@
         "height": 756,
         "mode": "RGB",
         "format": "PNG"
+      }
+    },
+    {
+      "path": "references/01-salon-v8-bar-counter.png",
+      "repoPath": "box/models/salon_v8/references/01-salon-v8-bar-counter.png",
+      "bytes": 893878,
+      "category": "reference",
+      "label": "월넛 곡선 바 카운터 — 3D 변환용 레퍼런스",
+      "description": "Curved dark walnut bar counter with brass rim & footrail — 살롱 v8 누락 가구 3D 변환(Tripo/TRELLIS)용 단독 스튜디오 레퍼런스, solid #F4F1EA 배경, slight 3/4 isometric",
+      "sha256": "5b81dc1e7716fe4cc0b4a29f2446e5b5c6a60799c8bbb12beb89531e1919c58a",
+      "resolution": "1024×1024",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "reference": {
+        "for": "bar_counter",
+        "kind": "single",
+        "order": 1
+      }
+    },
+    {
+      "path": "references/02-salon-v8-bar-stool.png",
+      "repoPath": "box/models/salon_v8/references/02-salon-v8-bar-stool.png",
+      "bytes": 736416,
+      "category": "reference",
+      "label": "코냑 가죽 바 스툴 — 3D 변환용 레퍼런스",
+      "description": "Cognac leather low-back bar stool with brass foot ring & ferrules — 살롱 v8 누락 가구 3D 변환(Tripo/TRELLIS)용 단독 스튜디오 레퍼런스, solid #F4F1EA 배경, slight 3/4 isometric",
+      "sha256": "6cc4f1bdb952474b7d2b06931a6b5924f31568c06e95526cf6a59ad98175c6c4",
+      "resolution": "1024×1024",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "reference": {
+        "for": "bar_stool",
+        "kind": "single",
+        "order": 2
+      }
+    },
+    {
+      "path": "references/03-salon-v8-desk.png",
+      "repoPath": "box/models/salon_v8/references/03-salon-v8-desk.png",
+      "bytes": 714345,
+      "category": "reference",
+      "label": "원목 라이팅 데스크 — 3D 변환용 레퍼런스",
+      "description": "Dark walnut writing desk · 2 drawers · brass pulls — 살롱 v8 누락 가구 3D 변환(Tripo/TRELLIS)용 단독 스튜디오 레퍼런스, solid #F4F1EA 배경, slight 3/4 isometric",
+      "sha256": "d6a0179d20d0ccc545444e2e7b23fbbada8fe33ceeb4e3591e774bb9ed650265",
+      "resolution": "1024×1024",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "reference": {
+        "for": "writing_desk",
+        "kind": "single",
+        "order": 3
+      }
+    },
+    {
+      "path": "references/04-salon-v8-desk-lamp.png",
+      "repoPath": "box/models/salon_v8/references/04-salon-v8-desk-lamp.png",
+      "bytes": 701852,
+      "category": "reference",
+      "label": "황동 데스크 램프 — 3D 변환용 레퍼런스",
+      "description": "Brushed brass desk lamp · warm bulb glow — 살롱 v8 누락 가구 3D 변환(Tripo/TRELLIS)용 단독 스튜디오 레퍼런스, solid #F4F1EA 배경, slight 3/4 isometric",
+      "sha256": "84e8ca1c8d5b6167950bcd877c62301e1925cad696683132ad578d4e58e93d2e",
+      "resolution": "1024×1024",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "reference": {
+        "for": "desk_lamp",
+        "kind": "single",
+        "order": 4
+      }
+    },
+    {
+      "path": "references/preview-missing-4.png",
+      "repoPath": "box/models/salon_v8/references/preview-missing-4.png",
+      "bytes": 3277962,
+      "category": "reference",
+      "label": "누락 4종 레퍼런스 2×2 미리보기 시트",
+      "description": "Contact sheet — SALON V8 누락 가구·소품 4종 스튜디오 레퍼런스 2×2 (01 살롱 바 카운터 · 02 바 스툴 · 03 원목 라이팅 데스크 · 04 황동 데스크 램프), 2068×2408",
+      "sha256": "af784bd9221b33dc9f6c4a3ea8e87df8296ee4e8195f9b4324a3438bee965fe7",
+      "resolution": "2068×2408",
+      "image": {
+        "width": 2068,
+        "height": 2408,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "reference": {
+        "for": [
+          "bar_counter",
+          "bar_stool",
+          "writing_desk",
+          "desk_lamp"
+        ],
+        "kind": "previewSheet",
+        "order": 5
       }
     }
   ]

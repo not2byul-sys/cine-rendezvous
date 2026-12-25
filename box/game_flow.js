@@ -11,7 +11,10 @@
     espresso: 10, tea_black: 20, tea_mint: 30, creme: 40, jus_orange: 60, citron_presse: 80, croi: 100, pain_choc: 130, eclair: 160, cake: 200, almond_cake: 220, apple_pie: 240, sable: 300, allonge: 30, milk_tea: 50, lemonade: 60, syrup_soda: 40 };
   const prep = k => (SEC[k] || 30) * 1000;
   /* 12/24 23:03 서인님 「등급 표기」: 메뉴 이용 등급 = 노션 간식 테이블(미정은 잠그지 않음). 회원 등급 기능이 아직 없어 지금은 모두 「랑데부」로 봄 → 에투알부터 잠김. 등급이 생기면 cineMyGrade 만 바꾸면 됨 */
-  const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { /* 매점 12/25 18:06 서인님 */ dragee: 1, pate_fruit: 1, cone: 1, glacier: 1, lemon: 1, orangeade: 1, pastille: 2, nougat: 2, marron: 2, noisette: 2, baton_glace: 2, /* 카페 */ citron_presse: 2, tea_black: 2, tea_mint: 2, apple_pie: 1, almond_cake: 1, sable: 3 }; /* 12/25 04:45 서인님: 애플파이 · 아몬드 잼 케이크 · 과일 젤리 큐브 · 설탕 절임 밤 = 랑데부 회원부터 */
+  const RANK = ['게스트', '랑데부', '에투알', '에투알 파리'], GR = { /* 12/25 19:07 서인님 「12종만 남기고 나머지는 모두 에투알로 비활성(삭제 안 함)」. 남긴 12종 = 에스프레소 · 크림커피 · 에클레르 · 크루아상(게스트) / 홍차 · 생레몬 워터 · 아몬드 잼 케이크 · 당의과 · 캔디 틴 · 콘 · 에스키모 노르 · 오렌지 탄산(랑데부) */
+    tea_black: 1, citron_presse: 1, almond_cake: 1, dragee: 1, pastille: 1, cone: 1, glacier: 1, orangeade: 1,
+    /* 매점 */ fruitc: 2, reglisse: 2, sucette: 2, bebert: 2, esquimau: 2, eau_gazeuse: 2, pate_fruit: 2, lemon: 2, nougat: 2, marron: 2, noisette: 2, baton_glace: 2,
+    /* 카페 */ cake: 2, sable: 2, tea_mint: 2, pain_choc: 2, apple_pie: 2, jus_orange: 2, allonge: 2, milk_tea: 2, lemonade: 2, syrup_soda: 2 }; /* 12/25 04:45 서인님: 애플파이 · 아몬드 잼 케이크 · 과일 젤리 큐브 · 설탕 절임 밤 = 랑데부 회원부터 */
   W.cineMyGrade = W.cineMyGrade || (() => +localStorage.getItem('aic.rank') >= 2 ? '에투알' : '랑데부'); W.cineMenuGrade = k => GR[k] || 0; W.cineMenuLock = (v, k) => v in V && (GR[k] || 0) > RANK.indexOf(W.cineMyGrade()) ? RANK[GR[k]] : '';
   W.cineMenuWait = (v, k) => { if (!(v in V)) return ''; const s = SEC[k] || 30, m = Math.floor(s / 60), r = s % 60; return [m && m + '분', r && r + '초'].filter(Boolean).join(' '); };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q.map(e => ({ id: e.id, k: e.k, v: e.v, left: e.left, at: e.at, d: e.d })))); } catch (e) {} };

@@ -544,9 +544,22 @@ function mk(name,col,o={}){const _o0=o/* 12/22 03:36: 「패션이 멋져요」 
  if(['boxbag','chainbag','hobo_suede','vinyl_tote'].includes(o.bag)){
   const chain=o.bag==='chainbag',hobo=o.bag==='hobo_suede',tote=o.bag==='vinyl_tote',box=o.bag==='boxbag';
   const body=M(BGC),trim=M(BGD),p=new THREE.Group(),h=tote?.30:.195;
-  if(box){arms[0].add(p);p.position.set(0,-.58-AL,.035)}
-  else{n.add(p);p.position.set(.33,BY(.565),.253);
-   strap([V3(.23,.64,.26),V3(.24,.87,.33),V3(.30,1.15,.14),V3(.36,1.10,-.04),V3(.46,.83,.16),V3(.43,.64,.26)],chain?GOLD:trim,chain?.009:.014)}
+  if(box||tote){
+   // The handle crown sits in the palm, in arm-local coordinates.
+   arms[0].add(p);p.rotation.y=-1.28;
+   p.position.set(-.024,-.45-AL-(h/2+.068)/BODYK,.012);
+   p.scale.y=1/BODYK;
+  }else{
+   const bx=.207,by=hobo?.655:.68,bz=SURF(bx,by,1)+(hobo?.048:.032),angle=.62;
+   n.add(p);p.position.set(bx,BY(by),bz);p.rotation.y=angle;
+   // Attach in bag space so both ends meet the rotated bag even with body scaling.
+   const anchor=side=>new THREE.Vector3(side*(hobo?.092:.108),hobo?.083:h/2,0).applyQuaternion(p.quaternion).add(p.position);
+   const front=anchor(-1),outer=anchor(1),yTop=by+(front.y-p.position.y)/BODYK;
+   strap([front,...belt([front.x,yTop],[.194,1.105],1).slice(1),
+    V3(.19,1.134,.07),V3(.19,1.14,0),V3(.19,1.134,-.07),
+    ...belt([.194,1.105],[.284,.84],-1),V3(.318,.8,-.075),V3(.328,.775,.01),
+    V3(.322,yTop+.008,.103),outer],chain?GOLD:trim,chain?.009:.014)
+  }
   if(hobo){add(new THREE.SphereGeometry(1,16,10),body,0,0,0,p).scale.set(.147,.112,.073);
    for(let i=-4;i<=4;i++)add(new THREE.BoxGeometry(.012,.087,.011),trim,i*.025,-.09,.06,p)}
   else{

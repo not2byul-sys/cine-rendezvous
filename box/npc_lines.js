@@ -141,7 +141,7 @@
   const film0 = A.dlgFilmMore;
   Object.assign(A, {
     dlgGreet: () => { const g = T(); if (!g || !me || g.userData.qaMorePending) return; const u = g.userData, n = u.displayName, st = cineMeetStage(n), ses = ACTOR_SESSION, my = (me.userData.displayName || '').trim(), p = any(u.snobNpc ? SNOB : HI[st]);
-      say2(g, p[0], typeof p[1] === 'function' ? p[1](my ? my + ' 님, ' : '') : p[1], () => { u.qaGreeted = 1; const L = J('aic.greeted', []); if (!L.includes(n)) { L.push(n); save('aic.greeted', L); } const M = J('aic.metday', {}); if (!M[n] && st === 'first') { M[n] = today(); save('aic.metday', M); } const G = J('aic.greetday', {}); G[n] = today(); save('aic.greetday', G); try { u.hop = .4; } catch (e) {} step(g, 2);
+      say2(g, p[0], typeof p[1] === 'function' ? p[1](my ? my + ' 님, ' : '') : p[1], () => { u.qaGreeted = 1; const L = J('aic.greeted', []); if (!L.includes(n)) { L.push(n); save('aic.greeted', L); } const M = J('aic.metday', {}); if (!M[n] && st === 'first') { (window.cineMetNow = window.cineMetNow || {})[n] = ACTOR_SESSION; M[n] = today(); save('aic.metday', M); } const G = J('aic.greetday', {}); G[n] = today(); save('aic.greetday', G); try { u.hop = .4; } catch (e) {} step(g, 2);
         if (st !== 'first') return again(g, 1200); setTimeout(() => { if (T() !== g || ACTOR_SESSION !== ses || !g.visible) { u.qaMorePending = false; return; } try { npcCard(g, n); } catch (e) {} again(g, 1200); }, 2600); }); },
     dlgTalk: () => { const g = T(); if (!g || !me || hold(g, 'dlgTalk')) return; near(g); step(g, 3); go(g, true); },
     dlgMore: () => { const g = T(); if (!g || !me || hold(g, 'dlgMore')) return; step(g, 4); go(g, false); },

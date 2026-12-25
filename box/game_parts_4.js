@@ -280,7 +280,7 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
  const T=()=>ACTOR_SESSION&&ACTOR_SESSION.target;
  const re=g=>setTimeout(()=>{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)},50);
  const pick=a=>a[Math.random()*a.length|0];
- const stage=n=>{try{if(window.cineFriends&&cineFriends.has(n))return 'friend'}catch(e){}const d=J('aic.metday',{})[n];if(d)return d<today()?'known':'first';return J('aic.greeted',[]).includes(n)?'known':'first'/* 날짜 기록 전에 인사한 NPC 는 구면 */};
+ const stage=n=>{try{if(window.cineFriends&&cineFriends.has(n))return 'friend'}catch(e){}const d=J('aic.metday',{})[n];if(d)return d<today()||(window.cineMetNow||{})[n]!==ACTOR_SESSION?'known':'first'/* 12/25 16:35 서인님 「친구가 되는 건 두 번째부터」: 같은 날이라도 첫 인사를 나눈 대화가 끝나고 다시 말을 걸면 구면 */;return J('aic.greeted',[]).includes(n)?'known':'first'/* 날짜 기록 전에 인사한 NPC 는 구면 */};
  window.cineMeetStage=stage;
  const greetedToday=n=>J('aic.greetday',{})[n]===today();
  const D=g=>{const u=g.userData,s=ACTOR_SESSION;if(!u.dlg||u.dlg.ses!==s)u.dlg={ses:s,step:greetedToday(u.displayName)?2:1,film:0};return u.dlg};
@@ -304,7 +304,7 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
    const mine=st==='first'?pick(['안녕하세요, 처음 뵙네요.','안녕하세요! 여기 자주 오세요?','안녕하세요, 오늘 처음 인사드려요.']):st==='known'?pick(['안녕하세요, 또 뵙네요. 잘 지내셨어요?','오늘도 오셨네요, 반가워요.','또 만났네요! 요즘 어떻게 지내세요?']):pick(['안녕! 잘 지냈어?','반가워! 오늘도 왔구나.','보고 싶었어!']);
    sayB(me,mine,2.8);
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);u.qaGreeted=1;
-    const L=J('aic.greeted',[]);if(!L.includes(n)){L.push(n);W('aic.greeted',L)}const M=J('aic.metday',{});if(!M[n]&&st==='first'){M[n]=today();W('aic.metday',M)}const G=J('aic.greetday',{});G[n]=today();W('aic.greetday',G);
+    const L=J('aic.greeted',[]);if(!L.includes(n)){L.push(n);W('aic.greeted',L)}const M=J('aic.metday',{});if(!M[n]&&st==='first'){(window.cineMetNow=window.cineMetNow||{})[n]=ACTOR_SESSION;M[n]=today();W('aic.metday',M)}const G=J('aic.greetday',{});G[n]=today();W('aic.greetday',G);
     const my=(me.userData.displayName||'').trim();
     const reply=st==='first'?pick(['안녕하세요! 반가워요.','반가워요! 어서 와요.','안녕하세요, 좋은 하루예요.']):st==='known'?pick(['어머, 또 만났네요! 잘 지냈어요.','반가워요! 오늘도 극장에 오셨군요.','네, 덕분에요. 다시 보니 좋네요.']):pick([(my?my+', ':'')+'왔구나! 보고 싶었어.',(my?my+'! ':'')+'오늘은 무슨 영화 볼 거야?',(my?my+', ':'')+'반가워! 오늘 하루는 어땠어?']);
     sayB(g,reply,2.8);try{u.hop=.4}catch(e){}step(g,2);

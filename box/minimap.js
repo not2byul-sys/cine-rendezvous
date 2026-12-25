@@ -21,7 +21,8 @@ body.cineseat #bxMap,body.bx-talk #bxMap,body.layed #bxMap,body.qa338cam #bxMap,
   W.boxSpots = {}; [['lobby', 0, 0, 16.6], ['salon', -7.2, 0, -2.4], ['hall1', -1.25, 0, 5.4], ['hall2', 4.7, 0, 5.4], ['balcony', 1.9, 4.5, 1.6], ['hall3', -6.2, 4.5, .7], ['hall4', 0, 4.5, .7], ['hall5', 6.2, 4.5, .7]].forEach(([k, x, y, z]) => { W.boxSpots['map_' + k] = { name: 'map_' + k, base: 'map_' + k, x, y, z, face: Math.PI }; });
   let busy = 0; const go = k => { const x = X(), r = room(); if (!x || x.isFading() || performance.now() < busy) return; const h = /^hall(\d)$/.exec(k); if (r && r.id === k && !h) return; if (h && r && r.id === k) return; busy = performance.now() + 1200;
     try { dismissActor(); } catch (e) {} try { if (typeof curSp !== 'undefined' && curSp) closeCine(); W.QA421P = null; } catch (e) {} try { closePanel(); } catch (e) {} el.classList.remove('on');
-    if (h && W.boxHallPass && boxHallPass(+h[1])) return x.portalGo('portal_hall' + h[1] + '_in');
+    if (k === 'salon' && W.boxMember && !boxMember.salon(() => x.portalGo('map_salon'))) return; /* 12/26 살롱도 문과 같은 입장 조건 */
+    if (h && (W.boxFree || W.boxHallPass && boxHallPass(+h[1]))) return x.portalGo('portal_hall' + h[1] + '_in');
     x.portalGo('map_' + k); if (h) { const t = setInterval(() => { if (X().isFading()) return; clearInterval(t); const q = room(); if (q && /^(lobby|balcony)$/.test(q.id) && W.boxGate) setTimeout(() => boxGate('portal_hall' + h[1] + '_in'), 500); }, 200); } };
   el.addEventListener('click', e => { const q = e.target.closest('button'); if (!q) return; if (q.classList.contains('t')) { el.classList.toggle('on'); return; } go(q.dataset.k); });
   const RECT = { lobby: [-10.24, 10.24, 1.75, 22.2], balcony: [-10.24, 10.24, -3.5, 4.88], salon: [-10.24, -1.66, -15.5, 1.75] };

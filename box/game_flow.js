@@ -225,7 +225,7 @@ body.bx-talk #ui545 .vc-dock,body.bx-talk #ctxbar,body.bx-talk #cine #watch,body
       const H = h * 1.06, w2 = H * im.width / im.height; x.drawImage(im, (w - w2) / 2, h - H + h * .06, w2, H); card = c.toDataURL('image/webp', .9); ok(card); }; im.src = src; });
   const home = O => { const u = O.u; if (O.lan) { u.remove(O.lan); O.lan = null; } if (u.userData.arms) u.userData.arms[0].rotation.x = 0; u.position.set(O.hx, O.hy, O.hz); u.rotation.y = 0; legs(u); O.busy = false; };
   W.boxLantern = () => { const L = W.QA230OUV || {}; for (const k in L) if (L[k].lan) return L[k].lan; return null; };
-  W.boxHallEnter = async h => { const my = ++run; closeTalk(); if (!h) { stopLive(); Object.values(W.QA230OUV || {}).forEach(O => { if (O.lan) home(O); }); return; } startLive(h);
+  W.boxHallEnter = async h => { const my = ++run; closeTalk(); if (!h) { stopLive(); Object.values(W.QA230OUV || {}).forEach(O => { if (O.lan) home(O); }); return; } if (!W.boxFree && W.boxMember) W.boxMember.entered?.(h); startLive(h);
     const O = W.QA230OUV && QA230OUV[h], b = B(); if (!O || !W.me) return; O.busy = true; const u = O.u, y = b.pos.y, x0 = O.cx + .18, z0 = b.pos.z; if (O.lan) u.remove(O.lan); O.lan = lantern(u); u.position.set(x0 + 2.2, y, z0 - 3.4); u.visible = true;
     if (!await walk(u, [[x0 + .5, z0 - 1.9], [x0, z0 - 1.05]], my)) return; u.rotation.y = Math.atan2(b.pos.x - u.position.x, b.pos.z - u.position.z);
     const back = t => { say1(u, t, 4); setTimeout(async () => { if (my !== run) return; if (await walk(u, [[x0, u.position.z - .6], [x0, -13.2], [O.hx + .5, -13.2]], my)) home(O); }, 2600); };

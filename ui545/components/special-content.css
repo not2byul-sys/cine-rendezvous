@@ -101,3 +101,8 @@ html.ui545 body.inhall #qa127map.cine-dialog-frame .g.cine-seat-map__grid{grid-t
 /* 12/24 03:27 서인님: 개봉예정작 썸네일은 카드에 꽉 채움 — 가로 그림이라 인물(왼쪽) 기준으로 자름 */
 .cine-screening[data-kind="unavailable"] .cine-screening__art>img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:8% 50%}
 .vc-entry .en-closed>.en-hero{width:100%;height:auto}
+
+/* 12/25 17:53 서인님 「오버레이 소품 가이드 크기」: 3D 소품 보기도 공통 토큰(PC 400 · 모바일 334) 정사각 안에 */
+#qa336v.cine-overlay .cine-overlay__art{flex:none;width:min(var(--size-overlay-art-3d-pc-width),calc(100vw - 2 * var(--spacing-16)),56dvh);height:auto;aspect-ratio:1;overflow:hidden}
+#qa336v.cine-overlay .cine-overlay__art>canvas{position:static;display:block;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+@media(max-width:480px){#qa336v.cine-overlay .cine-overlay__art{width:min(var(--size-overlay-art-3d-mobile-width),calc(100vw - 2 * var(--spacing-16)),56dvh)}}

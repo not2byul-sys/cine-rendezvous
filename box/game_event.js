@@ -82,6 +82,7 @@
     if (it && it.p.kind === 'tree_xmas') { W.boxTreeTap(); return true }
     if (it && TAPK[it.p.kind]) { TAPK[it.p.kind](it); return true }
     const a = !it && o.userData && o.userData.act; if (a && a.pt && typeof a.fn === 'function' && o !== W.__treeHit) { W.boxGo(a.pt.x, a.pt.z, a.fn); return true } return false };
+  W.boxHot = (o, it, pt) => { if (it && (it.p.kind === 'tree_xmas' || TAPK[it.p.kind])) return true; if (o === W.__treeHit || o.userData && o.userData.act) return true; for (let x = o.parent; x; x = x.parent) if (B().ITEMS.some(i => i.m === x && (TAPK[i.p.kind] || i.p.kind === 'tree_xmas'))) return true; return !!(it && /^table_(cafe|pouf|club)$/.test(it.p.kind)); };
   { const mark = () => { const b = B(); if (!b || !b.ITEMS.length) return setTimeout(mark, 500); b.ITEMS.forEach(i => { if (TAPK[i.p.kind] || i.p.kind === 'tree_xmas') i.m.userData.hit = true }) }; mark(); }
   /* D01: 정문이 열리는 순간(게임 entryDoorPlay 호출 자리) */
   W.entryDoorPlay = W.entryDoorPlay || (() => {});

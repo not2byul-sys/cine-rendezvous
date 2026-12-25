@@ -135,13 +135,17 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const clean=s=>String(s||'').replace(/\([^)]*\)/g,'').replace(/[‘’《》]/g,'').trim();
  const items=s=>String(s||'').split(/,\s*/).map(clean).filter(Boolean);
  const pick=a=>a[Math.random()*a.length|0];
- const reason=f=>{const own=window.boxFilmWhy&&boxFilmWhy[f[0]];if(own&&own.length)return pick(own);const [t,y,c,o,ch]=f,O=items(o),C=items(ch).filter(x=>!/이름 없음|내레이터/.test(x));const L=[];
-  if(O[0]){L.push(`${O[0]}${ga(O[0])} 나오는 장면이 아직도 눈에 선해요. 그것 하나만으로도 다시 볼 이유가 충분하죠.`);L.push(`${O[0]}${ga(O[0])} 화면에 비칠 때면 그 시절 공기가 그대로 느껴져요.`)}
-  if(C[0])L.push(`${C[0]}${ira(C[0])} 인물 때문이에요. 화면에 나올 때마다 눈을 뗄 수가 없었어요.`);
-  if(C[1])L.push(`${C[0]}${wa(C[0])} ${C[1]}${ga(C[1])} 마주하는 장면이 오래 남았어요. 두 사람 사이의 공기가 잊히지 않아요.`);
-  L.push(`${y}년 영화인데 지금 봐도 하나도 낡지 않았어요. 그게 늘 신기해요.`);
-  L.push('처음 보고 극장을 나서서 한참을 걸었어요. 그런 영화는 흔하지 않거든요.');
-  return pick(L)};
+ /* 12/25 17:50~17:51 서인님 「UXUI톤과 컨텐츠톤을 분리」: 인물이 말하는 이유(해요체)와 카드에 적히는 글(평서체)을 짝으로 */
+ const reasons=f=>{const [t,y,c,o,ch]=f,O=items(o)[0],C=items(ch).filter(x=>!/이름 없음|내레이터/.test(x)),L=[];
+  if(O){L.push([`이야기보다 ${O}${ga(O)} 먼저 떠올라요. 말로 설명하지 않는 걸 그 사물이 대신하고 있거든요.`,`이야기보다 ${O}${ga(O)} 먼저 남는다. 말로 설명되지 않는 것을 사물이 대신한다.`]);L.push([`${O}${eul(O)} 비추는 방식이 좋아요. 시대를 설명하지 않고 그냥 보여 주죠.`,`${O}${eul(O)} 비추는 방식에 주목할 것. 시대를 설명하는 대신 보여 준다.`])}
+  if(C[0])L.push([`${C[0]}${ira(C[0])} 인물 때문이에요. 끝까지 봐도 다 알 수 없는 사람이라서요.`,`${C[0]}${ira(C[0])} 인물. 끝까지 지켜보아도 다 알 수 없는 사람이 있다.`]);
+  if(C[1])L.push([`${C[0]}${wa(C[0])} ${C[1]}, 두 사람 사이의 거리를 보는 영화예요. 볼 때마다 다르게 느껴져요.`,`${C[0]}${wa(C[0])} ${C[1]}. 두 사람 사이의 거리가 이 영화를 움직인다.`]);
+  L.push([`${y}년 영화인데, 낡은 건 영화가 아니라 그 뒤의 시간이더라고요.`,`${y}년의 영화. 낡은 것은 영화가 아니라 그 뒤의 시간이다.`]);
+  L.push(['보고 나서 바로 집에 가지 못했어요. 한참 걸어야 끝나는 영화가 있잖아요.','극장을 나선 뒤 한참을 걸어야 비로소 끝나는 영화가 있다.']);
+  return L};
+ const reason=f=>pick(reasons(f))[0];
+ /* 카드 뒷면: 예전에 모은 카드도 볼 때 새 글로(저장된 이유가 새 글과 짝이 아니면 이름으로 고정된 하나) */
+ window.cineFilmBack=x=>{const f=FILMS.find(q=>q[0]===x.n);if(!f)return '';const [,y,c,o,ch]=f,R=reasons(f),r=R.find(q=>q[0]===x.why)||R[[...(x.n+(x.from||''))].reduce((h,q)=>(h*31+q.codePointAt(0))>>>0,7)%R.length];return `${x.from?x.from+'의 추천\n':''}${r[1]}\n\n개봉 ${y} · ${c}\n상징 ${clean(o)||'—'}\n등장인물 ${clean(ch)}`};
  /* 오브제 그림(카드 앞면) — 리스트의 상징 오브제 낱말로 그림 기호를 고름 */
  const EMO=[[/대양의 심장|목걸이|진주|초커/,'💎'],[/야구 모자/,'🧢'],[/털모자|니트 모자|비니/,'🧶'],[/중절모|실크해트|모자/,'🎩'],[/우산/,'☂️'],[/피아노|풍금/,'🎹'],[/세발자전거|자전거/,'🚲'],[/필름 카메라|카메라|사진기|사진관|사진/,'📷'],[/필름|영사기|릴/,'🎞️'],[/우비|코트|트렌치|재킷|조끼|패딩/,'🧥'],[/드레스|의상|놀이복|댄스복|죄수복|로브|용포|코르셋/,'👗'],[/선글라스|안경/,'🕶️'],[/편지|서류|우표/,'✉️'],[/장미|꽃/,'🌹'],[/광선검|칼|검/,'⚔️'],[/택시/,'🚕'],[/들로리언|전차/,'🚗'],[/시집|팡세|책/,'📖'],[/기타|발랄라이카|현악|악기/,'🎸'],[/타자기/,'⌨️'],[/화분/,'🪴'],[/스쿠터|베스파/,'🛵'],[/초콜릿/,'🍫'],[/오렌지/,'🍊'],[/고양이/,'🐈'],[/썰매/,'🛷'],[/스노 글로브/,'🔮'],[/체스/,'♟️'],[/가면|마스크|분장|경극|피에로/,'🎭'],[/전화기/,'☎️'],[/비누/,'🧼'],[/약/,'💊'],[/와인/,'🍷'],[/요트|범선/,'⛵'],[/헬리콥터/,'🚁'],[/서핑보드/,'🏄'],[/쌍안경/,'🔭'],[/선풍기/,'🪭'],[/트로피/,'🏆'],[/레코드|음반/,'💿'],[/마이크/,'🎤'],[/농구공/,'🏀'],[/커피/,'☕'],[/과자|빵/,'🥐'],[/트럼프|카드/,'🃏'],[/여행 가방/,'🧳'],[/서류가방/,'💼'],[/샌드위치/,'🥪'],[/동전/,'🪙'],[/깃털/,'🪶'],[/모노리스/,'⬛'],[/로봇|기계|톱니/,'⚙️'],[/갑옷/,'🛡️'],[/한복/,'👘'],[/장갑/,'🧤'],[/스웨터|카디건|니트|비니/,'🧶'],[/셔츠|티셔츠|러닝셔츠/,'👕'],[/수영복|비키니/,'👙'],[/슬리퍼|러닝화/,'👠'],[/스타킹/,'🧦'],[/블라우스|스카프/,'🧣'],[/램프|조명|샹들리에/,'💡'],[/광고판|포스터|그림/,'🖼️'],[/현관문/,'🚪'],[/제복|유니폼|군복|정장|턱시도|넥타이/,'👔'],[/망치/,'🔨'],[/판초|카우보이/,'🤠'],[/물레|점토/,'🏺'],[/나방/,'🦋'],[/종이접기/,'🦄'],[/풍선|지구본/,'🌍'],[/통조림|파인애플/,'🍍'],[/깃발/,'🚩'],[/모형/,'🏛️'],[/가구/,'🪑'],[/상자/,'📦'],[/책상/,'✏️'],[/잠수복|다이빙|오리발/,'🤿'],[/가발|머리|헤어|픽시컷/,'💇'],[/청음 부스/,'🎧'],[/성냥/,'🔥'],[/샤워 커튼/,'🚿'],[/휠체어/,'🦽'],[/지팡이/,'🦯']];
  const glyphs=o=>{const out=[];items(o).forEach(w=>{const e=EMO.find(([r])=>r.test(w));if(e&&!out.includes(e[1]))out.push(e[1])});return out.slice(0,3)};
@@ -172,25 +176,25 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const T=()=>ACTOR_SESSION&&ACTOR_SESSION.target;
  const re=g=>setTimeout(()=>{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)},50);
  const face=g=>{try{if(!g.userData.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}};
- const talk=(mine,npc,after)=>{const g=T();if(!g||!me||g.userData.cineBusy)return;g.userData.cineBusy=1;const menu=$('actorMenu');menu&&menu.querySelectorAll('[data-a^="cineFilm"]').forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true')});
+ const talk=(mine,npc,after)=>{const g=T();if(!g||!me||g.userData.cineBusy)return;g.userData.cineBusy=1;const menu=$('actorMenu');menu&&menu.querySelectorAll('[data-a^="cineFilm"],[data-a^="dlg"]').forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true')});
   sayB(me,mine,2.6);const ses=ACTOR_SESSION;setTimeout(()=>{g.userData.cineBusy=0;if(T()!==g||ACTOR_SESSION!==ses||!g.visible)return;face(g);const t=npc(g);if(t)sayB(g,t,Math.max(4,Math.min(12,t.length/8)));try{after&&after(g)}catch(e){console.warn(e)}re(g)},1500)};
- const award=(g,kind)=>{const st=g.userData.cineFilm,f=st&&st.f;if(!f)return;const [t,y,c,o,ch]=f,L=cineFilmCards.list(kind);if(L.some(x=>x.n===t)){try{toast('이미 모은 영화 카드예요')}catch(e){}return}
+ const award=(g,kind)=>{const st=g.userData.cineFilm,f=st&&st.f;if(!f||!st.why)return;const [t,y,c,o,ch]=f,L=cineFilmCards.list(kind);if(L.some(x=>x.n===t)){try{toast('이미 모은 영화 카드예요')}catch(e){}return}
   const no=filmNo(f),from=g.userData.displayName||'',why=st.why||(st.why=reason(f));
-  const back=`${from}${ga(from)} 이 영화를 좋아하는 이유\n“${why}”\n\n개봉 ${y} · ${c}\n상징 ${clean(o)||'—'}\n등장인물 ${clean(ch)}`;
+  const back=cineFilmBack({n:t,from,why});
   posterArt(f).then(img=>qa255Compose(t,img,0,'',null,{pre:'M',no,fill:true,rows:[['개봉',y+' · '+c],['등장인물',items(ch).slice(0,2).join(', ')],['추천',from]]})).then(src=>{const L2=cineFilmCards.list(kind);if(!L2.some(x=>x.n===t)){L2.push({n:t,src,t:Date.now(),no,from,why,back,art6:1});cineFilmCards.set(kind,L2)}
    const tab=kind==='fav'?'좋아하는 영화':'보고 싶은 영화',U=window.UI545;
    if(U&&U.inv)U.inv.overlay({kind:'card',film:1,title:t,n:t,src,from},{reward:true,title:'《'+t+'》 씨네필 카드를 얻었어요.',back,backTitle:'《'+t+'》 이야기',buttons:[['닫기'/* 12/25 10:30 서인님: 가방에 자동으로 들어가니 닫기 *//* 12/22 03:11 서인님: 닫기 → 받기 */,()=>{try{toast('수첩 「'+tab+'」에 넣었어요')}catch(e){}},true]]});
    else try{toast('씨네필 카드를 얻었어요 · 수첩 「'+tab+'」')}catch(e){}
    try{hudUpd()}catch(e){}}).catch(e=>{console.warn('film card',e);try{toast('카드를 만들지 못했어요')}catch(_){}})};
  Object.assign(A,{
-  cineFilmAsk:()=>talk('어떤 영화를 좋아하세요?',g=>{const f=nextOf(g.userData.displayName);g.userData.cineFilm={step:1,f};return `저는 《${f[0]}》${eul(f[0])} 좋아해요. ${f[1]}년 영화예요.`}),
-  cineFilmWhy:()=>talk('이유가 뭔가요?',g=>{const st=g.userData.cineFilm;if(!st||!st.f){g.userData.cineFilm={step:0};return ''}st.why=reason(st.f);st.step=2;return st.why}),
-  cineFilmLike:()=>talk('와, 그 영화 저도 좋아해요!',g=>pick(['정말요? 반가워요! 우리 취향이 통했네요.','그렇죠? 이 얘기를 할 사람이 생겨서 기뻐요.']),g=>{award(g,'fav');g.userData.cineFilm={step:0}}),
-  cineFilmWish:()=>talk('저도 보고 싶어요!',g=>pick(['꼭 보세요! 보고 나서 이야기 나눠요.','후회하지 않을 거예요. 다 보면 감상 들려줘요.']),g=>{award(g,'wish');g.userData.cineFilm={step:0}}),
+  cineFilmAsk:()=>talk('어떤 영화를 아끼시는지 여쭤봐도 될까요?',g=>{const f=nextOf(g.userData.displayName);g.userData.cineFilm={step:1,f,ses:ACTOR_SESSION};return `저는 《${f[0]}》${eul(f[0])} 좋아해요. ${f[1]}년 영화예요.`}),
+  cineFilmWhy:()=>talk('그 영화를 좋아하시는 이유가 궁금하네요.',g=>{const st=g.userData.cineFilm;if(!st||!st.f){g.userData.cineFilm={step:0};return ''}st.why=reason(st.f);st.step=2;return st.why}),
+  cineFilmLike:()=>talk('저도 무척 아끼는 영화예요.',g=>pick(['정말요? 반가워요! 우리 취향이 통했네요.','그렇죠? 이 얘기를 할 사람이 생겨서 기뻐요.']),g=>{award(g,'fav');g.userData.cineFilm={step:0}}),
+  cineFilmWish:()=>talk('말씀을 들으니 꼭 보고 싶어지네요.',g=>pick(['꼭 보세요! 보고 나서 이야기 나눠요.','후회하지 않을 거예요. 다 보면 감상 들려줘요.']),g=>{award(g,'wish');g.userData.cineFilm={step:0}}),
   /* 12/22 12:14 서인님(피그잼 NPC 대화 규칙): 친구 만남 「《영화》에 대해 듣기」 · 영화 질문 뒤 「더 들려주세요」(영화 이야기로 이어감) */
-  cineFilmHear:()=>{const g0=T(),f0=g0&&nextOf(g0.userData.displayName);if(!f0)return;talk(`《${f0[0]}》 이야기 들려주세요.`,g=>{const st={step:2,f:f0,why:reason(f0)};g.userData.cineFilm=st;return st.why})},
-  cineFilmMore:()=>talk('더 들려주세요.',g=>{const st=g.userData.cineFilm;if(!st||!st.f){g.userData.cineFilm={step:0};return ''}st.why=reason(st.f);st.step=2;return st.why}),
-  cineFilmNo:()=>talk('음, 제 취향은 아니네요.',g=>{g.userData.cineFilm={step:0};return pick(['그럴 수 있죠. 다음엔 다른 영화 얘기해요.','하하, 취향은 다 다르니까요.'])})
+  cineFilmHear:()=>{const g0=T(),f0=g0&&nextOf(g0.userData.displayName);if(!f0)return;talk(`《${f0[0]}》${eul(f0[0])} 어떻게 보셨는지 들려주시겠어요?`,g=>{const st={step:2,f:f0,why:reason(f0),ses:ACTOR_SESSION};g.userData.cineFilm=st;return st.why})},
+  cineFilmMore:()=>talk('조금 더 들려주시겠어요?',g=>{const st=g.userData.cineFilm;if(!st||!st.f){g.userData.cineFilm={step:0};return ''}st.why=reason(st.f);st.step=2;return st.why}),
+  cineFilmNo:()=>talk('제 취향과는 조금 다르네요.',g=>{g.userData.cineFilm={step:0};return pick(['그럴 수 있죠. 다음엔 다른 영화 얘기해요.','하하, 취향은 다 다르니까요.'])})
  });
 })();
 /* 12/21 21:56 서인님 「친구가 되고 싶어요를 팝오버에 추가 · 친구가 되면 수첩의 친구 목록에」: 친구 목록은 aic.friends([{n, t}]) · 가방 > 수첩 「친구」 탭.
@@ -198,8 +202,8 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
 (function(){const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const list=()=>J('aic.friends',[]).filter(x=>x&&x.n),has=n=>list().some(x=>x.n===n);
  /* 12/21 22:00 서인님 「친구는 프로필 이미지를 동그란 썸네일로」: NPC 상반신 초상(qa194Portrait)에서 얼굴 쪽 정사각형을 잘라 128px 로 저장 */
- const face=g=>new Promise(res=>{try{const src=window.qa194Portrait&&qa194Portrait(g);if(!src)return res('');const im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),s=im.width*.72,sx=(im.width-s)/2,sy=im.height*.02;x.drawImage(im,sx,sy,s,s,0,0,128,128);res(cv.toDataURL('image/jpeg',.85))}catch(e){res('')}};im.onerror=()=>res('');im.src=src}catch(e){res('')}});
- const fillFace=async n=>{const L=list(),r=L.find(x=>x.n===n);if(!r||r.img)return r&&r.img;const g=(typeof NPCS!=='undefined'?NPCS:[]).find(c=>c&&c.userData&&c.userData.displayName===n&&!c.userData.remote);if(!g)return '';const img=await face(g);if(img){const L2=list(),r2=L2.find(x=>x.n===n);if(r2){r2.img=img;W('aic.friends',L2)}}return img};
+ const face=g=>new Promise(res=>{try{const f2=window.boxFace&&boxFace(g.userData.displayName);if(f2)return res(f2);const src=window.qa194Portrait&&qa194Portrait(g);if(!src)return res('');const im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),s=im.width*.72,sx=(im.width-s)/2,sy=im.height*.02;x.drawImage(im,sx,sy,s,s,0,0,128,128);res(cv.toDataURL('image/jpeg',.85))}catch(e){res('')}};im.onerror=()=>res('');im.src=src}catch(e){res('')}});
+ const fillFace=async n=>{const L=list(),r=L.find(x=>x.n===n);if(!r||(r.img&&r.fv===2))return r&&r.img;const g=(typeof NPCS!=='undefined'?NPCS:[]).find(c=>c&&c.userData&&c.userData.displayName===n&&!c.userData.remote);if(!g)return '';const img=await face(g);if(img){const L2=list(),r2=L2.find(x=>x.n===n);if(r2){r2.img=img;r2.fv=2;W('aic.friends',L2)}}return img};
  /* 12/22 01:59 서인님 「수첩 친구 목록엔 풀 네임」 · 02:1x 「일반 NPC 성도 새로 짓기」: 화면 이름(displayName)은 그대로 두고 친구 목록에만 풀 네임.
     영화 배역 = 영화 속 이름(토토 · 귀도 · 파트리샤 · 쥬느비에브 · 제프리스 · 앨런), 영화에 성이 없는 배역(세실리아 · 이자벨 · 매튜 · 앤 공주 · 알프레도 등)과 직원은 그대로,
     일반 NPC(파리 사람 · 아지트 · 상주)는 1965 파리풍 성을 새로 붙임. 이미 성까지 있는 이름은 그대로 */
@@ -216,7 +220,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  window.cineFriendBtn=(g,bt)=>{try{const u=g&&g.userData;if(!u||u.remote||!u.displayName||has(u.displayName))return '';if((NO()[u.displayName]||{}).day===today())return '';return bt('actorFriend','','친구가 되고 싶어요')}catch(e){return ''}};
  const R=['좋아요! 이제 우리 친구예요.','기다리고 있었어요. 앞으로 극장에서 자주 봐요!','물론이죠. 다음 상영 때 같이 봐요.'];
  Object.assign(A,{actorFriend:()=>{const s_=ACTOR_SESSION,g=s_&&s_.target;if(!g||!me||g.userData.friendBusy)return;const n=g.userData.displayName;if(!n||has(n))return;g.userData.friendBusy=1;
-  try{sayB(me,'저, 친구가 되고 싶어요!',2.6)}catch(e){}
+  try{sayB(me,'괜찮으시다면, 친구로 지내고 싶어요.',2.6)}catch(e){}
   setTimeout(()=>{g.userData.friendBusy=0;if(ACTOR_SESSION!==s_||!g.visible)return;try{if(!g.userData.seat)g.rotation.y=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z)}catch(e){}
    if(Math.random()>=cineFriendChance(n)){const N=NO(),r=N[n]||{n:0};r.n=(r.n||0)+1;r.day=today();N[n]=r;W('aic.friendno',N);try{sayB(g,['음… 우리 조금만 더 친해진 다음에요.','아직은 조금 이른 것 같아요. 다음에 또 이야기해요.','고마워요. 그래도 조금 더 알아가고 싶어요.'][Math.random()*3|0],5)}catch(e){}setTimeout(()=>{try{toast('조금 더 친해져야 친구가 될 수 있어요.')}catch(e){}},900);try{showActorMenu(g,true)}catch(e){}return}
    try{sayB(g,R[Math.random()*R.length|0],5)}catch(e){}const L=list();if(!L.some(x=>x.n===n)){L.push({n,t:Date.now()});W('aic.friends',L);fillFace(n)}
@@ -224,19 +228,19 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
 })();
 (function(){
 const DEF=[
-  ['D01','파리 거리의 겨울 찬 공기','정문','문을 열었을 때','정문 유리문이 열리자 1965년 파리의 겨울바람이 코끝을 스쳤어요.'],
-  ['D02','잉크가 엇나가 찍힌 티켓','매표소','열 번째 티켓','열 번째로 받은 티켓은 도장이 살짝 비껴 찍혀 나왔어요. 세상에 하나뿐인 티켓이에요.'],
-  ['D03','깊은 에스프레소의 향','어느 자리','자리에 앉았을 때','자리에 앉으니 어디선가 진한 에스프레소 향이 천천히 퍼졌어요.'],
-  ['D04','김서린 유리창','정문 창가','저녁 · 밤에 창을 만졌을 때','차가운 바깥과 따뜻한 로비 사이, 유리창에 하얀 김이 서려 있어요.'],
-  ['D05','나른한 빈티지 극장의 오후 햇살','정문 창가','낮에 창을 만졌을 때','먼지 낀 유리창으로 들어온 오후 햇살이 로비 바닥에 길게 누웠어요.'],
-  ['D06','사람들의 설렘','로비 트리','점등식','트리에 불이 켜지는 순간, 로비의 모든 사람이 같은 숨을 들이쉬었어요.'],
-  ['D07','오래된 서가의 먼지','아지트 책장','책장을 만졌을 때','책장을 쓸어 보니 오래된 종이 냄새와 먼지가 손끝에 남았어요.'],
-  ['D08','영화 중 맛보는 에스키모의 맛','상영관','상영 중 에스키모를 먹을 때','어두운 객석에서 베어 문 에스키모, 차갑고 달콤한 맛이 영화와 함께 녹아요.'],
-  ['D09','낭만이 절정에 이르는 에펠탑의 점등식','루프탑','에펠탑이 반짝일 때','정각, 에펠탑이 반짝이기 시작했어요. 파리의 밤이 가장 낭만적인 순간이에요.'],
-  ['D10','누군가 남기고 간 커피 잔 자국','어느 자리','자리에 앉았을 때','테이블 위에 동그란 커피 잔 자국이 남아 있어요. 조금 전까지 누군가 여기 있었나 봐요.'],
-  ['D11','낙서가 남은 영수증','어느 자리','자리에 앉았을 때','구겨진 영수증 뒷면에 누군가 끄적인 낙서가 있어요. 영화 제목 하나와 작은 하트.'],
-  ['D12','우연히 주운 타로카드','어딘가','바닥에 떨어진 카드를 주웠을 때','《녹색 광선》의 델핀처럼, 바닥에 떨어진 카드 한 장을 우연히 주웠어요.'],
-  ['D13','휴지통 속 불어 낙서 영수증','휴지통','휴지통을 뒤졌을 때','누군가 구겨 버린 카페 영수증 뒷면에 불어 낙서가 남아 있어요. « À demain, peut-être ? » — 내일 봐요, 어쩌면?']];
+  ['D01','파리 거리의 겨울 찬 공기','정문','문을 열었을 때','정문이 열리고, 1965년 파리의 겨울 공기가 로비의 온기를 가른다.'],
+  ['D02','잉크가 엇나가 찍힌 티켓','매표소','열 번째 티켓','열 번째 티켓의 도장은 조금 비껴 찍혀 있다. 똑같이 어긋난 티켓은 두 장 존재하지 않는다.'],
+  ['D03','깊은 에스프레소의 향','어느 자리','자리에 앉았을 때','에스프레소는 잔보다 향이 먼저 도착한다. 어느 자리에서 온 것인지는 알 수 없다.'],
+  ['D04','김서린 유리창','정문 창가','저녁 · 밤에 창을 만졌을 때','바깥의 냉기와 로비의 온기가 유리 한 장을 사이에 두고 만난다. 그 경계에 흰 김이 서린다.'],
+  ['D05','나른한 빈티지 극장의 오후 햇살','정문 창가','낮에 창을 만졌을 때','먼지 낀 유리를 통과한 오후의 빛이 로비 바닥에 길게 눕는다.'],
+  ['D06','사람들의 설렘','로비 트리','점등식','트리에 불이 켜지는 순간, 로비의 모든 시선이 한곳에 머문다.'],
+  ['D07','오래된 서가의 먼지','아지트 책장','책장을 만졌을 때','책장을 쓸면 종이 냄새와 먼지가 손끝에 묻는다. 읽힌 책보다 기다린 책이 더 많은 서가.'],
+  ['D08','영화 중 맛보는 에스키모의 맛','상영관','상영 중 에스키모를 먹을 때','어두운 객석, 스크린의 빛 아래에서 에스키모가 천천히 녹는다.'],
+  ['D09','낭만이 절정에 이르는 에펠탑의 점등식','루프탑','에펠탑이 반짝일 때','정각, 에펠탑이 반짝이기 시작한다. 파리의 밤이 가장 밝아지는 순간.'],
+  ['D10','누군가 남기고 간 커피 잔 자국','어느 자리','자리에 앉았을 때','테이블 위에 둥근 커피 자국 하나. 떠난 사람이 남긴 가장 조용한 흔적이다.'],
+  ['D11','낙서가 남은 영수증','어느 자리','자리에 앉았을 때','구겨진 영수증 뒷면에 영화 제목 하나와 작은 하트. 누가 누구에게 남긴 것인지는 적혀 있지 않다.'],
+  ['D12','우연히 주운 타로카드','어딘가','바닥에 떨어진 카드를 주웠을 때','에릭 로메르의 《녹색 광선》에서 델핀은 길에 떨어진 카드를 줍는다. 우연은 그것을 알아보는 사람에게만 징조가 된다.'],
+  ['D13','휴지통 속 불어 낙서 영수증','휴지통','휴지통을 뒤졌을 때','구겨 버린 카페 영수증 뒷면에 불어 한 줄이 남아 있다. « À demain, peut-être ? » 내일 봐요, 어쩌면.']];
 const ARC=['0 바보','I 마법사','II 여사제','III 여황제','IV 황제','V 교황','VI 연인','VII 전차','VIII 힘','IX 은둔자','X 운명의 수레바퀴','XI 정의','XII 매달린 사람','XIII 죽음','XIV 절제','XV 악마','XVI 탑','XVII 별','XVIII 달','XIX 태양','XX 심판','XXI 세계'];
 const KEY='aic.discover',J=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){return []}},W=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 const blank=(()=>{let u='';return()=>{if(u)return u;const c=document.createElement('canvas');c.width=640;c.height=660;const x=c.getContext('2d');x.fillStyle='#efe7d8';x.fillRect(0,0,640,660);u=c.toDataURL('image/png');return u}})();
@@ -250,7 +254,7 @@ function show(d,src,mt){const go=()=>{if(window.QA_TREE_ON||document.querySelect
 const mk_=(d,t,ex)=>Promise.resolve(typeof qa255Compose==='function'?qa255Compose(d[1],(window.boxDiscArt&&boxDiscArt[d[0]])||blank(),0,'',null,{pre:'D',no:+d[0].slice(1),fill:true,noStars:1,rows:meta(d,t,ex).rows}):blank()).catch(()=>blank());
 function award(id,ex){const d=def(id);if(!d||BUSY.has(id)||J().some(x=>x.id===id))return false;BUSY.add(id);const t=Date.now();ex=ex||{};
   mk_(d,t,ex).then(src=>{const L=J();if(!L.some(x=>x.id===id)){L.push({id,src,t,v:2,...ex});W(L)}BUSY.delete(id);show(d,src,meta(d,t,ex))});return true}
-window.cineDiscover={DEF,award,list:()=>{const L=J();return L.map(x=>{const d=def(x.id);return d?{id:x.id,src:x.src,t:x.t,title:d[1],desc:d[4]+(x.arc?' 오늘의 카드는 「'+x.arc.replace(/^[0IVX]+ /,'')+'」.':''),meta:meta(d,x.t,x),place:(x.place||d[2])+' · '+(x.arc||d[3])}:null}).filter(Boolean)},total:DEF.length};
+window.cineDiscover={DEF,award,list:()=>{const L=J();return L.map(x=>{const d=def(x.id);return d?{id:x.id,src:x.src,t:x.t,title:d[1],desc:d[4]+(x.arc?'\n\n오늘의 카드, 「'+x.arc.replace(/^[0IVX]+ /,'')+'」.':''),meta:meta(d,x.t,x),place:(x.place||d[2])+' · '+(x.arc||d[3])}:null}).filter(Boolean)},total:DEF.length};
 const hookDoor=()=>{const o=window.entryDoorPlay;if(typeof o!=='function'){setTimeout(hookDoor,1000);return}if(o.__disc)return;const w=function(){const r=o.apply(this,arguments);try{if(me&&curZone(me)==='L0')setTimeout(()=>award('D01'),1200)}catch(e){}return r};w.__disc=1;window.entryDoorPlay=w};
 hookDoor();
 const SEED=(()=>{let s=localStorage.getItem('aic.discseed');if(!s){s=String(Math.random()*1e9|0);try{localStorage.setItem('aic.discseed',s)}catch(e){}}return s})();
@@ -298,10 +302,15 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
   if(u.trayVendor){/* 12/22 12:34 서인님 「꽃 파는 소녀도 미션 NPC 로 분리」(피그잼 미션 NPC): step1 인사하기(인사 + 미션 대사) → step2 미션(꽃을 사고 싶어요 · 기존 구매 흐름) · 패션이 멋져요. 대화 · 자기소개 · 영화 · 친구 없음 */
    if(d.step<=1)return bt('dlgMissionGreet','','인사하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:43 서인님: 「꽃을 사고 싶어요」는 항상 — 인사 전에도, 꽃을 산 뒤 다시 말을 걸어도 */;return bt('dlgMissionTalk','','대화하기')+bt('actorUse','','꽃을 사고 싶어요')/* 12/22 12:49 서인님: 꽃 파는 소녀는 「패션이 멋져요」 없음 · 인사하기 → 대화 이어가기 */}
   if(d.step<=1)return bt('dlgGreet','',st==='first'?'인사하기'/* 12/22 12:50 서인님: 첫 인사하기 → 인사하기 */:'안부인사')+sit;
+  /* 12/25 18:20 서인님: 있는 공간에 대한 이야기(만날 때마다 한 번) */const place=u.placeSes!==ACTOR_SESSION&&A.dlgPlace?bt('dlgPlace','','이 공간이 참 근사하네요'):'';
   if(d.step===2){const film=st==='friend'?(()=>{const t=window.cineNextFilm&&cineNextFilm(n);return t?bt('cineFilmHear','','《'+t+'》에 대해 듣기'):''})():bt('dlgFilmAsk','','어떤 영화를 좋아하세요?');
-   return bt('dlgTalk','','대화하기')/* 12/22 12:51 서인님: 대화 이어가기 → 대화하기 */+sit+film+praise+friend}
-  const filmNow=d.step===3&&d.film&&st!=='friend';
-  return bt(filmNow?'dlgFilmMore':'dlgMore','','대화 이어가기'/* 12/22 13:02 서인님: 더 들려주세요 → 대화 이어가기 */)+sit+(d.step===3&&st==='friend'?bt('dlgSecret','','비밀 이야기 하기'):'')+(filmNow?bt('dlgFilmLike','','와 저도 정말 좋아해요')+bt('dlgFilmWish','','저도 보고싶네요'):'')+praise+friend}catch(e){console.warn('dlg',e);return ''}};
+   return bt('dlgTalk','','대화하기')/* 12/22 12:51 서인님: 대화 이어가기 → 대화하기 */+place+sit+film+praise+friend}
+  /* 12/25 18:16 서인님: 좋아하는 영화를 말하면 「좋은 이유는요?」만 → 이유를 들은 뒤에 대화 이어가기 · 저도 좋아해요 · 저도 보고 싶어요(이유를 꼭 듣고 카드 수집) */
+  const cf=u.cineFilm&&u.cineFilm.ses===ACTOR_SESSION?u.cineFilm:null;
+  if(cf&&cf.step===1)return bt('dlgFilmWhy','','좋은 이유는요?');
+  if(cf&&cf.step===2)return bt('dlgFilmNext','','대화 이어가기')+bt('dlgFilmLike','','저도 좋아해요')+bt('dlgFilmWish','','저도 보고 싶어요');
+  const filmNow=false;
+  return bt(filmNow?'dlgFilmMore':'dlgMore','','대화 이어가기'/* 12/22 13:02 서인님: 더 들려주세요 → 대화 이어가기 */)+sit+(d.step===3&&st==='friend'?bt('dlgSecret','','비밀 이야기 하기'):'')+(filmNow?bt('dlgFilmLike','','와 저도 정말 좋아해요')+bt('dlgFilmWish','','저도 보고싶네요'):'')+place+praise+friend}catch(e){console.warn('dlg',e);return ''}};
  const step=(g,s,film)=>{const d=D(g);d.step=s;d.film=film?1:0};
  Object.assign(A,{
   dlgGreet:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,n=u.displayName,st=stage(n),ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgGreet');
@@ -314,9 +323,9 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
     sayB(g,reply,2.8);try{u.hop=.4}catch(e){}step(g,2);
     if(st==='first'){setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}try{npcCard(g,n)}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2600)/* 처음 만남: 인사 뒤 자기소개 */}
     else setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2000)},
-  dlgMissionGreet:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgMissionGreet');sayB(me,pick(['안녕하세요!','안녕하세요, 꽃이 참 예쁘네요.']),2.4);
+  dlgMissionGreet:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgMissionGreet');sayB(me,pick(['안녕하세요.','안녕하세요, 꽃이 참 아름답네요.']),2.4);
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);sayB(g,pick(['안녕하세요! 꽃 사세요. 장미 한 송이면 마음을 전할 수 있어요.','어서 와요! 오늘 아침에 들어온 꽃이에요. 소중한 사람에게 한 송이 어때요?','반가워요. 향기로 알 수 있어요, 이 장미가 제일 싱싱해요. 하나 골라 보세요.']),6);step(g,2);setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
-  dlgMissionTalk:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgMissionTalk');sayB(me,pick(['더 들려주세요.','꽃 이야기 더 해 주세요.','그래요?']),2.2);
+  dlgMissionTalk:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgMissionTalk');sayB(me,pick(['조금 더 들려주시겠어요?','꽃 이야기를 더 듣고 싶네요.','그렇군요.']),2.2);
    const L=['장미는 아침에 들여와요. 이슬이 마르기 전 향기가 제일 좋거든요.','앞은 잘 안 보여도 손끝으로 알아요. 꽃잎이 단단한 게 싱싱한 꽃이에요.','로비에 꽃을 기다리는 사람이 있대요. 장미 한 송이면 마음이 전해질 거예요.','꽃을 사 주시면 극장에 대한 좋은 정보를 알려 드릴게요.','꽃다발은 특별한 날에, 한 송이는 수줍은 날에 어울려요.','이 극장에선 꽃을 든 사람이 늘 누군가를 기다리고 있어요.'];
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);u.flowerTalkI=((u.flowerTalkI==null?-1:u.flowerTalkI)+1)%L.length/* 다 말하면 처음부터 반복 */;const t=L[u.flowerTalkI];sayB(g,t,Math.max(5,Math.min(12,t.length/8)));setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
   dlgTalk:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData;lock('dlgTalk');
@@ -329,6 +338,8 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
     try{window.QA50AFF&&QA50AFF.add(g,'talk')}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},
   dlgFilmAsk:()=>{const g=T();if(!g)return;step(g,3,1);A.cineFilmAsk()},
   dlgFilmMore:()=>{const g=T();if(!g)return;const st=g.userData.cineFilm;step(g,4);if(st&&st.f)A.cineFilmMore();else A.actorChat()},
+  dlgFilmWhy:()=>{const g=T();if(!g)return;A.cineFilmWhy()},
+  dlgFilmNext:()=>{const g=T();if(!g)return;g.userData.cineFilm={step:0};A.dlgMore()},
   dlgFilmLike:()=>{const g=T();if(!g)return;step(g,4);A.cineFilmLike()},
   dlgFilmWish:()=>{const g=T();if(!g)return;step(g,4);A.cineFilmWish()}
  });

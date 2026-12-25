@@ -131,11 +131,16 @@ html.ui545{
  --cine-hud-item-height:calc(var(--cine-hud-height) - 2 * var(--cine-hud-padding));
  --cine-hud-item-radius:calc(var(--cine-hud-item-height) / 2);
  --cine-lower-icon:calc(var(--ds-dim-primitive-number-18) * 1px);
+ --cine-dock-surface:rgba(46,26,32,.54);
+}
+/* 12/25 17:43 서인님: 액션 버튼 · 팝오버 배경 = 독바와 같은 값 하나 */
+html.ui545 :is(#ctxbar,#actorMenu,.cine-hud-dropdown,.cine-hud-action[data-style="liquid"]){
+ --ds-color-semantic-liquid-surface:var(--cine-dock-surface);--hud-c-bg:var(--cine-dock-surface);
 }
 #ui545 .vc-hud .vc-dock.cine-hud-dock{
  --cine-hud-icon:calc(var(--ds-dim-primitive-number-22) * 1px);
  --cine-hud-icon-stroke:calc(var(--ds-dim-primitive-number-1-5) * 1px);
- --hud-c-bg:rgba(46,26,32,.54);
+ --hud-c-bg:var(--cine-dock-surface);
  --cine-dock-label-size:var(--type-size-12);
  --cine-dock-label-weight:var(--type-weight-medium);
 }

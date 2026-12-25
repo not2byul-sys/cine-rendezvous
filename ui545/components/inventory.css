@@ -81,7 +81,7 @@
  .cine-slot:not([data-state="selected"]):not([data-disabled="true"]):has(:is(button,.cine-slot__action):not(:disabled)):hover{--slot-hover-surface:var(--ds-color-semantic-interaction-hover)}
 }
 .cine-slot,.cine-slot__label,.cine-slot__media:is([data-fit="item"],[data-fit="contain"]){background-image:linear-gradient(var(--slot-hover-surface,transparent),var(--slot-hover-surface,transparent))}
-.cine-slot[data-disabled="true"]>:not(.cine-slot__badge){opacity:calc(var(--opacity-action-disabled) / 100);filter:grayscale(1)}.cine-slot[data-disabled="true"]{background:transparent} /* 147(Rev04): 상품 비활성 = 슬롯 전체 38% + 흑백 → 319(12/16 09:47 서인님 「이미 구매했다는 라벨을 슬롯 상단에」): 흐림은 슬롯 안 내용에만 걸어 라벨은 또렷하게 */
+.cine-slot[data-disabled="true"]>:not(.cine-slot__badge,.cine-slot__delete){opacity:calc(var(--opacity-action-disabled) / 100);filter:grayscale(1)}.cine-slot[data-disabled="true"]{background:transparent} /* 147(Rev04): 상품 비활성 = 슬롯 전체 38% + 흑백 → 319(12/16 09:47 서인님 「이미 구매했다는 라벨을 슬롯 상단에」): 흐림은 슬롯 안 내용에만 걸어 라벨은 또렷하게 */
 .cine-slot__badge{position:absolute;top:var(--spacing-8);left:var(--spacing-8);z-index:1;display:inline-flex;align-items:center;height:var(--spacing-22);padding:var(--spacing-0) var(--spacing-8);border-radius:var(--cine-pill-radius);background:var(--ds-color-semantic-hud-feedback-surface);color:var(--ds-color-semantic-hud-feedback-ink);font:var(--type-weight-medium) var(--type-size-11)/var(--ds-type-semantic-line-height-16) var(--type-family-ui);letter-spacing:var(--cine-type-tracking-zero);pointer-events:none;white-space:nowrap} /* 319: 슬롯 상단 왼쪽 「구매함」 라벨(HUD 피드백 칩 색) *//* 12/13 서인님 · #9 7659737677: 공통 Slot Disabled 하나(보유 · 한도 · 기타 모두) — 슬롯 전체 38%, 흑백 · 어두운 면 · 배지 없음. 이유는 data-disabled-reason 으로만 구분 */
 /* 칸반 122: 눌림 12% · .98 — 실제로 누를 수 있는 슬롯만(빈 칸 · 비활성 제외), 선택 링은 그대로 */
 .cine-slot:not([data-disabled="true"]):has(:is(button,.cine-slot__action):not(:disabled)):active{--slot-hover-surface:var(--ds-color-semantic-interaction-pressed);transform:scale(var(--ds-dim-interaction-scale-slot));transition-duration:calc(var(--ds-dim-interaction-duration-press) * 1ms)}
@@ -127,3 +127,28 @@
 .cine-friend-head>.cine-friend-aff{margin:0}
 /* 12/22 01:54 서인님: 친구 이름 = 목록 제목(12 · Regular)보다 1px 크게 · 굵기 한 단계 → 13 · Medium(색 · 줄높이는 목록 제목과 같음) */
 .cine-friend-name{color:var(--ds-color-semantic-text-on-light-muted);font-size:var(--type-size-13);line-height:var(--type-line-height-14);font-weight:var(--type-weight-medium);letter-spacing:var(--cine-type-tracking-zero)}
+/* 12/25 17:47 서인님: 사용한 티켓은 오른쪽 위 「사용됨」. 버리기 버튼이 보일 때는 그 왼쪽으로 */
+.cine-slot__used{left:auto;right:var(--spacing-8);pointer-events:none}
+@media(hover:hover){.cine-slot:hover>.cine-slot__used{right:var(--spacing-48)}}
+.cine-slot:focus-within>.cine-slot__used{right:var(--spacing-48)}
+@media(hover:none),(pointer:coarse){.cine-slot__used{right:var(--spacing-48)}}
+
+/* 12/25 17:52 서인님 「전체 슬롯 높이 통일 · 초대장이 기준」: 높이 = 정사각 그림 + 이름 한 줄 + 설명 한 줄 */
+html{--cine-slot-label-height:calc(var(--inventory-top-padding) + var(--ds-type-semantic-line-height-19) + var(--size-inventory-label-gap) + var(--ds-type-semantic-line-height-16) + var(--inventory-bottom-padding))}
+.cine-slot__label{box-sizing:border-box;min-height:var(--cine-slot-label-height)}
+.iv-grid>.cine-slot{container-type:inline-size}
+.iv-grid>.cine-slot:is([data-item-kind=card],[data-item-kind=photo],.iv-locked) .cine-slot__media.cine-special-media{aspect-ratio:auto;height:calc(100cqw + var(--cine-slot-label-height))}
+.cine-slot .cine-special-media:has(>.cine-special-media__card-front){background:transparent}
+.cine-slot .cine-special-media__card-front{height:100%;min-height:0;justify-content:space-between}
+.cine-slot .cine-special-media__image--crop{flex:1 1 0;min-height:0;max-height:92cqw;aspect-ratio:auto;background-position:50% 36.5%}
+
+/* 12/25 17:54 서인님 「친구 카드 UI 정리」: 이름(왼쪽) · 친분도(오른쪽 끝) / 소개 / 작은 글씨 한 줄 */
+.cine-friend-row .cine-list-row__text{gap:var(--spacing-6)}
+.cine-friend-row .cine-friend-head{justify-content:space-between;flex-wrap:nowrap}
+.cine-friend-row .cine-friend-name{min-width:0;color:var(--ds-pal-primary-900);font-size:var(--type-size-15);line-height:var(--type-line-height-22);font-weight:var(--type-weight-semibold)}
+.cine-friend-row .cine-friend-aff__stage{color:var(--ds-color-semantic-text-on-light-muted)}
+.cine-friend-row .cine-friend-aff__gauge{width:calc(var(--ds-dim-primitive-number-6) * 12px);height:var(--spacing-4)}
+.cine-friend-row .cine-friend-intro{margin:0;font-size:var(--type-size-13);line-height:var(--type-line-height-21)}
+.cine-friend-meta{display:flex;flex-wrap:wrap;margin:0;color:var(--ds-color-semantic-text-on-light-muted);font-size:var(--type-size-12);line-height:var(--type-line-height-18)}
+.cine-friend-meta>span+span::before{content:"·";margin-inline:var(--spacing-6)}
+@media(max-width:480px){.cine-friend-row .cine-friend-name{white-space:nowrap}.cine-friend-row .cine-friend-aff__gauge{width:calc(var(--ds-dim-primitive-number-6) * 6px)}.cine-friend-meta{flex-direction:column}.cine-friend-meta>span+span::before{content:none}}

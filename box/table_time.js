@@ -122,7 +122,7 @@
   };
   /* 눌러서도: 설탕통 = 설탕 넣기 · 잔/접시 = 저어 마시기/먹기. 가까이 보는 동안 다른 곳 누르기는 무시 */
   const tap = rc => { if (B_) { if (!B_.out && !N) rc.intersectObjects([V.body, V.lid], true).length ? nibble() : bowlOut(); return true; } if (!T) return false; if (T.out || N) return true; if (!T.sugar && T.bowl && T.phase === 'ready' && rc.intersectObjects(T.lent ? [V.body, V.lid] : [T.bowl], true).length) { nibble(); return true; } if (T.sugar && rc.intersectObjects([V.body, V.lid], true).length) A.boxSugar(); else if (T.phase === 'ready' && rc.intersectObject(T.food, true).length) T.sugar ? A.boxStir() : A.boxTableEat(); return true; };
-  W.boxTable = { frame, tap, need, sugarTap, bowl: () => B_ && { nib: !!N, open: B_.open }, get on() { return !!T || !!B_; }, state: () => T && { k: T.k, phase: T.phase, n: T.n, ani: T.ani && T.ani.k, out: !!T.out } };
+  W.boxTable = { frame, tap, need, sugarTap, bowl: () => B_ && { nib: !!N, open: B_.open }, get on() { return !!T || !!B_; }, state: () => T && { drink: T.por.drink, tool: !!T.tool, bowl: !!T.bowl, k: T.k, phase: T.phase, n: T.n, ani: T.ani && T.ani.k, out: !!T.out } };
   const prev = W.boxCtx; W.boxCtx = add => T ? tableCtx(add) : B_ ? (B_.out || N || (askBag(add) ? add('boxNib', '각설탕 먹기') : (add('boxNib', '각설탕 먹기'), add('boxNibOut', '그만 보기')), add('boxNibUp', '일어나기')), true) : (askBag(add), prev(add));
   /* 가방 등 다른 곳에서 카페 메뉴를 먹으려 할 때도 자리로 */
   const se = startEat; W.startEat = function (i) { const it = HELD[i == null ? 0 : i]; if (!T && it && need(it.k)) { const j = HELD.indexOf(it); if (j > 0) { HELD.splice(j, 1); HELD.unshift(it); } QA115_OFF = false; QA88_N = HELD.length; try { closePanel(); } catch (e) {} refreshMe(); A.boxTableGo(); return; } return se.apply(this, arguments); };

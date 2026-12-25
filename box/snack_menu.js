@@ -12,7 +12,7 @@
     ['pate_fruit', '과일 젤리 큐브', '과일즙을 졸여 설탕을 묻힌 네모난 젤리.', '🍬'],
     ['marron', '설탕 절임 밤', '설탕에 천천히 졸인 밤 두 알.', '🌰'],
     ['sable', 'Sablés / Madeleines', '바삭한 사블레와 촉촉한 마들렌.', '🍪'],
-    ['orangeade', '둥근 유리병 오렌지 탄산', '오렌지 과육이 든 톡 쏘는 탄산음료.', '🍊'],
+    ['orangeade', '오렌지 탄산', '오렌지 과육이 든 톡 쏘는 탄산음료.', '🍊'],
     ['citron_presse', '생레몬 워터 + 각설탕', '갓 짠 레몬에 물과 각설탕을 곁들여요.', '🍋'],
     ['sirop', '그르나딘·민트 시럽 워터', '시럽을 시원한 물에 타서 얼음을 띄웠어요.', '🥤'],
     ['eau_gazeuse', '탄산·미네랄 워터', '초록 유리병에 담긴 톡 쏘는 물.', '💧'],
@@ -26,7 +26,8 @@
     ['caramel_reglisse', '카라멜 레글리스', '감초를 넣은 캐러멜. 하나씩 종이에 싸여 있어요.', '🍬'], ['baton_glace', '바통 글라세 (우유 아이스바)', '우유로 만든 막대 아이스바.', '🍦']];
   /* 파는 곳과 순서 = 노션 「판매처」 · 「공간 순서」. 살롱(키르 · 샴페인)은 그림이 없어 아직 연결하지 않음 */
   const PLACE = { /* 12/25 12:14 서인님 「간식 리스트 업데이트했어. 이대로 반영해줘」: 아래 전부 노션 표 그대로. 다른 점 두 가지 = 아이스 라떼는 10:12 지시(당시 파리에 없음)로 뺌 · 아몬드 잼 케이크는 카페 유리돔에 진열돼 있어 카페에도 둠 */
-    shop: ['noisette', 'pastille', 'dragee', 'nougat', 'pate_fruit', 'marron', 'orangeade', 'eau_gazeuse' /* 화분 물 주기에도 씀 */, 'cone', 'glacier', 'bebert', 'caramel_reglisse', 'baton_glace', 'lemon', 'fruitc', 'reglisse', 'sucette', 'esquimau', 'caramel_sel'],
+    /* 12/25 18:06 서인님: 낮은 등급부터, 등급 안에서는 같은 품목끼리(사탕 → 초콜릿 · 과자 → 아이스크림 → 음료). 카라멜 레글리스 · 소금 버터 캐러멜 봉지는 판매 삭제 */
+    shop: ['fruitc', 'reglisse', 'sucette', 'bebert', 'esquimau', 'eau_gazeuse' /* 화분 물 주기에도 씀 */, /* 랑데부 */ 'dragee', 'pate_fruit', 'cone', 'glacier', 'lemon', 'orangeade', /* 에투알 */ 'pastille', 'nougat', 'marron', 'noisette', 'baton_glace'],
     cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'allonge', 'milk_tea', 'lemonade', 'syrup_soda', 'almond_cake'],
     ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['lemon'], bar: ['cake', 'croi', 'chocchaud', 'crokm', 'liegeois', 'soda_mint'],
     lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake', 'sirop', 'sparkling'] };
@@ -49,7 +50,7 @@
   setTimeout(() => [...PLACE.shop, ...PLACE.cafe].forEach(k => IS.has(k) && itemMesh(k)), 4000); /* 쟁반에 올라오기 전에 그림을 미리 읽음 */
   /* 매점 카운터 위 진열: 파는 상품 그대로(손에 드는 3D 와 같은 모양) */
   { const put = () => { const b = W.__box; if (!b || !W.boxSnack3D || !b.ITEMS.length) return setTimeout(put, 500); const it = b.ITEMS.find(i => i.p.kind === 'bar_snack'); if (!it) return; const g = new THREE.Group(); g.name = 'shop_display';
-      [['marron', 0, .95, .3], ['caramel_sel', .02, 1.2, 0], ['noisette', .04, 1.43, -.35], ['pastille', -.01, 1.66, 0], ['eau_gazeuse', .16, 1.32, 0], ['eau_gazeuse', .17, 1.55, 0]].forEach(([k, dx, dz, ry]) => { const m = boxSnack3D(k); if (!m) return; const q = m.getObjectByName('grip'); if (q) q.parent.remove(q); m.scale.setScalar(.72); m.position.set(it.p.x - .72 + dx, 1.012, it.p.z - 1.87 + dz); m.rotation.y = -Math.PI / 2 + ry; g.add(m); }); g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); b.S.add(g); W.boxShopDisplay = g; }; put(); }
+      [['marron', 0, .95, .3], ['dragee', .02, 1.2, 0], ['noisette', .04, 1.43, -.35], ['pastille', -.01, 1.66, 0], ['eau_gazeuse', .16, 1.32, 0], ['eau_gazeuse', .17, 1.55, 0]].forEach(([k, dx, dz, ry]) => { const m = boxSnack3D(k); if (!m) return; const q = m.getObjectByName('grip'); if (q) q.parent.remove(q); m.scale.setScalar(.72); m.position.set(it.p.x - .72 + dx, 1.012, it.p.z - 1.87 + dz); m.rotation.y = -Math.PI / 2 + ry; g.add(m); }); g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); b.S.add(g); W.boxShopDisplay = g; }; put(); }
   let last = localStorage.getItem(KEY) || '[]'; try { JSON.parse(last).forEach(k => IS.has(k) && HELD.push({ k })); } catch (e) {}
   if (HELD.length) { QA115_OFF = true; QA88_N = HELD.length; } /* 게임처럼 다시 열었을 때는 가방에 있고 손은 빈손 */
   setInterval(() => { const v = JSON.stringify(HELD.filter(x => IS.has(x.k)).map(x => x.k)); if (v !== last) { last = v; try { localStorage.setItem(KEY, v); } catch (e) {} } }, 500);

@@ -181,3 +181,7 @@ dialog.cine-overlay[data-cine-overlay="runtime"]::backdrop{background:var(--cine
 /* 12/21 22:00 서인님: 수첩 친구 프로필 — 동그란 썸네일 */
 /* 12/21 22:24 서인님: 프로필 원형 썸네일 크기 = 공통 토큰 --cine-friend-avatar-size(tokens-compat.css) */
 .cine-friend-avatar{flex:none;width:var(--cine-friend-avatar-size);height:var(--cine-friend-avatar-size);border-radius:50%;object-fit:cover;background:var(--ds-color-semantic-overlay-detail);align-self:center}
+
+/* 12/25 18:12 서인님: 팝오버에서 지금 고를 수 없는 메뉴는 흐리게 두지 않고 숨김 */
+:is(.cine-npc-menu,.cine-hud-dropdown) :is(button,[role=option]):is(:disabled,[aria-disabled=true]){display:none!important}
+.cine-npc-menu:not(:has(>button:not(:disabled):not([aria-disabled=true]))){visibility:hidden}

@@ -5,7 +5,7 @@ window.boxSalonV8 = ({ ITEMS, loadGlb, fitGLB, tag, clearBox, lampGlow, shadeRoo
   const PI = Math.PI, T = THREE, N = i => +(i.p.id.match(/\d+$/) || [0])[0];
   /* n = 자리 번호별로 고르는 모형. turn = 앞을 상자 앞(-Z)으로. fill = 상자 크기에 맞춤(위에 놓인 물건이 뜨지 않게) · two = 나란히 2개 */
   const PICK = i => { const k = i.p.kind, n = N(i);
-    const KEEP = 1 / .95; /* 12/26 06:19 로비 의자 · 테이블만 5% 작게: 같은 종류를 쓰는 살롱은 보이는 크기 그대로 */
+    const KEEP = 1; /* 로비 크기를 바꿔도 살롱은 그대로 두는 배율. 12/26 07:12 서인님: 로비 가구를 처음 크기로 되돌려 지금은 1 */
     if (k === 'sofa_chester3') return { f: 'cognac-sofa', turn: PI, k: KEEP };
     if (k === 'sofa_chester1') return { f: 'cognac-armchair', turn: PI };
     if (k === 'chair_lounge') return { f: /^(287|288|299)$/.test(n) ? 'sage-armchair' : 'cognac-armchair', turn: PI };

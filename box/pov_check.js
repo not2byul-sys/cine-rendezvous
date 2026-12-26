@@ -14,7 +14,7 @@
     ['localStorage', 'sessionStorage'].forEach(n => Object.defineProperty(W, n, { value: box(), configurable: true }));
     const o0 = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { return v === undefined ? o0.call(this, 'povcheck.' + n) : o0.call(this, 'povcheck.' + n, v); };
     /* 회원 · 자리 카드 때문에 막히지 않게 */
-    localStorage.setItem('aic.nick', '검수'); localStorage.setItem('aic.rank', '1'); localStorage.setItem('aic.coin', '3'); localStorage.setItem('aic.discover', JSON.stringify(['D03', 'D10', 'D11', 'D14'].map(id => ({ id, src: 'data:,', t: 1, pic: 1 })))); localStorage.setItem('aic.tarot.box', JSON.stringify({ zone: 'L0', x: 1.17, z: 15.43, place: '로비', arc: 'XVII 별', r: 3.7 }));
+    localStorage.setItem('aic.nick', '검수'); localStorage.setItem('aic.rank', '1'); localStorage.setItem('aic.coin', '3'); localStorage.setItem('aic.discover', JSON.stringify(['D03', 'D10', 'D11', 'D14'].filter(k=>!(k==='D14' && POV==='sugar' && Q.get('ux')==='play')).map(id => ({ id, src: 'data:,', t: 1, pic: 1 })))); localStorage.setItem('aic.tarot.box', JSON.stringify({ zone: 'L0', x: 1.17, z: 15.43, place: '로비', arc: 'XVII 별', r: 3.7 }));
   }
   const hour = Q.get('hour'); if (hour != null) W.NYOVR = { hour: +hour };
   const tell = m => { if (W.parent !== W) W.parent.postMessage({ cine: 1, ...m }, '*'); }, X = () => W.__box;
@@ -104,6 +104,7 @@
  html.playReviewOn #pxVignette{opacity:1}
  @media(prefers-reduced-motion:reduce){#pxVignette{transition:none}}
  #playReview{position:fixed;inset:0;z-index:40;pointer-events:none;color:#f7ecda;font:14px/1.55 var(--type-family-ui,sans-serif);letter-spacing:-.02em}
+ #playReview[hidden]{display:none!important}
  #playReview *{box-sizing:border-box}
  #playReview :is(.pxPane,.pxHint,.pxDock){background:#201318dc;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #ffecd325;border-radius:18px;box-shadow:0 6px 26px #15060e26}
  #playReview button:not(.pxPane){border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;padding:11px 16px;border-radius:12px;white-space:nowrap;touch-action:manipulation}
@@ -132,7 +133,7 @@
  vignette.id='pxVignette';vignette.setAttribute('aria-hidden','true');
  document.body.append(vignette,root);
  const el=k=>root.querySelector('.px'+k),menu=el('Menu'),place=el('Place'),dock=el('Dock'),hint=el('Hint'),bottom=el('Bottom');
- let compare=false,last='',seen=false,finished=false;
+ let compare=false,last='',ate=false;
  const toggle=v=>{menu.hidden=!v;place.setAttribute('aria-expanded',String(v))};
  place.textContent=scenes[id][0]+'　⌄';place.onclick=()=>toggle(menu.hidden);
  for(const [key,[,title]] of Object.entries(scenes)){
@@ -146,18 +147,18 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
  function sync(){
  const bowl=id==='sugar'&&window.boxTable?.bowl(),p=window.boxPov?.state(),active=!!bowl||p?.type===id;
- if(active)seen=true;
- if(seen&&!active)finished=true;
+ root.hidden=!active||!!window.boxModal?.();
+ if(!active){toggle(false);ate=false;compare=false;el('Compare').textContent='기존 UI'}
+ if(bowl?.nib)ate=true;
  document.documentElement.classList.toggle('playReviewOn',!!active&&!compare);
- bottom.hidden=compare||(!active&&!finished);
+ bottom.hidden=compare||root.hidden;
  if(bottom.hidden)return;
  const items=[];let msg='';
- if(!active){items.push(['again','다시 하기'],['pick','다른 장면']);}
- else{
+ {
  const tip=document.getElementById('bxSugarTip');
- if(bowl&&!bowl.nib&&tip&&!tip.hidden)items.push(['sugar','각설탕 먹기']);
+ if(bowl&&!bowl.nib&&tip&&!tip.hidden)items.push(['sugar',ate?'한 알 더 먹기':'각설탕 먹기']);
  window.boxCtx((k,t)=>{if(/^(desk|pov|boxNib|boxSkip)/.test(k))items.push([k,t])});
- if(bowl)msg=bowl.nib?'': '각설탕을 한 알 집어 드세요';
+ if(bowl)msg=bowl.nib||ate||!tip||tip.hidden?'':'각설탕을 한 알 집어 드세요';
  if(id==='desk'){const h=document.getElementById('bxDeskTell');if(h&&h.style.display!=='none')msg=h.textContent;}
  if(id==='window')msg=items.some(([k])=>k==='povWipe')?(p.wrote?'':'김이 서린 유리창에 손끝으로 그려 보세요'):'유리창에 입김을 불어 보세요';
  }
@@ -165,7 +166,7 @@
  const sig=JSON.stringify(items);if(sig===last)return;last=sig;
  dock.replaceChildren();dock.hidden=!items.length;
  for(const [key,title] of items){const b=document.createElement('button');b.textContent=title;
- b.onclick=()=>{if(key==='pick')return toggle(true);if(key==='again')return reset();if(key==='sugar')document.getElementById('bxSugarTip')?.click();else A[key]();window.hudUpd?.();sync()};dock.append(b)}
+ b.onclick=()=>{if(key==='sugar')document.getElementById('bxSugarTip')?.click();else A[key]();window.hudUpd?.();sync()};dock.append(b)}
  }
  setInterval(sync,150);sync();
  }

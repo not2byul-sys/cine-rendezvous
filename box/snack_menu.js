@@ -31,6 +31,7 @@
     cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'allonge', 'milk_tea', 'lemonade', 'syrup_soda', 'almond_cake'],
     ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['lemon'], bar: ['cake', 'croi', 'chocchaud', 'crokm', 'liegeois', 'soda_mint'],
     lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake', 'sirop', 'sparkling'] };
+  window.boxPlace = PLACE; /* content.js(관리자)가 바꿈 */
   const NEWPIC = ['espresso', 'creme', 'eclair', 'cake', 'croi', 'allonge', 'crokm', 'liegeois', 'chocchaud', 'cacahuete', 'rose1', 'rosebouquet']; /* 원래 있던 메뉴도 노션에 남긴 그림으로 */
   const IS = new Set(NEW.map(n => n[0])), KEY = 'box.snacks', W = window;
   NEW.forEach(([k, name, desc, em]) => { IT[k] = [em, name]; W.QA115_DESC[k] = desc; W.QA287SNACK[k] = 'models/snacks/' + k + '.webp'; });

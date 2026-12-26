@@ -37,6 +37,7 @@
 #cine-pov-quiz.bx-scene .cine-choice-row:focus-visible{outline:2px solid var(--cine-burgundy);outline-offset:2px}
 #cine-pov-quiz.bx-view .cine-choice-row{padding:12px;justify-content:flex-start;text-align:left;background:rgba(255,255,255,.42);border-color:rgba(40,18,25,.25)}
 #cine-pov-quiz.bx-view .cine-choice-row__label{display:flex;flex-direction:column;gap:4px;font:500 15px/20px var(--type-family-ui)}
+#cine-pov-quiz.bx-scene .cine-pov-quiz__question p.bx-hint{margin-top:4px;font-size:13px;line-height:19px;font-weight:400;opacity:.8}
 #cine-pov-quiz.bx-view .bx-detail{font:400 13px/19px var(--type-family-ui);opacity:.8}
 #cine-pov-quiz.bx-view .cine-choice-row:is(:hover,:focus-visible,:active){background:var(--cine-burgundy);color:var(--cine-cream);--choice-ink:var(--cine-cream)}
 @media(max-width:520px){
@@ -60,7 +61,7 @@
     ['low', 'quiz_04_wizard_of_oz', '오즈의 마법사', '메리 포핀스', '사운드 오브 뮤직', '이상한 나라의 앨리스'],
     ['low', 'quiz_11_back_to_the_future', '백 투 더 퓨처', 'E.T.', '구니스', '고스트버스터즈']];
   W.boxFilmQuiz = { list: FILMS, dir: '../qa95_assets/quiz_thumbs/' }; /* 비밀문 앞 한 문제(corridor.js)도 같은 사진 */
-  const DIR = '../qa95_assets/quiz_thumbs/', PASS = 8, mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const DIR = '../qa95_assets/quiz_thumbs/', PASS = 8, need = r => Math.min(PASS, Math.ceil(r.list.length * .8)) /* 관리자에서 문제 수를 바꿔도 80% */, NUM = n => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] || n, mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ① 사진이 있는 창은 모두 16:9 */
   function layoutScene(root, o) {
@@ -77,7 +78,7 @@
     const labels = root.querySelectorAll('.cine-choice-row__label');
     if (labels.length !== 2) return;
     root.classList.add('bx-view');
-    prompt.replaceChildren(title, E('p', '', '영화가 이미 시작됐어요. 어떻게 보시겠어요?'));
+    prompt.replaceChildren(title, E('p', '', '영화가 이미 시작됐어요. 어떻게 보시겠어요?'), E('p', 'bx-hint', '보시는 중에도 왼쪽 위에서 언제든 바꾸실 수 있어요.'));
     labels[0].append(E('span','bx-detail','다른 관객과 지금 장면부터'));
     labels[1].append(E('span','bx-detail','나만의 상영관에서 처음부터'));
   }
@@ -89,14 +90,14 @@
     timer = setInterval(() => { if (!t0) { if (!(im.complete && im.naturalWidth) && performance.now() - born < 4000) return; t0 = performance.now(); } /* 사진이 뜬 순간부터 셈(늦어도 4초) */ const left = Math.max(0, LIMIT - (performance.now() - t0) / 1000); paint(left); if (!left) { stop(); done(); } }, 60); };
   const talk = (t, s) => { try { if (W.BUFF) sayB(BUFF, t, s || 5); } catch (e) {} };
   const show = r => { const q = r.list[r.i], root = r.root, im = root.querySelector('.cine-pov-quiz__image'), ask = root.querySelectorAll('.cine-pov-quiz__question p'); r.open = true; r.c = mix(q.slice(2)); r.ok = r.c.indexOf(q[2]);
-    im.src = q.src; ask[0].textContent = r.i ? `${r.i + 1}번째 문제일세.` : `열 문제 중 ${PASS}개를 맞히면 초대장을 주지.`; ask[1].textContent = '어느 영화의 한 장면일까?'; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
+    im.src = q.src; ask[0].textContent = r.i ? `${r.i + 1}번째 문제일세.` : `${NUM(r.list.length)} 문제 중 ${need(r)}개를 맞히면 초대장을 주지.`; ask[1].textContent = '어느 영화의 한 장면일까?'; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
     root.querySelectorAll('.cine-choice-row').forEach((b, k) => { b.disabled = false; b.classList.remove('ok', 'no'); delete b.dataset.state; b.querySelector('.cine-choice-row__label').textContent = r.c[k]; }); if (r.list[r.i + 1]) new Image().src = r.list[r.i + 1].src; watch(r.el, im, () => answer(r, -1)); };
   const answer = (r, k) => { if (run !== r || !r.open) return; r.open = false; stop(); const good = k === r.ok, q = r.list[r.i], ask = r.root.querySelectorAll('.cine-pov-quiz__question p'); good ? r.hit++ : r.miss++;
     r.root.querySelectorAll('.cine-choice-row').forEach((b, j) => { b.disabled = true; if (j === r.ok) { b.classList.add('ok'); b.dataset.state = 'correct'; } else if (j === k) { b.classList.add('no'); b.dataset.state = 'wrong'; } });
     ask[0].textContent = good ? '허허, 맞았네!' : k < 0 ? '시간이 다 됐구먼.' : '아깝구먼, 틀렸네.'; ask[1].textContent = good ? `「${q[2]}」` : `정답은 「${q[2]}」일세.`; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
-    setTimeout(() => { if (run !== r) return; if (r.miss > r.list.length - PASS) return finish(r, false); if (++r.i < r.list.length) show(r); else finish(r, true); }, good ? 1000 : 2400); };
+    setTimeout(() => { if (run !== r) return; if (r.miss > r.list.length - need(r)) return finish(r, false); if (++r.i < r.list.length) show(r); else finish(r, true); }, good ? 1000 : 2400); };
   const finish = (r, pass) => { run = null; stop(); store.set('aic.quiz', dayKey()); P.close(); if (pass) { talk(`허허, ${r.hit}개나 맞히다니! 자네를 우리 클럽에 초대하지`, 6); openPanel('invite'); return; }
-    const c = E('p', '', `${r.hit}개 맞혔구먼. ${r.list.length}개 중 ${PASS}개는 맞혀야 한다네. 영화를 좀 더 보고 다시 오게나.`); c.style.cssText = 'margin:0;text-align:center;width:100%;word-break:keep-all';
+    const c = E('p', '', `${r.hit}개 맞혔구먼. ${r.list.length}개 중 ${need(r)}개는 맞혀야 한다네. 영화를 좀 더 보고 다시 오게나.`); c.style.cssText = 'margin:0;text-align:center;width:100%;word-break:keep-all';
     UI545.modal.open({ title: '알프레도 할아버지', content: c, notice: true, align: 'center', buttons: [{ label: '확인', primary: true, cancel: true, onClick: () => {} }] }); };
   const quiz0 = PANELS.quiz; PANELS.quiz = function () { if (W.QSRC === 'vend') return quiz0.apply(this, arguments); /* 자판기 쪽지 퀴즈는 그대로 */ W.QSRC = null; closePanel();
     const list = ['low', 'medium', 'high'].flatMap(l => mix(FILMS.filter(q => q[0] === l))).map(q => { const c = q.slice(); c.src = `${DIR}${q[1]}_0${Math.random() < .5 ? 1 : 2}.jpg`; return c; });

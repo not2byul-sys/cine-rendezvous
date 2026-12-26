@@ -103,7 +103,7 @@ dialog input[type=password]{width:100%;min-height:44px;padding:0 var(--spacing-1
 <dialog id="key" aria-labelledby="k-t"><form method="dialog"><h2 id="k-t"></h2><p id="k-s"></p><input type="text" autocomplete="username" value="cine-admin" hidden><label for="k-in">관리자 비밀번호</label><input type="password" id="k-in" autocomplete="current-password" required><p class="bad" id="k-e" role="alert"></p><div class="acts"><button type="button" class="btn" id="k-no">취소</button><button type="submit" class="btn go" id="k-ok">적용</button></div></form></dialog>
 <script>
 const $ = i => document.getElementById(i), f = $('f'), st = { id: null, v: 'test', s: 'pc', hour: null, t: 'kind' }, IDS = { test: null, live: null }, SLOTS = { test: null, live: null }, MAPS = { test: null, live: null };
-const LAYOUT = [{ id: 'edit', name: '로비 배치', where: '1층 · 2층 · 살롱 · 3층', q: 'edit=1' }, { id: 'hall', name: '상영관 배치', where: '모든 관 공통 · 기본 보기 · 크게 보기', q: 'hall=1' }];
+const LAYOUT = [{ id: 'edit', name: '로비 배치', where: '1층 · 2층 · 살롱 · 3층', q: 'edit=1' }, { id: 'hall', name: '상영관 배치', where: '모든 관 공통 · 극장뷰 · 화면뷰', q: 'hall=1' }];
 let GROUPS = [], SPACES = [], loaded = '', timer = 0;
 /* 소리 · 이미지 자리: 주소 끝이 snd-자리 / img-자리. 자리 목록 = 테스트 버전 box/media_slots.json */
 const slots = v => { const d = SLOTS[v]; if (!d) return []; return [...d.sounds.flatMap(g => g.items.map(i => ({ ...i, kind: 'sound', slot: i.id, id: 'snd-' + i.id, group: g.name }))), ...d.images.map(i => ({ ...i, kind: 'image', slot: i.id, id: 'img-' + i.id, group: i.where, where: `${i.px[0]} × ${i.px[1]}` }))]; }, isMed = id => /^(snd|img)-/.test(id || ''), med = () => isMed(st.id) ? slots('test').find(i => i.id === st.id) : null;

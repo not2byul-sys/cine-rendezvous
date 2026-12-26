@@ -1,0 +1,103 @@
+/* POV 공통 HUD · 호버 툴팁 토큰 (12/27)
+   원본 실측: https://15b09c46.cine-rendezvous.pages.dev/box/?admin=1&pov=sugar&ux=play
+   = box/pov_check.js 의 PlayUX 패널(.pxPane/.pxHint/.pxDock/#pxVignette) + box/table_time.js 의 #sugarReach(원형 도트·호버 알약 툴팁).
+   값은 그 소스에서 그대로 옮겨 --pov-* 토큰으로만 관리한다. 화면 스타일은 이 파일, 동작은 box/pov_hud.js. */
+
+:root{
+  /* 패널 공통 (배경 · 선 · 글자 · 그림자) */
+  --pov-surface:#201318dc;
+  --pov-surface-strong:#201318e8;      /* 도트 툴팁 알약 배경 */
+  --pov-line:#ffecd325;
+  --pov-ink:#f7ecda;
+  --pov-tip-ink:#fff3df;
+  --pov-hover:#ffffff12;
+  --pov-focus:#f0cc90;
+  --pov-shadow:0 6px 26px #15060e26;
+  --pov-blur:10px;
+  --pov-radius:18px;                   /* 패널 · dock */
+  --pov-radius-btn:12px;
+  --pov-radius-hint:30px;              /* 힌트 알약 */
+  --pov-radius-tip:24px;               /* 도트 툴팁 알약 */
+  --pov-font:var(--type-family-ui,sans-serif);
+  --pov-font-size:14px;
+  --pov-line-height:1.55;
+  --pov-tracking:-.02em;
+  --pov-z:40;                          /* POV HUD 레이어 (기존 #playReview z-index 40) */
+  --pov-z-spot:39;                     /* 도트 포인터 (기존 #sugarReach z-index 39) */
+  --pov-z-vignette:4;                  /* 비네트 (기존 #pxVignette z-index 4) */
+  /* 배치 */
+  --pov-edge:24px;
+  --pov-top:20px;
+  --pov-bottom:20px;
+  --pov-gap:12px;
+  --pov-dock-pad:5px;
+  --pov-dock-gap:8px;
+  --pov-btn-pad:11px 16px;
+  --pov-hint-pad:9px 18px;
+  /* 원형 도트 포인터 */
+  --pov-dot:22px;
+  --pov-dot-line:#f1dfb78a;
+  --pov-dot-glow:0 0 9px #76552b25;
+  --pov-dot-core:#f7e7c7a8;
+  --pov-dot-halo:#8d724a22;
+  --pov-dot-scale:1.10;
+  --pov-ripple:2.6s;
+  /* 호버 알약 툴팁 */
+  --pov-tip-gap:32px;
+  --pov-tip-pad:9px 17px;
+  --pov-tip-font:500 14px/20px var(--type-family-ui,sans-serif);
+  --pov-tip-fade:.16s;
+  --pov-spot-size:84px;                /* 도트 주변 누르는 칸(투명) */
+  /* 비네트 */
+  --pov-vignette:radial-gradient(ellipse farthest-corner at center,rgba(29,15,18,0) 50%,rgba(29,15,18,.06) 70%,rgba(29,15,18,.20) 100%);
+  --pov-vignette-fade:600ms;
+}
+@media (max-width:620px),(max-height:480px){
+  :root{
+    --pov-edge:12px;
+    --pov-top:12px;
+    --pov-bottom:12px;
+    --pov-gap:7px;
+    --pov-btn-pad:11px 10px;
+    --pov-font-size:13px;
+    --pov-dock-gap:2px;
+    --pov-hint-pad:8px 14px;
+  }
+}
+
+/* POV 화면에 들어가면 기존 HUD는 그대로 숨김 (15b09c46 playReviewOn 규칙과 같은 선택자) */
+html.pov-hud-on :is(#ctxbar,#bxSugarTip,#bxDeskTell,#bxEatTell,#ui545 .vc-hud){visibility:hidden!important;pointer-events:none!important}
+
+#povVignette{position:fixed;inset:0;z-index:var(--pov-z-vignette);pointer-events:none;opacity:0;background:var(--pov-vignette);transition:opacity var(--pov-vignette-fade) ease-in-out}
+html.pov-hud-on #povVignette{opacity:1}
+@media (prefers-reduced-motion:reduce){#povVignette{transition:none}}
+
+#povHud{position:fixed;inset:0;z-index:var(--pov-z);pointer-events:none;color:var(--pov-ink);font:var(--pov-font-size)/var(--pov-line-height) var(--pov-font);letter-spacing:var(--pov-tracking)}
+#povHud[hidden]{display:none!important}
+#povHud *{box-sizing:border-box}
+#povHud :is(.pov-hint,.pov-dock){background:var(--pov-surface);-webkit-backdrop-filter:blur(var(--pov-blur));backdrop-filter:blur(var(--pov-blur));border:1px solid var(--pov-line);border-radius:var(--pov-radius);box-shadow:var(--pov-shadow)}
+#povHud button{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;padding:var(--pov-btn-pad);border-radius:var(--pov-radius-btn);white-space:nowrap;touch-action:manipulation}
+#povHud button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--pov-hover)}
+#povHud button:focus-visible{outline:2px solid var(--pov-focus)}
+#povHud [hidden]{display:none!important}
+#povHud .pov-bottom{position:absolute;left:max(var(--pov-edge),env(safe-area-inset-left));right:max(var(--pov-edge),env(safe-area-inset-right));bottom:max(var(--pov-bottom),env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:var(--pov-gap)}
+#povHud .pov-hint{padding:var(--pov-hint-pad);text-align:center;border-radius:var(--pov-radius-hint);word-break:keep-all;pointer-events:none}
+#povHud .pov-dock{display:flex;justify-content:center;gap:var(--pov-dock-gap);padding:var(--pov-dock-pad);flex-wrap:wrap;max-width:100%;pointer-events:auto}
+
+/* 원형 도트 포인터 + 호버 알약 툴팁 (15b09c46 #sugarReach 그대로) */
+.pov-spot{position:fixed;z-index:var(--pov-z-spot);width:var(--pov-spot-size);height:var(--pov-spot-size);border:0;padding:0;margin:0;background:transparent;border-radius:46%;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent;color:var(--pov-tip-ink)}
+.pov-spot[hidden]{display:none!important}
+.pov-spot:before,.pov-spot:after{content:"";position:absolute;box-sizing:border-box;border:1px solid var(--pov-dot-line);border-radius:50%;width:var(--pov-dot);height:var(--pov-dot);box-shadow:var(--pov-dot-glow);transition:transform .22s}
+.pov-spot:before{background:radial-gradient(circle,var(--pov-dot-core) 0 2px,var(--pov-dot-halo) 4px,transparent 10px)}
+.pov-spot:after{animation:povRipple var(--pov-ripple) ease-out infinite}
+@keyframes povRipple{from{transform:scale(.82);opacity:.56}to{transform:scale(2.35);opacity:0}}
+.pov-spot:is(:hover,:focus-visible):before{transform:scale(var(--pov-dot-scale))}
+.pov-spot:focus-visible{outline:none}
+.pov-spot:focus-visible:before{outline:2px solid var(--pov-focus);outline-offset:4px}
+.pov-spot .pov-tip{position:absolute;bottom:calc(50% + var(--pov-tip-gap));padding:var(--pov-tip-pad);border-radius:var(--pov-radius-tip);background:var(--pov-surface-strong);color:var(--pov-tip-ink);font:var(--pov-tip-font);letter-spacing:0;white-space:nowrap;opacity:0;transition:opacity var(--pov-tip-fade);pointer-events:none}
+.pov-spot:is(:hover,:focus-visible) .pov-tip{opacity:1}
+.pov-spot:active{cursor:grabbing}
+.pov-spot.dragging{opacity:0}
+@media (prefers-reduced-motion:reduce){.pov-spot:after{animation:none}}
+/* 터치 화면: 호버가 없으니 안내 알약을 늘 보이게 (터치하면 바로 실행) */
+@media (hover:none),(pointer:coarse){.pov-spot .pov-tip{opacity:1}}

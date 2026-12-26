@@ -1740,7 +1740,7 @@ function placeCast(n, o) { skinTone(o, n.name); charLight.add(o); if (n.x > 100 
   else { [x, z] = standFree(x, floor, z); COL.push({ kind: 'cyl', x, z, w: CR * 2, d: CR * 2, y0: floor, y1: floor + CH, rot: 0, npc: 1, id: n.key }) }
   o.scale.setScalar(n.scale); o.position.set(x, y, z); o.rotation.set(0, face, 0) /* 뽑을 때 남은 회전(180°)을 지우고 다시 지정 */; o.visible = true; o.traverse(m => { if (m.isMesh) m.userData.info = { name: n.name, w: .5, h: CH, d: .5 } }); S.add(o);
   o.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(o.getObjectByName('body') || o).max.y + .005 * n.scale;
-  const rec = { name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name } }; NPCS.push(rec); if(Math.abs(x)<10.3)receiveWindowLight(o);
+  const rec = { name: n.name, sit: n.sit, pos: new THREE.Vector3(x, y, z), y: floor, obj: o, top, d: { name: n.name }, seat: seatA && seatA.name }; NPCS.push(rec); if(Math.abs(x)<10.3)receiveWindowLight(o);
   if (seatA) loadOf('swap').then(() => { const q = sofaSeat(seatA, n.scale); if (!q) return; const dy = q.y - o.position.y; o.position.set(q.x, q.y, q.z); rec.pos.copy(o.position); rec.top += dy }) }
 /* 12/26 06:39 서인님: 눈동자 하얀 점 삭제(미리 만들어 둔 인물) */
 window.boxNoGlint = root => { const L = []; root.traverse(m => { const g = m.isMesh && m.geometry.parameters; if (g && g.radius === .009 && Math.abs(m.position.z - .461) < .01) L.push(m) }); L.forEach(m => m.parent.remove(m)) }; [8, 16, 30, 60].forEach(t => setTimeout(() => boxNoGlint(S), t * 1000));
@@ -1971,7 +1971,7 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
 <script src="npc_talk.js"></script><script src="game_flow.js"></script><script src="ticket_play.js"></script><script src="desk_play.js"></script>
 <script src="record_play.js"></script><script src="booth_man.js"></script><script src="door_quotes.js"></script><script src="corridor.js"></script><script src="eat_play.js"></script><script src="film_board.js"></script><script src="minimap.js"></script><script src="table_time.js"></script>
 <script src="pov.js"></script><script src="rig.js"></script><script src="film_ui.js"></script><script src="overlay.js"></script>
-<script src="npc_extra.js"></script><script src="npc_lines.js"></script><script src="npc_popover.js"></script><script src="npc_cast.js"></script>
+<script src="npc_extra.js"></script><script src="npc_lines.js"></script><script src="npc_popover.js"></script><script src="npc_set.js"></script><script src="npc_cast.js"></script>
 <script src="game_quest.js"></script>
 <script src="../ui545/nameplate-dom.js"></script>
 </body>

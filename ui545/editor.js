@@ -1,6 +1,8 @@
 /* QA484 · V5.45 캐릭터 꾸미기 — 핸드오프 HTML(V5.9~V5.18)의 화면 구조를 그대로 따른 편집 창.
    editor/editor.js와 같은 인자를 받는다(캐릭터 목록·3D 미리보기·저장·패턴은 운영 그대로). 스타일은 proto.css의 편집 창 규칙을 쓴다. */
 import {palette, parts, items as baseItems, itemColors, asset, defaults} from '../editor/catalog.js';
+/* 12/27 서인님: 단독 상품 사진(editor/assets/<id>.png)이 있는 확장 아이템 — 착용 렌더(retroThumbs) 대신 그 사진을 쓴다 (모자 3종: 뉴스보이 캡·니트 비니·필박스 햇) */
+export const STANDALONE_ICON_IDS=new Set(['newsboy','beanie_knit','pillbox']);
 /* 12/27 서인님이 보낸 AVATAR / 3D COLOR PALETTE 표의 색 */
 const MORE_COLORS=['#9BD9CD','#97AFE9','#CBA26A','#DAC0EE','#E7BFC2','#393638','#F6C2AD','#C8B5C9','#813B43','#C3DBC7','#79566C','#E3E0D3','#CEB550','#697783','#EADFC1','#7FC58C','#FAA5A2','#C18D89','#D4E2A9','#8A9B84','#F4826C','#B4DCF3','#EFE49C'];
 export function stockingIcon(id){
@@ -154,7 +156,7 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
         }
         section.append(chips);return section};
       for(const k of groups){const sec=E('section','group cine-editor-options__group');secs[k]=sec;sec.append(heading(itemNames[k],itemNames[k]+' 초기화',()=>{draft.items[k]=k==='hs'?defaultHair:base.items[k]||(k==='stockings'?'none':base.items[k]);draft.colors[k]=base.colors[k];const pos=panel.scrollTop;draw();panel.scrollTop=pos}));const grid=E('div','grid cine-editor-options__slots');
-        for(const [id,n] of items[k]){if(k==='hs'&&id==='default'&&defaultHair!=='default')continue;const b=B('',()=>{draft.items[k]=id;/* QA161: 카드에 보이는 아이템 색 그대로 */if(itemColors[id])draft.colors[k]=itemColors[id];else if(id==='default'||id==='none'||extras.has(id))draft.colors[k]=null;if(k in parts)part=k;if(hairTab)hairPart=k;else accessoryPart=k;const pos=panel.scrollTop;draw();panel.scrollTop=pos});slotize(b,'editor',['none','default'].includes(id)?(()=>{const e=E('span','cine-slot__empty','∅');e.setAttribute('aria-hidden','true');return e})():(()=>{const im=new Image();im.alt='';if(k==='stockings'){im.src=stockingIcon(id);im.style.objectFit='contain'}else if(k==='glasses'&&(extras.has(id)||id==='sun'||id==='square')){im.src=frameIcon(id);im.style.objectFit='contain'}else if(extras.has(id)){
+        for(const [id,n] of items[k]){if(k==='hs'&&id==='default'&&defaultHair!=='default')continue;const b=B('',()=>{draft.items[k]=id;/* QA161: 카드에 보이는 아이템 색 그대로 */if(itemColors[id])draft.colors[k]=itemColors[id];else if(id==='default'||id==='none'||extras.has(id))draft.colors[k]=null;if(k in parts)part=k;if(hairTab)hairPart=k;else accessoryPart=k;const pos=panel.scrollTop;draw();panel.scrollTop=pos});slotize(b,'editor',['none','default'].includes(id)?(()=>{const e=E('span','cine-slot__empty','∅');e.setAttribute('aria-hidden','true');return e})():(()=>{const im=new Image();im.alt='';if(k==='stockings'){im.src=stockingIcon(id);im.style.objectFit='contain'}else if(k==='glasses'&&(extras.has(id)||id==='sun'||id==='square')){im.src=frameIcon(id);im.style.objectFit='contain'}else if(extras.has(id)&&!STANDALONE_ICON_IDS.has(id)){
           const src=retroThumbs?.(k)[id];
           if(!src)return E('span','cine-slot__empty','◇');
           im.src=src;im.style.objectFit='contain';

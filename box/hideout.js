@@ -23,7 +23,7 @@
     for (const k in PUT) { const [n, ...q] = PUT[k]; set(k, M[n], q, /^sofa/.test(k) ? seatY : 0); }
     /* 스크린 앞 소파 = 살롱 가죽 소파 */ bake(salon); const s = size(salon); set('sofaF', salon, [0, -2.82, 0, 2.13, 0, s.z / s.x * 2.13 > 1.02 ? .98 : 0], seatY);
     /* 바닥 · 벽: 한 번 되풀이 2.1m(원본 2.4m × 방 비율 .875) */ raw.children.forEach(m => { if (!m.isMesh || !m.material.map) return; const z = size(m); if (z.x > 15 && z.z > 12.5) { if (z.y > 5) plane(m, wall, 2.1); else if (z.y < .4 && m.position.y < .5) plane(m, floor, 2.1); } });
-    /* 부딪힘: 새로 생긴 스토브 · 의자 */ const col = (x, z, w, d, h) => b.cast.COL.push({ kind: 'box', x: CX + x, z, w, d, y0: 0, y1: h, rot: 0, id: 'hideout' }); col(7.43, -1.55, .7, 1.36, 1); ['c1', 'c2', 'c3', 'c4'].forEach(k => col(PUT[k][1], PUT[k][2], .4, .42, .9));
+    /* 부딪힘: 새로 생긴 스토브 */ const col = (x, z, w, d, h) => b.cast.COL.push({ kind: 'box', x: CX + x, z, w, d, y0: 0, y1: h, rot: 0, id: 'hideout' }); col(7.43, -1.55, .7, 1.36, 1); /* 의자 자리 · 부딪힘 = world/placements.json chair_hideout_601~604 */
     /* 영사기 릴은 영화가 나오는 동안 돎 */ const cart = out.cart; boxClubFilm.parts.push(cart); spin(cart); W.boxBright && boxBright(G); W.boxHide = { G, out };
   }
   const spin = cart => { const m = (() => { let r; cart.traverse(o => { if (o.isMesh) r = o; }); return r; })(); if (!m) return; const src = m.geometry, ix = src.index, g = new T.BufferGeometry(); for (const n of ['position', 'normal', 'uv']) { const q = src.attributes[n], k = q.itemSize, N = ix ? ix.count : q.count, o = new Float32Array(N * k); for (let i = 0; i < N; i++) { const j = ix ? ix.getX(i) : i; o[i * k] = q.getX(j); o[i * k + 1] = q.getY(j); if (k > 2) o[i * k + 2] = q.getZ(j); } g.setAttribute(n, new T.BufferAttribute(o, k)); }

@@ -70,8 +70,9 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
  const inHall=c=>{try{return String(curZone(c))[0]==='H'}catch(e){return false}};
  const restore=()=>{window.CINE183DARK=0;window.CINE_FIN=0};window.cineLights183Restore=restore;
  let darkAt=0;const start=async(sp)=>{const hid=sp.hall;if(window.CINE183DARK!==hid){window.CINE183DARK=hid;darkAt=performance.now()}/* 12/22 02:27 서인님: 「관람 시작」 → 소등(3초)과 커튼 열림(3초)을 동시에 — 기다리지 않고 바로 커튼 순서(QA234) 시작 */;if(!(me&&me.userData.seat===sp))return;try{A.qa219play()}catch(e){}};
+ window.boxSoloStart=sp=>{picked=sp.hall;start(sp)};
  const eatPick=c=>{if(!c)return;try{if(c.idx>=0){if(typeof EAT!=='undefined'&&EAT){/* 224: 먹는 중이면 바로 바꾸기 · 같은 간식뿐이면 안내 */if(!(window.cineEatSwap&&cineEatSwap(c.k)))toast('지금 먹고 있는 걸 다 먹은 뒤에 먹을 수 있어요')}else startEat(c.idx)}}catch(e){}if(c.em){S4.set(me,c.em);try{window.cineSnack184Send&&cineSnack184Send(c.em)}catch(e){}}}/* 191: 고른 내 간식을 먹기 시작 + 이름표 위 간식 말풍선 */;
- const ask=sp=>{if(busy||!(window.UI545&&UI545.openViewGuide))return;busy=true;UI545.openViewGuide(()=>{busy=false;if(!(me&&me.userData.seat===sp))return;picked=sp.hall;start(sp)})}/* 12/21 06:17 서인님: 착석 → 간식 고르는 창 대신 관람 안내창(「관람 시작」) → 소등 → 뉴스 */;
+ const ask=sp=>{if(window.boxSeatLock/* 12/26 입장 안내에서 이미 고름 */)return;if(busy||!(window.UI545&&UI545.openViewGuide))return;busy=true;UI545.openViewGuide(()=>{busy=false;if(!(me&&me.userData.seat===sp))return;picked=sp.hall;start(sp)})}/* 12/21 06:17 서인님: 착석 → 간식 고르는 창 대신 관람 안내창(「관람 시작」) → 소등 → 뉴스 */;
  /* 12/21 06:17 서인님 「상영관에서 간식 누르면 먹을 수 있는 간식 이모티콘들이 리액션처럼」: 독바 「간식」 = 리액션과 같은 이모지 드롭다운. 목록 = 내가 가진 간식(종류별 하나 · 꽃 제외) — 누르면 먹기 시작 + 이름표 위 간식 말풍선 */
  {const _eat=A.qa219eat;let pop=null;const close=()=>{if(pop){pop.remove();pop=null;document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc)}};
   const out=e=>{if(pop&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-a="qa219eat"]')))close()},esc=e=>{if(e.key==='Escape')close()};

@@ -1,7 +1,7 @@
 /* QA484 · V5.45 캐릭터 꾸미기 — 핸드오프 HTML(V5.9~V5.18)의 화면 구조를 그대로 따른 편집 창.
    editor/editor.js와 같은 인자를 받는다(캐릭터 목록·3D 미리보기·저장·패턴은 운영 그대로). 스타일은 proto.css의 편집 창 규칙을 쓴다. */
 import {palette, parts, items as baseItems, itemColors, asset, defaults} from '../editor/catalog.js';
-function frameIcon(id){
+export function frameIcon(id){
   const cat=id==='cateye_tort',mod=id==='mod_white_round',square=id==='amber_sq70';
   const rim=cat?'#64331e':mod?'#ffefd3':square?'#b2631f':'#c69448';
   const lens=cat?'<path d="M10 36 Q31 38 54 45 Q55 67 36 67 Q18 68 15 47Z"/>':square?'<rect x="15" y="34" width="39" height="33" rx="4"/>':'<circle cx="34" cy="50" r="19"/>';
@@ -12,7 +12,7 @@ function frameIcon(id){
     </g></svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
-export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroOptions=null,retroThumbs=null,initial={}, baseline={}, characters=[], patterns=[], styles=null, renderPreview, disposePreview, save, entry='character', naturalItems=null, favorites=[], onFavRemove=null}={}) {
+export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroOptions=null,retroThumbs=null,initial={}, baseline={}, characters=[], patterns=[], styles=null, renderPreview, disposePreview, save, entry='character', naturalItems=null, favorites=[], onFavRemove=null, tune=null, pal=null, hairColors=null, start=null/* 관리자 캐릭터 설정(box/char_admin.js): 목록 거르기 · 색 · 처음 열 탭 */}={}) {
   if (!characters.length || typeof save !== 'function') throw new Error('characters와 save 함수를 확인해 주세요.');
   const merge=(base,value)=>({...base,...value,items:{...base.items,...value.items},colors:{...base.colors,...value.colors},style:{top:'none',bottom:'none',muffler:'off',...base.style,...value.style}});
   // Optional per-game extensions. Never mutate the shared item catalogue.
@@ -25,7 +25,8 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
     for(const [id] of options)extras.add(id);
   }
   const base=merge(defaults,baseline);if(!characters.some(c=>c.id===base.character))base.character=characters[0].id;
-  let draft=merge(base,initial),tab='character',part='top',accessoryPart='glasses',charPart='full',busy=false,lastPk='';
+  if(tune)for(const k of Object.keys(items))items[k]=tune(k,items[k],[(base.items||{})[k],(initial.items||{})[k],(naturalItems&&(naturalItems((initial||{}).character)||{})||{})[k]]);
+  let draft=merge(base,initial),tab=start?.tab||'character',part='top',accessoryPart=start?.accessoryPart||'glasses',charPart=start?.charPart||'full',busy=false,lastPk='';
   const sameStyle=(a={},b={})=>['top','bottom','muffler'].every(k=>(a[k]||(k==='muffler'?'off':'none'))===(b[k]||(k==='muffler'?'off':'none')));
   const pickChar=d=>(characters.find(c=>c.base&&c.base===d.character&&sameStyle(c.style,d.style))||characters.find(c=>!c.base&&c.id===d.character)||{}).id||d.character;
   let selChar=pickChar(draft);const previous=document.activeElement;
@@ -81,7 +82,7 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
   /* 공통 슬롯 구조: button.cine-slot > .cine-slot__media(그림) + .cine-slot__label > .cine-slot__name */
   function slotize(b,variant,media,name){b.classList.add('cine-slot');b.dataset.variant=variant;const m=E('span','cine-slot__media');if(media){m.append(media);if(media.style?.transform)m.style.overflow='hidden';}const l=E('span','cine-slot__label');l.append(E('span','cine-slot__name',name));b.append(m,l)}
   function appendPalette(part){const pick=E('div','color-picker');const section=E('section','color-section'),chips=E('div','color-chips cine-editor-palette'),apply=v=>{const pos=panel.scrollTop;draft.colors[part]=v==null?base.colors[part]:v;draw();panel.scrollTop=pos},title=heading('색상',parts[part]+' 색상 초기화 (기본색 복원)',()=>apply(null));section.append(title);
-      for(const hex of palette){const b=B('',()=>apply(hex),'color-chip cine-editor-chip');b.dataset.kind='color';const swatch=E('span','cine-editor-chip__swatch');b.append(swatch);b.style.setProperty('--chip',hex);b.style.setProperty('--chip-color',hex);b.setAttribute('aria-label',hex+' 색상 적용');select(b,String(draft.colors[part]||'').toUpperCase()===hex.toUpperCase());chips.append(b)}section.append(chips);pick.append(section);
+      for(const hex of pal||palette){const b=B('',()=>apply(hex),'color-chip cine-editor-chip');b.dataset.kind='color';const swatch=E('span','cine-editor-chip__swatch');b.append(swatch);b.style.setProperty('--chip',hex);b.style.setProperty('--chip-color',hex);b.setAttribute('aria-label',hex+' 색상 적용');select(b,String(draft.colors[part]||'').toUpperCase()===hex.toUpperCase());chips.append(b)}section.append(chips);pick.append(section);
       if(patterns.length&&['top','bottom','hat'].includes(part)){const ps=E('section','color-section'),pg=E('div','color-chips cine-editor-palette');ps.append(E('h3','','패턴'));for(const p of patterns){const b=B('',()=>apply(p.id),'color-chip pat cine-editor-chip');const swatch=E('span','cine-editor-chip__swatch');swatch.style.background=`url(${p.img}) center / cover`;b.append(swatch);b.style.setProperty('--chip',`url(${p.img}) center / cover`);b.setAttribute('aria-label',(p.name||'패턴')+' 적용');if(p.name)b.title=p.name;select(b,draft.colors[part]===p.id);pg.append(b)}ps.append(pg);pick.append(ps)}panel.append(pick)}
   function draw(){hideTip();panel.replaceChildren();const controls=q('.controls');controls.dataset.tab=tab;controls.dataset.part=tab==='hair'?'hs':tab==='accessory'?accessoryPart:tab==='color'?part:'character';for(const b of q('nav').children){select(b,b.dataset.tab===tab);b.setAttribute('aria-selected',String(b.dataset.tab===tab))}
     /* 12/25 13:21 서인님: 캐릭터 탭 = 전체코디 / 상의 / 하의 / 원피스 / 찜한패션(액세서리와 같은 칩). 상단 「찜한 패션」 탭은 없앰 */
@@ -97,7 +98,7 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
         const section=E('section','group cine-editor-options__group'),chips=E('div','color-chips cine-editor-palette');
         const dye=hex=>{const pos=panel.scrollTop;draft.colors.hair=hex;draw();panel.scrollTop=pos};
         section.append(heading('헤어 컬러','기본 머리색으로 초기화',()=>dye(null)));
-        for(const [name,hex] of [['블랙','#211D1C'],['다크 브라운','#39261F'],['초콜릿','#593727'],['밤색','#804D32'],['코퍼','#AC5937'],['와인','#713338'],['캐러멜','#B58150'],['허니 블론드','#D4AD68'],['샴페인 블론드','#EAD6AD'],['애쉬 브라운','#877568'],['실버','#BAB5AF'],['아이보리','#EEE7D9']]){
+        for(const [name,hex] of hairColors||[['블랙','#211D1C'],['다크 브라운','#39261F'],['초콜릿','#593727'],['밤색','#804D32'],['코퍼','#AC5937'],['와인','#713338'],['캐러멜','#B58150'],['허니 블론드','#D4AD68'],['샴페인 블론드','#EAD6AD'],['애쉬 브라운','#877568'],['실버','#BAB5AF'],['아이보리','#EEE7D9']]){
           const b=B('',()=>dye(hex),'color-chip cine-editor-chip');
           b.dataset.kind='color';b.title=name;b.setAttribute('aria-label',name+' 머리색 적용');
           b.append(E('span','cine-editor-chip__swatch'));
@@ -129,6 +130,6 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
   d.onclose=e=>{if(e.target!==d)return;try{disposePreview?.(previewHost)}finally{host.remove();previous?.focus()}};
   q('.save').onclick=async()=>{if(busy||q('.save').disabled)return;busy=true;q('main').inert=true;q('.close').disabled=true;q('output').textContent='';const value=structuredClone(draft);value.nickname=value.nickname.trim();
     try{await save(value);d.close()}catch{q('output').textContent='저장하지 못했어요. 다시 시도해 주세요.'}finally{busy=false;q('main').inert=false;q('.close').disabled=false;q('.save').disabled=!draft.nickname.trim()}};
-  d.showModal();draw();try{d.focus({preventScroll:true})}catch(e){}/* 원본과 같게 창 자체에 초점 */if(entry==='name')openName();
+  d.showModal();draw();try{d.focus({preventScroll:true})}catch(e){}/* 원본과 같게 창 자체에 초점 */if(entry==='name')openName();else if(start?.accessoryPart)requestAnimationFrame(()=>q(`.cine-editor-options__parts [data-part="${start.accessoryPart}"]`)?.click());
   return {close:()=>{if(!busy)d.close()}};
 }

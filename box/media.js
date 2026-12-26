@@ -21,7 +21,7 @@ window.boxMedia = (() => {
   const pic = (id, mesh, src) => { PIC.set(id, { mesh, src }); if (MAP.images[id]) put(id, MAP.images[id]).catch(e => console.warn('media', id, e)); };
   /* 관리자에서 비밀번호로 바로 적용한 파일(functions/api/media.js)이 있으면 그것을 먼저 씀 */
   const read = (u, o) => fetch(u, o).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  const ready = Promise.all([read('media_map.json', { cache: 'no-cache' }), read('/api/media', { cache: 'no-store' })]).then(L => { W.boxMedia.npc = L[1] && L[1].npc || {}; L.forEach(j => { Object.assign(MAP.images, j.images); Object.assign(MAP.sounds, j.sounds); }); PIC.forEach((q, id) => { if (MAP.images[id]) put(id, MAP.images[id]).catch(() => {}); }); }).catch(() => {});
+  const ready = Promise.all([read('media_map.json', { cache: 'no-cache' }), read('/api/media', { cache: 'no-store' })]).then(L => { W.boxMedia.npc = L[1] && L[1].npc || {}; W.boxMedia.char = L[1] && L[1].char || null; L.forEach(j => { Object.assign(MAP.images, j.images); Object.assign(MAP.sounds, j.sounds); }); PIC.forEach((q, id) => { if (MAP.images[id]) put(id, MAP.images[id]).catch(() => {}); }); }).catch(() => {});
   /* 첫 누르기 뒤에 소리 파일을 미리 받아 둠(처음 낼 때 늦지 않게). 음반은 틀 때 받음 */
   addEventListener('pointerdown', () => ready.then(() => Object.keys(MAP.sounds).forEach(id => { if (!/^lp_/.test(id)) fetchSnd(id); })), { once: true, passive: true });
   /* 공중전화는 전화기 코드가 알리는 때에 맞춤(phone_booth.js) */

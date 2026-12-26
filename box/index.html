@@ -864,7 +864,7 @@ const ground = (x, y, z) => { let g = -Infinity; rampY(x, z).forEach(v => { if (
    P = 발바닥 기준 그룹. 키 1.40m(CH)에 맞춰 비율 유지 자동 배율 · 바닥 가운데 정렬. 게임과 같이 모델 앞 = +Z, 걷는 방향으로 돌림. 못 읽으면 원통 그대로 */
 const pg = new THREE.CylinderGeometry(CR, CR, CH, 16), P = new THREE.Group(), PC = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0x888888 })); PC.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), LINE)); PC.position.y = CH / 2; P.add(PC); S.add(P);
 const HALL_IDS = ['hall1', 'hall2', 'hall3', 'hall4', 'hall5', 'hall6'], HALLMESH = {}; window.HALLMESH = HALLMESH; /* 상영관 모형: 그 관 안에 있을 때만 그림 */
-const HALL_SMALL = .7; /* 12/24 12:55 서인님: 상영관에서는 사람 · 좌석 · 인테리어를 로비의 70% 크기로 */
+const HALL_SMALL = .56; /* 12/27 08:36 서인님: 상영관 안 캐릭터 20% 더 작게(.7 → .56), 의자 그대로 · 밖에선 원래 크기(meSize) */ /* 12/24 12:55 서인님: 상영관에서는 사람 · 좌석 · 인테리어를 로비의 70% 크기로 */
 const meSize = () => { if (!ME || !ME.o) return; const k = hallRoom() ? HALL_SMALL * (window.boxHallK || 1) /* 객석을 키우면 사람도 함께(hall_set.js) */ : 1; if (ME.k === k) return; ME.k = k; ME.s = ME.s0 * k; ME.foot = ME.foot0 * k; ME.o.scale.setScalar(ME.s); ME.o.position.y = -ME.foot };
 let ME = null; /* 유저 캐릭터(게임에서 뽑은 그대로) — 아래 「게임 인물」에서 채움 */
 const sp = anchorByName('spawn_entry'), pos = new THREE.Vector3(sp.x, sp.y, sp.z); let yaw = sp.face + Math.PI, pitch = .5, dist = 6; P.rotation.y = sp.face; /* 첫 화면은 게임처럼 뒷모습 */
@@ -911,7 +911,7 @@ function camTargetY() { if (SIT) return SIT.a.y + .62 * KS * .5; return pos.y + 
 const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0);
 let HVIEW = null, FLATK = 0, FLATT = 0; /* 12/26 16:17 서인님 「모바일에선 무조건 크게보기 모드로만」: 세로 화면 · 휴대폰은 고른 값과 상관없이 늘 크게 보기 */
 window.boxBigOnly = () => innerWidth < innerHeight || matchMedia('(pointer:coarse) and (max-height:500px)').matches; { let on = false; try { on = localStorage.getItem('box.flat') === '1' } catch (e) {} Object.defineProperty(window, 'boxFlat', { configurable: true, get: () => on || window.boxBigOnly(), set: v => { on = !!v } }) }
-const hallLight = on => { const hk = window.boxHLF == null ? 1 : window.boxHLF; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
+const hallLight = on => { const hk = window.boxFlat ? (window.boxHLF == null ? 1 : window.boxHLF) : Math.max(window.boxHLF == null ? 1 : window.boxHLF, .12) /* 12/27 08:36 서인님: 극장뷰는 상영 중에도 객석 주변이 은은하게 */; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
 /* 12/25 12:39 서인님 「객석을 화면 폭에 맞춘 작업 이전으로 객석이랑 스크린 사이즈만 돌려줘」: 12/24 22:43(9e2db9a) 이전 시점 그대로. 상영 중에도 같은 시점(12/25 08:58) */
 /* 평면모드(세로 화면)는 위에서 비스듬히 보므로 앞줄을 가리는 천장만 잠시 감춤 */
@@ -1936,7 +1936,7 @@ const PERF = window.__perf = boxPerf({ S, C, R, pos, srgb: srgbMaps }); /* perf.
 <script src="npc_talk.js"></script><script src="game_flow.js"></script><script src="ticket_play.js"></script><script src="desk_play.js"></script>
 <script src="record_play.js"></script><script src="booth_man.js"></script><script src="door_quotes.js"></script><script src="corridor.js"></script><script src="eat_play.js"></script><script src="film_board.js"></script><script src="minimap.js"></script><script src="table_time.js"></script>
 <script src="pov_hud.js"></script><script src="pov.js"></script><script src="rig.js"></script><script src="film_ui.js"></script><script src="overlay.js"></script>
-<!-- 12/27 07:26 서인님: 상영관 입장 안내 이전으로(hall_guide.js 끔) --><script src="scene_comments.js"></script><script src="gift_tips.js"></script><script src="photo_frame.js"></script><script src="npc_extra.js"></script><script src="npc_lines.js"></script><script src="npc_popover.js"></script><script src="content.js"></script><script src="npc_set.js"></script><script src="npc_cast.js"></script><script src="phone_play.js"></script><script src="hideout.js"></script>
+<!-- 12/27 07:26 서인님: 상영관 입장 안내 이전으로(hall_guide.js 끔) --><script src="scene_comments.js"></script><script src="hall_extra.js"></script><script src="gift_tips.js"></script><script src="photo_frame.js"></script><script src="npc_extra.js"></script><script src="npc_lines.js"></script><script src="npc_popover.js"></script><script src="content.js"></script><script src="npc_set.js"></script><script src="npc_cast.js"></script><script src="phone_play.js"></script><script src="hideout.js"></script>
 <script src="hideout_food.js"></script><script src="hideout_film.js"></script><script src="rooftop_off.js"></script><script src="romain.js"></script>
 <script src="game_quest.js"></script>
 <script src="../ui545/nameplate-dom.js"></script>

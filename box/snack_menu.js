@@ -28,9 +28,9 @@
   /* 파는 곳과 순서 = 노션 「판매처」 · 「공간 순서」. 살롱 = 와인 바(12/26) */
   const PLACE = { /* 12/25 12:14 서인님 「간식 리스트 업데이트했어. 이대로 반영해줘」: 아래 전부 노션 표 그대로. 다른 점 두 가지 = 아이스 라떼는 10:12 지시(당시 파리에 없음)로 뺌 · 아몬드 잼 케이크는 카페 유리돔에 진열돼 있어 카페에도 둠 */
     /* 12/25 18:06 서인님: 낮은 등급부터, 등급 안에서는 같은 품목끼리(사탕 → 초콜릿 · 과자 → 아이스크림 → 음료). 카라멜 레글리스 · 소금 버터 캐러멜 봉지는 판매 삭제 */
-    shop: ['fruitc', 'reglisse', 'sucette', 'bebert', 'esquimau', 'eau_gazeuse', /* 랑데부 */ 'dragee', 'pate_fruit', 'cone', 'glacier', 'lemon', 'orangeade', /* 에투알 */ 'pastille', 'nougat', 'marron', 'noisette', 'baton_glace'],
+    shop: ['fruitc', 'reglisse', 'sucette', 'esquimau', 'eau_gazeuse', /* 랑데부 */ 'dragee', 'pate_fruit', 'cone', 'lemon', 'orangeade', /* 에투알 */ 'pastille', 'nougat', 'marron', 'noisette', 'baton_glace'],
     cafe: ['espresso', 'creme', 'eclair', 'cake', 'croi', 'sable', 'citron_presse', 'tea_black', 'tea_mint', 'pain_choc', 'apple_pie', 'jus_orange', 'allonge', 'milk_tea', 'lemonade', 'syrup_soda', 'almond_cake'],
-    ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['lemon'], bar: ['cake', 'croi', 'chocchaud', 'crokm', 'liegeois', 'soda_mint'],
+    ouv: ['cone', 'cacahuete', 'glacier', 'rivoli', 'bebert'], fridge: ['lemon'], bar: ['chocchaud', 'crokm', 'liegeois', 'soda_mint', 'bebert', 'glacier'],
     lounge: ['wine', 'wwine', 'vinchaud', 'cheese', 'vienna', 'tea_chamomile', 'soda_peach', 'tarte_citron', 'almond_cake', 'sirop', 'sparkling'], salon: ['kir', 'champagne'] };
   window.boxPlace = PLACE; /* content.js(관리자)가 바꿈 */
   const NEWPIC = ['espresso', 'creme', 'eclair', 'cake', 'croi', 'allonge', 'crokm', 'liegeois', 'chocchaud', 'cacahuete', 'rose1', 'rosebouquet', 'kir']; /* 원래 있던 메뉴도 노션에 남긴 그림으로 */
@@ -69,6 +69,6 @@
   hitFlag(); /* 카운터 · 라운지 와인바의 눈에 안 보이는 상자도 누를 수 있게(index.html pickables 의 userData.hit 규칙) — 보이는 카운터 모델은 장식이라 누르기에서 빠져 있음 */
   W.boxCounter = k => k === 'bar_snack' ? (W.boxOrder(), true) : k === 'bar_cafe' ? (W.boxOrderCafe(), true) : false;
   /* 씨네필 클럽(게임 4166 · 4172줄): 스낵바 = 게임 뷔페 탁자의 음식, 냉장고 = 게임 냉장고의 음료. 창 · 무료 · 5개 한도는 게임의 clubSelf 그대로 */
-  W.boxSelf = kind => kind === 'bar_salon' ? clubSelf('살롱 와인 바', PLACE.salon) : kind === 'wine_bar' ? clubSelf('루프탑 라운지', PLACE.lounge) : kind === 'fridge' ? clubSelf('냉장고', PLACE.fridge) : clubSelf('스낵바', PLACE.bar);
+  W.boxSelf = kind => kind === 'bar_salon' ? clubSelf('살롱 와인 바', PLACE.salon) : kind === 'wine_bar' ? clubSelf('루프탑 라운지', PLACE.lounge) : kind === 'fridge' ? clubSelf('냉장고', PLACE.fridge) : (W.boxHideBar && boxHideBar()) || clubSelf('스낵바', PLACE.bar);
   W.boxSelfKind = p => !!p && ((p.room === 'club' && (p.kind === 'fridge' || p.kind === 'bar_self')) || (p.room === 'lounge' && p.kind === 'wine_bar') || p.kind === 'bar_salon');
 })();

@@ -97,6 +97,18 @@
   const flush = n => { if (SHOT && n > SHOT.at) { const s = SHOT; SHOT = null; if (P) try { shoot(s.id); } catch (e) { console.error(e); award(s.id); } } };
   const tap = rc => { if (!P) return false; if (P.out) return true; if (P.hold) { drop(); return true; } if (P.type === 'trash') { const h = rc.intersectObjects(P.items.map(i => i.g), true)[0]; if (h) { const i = P.items.find(i => { for (let o = h.object; o; o = o.parent) if (o === i.g) return true; }); grab(i); } return true; } if (P.type === 'dome') { A.povOrder(); return true; } return true; };
   W.boxPov = { over, frame, tap, open, close, get on() { return !!P; }, desk: () => P && P.desk && P.desk.state(), deskAt: k => P && P.desk && P.desk.at(k), state: () => P && { type: P.type, seen: P.seen.size, hold: !!P.hold, wrote: !!P.wrote } };
+  /* 12/27 POV 공통 HUD (box/pov_hud.js) — 가까이 보기 3종(포스터 · 책장 · 유리돔)만 먼저 적용. 모션·카메라·동작은 그대로 */
+  if (W.povHud) {
+    let oc = { t: 0, h: '', v: false }; const needTicket = () => { const sh = P && P.show; if (!sh) return false; const n = performance.now(); if (oc.h !== sh.hallId || n - oc.t > 400) oc = { t: n, h: sh.hallId, v: !owned(sh.hallId) }; return oc.v; };
+    W.povHud.register('look', {
+      active: () => !!P && /^(poster|shelf|dome)$/.test(P.type),
+      hint: () => { if (!P || P.out) return ''; if (P.type === 'dome') return '유리돔을 누르면 그 자리에서 주문할 수 있어요'; if (P.type === 'poster' && needTicket()) return '티켓을 구매하면 바로 입장할 수 있어요'; return ''; },
+      spots: () => { if (!P || P.out) return []; const L = [];
+        if (P.type === 'dome') L.push({ id: 'dome', text: '디저트 고르기', at: () => P.lk, act: 'povOrder' });
+        if (P.type === 'poster' && needTicket()) L.push({ id: 'poster', text: '티켓 구매하기', at: () => P.lk, act: 'povTicket' });
+        return L; }
+    });
+  }
   addEventListener('keydown', e => { if (e.key === 'Escape' && P && !D.querySelector('dialog[open]')) close(); });
 
   /* 하단 버튼 */

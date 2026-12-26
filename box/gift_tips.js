@@ -28,7 +28,7 @@
       T('plant', '로비 화분을 눌러 보세요. 가까이에서 물을 줄 수 있어요.'),
       T('dome', '카페 카운터의 유리돔을 누르면 안에 있는 디저트를 가까이 볼 수 있어요. 그 자리에서 주문도 돼요.'),
       T('desk', '살롱 책상에서는 타자기로 편지를 쓰고 우표까지 붙일 수 있어요.', null, () => rank() >= 1),
-      T('phone', '살롱의 공중전화는 진짜로 걸 수 있어요. 동전을 넣고 다이얼을 돌려 보세요.', null, () => rank() >= 1)]];
+      T('phone', '살롱의 공중전화에 동전을 넣고 다이얼을 돌려 볼 수 있어요. 동전은 가끔 바닥에 떨어져 있어요.', null, () => rank() >= 1)]];
   const next = () => { const S = J('aic.tipseen', []), ok = t => !t.off && !t.done() && (!t.need || t.need()), n = +localStorage.getItem('aic.tipn') || 0;
     for (const again of [0, 1]) for (let i = 0; i < 3; i++) { const g = (n + i) % 3, t = TIPS[g].filter(ok).sort((a, b) => S.indexOf(a.id) - S.indexOf(b.id)).find(q => again || !S.includes(q.id)); if (t) { put('aic.tipseen', S.filter(x => x !== t.id).concat(t.id)); localStorage.setItem('aic.tipn', String(g + 1)); return t.now || t.txt; } } return ''; };
   const same = g => { try { return g.visible && curZone(g) === curZone(me); } catch (e) { return g.visible; } };

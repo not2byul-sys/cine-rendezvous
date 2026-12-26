@@ -27,8 +27,9 @@ window.phoneBooth = (() => {
   const ray = new THREE.Raycaster(), isPhone = o => { for (; o && o !== root; o = o.parent) if (/^(phone|pb_wheel|pb_handset|pb_cord)$/.test(o.name)) return true; return false };
   function onPhone(pt) { const o = B.C.position, R = V(1, 0, 0).applyQuaternion(B.C.quaternion), U = V(0, 1, 0).applyQuaternion(B.C.quaternion); return [[0, 0], [.04, 0], [-.04, 0], [0, .04], [0, -.04], [.07, .05], [-.07, .05], [.07, -.05], [-.07, -.05]].some(([a, b]) => { ray.set(o, pt.clone().addScaledVector(R, a).addScaledVector(U, b).sub(o).normalize()); const h = ray.intersectObject(root, true).find(q => q.object.visible && !/glass/.test(q.object.material.name || '') && !/glass/.test(q.object.name)); return !!h && isPhone(h.object) }) }
   A.tap = h => { if (!root) return false; const o = h.object;
-    if (st === 4) { if (up(o, set) || o === cord) { lifted = !lifted; say(lifted ? 'lift' : 'hang'); return true }
+    if (st === 4) { if (up(o, set) || o === cord) { A.handset(); return true }
       const p = root.worldToLocal(h.point.clone()), c = wheel.getWorldPosition(V(0, 0, 0)), l = root.worldToLocal(c), dx = -(p.x - l.x), dy = p.y - l.y, r = Math.hypot(dx, dy);
+      if (within(o) && p.z < .399 && Math.abs(p.x + .05) < .085 && Math.abs(p.y - 1.461) < .036) { say('slot'); return true } if (within(o) && p.z < .399 && Math.abs(p.x + .045) < .06 && Math.abs(p.y - 1.165) < .045) { say('tray'); return true } /* 동전 홈 · 잔돈 통(phone_play.js) */
       if (within(o) && r < .082) { if (r > .026) { const t = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, n = HOLES.map((v, i) => [Math.abs((v - t + 540) % 360 - 180), i]).sort((a, b) => a[0] - b[0])[0]; if (n[0] < 17 && queue.length < 12) queue.push(n[1]) } return true }
       if (within(o) && Math.abs(p.x + .02) < .20 && p.y > 1.04 && p.y < 1.55 && p.z < .399) return true; leave(); return true }
     if (st) return true; if (within(o) || o === it.m) { if (onPhone(h.point)) zoom(); else want = want ? 0 : 1; return true } return false };
@@ -45,5 +46,6 @@ window.phoneBooth = (() => {
   A.cam = () => { if (!root || close <= 0) return; const C = B.C, a = C.aspect, t = Math.tan(C.fov * Math.PI / 360), d = Math.max(.60 / 2 / t, .40 / 2 / (t * a)), k = ease(close), L = w(LOOK), E = w([.045, 1.34, LOOK[2] - .04 - d]), q0 = C.quaternion.clone(), p0 = C.position.clone(); C.position.copy(E); C.lookAt(L); const q1 = C.quaternion.clone(); C.position.lerpVectors(p0, E, k); C.quaternion.copy(q0).slerp(q1, k); C.updateMatrixWorld();
     const z = root.worldToLocal(C.position.clone()).z; door.visible = !(close > .5 && z < -.30 && open < .9 && z > -.9) };
   /* 손가락 모양: 밖에서는 박스 전체, 안에서는 수화기 · 다이얼 */
-  A.over = o => !!root && (st === 4 ? up(o, set) || up(o, wheel) : within(o) || o === it.m);
+  A.over = o => !!root && (st === 4 ? up(o, set) || up(o, wheel) || isPhone(o) : within(o) || o === it.m);
+  A.handset = () => { if (st !== 4) return; lifted = !lifted; say(lifted ? 'lift' : 'hang') };
   Object.assign(A, { zoom: () => root && zoom(), leave, state: () => ({ st, open: +open.toFixed(2), close: +close.toFixed(2), lift: +lift.toFixed(2), turn: +turn.toFixed(0) }), root: () => root }); return A })();

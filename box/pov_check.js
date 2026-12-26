@@ -14,7 +14,7 @@
     ['localStorage', 'sessionStorage'].forEach(n => Object.defineProperty(W, n, { value: box(), configurable: true }));
     const o0 = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { return v === undefined ? o0.call(this, 'povcheck.' + n) : o0.call(this, 'povcheck.' + n, v); };
     /* 회원 · 자리 카드 때문에 막히지 않게 */
-    localStorage.setItem('aic.nick', '검수'); localStorage.setItem('aic.rank', '1'); localStorage.setItem('aic.discover', JSON.stringify(['D03', 'D10', 'D11', 'D14'].map(id => ({ id, src: 'data:,', t: 1, pic: 1 })))); localStorage.setItem('aic.tarot.box', JSON.stringify({ zone: 'L0', x: 1.17, z: 15.43, place: '로비', arc: 'XVII 별', r: 3.7 }));
+    localStorage.setItem('aic.nick', '검수'); localStorage.setItem('aic.rank', '1'); localStorage.setItem('aic.coin', '3'); localStorage.setItem('aic.discover', JSON.stringify(['D03', 'D10', 'D11', 'D14'].map(id => ({ id, src: 'data:,', t: 1, pic: 1 })))); localStorage.setItem('aic.tarot.box', JSON.stringify({ zone: 'L0', x: 1.17, z: 15.43, place: '로비', arc: 'XVII 별', r: 3.7 }));
   }
   const hour = Q.get('hour'); if (hour != null) W.NYOVR = { hour: +hour };
   const tell = m => { if (W.parent !== W) W.parent.postMessage({ cine: 1, ...m }, '*'); }, X = () => W.__box;

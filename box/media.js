@@ -24,9 +24,8 @@ window.boxMedia = (() => {
   const ready = Promise.all([read('media_map.json', { cache: 'no-cache' }), read('/api/media', { cache: 'no-store' })]).then(L => { W.boxMedia.npc = L[1] && L[1].npc || {}; W.boxMedia.char = L[1] && L[1].char || null; W.boxMedia.cont = L[1] && L[1].cont || null; L.forEach(j => { Object.assign(MAP.images, j.images); Object.assign(MAP.sounds, j.sounds); }); PIC.forEach((q, id) => { if (MAP.images[id]) put(id, MAP.images[id]).catch(() => {}); }); }).catch(() => {});
   /* 첫 누르기 뒤에 소리 파일을 미리 받아 둠(처음 낼 때 늦지 않게). 음반은 틀 때 받음 */
   addEventListener('pointerdown', () => ready.then(() => Object.keys(MAP.sounds).forEach(id => { if (!/^lp_/.test(id)) fetchSnd(id); })), { once: true, passive: true });
-  /* 공중전화는 전화기 코드가 알리는 때에 맞춤(phone_booth.js) */
-  let tone = null; const dial = on => { if (on && !tone && MAP.sounds.phone_tone && !quiet()) { ctx(); tone = track('phone_tone', AC, AC.destination); } else if (!on && tone) { tone.end(); tone = null; } };
-  addEventListener('phonebooth', e => { const t = e.detail.type; if (t === 'lift') { sfx('phone_lift'); dial(true); } else if (t === 'hang') { sfx('phone_hang'); dial(false); } else if (t === 'spin') { dial(false); sfx('phone_dial'); } else if (t === 'close') dial(false); });
-  return { syn: {}, MAP, PIC, pic, put, back, sfx, track, size, ready, has: id => !!MAP.sounds[id], async sound(id, data) { delete BUF[id]; if (!data) { delete MAP.sounds[id]; return; } MAP.sounds[id] = 1; await decode(id, data); } };
+  /* 이어지는 소리 하나(공중전화 신호음 · 안내, phone_play.js). 끝나면 end 를 부름 */
+  const play = (id, o = {}) => { let h = null, off = false, t = 0; const fin = () => { if (!off) { off = true; o.end && o.end(); } }; if (!MAP.sounds[id]) return null; ctx(); fetchSnd(id); Promise.resolve(BUF[id]).then(() => { const b = BUF[id]; if (off || !b || b.then) return off || fin(); h = node(id, quiet() ? 0 : 1, o.loop); if (!o.loop) h.s.onended = fin; }).catch(fin); return { end() { off = true; h && h.end(.08); } }; };
+  return { syn: {}, MAP, PIC, pic, put, back, sfx, play, track, size, ready, has: id => !!MAP.sounds[id], async sound(id, data) { delete BUF[id]; if (!data) { delete MAP.sounds[id]; return; } MAP.sounds[id] = 1; await decode(id, data); } };
 })();
 window.boxSfx = boxMedia.sfx;

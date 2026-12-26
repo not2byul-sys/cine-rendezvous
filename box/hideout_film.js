@@ -32,7 +32,9 @@
     const close = () => { if (P && !P.shut) { P.shut = now(); hudUpd(); } };
     const show = () => { if (!P || P.f == null) return; const k = P.f; leave(); b.walk(CX, 3.1); C = { k, t: now() }; carry.visible = true; hudUpd(); };
     Object.assign(A, { boxCanShow: show, boxCanClose: close });
-    const tap0 = W.boxPov.tap; W.boxPov.tap = rc => { if (P) return true; if (b.pos.x > 480 && b.pos.x < 520) { const h = rc.intersectObjects([lids, bodies])[0]; if (h && h.instanceId != null) { const wall = rc.intersectObjects([b.S.getObjectByName('hideout')].filter(Boolean), true)[0]; if (!wall || wall.distance > h.distance) { open(h.instanceId); return true; } } } return tap0(rc); };
+    const front = (rc, d) => { const L = rc.intersectObjects(b.S.children, true); for (const h of L) { if (h.distance >= d - .01) return false; const o = h.object; if (!o.isMesh || o.userData.deco || (o.material && o.material.opacity < .5 && !o.userData.hit) || o.material && o.material.visible === false) continue; let v = true; for (let x = o; x; x = x.parent) if (!x.visible) { v = false; break; } if (v) return true; } return false; }; /* 12/27 03:53 서인님: 앞에 NPC 등이 있으면 그쪽을 누른 것 */
+    W.boxHideFront = front;
+    const tap0 = W.boxPov.tap; W.boxPov.tap = rc => { if (P) return true; if (b.pos.x > 480 && b.pos.x < 520) { const h = rc.intersectObjects([lids, bodies])[0]; if (h && h.instanceId != null && !front(rc, h.distance)) { open(h.instanceId); return true; } } return tap0(rc); };
     const ctx0 = W.boxCtx; W.boxCtx = add => { if (!P) return ctx0(add); if (P.f != null && !P.shut) { add('boxCanShow', '상영하기'); add('boxCanClose', '닫기'); } return true; };
     const cp = new T.Vector3(), lk = new T.Vector3();
     const frame0 = W.boxTable.frame; W.boxTable.frame = () => { frame0();
@@ -50,8 +52,8 @@
       const e = (t, x) => { const n = D.createElement(t); n.textContent = x; card.append(n); return n; }; e('h3', q.title); e('p', q.orig); e('p', q.meta); e('p', (q.lines || []).join(' ')); const x = e('button', '×'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.onclick = shut; D.body.append(card);
       if (innerWidth < 700) { card.style.left = '12px'; card.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + 140px)'; } else { card.style.right = '24px'; card.style.top = '88px'; } };
     const onScr = rc => W.boxClubFilm.inside && rc.intersectObject(W.boxClubFilm.scr, false)[0];
-    const fTap = W.boxClubFilm.tap.bind(W.boxClubFilm); W.boxClubFilm.tap = (rc, h) => { const q = onScr(rc); if (q && (!h || q.distance < h.distance + .6)) { tip.hidden = true; info(); return true; } shut(); return fTap(rc, h); };
-    const rc = new T.Raycaster(), mv = new T.Vector2(); addEventListener('pointermove', ev => { const on = ev.pointerType === 'mouse' && ev.target === b.R.domElement && !P && !card && W.boxClubFilm.inside && (mv.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1), rc.setFromCamera(mv, b.C), onScr(rc)); tip.hidden = !on; if (on) tip.style.transform = `translate(${Math.min(innerWidth - 160, ev.clientX + 12)}px,${ev.clientY + 14}px)`; });
+    const fTap = W.boxClubFilm.tap.bind(W.boxClubFilm); W.boxClubFilm.tap = (rc, h) => { const q = onScr(rc); if (q && !front(rc, q.distance) && (!h || q.distance < h.distance + .6)) { tip.hidden = true; info(); return true; } shut(); return fTap(rc, h); };
+    const rc = new T.Raycaster(), mv = new T.Vector2(); addEventListener('pointermove', ev => { mv.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1); rc.setFromCamera(mv, b.C); const on = ev.pointerType === 'mouse' && ev.target === b.R.domElement && !P && !card && W.boxClubFilm.inside && (onScr(rc)); /* 12/27 03:48 서인님: 누를 수 있는 것에 올리면 손가락 */ const cv = b.R.domElement; if (ev.pointerType === 'mouse' && ev.target === cv && !P && !card && b.pos.x > 480 && b.pos.x < 520 && (on || rc.intersectObjects([lids, bodies]).length || (W.boxHideFood && boxHideFood.hit && boxHideFood.hit(rc)))) cv.style.cursor = 'pointer'; tip.hidden = !on; if (on) tip.style.transform = `translate(${Math.min(innerWidth - 160, ev.clientX + 12)}px,${ev.clientY + 14}px)`; });
     setInterval(() => { if (!W.boxClubFilm.inside) { shut(); tip.hidden = true; } }, 500);
     W.boxHideFilm = { open, show, close, AT, get on() { return !!P; }, get carrying() { return !!C; }, info };
   }, 900);

@@ -26,7 +26,7 @@
     const eat = () => { if (!P || P.bite || P.f.left <= 0) return; P.bite = now(); hudUpd(); };
     Object.assign(A, { boxHideEat: eat, boxHideStop: close });
     const inClub = () => b.roomAt ? (b.pos.x > 480 && b.pos.x < 520) : true;
-    const tap0 = W.boxPov.tap; W.boxPov.tap = rc => { if (P) { if (rc.intersectObject(P.f.g, true).length) eat(); return true; } if (inClub()) { const h = F.find(f => f.g.visible && rc.intersectObject(f.g, true).length); if (h) { open(h); return true; } } return tap0(rc); };
+    const tap0 = W.boxPov.tap; W.boxPov.tap = rc => { if (P) { if (rc.intersectObject(P.f.g, true).length) eat(); return true; } if (inClub()) { let h = null, hd = 1e9; F.forEach(f => { if (!f.food.visible) return; const q = rc.intersectObject(f.g, true)[0]; if (q && q.distance < hd) { h = f; hd = q.distance; } }); if (h && !(W.boxHideFront && boxHideFront(rc, hd))) { open(h); return true; } } return tap0(rc); };
     const ctx0 = W.boxCtx; W.boxCtx = add => { if (!P) return ctx0(add); if (!P.bite && P.f.left > 0) add('boxHideEat', DRINK.has(P.f.k) ? '마시기' : '먹기'); add('boxHideStop', '그만 보기'); return true; };
     const cp = new THREE.Vector3(), lk = new THREE.Vector3(), to = new THREE.Vector3();
     const frame0 = W.boxTable.frame; W.boxTable.frame = () => { frame0(); if (still) { const whole = !P && F.every(f => f.left >= 3 && f.food.visible); still.visible = whole; G.visible = !whole; } F.forEach(f => { if (f.t && now() - f.t > 30) { f.t = 0; f.left = 3; f.food.visible = true; f.inner.scale.setScalar(f.q); } });
@@ -41,6 +41,6 @@
       if (!(typeof openCinemaOrder === 'function' && W.UI545 && UI545.modal)) return false;
       try { closePanel(); } catch (e) {}
       openCinemaOrder({ modal: UI545.modal, title: '스낵바', items: L.map(k => ({ id: k, name: IT[k][1], desc: (W.QA115_DESC || {})[k] || '', src: qa115Thumb(k) || '' })), intro: '무료예요. 고르면 바로 먹어요.', maxSelection: 1, submitLabel: '먹기', onSubmit: ids => { const f = F.find(x => x.k === ids[0]); if (!f) return false; setTimeout(() => open(f), 250); return true; } }); return true; };
-    W.boxHideFood = { F, open: k => open(F.find(f => f.k === k)), close, get on() { return !!P; } };
+    W.boxHideFood = { hit: rc => F.some(f => f.food.visible && rc.intersectObject(f.g, true).length), F, open: k => open(F.find(f => f.k === k)), close, get on() { return !!P; } };
   }, 800);
 })();

@@ -217,3 +217,29 @@ U.openSnackPick=openSnackPick;U.openViewGuide=openViewGuide;U.openSettings=openS
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();
 })();
+
+/* Play-UX comparison, preview branch only */
+;(()=>{
+ const skin=document.createElement('style');
+ skin.textContent=`
+html.ui545 #ui545#ui545 .vc-hud :is(.vc-dock,.vc-channel,.vc-system,.vc-zone-left>.vc-glass,.vc-channel-menu,.cine-hud-dropdown),html.ui545 body #hint#hint {
+ background:#201318dc!important;border:1px solid #ffecd325!important;border-radius:18px!important;
+ box-shadow:0 6px 26px #15060e26!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#fff5ec!important;box-sizing:border-box
+}
+html.ui545 #ui545#ui545 .vc-hud .vc-system{padding:3px!important;gap:2px!important}
+html.ui545 #ui545#ui545 .vc-hud .vc-system>button{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:14px!important}
+html.ui545 #ui545#ui545 .vc-hud .vc-system>button:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffffff18!important}
+html.ui545 #ui545#ui545 .vc-hud .vc-channel{height:44px!important;min-height:44px!important;font-size:14px!important;padding-inline:14px!important}
+html.ui545 #ui545#ui545 .vc-hud .vc-dock{height:56px!important;min-height:56px!important;padding:5px!important;gap:2px!important}
+html.ui545 #ui545#ui545 .vc-hud .vc-dock>.cine-hud-item{height:44px!important;min-height:44px!important;gap:3px!important;border-radius:13px!important}
+html.ui545 body #hint#hint{padding:9px 18px!important;border-radius:30px!important;font-size:14px!important;line-height:20px!important}
+@media(min-width:700px){html.ui545 #ui545 .vc-hud{--ds-rsp-hud-top:20px;--ds-rsp-hud-edge:24px}}
+@media(max-width:640px){html.ui545 #ui545#ui545 .vc-hud .vc-channel,html.ui545 body #hint#hint{font-size:13px!important;padding-inline:11px!important}}
+`;
+ document.head.append(skin);
+ skin.disabled=new URLSearchParams(location.search).get('hud')==='original';
+ window.addEventListener('keydown',e=>{
+ if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
+ e.stopImmediatePropagation();skin.disabled=!skin.disabled;
+ }},true);
+})();

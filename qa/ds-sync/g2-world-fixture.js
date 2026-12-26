@@ -10,7 +10,7 @@ function worldSample(group,title,el,full=false){const w=worldEl('div','world-exa
 function worldAction(message){document.getElementById('world-action-result').textContent=message+' (검수용, 실제 데이터 변경 없음)'}
 let worldGroupEl=worldGroup('Overlay · 1');
 const overlay=worldEl('div','cine-overlay'),stack=worldEl('div','cine-overlay__stack'),art=worldEl('div','cine-overlay__art');
-const chocolate=worldEl('img','');chocolate.src='../../qa95_assets/snack/opening-chocolate.png';chocolate.alt='첫 방문 기념 초콜릿';art.append(chocolate);
+const chocolate=worldEl('img','');chocolate.src='../../qa95_assets/snack/opening-chocolate.webp';chocolate.alt='첫 방문 기념 초콜릿';art.append(chocolate);
 const copy=worldEl('div','cine-overlay__copy');copy.append(worldEl('p','cine-overlay__item','첫 방문 기념 초콜릿'),worldEl('p','cine-overlay__caption','상세 설명'));
 const actions=worldEl('div','cine-overlay__actions');for(const str of ['닫기','가방에 넣기']){const b=worldButton('cine-btn');Object.assign(b.dataset,{size:'medium',shape:'pill',style:'outline'});b.append(worldEl('span','cine-btn__label',str));b.addEventListener('click',()=>worldAction(str));actions.append(b)}
 const copyWrap=worldEl('div','cine-overlay__copy-wrap');copyWrap.append(copy);stack.append(worldEl('p','cine-overlay__title','수집품을 받았어요'),art,copyWrap,actions);overlay.append(stack);worldSample(worldGroupEl,'Default',overlay,true);g2World.push({kind:'overlay',el:overlay,img:chocolate});

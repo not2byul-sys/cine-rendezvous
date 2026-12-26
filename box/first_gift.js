@@ -7,7 +7,7 @@
    - 등록 = 기존 계정 만들기(QA341 push 'create') — 가방·수집함이 저장되고 수첩이 열린다. '나중에 할게요' = 수첩 잠김(UI 레이어의 inv.js).
    - 먹으면 빈 틴케이스가 수집함 › 패키지에 자동으로 들어간다(qa121Keep). 판매 메뉴와 따로 관리(MENU에 없음). */
 (function(){if(/[?&](nodice|edit|hall|admin)\b/.test(location.search))return;/* 배치 편집 · 관리자 검수 화면에서는 나오지 않음 */const KEY='aic.openchoc',K='openchoc',ASSET='../qa95_assets/snack/';
- try{(window.QA287SNACK=window.QA287SNACK||{})[K]=ASSET+'opening-chocolate.png';(window.QA287PKG=window.QA287PKG||{})[K]=ASSET+'opening-chocolate-empty.png'}catch(e){}
+ try{(window.QA287SNACK=window.QA287SNACK||{})[K]=ASSET+'opening-chocolate.webp';(window.QA287PKG=window.QA287PKG||{})[K]=ASSET+'opening-chocolate-empty.webp'}catch(e){}
  const given=()=>{try{return !!localStorage.getItem(KEY)}catch(e){return true}};
  const acct=()=>{try{return !!JSON.parse(localStorage.getItem('aic.acct')||'null')}catch(e){return false}};
  const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
@@ -34,7 +34,7 @@
    if(reg)new MutationObserver((m,o)=>{if(root.querySelector('form')){o.disconnect();done()}}).observe(root,{childList:true,subtree:true});
    VCOpening.mount(root,{registered:false,assetBase:ASSET,onClaim:async()=>{give()},onRegister:register,onSkip:skip,onFinish:done});
    /* 이미 선물을 받았으면 선물 단계는 넘기고 등록 단계부터(중복 지급 없음) */if(given()&&root.isConnected){const b=root.querySelector('.claim');if(b)b.click()}return}
-  /* 이전 화면(?ui545=0): 운영 획득 화면 */if(!given())window.QA338&&QA338.view({rw:1,img:ASSET+'opening-chocolate.png',title:'첫 방문을 환영해요!'/* 12/13 #9 워딩 */,cap:window.CINE_WRAPS===false?'':'초콜릿을 먹고 나면 케이스도 수집할 수 있어요.',modal:1,btns:[['가방에 넣기',give,1]]})}
+  /* 이전 화면(?ui545=0): 운영 획득 화면 */if(!given())window.QA338&&QA338.view({rw:1,img:ASSET+'opening-chocolate.webp',title:'첫 방문을 환영해요!'/* 12/13 #9 워딩 */,cap:window.CINE_WRAPS===false?'':'초콜릿을 먹고 나면 케이스도 수집할 수 있어요.',modal:1,btns:[['가방에 넣기',give,1]]})}
  /* 등록한 사람은 온보딩 없이 로비(아직 초콜릿을 받지 않았다면 선물 단계만 한 번). 등록하지 않은 사람은 이 페이지에서 한 번 */
  let t0=0;const iv=setInterval(()=>{try{if(given()&&(acct()||window.UI545)){if(rd()?.unread)document.body.classList.add('vc-first-gift-unread');clearInterval(iv);return}if(typeof me==='undefined'||!me||String(curZone(me))[0]!=='L'){t0=0;return}if(busy()){t0=0;return}if(!t0){t0=Date.now();return}if(Date.now()-t0<1200)return;clearInterval(iv);show()}catch(e){}},400);
  /* 보상 유실 방지: 지급 기록이 'held'인데 새로 열린 페이지의 가방에 없으면(새로고침 · 계정 불러오기로 가방이 바뀜) 한 번 되돌려 넣는다.

@@ -517,7 +517,10 @@ html.ui545 body button:focus:not(:focus-visible){outline:none!important;box-shad
 .vc-review541 textarea{min-height:var(--cine-size-review-textarea-height)}
 
 /* Use the screen viewport for both the newsreel and its film-grain transition. */
-#cine #qa110pre > :is(video,iframe,canvas){box-sizing:border-box;border-radius:0!important;object-fit:cover}
+/* 12/26 14:13 서인님: 스크린 = 유튜브와 같은 16:9 틀. 가로로 긴 영화는 자르지 않고 위아래를 검게 */
+#cine #qa110pre > :is(video,iframe){box-sizing:border-box;border-radius:0!important;object-fit:contain;background:#000}
+#cine #qa110pre > canvas{box-sizing:border-box;border-radius:0!important;object-fit:cover}
+#cine.live{background:#000}
 
 /* Match the backdrop used for inventory detail when choosing an NPC gift. */
 

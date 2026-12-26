@@ -1,8 +1,10 @@
 /* 12/26 09:40 서인님 「NPC 팝오버 규칙」(노션 208): ① 다가가면 인사는 자동 ② 질문은 언제든 다시 고를 수 있게 늘 같은 자리에 ③ 이름 옆에 지인(두 번째 만남부터) · 친구
    ④ 인물의 말풍선은 두 줄까지. 넘치면 다음 말풍선으로 이어서 말함. 직원 · 검표원 · 꽃 파는 소녀 · 알프레도의 메뉴는 그대로. 불러오는 순서: npc_lines 다음 */
 (() => { const W = window, D = document;
-  /* 「극장엔 어떤 일로 오셨어요?」 대답(인물 이름: 글). 서인님 확인을 받은 글만 넣음. 글이 없는 인물에게는 이 질문이 보이지 않음 */
-  const WHY = W.boxWhy = {};
+  /* 관리자 「인물」에서 고친 대화(npc_custom.json, 비밀번호로 바로 적용한 것은 /api/media 의 npc) = { 이름: { job 하는 일, why 극장에 온 이유, films [좋아하는 영화 두 편] } }. 적지 않은 것은 원래 말.
+     「극장엔 어떤 일로 오셨어요?」는 여기에 글이 있는 인물에게만 보임(초안은 npc_people.json 의 draft, 게임은 읽지 않음) */
+  const OVER = W.boxNpcOver = {}, WHY = W.boxWhy = new Proxy({}, { get: (o, n) => (OVER[n] || {}).why || o[n] }); W.boxNpcFilm = n => { const L = ((OVER[n] || {}).films || []).map(t => W.cineFilmRec && cineFilmRec(t)).filter(Boolean); return L.length ? L : null; };
+  W.boxNpcBase = {}; const put = j => { Object.keys(j || {}).forEach(n => { W.boxNpcBase[n] = j[n]; OVER[n] = j[n]; }); }; fetch('npc_custom.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(async j => { put(j); try { await boxMedia.ready; put(boxMedia.npc); } catch (e) {} });
   const who = g => { const u = g && g.userData; return !!u && u.npc && !u.remote && !u.trayVendor && !u.buff && !u.counterStaff && !u.boothStaff && !u.ticketHall && !(typeof STAFF !== 'undefined' && Object.values(STAFF).includes(g)); };
   const st = D.createElement('style'); st.textContent = `
 html.ui545 #actorMenu.cine-npc-menu.bx-ask{min-width:200px;max-width:min(280px,calc(100vw - 24px));max-height:min(480px,calc(100dvh - 180px))!important}

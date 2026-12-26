@@ -2,29 +2,31 @@
 (function () {
   const W = window, D = document, CX = 500, Z = -6.14;
   const AT = [[-6.48, 2.31], [-5.86, 2.31], [-5.25, 2.31], [-4.64, 2.31], [-4.03, 2.31], [-6.48, 1.83], [-5.86, 1.83], [-5.25, 1.83], [-4.64, 1.83], [-4.03, 1.83], [-6.47, 1.35], [-5.86, 1.35], [-5.25, 1.35]];
+  /* 12/27 03:18 서인님 「원래 필름통의 칼라는 유지」: 진열장에 있던 색 그대로, 칸 순서대로 */
+  const COLOR = [0xffffff, 0xd8ec34, 0xffffff, 0xffe640, 0xffffff, 0xff9822, 0xffeaa6, 0xffe650, 0xb9ccff, 0x4a4a40, 0xffa8cc, 0xffeec2, 0xffffff];
   const HAS = { 1: 0, 8: 1, 10: 2 }, TITLE = ['Le Voyage dans la Lune', "L'Arrivée d'un train en gare de La Ciotat", 'Le Retour à la Raison'];
   const now = () => performance.now() / 1000, ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const tex = draw => { const c = D.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
-  const lidTex = () => tex(g => { g.fillStyle = '#9a9c98'; g.fillRect(0, 0, 256, 256); [[120, '#80827e'], [106, '#a7a9a4'], [66, '#8b8d89'], [60, '#e9dfc6']].forEach(([r, c]) => { g.fillStyle = c; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); }); g.fillStyle = '#4a2f24'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 26px Georgia,serif'; g.fillText('FILM', 128, 130); });
+  const lidTex = () => tex(g => { g.fillStyle = '#e9e9e6'; g.fillRect(0, 0, 256, 256); [[120, '#c4c4c0'], [106, '#ffffff'], [66, '#cfcfca'], [60, '#f6f1e2']].forEach(([r, c]) => { g.fillStyle = c; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); }); g.fillStyle = '#4a2f24'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 26px Georgia,serif'; g.fillText('FILM', 128, 130); });
   const reelTex = s => tex(g => { g.fillStyle = '#1d1a18'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.strokeStyle = '#3a332e'; for (let r = 62; r < 122; r += 6) { g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); } g.fillStyle = '#efe6cf'; g.beginPath(); g.arc(128, 128, 84, 0, 7); g.fill(); g.fillStyle = '#3b2319'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 600 24px Georgia,serif';
     const L = []; let line = ''; s.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 136 && line) { L.push(line); line = w; } else line = t; }); L.push(line); L.forEach((q, i) => g.fillText(q, 128, 128 + (i - (L.length - 1) / 2) * 27)); });
   let P = null, C = null, one = null, lids = null, bodies = null;
   const wait = setInterval(() => {
     const b = W.__box; if (!b || !b.walk || !W.boxClubFilm || !W.boxHide || !W.boxPov || !W.boxTable || !W.boxCtx) return; clearInterval(wait);
-    const T = THREE, metal = new T.MeshPhongMaterial({ color: 0x8d8f8b, specular: 0x555555, shininess: 40 }), face = new T.MeshPhongMaterial({ map: lidTex(), specular: 0x333333, shininess: 30 }), dark = new T.MeshLambertMaterial({ color: 0x3a3835 });
+    const T = THREE, metal = new T.MeshPhongMaterial({ color: 0xe6dcc4, specular: 0x333333, shininess: 30 }), face = new T.MeshPhongMaterial({ map: lidTex(), specular: 0x333333, shininess: 30 }), dark = new T.MeshLambertMaterial({ color: 0x3a3835 });
     const G = new T.Group(); G.name = 'hideout_film'; b.S.add(G);
     const ring = new T.CylinderGeometry(.17, .17, .085, 32, 1, true); ring.rotateX(Math.PI / 2);
     const disc = new T.CircleGeometry(.172, 32), M = new T.Matrix4();
     bodies = new T.InstancedMesh(ring, metal, AT.length); lids = new T.InstancedMesh(disc, face, AT.length);
     const put = (i, s) => { const [x, y] = AT[i]; M.makeScale(s, s, s).setPosition(CX + x, y, Z); bodies.setMatrixAt(i, M); M.makeScale(s, s, s).setPosition(CX + x, y, Z + .043); lids.setMatrixAt(i, M); bodies.instanceMatrix.needsUpdate = lids.instanceMatrix.needsUpdate = true; };
-    AT.forEach((q, i) => put(i, 1)); G.add(bodies, lids);
+    AT.forEach((q, i) => { put(i, 1); lids.setColorAt(i, new T.Color(COLOR[i])); }); G.add(bodies, lids);
     /* 가까이 보는 통 하나(열리는 것) */
     one = new T.Group(); const shell = new T.Mesh(ring, metal), back = new T.Mesh(disc, dark), lid = new T.Group(), top = new T.Mesh(disc, face), under = new T.Mesh(disc, metal), reel = new T.Mesh(new T.CircleGeometry(.15, 32), new T.MeshBasicMaterial({ toneMapped: false, color: 0xd8d0c4 }));
-    shell.material = metal.clone(); shell.material.side = T.DoubleSide; back.position.z = -.042; under.rotation.y = Math.PI; top.position.z = .001; lid.add(top, under); lid.position.z = .044; reel.position.z = -.02; one.add(shell, back, reel, lid); one.visible = false; G.add(one);
-    const carry = new T.Group(), c1 = new T.Mesh(ring, metal), c2 = new T.Mesh(disc, face); c2.position.z = .043; carry.add(c1, c2); carry.scale.setScalar(.7); carry.visible = false; G.add(carry);
+    shell.material = metal.clone(); shell.material.side = T.DoubleSide; back.position.z = -.042; under.rotation.y = Math.PI; top.position.z = .001; top.material = face.clone(); lid.add(top, under); lid.position.z = .044; reel.position.z = -.02; one.add(shell, back, reel, lid); one.visible = false; G.add(one);
+    const carry = new T.Group(), c1 = new T.Mesh(ring, metal), c2 = new T.Mesh(disc, face.clone()); c2.position.z = .043; carry.add(c1, c2); carry.scale.setScalar(.7); carry.visible = false; G.add(carry);
     G.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(G);
     const reels = TITLE.map(reelTex);
-    const open = i => { if (P || C) return; const [x, y] = AT[i], f = HAS[i]; put(i, .0001); one.position.set(CX + x, y, Z + .03); one.visible = true; lid.position.set(0, 0, .044); lid.rotation.set(0, 0, 0); reel.visible = f != null; if (f != null) { reel.material.map = reels[f]; reel.material.needsUpdate = true; }
+    const open = i => { if (P || C) return; const [x, y] = AT[i], f = HAS[i]; put(i, .0001); top.material.color.setHex(COLOR[i]); c2.material.color.setHex(COLOR[i]); one.position.set(CX + x, y, Z + .03); one.visible = true; lid.position.set(0, 0, .044); lid.rotation.set(0, 0, 0); reel.visible = f != null; if (f != null) { reel.material.map = reels[f]; reel.material.needsUpdate = true; }
       P = { i, f, t: now(), shut: 0, from: b.pos.clone() }; b.P.visible = false; hudUpd(); };
     const leave = () => { if (!P) return; put(P.i, 1); one.visible = false; P = null; b.P.visible = true; b.C.fov = 60; b.C.updateProjectionMatrix(); hudUpd(); };
     const close = () => { if (P && !P.shut) { P.shut = now(); hudUpd(); } };

@@ -27,6 +27,8 @@ export async function onRequestPost({ request, env }) {
   let r = null; try { r = await kv.get(key, 'json'); } catch { r = null; }
   if (!r && op === 'create' && !ID_NEW.test(id)) return json({ ok: false, error: 'bad_input' }, 400);
   if (r && r.lock && r.lock > now) return json({ ok: false, error: 'locked' }, 429);
+  /* 12/27 P0: 신규 등록(create)은 빈 자리일 때만 — 이미 있는 아이디면 비밀번호가 같아도 기록을 덮어쓰지 않고 taken 으로 거부한다 */
+  if (r && op === 'create') return json({ ok: false, error: 'taken' }, 409);
   /* 확인: 솔트가 있으면 새 해시, 없으면(예전 계정) 예전 해시. 맞으면 아래 저장 때 새 방식으로 올려 둔다 */
   const salt = (r && r.s) || newSalt();
   /* QA475: 서버 비밀값(PIN_PEPPER)을 나중에 넣어도 기존 계정이 잠기지 않게 — 비밀값 없이 만든 해시도 받아 주고, 맞으면 지금 비밀값으로 다시 저장한다.

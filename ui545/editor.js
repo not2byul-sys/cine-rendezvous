@@ -75,11 +75,11 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
   extra.textContent+=`
     .preview{position:relative}
     .vc-avatar-demo .fav-heart{position:absolute;top:8px;right:8px;z-index:2;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--fg);border-radius:var(--radius-12)}
-    .vc-avatar-demo .fav-heart[aria-pressed=true]{color:#f08a98}
+    .vc-avatar-demo .fav-heart[aria-pressed=true]{color:#fff} /* 12/27 서인님: 찜한 하트도 화이트 */
     dialog.vc-avatar-demo .options .cine-editor-options__group~.cine-editor-options__group{border-top:1px solid #ffffff1a!important;padding-top:var(--spacing-16)!important}
     dialog.vc-avatar-demo .cine-slot__badge{background:#e3cc94!important;color:#2b1d12!important} /* 12/27 05:26 서인님: 에투알 태그 = 샴페인 골드 */
-    dialog.vc-avatar-demo .options .cine-editor-options__slots.chars:not(.favs) .cine-slot__media{height:118px!important;overflow:hidden}
-    dialog.vc-avatar-demo .options .cine-editor-options__slots.chars:not(.favs) .cine-slot__media img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain}
+    dialog.vc-avatar-demo .options .cine-editor-options__slots.chars .cine-slot__media{height:118px!important;overflow:hidden} /* 12/27 서인님: 찜한 패션(.favs)도 캐릭터(코디)와 같은 118px */
+    dialog.vc-avatar-demo .options .cine-editor-options__slots.chars .cine-slot__media img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain}
     dialog.vc-avatar-demo .options .hair-color{margin-bottom:var(--spacing-12)}
     dialog.vc-avatar-demo .options .cine-editor-options__slots>.cine-slot{height:auto!important;aspect-ratio:auto!important;min-height:108px!important;padding-bottom:6px!important}
     .cine-editor-options__slots .cine-slot__label{flex:none!important;min-height:18px!important;overflow:visible}
@@ -102,6 +102,24 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
   const inputCss=document.createElement('link');inputCss.rel='stylesheet';inputCss.href=new URL('./components/input.css',import.meta.url);
   const load=(l,nm)=>new Promise((res,rej)=>{l.onload=res;l.onerror=()=>rej(new Error(nm+' 로드 실패'))});
   const masterLinks=['modal-master.css','button.css','selection.css','inventory.css','media-master.css','special-content.css','world-feedback.css'].map(file=>{const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./components/'+file,import.meta.url);return [l,file]});
+  /* 12/27 서인님 「얼럿도 공통적용이 잘못되었고」: 이름 · 찜하기 얼럿(nm-modal)을 공통 모달(.cine-dialog-frame) 규격으로 — 창 전체 파란 포커스 테두리 제거, 포커스 선은 버튼에만 */
+  extra.textContent+=`
+    dialog.nm-modal{outline:none!important}
+    dialog.nm-modal:focus,dialog.nm-modal:focus-visible{outline:none!important;box-shadow:var(--shadow-modal)}
+    dialog:has(>main>.preview>.avatar) .nm-modal::backdrop{background:var(--ds-color-semantic-overlay-modal-backdrop);backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur));-webkit-backdrop-filter:blur(var(--ds-rsp-modal-backdrop-blur))}
+    .vc-avatar-demo .nm-modal>form{display:flex;flex-direction:column;gap:var(--spacing-0);min-width:0;margin:0}
+    .vc-avatar-demo .nm-modal .cine-dialog-header{align-items:flex-start;gap:var(--ds-rsp-modal-header-close-gap);min-height:0;padding:var(--spacing-0)}
+    .vc-avatar-demo .nm-modal .cine-dialog-heading{gap:var(--ds-rsp-modal-title-gap);padding:var(--spacing-0)}
+    .vc-avatar-demo .nm-modal .cine-dialog-title{color:var(--ds-color-semantic-text-title-on-dark);font-size:var(--ds-rsp-modal-title-size);line-height:var(--ds-rsp-modal-title-line-height);font-weight:var(--type-weight-medium);letter-spacing:var(--type-tracking-15);word-break:keep-all;overflow-wrap:break-word}
+    .vc-avatar-demo .nm-modal .cine-content-stack{margin-top:var(--ds-rsp-modal-header-gap);gap:var(--spacing-16);padding:var(--spacing-0)}
+    .vc-avatar-demo .nm-modal .cine-dialog-footer,.vc-avatar-demo .nm-modal .nm-btns{display:flex;flex:none;gap:var(--ds-rsp-modal-button-gap);margin-top:var(--ds-rsp-layout-modal-footer-top);padding:var(--ds-rsp-modal-footer-padding-top) var(--spacing-0) var(--spacing-0)}
+    .vc-avatar-demo .nm-modal .cine-dialog-footer>.cine-btn{flex:1 1 0;min-width:0}
+    .vc-avatar-demo .nm-modal :is(button,[tabindex]):focus{outline:none}
+    .vc-avatar-demo .nm-modal :is(button,[tabindex]):focus-visible{outline:2px solid var(--ds-color-semantic-border-focus-on-dark,#f3e6d6);outline-offset:2px}
+    @media(min-width:761px){
+      dialog:has(>main>.preview>.avatar) .nm-modal{box-sizing:border-box;width:min(var(--cine-modal-width),calc(100vw - 2 * var(--ds-rsp-modal-viewport-inset)));max-width:var(--cine-modal-width);max-height:calc(100dvh - 2 * var(--ds-rsp-modal-viewport-inset));overflow:auto;border:var(--ds-rsp-modal-border-width) solid var(--ds-rsp-modal-border);border-radius:var(--ds-rsp-modal-radius);background:var(--ds-rsp-modal-background);color:var(--ds-color-semantic-text-body-on-dark);padding:var(--ds-rsp-modal-padding-y) var(--ds-rsp-modal-padding-x);box-shadow:var(--shadow-modal);font-family:var(--type-family-ui)}
+    }
+  `;
   const ready=Promise.all([load(css,'proto.css'),load(inputCss,'input.css'),...masterLinks.map(([l,file])=>load(l,file))]);root.append(css,inputCss,...masterLinks.map(([l])=>l),extra);
   const E=(tag,cls,t)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(t!=null)x.textContent=t;return x},B=(t,fn,cls)=>{const x=E('button',cls,t);x.type='button';x.onclick=fn;return x};
   const d=E('dialog','vc-avatar-demo');d.setAttribute('aria-labelledby','editor-title');
@@ -129,9 +147,14 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
   function slotize(b,variant,media,name){b.classList.add('cine-slot');b.dataset.variant=variant;const m=E('span','cine-slot__media');if(media){m.append(media);if(media.style?.transform)m.style.overflow='hidden';}const l=E('span','cine-slot__label');l.append(E('span','cine-slot__name',name));b.append(m,l)}
   /* 12/26 서인님: 의상 회원 등급별 잠금 — 공통 슬롯의 비활성 모양 + 등급 배지 */
   const lockSlot=(b,id,label)=>{const g=lockOf&&lockOf(id);if(!g)return;b.dataset.disabled='true';b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',label+', '+g+' 회원부터');b.onclick=null;b.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},true);b.append(E('span','cine-slot__badge',g))};
-  function appendPalette(part){const pick=E('div','color-picker');const section=E('section','color-section'),chips=E('div','color-chips cine-editor-palette'),apply=v=>{const pos=panel.scrollTop;draft.colors[part]=v==null?base.colors[part]:v;draw();panel.scrollTop=pos},title=heading('색상',parts[part]+' 색상 초기화 (기본색 복원)',()=>apply(null));section.append(title);
-      for(const hex of [...new Set([...(pal||palette),...MORE_COLORS].map(h=>h.toUpperCase()))]){const b=B('',()=>apply(hex),'color-chip cine-editor-chip');b.dataset.kind='color';const swatch=E('span','cine-editor-chip__swatch');b.append(swatch);b.style.setProperty('--chip',hex);b.style.setProperty('--chip-color',hex);b.setAttribute('aria-label',hex+' 색상 적용');select(b,String(draft.colors[part]||'').toUpperCase()===hex.toUpperCase());chips.append(b)}section.append(chips);pick.append(section);
-      if(patterns.length&&['top','bottom','hat'].includes(part)){const ps=E('section','color-section'),pg=E('div','color-chips cine-editor-palette');ps.append(E('h3','','패턴'));for(const p of patterns){const b=B('',()=>apply(p.id),'color-chip pat cine-editor-chip');const swatch=E('span','cine-editor-chip__swatch');swatch.style.background=`url(${p.img}) center / cover`;b.append(swatch);b.style.setProperty('--chip',`url(${p.img}) center / cover`);b.setAttribute('aria-label',(p.name||'패턴')+' 적용');if(p.name)b.title=p.name;select(b,draft.colors[part]===p.id);pg.append(b)}ps.append(pg);pick.append(ps)}panel.append(pick)}
+  /* 12/27 서인님 「기존에 의상을 선택하고 칼라를 선택하면 기존 패턴을 유지한채 칼라가 바겼는데」: 색 칩 = 패턴이 있으면 그 무늬를 유지한 채 바탕색만 바꿈(pat:<id>#<hex>). 패턴 칩 = 패턴 고유 색으로 바꿈. 초기화 = 기본으로 */
+  function appendPalette(part){const pick=E('div','color-picker');const section=E('section','color-section'),chips=E('div','color-chips cine-editor-palette'),cur=()=>typeof draft.colors[part]==='string'?draft.colors[part]:'',patOf=()=>{const v=cur();return v.startsWith('pat:')?v.split('#')[0]:''},hexOf=()=>{const v=cur();if(!v)return '';return (v.startsWith('pat:')?(v.includes('#')?v.slice(v.indexOf('#')+1):''):v).toUpperCase()},apply=v=>{const pos=panel.scrollTop;
+        if(v==null)draft.colors[part]=base.colors[part];
+        else if(typeof v==='string'&&v.startsWith('pat:'))draft.colors[part]=v; /* 패턴 칩: 패턴 고유 색 */
+        else{const p=patOf();draft.colors[part]=p?p+'#'+v:v} /* 색 칩: 패턴이 있으면 무늬 유지 + 바탕색만 교체 */
+        draw();panel.scrollTop=pos},title=heading('색상',parts[part]+' 색상 초기화 (기본색 복원)',()=>apply(null));section.append(title);
+      for(const hex of [...new Set([...(pal||palette),...MORE_COLORS].map(h=>h.toUpperCase()))]){const b=B('',()=>apply(hex),'color-chip cine-editor-chip');b.dataset.kind='color';const swatch=E('span','cine-editor-chip__swatch');b.append(swatch);b.style.setProperty('--chip',hex);b.style.setProperty('--chip-color',hex);b.setAttribute('aria-label',hex+' 색상 적용');select(b,hexOf()===hex.toUpperCase());chips.append(b)}section.append(chips);pick.append(section);
+      if(patterns.length&&['top','bottom','hat'].includes(part)){const ps=E('section','color-section'),pg=E('div','color-chips cine-editor-palette');ps.append(E('h3','','패턴'));for(const p of patterns){const b=B('',()=>apply(p.id),'color-chip pat cine-editor-chip');const swatch=E('span','cine-editor-chip__swatch');swatch.style.background=`url(${p.img}) center / cover`;b.append(swatch);b.style.setProperty('--chip',`url(${p.img}) center / cover`);b.setAttribute('aria-label',(p.name||'패턴')+' 적용');if(p.name)b.title=p.name;select(b,patOf()===p.id);pg.append(b)}ps.append(pg);pick.append(ps)}panel.append(pick)}
   function draw(){hideTip();panel.replaceChildren();const controls=q('.controls');controls.dataset.tab=tab;controls.dataset.part=tab==='hair'?'hs':tab==='accessory'?accessoryPart:tab==='color'?part:'character';for(const b of q('nav').children){select(b,b.dataset.tab===tab);b.setAttribute('aria-selected',String(b.dataset.tab===tab))}
     /* 12/25 13:21 서인님: 캐릭터 탭 = 전체코디 / 상의 / 하의 / 원피스 / 찜한패션(액세서리와 같은 칩). 상단 「찜한 패션」 탭은 없앰 */
     if(tab==='character'&&wear){wear.stop?.();const chips=E('div','cine-editor-options__parts');chips.style.flexWrap='wrap';chips.setAttribute('aria-label','캐릭터 의상 종류');for(const [k,t] of [['full','코디'],['top','상의'],['bottom','하의'],['dress','원피스']]){const b=B(t,()=>{charPart=k;draw();panel.scrollTop=0});b.classList.add('cine-chip');Object.assign(b.style,{whiteSpace:'nowrap',flex:'none',width:'auto',minWidth:'var(--ds-rsp-editor-part-chip-width)',maxWidth:'none',paddingLeft:'12px',paddingRight:'12px'}/* 12/27 서인님: 최소 크기는 기존대로, 글자가 넘칠 때만 늘어남 */);b.dataset.part=k;select(b,charPart===k);chips.append(b)}panel.append(chips)}

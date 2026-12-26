@@ -105,7 +105,7 @@
       hint: () => { if (!P || P.out) return ''; if (P.type === 'dome') return '유리돔을 누르면 그 자리에서 주문할 수 있어요'; if (P.type === 'poster' && needTicket()) return '티켓을 구매하면 바로 입장할 수 있어요'; return ''; },
       spots: () => { if (!P || P.out) return []; const L = [];
         if (P.type === 'dome') L.push({ id: 'dome', text: '디저트 고르기', at: () => P.lk, act: 'povOrder' });
-        if (P.type === 'poster' && needTicket()) L.push({ id: 'poster', text: '티켓 구매하기', at: () => P.lk, act: 'povTicket' });
+        if (P.type === 'poster' && needTicket()) L.push({ id: 'poster', text: '티켓 구매하기', at: () => P.c, act: 'povTicket' });
         return L; }
     });
   }

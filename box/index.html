@@ -945,10 +945,13 @@ function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if
   SLABS.forEach(s => { const above = !solid2F(s) && s.y > (CLIMB ? CLIMB.w.y : pos.y) + 1.6 && C.position.y > s.y - .2; s.mesh.material.opacity = above ? (HVIEW ? 0 : .15) : 1; s.mesh.material.depthWrite = !above; s.mesh.children[0].visible = !above }) }
 /* 12/25 01:00 서인님 「2층에서 바닥 비쳐지게 하는 거 제거」: 2층 바닥은 늘 불투명. 대신 내 캐릭터와 카메라 사이를 2층 바닥이 가리면 카메라를 바닥 이쪽으로 당김 */
 const solid2F = s => s.kind === 'floor' && Math.abs(s.y - ROOM.balcony.floor) < .01;
+const CAMEASE = { d: 0, up: 0, t: 0, at: new THREE.Vector3() };
 function orbitCam() { const q2 = window.QA49CAM, dist0 = dist; tgt.set(P.position.x + (q2 ? q2.dx : 0), camTargetY(), P.position.z + (q2 ? q2.dz : 0)); camEaseTick(); if (q2) dist = Math.max(dist, 4.2 * .875); /* 함께 사진찍기: 두 사람 사이를 가운데로(게임 QA49CAM) */ cdir.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); crc.set(tgt, cdir); crc.far = dist;
   const hits = COL.filter(c => c.mesh && c.kind === 'box').map(c => c.mesh).concat(ITEMS.filter(i => i.col).map(i => i.m), SLABS.filter(solid2F).map(s => s.mesh));
-  const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); C.position.copy(tgt).addScaledVector(cdir, d);
-  if (h && h.distance - .2 < 1.2) C.position.y = Math.max(C.position.y, tgt.y + Math.sqrt(Math.max(0, 1.44 - (h.distance - .2) ** 2)));
+  const h = crc.intersectObjects(hits, false)[0]; let d = dist; if (h) d = Math.max(1.2, h.distance - .2); const up = h && h.distance - .2 < 1.2 ? Math.max(0, Math.sqrt(Math.max(0, 1.44 - (h.distance - .2) ** 2)) - d * cdir.y) : 0;
+  /* 12/26 21:01 서인님 「2층 도착해서 걸을 때 덜컹」: 벽이 사이에 들 때 · 빠질 때 카메라가 한 번에 튀지 않고 부드럽게 당겨지고 천천히 돌아감. 순간 이동 직후는 바로 */
+  const now = performance.now(), E = CAMEASE, dt = Math.min(.05, (now - E.t) / 1000 || 0); if (!(now - E.t < 500) || E.at.distanceTo(tgt) > 1.5) { E.d = d; E.up = up } else { const k = 1 - Math.exp(-dt * (d < E.d ? 12 : 4)); E.d += (d - E.d) * k; E.up += (up - E.up) * (1 - Math.exp(-dt * (up > E.up ? 12 : 4))) } E.t = now; E.at.copy(tgt);
+  C.position.copy(tgt).addScaledVector(cdir, E.d); C.position.y += E.up;
   clampCam(C.position); C.lookAt(tgt); dist = dist0 }
 
 /* ---------- 매 프레임 ---------- */

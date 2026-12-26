@@ -2001,3 +2001,8 @@ window.qa121Api={D,get,draw};
  A.qa130yes=()=>{const sp=pend;pend=null;clearInterval(watchT);if(sp){window.__qa130ok=1;swap(sp)}resume()};
  A.qa130no=()=>{pend=null;clearInterval(watchT);closePanel();resume()};
  window.QA127_MAP={paint,swap}})();
+/* 12/27 서인님 「여기도 이미지 필요해」: 가방 탭 단독 그림 5종(박스백·퀼팅 체인백·프린지 호보백·필름 카메라·비닐 토트).
+   착용 3D 렌더(retroThumbs) 대신 editor/assets/<id>.png 단독 상품 그림을 쓴다(돔백·커브백 4종과 같은 210×232 투명 PNG).
+   꾸미기 창 · 관리자 목록 모두 retroThumbs 결과를 그대로 쓰므로 여기서 5종만 그림 경로로 바꾼다. */
+(function(){const BAG_ICON={boxbag:'../editor/assets/boxbag.png',chainbag:'../editor/assets/chainbag.png',hobo_suede:'../editor/assets/hobo_suede.png',camera_strap:'../editor/assets/camera_strap.png',vinyl_tote:'../editor/assets/vinyl_tote.png'},orig=retroThumbs;
+ window.retroThumbs=retroThumbs=function(section){const t=orig(section);if(section!=='hs')for(const k in BAG_ICON)if(k in t)t[k]=BAG_ICON[k];return t}})();

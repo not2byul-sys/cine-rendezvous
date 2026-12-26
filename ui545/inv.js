@@ -66,9 +66,9 @@ const armGiftRegistration=()=>{if(!registered()&&!J(giftAskKey,null))W(giftAskKe
 /* 12/22 10:45 서인님: 가방 · 수첩 · 수집함을 처음 열었다 닫을 때(곳마다 한 번) 아이디를 등록하지 않았으면 바로 등록 창(아이디 · 비밀번호 입력)을 띄움 — 이전 「선물 받은 뒤 가방 닫을 때」 안내(onBagClose)를 이것으로 교체 */
 function onInvClose(k){return reason=>{
  if(U.previewOnly)return;
- if(!['close','escape','backdrop'].includes(reason)||registered())return;
- const key='aic.regAsk.'+k;if(J(key,null))return;W(key,1);W(giftAskKey,'shown');
- setTimeout(()=>safe(()=>window.QA341.form('new',null,{title:'아이템이 사라질 수 있어요.',desc:'지금은 이 기기에만 저장돼 있어요. 인터넷 사용 기록을 지우면\n가방 속 아이템도 함께 사라져요.',cancel:'괜찮아요',ok:'등록할게요',quiet:1})),260);
+ if(!['close','escape','backdrop'].includes(reason)||registered())return; /* 12/27: 자동 등록 안내는 이번 방문에 한 번만 — 「나중에」/「괜찮아요」를 고르면 다른 메뉴(diary escape 포함)에서도 다시 띄우지 않는다 */ const allow=safe(()=>window.QA341&&typeof window.QA341.autoAskAllowed==='function'?window.QA341.autoAskAllowed():true,true);if(!allow)return;
+ const key='aic.regAsk.'+k;if(J(key,null))return;W(key,1);W(giftAskKey,'shown');safe(()=>window.QA341&&typeof window.QA341.autoAskShown==='function'&&window.QA341.autoAskShown());
+ setTimeout(()=>safe(()=>window.QA341&&window.QA341.form('new',null,{title:'아이템이 사라질 수 있어요.',desc:'지금은 이 기기에만 저장돼 있어요. 인터넷 사용 기록을 지우면\n가방 속 아이템도 함께 사라져요.',cancel:'괜찮아요',ok:'등록할게요',quiet:1})),260);
 }}
 /* 12/11: 선물하기 = 가방 모달을 그대로 쓰는 선택 모드. 별도 선물 모달 없음.
    줄 수 있는 것(운영 qa295Items 스냅샷)을 가방 Slot 으로 보여 주고, 하나 고르면 하단 「선물하기」가 켜진다. 건네는 처리는 운영 콜백(choose) 그대로. */
@@ -136,7 +136,7 @@ function render(focusTab){
 /* 수첩 첫 화면(12/26 13:48 서인님 「마이페이지 → 수첩 첫 화면에 모으기」): 내 모습 · 이름, 회원 카드와 다음 등급까지 남은 것, 아이디 관리 */
 function mePage(){const box=E('div','cine-me cine-content-stack'),head=E('div','cine-me__head'),im=E('img','cine-me__look'),nm=safe(()=>me.userData.displayName,'')||'관객';im.alt='';safe(()=>{const s=qa40Saved()||{id:'auto',c:{}};im.src=qa40Render([qa44Build(s.id,s.c||{},nm)])[0]||''});
  const c=safe(()=>window.boxMember.cardFor(),null),r=c?c.rank:0,t=E('div','cine-me__text');t.append(E('strong','cine-me__name',nm),E('span','cine-me__rank',r>1?'에투알 회원':r===1?'랑데부 회원':'아직 회원이 아니에요.'));if(c)t.append(E('p','cine-list-row__description',c.left?(r?'에투알':'랑데부')+' 회원까지 '+c.left+'가지 남았어요.':r>1?'모든 회원 미션을 마쳤어요.':'미션을 모두 마쳤어요.'));head.append(im,t);box.append(head);if(c)box.append(c.el);
- const id=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null').id,''),row=B('',()=>U.openAccount(()=>show('diary','me')),'vc-settings-row cine-label-row'),l=E('div','vc-settings-label cine-label-row__text');l.append(E('strong','','아이디·비밀번호 관리'),E('small','',id?'등록된 아이디: '+id:'미등록 · 기록 저장 및 불러오기'));row.append(l,U.chevronRight());box.append(row);return box}
+ const id=safe(()=>JSON.parse(localStorage.getItem('aic.acct')||'null').id,''),row=B('',()=>U.openAccount(()=>show('diary','me')),'vc-settings-row cine-label-row'),l=E('div','vc-settings-label cine-label-row__text');l.append(E('strong','','아이디·비밀번호 관리'),E('small','',id?'등록된 아이디: '+id:'이 기기에만 저장 중 · 아이디 등록'));row.append(l,U.chevronRight());box.append(row);return box}
 function emptyState(key){const box=E('div','iv-empty cine-empty');box.append(E('p','',emptyMap[key]));return box}
 /* 12/22 03:14: 공통 카드 앞면(Figma Rev04 card-front · special-list.css). 그림 칸 = 저장된 카드 이미지의 그림 부분만(370×520 중 x21 · y60 · 328×343) */
 function cardFront(m,src){const f=E('div','cine-special-media__card-front'),h=E('div','cine-special-media__card-header'),hd=E('div','cine-special-media__card-heading');hd.append(/* 12/25 01:57 서인님: 카드 번호 삭제 */E('span','cine-special-media__card-name',m.name));h.append(hd,E('span','cine-special-media__stars',m.stars));

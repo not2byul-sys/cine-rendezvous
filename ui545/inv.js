@@ -66,7 +66,7 @@ function onInvClose(k){return reason=>{
  if(U.previewOnly)return;
  if(!['close','escape','backdrop'].includes(reason)||registered())return;
  const key='aic.regAsk.'+k;if(J(key,null))return;W(key,1);W(giftAskKey,'shown');
- setTimeout(()=>safe(()=>window.QA341.form('new',null,{title:'아이템이 사라질 수 있어요.',desc:'지금 아이디를 등록하지 않으면 기록을 지울 때\n가방 속 아이템이 사라져요.',cancel:'괜찮아요',ok:'등록할게요',quiet:1})),260);
+ setTimeout(()=>safe(()=>window.QA341.form('new',null,{title:'아이템이 사라질 수 있어요.',desc:'지금은 이 기기에만 저장돼 있어요. 인터넷 사용 기록을 지우면\n가방 속 아이템도 함께 사라져요.',cancel:'괜찮아요',ok:'등록할게요',quiet:1})),260);
 }}
 /* 12/11: 선물하기 = 가방 모달을 그대로 쓰는 선택 모드. 별도 선물 모달 없음.
    줄 수 있는 것(운영 qa295Items 스냅샷)을 가방 Slot 으로 보여 주고, 하나 고르면 하단 「선물하기」가 켜진다. 건네는 처리는 운영 콜백(choose) 그대로. */

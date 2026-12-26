@@ -73,8 +73,9 @@
   W.boxGo = (x, z, fn) => { const b = B(); if (!b || !W.me) return; const d = Math.hypot(b.pos.x - x, b.pos.z - z);
     if (d <= .8) { fn(); W.hudUpd(); return } W.walkTo(W.me, x, z); const t0 = performance.now(), w = setInterval(() => { if (W.boxMoving() && performance.now() - t0 < 12000) return; clearInterval(w); fn(); W.hudUpd() }, 100) };
   const front = it => { const day = B().foyerDay.value >= .45; W.boxGo(it.p.x, it.p.z - 1.1, () => award(day ? 'D05' : 'D04')) }; /* 게임 창가 보기: 낮이면 D05, 저녁 · 밤이면 D04 */
+  /* 「오래된 서가의 먼지」 장소 = 실제로 만진 곳(12/26 13:31) */ W.boxShelfPlace = it => ({ lobby: '로비', salon: '살롱', balcony: '2층', club: '아지트', lounge: '3층 라운지' }[it && it.p.room] || '극장') + (/magazine/.test(it && it.p.kind) ? ' 잡지 선반' : ' 책장');
   const TAPK = { window_front: front,
-    bookcase_club: it => W.boxGo(it.p.x + (it.p.x > 495 ? 1.2 : 0), it.p.z, () => award('D07')), magazine_stand: it => W.boxGo(it.p.x + 1.1, it.p.z, () => award('D07')),
+    bookcase_club: it => W.boxGo(it.p.x + (it.p.x > 495 ? 1.2 : 0), it.p.z, () => award('D07', { place: W.boxShelfPlace(it) })), magazine_stand: it => W.boxGo(it.p.x + 1.1, it.p.z, () => award('D07', { place: W.boxShelfPlace(it) })),
     trash_bin: it => W.boxGo(it.p.x, it.p.z, () => { try { askTrash() } catch (e) { console.error(e) } }), trash_bin_raw: it => W.boxGo(it.p.x, it.p.z, () => { try { askTrash() } catch (e) { console.error(e) } }) };
   W.boxAct = (o, it, pt) => {
     if (!it) for (let x = o.parent; x && !it; x = x.parent) it = B().ITEMS.find(i => i.m === x && (TAPK[i.p.kind] || i.p.kind === 'tree_xmas')); /* 물건 안쪽 장식을 눌러도 그 물건 */

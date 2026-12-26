@@ -5,7 +5,7 @@ window.CINEMA_HUD_ASSETS={"chevron": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0i
   'use strict';
   const scriptURL = document.currentScript?.src || document.baseURI;
   const base = new URL('./assets/', scriptURL);
-  const actions = [['bag','가방'],['notebook','수집함'],['film','상영작'],['character','캐릭터'],['camera','카메라']];
+  const actions = [['bag','가방'],['diary','수첩'],['film','상영작'],['character','캐릭터'],['camera','카메라']];
   const system = [['music','로비 음악'],['mute','소리 설정'],['help','도움말'],['settings','설정']];
   const sizes={server:[20,20],video:[20,20],chevron:[14,14],music:[18,18],mute:[18,18],help:[18,18],settings:[18,18],map:[72,66],bag:[16,16],notebook:[16,16],film:[16,16],character:[16,16],camera:[16,16]};
   function el(tag, cls){const n=document.createElement(tag);if(cls)n.className=cls;return n;}

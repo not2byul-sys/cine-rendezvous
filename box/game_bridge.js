@@ -6,7 +6,7 @@
   const none = () => {};
 
   /* 게임 화면에 있던 숨은 요소: 채널 표시, 버튼 목록(app.js 가 이 목록을 그대로 비춘다), 알림, 음악 버튼 */
-  const DOCK = [['bag', '가방'], ['book', '수집함'], ['diary', '수첩'], ['tt', '상영작'], ['avatar', '캐릭터'], ['camshot', '카메라']];
+  const DOCK = [['bag', '가방'], ['diary', '수첩'], ['tt', '상영작'], ['avatar', '캐릭터'], ['camshot', '카메라']];
   D.body.insertAdjacentHTML('beforeend', '<div id="chip"><b id="chtx">로비</b><span id="cnt">01</span></div><div class="bar"><div id="act">' + DOCK.map(([a, t]) => `<button class="fx" type="button" data-a="${a}"><span>${t}</span></button>`).join('') + '</div></div><button id="lobbyMusic" type="button" style="display:none"></button><div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div><div id="pn" hidden></div>');
 
   /* 회색 공간의 3D. index.html 이 준비되면 boxReady 로 넘겨 준다 */

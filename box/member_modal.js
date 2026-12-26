@@ -46,41 +46,40 @@ window.boxMember = (() => {
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
   const css = `
-#boxMember .bm-card{
+:is(#boxMember,#boxMemberCard) .bm-card{
  --paper:#611e30;--ink:#fff1d5;--rule:#e8c68880;--accent:#f2d198;
  color:var(--ink);background:linear-gradient(120deg,#ffffff08,transparent 52%),var(--paper);
  width:100%;box-sizing:border-box;border-radius:18px;flex:none;
  -webkit-mask:radial-gradient(circle at 0 var(--bm-head-height,92px),transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--bm-head-height,92px),transparent 7px,#000 8px) right/51% 100% no-repeat;
  mask:radial-gradient(circle at 0 var(--bm-head-height,92px),transparent 7px,#000 8px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--bm-head-height,92px),transparent 7px,#000 8px) right/51% 100% no-repeat;
 }
-#boxMember .bm-card[data-g="rdv"]{--bm-head-height:72px;--paper:#f7efdf;--ink:#501c28;--rule:#783d304f;--accent:#742938}
-#boxMember .bm-head{height:var(--bm-head-height,92px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
-#boxMember .bm-place{display:flex;align-items:center;gap:10px;font:600 10px/14px Georgia,serif;letter-spacing:2px}
-#boxMember .bm-place::before,#boxMember .bm-place::after{content:"";width:24px;height:1px;background:var(--rule)}
-#boxMember .bm-name{height:36px;max-width:80%;object-fit:contain}
-#boxMember .bm-grid{list-style:none;margin:0 14px;padding:20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 4px;border-top:1px dashed var(--rule)}
-#boxMember .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
-#boxMember .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
-#boxMember .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
-#boxMember .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.32;filter:none}
-#boxMember .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
-#boxMember .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
+:is(#boxMember,#boxMemberCard) .bm-card[data-g="rdv"]{--bm-head-height:72px;--paper:#f7efdf;--ink:#501c28;--rule:#783d304f;--accent:#742938}
+:is(#boxMember,#boxMemberCard) .bm-head{height:var(--bm-head-height,92px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
+:is(#boxMember,#boxMemberCard) .bm-place{display:flex;align-items:center;gap:10px;font:600 10px/14px Georgia,serif;letter-spacing:2px}
+:is(#boxMember,#boxMemberCard) .bm-place::before,:is(#boxMember,#boxMemberCard) .bm-place::after{content:"";width:24px;height:1px;background:var(--rule)}
+:is(#boxMember,#boxMemberCard) .bm-name{height:36px;max-width:80%;object-fit:contain}
+:is(#boxMember,#boxMemberCard) .bm-grid{list-style:none;margin:0 14px;padding:20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 4px;border-top:1px dashed var(--rule)}
+:is(#boxMember,#boxMemberCard) .bm-grid li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:18px;font-weight:500;text-align:center;word-break:keep-all}
+:is(#boxMember,#boxMemberCard) .bm-grid img{display:block;width:min(76%,68px);aspect-ratio:1;margin-bottom:3px}
+:is(#boxMember,#boxMemberCard) .bm-grid li:not(.bm-done) img{opacity:.51;filter:grayscale(.65)}
+:is(#boxMember,#boxMemberCard) .bm-card:not(.bm-simple) .bm-grid li:not(.bm-done) img{opacity:.32;filter:none}
+:is(#boxMember,#boxMemberCard) .bm-status{font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.84}
+:is(#boxMember,#boxMemberCard) .bm-done .bm-status{color:var(--paper);background:var(--accent);padding:0 8px;border-radius:20px;opacity:1}
 /* Optional compact edition: lettering, original seals and counts. */
-#boxMember .bm-card.bm-simple{background:var(--paper);-webkit-mask:none;mask:none;border-radius:16px}
-#boxMember .bm-simple .bm-head{height:auto;padding:24px 0 20px}
-#boxMember .bm-simple .bm-name{height:32px}
-#boxMember .bm-simple .bm-grid{border:0;padding:0 0 24px;row-gap:20px}
-#boxMember .bm-simple .bm-grid img{width:min(72%,60px);margin-bottom:6px}
-#boxMember .bm-simple .bm-grid li{gap:2px}
-#boxMember .bm-simple .bm-done .bm-status{background:none;color:var(--accent);padding:0;font-weight:600}
-@media(max-width:360px){#boxMember .bm-grid{margin:0 10px}#boxMember .bm-grid li{font-size:12px}}
+:is(#boxMember,#boxMemberCard) .bm-card.bm-simple{background:var(--paper);-webkit-mask:none;mask:none;border-radius:16px}
+:is(#boxMember,#boxMemberCard) .bm-simple .bm-head{height:auto;padding:24px 0 20px}
+:is(#boxMember,#boxMemberCard) .bm-simple .bm-name{height:32px}
+:is(#boxMember,#boxMemberCard) .bm-simple .bm-grid{border:0;padding:0 0 24px;row-gap:20px}
+:is(#boxMember,#boxMemberCard) .bm-simple .bm-grid img{width:min(72%,60px);margin-bottom:6px}
+:is(#boxMember,#boxMemberCard) .bm-simple .bm-grid li{gap:2px}
+:is(#boxMember,#boxMemberCard) .bm-simple .bm-done .bm-status{background:none;color:var(--accent);padding:0;font-weight:600}
+@media(max-width:360px){:is(#boxMember,#boxMemberCard) .bm-grid{margin:0 10px}:is(#boxMember,#boxMemberCard) .bm-grid li{font-size:12px}}
 `;
   let dlg = null;
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  function show(kind, go) { if (dlg) return; const R = kind === 'rdv', done = (R || kind === 'etoile') && !!go;  const st = E('style'); st.textContent = css; const d = dlg = E('dialog', 'cine-dialog-frame'); d.id = 'boxMember'; d.dataset.cinePattern = 'general'; d.setAttribute('aria-labelledby', 'bmT');
-    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', done && !R ? '에투알 회원이 되셨어요' : done ? '랑데부 회원이 되셨어요' : R ? '랑데부 회원 전용 공간' : '루프탑 입장 안내'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', done && !R ? '이제 에투알 회원 메뉴를 주문할 수 있어요.' : done ? '이제 살롱에 들어갈 수 있어요.' : R ? '세 가지 미션을 마치면 랑데부 회원이 돼요.' : '루프탑은 에투알 회원 전용 공간이에요.'));
-    const x = E('button', 'cine-icon-hit'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.innerHTML = '<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; head.append(hd, x);
-    const body = E('div', 'cine-dialog-body'), card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + (R ? 'rendezvous.webp' : 'etoile.webp'); nm.alt = R ? 'Rendez-vous' : 'Étoile'; if (R) card.dataset.g = 'rdv'; const ul = E('ul', 'bm-grid');
+  /* 쿠폰 한 장(안내 창 · 수첩 「내 정보」 공용) */
+  function coupon(R) {
+    const card = E('div', 'bm-card'), nm = E('img', 'bm-name'); nm.src = P + (R ? 'rendezvous.webp' : 'etoile.webp'); nm.alt = R ? 'Rendez-vous' : 'Étoile'; if (R) card.dataset.g = 'rdv'; const ul = E('ul', 'bm-grid');
     const entries = R ? rdv() : rows();
     const banner = E('div','bm-head');
     if (simple) { card.classList.add('bm-simple'); banner.append(nm); }
@@ -97,6 +96,12 @@ window.boxMember = (() => {
       ul.append(li);
     });
     card.append(banner,ul);
+    return { card, ul, entries, count };
+  }
+  function show(kind, go) { if (dlg) return; const R = kind === 'rdv', done = (R || kind === 'etoile') && !!go;  const st = E('style'); st.textContent = css; const d = dlg = E('dialog', 'cine-dialog-frame'); d.id = 'boxMember'; d.dataset.cinePattern = 'general'; d.setAttribute('aria-labelledby', 'bmT');
+    const head = E('header', 'cine-dialog-header'), hd = E('div', 'cine-dialog-heading'), t = E('h2', 'cine-dialog-title', done && !R ? '에투알 회원이 되셨어요' : done ? '랑데부 회원이 되셨어요' : R ? '랑데부 회원 전용 공간' : '루프탑 입장 안내'); t.id = 'bmT'; hd.append(t, E('p', 'cine-dialog-description', done && !R ? '이제 에투알 회원 메뉴를 주문할 수 있어요.' : done ? '이제 살롱에 들어갈 수 있어요.' : R ? '세 가지 미션을 마치면 랑데부 회원이 돼요.' : '루프탑은 에투알 회원 전용 공간이에요.'));
+    const x = E('button', 'cine-icon-hit'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.innerHTML = '<span class="cine-icon-btn" data-style="plain" data-size="32" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; head.append(hd, x);
+    const body = E('div', 'cine-dialog-body'), { card, ul, entries, count } = coupon(R);
     ul.setAttribute('aria-label', count === entries.length ? '모든 미션 완료' : '미션 ' + count + ' / ' + entries.length + ' 완료');
     body.append(card);
     const foot = E('footer', 'cine-dialog-footer'), ok = E('button', 'cine-btn pri', done && R ? '살롱 들어가기' : '확인'); ok.type = 'button'; ok.dataset.size = 'xlarge'; ok.dataset.style = 'primary'; foot.append(ok); d.append(st, head, body, foot); document.body.append(d);
@@ -104,5 +109,6 @@ window.boxMember = (() => {
   /* 살롱 문: 회원이면 바로, 처음 다 모았으면 완성 창 → 들어가기, 아니면 쿠폰 창 */
   const salon = go => { if (window.boxFree || num('aic.rank') >= 1) return true; if (full()) { setN('aic.rank', 1); show('rdv', go); } else show('rdv'); return false; };
   /* 에투알: 여섯 가지를 다 채우면 한 번만 */ const etoile = () => { if (num('aic.rank') >= 2 || dlg || !rows().every(r => r[3] >= r[2])) return; setN('aic.rank', 2); show('etoile', () => {}); };
-  return { show, rows, salon, etoile, bought, entered, get open() { return !!dlg; } };
+  const cardFor = () => { const h = E('div'); h.id = 'boxMemberCard'; const st = E('style'); st.textContent = css; const r = num('aic.rank'), c = coupon(r < 1); h.append(st, c.card); return { el: h, rank: r, left: c.entries.length - c.count }; };
+  return { cardFor, show, rows, salon, etoile, bought, entered, get open() { return !!dlg; } };
 })();

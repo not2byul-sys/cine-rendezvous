@@ -776,3 +776,13 @@ body:has(dialog[open],#qa338v[data-cine-pattern],.qa134-bg[data-cine-pattern]) .
 /* 272(12/16 서인님): 상영 스크린(#cine) 재생/멈춤 버튼 — 마우스를 올릴 때 · 터치 후 3초(.cine-yt-ui)만 보임 */
 #cine.cine-yt-ui .cine-screen-pp:not([hidden]){display:inline-flex}
 @media(hover:hover){#cine:hover .cine-screen-pp:not([hidden]){display:inline-flex}}
+
+/* 12/26 수첩 첫 화면 */
+.cine-me{width:100%;max-width:400px;margin:0 auto;display:grid;gap:var(--spacing-16)}
+.cine-me__head{display:flex;align-items:center;gap:var(--spacing-16)}
+.cine-me__look{width:84px;height:112px;object-fit:contain;flex:none;border-radius:var(--ds-radius-semantic-card,14px);background:var(--modal-secondary)}
+.cine-me__text{display:grid;gap:var(--spacing-4);min-width:0;word-break:keep-all}
+.cine-me__name{font:var(--type-weight-medium) var(--type-size-18)/var(--type-line-height-29) var(--type-family-ui);color:var(--modal-ink)}
+.cine-me__rank{font-size:var(--type-size-13);color:var(--modal-ink)}
+.cine-me .cine-list-row__description{margin:0;color:var(--modal-muted)}
+.iv-list[data-kind=diary] .cine-tab{word-break:keep-all}

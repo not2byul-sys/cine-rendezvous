@@ -41,5 +41,5 @@
   const reveal = () => { D.documentElement.dataset.cinemaReady = '1'; if (el) setTimeout(() => { el.classList.add('cine-loaded'); setTimeout(() => el.remove(), 800); }, 350); };
   const enter = (n, seed, dressId) => { mk = mk1; if (look && had) return; try { if (dressId) localStorage.setItem('aic.look', dressId); else if (seed && seed !== n) localStorage.setItem('aic.look', 'auto~' + encodeURIComponent(seed)); localStorage.setItem('aic.nick', n); } catch (e) {} W.MYNAME = n; W.boxMeReady(); };
   const mk1 = mk; Promise.race([(async () => { while (!W.boxLoaded) await sleep(50); await W.boxLoaded; await quiet(); })(), sleep(25000)]).then(async () => { for (let i = 0; i < 100 && !(W.me && W.me.userData.displayName); i++) await sleep(100);
-    if (first) try { mk = function () { return swap(true, () => mk1.apply(this, arguments)); }; W.qa406Dice(RAND_FILMS[Math.random() * RAND_FILMS.length | 0], enter); } catch (e) { mk = mk1; console.error('첫 입장', e); } reveal(); });
+    if (first) try { mk = function () { return swap(true, () => mk1.apply(this, arguments)); }; raw(W.qa406Dice) /* 12/26 18:37 서인님 「첫 입장 캐릭터 조명」: 화면 출력도 게임 색 계산으로(하얗게 떠 보이던 것) */(RAND_FILMS[Math.random() * RAND_FILMS.length | 0], enter); } catch (e) { mk = mk1; console.error('첫 입장', e); } reveal(); });
 })();

@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="../ui545/legacy-inline/05-after-onboarding.css">
 <style>
   /* 12/24 13:25 서인님 「기존 이모지의 공통 사이즈를 1px씩 줄여줘」: 리액션 · 간식 목록과 이모지 말풍선 24 → 23, 글 속 이모지도 1px 작게 */
-  html body .cine-hud-emoji,html body .cine-speech.cine-speech--emoji{font-size:calc(var(--type-size-24) - 1px)} html body .cine-speech .cine-speech-emo{font-size:calc(.82em - 1px)}
+  html body .cine-hud-emoji,html body .cine-speech.cine-speech--emoji{font-size:calc(var(--type-size-24) - 1px)} /* 12/26 18:48 서인님: 이모지 · 간식은 말풍선 없이 그림만 */ html body .cine-speech.cine-speech--emoji{padding:0;min-width:0;min-height:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))} html body .cine-speech.cine-speech--emoji::before,html body .cine-speech.cine-speech--emoji::after{display:none} html body .cine-speech .cine-speech-emo{font-size:calc(.82em - 1px)}
   html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,sans-serif}
   canvas{touch-action:none}
   html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -60,7 +60,7 @@ window.qa340Run=(box,done)=>{const bar=box.querySelector('.b i'),n=box.querySele
 <script src="salon_v8.js"></script>
 <script src="member_modal.js"></script>
 <script src="raw_rooms.js"></script>
-<script src="char_light.js"></script><script src="light_set.js"></script>
+<script src="perf.js"></script><script src="char_light.js"></script><script src="light_set.js"></script>
 <script>
 /* 12/22 서인님 B안 — /box/ 새로 작성
    원본: world/rooms.json(방 · 문 구멍 · 계단 · 순간이동) · world/catalog.json(물건 종류 · 실제 치수) · world/placements.json(단일 배치 목록) · world/anchors.json(표시점)
@@ -1953,7 +1953,8 @@ if (EDIT) { const LOCK = /^(booth_ticket|entrance_main|window_|door_|rail|wreath
     window.__doorMoves = () => DOOR3.map((id, i) => Math.abs(at[i] - DOOR0[id]) > .001 ? `${id} x=${at[i]}` : '').filter(Boolean) }
   window.__edit = { get cur() { return cur }, set cur(i) { cur = i; mark() }, save, get ready() { return ready } } }
 
-(function loop() { requestAnimationFrame(loop); if (window.boxFreeze) { clk.getDelta(); if (window.boxRedraw) { window.boxRedraw = 0; R.render(S, C) } return } /* 경험 카드가 떠 있는 동안 정지(overlay.js) */ frame(Math.min(clk.getDelta(), .05)); RAW.tick(); lobbyShade(); srgbMaps(S); R.render(S, C) })();
+const PERF = window.__perf = boxPerf({ S, C, R, pos, srgb: srgbMaps }); /* perf.js */
+(function loop() { requestAnimationFrame(loop); if (window.boxFreeze) { clk.getDelta(); if (window.boxRedraw) { window.boxRedraw = 0; R.render(S, C) } return } /* 경험 카드가 떠 있는 동안 정지(overlay.js) */ frame(Math.min(clk.getDelta(), .05)); RAW.tick(); lobbyShade(); PERF.frame(); R.render(S, C) })();
 })().catch(e => { console.error(e) });
 </script>
 <!-- 게임의 버튼 줄 · 창 (게임 index.html 과 같은 순서) -->

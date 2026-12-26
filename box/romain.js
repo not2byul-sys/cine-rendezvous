@@ -17,14 +17,18 @@
     if (s === 'call') return ['연락은 해 보셨어요?', () => turn(SAY.call, 'accept')];
     if (s === 'accept') return ['동전을 찾아볼게요', () => { set('coin'); toast('새 미션 · 로맹의 동전 찾기', 3200); turn(SAY.hint, 'hint'); }];
     if (s === 'where') return been() ? ['책장 뒤로 내려가면 돼요', () => turn(SAY.go, 'end', () => set('told', { at: Date.now() }))] : ['제가 찾아볼게요', () => { set('seek'); toast('새 미션 · 씨네필 아지트 찾기', 3200); turn('고마워요. 찾으면 꼭 알려 주세요.', 'end'); }];
-    if (p === 'new') return ['극장엔 어떤 일로 오셨어요?', () => turn(SAY.why, 'call')];
+    if (p === 'new') return [s === 'job' ? '여자친구분은 아직 안 오셨어요?' : '극장엔 어떤 일로 오셨어요?', () => turn(SAY.why, 'call')];
     if (p === 'coin') return ['동전은 어디에 있을까요?', () => turn(SAY.hint, 'hint')];
     if (p === 'got') return ['동전 건네기', () => turn(SAY.thanks, 'end', () => { set('gave', { ses: Date.now() }); toast('로맹에게 동전을 건넸어요'); })];
     if (p === 'gave') return ['전화는 해 보셨어요?', () => turn(SAY.lost, 'where')];
     if (p === 'seek') return been() ? ['씨네필 아지트를 찾았어요', () => turn('정말요? 어디예요?', 'where')] : ['아지트가 어디라고 했죠?', () => turn('저도 몰라요. 극장 어딘가 숨어 있다고만 들었어요. 알프레도 할아버지가 잘 아신대요.', 'end')];
     if (p === 'told') return room() === 'club' ? null : ['아지트에는 안 가세요?', () => turn(SAY.wait, 'end')];
     return null; };
-  function menu() { const m = D.getElementById('actorMenu'); if (!m || !on()) return; m.querySelectorAll('[data-romain]').forEach(x => x.remove()); const q = choice(); if (!q) return; const x = D.createElement('button'), l = D.createElement('span'), t = D.createElement('span'); x.className = 'cine-npc-choice'; l.className = 'cine-choice-label'; t.className = 'cine-choice-text'; t.textContent = q[0]; x.type = 'button'; x.dataset.romain = '1'; x.dataset.role = 'standard'; x.setAttribute('role', 'menuitem'); l.append(t); x.append(l); x.addEventListener('click', e => { e.stopPropagation(); q[1](); }); m.prepend(x); }
+  function menu() { const m = D.getElementById('actorMenu'); if (!m || !on()) return; m.querySelectorAll('[data-romain]').forEach(x => x.remove()); const q = choice(), s_ = talk && talk.ses === ACTOR_SESSION ? talk.step : '';
+    /* 12/26 14:42 서인님 「대답을 듣고 나서 뭘 눌러야 할지 모르겠어」: 이야기가 이어지는 동안에는 이어 갈 한 줄과 「다음에 봐요」만 보이고, 미션 줄에는 표시를 붙임 */ const only = !!q && /^(job|call|accept|where)$/.test(s_) || s_ === 'wait'; m.querySelectorAll('button').forEach(b => { if (!b.dataset.romain) b.style.display = only && !/다음에 봐요/.test(b.textContent) ? 'none' : ''; }); if (!q) return; const x = D.createElement('button'), l = D.createElement('span'), t = D.createElement('span'); x.className = 'cine-npc-choice'; l.className = 'cine-choice-label'; t.className = 'cine-choice-text'; t.textContent = q[0]; { const k = D.createElement('span'); k.textContent = '미션'; k.style.cssText = 'display:inline-block;margin-right:8px;padding:0 7px;border-radius:99px;background:#f0e3c8;color:#4a1f28;font-size:11px;line-height:18px;vertical-align:1px'; t.prepend(k); } x.type = 'button'; x.dataset.romain = '1'; x.dataset.role = 'standard'; x.setAttribute('role', 'menuitem'); l.append(t); x.append(l); x.addEventListener('click', e => { e.stopPropagation(); q[1](); }); m.prepend(x); }
+
+  /* 하는 일을 물으면 「여자친구를 기다린다」고 하므로, 그 말에 이어 묻게 */
+  addEventListener('load', () => { const job = A.dlgJob; A.dlgJob = function () { const mine = on() && st() === 'new'; if (mine) { talk = { ses: ACTOR_SESSION, step: 'job' }; setTimeout(menu, 50); } return job.apply(this, arguments); }; });
 
   /* ── 초콜릿 자판기: 1960년대 프랑스의 작은 금속 자판기. 상표는 매점에서 파는 가상의 「리볼리」 ── */
   const AT = { x: 9.86, z: 7.2 };

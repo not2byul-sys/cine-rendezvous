@@ -45,7 +45,7 @@
 
   /* 12/25 05:19 서인님 「테이블을 터치하면 간식 유무와 상관없이 각설탕을 볼 수 있게 · 하나 손으로 집어먹기 · 먹으면 경험 카드」
      B = 간식 없이 설탕통만 가까이 보기, N = 집어 먹는 동작(간식을 올려 둔 동안에도 씀) */
-  let B_ = null, N = null, WANT = null; const DISC = ['D14', '각설탕 먹기', '카페 테이블', '각설탕을 집어 먹었을 때', '설탕통에서 각설탕 하나를 꺼내 먹었어요.'];
+  let B_ = null, N = null, WANT = null; const DISC = ['D14', '커피보다 먼저', '카페 테이블', '각설탕 한 알을 깨물던 순간', '옆자리에서 신문 한 장이 넘어갔다. 나는 그 소리에 맞춰 각설탕을 아작, 깨물었다.'];
   (function add() { const c = W.cineDiscover; if (!c) return setTimeout(add, 500); if (!c.DEF.some(d => d[0] === 'D14')) { c.DEF.push(DISC); c.total = c.DEF.length; } })();
   const bowlOf = t => { let q = null; (t.swap || t.m).traverse(o => { if (o.name === 'sugar') q = o; }); return q; };
   const bowlIn = (a, table) => { const bowl = bowlOf(table); if (!bowl || B_ || T) return false; const b = X(), p = parts(), t = spot(table, a), d = new THREE.Vector3(t.x - a.x, 0, t.z - a.z).normalize(), r = new THREE.Vector3(-d.z, 0, d.x), g = new THREE.Group(), b0 = bowl.getWorldPosition(new THREE.Vector3()); g.add(p.body, p.lid); g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); bowl.visible = false; b.S.add(g);
@@ -53,8 +53,10 @@
   const bowlOut = () => { if (B_ && !B_.out) { B_.out = now(); if (N) { N.g.parent && N.g.parent.remove(N.g); N = null; } hudUpd(); } };
   const nibble = () => { if (N || (T ? T.out || T.ani || T.phase !== 'ready' || !(T.sugar || T.bowl) : !B_ || B_.out)) return; const p = parts(), H = B_ || T; if (T && !T.sugar && !T.lent) { T.lent = 1; T.b0 = T.bowl.getWorldPosition(new THREE.Vector3()); p.body.position.copy(T.b0); T.open = 0; T.bowl.visible = false; T.g.add(p.body, p.lid); [p.body, p.lid].forEach(q => q.traverse(o => { o.userData.deco = true; })); W.boxBright && boxBright(T.g); }
     const g = new THREE.Group(), hand = utensil(false, false, true), cube = p.cube.clone(); hand.children.forEach(c => { c.position.y -= .096; c.position.z -= .008; }); hand.scale.setScalar(.8); const sl = hand.getObjectByName('sleeve'); if (sl) { sl.position.add(new THREE.Vector3(0, .3, 0).applyQuaternion(sl.quaternion)); sl.scale.y = 4.75; } /* 소매 끝이 화면 안에서 잘려 보이지 않게 길게 */ cube.visible = true; hand.traverse(o => { if (o.isMesh) o.visible = false; }); /* 손은 안 보임 */ g.add(hand, cube); g.traverse(o => { o.userData.deco = true; }); X().S.add(g); N = { g, hand, cube, H, t: now(), lid: H.open ? 0 : .6, o0: H.open ? 1 : 0 }; hudUpd(); };
-  const nibTick = n => { if (!N) return; const p = V, H = N.H, b = X(), u = n - N.t - N.lid, top = NA.copy(p.body.position).setY(p.body.position.y + .078), mouth = NB.copy(b.C.position).addScaledVector(H.d, .2).addScaledVector(H.r, .03).setY(b.C.position.y - .15), rest = NC.copy(top).addScaledVector(H.r, .34).addScaledVector(H.d, -.02).setY(top.y + .05); if (N.lid && u < 0) H.open = Math.max(H.open, ease((u + N.lid) / .55)); else if (N.lid) H.open = 1;
-    const h = N.hand; N.g.visible = u > -.1; if (u < .55) h.position.lerpVectors(rest, top, ease(u / .55)); else if (u < .8) h.position.copy(top).setY(top.y - .012 * Math.sin(Math.PI * (u - .55) / .25)); else if (u < 1.75) { const e = ease((u - .8) / .95); h.position.lerpVectors(top, mouth, e); h.position.y += Math.sin(e * Math.PI) * .03; } else if (u < 2.05) h.position.copy(mouth); else h.position.lerpVectors(mouth, rest, ease((u - 2.05) / .6));
+  const nibTick = n => { if (!N) return;
+    if(N.drag){N.H.open=1;N.g.visible=true;N.cube.visible=true;N.cube.position.copy(N.drag);return;}
+ const p = V, H = N.H, b = X(), u = n - N.t - N.lid, top = NA.copy(p.body.position).setY(p.body.position.y + .078), mouth = NB.copy(b.C.position).addScaledVector(H.d, .2).addScaledVector(H.r, .03).setY(b.C.position.y - .15), rest = NC.copy(top).addScaledVector(H.r, .34).addScaledVector(H.d, -.02).setY(top.y + .05); if (N.lid && u < 0) H.open = Math.max(H.open, ease((u + N.lid) / .55)); else if (N.lid) H.open = 1;
+    const h = N.hand; N.g.visible = u > -.1; if (u < .55) h.position.lerpVectors(rest, top, ease(u / .55)); else if (u < .8) h.position.copy(top).setY(top.y - .012 * Math.sin(Math.PI * (u - .55) / .25)); else if (u < 1.75) { const e = ease((u - .8) / .95); h.position.lerpVectors(N.from || top, mouth, e); h.position.y += Math.sin(e * Math.PI) * .03; } else if (u < 2.05) h.position.copy(mouth); else h.position.lerpVectors(mouth, rest, ease((u - 2.05) / .6));
     h.quaternion.setFromUnitVectors(UP, ND.copy(H.r).multiplyScalar(.82).addScaledVector(H.d, -.3).add(NE.set(0, .36, 0)).normalize()); N.cube.visible = u > .6 && u < 1.95; N.cube.position.copy(h.position); N.cube.quaternion.copy(h.quaternion);
     if (u > 1.95 && !N.ate) { N.ate = 1; try { if (!(W.boxSfx && boxSfx('sugar_bite'))) CinemaAudio.effect('punch_'); } catch (e) {} } if (u > 2.7) { N.g.parent && N.g.parent.remove(N.g); N = null; if (H === T && !T.sugar) T.shut = n; const z = zone(); hudUpd(); try { cineDiscover.award('D14', { place: { lobby: '1층 카페 테이블', balcony: '2층 카페 테이블', salon: '살롱 테이블' }[z] || '카페 테이블' }); } catch (e) { console.error(e); } } };
   const NA = new THREE.Vector3(), NB = new THREE.Vector3(), NC = new THREE.Vector3(), ND = new THREE.Vector3(), NE = new THREE.Vector3();
@@ -136,7 +138,69 @@
   const skip = () => { const n = now(); if (N) { if (n - N.t > .2) { N.t = n - 3 - N.lid; hudUpd(); } return true; } const a = T && T.ani; if (!a) return false; if (n - a.t > .15) { if (a.k === 'stir') T.ani.t = n - 2.8; else if (a.k === 'lid') { T.open = 1; T.ani = { k: 'cube', t: n - .8 }; } else T.ani.t = n - .8; hudUpd(); } return true; };
   const tap = rc => { if (B_) { if (!B_.out && !skip() && !rc.intersectObjects([V.body, V.lid], true).length) bowlOut(); return true; } if (!T) return false; if (T.out) return true; if (skip()) return true; if (T.play && T.sugar) { TIP = false; return true; } const jar = T.sugar || T.lent ? [V.body, V.lid] : T.bowl ? [T.bowl] : [], onJar = T.phase === 'ready' && !T.ani && jar.length && rc.intersectObjects(jar, true).length > 0; TIP = onJar && !TIP; if (onJar || T.play) return true; if (T.phase === 'ready' && rc.intersectObject(T.food, true).length) T.sugar ? A.boxStir() : A.boxTableEat(); return true; };
   /* 12/25 18:44 서인님 「각설탕을 터치하면 각설탕 위치에 액션 버튼(각설탕 먹기)」: 아래 액션 바에는 두지 않고 설탕통 바로 위에 띄움. 버튼 모양 = 공통 부품(HUD / Action) */
-  let TIP = false, tipEl = null; const tipP = new THREE.Vector3(); const tip = () => { if (!T && !B_) TIP = false; const on = !N && !(W.boxModal && boxModal()) && (B_ ? !B_.out && now() - B_.t0 > .3 : TIP && T && !T.out && T.phase === 'ready' && !T.ani);
+  const querySugar=new URLSearchParams(location.search);
+  const directSugar=querySugar.get('admin')==='1'&&querySugar.get('pov')==='sugar'&&querySugar.get('ux')==='play';
+  let hitSugar, grip, tasted=false;
+  function sugarPoint(){
+    if(!directSugar)return;
+    if(!B_||B_.out||W.boxModal?.()||N&&!N.drag){
+      if(hitSugar)hitSugar.hidden=true;
+      if(!B_){grip=null;tasted=false}
+      return;
+    }
+    const cam=X().C;
+    if(!hitSugar){
+      const style=document.createElement('style');
+      style.textContent=`
+#sugarReach{position:fixed;z-index:39;border:0;padding:0;background:transparent;border-radius:46%;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:grab;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+#sugarReach[hidden]{display:none!important}
+#sugarReach:before,#sugarReach:after{content:'';position:absolute;box-sizing:border-box;border:1.5px solid #fff5de;border-radius:50%;width:26px;height:26px;box-shadow:0 1px 6px #3b1c0980;transition:transform .22s}
+#sugarReach:before{background:radial-gradient(circle,#fff7de 0 4px,#39252c66 5px)}
+#sugarReach:after{animation:sugarRipple 1.85s ease-out infinite}
+@keyframes sugarRipple{from{transform:scale(.88);opacity:.95}to{transform:scale(2.35);opacity:0}}
+#sugarReach:is(:hover,:focus-visible):before{transform:scale(1.22)}
+#sugarReach span{position:absolute;bottom:calc(50% + 32px);padding:9px 17px;border-radius:24px;background:#201318e8;color:#fff3df;font:500 14px/20px var(--type-family-ui,sans-serif);white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none}
+#sugarReach:is(:hover,:focus-visible) span{opacity:1}
+#sugarReach:active{cursor:grabbing}
+#sugarReach.dragging{opacity:0}
+@media(prefers-reduced-motion:reduce){#sugarReach:after{animation:none}}`;
+      document.head.append(style);
+      const h=hitSugar=document.createElement('button');h.type='button';h.id='sugarReach';
+      h.innerHTML='<span>각설탕 먹기</span>';document.body.append(h);
+      for(const ev of ['mousedown','mouseup','touchstart','touchend','pointerdown','pointerup','pointermove','click'])h.addEventListener(ev,e=>e.stopPropagation());
+      h.onpointerdown=e=>{if(!e.isPrimary||e.button!==0||N)return;grip={id:e.pointerId,x:e.clientX,y:e.clientY};h.setPointerCapture(e.pointerId)};
+      h.onpointermove=e=>{
+        if(!grip||grip.id!==e.pointerId||!B_)return;
+        if(!N&&Math.hypot(e.clientX-grip.x,e.clientY-grip.y)>6){
+          nibble();if(!N)return;
+          N.drag=V.body.position.clone();N.drag.y+=.09;grip.depth=N.drag.clone().project(X().C).z;h.classList.add('dragging');
+        }
+        if(N?.drag)N.drag.set(e.clientX/innerWidth*2-1,1-2*e.clientY/innerHeight,grip.depth).unproject(X().C);
+      };
+      const end=(e,cancel)=>{
+        if(!grip||grip.id!==e.pointerId)return;
+        grip=null;h.classList.remove('dragging');
+        if(N?.drag){
+          if(cancel){N.g.parent?.remove(N.g);N=null;hudUpd();return}
+          N.from=N.drag;N.drag=null;N.t=now()-N.lid-.8;
+        }else if(!cancel&&!N)nibble();
+        if(N){h.hidden=true;tasted=true}
+      };
+      h.onpointerup=e=>end(e,false);h.onlostpointercapture=h.onpointercancel=e=>end(e,true);
+      h.onclick=e=>{if(!e.detail&&!N&&B_){nibble();tasted=true;h.hidden=true}};
+    }
+    if(N?.drag)return;
+    cam.updateMatrixWorld();
+    const pt=tipP.copy(V.body.position);pt.y+=.052;
+    const depth=Math.abs(pt.applyMatrix4(cam.matrixWorldInverse).z);
+    pt.applyMatrix4(cam.projectionMatrix);
+    const scale=innerHeight*cam.projectionMatrix.elements[5]/(2*Math.max(.01,depth));
+    hitSugar.hidden=false;
+    const title=tasted?'한 알 더 먹기':'각설탕 먹기';
+    if(hitSugar.firstChild.textContent!==title)hitSugar.firstChild.textContent=title;
+    Object.assign(hitSugar.style,{left:((1+pt.x)*innerWidth/2)+'px',top:((1-pt.y)*innerHeight/2)+'px',width:Math.max(60,.104*scale)+'px',height:Math.max(68,.136*scale)+'px'});
+  }
+  let TIP = false, tipEl = null; const tipP = new THREE.Vector3(); const tip = () => { sugarPoint(); if (!T && !B_) TIP = false; const on = !N && !(W.boxModal && boxModal()) && (B_ ? !B_.out && now() - B_.t0 > .3 : TIP && T && !T.out && T.phase === 'ready' && !T.ani);
     if (!on) { if (tipEl) tipEl.hidden = true; return; } if (!tipEl) { tipEl = document.createElement('button'); tipEl.type = 'button'; tipEl.id = 'bxSugarTip'; tipEl.className = 'cine-hud-action'; tipEl.dataset.style = 'liquid'; tipEl.dataset.size = 'medium'; tipEl.textContent = '각설탕 먹기'; tipEl.style.cssText = 'position:fixed;left:0;top:0;z-index:38;margin:0'; tipEl.addEventListener('click', e => { e.stopPropagation(); TIP = false; T && T.play && T.play.jar() ? T.play.sugarIn() : nibble(); }); document.body.appendChild(tipEl); }
     { const tx = T && T.play && T.play.jar() ? T.play.coffee ? '커피에 넣기' : '음료에 넣기' : '각설탕 먹기'; /* 12/25 20:12 서인님: 설탕을 타는 음료면 넣기, 아니면 먹기 */ if (tipEl.textContent !== tx) tipEl.textContent = tx; }
     tipEl.hidden = false; const b = X(); if (T && !T.sugar && !T.lent) T.bowl.getWorldPosition(tipP); else tipP.copy(V.body.position); tipP.y += .125; b.C.updateMatrixWorld(); tipP.project(b.C); const w = tipEl.offsetWidth, h = tipEl.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, (tipP.x + 1) / 2 * innerWidth - w / 2)), y = Math.max(8, (1 - tipP.y) / 2 * innerHeight - h); tipEl.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; };

@@ -131,7 +131,7 @@
  </style><div class="pxTop"><button class="pxPane pxPlace" aria-expanded="false"></button><div class="pxPane"><button class="pxCompare">기존 UI</button><button class="pxReset" aria-label="다시 시작"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3l3 3-3 3M15 6h-3a8 8 0 1 0 7.4 5"/></svg></button></div><nav class="pxMenu pxPane" hidden></nav></div><div class="pxBottom"><div class="pxHint" role="status"></div><div class="pxDock" hidden></div></div>`;
  const vignette=document.createElement('div');
  vignette.id='pxVignette';vignette.setAttribute('aria-hidden','true');
- document.body.append(vignette,root);
+ document.body.append(vignette,root);if(id==='sugar')root.querySelector('.pxTop').hidden=true;
  const el=k=>root.querySelector('.px'+k),menu=el('Menu'),place=el('Place'),dock=el('Dock'),hint=el('Hint'),bottom=el('Bottom');
  let compare=false,last='',ate=false;
  const toggle=v=>{menu.hidden=!v;place.setAttribute('aria-expanded',String(v))};
@@ -156,9 +156,9 @@
  const items=[];let msg='';
  {
  const tip=document.getElementById('bxSugarTip');
- if(bowl&&!bowl.nib&&tip&&!tip.hidden)items.push(['sugar',ate?'한 알 더 먹기':'각설탕 먹기']);
+ 
  window.boxCtx((k,t)=>{if(/^(desk|pov|boxNib|boxSkip)/.test(k))items.push([k,t])});
- if(bowl)msg=bowl.nib||ate||!tip||tip.hidden?'':'각설탕을 한 알 집어 드세요';
+ if(bowl)msg=bowl.nib||ate||!tip||tip.hidden?'':'설탕통을 누르거나 각설탕을 아래로 끌어 보세요';
  if(id==='desk'){const h=document.getElementById('bxDeskTell');if(h&&h.style.display!=='none')msg=h.textContent;}
  if(id==='window')msg=items.some(([k])=>k==='povWipe')?(p.wrote?'':'김이 서린 유리창에 손끝으로 그려 보세요'):'유리창에 입김을 불어 보세요';
  }

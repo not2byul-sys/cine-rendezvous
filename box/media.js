@@ -19,7 +19,9 @@ window.boxMedia = (() => {
         t.encoding = a ? a.encoding : THREE.sRGBEncoding; t.anisotropy = a ? a.anisotropy : 4; t.flipY = a ? a.flipY : true; t.repeat.set(Math.min(1, k / r), Math.min(1, r / k)); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2); t.needsUpdate = true; m.material.map = t; if ('emissiveMap' in m.material && (q.old.em || !a)) m.material.emissiveMap = t; m.material.needsUpdate = true; m.visible = true; ok(true); }; im.onerror = () => no(Error('그림을 읽지 못했어요')); im.src = src; }); };
   const back = id => { const q = PIC.get(id); if (q && q.old) { q.mesh.material.map = q.old.map; if ('emissiveMap' in q.mesh.material) q.mesh.material.emissiveMap = q.old.em; q.mesh.material.needsUpdate = true; q.mesh.visible = q.old.vis; } };
   const pic = (id, mesh, src) => { PIC.set(id, { mesh, src }); if (MAP.images[id]) put(id, MAP.images[id]).catch(e => console.warn('media', id, e)); };
-  const ready = fetch('media_map.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { Object.assign(MAP.images, j.images); Object.assign(MAP.sounds, j.sounds); PIC.forEach((q, id) => { if (MAP.images[id]) put(id, MAP.images[id]).catch(() => {}); }); }).catch(() => {});
+  /* 관리자에서 비밀번호로 바로 적용한 파일(functions/api/media.js)이 있으면 그것을 먼저 씀 */
+  const read = (u, o) => fetch(u, o).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const ready = Promise.all([read('media_map.json', { cache: 'no-cache' }), read('/api/media', { cache: 'no-store' })]).then(L => { L.forEach(j => { Object.assign(MAP.images, j.images); Object.assign(MAP.sounds, j.sounds); }); PIC.forEach((q, id) => { if (MAP.images[id]) put(id, MAP.images[id]).catch(() => {}); }); }).catch(() => {});
   /* 첫 누르기 뒤에 소리 파일을 미리 받아 둠(처음 낼 때 늦지 않게). 음반은 틀 때 받음 */
   addEventListener('pointerdown', () => ready.then(() => Object.keys(MAP.sounds).forEach(id => { if (!/^lp_/.test(id)) fetchSnd(id); })), { once: true, passive: true });
   /* 공중전화는 전화기 코드가 알리는 때에 맞춤(phone_booth.js) */

@@ -17,11 +17,11 @@ showActorMenu=function(target){const r=sm.apply(this,arguments);try{const g=wind
 CHARINFO[NM]='마리예요. 빨간 목도리는 제 표시 같은 거예요. 제일 좋아하는 영화는 「남과 여」. 2년 전 이 극장 매표소 줄에서 누군가를 처음 만났죠.';
 LOOK[NM]={skin:SK.lt,hair:0x5a3424,hs:'wavy',coat:0x9a7a5a,open:0,scarf:0xb8202a,skirt:0x3a2a2a,legs:0x2a2624,shoe:0x2a1c18,ear:1};}
 (function(){
-const LINES=['「네 멋대로 해라」 점프컷 알지? 그거 원래 상영 시간 줄이려다 나온 거야. 다들 몰라.','롱테이크 하나 제대로 못 찍으면 감독이라고 부르면 안 되지. 내 기준엔 그래.','흑백이 진짜 영화야. 컬러는… 뭐, 대중용이지.','「400번의 구타」 마지막 정지 화면, 그거 보고 울었다는 사람 다 거짓말이야. 난 안 울었거든.','누벨바그? 난 유행 타기 전부터 좋아했어.','자막으로 보면 반은 놓치는 거야. 난 프랑스어로… 거의 알아들어.','여기 스크린에 뭐 틀지는 사실 내가 다 골라. 마리한텐 비밀이고.','히치콕이 왜 카메오로 나오는지 알아? …알면 너도 이제 반은 고참이다.'];
+const LINES=['「네 멋대로 해라」 점프컷 아시죠? 그거 원래 상영 시간 줄이려다 나온 거예요. 다들 몰라요.','롱테이크 하나 제대로 못 찍으면 감독이라고 부르면 안 되죠. 제 기준엔 그래요.','흑백이 진짜 영화예요. 컬러는… 뭐, 대중용이죠.','「400번의 구타」 마지막 정지 화면, 그거 보고 울었다는 사람 다 거짓말이에요. 전 안 울었거든요.','누벨바그요? 전 유행 타기 전부터 좋아했어요.','자막으로 보면 반은 놓치는 거예요. 전 프랑스어로… 거의 알아들어요.','여기 스크린에 뭐 틀지는 사실 제가 다 골라요. 마리한텐 비밀이고요.','히치콕이 왜 카메오로 나오는지 알아요? …알면 이제 반은 고참이에요.'];
 window.CineSnob={line:()=>LINES[Math.random()*LINES.length|0]};
 })();
 {const NM='바스티앙';
-CHARINFO[NM]='바스티앙. 이 아지트 고참이야. 고다르는 다 봤고, 트뤼포는 대사까지 외워. …물론 전부 본 건 아니지만.';
+CHARINFO[NM]='바스티앙이에요. 이 아지트 고참이죠. 고다르는 다 봤고, 트뤼포는 대사까지 외워요. …물론 전부 본 건 아니지만요.';
 LOOK[NM]={skin:SK.lt,hair:0x2e201c,coat:0x24222a,pants:0x2c2a30,hat:'beret',hatc:0x1c1a1e,shoe:0x1a1410,ear:1};}
 /* 222(12/15 서인님 B안): 먹는 중 가방 상세보기에서 다른 간식 「먹기」 → 확인 창 없이 바로 바꾸고, 먹던 간식은 남은 양 그대로 가방에. 223(12/15 17:09): 안내 = 독바 윗선에 걸친 꼬리 없는 작은 칩 「가방에 넣었어요!」(그만 먹기와 독바 사이) */
 (function(){
@@ -315,12 +315,12 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
  const step=(g,s,film)=>{const d=D(g);d.step=s;d.film=film?1:0};
  Object.assign(A,{
   dlgGreet:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,n=u.displayName,st=stage(n),ses=ACTOR_SESSION;u.qaMorePending=true;lock('dlgGreet');
-   const mine=st==='first'?pick(['안녕하세요, 처음 뵙네요.','안녕하세요! 여기 자주 오세요?','안녕하세요, 오늘 처음 인사드려요.']):st==='known'?pick(['안녕하세요, 또 뵙네요. 잘 지내셨어요?','오늘도 오셨네요, 반가워요.','또 만났네요! 요즘 어떻게 지내세요?']):pick(['안녕! 잘 지냈어?','반가워! 오늘도 왔구나.','보고 싶었어!']);
+   const mine=st==='first'?pick(['안녕하세요, 처음 뵙네요.','안녕하세요! 여기 자주 오세요?','안녕하세요, 오늘 처음 인사드려요.']):st==='known'?pick(['안녕하세요, 또 뵙네요. 잘 지내셨어요?','오늘도 오셨네요, 반가워요.','또 만났네요! 요즘 어떻게 지내세요?']):pick(['안녕하세요! 잘 지냈어요?','반가워요! 오늘도 오셨네요.','보고 싶었어요!']);
    sayB(me,mine,2.8);
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);u.qaGreeted=1;
     const L=J('aic.greeted',[]);if(!L.includes(n)){L.push(n);W('aic.greeted',L)}const M=J('aic.metday',{});if(!M[n]&&st==='first'){(window.cineMetNow=window.cineMetNow||{})[n]=ACTOR_SESSION;M[n]=today();W('aic.metday',M)}const G=J('aic.greetday',{});G[n]=today();W('aic.greetday',G);
     const my=(me.userData.displayName||'').trim();
-    const reply=st==='first'?pick(['안녕하세요! 반가워요.','반가워요! 어서 와요.','안녕하세요, 좋은 하루예요.']):st==='known'?pick(['어머, 또 만났네요! 잘 지냈어요.','반가워요! 오늘도 극장에 오셨군요.','네, 덕분에요. 다시 보니 좋네요.']):pick([(my?my+', ':'')+'왔구나! 보고 싶었어.',(my?my+'! ':'')+'오늘은 무슨 영화 볼 거야?',(my?my+', ':'')+'반가워! 오늘 하루는 어땠어?']);
+    const reply=st==='first'?pick(['안녕하세요! 반가워요.','반가워요! 어서 와요.','안녕하세요, 좋은 하루예요.']):st==='known'?pick(['어머, 또 만났네요! 잘 지냈어요.','반가워요! 오늘도 극장에 오셨군요.','네, 덕분에요. 다시 보니 좋네요.']):pick([(my?my+', ':'')+'오셨네요! 보고 싶었어요.',(my?my+'! ':'')+'오늘은 무슨 영화 볼 거예요?',(my?my+', ':'')+'반가워요! 오늘 하루는 어땠어요?']);
     sayB(g,reply,2.8);try{u.hop=.4}catch(e){}step(g,2);
     if(st==='first'){setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}try{npcCard(g,n)}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2600)/* 처음 만남: 인사 뒤 자기소개 */}
     else setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},2000)},
@@ -333,7 +333,7 @@ try{const oa=askTrash;askTrash=function(){if(!J().some(x=>x.id==='D13')){let pl=
    try{const dx=g.position.x-me.position.x,dz=g.position.z-me.position.z,dd=Math.hypot(dx,dz);if(dd>1.5&&!me.userData.seat&&!u.remote){const k=(dd-1.2)/dd,tx=me.position.x+dx*k,tz=me.position.z+dz*k;if(zoneOf(tx,tz,me.userData.lvl||0)===curZone(me)&&!(typeof blocked==='function'&&blocked(tx,tz,me.userData.lvl||0)))walkTo(me,tx,tz,curZone(me),{after:()=>{me.rotation.y=Math.atan2(g.position.x-me.position.x,g.position.z-me.position.z)}})}}catch(e){}/* 12/13: 대화하기 = 조금 더 가까이 */
    sayB(me,pick(['이야기 나눠도 될까요?','어떤 분인지 궁금해요.','여기엔 어떻게 오셨어요?','요즘 어떻게 지내세요?']),2.4);u.qaMorePending=true;u.qaTalkedSes=ACTOR_SESSION;step(g,3);qa421Tell(g,'',1500)},
   dlgMore:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;step(g,4);g.userData.qaTalkedSes=ACTOR_SESSION;try{A.actorChat()}catch(e){}/* 이후 대화 = 기존 「더 들려주세요」 로직 */},
-  dlgSecret:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION,n=u.displayName;u.qaMorePending=true;lock('dlgSecret');sayB(me,'우리끼리만 아는 비밀 이야기 있어?',2.4);step(g,4);
+  dlgSecret:()=>{const g=T();if(!g||!me||g.userData.qaMorePending)return;const u=g.userData,ses=ACTOR_SESSION,n=u.displayName;u.qaMorePending=true;lock('dlgSecret');sayB(me,'우리끼리만 아는 비밀 이야기 있어요?',2.4);step(g,4);
    setTimeout(()=>{if(T()!==g||ACTOR_SESSION!==ses||!g.visible){u.qaMorePending=false;return}face(g);const P=(typeof RUMORS!=='undefined'?RUMORS:[]),i=(u.secretI=((u.secretI==null?(Math.random()*P.length|0):u.secretI+1))%Math.max(1,P.length)),t=P.length?'너한테만 말하는 건데… '+P[i]:'';
     if(t){sayB(g,t,Math.max(6,Math.min(14,t.length/8)));}
     try{window.QA50AFF&&QA50AFF.add(g,'talk')}catch(e){}setTimeout(()=>{u.qaMorePending=false;re(g)},1200)},1500)},

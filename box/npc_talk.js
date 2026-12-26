@@ -90,21 +90,21 @@
     timer = setInterval(() => { if (!t0) { if (!(im.complete && im.naturalWidth) && performance.now() - born < 4000) return; t0 = performance.now(); } /* 사진이 뜬 순간부터 셈(늦어도 4초) */ const left = Math.max(0, LIMIT - (performance.now() - t0) / 1000); paint(left); if (!left) { stop(); done(); } }, 60); };
   const talk = (t, s) => { try { if (W.BUFF) sayB(BUFF, t, s || 5); } catch (e) {} };
   const show = r => { const q = r.list[r.i], root = r.root, im = root.querySelector('.cine-pov-quiz__image'), ask = root.querySelectorAll('.cine-pov-quiz__question p'); r.open = true; r.c = mix(q.slice(2)); r.ok = r.c.indexOf(q[2]);
-    im.src = q.src; ask[0].textContent = r.i ? `${r.i + 1}번째 문제일세.` : `${NUM(r.list.length)} 문제 중 ${need(r)}개를 맞히면 초대장을 주지.`; ask[1].textContent = '어느 영화의 한 장면일까?'; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
+    im.src = q.src; ask[0].textContent = r.i ? `${r.i + 1}번째 문제예요.` : `${NUM(r.list.length)} 문제 중 ${need(r)}개를 맞히면 초대장을 드릴게요.`; ask[1].textContent = '어느 영화의 한 장면일까?'; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
     root.querySelectorAll('.cine-choice-row').forEach((b, k) => { b.disabled = false; b.classList.remove('ok', 'no'); delete b.dataset.state; b.querySelector('.cine-choice-row__label').textContent = r.c[k]; }); if (r.list[r.i + 1]) new Image().src = r.list[r.i + 1].src; watch(r.el, im, () => answer(r, -1)); };
   const answer = (r, k) => { if (run !== r || !r.open) return; r.open = false; stop(); const good = k === r.ok, q = r.list[r.i], ask = r.root.querySelectorAll('.cine-pov-quiz__question p'); good ? r.hit++ : r.miss++;
     r.root.querySelectorAll('.cine-choice-row').forEach((b, j) => { b.disabled = true; if (j === r.ok) { b.classList.add('ok'); b.dataset.state = 'correct'; } else if (j === k) { b.classList.add('no'); b.dataset.state = 'wrong'; } });
-    ask[0].textContent = good ? '허허, 맞았네!' : k < 0 ? '시간이 다 됐구먼.' : '아깝구먼, 틀렸네.'; ask[1].textContent = good ? `「${q[2]}」` : `정답은 「${q[2]}」일세.`; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
+    ask[0].textContent = good ? '허허, 맞았어요!' : k < 0 ? '시간이 다 됐네요.' : '아깝네요, 틀렸어요.'; ask[1].textContent = good ? `「${q[2]}」` : `정답은 「${q[2]}」예요.`; r.step.innerHTML = `${r.i + 1} / ${r.list.length} <i>맞힘 ${r.hit}</i>`;
     setTimeout(() => { if (run !== r) return; if (r.miss > r.list.length - need(r)) return finish(r, false); if (++r.i < r.list.length) show(r); else finish(r, true); }, good ? 1000 : 2400); };
-  const finish = (r, pass) => { run = null; stop(); store.set('aic.quiz', dayKey()); P.close(); if (pass) { talk(`허허, ${r.hit}개나 맞히다니! 자네를 우리 클럽에 초대하지`, 6); openPanel('invite'); return; }
-    const c = E('p', '', `${r.hit}개 맞혔구먼. ${r.list.length}개 중 ${need(r)}개는 맞혀야 한다네. 영화를 좀 더 보고 다시 오게나.`); c.style.cssText = 'margin:0;text-align:center;width:100%;word-break:keep-all';
+  const finish = (r, pass) => { run = null; stop(); store.set('aic.quiz', dayKey()); P.close(); if (pass) { talk(`허허, ${r.hit}개나 맞히다니! 우리 클럽에 초대할게요`, 6); openPanel('invite'); return; }
+    const c = E('p', '', `${r.hit}개 맞혔어요. ${r.list.length}개 중 ${need(r)}개는 맞혀야 해요. 영화를 좀 더 보고 다시 오세요.`); c.style.cssText = 'margin:0;text-align:center;width:100%;word-break:keep-all';
     UI545.modal.open({ title: '알프레도 할아버지', content: c, notice: true, align: 'center', buttons: [{ label: '확인', primary: true, cancel: true, onClick: () => {} }] }); };
   const quiz0 = PANELS.quiz; PANELS.quiz = function () { if (W.QSRC === 'vend') return quiz0.apply(this, arguments); /* 자판기 쪽지 퀴즈는 그대로 */ W.QSRC = null; closePanel();
     const list = ['low', 'medium', 'high'].flatMap(l => mix(FILMS.filter(q => q[0] === l))).map(q => { const c = q.slice(); c.src = `${DIR}${q[1]}_0${Math.random() < .5 ? 1 : 2}.jpg`; return c; });
     const root = P.open({ key: 'quiz', title: '알프레도', src: list[0].src, alt: '영화의 한 장면', lines: ['-', '-'], choices: [0, 1, 2, 3].map(() => ({ text: '', act: 'quizans' })), onClose: () => { if (run === r) { run = null; stop(); } } });
     const ph = root.querySelector('.cine-pov-quiz__photo'), el = E('div', 'bx-watch'), step = E('div', 'bx-step'); root.style.setProperty('--bx-face', '50%'); el.setAttribute('role', 'timer'); el.setAttribute('aria-label', '한 문제에 10초'); root.querySelector('.cine-pov-quiz__question').setAttribute('aria-live', 'polite');
     el.innerHTML = `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fff"/><circle cx="28" cy="28" r="${R}" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/><circle class="arc" cx="28" cy="28" r="${R}" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${LEN}" transform="rotate(-90 28 28)"/></svg><b></b>`; ph.append(step, el);
-    const r = run = { list, i: 0, hit: 0, miss: 0, root, el, step }; talk('한 문제에 10초씩일세'); show(r); };
+    const r = run = { list, i: 0, hit: 0, miss: 0, root, el, step }; talk('한 문제에 10초씩이에요'); show(r); };
   const ans0 = A.quizans; A.quizans = d => run ? answer(run, +d.i) : ans0(d);
 
   /* ③ 인물 대화 창: { name, photo, face, lines, choices:[[글, 할 일]], onSkip(닫기 · Esc) } → 닫는 함수 */

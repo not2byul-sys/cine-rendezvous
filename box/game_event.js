@@ -84,7 +84,7 @@
     if (it && TAPK[it.p.kind]) { TAPK[it.p.kind](it); return true }
     const a = !it && o.userData && o.userData.act; if (a && a.pt && typeof a.fn === 'function' && o !== W.__treeHit) { W.boxGo(a.pt.x, a.pt.z, a.fn); return true } return false };
   W.boxHot = (o, it, pt) => { if (it && (it.p.kind === 'tree_xmas' || TAPK[it.p.kind])) return true; if (o === W.__treeHit || o.userData && o.userData.act) return true; for (let x = o.parent; x; x = x.parent) if (B().ITEMS.some(i => i.m === x && (TAPK[i.p.kind] || i.p.kind === 'tree_xmas'))) return true; return !!(it && (/^table_(cafe|pouf|club)$/.test(it.p.kind) || it.p.kind === 'table_coffee' && it.p.room === 'lobby')); };
-  { const mark = () => { const b = B(); if (!b || !b.ITEMS.length) return setTimeout(mark, 500); b.ITEMS.forEach(i => { if (TAPK[i.p.kind] || i.p.kind === 'tree_xmas') i.m.userData.hit = true }) }; mark(); }
+  { const mark = () => { const b = B(); if (!b || !b.ITEMS.length) return setTimeout(mark, 500); b.ITEMS.forEach(i => { if (TAPK[i.p.kind]) i.m.userData.hit = true; if (i.p.kind === 'tree_xmas') { /* 12/27 06:21 서인님 「매표소를 눌렀는데 트리 점등」: 트리 상자(2.4×3.9×2.3m)가 뒤의 매표소를 가려서, 누르는 영역을 트리 모양(원뿔)으로 줄임 */ i.m.userData.hit = false; i.m.updateMatrixWorld(true); const c = new THREE.Mesh(new THREE.ConeGeometry(1, 3.4, 12), b.clearBox()), w = new THREE.Vector3(i.m.position.x, 1.85, i.m.position.z); c.position.copy(i.m.worldToLocal(w)); c.userData.hit = true; c.name = 'tree-tap'; i.m.add(c); } }) }; mark(); }
   /* D01: 정문이 열리는 순간(게임 entryDoorPlay 호출 자리) */
   W.entryDoorPlay = W.entryDoorPlay || (() => {});
   /* 바닥 타로카드 자리는 게임과 따로 저장(게임 좌표로 정한 자리가 회색 공간 가구 속에 들어가지 않게) */

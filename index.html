@@ -3796,8 +3796,8 @@ Object.assign(A,{
 /* 아지트 연속 상영: 입장 시 현재 시간에 맞춘 영상 루프. 로비에서는 디코딩을 쉬고 재입장 때 시간을 맞춘다. */
 /* 최종 실사 필름 진열장: 실제 등록된 13개 파일과 1:1 연결 */
 const FILMTITLES=["상영영화 0", "상영영화 1", "상영영화 2", "상영영화 3", "상영영화 4", "상영영화 5", "상영영화 6", "상영영화 7", "상영영화 8", "상영영화 9", "상영영화 10", "상영영화 11", "상영영화 12"];
-const CLUBFILMS=[{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA1.mp4","title":"상영영화 0"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA0.mp4","title":"상영영화 1"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA2.mp4","title":"상영영화 2"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA3.mp4","title":"상영영화 3"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA4.mp4","title":"상영영화 4"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA5.mp4","title":"상영영화 5"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA6.mp4","title":"상영영화 6"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA7.mp4","title":"상영영화 7"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA8.mp4","title":"상영영화 8"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA9.mp4","title":"상영영화 9"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA10.mp4","title":"상영영화 10"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA11.mp4","title":"상영영화 11"},{"src":"media/%E1%84%89%E1%85%A1%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%8B%E1%85%A7%E1%86%BC%E1%84%92%E1%85%AA12.mp4","title":"상영영화 12"}];let CLUBPICK=null;
-const CLUBFILMS_DEF=CLUBFILMS.map(f=>({...f}));/* QA158: 관리자에서 저장한 아지트 영화 목록 */{const o=store.get('aic.clubFilms');if(Array.isArray(o)&&o.length)CLUBFILMS.splice(0,CLUBFILMS.length,...o.filter(f=>f&&typeof f.src==='string'&&f.src).slice(0,20).map(f=>({src:f.src,title:String(f.title||'필름').slice(0,40)})))}
+const CLUBFILMS=[{"src":"media/club_voyage_dans_la_lune_1902.mp4","title":"달나라 여행","orig":"Le Voyage dans la Lune","meta":"1902 · 조르주 멜리에스 · 12분 52초","lines":["달의 눈에 박힌 로켓으로 유명한 최초의 SF 영화.","연극 무대 마술을 영화의 상상력으로 옮겨 놓은 걸작입니다."]},{"src":"media/club_arrivee_train_1895.mp4","title":"열차의 도착","orig":"L'Arrivée d'un train en gare de La Ciotat","meta":"1895 · 뤼미에르 형제 · 53초","lines":["영화사의 첫 신화가 된 50초. 플랫폼으로 달려오는 기차를 보고","관객이 깜짝 놀라 몸을 피했다는 일화로 유명합니다."]},{"src":"media/club_retour_a_la_raison_1923.mp4","title":"레투르 아 라 레종 (이성으로의 회귀)","orig":"Le Retour à la Raison","meta":"1923 · 만 레이 · 2분 33초","lines":["카메라 없이 필름 위에 못과 소금을 얹어 빛으로 찍은","파리 다다이즘의 전설. 전위 영화의 출발점입니다."]}];let CLUBPICK=null;
+const CLUBFILMS_DEF=CLUBFILMS.map(f=>({...f}));/* QA158: 관리자에서 저장한 아지트 영화 목록 */{const o=store.get('aic.clubFilms');if(Array.isArray(o)&&o.length&&!(o.length===13&&o.every(f=>f&&/^상영영화 \d+$/.test(String(f.title||'')))))CLUBFILMS.splice(0,CLUBFILMS.length,...o.filter(f=>f&&typeof f.src==='string'&&f.src).slice(0,20).map(f=>({src:f.src,title:String(f.title||'필름').slice(0,40)})))}
 let CLUBSTOP=false,FILMPOOL=null;
 /* ===== 영화 월드컵(16강) + 클럽 회원 랭킹 보드 ===== */
 const WCF=[['화양연화','2000 · 왕가위'],['중경삼림','1994 · 왕가위'],['시네마 천국','1988 · 주세페 토르나토레'],['대부','1972 · 프랜시스 포드 코폴라'],['아멜리에','2001 · 장피에르 주네'],['남과 여','1966 · 클로드 를루슈'],['카사블랑카','1942 · 마이클 커티즈'],['로마의 휴일','1953 · 윌리엄 와일러'],['이터널 선샤인','2004 · 미셸 공드리'],['비포 선라이즈','1995 · 리처드 링클레이터'],['택시 드라이버','1976 · 마틴 스코세이지'],['라라랜드','2016 · 데이미언 셔젤'],['쉘부르의 우산','1964 · 자크 드미']/* QA405: 애니메이션 대신 — 16강 자리·순서 유지 */,['쇼생크 탈출','1994 · 프랭크 다라본트'],['현기증','1958 · 앨프리드 히치콕'],['400번의 구타','1959 · 프랑수아 트뤼포']];
@@ -3889,7 +3889,7 @@ async function clubPick(i){
   if(YTL)ytLayer(false);
   clubVid(true);hudUpd();toast('「'+f.title+'」부터 연속 상영을 시작해요');
  }
- /* 아지트 상영: media/상영영화0.mp4 ~ 상영영화12.mp4 를 번호 순서대로 반복 재생 */const CLUBLIST=CLUBFILMS.map(f=>f.src);let CLUBI=0;const CLUB_DEF=CLUBLIST[0];let CLUBQUEUE=CLUBLIST.slice();
+ /* 아지트 상영(12/26): 달나라 여행 → 열차의 도착 → 레투르 아 라 레종 (media/club_*.mp4) 순서로 반복 재생 */const CLUBLIST=CLUBFILMS.map(f=>f.src);let CLUBI=0;const CLUB_DEF=CLUBLIST[0];let CLUBQUEUE=CLUBLIST.slice();
 if(store.get('aic.clubfilmRevision')!==6){store.set('aic.clubfilm',null);store.set('aic.clubfilmRevision',6)}
 function clubUrl(){return CLUBQUEUE[CLUBI%CLUBQUEUE.length]||CLUB_DEF}
 function clubDisplayUrl(){const value=clubUrl();return value.startsWith('data:')?'':value}
@@ -3925,12 +3925,16 @@ function clubVid(active=false){
    CLV.addEventListener('loadeddata',()=>{errorSkips=0});
    CLV.addEventListener('ended',()=>{
     CLUBI=(CLUBI+1)%CLUBQUEUE.length;
-    /* 12/22 04:48 서인님: 영상 사이마다 「Outtake #1」「Outtake #2」… 자막 화면을 잠깐 보여 주고 다음 장면으로 */
+    /* 12/26 서인님: 영상 사이 「Outtake #n」 대신 — 다음 영화의 한글 제목 · 원제 · 연도·감독 · 2줄 소개 카드 */
     const go=()=>{CLVSRC=clubUrl();CLV.src=CLVSRC;CLV.load();const r=CLV.play();if(r&&r.catch)r.catch(()=>{})};
-    try{window.__outN=(window.__outN||0)+1;const N=window.__outN,cv=document.createElement('canvas');cv.width=1280;cv.height=720;const x=cv.getContext('2d');x.fillStyle='#0b0908';x.fillRect(0,0,1280,720);for(let i=0;i<2600;i++){const v=40+Math.random()*60|0;x.fillStyle=`rgba(${v},${v},${v},.12)`;x.fillRect(Math.random()*1280,Math.random()*720,2,2)}
-     x.textAlign='center';x.textBaseline='middle';x.fillStyle='#efe3c8';x.font='italic 400 112px "Libre Bodoni","Playfair Display",Georgia,serif';x.fillText('Outtake #'+N,640,340);x.fillStyle='rgba(239,227,200,.55)';x.font='500 28px "Jost","Helvetica Neue",Arial,sans-serif';try{x.letterSpacing='8px'}catch(e){}x.fillText('CINE CLUB',640,450);
+    try{const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const x=cv.getContext('2d');x.fillStyle='#0b0908';x.fillRect(0,0,1280,720);for(let i=0;i<2600;i++){const v=40+Math.random()*60|0;x.fillStyle=`rgba(${v},${v},${v},.12)`;x.fillRect(Math.random()*1280,Math.random()*720,2,2)}
+     x.textAlign='center';x.textBaseline='middle';const KR='"Libre Baskerville","Noto Serif KR","AppleMyungjo","Apple SD Gothic Neo","Malgun Gothic",serif',EN='"Libre Baskerville","Libre Bodoni",Georgia,serif',SS='"Libre Baskerville","Noto Sans KR","Jost","Apple SD Gothic Neo","Malgun Gothic",sans-serif',fit=(s,w,sz,fam,max)=>{let z=sz;x.font=w+' '+z+'px '+fam;while(z>16&&x.measureText(s).width>max){z-=2;x.font=w+' '+z+'px '+fam}return z},cd=CLUBFILMS[CLUBI%CLUBFILMS.length]||{};
+     x.fillStyle='rgba(239,227,200,.55)';x.font='500 26px '+SS;try{x.letterSpacing='8px'}catch(e){}x.fillText('CINE CLUB',640,92);try{x.letterSpacing='0px'}catch(e){}
+     x.strokeStyle='rgba(239,227,200,.3)';x.lineWidth=1.5;x.beginPath();x.moveTo(610,138);x.lineTo(670,138);x.stroke();
+     if(cd.orig){x.fillStyle='#efe3c8';fit(String(cd.title||''),'600',86,KR,1120);x.fillText(String(cd.title||''),640,250);x.fillStyle='rgba(239,227,200,.82)';fit(String(cd.orig),'italic 400',44,EN,1120);x.fillText(String(cd.orig),640,334);x.fillStyle='rgba(239,227,200,.6)';fit(String(cd.meta||''),'500',28,SS,1120);x.fillText(String(cd.meta||''),640,392);x.strokeStyle='rgba(239,227,200,.3)';x.beginPath();x.moveTo(600,440);x.lineTo(680,440);x.stroke();x.fillStyle='rgba(239,227,200,.9)';(Array.isArray(cd.lines)?cd.lines:[]).slice(0,2).forEach((s,k)=>{fit(String(s),'400',34,KR,1120);x.fillText(String(s),640,502+k*58)});}
+     else{x.fillStyle='#efe3c8';fit(String(cd.title||'필름'),'italic 400',112,EN,1120);x.fillText(String(cd.title||'필름'),640,340);x.fillStyle='rgba(239,227,200,.55)';fit('CINE CLUB','500',28,SS,1120);x.fillText('CINE CLUB',640,450);}
      const t=new THREE.CanvasTexture(cv);t.encoding=R.outputEncoding;const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});const prev=CLUBSCR.userData.outMat;CLUBSCR.userData.outMat=m;CLUBSCR.material=m;if(prev){prev.map&&prev.map.dispose();prev.dispose()}
-     setTimeout(go,2400)}catch(e){go()}
+     setTimeout(go,6000)}catch(e){go()}
    });
    let altTried='';
    CLV.addEventListener('error',()=>{
@@ -5315,7 +5319,7 @@ function qa39ClubLoading(){try{/* 12/13 06:40 서인님: 아지트로 들어갈 
    if(file){if(!window.CinemaCloud?.enabled){toast('영상 저장소를 연결하면 파일을 올릴 수 있어요');return}const btn=document.querySelector('[data-a="cfadd"]');try{if(btn)btn.disabled=true;const mv=await window.CinemaCloud.upload(file,n=>{if(btn&&btn.isConnected)btn.textContent='영상 업로드 '+n+'%'});src=mv.src;if(!title)title=file.name.replace(/\.[^.]+$/,'')}catch(e){toast(e.message||'영상을 올리지 못했어요');if(btn){btn.disabled=false;btn.textContent='+ 추가'}return}}
    else if(!okSrc(src)){toast('MP4 또는 WebM 영상 주소를 입력해 주세요');return}
    ED.push({src,title:title||'필름 '+(ED.length+1)});re()},
-  cfsave:()=>{if(!ADM)return;grab();const list=ED.map(f=>({src:f.src,title:f.title}));store.set('aic.clubFilms',list);CLUBFILMS.splice(0,CLUBFILMS.length,...list.map(f=>({...f})));try{FILMPOOL=null;CLUBQUEUE=list.map(f=>f.src);CLUBI=0;window.__clubPoolInit=false;if(me&&curZone(me)==='B'&&!CLUBSTOP)clubVid(true)}catch(e){}toast('아지트 영화를 저장했어요');ED=null;re()},
+  cfsave:()=>{if(!ADM)return;grab();const list=ED.map(f=>({src:f.src,title:f.title,...(f.orig?{orig:f.orig,meta:f.meta,lines:f.lines}:{})}));store.set('aic.clubFilms',list);CLUBFILMS.splice(0,CLUBFILMS.length,...list.map(f=>({...f})));try{FILMPOOL=null;CLUBQUEUE=list.map(f=>f.src);CLUBI=0;window.__clubPoolInit=false;if(me&&curZone(me)==='B'&&!CLUBSTOP)clubVid(true)}catch(e){}toast('아지트 영화를 저장했어요');ED=null;re()},
   cfreset:()=>{ED=CLUBFILMS_DEF.map(f=>({...f}));re();toast('기본 목록을 불러왔어요 · 저장해야 적용돼요')}});
 })();
 /* QA159: 배치 편집 — 1층·2층 보기 전환(2층 발코니에 가려진 1층 아이템도 편집) */

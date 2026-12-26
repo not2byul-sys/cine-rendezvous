@@ -4,7 +4,7 @@
    원래 게임 giftTick 이 /box/ 에는 없어 받은 뒤 말이 안 나오고 같은 인물에게 다시 줄 수 없던 것도 여기서 끝맺음 */
 (() => {
   const W = window, D = document, J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const rank = () => +localStorage.getItem('aic.rank') || 0, club = () => !!J('aic.club', 0), card = id => J('aic.discover', []).some(x => x && x.id === id), T = (id, txt, done, need) => ({ id, txt, done: done || (() => false), need });
+  const rank = () => +localStorage.getItem('aic.rank') || 0, club = () => !!J('aic.club', 0), card = id => J('aic.discover', []).some(x => x && x.id === id), T = (id, txt, done, need) => ({ id, txt, done: done || (() => false), need, when: [need && (/rank/.test(need) ? '살롱에 들어갈 수 있을 때' : '아지트에 들어갈 수 있을 때'), done && '아직 하지 않았을 때'].filter(Boolean).join(', ') });
   const TIPS = [
     [ /* 공간 */
       T('salon', '살롱은 랑데부 회원만 들어갈 수 있어요. 상영관 입장, 간식 구매, 대화를 한 번씩 하면 회원이 돼요.', () => rank() >= 1),
@@ -29,12 +29,14 @@
       T('dome', '카페 카운터의 유리돔을 누르면 안에 있는 디저트를 가까이 볼 수 있어요. 그 자리에서 주문도 돼요.'),
       T('desk', '살롱 책상에서는 타자기로 편지를 쓰고 우표까지 붙일 수 있어요.', null, () => rank() >= 1),
       T('phone', '살롱의 공중전화는 진짜로 걸 수 있어요. 동전을 넣고 다이얼을 돌려 보세요.', null, () => rank() >= 1)]];
-  const next = () => { const S = J('aic.tipseen', []), ok = t => !t.done() && (!t.need || t.need()), n = +localStorage.getItem('aic.tipn') || 0;
-    for (const again of [0, 1]) for (let i = 0; i < 3; i++) { const g = (n + i) % 3, t = TIPS[g].filter(ok).sort((a, b) => S.indexOf(a.id) - S.indexOf(b.id)).find(q => again || !S.includes(q.id)); if (t) { put('aic.tipseen', S.filter(x => x !== t.id).concat(t.id)); localStorage.setItem('aic.tipn', String(g + 1)); return t.txt; } } return ''; };
+  const next = () => { const S = J('aic.tipseen', []), ok = t => !t.off && !t.done() && (!t.need || t.need()), n = +localStorage.getItem('aic.tipn') || 0;
+    for (const again of [0, 1]) for (let i = 0; i < 3; i++) { const g = (n + i) % 3, t = TIPS[g].filter(ok).sort((a, b) => S.indexOf(a.id) - S.indexOf(b.id)).find(q => again || !S.includes(q.id)); if (t) { put('aic.tipseen', S.filter(x => x !== t.id).concat(t.id)); localStorage.setItem('aic.tipn', String(g + 1)); return t.now || t.txt; } } return ''; };
   const same = g => { try { return g.visible && curZone(g) === curZone(me); } catch (e) { return g.visible; } };
   /* 다른 창(카드 획득 등)이 떠 있으면 닫힌 뒤에 말함. 너무 늦거나 멀어지면 하지 않음(들은 것으로 치지 않음) */
   const tell = (g, ms, old) => { const t0 = performance.now(), iv = setInterval(() => { const dt = performance.now() - t0; if (dt < ms) return; if (dt > 60000 || !same(g)) return clearInterval(iv); if (D.querySelector('dialog[open]') || D.getElementById('actorMenu')) return; clearInterval(iv); const s = next() || old; if (s) sayB(g, s, 9); }, 250); };
   W.boxTip = tell; W.boxTips = TIPS;
+  /* 관리자 「내용 → 선물 답례 안내」: 글을 바꾸거나 나오지 않게(content.js 의 tips) */
+  W.boxTipSet = c => TIPS.flat().forEach(t => { const v = (c || {})[t.id] || {}; t.now = v.txt || ''; t.off = !!v.off; });
   const start = () => { if (typeof QA50AFF === 'undefined' || typeof sayB !== 'function') return setTimeout(start, 300);
     const add = QA50AFF.add; QA50AFF.add = function (g, kind) { if (kind !== 'gift' || !g || !g.userData || g.userData.remote) return add.apply(this, arguments); const u = g.userData, m0 = J('aic.meet', {})[u.displayName] || {}, r = add.apply(this, arguments), p = QA50AFF.pts(u.displayName), talk = p >= QA50AFF.S1 && !m0.st1 || p >= QA50AFF.S2 && !m0.gift; /* 이번 선물로 사이가 가까워지면 그 말과 카드가 먼저 */
       const e = u.giftEating; tell(g, talk ? 10500 : 4000, e && e.lines[1]); if (e) setTimeout(() => { if (u.giftEating !== e) return; try { setCarry(g, e.previous); } catch (x) {} u.giftEating = null; u.giftPauseUntil = performance.now() / 1000 + 2; GIFT_EATERS.delete(g); }, 3800); return r; }; };

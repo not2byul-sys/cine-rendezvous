@@ -6,9 +6,9 @@
   const W = window, X = () => W.__box, SUGAR = new Set(['espresso', 'creme', 'tea_black', 'tea_mint', 'citron_presse']), MAX = 3, ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, now = () => (performance.now() - (W.boxHeld || 0)) / 1000 /* 카드가 떠 있는 동안은 멈춤(overlay.js) */;
   const cafe = k => MENU.cafe.includes(k), inHand = () => !QA115_OFF && HELD.length && !isFlower(HELD[0].k) && (cafe(HELD[0].k) || MENU.shop.includes(HELD[0].k)) /* 12/25 19:07 서인님: 먹는 1인칭은 로비 1층(카페 · 매점) 간식만 */ ? HELD[0] : null, eat = () => typeof EAT !== 'undefined' && EAT && !EAT.cancel ? EAT : null;
   /* 12/26 07:33 서인님 「저 테이블에도 각설탕 · 간식」: 로비 소파 앞 대리석 탁자. 길어서 가운데가 아니라 앉은 자리 바로 앞(spot)을 상차림 가운데로 씀 */
-  const LONG = t => t.p.kind === 'table_coffee' && t.p.room === 'lobby', small = t => t.p.kind === 'table_pouf' || LONG(t);
+  const LONG = t => t.p.kind === 'table_coffee' && t.p.room === 'lobby', small = t => t.p.kind === 'table_pouf' || t.p.kind === 'table_tea' || LONG(t); /* 12/27 서인님: 살롱 2인 티테이블(지름 .59)도 작은 탁자로 — 접시 · 설탕통을 안쪽으로 */
   const spot = (t, a) => { if (!LONG(t)) return new THREE.Vector3(t.p.x, 0, t.p.z); t.m.updateWorldMatrix(true, false); const v = t.m.worldToLocal(new THREE.Vector3(a.x, t.m.position.y, a.z)), cl = (x, h) => Math.max(-h, Math.min(h, x)); v.set(cl(v.x, Math.max(0, t.c.w / 2 - .31)), 0, cl(v.z, Math.max(0, t.c.d / 2 - .31))); return t.m.localToWorld(v).setY(0); };
-  const tableOf = i => { if (!i) return null; const k = i.p.kind === 'chair_thonet' ? 'table_cafe' : i.p.kind === 'sofa_pouf' ? 'table_pouf' : /^sofa_(chester[13]|arm_red)$/.test(i.p.kind) && i.p.room === 'lobby' ? 'table_coffee' : ''; return k ? X().ITEMS.find(t => t.p.kind === k && t.p.room === i.p.room && Math.hypot(t.p.x - i.p.x, t.p.z - i.p.z) < (k === 'table_coffee' ? 2.6 : 1.15)) || null : null; };
+  const tableOf = i => { if (!i) return null; const k = i.p.kind === 'chair_thonet' ? 'table_cafe' : i.p.kind === 'sofa_pouf' ? 'table_pouf' : i.p.kind === 'chair_lounge' && i.p.room === 'salon' ? 'table_tea' : /^sofa_(chester[13]|arm_red)$/.test(i.p.kind) && i.p.room === 'lobby' ? 'table_coffee' : ''; return k ? X().ITEMS.find(t => t.p.kind === k && t.p.room === i.p.room && Math.hypot(t.p.x - i.p.x, t.p.z - i.p.z) < (k === 'table_coffee' ? 2.6 : 1.15)) || null : null; }; /* 12/27 서인님: 살롱 chair_lounge(287~290) → table_tea(같은 테이블 .98m, 옆 테이블 2.59m · 1인 열람석 4.79m는 1.15 밖) */
   const zone = () => { const p = X().pos, r = X().roomAt(p.x, p.y + .1, p.z); return r && r.id; }, need = k => cafe(k) && !T && /^(lobby|balcony|salon)$/.test(zone()) && !!seat();
   const seat = () => { const b = X(), L = []; b.ITEMS.forEach(i => { const t = tableOf(i); if (!t) return; b.seatsOf(i).forEach(a => { if (b.TAKEN.has(a.name)) return; const mate = b.ITEMS.some(o => o !== i && tableOf(o) === t && b.seatsOf(o).some(q => b.TAKEN.has(q.name))); L.push({ a, d: Math.hypot(a.x - b.pos.x, a.z - b.pos.z) + (mate ? 6 : 0) + (i.p.kind === 'sofa_pouf' ? 3 : 0) /* 12/25 07:50 서인님: 카페 자리가 없으면 매점 앞 스툴에서 */ + (Math.abs(a.y - b.pos.y) > 1.5 ? 60 : 0) }); }); }); L.sort((p, q) => p.d - q.d); return L[0] && L[0].a; };
   let T = null, GO = 0, V = null, CAM0 = null; const LAST = { p: new THREE.Vector3(), q: new THREE.Quaternion(), f: 60 }; const port0 = () => innerWidth < innerHeight;
@@ -86,7 +86,7 @@
   const atTable = () => { const s = mySeat(); return s && X().sitState().k >= 1 && s.of && tableOf(s.of) ? s : null; };
   const askBag = add => { const it = atTable() && bagItem(); if (it) add('boxBagOut', (IT[it.k] ? IT[it.k][1] : it.k) + ' 꺼내 ' + (isDrink(it.k) ? '마시기' : '먹기')); return !!it; }; let sat = null;
   const mySeat = () => { const st = X().sitState(); return st && st.dir > 0 ? X().anchorByName(st.seat) : null; };
-  const sugarTap = (it, pt) => { if (!(/^table_(cafe|pouf)$/.test(it.p.kind) || LONG(it)) || !bowlOf(it) || T || B_ || W.ACTOR_SESSION) return false; const b = X(), s = mySeat(); if (s) { if (!s.of || tableOf(s.of) !== it) return false; if (b.sitState().k >= 1) bowlIn(s, it); else WANT = { it, t: now() }; return true; }
+  const sugarTap = (it, pt) => { if (!(/^table_(cafe|pouf|tea)$/.test(it.p.kind) || LONG(it)) || !bowlOf(it) || T || B_ || W.ACTOR_SESSION) return false; const b = X(), s = mySeat(); if (s) { if (!s.of || tableOf(s.of) !== it) return false; if (b.sitState().k >= 1) bowlIn(s, it); else WANT = { it, t: now() }; return true; }
     const L = []; b.ITEMS.forEach(i => { if (tableOf(i) === it) b.seatsOf(i).forEach(a => { if (!b.TAKEN.has(a.name)) L.push(a); }); }); if (!L.length) return false; L.sort((p, q) => Math.hypot(p.x - b.pos.x, p.z - b.pos.z) - Math.hypot(q.x - b.pos.x, q.z - b.pos.z)); b.goSit(L[0]); WANT = { it, t: now() }; return true; };
   const TOOLS = false; /* 12/25 서인님 「POV 에서 손은 안 보여도 됨 · 그냥 간식만 움직임」: 1인칭에서는 포크 · 티스푼도 손도 없이 간식(잔)만 입 쪽으로 */
   const enter = (a, table, chair, from) => { const b = X(), it = inHand(), k = it.k, t = spot(table, a), d = new THREE.Vector3(t.x - a.x, 0, t.z - a.z).normalize(), r = new THREE.Vector3(-d.z, 0, d.x); let bowl = null; const root = table.swap || table.m; root.updateWorldMatrix(true, true); root.traverse(o => { if (o.name === 'sugar') bowl = o; });
@@ -109,6 +109,9 @@
   const begin = () => { if (!T) return; T.phase = 'eat'; T.e0 = now(); if (W.CINE_ORDQ && CINE_ORDQ.state().hand) A.boxEat(); else startEat(0); hudUpd(); };
 
   Object.assign(A, {
+    boxBarDrink() { const b = X(); if (!b) return; BAR = null; stowForBar(); const st = b.sitState();
+      if (st && st.dir > 0) { if (/^seat_\d+@barstool_salon_/.test(st.seat || '')) { BARGO = { seat: st.seat, t: now() }; hudUpd(); return; } b.standUp(); hudUpd(); setTimeout(() => { const a2 = barSeat(); a2 ? sitAtBar(a2) : barNoSeat(); }, 380); return; }
+      const a = barSeat(); a ? sitAtBar(a) : barNoSeat(); },
     boxBagOut() { const it = bagItem(); if (!it) return; const i = HELD.indexOf(it); HELD.splice(i, 1); HELD.unshift(it); QA115_OFF = false; QA88_N = HELD.length; WANT = null; refreshMe(); hudUpd(); },
     boxNib() { nibble(); }, boxPlayGo() { if (T && T.play && !T.out && T.phase === 'ready' && !N) T.play.go(); }, boxNibOut() { bowlOut(); }, boxNibUp() { bowlOut(); X().standUp(); },
     boxTableGo() { const a = seat(); if (!a) { toast('지금은 빈 자리가 없어요'); return; } GO = now(); X().goSit(a); hudUpd(); },
@@ -121,10 +124,28 @@
   const tableCtx = add => { if (T.out) return true; if (T.play) { if (T.phase === 'ready' && !N) { add('boxPlayGo', T.play.auto ? (isDrink(T.k) ? '그만 마시기' : '그만 먹기') : isDrink(T.k) ? '마시기' : '먹기'); add('boxTableUp', '일어나기'); } return true; } if (T.phase === 'eat') { add('boxEatDone', isDrink(T.k) ? '다 마시기' : '다 먹기'); add('qa341stop', '그만 먹기'); add('boxTableUp', '일어나기'); return true; } if (T.ani || N) { add('boxSkip', '건너뛰기'); return true; }
     if (T.sugar) { if (T.n < MAX) add('boxSugar', T.n ? `설탕 더 넣기 ${T.n}/${MAX}` : '설탕 넣기'); add('boxStir', T.n ? '저어 마시기' : '그냥 마시기'); } else add('boxTableEat', isDrink(T.k) ? '마시기' : '먹기'); add('boxTableUp', '일어나기'); return true; };
 
+  /* 12/27 서인님 「여기 와인바를 터치하면 가방에 넣기가 아니라 바에서 마시기 버튼으로 · 손에 무언가 들고 있으면 '잠시 손에 든 간식을 가방에 넣었어요.' 알림 후 바에 앉아 와인을 마시게」: 살롱 와인 바를 누르면 고른 것으로 기억 → 액션바 「바에서 마시기」 → 손에 든 것 가방으로 · 빈 스툴에 앉아 레드 와인 마시기. 다른 곳을 누르거나 멀어지면 선택 해제 */
+  let BAR = null, BARGO = 0; const WINE = 'wine', BAR_NEAR = 7;
+  const barItem = () => X().ITEMS.find(i => i.p.kind === 'bar_salon' && i.p.room === 'salon') || null;
+  const barTap = rc => { if (zone() !== 'salon' || T || B_) return false; const bar = barItem(); if (bar) { const h = rc.intersectObject(bar.m, false)[0]; if (h && h.distance <= BAR_NEAR) { if (!BAR || BAR.it !== bar) { BAR = { it: bar, t: now() }; hudUpd(); } return true; } } if (BAR) { BAR = null; hudUpd(); } return false; };
+  const barSeat = () => { const b = X(); let best = null, bd = 1e9; b.ITEMS.forEach(i => { if (i.p.kind !== 'barstool_salon' || i.p.room !== 'salon') return; b.seatsOf(i).forEach(a => { if (b.TAKEN.has(a.name)) return; const d = Math.hypot(a.x - b.pos.x, a.z - b.pos.z); if (d < bd) { bd = d; best = a; } }); }); return best; };
+  const stowForBar = () => { const eating = typeof EAT !== 'undefined' && EAT && !EAT.cancel ? EAT : null, held = typeof HELD !== 'undefined' && HELD.length && !QA115_OFF; if (!eating && !held) return false;
+    if (eating) { EAT.cancel = 1; EAT.until = 0; }
+    if (typeof HELD !== 'undefined' && HELD.length) { QA115_OFF = true; QA88_N = Math.max(QA88_N, HELD.length); }
+    try { W.boxHandFree && boxHandFree(); } catch (e) {}
+    try { refreshMe(); } catch (e) {} hudUpd();
+    try { toast('잠시 손에 든 간식을 가방에 넣었어요.'); } catch (e) {}
+    return true; };
+  const pourWine = () => { if (typeof HELD === 'undefined' || typeof EAT === 'undefined' || !W.me) return; const i = HELD.findIndex(x => x.k === WINE && x.__bar); if (i > 0) HELD.unshift(HELD.splice(i, 1)[0]); else if (i < 0) HELD.unshift({ k: WINE, __bar: 1 });
+    QA115_OFF = false; QA88_N = HELD.length; refreshMe(); startEat(0); hudUpd(); };
+  const sitAtBar = a => { BARGO = { seat: a.name, t: now() }; X().goSit(a); hudUpd(); };
+  const barNoSeat = () => { try { toast('지금은 바에 빈 자리가 없어요'); } catch (e) {} hudUpd(); };
   /* 매 프레임(index.html frame 끝 = 카메라가 정해진 뒤) */
   const TA = new THREE.Vector3(), TB = new THREE.Vector3(), TC = new THREE.Vector3(), cp = new THREE.Vector3(), lk = new THREE.Vector3(), qa = new THREE.Quaternion(), mt = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
   const frame = () => { const b = X(); if (!b || !W.me || typeof HELD === 'undefined') return; const st = b.sitState(), n = now();
     if (GO && !T && n - GO > 1.2 && !W.boxMoving() && !st) GO = 0;
+    if (BAR && (n - BAR.t > 120 || zone() !== 'salon' || !BAR.it || Math.hypot(b.pos.x - BAR.it.p.x, b.pos.z - BAR.it.p.z) > BAR_NEAR || T || B_)) { BAR = null; hudUpd(); }
+    if (BARGO) { if (st && st.dir > 0 && st.k >= 1 && st.seat === BARGO.seat) { BARGO = 0; pourWine(); } else if (n - BARGO.t > 45) BARGO = 0; }
     { const s = atTable(), k = s ? s.name : null; if (k !== sat) { sat = k; hudUpd(); } }
     if (WANT && n - WANT.t > 60) WANT = null; if (B_) { bowlFrame(b, st, n); return; } if (WANT && !T && st && st.dir > 0 && st.k >= 1 && !b.isFading() && !inHand()) { const a = b.anchorByName(st.seat), w = WANT; WANT = null; if (a && a.of && tableOf(a.of) === w.it && bowlIn(a, w.it)) return; }
     if (!T) { if (st && st.dir > 0 && st.k >= 1 && inHand() && !W.ACTOR_SESSION) { const a = b.anchorByName(st.seat), t = a && a.of && tableOf(a.of); if (t && !b.isFading()) enter(a, t, a.of); } if (!T) { try { third(); } catch (e) { console.error(e); } return; } }
@@ -153,7 +174,7 @@
   };
   /* 눌러서도: 설탕통 = 설탕 넣기 · 잔/접시 = 저어 마시기/먹기. 가까이 보는 동안 다른 곳 누르기는 무시 */
   const skip = () => { const n = now(); if (N) { if (n - N.t > .2) { N.t = n - 3 - N.lid; hudUpd(); } return true; } const a = T && T.ani; if (!a) return false; if (n - a.t > .15) { if (a.k === 'stir') T.ani.t = n - 2.8; else if (a.k === 'lid') { T.open = 1; T.ani = { k: 'cube', t: n - .8 }; } else T.ani.t = n - .8; hudUpd(); } return true; };
-  const tap = rc => { if (B_) { if (!B_.out && !skip() && !rc.intersectObjects([V.body, V.lid], true).length) bowlOut(); return true; } if (!T) return false; if (T.out) return true; if (skip()) return true; if (T.play && T.sugar) { TIP = false; return true; } const jar = T.sugar || T.lent ? [V.body, V.lid] : T.bowl ? [T.bowl] : [], onJar = T.phase === 'ready' && !T.ani && jar.length && rc.intersectObjects(jar, true).length > 0; TIP = onJar && !TIP; if (onJar || T.play) return true; if (T.phase === 'ready' && rc.intersectObject(T.food, true).length) T.sugar ? A.boxStir() : A.boxTableEat(); return true; };
+  const tap = rc => { if (B_) { if (!B_.out && !skip() && !rc.intersectObjects([V.body, V.lid], true).length) bowlOut(); return true; } if (!T) return barTap(rc); if (T.out) return true; if (skip()) return true; if (T.play && T.sugar) { TIP = false; return true; } const jar = T.sugar || T.lent ? [V.body, V.lid] : T.bowl ? [T.bowl] : [], onJar = T.phase === 'ready' && !T.ani && jar.length && rc.intersectObjects(jar, true).length > 0; TIP = onJar && !TIP; if (onJar || T.play) return true; if (T.phase === 'ready' && rc.intersectObject(T.food, true).length) T.sugar ? A.boxStir() : A.boxTableEat(); return true; };
   /* 12/25 18:44 서인님 「각설탕을 터치하면 각설탕 위치에 액션 버튼(각설탕 먹기)」: 아래 액션 바에는 두지 않고 설탕통 바로 위에 띄움. 버튼 모양 = 공통 부품(HUD / Action) */
   const querySugar=new URLSearchParams(location.search);
   const directSugar=querySugar.get('admin')==='1'&&querySugar.get('pov')==='sugar'&&querySugar.get('ux')==='play';
@@ -243,7 +264,7 @@
     { const tx = T && T.play && T.play.jar() ? T.play.coffee ? '커피에 넣기' : '음료에 넣기' : '각설탕 먹기'; /* 12/25 20:12 서인님: 설탕을 타는 음료면 넣기, 아니면 먹기 */ if (tipEl.textContent !== tx) tipEl.textContent = tx; }
     tipEl.hidden = false; const b = X(); if (T && !T.sugar && !T.lent) T.bowl.getWorldPosition(tipP); else tipP.copy(V.body.position); tipP.y += .125; b.C.updateMatrixWorld(); tipP.project(b.C); const w = tipEl.offsetWidth, h = tipEl.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, (tipP.x + 1) / 2 * innerWidth - w / 2)), y = Math.max(8, (1 - tipP.y) / 2 * innerHeight - h); tipEl.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; };
   W.boxTable = { frame() { frame(); if (T && T.play && !T.out) { T.food.visible = false; if (T.fin) { T.play.G.visible = false; tell(''); } else T.play.frame(now()); if (W.boxModal && boxModal()) tell(''); } tip(); }, play: () => T && T.play, tap, need, sugarTap, bowl: () => B_ && { nib: !!N, full:directSugar&&eatenSugar>=3, open: B_.open }, get on() { return !!T || !!B_; }, state: () => T && { drink: T.por.drink, tool: !!T.tool, bowl: !!T.bowl, k: T.k, phase: T.phase, n: T.n, ani: T.ani && T.ani.k, out: !!T.out } };
-  const prev = W.boxCtx; W.boxCtx = add => T ? tableCtx(add) : B_ ? (B_.out || (N ? add('boxSkip', '건너뛰기') : (askBag(add) || add('boxNibOut', directSugar?'그만 먹기':'그만 보기'), add('boxNibUp', '일어나기'))), true) : (askBag(add), prev(add));
+  const prev = W.boxCtx; W.boxCtx = add => T ? tableCtx(add) : B_ ? (B_.out || (N ? add('boxSkip', '건너뛰기') : (askBag(add) || add('boxNibOut', directSugar?'그만 먹기':'그만 보기'), add('boxNibUp', '일어나기'))), true) : BAR ? (add('boxBarDrink', '바에서 마시기'), true) : (askBag(add), prev(add));
   /* 가방 등 다른 곳에서 카페 메뉴를 먹으려 할 때도 자리로 */
   const se = startEat; W.startEat = function (i) { if (T && T.play && !T.out && !T.fining && !T.fin && (i == null || HELD[i] === T.it)) return; /* 미니게임 중에는 저절로 먹지 않음 */ const it = HELD[i == null ? 0 : i]; if (!T && it && need(it.k)) { const j = HELD.indexOf(it); if (j > 0) { HELD.splice(j, 1); HELD.unshift(it); } QA115_OFF = false; QA88_N = HELD.length; try { closePanel(); } catch (e) {} refreshMe(); A.boxTableGo(); return; } return se.apply(this, arguments); };
 })();

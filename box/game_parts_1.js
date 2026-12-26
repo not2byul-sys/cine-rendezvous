@@ -10,6 +10,7 @@ const CONFIG={
   {id:3,name:'3관',genre:'',hue:300,films:[{id:'CYqOYzvmDjU',title:'러브 어페어',dir:'Love Affair · 1939',credit:'Leo McCarey',dur:5198,auto:true,color:'#d8b48c',syn:'대서양 횡단 여객선에서 사랑에 빠진 프랑스 남자와 미국 가수가 6개월 뒤 재회를 약속한다. 훗날 〈어페어 투 리멤버〉로 다시 만들어진 로맨스의 원작이다.',source:'YouTube · Film Masters TV',license:'유튜브 공개 영상(임베드)'}]},
   {id:4,name:'4관',genre:'',hue:30,films:[{id:'WtqETOgYx7Q',title:'소공녀',dir:'The Little Princess · 1939',credit:'Walter Lang',dur:5566,auto:true,color:'#e0b06a',syn:'아버지가 전쟁터로 떠난 뒤 하루아침에 빈털터리가 된 세라가 기숙학교에서 버티는 이야기다. 따뜻한 색감의 테크니컬러와 훈훈한 결말이 매력적인 셜리 템플 주연작이다.',source:'YouTube · Global Well-Being',license:'유튜브 공개 영상(임베드)'}]},
   {id:5,name:'5관',genre:'',hue:210,films:[{id:'ENPBNSDsCeU',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}]},
+  {id:6,name:'6관',genre:'',hue:40,films:[{id:'ThlmJ1P0Zr0',title:'키드',dir:'The Kid · 1921',credit:'Charles Chaplin',dur:3154,auto:true,color:'#cdb58a',syn:'거리에 버려진 아기를 떠돌이가 거두어 키운다. 다섯 해가 흘러 두 사람은 유리창을 깨고 갈아 끼우며 살아가지만, 아이를 데려가려는 사람들이 문을 두드린다.',source:'YouTube · PhantomReel',license:'유튜브 공개 영상(임베드)'}]}/* 12/26 12:29 서인님: 2층 왼쪽 벽 6관 */,
  ]
 };
 const $=i=>document.getElementById(i),TM={},mat=c=>TM[c]||new THREE.MeshLambertMaterial({color:c});
@@ -1811,9 +1812,9 @@ async function qa40Open(entry){if(!me||QA66.open)return;QA66.open=true;try{close
 #qa175snd{all:unset;position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:7;height:40px;padding:0 18px;border-radius:999px;background:rgba(28,20,22,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f6e7cc;font:var(--type-weight-medium) var(--type-size-14)/40px var(--type-family-ui);cursor:pointer;pointer-events:auto!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);animation:qa175p 1.6s ease-in-out infinite}@keyframes qa175p{50%{box-shadow:0 0 0 6px rgba(246,231,204,.12)}}
 /* 12/05: 본편 로딩 표시(#qa340cine)가 떠 있는 동안에는 「소리 켜기」 칩이 진행 막대와 겹치지 않게 숨긴다(로딩이 끝나면 다시 보임) */#cine:has(#qa340cine) #qa175snd{display:none}
 #qa171end{pointer-events:none;color:#efe6d2;font-family:Georgia,'Noto Serif KR',serif;text-align:center}
-#qa171end .roll{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;gap:2.2vh;animation:qa171roll 9s linear forwards}#qa171end .roll b{font-size:clamp(14px,2.4vh,26px);font-weight:var(--type-weight-medium);letter-spacing:.04em}#qa171end .roll i{font-size:clamp(11px,1.6vh,18px);font-style:normal;opacity:.75;letter-spacing:.12em}
+
 #qa171end .fin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 500 clamp(40px,11vh,120px)/1 Georgia,serif;letter-spacing:.08em;opacity:0;transition:opacity 1.4s ease}
-@keyframes qa171roll{to{transform:translateY(calc(-100% - 60vh))}}`;document.head.appendChild(css);
+`;document.head.appendChild(css);
  const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));const VOL=()=>Math.max(0,Math.min(1,(window.QA157V!=null?QA157V:85)/100)),MUTED=()=>typeof ytMuted!=='undefined'&&ytMuted;
  let RUN=0,SHOWN=0,CUR=null,SKIP=null,MORE=0;
@@ -1903,10 +1904,9 @@ async function qa40Open(entry){if(!me||QA66.open)return;QA66.open=true;try{close
   b.onclick=e=>{e.stopPropagation();const V=VOL();try{if(typeof vf!=='undefined'&&vf&&!vf.hidden){vf.muted=false;vf.volume=V;vf.play().catch(()=>{})}else if(yt){yt.unMute();yt.setVolume(Math.round(V*100));if(yt.getPlayerState&&yt.getPlayerState()!==1)yt.playVideo()}}catch(err){}try{ytMuted=false;hudUpd()}catch(err){}b.remove()};
   const rm=setInterval(()=>{if(my!==RUN||!b.isConnected){clearInterval(rm);b.remove()}},500)}
  /* 엔딩: 자막이 올라가고 FIN → 그 뒤에 원래 종료 처리(불이 서서히 켜짐) */
- const _oe=onEnded;onEnded=function(){const cine=$('cine');if(!cine||!curSc||$('qa171end')){return _oe.apply(this,arguments)}const f=curSc.film||{},args=arguments,me_=this;let info={};try{info=filmBoardInfo(hallCfg(curSp.hall),f)||{}}catch(e){}
-  const L=[['',f.title||''],['감독·제작',info.credit||f.credit||''],['상영',(hallCfg(curSp.hall)||{}).name||''],['','Ciné Rendez-vous'],['','Paris · 1965'],['','관람해 주셔서 고맙습니다']].filter(x=>x[1]);
-  const o=document.createElement('div');o.id='qa171end';o.innerHTML='<div class="roll">'+L.map(([k,v])=>(k?'<i>'+esc(k)+'</i>':'')+'<b>'+esc(v)+'</b>').join('')+'</div><div class="fin">Fin</div>';cine.appendChild(o);
-  document.body.classList.add('qa172end');window.QA172FZ=true;/* QA172: 끝나면 카운트다운 대신 엔딩 크레딧 → Fin 화면 유지, 시점 고정 */setTimeout(()=>{const fn=o.querySelector('.fin');if(fn)fn.style.opacity=1;/* 12/22 02:39 서인님 「Fin 이 나오면 불이 서서히 켜지면서 커튼이 닫힘」: Fin 순간부터 점등(약 4초)과 커튼 닫힘(약 3초)을 같이 */try{const h_=curSp&&curSp.hall;if(h_){window.CINE_FIN=h_;if(window.QA234CT)QA234CT[h_]=0}}catch(e){}},8200);setTimeout(()=>{_oe.apply(me_,args)},11500)};
+ const _oe=onEnded;onEnded=function(){const cine=$('cine');if(!cine||!curSc||$('qa171end')){return _oe.apply(this,arguments)}const args=arguments,me_=this;
+  const o=document.createElement('div');o.id='qa171end';o.innerHTML='<div class="fin">Fin</div>';cine.appendChild(o);
+  document.body.classList.add('qa172end');window.QA172FZ=true;/* QA172: 끝나면 카운트다운 대신 엔딩 크레딧 → Fin 화면 유지, 시점 고정 */setTimeout(()=>{const fn=o.querySelector('.fin');if(fn)fn.style.opacity=1;/* 12/22 02:39 서인님 「Fin 이 나오면 불이 서서히 켜지면서 커튼이 닫힘」: Fin 순간부터 점등(약 4초)과 커튼 닫힘(약 3초)을 같이 */try{const h_=curSp&&curSp.hall;if(h_){window.CINE_FIN=h_;if(window.QA234CT)QA234CT[h_]=0}}catch(e){}},600);setTimeout(()=>{_oe.apply(me_,args)},3900)};/* 12/26 12:48 서인님: 올라가던 크레딧 글자 삭제. Fin 과 불 켜짐·커튼 닫힘만 남김 */
  const oo=window.openCine,oc=window.closeCine;
  if(typeof oo==='function')window.openCine=function(){document.body.classList.remove('qa172end');window.QA172FZ=false;const e_=$('qa171end');if(e_)e_.remove();const r=oo.apply(this,arguments);try{run()}catch(e){}return r};
  if(typeof oc==='function')window.closeCine=function(){RUN++;SHOWN=0;window.__qa171fade=false;const b=$('qa110pre');if(b)b.remove();const e=$('qa171end');if(e)e.remove();return oc.apply(this,arguments)};

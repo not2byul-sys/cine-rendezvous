@@ -3,7 +3,7 @@
    좌석을 옮기면 앉는 자리 · 부딪힘 · 관객 · 발밑등이, 스크린을 옮기면 영상이 나오는 칸이 함께 따라감. 카메라는 단을 높였을 때만 그만큼 위에서 봄(스크린 구도는 같음).
    seat.h(12/25 13:53 서인님 「계단식으로 앉아 있는 것도 테스트」) = 한 줄 뒤로 갈수록 높아지는 단 높이(m). 0 이면 지금처럼 평평함. 맨 뒷줄 뒤로는 문까지 다시 계단으로 내려옴 */
 (() => {
-  const W = window, D = document, T = THREE, HG = .875, ZC = -6.7, KEY = 'box.hall4', NO = +(new URLSearchParams(location.search).get('hall') || 0), EDIT = NO >= 1 && NO <= 5, IDS = ['hall1', 'hall2', 'hall3', 'hall4', 'hall5'], CX = { hall1: 200, hall2: 300, hall3: 400, hall4: 900, hall5: 1000 };
+  const W = window, D = document, T = THREE, HG = .875, ZC = -6.7, KEY = 'box.hall4', NO = +(new URLSearchParams(location.search).get('hall') || 0), EDIT = NO >= 1 && NO <= 6, IDS = ['hall1', 'hall2', 'hall3', 'hall4', 'hall5', 'hall6'], CX = { hall1: 200, hall2: 300, hall3: 400, hall4: 900, hall5: 1000, hall6: 1100 };
   const zero = () => ({ seat: { x: 0, z: 0, s: 1, h: 0, w: 1 }, screen: { x: 0, y: 0, s: 1 }, usher: { x: 0, z: 0 }, view: { s: 1, d: 0, y: 0, v: 0 }, viewM: { s: 1, d: 0, y: 0, v: 0 } }), copy = o => JSON.parse(JSON.stringify(o)), mix = o => { const z = zero(); for (const k in z) Object.assign(z[k], (o || {})[k]); return z; };
   let SET = zero(), BASE = zero(); const B = () => W.__box, REC = new Map(), SCR = { w: 14, h: 7.875, y: 5.25, z: -15.36 }; /* 눈에 보이는 스크린 틀(12/24 13:26 서인님 확인 크기) */
   W.boxHallK = 1; W.boxHallScr = r => { const q = SET.screen; return { x: (r.rect[0] + r.rect[1]) / 2 + q.x, y: r.floor + SCR.y + q.y, z: SCR.z, w: SCR.w * q.s, h: SCR.h * q.s }; };

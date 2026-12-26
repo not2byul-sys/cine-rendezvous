@@ -3,7 +3,7 @@
    구역은 게임 curZone 을 바꾸지 않고 여기서 __box.roomAt 으로 판단한다. */
 (() => {
   const W = window, B = () => W.boxB;
-  const ZONE = { lobby: 'L0', salon: 'L0', balcony: 'L1', lounge: 'R', rooftop: 'R', club: 'B', corridor: 'K', booth: 'P', hall1: 'H1', hall2: 'H2', hall3: 'H3', hall4: 'H4', hall5: 'H5' };
+  const ZONE = { lobby: 'L0', salon: 'L0', balcony: 'L1', lounge: 'R', rooftop: 'R', club: 'B', corridor: 'K', booth: 'P', hall1: 'H1', hall2: 'H2', hall3: 'H3', hall4: 'H4', hall5: 'H5', hall6: 'H6' };
   const zoneAt = p => { const b = B(), r = b && b.roomAt(p.x, p.y + .1, p.z); return (r && ZONE[r.id]) || null }; /* 방 → 게임 구역 이름 */
   const inL0 = p => zoneAt(p) === 'L0'; /* 로비 · 살롱 */
   /* 게임 코드가 불러지는 순간(game_parts_1.js)에 필요한 값 */

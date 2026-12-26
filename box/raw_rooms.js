@@ -84,7 +84,7 @@ window.boxRawRooms = X => {
     if (id === 'club') { /* 12/24 09:19 서인님 「아지트의 사이니지 다 삭제」: 문 위 「복도로 나가기」 · 「CABINE · SALLE 1」, 스낵바 「SELF BUFFET · 무료」, 냉장고 「FRIGO · 무료」 */
       const SIGN = [[1.2, .3], [1, .3], [.9, .18], [.6, .15, 1.75]], cut = []; o.traverse(m => { const q = m.isMesh && m.geometry.parameters; if (q && m.material.map && /^Plane/.test(m.geometry.type) && SIGN.some(([w, h, y]) => Math.abs(q.width - w) < .001 && Math.abs(q.height - h) < .001 && (y == null || Math.abs(m.position.y - y) < .1))) cut.push(m); }); cut.forEach(m => m.parent.remove(m)); X.cutSigns = cut.length; clubTidy(o); }
     const g = merge(o), r = ROOM[id]; if (id === 'club') clubTick = club(g); g.name = 'raw_' + id; g.children.forEach(c => { if (/^man_/.test(c.name)) half(c); }); g.scale.setScalar(HG); g.position.set((r.rect[0] + r.rect[1]) / 2, r.floor, 0); g.traverse(m => m.userData.deco = true); g.userData.raw = true; S.add(g); g.children.forEach(c => { if (/^club_\d+$/.test(c.name) && window.boxMedia) boxMedia.pic(c.name, c, ''); }); hideBoxes(id); addLights(id, lights); ready(id); });
-  X.halls = () => ['hall1', 'hall2', 'hall3', 'hall4', 'hall5'].forEach(id => { addLights(id, HALL); hideBoxes(id); (groups.floor || []).filter(m => m.userData.info.room === id).forEach(m => m.userData.raw = true); });
+  X.halls = () => ['hall1', 'hall2', 'hall3', 'hall4', 'hall5', 'hall6'].forEach(id => { addLights(id, HALL); hideBoxes(id); (groups.floor || []).filter(m => m.userData.info.room === id).forEach(m => m.userData.raw = true); });
   X.start = () => Promise.all([load('booth', 'room_booth'), load('club', 'room_club')]).catch(e => { console.error(e); ready('club'); ready('booth'); });
   return X;
 };

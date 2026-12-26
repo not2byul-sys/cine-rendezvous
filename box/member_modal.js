@@ -11,7 +11,7 @@ window.boxMember = (() => {
   const num = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }, setN = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
   const snacks = () => { let w = 0, h = 0; try { w = Object.values(qa121Api.get()).reduce((a, b) => a + (+b || 0), 0); } catch (e) {} try { h = HELD.filter(x => !x.gift && !isFlower(x.k)).length; } catch (e) {} return Math.max(num('aic.snackbuys'), w, h); };
   const bought = n => setN('aic.snackbuys', snacks() + n);
-  const entered = hall => { if (+hall >= 1 && +hall <= 5 && !num('aic.salonEntry')) setN('aic.salonEntry', 1); };
+  const entered = hall => { if (+hall >= 1 && +hall <= 6 && !num('aic.salonEntry')) setN('aic.salonEntry', 1); };
   const talked = () => {
     try { return Number(Object.values(JSON.parse(localStorage.getItem('aic.meet') || '{}')).some(r => r && r.salonTalk === 1)); }
     catch (_) { return 0; }

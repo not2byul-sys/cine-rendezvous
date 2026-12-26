@@ -18,8 +18,8 @@
 
   /* 좌석 · 스크린: 회색 공간 배치 목록에서. 좌석 번호 = 앞줄부터, 줄마다 왼쪽부터(게임과 같음) */
   const HALL = {};
-  const build = () => { const b = B(); if (!b || !b.ITEMS || HALL.ok) return; for (const h of [1, 2, 3, 4, 5]) { const it = b.ITEMS.filter(i => i.p.kind === 'seat_cinema' && i.p.room === 'hall' + h).sort((p, q) => p.p.z - q.p.z || p.p.x - q.p.x), sc = b.ITEMS.find(i => i.p.kind === 'screen' && i.p.room === 'hall' + h); if (!it.length || !sc) return;
-      HALLN[h] = { seats: it.map((i, k) => { const a = b.seatsOf(i)[0]; return { kind: 'cine', hall: h, idx: k, x: a.x, y: a.y, z: a.z, rot: Math.PI, name: a.name, get taken() { return mine() === this ? W.me : b.TAKEN.has(a.name) ? true : null; }, set taken(v) {} }; }), scr: { position: new THREE.Vector3(sc.m.position.x, 5.25, -15.36) }, w: 14, h: 7.875 /* 12/24 13:26 서인님 「스크린 크기가 안맞아」: 충돌용 상자(13 × 7.3)가 아니라 눈에 보이는 스크린 틀(커튼 사이)에 꽉 맞춤 */ }; } HALL.ok = true; EXIT[1] = EXIT[2] = EXIT[3] = EXIT[4] = EXIT[5] = null; /* 게임 로비 좌표 대신 상영관 나가기 포털(W.exitHall)로 */ };
+  const build = () => { const b = B(); if (!b || !b.ITEMS || HALL.ok) return; for (const h of [1, 2, 3, 4, 5, 6]) { const it = b.ITEMS.filter(i => i.p.kind === 'seat_cinema' && i.p.room === 'hall' + h).sort((p, q) => p.p.z - q.p.z || p.p.x - q.p.x), sc = b.ITEMS.find(i => i.p.kind === 'screen' && i.p.room === 'hall' + h); if (!it.length || !sc) return;
+      HALLN[h] = { seats: it.map((i, k) => { const a = b.seatsOf(i)[0]; return { kind: 'cine', hall: h, idx: k, x: a.x, y: a.y, z: a.z, rot: Math.PI, name: a.name, get taken() { return mine() === this ? W.me : b.TAKEN.has(a.name) ? true : null; }, set taken(v) {} }; }), scr: { position: new THREE.Vector3(sc.m.position.x, 5.25, -15.36) }, w: 14, h: 7.875 /* 12/24 13:26 서인님 「스크린 크기가 안맞아」: 충돌용 상자(13 × 7.3)가 아니라 눈에 보이는 스크린 틀(커튼 사이)에 꽉 맞춤 */ }; } HALL.ok = true; EXIT[1] = EXIT[2] = EXIT[3] = EXIT[4] = EXIT[5] = EXIT[6] = null; /* 게임 로비 좌표 대신 상영관 나가기 포털(W.exitHall)로 */ };
   let moving = null; const mine = () => { const b = B(), s = b && b.sitState(); if (!s || s.dir < 0) return null; const h = hallNo(); return h && HALLN[h] ? HALLN[h].seats.find(q => q.name === s.seat) || null : null; };
   const bySeat = sp => B().seatsOf(B().ITEMS.find(i => B().seatsOf(i).some(a => a.name === sp.name))).find(a => a.name === sp.name);
   W.pickSeat = (hid, sp) => { if (sp.taken && sp.taken !== W.me) { toast('이미 누가 앉아 있어요'); return; } if (mine() === sp) return; moving = sp; B().goSit(bySeat(sp)); };
@@ -46,7 +46,7 @@
     if (s !== last) { last = s; act.innerHTML = s; } };
 
   /* 커튼: 게임의 벨벳 커튼(80 × 34칸 천)을 같은 식으로 접음. 0 = 닫힘 · 1 = 벽 쪽으로 걷힘, 3초 */
-  const CUR = {}; W.QA230CUR = {}; [1, 2, 3, 4, 5].forEach(h => { W.QA230CUR[h] = () => (CUR[h] ? CUR[h].k : 1); });
+  const CUR = {}; W.QA230CUR = {}; [1, 2, 3, 4, 5, 6].forEach(h => { W.QA230CUR[h] = () => (CUR[h] ? CUR[h].k : 1); });
   const NU = 80, NV = 34, findCurtain = h => { const b = B(), room = W.HALLMESH && HALLMESH['hall' + h]; /* 이름으로 찾으면 검표원 모형(같은 이름)이 먼저 잡혀 커튼 · 소등이 안 먹던 것(12/24 13:20) */ if (!room) return; const L = []; room.traverse(m => { if (m.isMesh && m.geometry.attributes.position.count === (NU + 1) * (NV + 1)) L.push(m); }); if (L.length < 2) return;
     const parts = L.map(m => { m.geometry = m.geometry.clone(); const p = m.geometry.attributes.position, x0 = p.getX(0), x1 = p.getX(NU); /* 바깥 끝 → 가운데 끝 */ return { m, p, o: Float32Array.from(p.array), x0, sd: Math.sign(x0 - x1) }; }); const cx = (parts[0].x0 + parts[1].x0) / 2;
     parts.forEach(q => { q.xw = Math.abs(q.x0 - cx); q.cx = cx; }); const wl = m => { for (; m && m !== room; m = m.parent) if (m.userData.wallLamp) return 1; return 0; }; /* 벽등은 상영이 시작되면 완전히 끔(12/24 12:55) */

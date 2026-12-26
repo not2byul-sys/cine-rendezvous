@@ -23,7 +23,7 @@
       HALLN[h] = { seats: it.map((i, k) => { const a = b.seatsOf(i)[0]; return { kind: 'cine', hall: h, idx: k, x: a.x, y: a.y, z: a.z, rot: Math.PI, name: a.name, get taken() { return mine() === this ? W.me : b.TAKEN.has(a.name) ? true : null; }, set taken(v) {} }; }), scr: { position: new THREE.Vector3(sc.m.position.x, 5.25, -15.36) }, w: 14, h: 7.875 /* 12/24 13:26 서인님 「스크린 크기가 안맞아」: 충돌용 상자(13 × 7.3)가 아니라 눈에 보이는 스크린 틀(커튼 사이)에 꽉 맞춤 */ }; } HALL.ok = true; EXIT[1] = EXIT[2] = EXIT[3] = EXIT[4] = EXIT[5] = EXIT[6] = null; /* 게임 로비 좌표 대신 상영관 나가기 포털(W.exitHall)로 */ };
   let moving = null; const mine = () => { const b = B(), s = b && b.sitState(); if (!s || s.dir < 0) return null; const h = hallNo(); return h && HALLN[h] ? HALLN[h].seats.find(q => q.name === s.seat) || null : null; };
   const bySeat = sp => B().seatsOf(B().ITEMS.find(i => B().seatsOf(i).some(a => a.name === sp.name))).find(a => a.name === sp.name);
-  W.pickSeat = (hid, sp) => { if (sp.taken && sp.taken !== W.me) { toast('이미 누가 앉아 있어요'); return; } if (mine() === sp) return; moving = sp; B().goSit(bySeat(sp)); };
+  W.pickSeat = (hid, sp) => { if (mine()) return; if (sp.taken && sp.taken !== W.me) { toast('이미 누가 앉아 있어요'); return; } if (mine() === sp) return; moving = sp; B().goSit(bySeat(sp)); };
   W.sit = none; /* cine183-snack 이 감싼다: 앉은 뒤 관람 안내창 */
   W.standUp = () => { if (curSp) closeCine(); W.QA421P = null; B().standUp(); };
   W.exitHall = k => { if (curSp) closeCine(); W.closePanel(); B().portalGo((k < 3 ? 'portal_lobby_from_hall' : 'portal_balcony_from_hall') + k); };
@@ -35,7 +35,7 @@
   W.boxGate = name => { const m = /^portal_hall(\d)_in$/.exec(name); if (!m || W.boxFree) return true; const h = +m[1]; const taker = () => { const n = B().NPCS.find(n => n.staff === 'hall' + h); return n && n.obj; }, tell = (st, t) => { try { (typeof sayB === 'function' ? sayB : say)(st, t, 5); } catch (e) { toast(t); } try { const p = B().pos; st.rotation.y = Math.atan2(p.x - st.position.x, p.z - st.position.z); } catch (e) {} }; /* 12/25 04:45 서인님 「티켓 없이 문을 누르면 검표원이 티켓을 구매하라고 말하게」 */ if (CLOSEDH.has(h)) { const st = taker(); st ? tell(st, soonMsg(h)) : toast(soonMsg(h)); return false; } if (pass(h)) return true; const own = W.TK.find(k => k.hall === h && k.end > nowS()); if (own) { cine296Go(own); return false; } /* 12/24 19:40: 펀칭은 문 앞 검표원이 */ { const st = taker(); st ? tell(st, '티켓이 없으시네요. 매표소에서 티켓을 먼저 구매해 주세요.') : toast('티켓이 없네요. 매표소에서 티켓을 구입해 주세요.'); } qa17NoTicket(null); return false; };
   Object.defineProperty(W, 'QA17_BOOTH', { configurable: true, get: () => { const b = B(), a = b && b.anchorByName('counter_ticket'); return a && { x: a.x, z: a.z, zone: 'L0' }; } });
   /* 상영 중에 다른 곳을 누르면 먼저 멈추고 물어봄(게임 cine195Ask) */
-  W.boxCineTap = () => { if (W.boxTalkOpen && boxTalkOpen()) return true; /* 안내원이 묻는 동안 */ if (!hallNo() || !curSp || CINE_DONE) return !!W.QA234SEQ; if (!mine()) return false; /* 함께보기: 앉기 전에는 자리를 고를 수 있음 */ if (!W.QA421P) cine195Ask(); return true; };
+  W.boxCineTap = () => { if (W.boxTalkOpen && boxTalkOpen()) return true; /* 안내원이 묻는 동안 */ if (hallNo() && mine() && (!curSp || CINE_DONE || W.QA421P)) return true; /* 12/26 17:47 서인님: 앉은 뒤에는 자리를 못 바꿈 */ if (!hallNo() || !curSp || CINE_DONE) return !!W.QA234SEQ; if (!mine()) return false; /* 함께보기: 앉기 전에는 자리를 고를 수 있음 */ if (!W.QA421P) cine195Ask(); return true; };
 
   /* 하단 버튼 줄: 게임 hudUpd 의 상영관 부분과 같은 구성. 안내원 · 리액션은 6단계 */
   const lobby = D.getElementById('act').innerHTML, btn = (a, t, x = '') => `<button class="fx" type="button" data-a="${a}"${x}><span>${t}</span></button>`; let last = '';
@@ -43,7 +43,7 @@
   Object.assign(W.A, { cstop: none });
   const IFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.78" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/></svg>';
   const base = W.hudUpd; W.hudUpd = () => { base(); const h = hallNo(), act = D.getElementById('act'); let s = lobby;
-    if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : btn('qa371map', '좌석표')) + btn('qa219eat', '간식') + (st ? btn('qa194react', '리액션') + `<button class="fx${W.boxCmOn ? ' qa373on' : ''}" type="button" data-a="boxCm"><span>댓글</span></button>` /* 12/26 17:19 서인님 */ + `<button class="fx${W.boxInfoOn ? ' qa373on' : ''}" type="button" data-a="boxInfo">${IFO}<span>영화 정보</span></button>` : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
+    if (h) { const on = !!curSp || !!W.QA234SEQ, st = !!mine(); s = btn('bag', '가방') + (st ? (W.QA421P && curSp ? btn('qa219play', '이어보기') : btn(on ? 'qa219stop' : 'qa219play', on ? '잠시멈춤' : '영화 보기')) : '' /* 12/26 17:46 서인님: 좌석표는 입장 안내로 */) + btn('qa219eat', '간식') + (st ? btn('qa194react', '리액션') + `<button class="fx${W.boxCmOn ? ' qa373on' : ''}" type="button" data-a="boxCm"><span>댓글</span></button>` /* 12/26 17:19 서인님 */ + `<button class="fx${W.boxInfoOn ? ' qa373on' : ''}" type="button" data-a="boxInfo">${IFO}<span>영화 정보</span></button>` : '') + btn('exithall', '나가기', ` data-k="${h}" aria-label="나가기"`); }
     if (s !== last) { last = s; act.innerHTML = s; } };
 
   /* 커튼: 게임의 벨벳 커튼(80 × 34칸 천)을 같은 식으로 접음. 0 = 닫힘 · 1 = 벽 쪽으로 걷힘, 3초 */

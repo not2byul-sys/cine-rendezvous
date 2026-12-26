@@ -4,6 +4,8 @@ import {palette, parts, items as baseItems, itemColors, asset, defaults} from '.
 /* 12/27 서인님이 보낸 AVATAR / 3D COLOR PALETTE 표의 색 */
 const MORE_COLORS=['#9BD9CD','#97AFE9','#CBA26A','#DAC0EE','#E7BFC2','#393638','#F6C2AD','#C8B5C9','#813B43','#C3DBC7','#79566C','#E3E0D3','#CEB550','#697783','#EADFC1','#7FC58C','#FAA5A2','#C18D89','#D4E2A9','#8A9B84','#F4826C','#B4DCF3','#EFE49C'];
 export function stockingIcon(id){
+  /* 12/27 서인님: 스타킹 4종은 단독 아이콘 사진(editor/assets/<id>.png)으로 */
+  if(['fishnet','sheer_black','sheer_coffee','sheer_pink'].includes(id))return asset(id+'.png');
   const c={fishnet:'#1d1a1b',sheer_black:'#221d1f',sheer_coffee:'#6b4636',sheer_pink:'#e59aae'}[id]||'#221d1f';
   const leg=x=>`<path id="l${x}" d="M${x} 8h22l-3 46-4 30h-9l-3-30z"/>`;
   const net=id==='fishnet'?`<pattern id="n" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e9c3a6"/><path d="M0 0h7M0 0v7" stroke="${c}" stroke-width="2.4"/></pattern>`:'';
@@ -12,6 +14,8 @@ export function stockingIcon(id){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 export function frameIcon(id){
+  /* 12/27 서인님: 레트로 안경 4종은 단독 아이콘 사진(editor/assets/<id>.png)으로 */
+  if(['cateye_tort','hepburn_black','amber_sq70','lennon_amber'].includes(id))return asset(id+'.png');
   if(id==='sun'||id==='hepburn_black'||id==='square'){
     const L=id==='sun'?'M14 40Q35 34 53 42Q54 66 36 70Q16 68 14 40Z':id==='square'?'M15 40Q15 35 22 35H48Q54 35 54 42V54Q52 65 40 65H28Q16 64 15 54Z':'M10 34Q32 30 54 40Q58 70 36 72Q14 72 10 34Z';
     const rim=id==='sun'?'#c9a24e':'#161213',w=id==='sun'?2.6:id==='square'?5:9,fill=id==='square'?'none':id==='sun'?'#39463c':'#18141a';
@@ -28,6 +32,8 @@ export function frameIcon(id){
     </g></svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
+/* 12/27 서인님: 단독 사진 신발 2종의 기본 가죽색 — 고른 뒤 미리보기 색이 이전 신발 선택 색에 물들지 않게 (3D 기본색과 같은 값) */
+Object.assign(itemColors,{mod_white_boot:'#F8F3E8',chelsea_cream:'#EAD7B4'});
 export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroOptions=null,retroThumbs=null,initial={}, baseline={}, characters=[], patterns=[], styles=null, renderPreview, disposePreview, save, entry='character', naturalItems=null, favorites=[], onFavRemove=null, tune=null, pal=null, hairColors=null, lockOf=null, favSave=null,favHas=null,favList=null,start=null/* 관리자 캐릭터 설정(box/char_admin.js): 목록 거르기 · 색 · 처음 열 탭 */}={}) {
   if (!characters.length || typeof save !== 'function') throw new Error('characters와 save 함수를 확인해 주세요.');
   const merge=(base,value)=>({...base,...value,items:{...base.items,...value.items},colors:{...base.colors,...value.colors},style:{top:'none',bottom:'none',muffler:'off',...base.style,...value.style}});
@@ -38,7 +44,7 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
   if(retroOptions)for(const [key,options] of Object.entries(retroOptions)){
     const standard=baseItems[key]||(key==='hs'?[['default','기본 헤어']]:[['none','없음']]);
     items[key]=[...standard,...options];
-    for(const [id] of options)extras.add(id);
+    for(const [id] of options)if(!(key==='shoes'&&(id==='mod_white_boot'||id==='chelsea_cream')))extras.add(id)/* 12/27 서인님: 레트로 신발 2종은 단독 아이콘 사진(editor/assets/<id>.png)으로 — 착용 렌더 슬롯(retroThumbs)을 거치지 않게 */;
   }
   const base=merge(defaults,baseline);if(!characters.some(c=>c.id===base.character))base.character=characters[0].id;
   if(tune)for(const k of Object.keys(items))items[k]=tune(k,items[k],[(base.items||{})[k],(initial.items||{})[k],(naturalItems&&(naturalItems((initial||{}).character)||{})||{})[k]]);

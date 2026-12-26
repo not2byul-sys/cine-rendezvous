@@ -960,10 +960,12 @@ const hallEntryCam = face => { yaw = face + Math.PI; pitch = HALL_CAM.pitch; dis
 function camTargetY() { if (SIT) return SIT.a.y + .62 * KS * .5; return pos.y + (isHall(roomAt(pos.x, pos.y + .1, pos.z)) ? HALL_CAM.ty : 1.05) }
 /* 12/23 상영관 카메라 · 조작 = 게임과 동일(QA173 고정 정면 시점): 앉든 걷든 같은 화면, 카메라는 수평 + 렌즈 시프트, 회전 · 줌 없음. 치수는 게임×.875 */
 const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0);
-let HVIEW = null;
+let HVIEW = null, FLATK = 0, FLATT = 0; try { window.boxFlat = localStorage.getItem('box.flat') === '1' } catch (e) {}
 const hallLight = on => { const hk = window.boxHLF == null ? 1 : window.boxHLF; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
 /* 12/25 12:39 서인님 「객석을 화면 폭에 맞춘 작업 이전으로 객석이랑 스크린 사이즈만 돌려줘」: 12/24 22:43(9e2db9a) 이전 시점 그대로. 상영 중에도 같은 시점(12/25 08:58) */
+/* 평면모드(세로 화면)는 위에서 비스듬히 보므로 앞줄을 가리는 천장만 잠시 감춤 */
+const FTOP = {}; let FTOPON = ''; const flatTop = (id, on) => { const k = on ? id : ''; if (k === FTOPON) return; const room = HALLMESH[on ? id : FTOPON]; if (on && !room) return; const i = on ? id : FTOPON; if (!FTOP[i]) { const b = new THREE.Box3(), z = new THREE.Vector3(); FTOP[i] = []; S.updateMatrixWorld(true); const cx = (ROOM[i].rect[0] + ROOM[i].rect[1]) / 2; S.traverse(o => { if (!o.isMesh) return; b.setFromObject(o).getSize(z); if (Math.abs((b.min.x + b.max.x) / 2 - cx) < 8 && b.min.y > ROOM[i].floor + 5 && b.max.z > -13 && z.x > 1.5 && z.z > 1.5) FTOP[i].push(o) }) } if (FTOPON && FTOPON !== i) FTOP[FTOPON].forEach(o => o.layers.enable(0)); FTOP[i].forEach(o => on ? o.layers.disable(0) : o.layers.enable(0)); FTOPON = k };
 function hallCam(r) {
   const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
   const a = C.aspect, port = a < 1, fw = port ? .94 : Math.min(.9, .64 * (16 / 9) / a) /* 12/25 14:49 서인님 「PC 는 세로값 기준으로」: 창이 옆으로 넓어져도 16:9 창과 같은 세로 구도(좌우로 벽이 더 보임). 창이 좁으면 스크린이 옆으로 잘리지 않는 데까지만 */, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG + (window.boxHallUp ? boxHallUp(r.id) : 0) /* 계단식 객석이면 보는 높이도 함께(스크린 구도는 그대로) */;
@@ -975,6 +977,12 @@ function hallCam(r) {
     if (nb >= lim && nm >= lim) break; zc += .5 * HG }
   if (port && PHONE) { const zb = back - .55 * HG; sh = -.8 - (f - yc) / ((zc - zb) * t); const topN = (top - yc) / ((zc - SCZ) * t) + sh; if (topN > .96) sh -= topN - .96 }
   let ycc = yc; { const q = window.boxHallView && boxHallView(port); if (q) { ycc += q.y; zc = Math.max(SCZ + 6, zc + q.d); t = SW / (2 * (zc - SCZ) * fw * q.s * a); sh = topT + q.v - (top - ycc) / ((zc - SCZ) * t) } } /* 투시(12/25 14:32 서인님): 스크린 비율 · 원근 · 눈높이 · 위아래 = hall_set.js 의 view */
+  /* 12/26 12:42 서인님 「평면모드」: 아주 멀리서 당겨 찍은 시점. 영상은 PC 에서 세로 80%, 세로 화면에서는 가로를 꽉 채우고, 그 아래에 객석이 줄지어 보임. 조명 · 객석은 입체모드와 같음 */
+  { const want = window.boxFlat ? 1 : 0; if (FLATK !== want) { const n = performance.now(), d = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : Math.min(.05, (n - FLATT) / 1000) / .7; FLATT = n; FLATK = want ? Math.min(1, FLATK + d) : Math.max(0, FLATK - d) } else FLATT = performance.now();
+    if (!FLATK) flatTop(r.id, false); else { const e = FLATK * FLATK * (3 - 2 * FLATK), b = window.boxHallScr(r), D1 = 72 /* 그리는 거리 한계(90m) 안 */, top1 = b.y + b.h / 2, vh = innerHeight, m1 = port ? 2 * a / b.w : Math.min(1.6 / b.h, 2 * a / b.w), t1 = port ? 1 - 2 * Math.min(112, vh * .14) / vh : 1;
+      const nb1 = port ? -1 + 2 * Math.min(200, vh * .24) / vh : -.93, zr = back - 2.8, yr = f + .5 + (window.boxHallY ? boxHallY(hx + 2, zr - .3) : 0), dr = D1 - (zr - b.z); /* 맨 뒷줄이 화면 아래쪽 nb1 에 오도록 보는 높이를 정함: (yr−y)/(dr·t)+sh = nb1, sh = t1 − (top1−y)·m1 */
+      const y1 = (nb1 - t1 + top1 * m1 - yr * m1 * D1 / dr) / (m1 - m1 * D1 / dr), sh1 = t1 - (top1 - y1) * m1, D0 = zc - b.z, m0 = 1 / (D0 * t), DD = Math.exp(Math.log(D0) + (Math.log(D1) - Math.log(D0)) * e), mm = m0 + (m1 - m0) * e;
+      flatTop(r.id, port && e > .3); ycc += (y1 - ycc) * e; sh += (sh1 - sh) * e; zc = b.z + DD; t = 1 / (DD * mm) } }
   C.position.set(hx, ycc, zc); C.lookAt(hx, ycc, zc - 10);
   C.fov = 2 * Math.atan(t) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
   C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);

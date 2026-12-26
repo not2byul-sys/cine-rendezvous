@@ -1,7 +1,7 @@
 export const palette = ['#A92A36','#CD8237','#D6A12A','#3F5A34','#2F6A6A','#2A3A5E','#6C4A6F','#6A3A1E','#E9DCC3','#AB9DD1','#7C7773','#E9A8B8'];
 export const parts = {top:'상의',bottom:'하의',hat:'모자',glasses:'안경',bag:'가방',shoes:'신발'};
 export const items = {
-  glasses:[['none','없음'],['round','라운드 안경'],['sun','선글라스'],['square','사각 안경']],
+  glasses:[['none','없음'],['round','라운드 안경'],['sun','라이방'],['square','검정 뿔테']],
   hat:[['none','없음'],['beret','베레'],['flatcap','플랫캡'],['fedora','페도라'],['cloche','클로슈'],['bowler','보울러']],
   bag:[['none','없음'],['crossbody','크로스백'],['shoulder','숄더백'],['rattan','라탄백']],
   shoes:[['default','기본'],['loafer','로퍼'],['ballet','발레 플랫'],['sneaker','스니커즈'],['ankle','앵클부츠'],['knee','니하이 부츠'],['maryjane','메리제인']]

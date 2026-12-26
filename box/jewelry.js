@@ -30,19 +30,19 @@
   const along = (pts, step, closed) => { const c = new T.CatmullRomCurve3(pts, closed); return c.getSpacedPoints(Math.max(4, Math.round(c.getLength() / step))).slice(0, closed ? -1 : undefined); };
   /* 머리띠: 정수리를 지나 양쪽 귀 뒤로 내려가는 면에서 머리카락 겉면을 재고 그 위에 두름 */
   const band = (wig, I) => {
-    const tilt = .27, cy = 1.6, cz = -.05, ct = Math.cos(tilt), st = Math.sin(tilt), p = wig.geometry.attributes.position, N = 48, A = 1.72, half = I.w / 2, R = new Float32Array(N + 1);
+    const tilt = .27, cy = 1.6, cz = -.05, ct = Math.cos(tilt), st = Math.sin(tilt), p = wig.geometry.attributes.position, N = 48, A = I.A || 1.08/* 12/27: 머리띠는 절반까지만 내려오고 끝은 머리 속에 */, half = I.w / 2, R = new Float32Array(N + 1);
     for (let i = 0; i <= N; i++) { const a = -A + 2 * A * i / N, s = Math.sin(a), c = Math.cos(a); R[i] = 1 / Math.sqrt((s / .4464) ** 2 + (c / .4992) ** 2); }
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) - cy, z = p.getZ(i) - cz, u = y * ct + z * st, w = -y * st + z * ct; if (Math.abs(w) > half + .035) continue; const a = Math.atan2(x, u), r = Math.hypot(x, u); if (Math.abs(a) > A + .1) continue; const k = (a + A) / (2 * A) * N; for (let j = Math.max(0, Math.floor(k - 1.2)); j <= Math.min(N, Math.ceil(k + 1.2)); j++) R[j] = Math.max(R[j], Math.min(r, .72)); }
     for (let n = 0; n < 5; n++) { const q = R.slice(); for (let i = 0; i <= N; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(N, i + 1)], m = (a + b + q[i] * 2) / 4; R[i] = n < 2 ? Math.max(q[i], m) : m; } }
-    const at = (i, w, o) => { const a = -A + 2 * A * i / N, r = R[i] + o, x = Math.sin(a) * r, u = Math.cos(a) * r; return V(x, cy + u * ct - w * st, cz + u * st + w * ct); };
+    const at = (i, w, o) => { const a = -A + 2 * A * i / N, r = R[i] + o - (Math.min(i, N - i) < 4 ? (4 - Math.min(i, N - i)) * .016 : 0), x = Math.sin(a) * r, u = Math.cos(a) * r; return V(x, cy + u * ct - w * st, cz + u * st + w * ct); };
     if (I.pearl) { const L = []; for (let i = 0; i <= N; i++) L.push(at(i, 0, .018)); return beads(along(L, .062), .034); }
     const P = [], U = [], X = [], prof = [[-1, -.03], [-1, .012], [-.6, .026], [0, .032], [.6, .026], [1, .012], [1, -.03]], m = prof.length; for (let i = 0; i <= N; i++) { const e = Math.min(1, Math.min(i, N - i) / 7), k = .35 + .65 * Math.sqrt(e); prof.forEach(([w, o], j) => { const v = at(i, w * half * k, o); P.push(v.x, v.y, v.z); U.push(i / N * 12, j / (m - 1) * I.w * 9); if (i && j) { const b = i * m + j; X.push(b - m - 1, b - m, b - 1, b - m, b, b - 1); } }); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(X); g.computeVertexNormals(); return g;
   };
-  const head = (o, wig, add, M, GOLD) => {
+  const head = (o, wig, add, M, GOLD, covEar) => {
     const J = o.jw || {};
     if (J.jband && !o.hat) { const I = INFO[J.jband]; tag(add(band(wig, I), I.pearl ? shine(M, PEARL) : cloth(I, M), 0, 0, 0), 'jband'); }
-    if (J.jear) { const p = wig.geometry.attributes.position; [-1, 1].forEach(s => { /* 귀를 덮는 머리면 머리카락 바깥에 */ let x = .47; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i); if (y > 1.2 && y < 1.5 && z > -.06 && z < .2) x = Math.max(x, p.getX(i) * s); } const g = new T.Group(); g.position.set(s * (Math.min(x, .66) + .022), 1.475, .07); g.rotation.y = s * .5; tag(g, 'jear'); wig.parent.add(g); const k = J.jear, A = (geo, m, x_, y_, z_) => add(geo, m, x_, y_, z_, g); A(new T.SphereGeometry(.024, 10, 8), GOLD, 0, 0, 0);
+    if (J.jear && !covEar) { [-1, 1].forEach(s => { /* 12/27 서인님: 귓볼에 착용. 머리가 귀를 덮으면 안 보임 */ const g = new T.Group(); g.position.set(s * .505, 1.515, .03); g.rotation.y = s * .5; tag(g, 'jear'); wig.parent.add(g); const k = J.jear, A = (geo, m, x_, y_, z_) => add(geo, m, x_, y_, z_, g); A(new T.SphereGeometry(.024, 10, 8), GOLD, 0, 0, 0);
       if (k === 'jw_e_hoop') A(new T.TorusGeometry(.092, .017, 10, 30), GOLD, 0, -.1, 0);
       if (k === 'jw_e_pearl') { A(new T.CylinderGeometry(.006, .006, .06, 6), GOLD, 0, -.04, 0); A(new T.SphereGeometry(.06, 18, 14), shine(M, PEARL), 0, -.12, 0); }
       if (k === 'jw_e_mod') { const d = (r, z, c) => { const q = A(new T.CylinderGeometry(r, r, .02, 28), M(c), 0, -.095, z); q.rotation.x = Math.PI / 2; }; d(.092, 0, 0xf6f0e4); d(.06, .006, INK); d(.028, .012, 0xf6f0e4); }

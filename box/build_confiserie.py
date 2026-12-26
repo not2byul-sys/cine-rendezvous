@@ -381,7 +381,7 @@ for h_, l in props:
     a = bake(l, [h_], 2048, 1024, .012, .03); m = a[..., 3] > .5; P[m] = a[m]
 ptex = srgb(grow(P, 6)).clip(0, 1); alpha = np.ones((1024, 2048))
 # 꽃병 그림
-V = Image.open(SRC + 'flower_vase.png'); s = 508 / max(V.size); V = np.asarray(V.resize((int(V.size[0] * s), int(V.size[1] * s)), Image.LANCZOS))[::-1] / 255.
+V = Image.open(SRC + 'flower_vase.webp'); s = 508 / max(V.size); V = np.asarray(V.resize((int(V.size[0] * s), int(V.size[1] * s)), Image.LANCZOS))[::-1] / 255.
 vx, vy, vh, vw = 1538, 2, V.shape[0], V.shape[1]; ptex[0:512, 1536:2048] = V[:, :, :3].mean((0, 1)); alpha[0:512, 1536:2048] = 0
 ptex[vy:vy + vh, vx:vx + vw] = V[..., :3]; alpha[vy:vy + vh, vx:vx + vw] = V[..., 3]
 

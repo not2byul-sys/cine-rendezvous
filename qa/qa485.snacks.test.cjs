@@ -17,8 +17,8 @@ test('QA485: 첫 방문 기념 초콜릿 — 판매와 분리, 1회 지급 기�
  assert.ok(!Object.values(menu()).flat().includes('openchoc'));
  assert.ok(html.includes("'aic.openchoc'/* QA485"),'계정 저장 키');
  assert.ok(/openchoc:\{nm:'첫 방문 기념 초콜릿 틴케이스',limited:1/.test(html),'틴케이스 수집');
- assert.ok(html.includes("ASSET+'opening-chocolate.png'")&&html.includes("ASSET+'opening-chocolate-empty.png'"));
- for(const f of ['opening-chocolate.png','opening-chocolate-empty.png'])assert.ok(fs.existsSync(path.join(__dirname,'..','qa95_assets','snack',f)),f);
+ assert.ok(html.includes("ASSET+'opening-chocolate.webp'")&&html.includes("ASSET+'opening-chocolate-empty.webp'"));
+ for(const f of ['opening-chocolate.webp','opening-chocolate-empty.webp'])assert.ok(fs.existsSync(path.join(__dirname,'..','qa95_assets','snack',f)),f);
  assert.ok(html.includes("wr({t:Date.now(),st:'held',unread:true})"),'두 번 주지 않음')});
 test('V5.45 온보딩: 확정 코드 그대로 · 데모 메뉴 없음 · 게임 연결',()=>{const ob=fs.readFileSync(path.join(__dirname,'..','ui545','onboarding.js'),'utf8'),oc=fs.readFileSync(path.join(__dirname,'..','ui545','onboarding.css'),'utf8');
  for(const t of ['씨네 랑데부에 오신 것을 환영해요!','개관을 기념해<br>특별한 초콜릿을 선물로 드려요.','초콜릿을 먹고 나면<br>케이스도 수집할 수 있어요.','소중한 추억을 간직해요','나중에 할게요','저장하고 시작하기'])assert.ok(ob.includes(t),t);

@@ -4,7 +4,8 @@
   const AT = [[-6.48, 2.31], [-5.86, 2.31], [-5.25, 2.31], [-4.64, 2.31], [-4.03, 2.31], [-6.48, 1.83], [-5.86, 1.83], [-5.25, 1.83], [-4.64, 1.83], [-4.03, 1.83], [-6.47, 1.35], [-5.86, 1.35], [-5.25, 1.35]];
   /* 12/27 03:18 서인님 「원래 필름통의 칼라는 유지」: 진열장에 있던 색 그대로, 칸 순서대로 */
   const COLOR = [0xffffff, 0xd8ec34, 0xffffff, 0xffe640, 0xffffff, 0xff9822, 0xffeaa6, 0xffe650, 0xb9ccff, 0x4a4a40, 0xffa8cc, 0xffeec2, 0xffffff];
-  const HAS = { 1: 0, 8: 1, 10: 2 }, TITLE = ['Le Voyage dans la Lune', "L'Arrivée d'un train en gare de La Ciotat", 'Le Retour à la Raison'];
+  /* 12/27 피클: 《비(Regen, 1929)》도 진열장 필름통에서 「상영하기」 — 빈 칸 중 어두운 색(9번 · 2행 4번째 · #4a4a40)에 연결 */
+  const HAS = { 1: 0, 8: 1, 9: 3, 10: 2 }, TITLE = ['Le Voyage dans la Lune', "L'Arrivée d'un train en gare de La Ciotat", 'Le Retour à la Raison', 'Regen'];
   const now = () => performance.now() / 1000, ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const tex = draw => { const c = D.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const lidTex = () => tex(g => { g.fillStyle = '#e9e9e6'; g.fillRect(0, 0, 256, 256); [[120, '#c4c4c0'], [106, '#ffffff'], [66, '#cfcfca'], [60, '#f6f1e2']].forEach(([r, c]) => { g.fillStyle = c; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); }); g.fillStyle = '#4a2f24'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 26px Georgia,serif'; g.fillText('FILM', 128, 130); });
@@ -49,7 +50,7 @@
     const tip = D.createElement('div'); tip.id = 'bxFilmTip'; tip.className = 'cine-hud-action'; tip.dataset.style = 'liquid'; tip.dataset.size = 'medium'; tip.textContent = '영화 정보 보기'; tip.hidden = true; D.body.append(tip);
     let card = null; const shut = () => { card && card.remove(); card = null; };
     const info = () => { shut(); const q = W.boxClubFilm.now; card = D.createElement('div'); card.id = 'bxFilmCard'; card.className = 'cine-film-info'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '영화 정보');
-      const e = (t, x) => { const n = D.createElement(t); n.textContent = x; card.append(n); return n; }; e('h3', q.title); e('p', q.orig); e('p', q.meta); e('p', (q.lines || []).join(' ')); const x = e('button', '×'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.onclick = shut; D.body.append(card);
+      const e = (t, x) => { const n = D.createElement(t); n.textContent = x; card.append(n); return n; }; e('h3', q.title); e('p', q.orig); e('p', q.meta); /* 12/27 피클: CLUB_CARDS 가 line(문자열)로 바뀐 뒤 비던 본문 — line·lines 둘 다 안전하게 */ e('p', [].concat(q.line != null ? q.line : [], q.lines != null ? q.lines : []).join(' ').trim()); const x = e('button', '×'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.onclick = shut; D.body.append(card);
       if (innerWidth < 700) { card.style.left = '12px'; card.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + 140px)'; } else { card.style.right = '24px'; card.style.top = '88px'; } };
     const onScr = rc => W.boxClubFilm.inside && rc.intersectObject(W.boxClubFilm.scr, false)[0];
     const fTap = W.boxClubFilm.tap.bind(W.boxClubFilm); W.boxClubFilm.tap = (rc, h) => { const q = onScr(rc); if (q && !front(rc, q.distance) && (!h || q.distance < h.distance + .6)) { tip.hidden = true; info(); return true; } shut(); return fTap(rc, h); };

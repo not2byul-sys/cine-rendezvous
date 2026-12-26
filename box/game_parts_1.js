@@ -6,10 +6,10 @@ const CONFIG={
  CHANNELS:[{id:'CH01',cap:30},{id:'CH02',cap:30},{id:'CH03',cap:30},{id:'CH04',cap:30},{id:'CH05',cap:30}],/* QA285: 한 채널 적정 인원 30명 */
  HALLS:[
   {id:1,name:'1관',genre:''/* QA102: 장르명 표시 안 함 */,hue:28,films:[{id:'CYqOYzvmDjU',title:'러브 어페어',dir:'Love Affair · 1939',credit:'Leo McCarey',dur:5198,auto:true,color:'#d8b48c',syn:'대서양 횡단 여객선에서 사랑에 빠진 프랑스 남자와 미국 가수가 6개월 뒤 재회를 약속한다. 훗날 〈어페어 투 리멤버〉로 다시 만들어진 로맨스의 원작이다.',source:'YouTube · Film Masters TV',license:'유튜브 공개 영상(임베드)'}]},
-  {id:2,name:'2관',genre:'',hue:300,films:[{id:'ENPBNSDsCeU',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}]},
+  {id:2,name:'2관',genre:'',hue:300,films:[{id:'VhGNhwOtbVs',title:'샤레이드',dir:'Charade · 1963',credit:'Stanley Donen',dur:6785,auto:true,color:'#8fb0d8',syn:'파리로 돌아온 레지나는 남편의 죽음과 사라진 거액의 비밀에 휘말린다. 정체를 알 수 없는 매력적인 남자와 쫓고 쫓기는 경쾌한 서스펜스 로맨스다.',source:'YouTube · Cult Cinema Classics',license:'유튜브 공개 영상(임베드)'}]/* 12/26 09:54 서인님: 2관 = 샤레이드 ↔ 5관 = 하멜른 */},
   {id:3,name:'3관',genre:'',hue:300,films:[{id:'Isi_bUuHiLI',title:'로열 웨딩',dir:'Royal Wedding · 1951',credit:'Stanley Donen',dur:5556,auto:true,color:'#e8a0c4',syn:'영국 왕실 결혼식을 앞두고 런던으로 떠난 남매 댄서에게 예기치 않은 사랑이 찾아온다. 프레드 아스테어가 벽과 천장 위에서 추는 명장면으로 유명하다.',source:'YouTube · Classic Movie Haven',license:'유튜브 공개 영상(임베드)'}]},
   {id:4,name:'4관',genre:'',hue:30,films:[{id:'WtqETOgYx7Q',title:'소공녀',dir:'The Little Princess · 1939',credit:'Walter Lang',dur:5566,auto:true,color:'#e0b06a',syn:'아버지가 전쟁터로 떠난 뒤 하루아침에 빈털터리가 된 세라가 기숙학교에서 버티는 이야기다. 따뜻한 색감의 테크니컬러와 훈훈한 결말이 매력적인 셜리 템플 주연작이다.',source:'YouTube · Global Well-Being',license:'유튜브 공개 영상(임베드)'}]},
-  {id:5,name:'5관',genre:'',hue:210,films:[{id:'VhGNhwOtbVs',title:'샤레이드',dir:'Charade · 1963',credit:'Stanley Donen',dur:6785,auto:true,color:'#8fb0d8',syn:'파리로 돌아온 레지나는 남편의 죽음과 사라진 거액의 비밀에 휘말린다. 정체를 알 수 없는 매력적인 남자와 쫓고 쫓기는 경쾌한 서스펜스 로맨스다.',source:'YouTube · Cult Cinema Classics',license:'유튜브 공개 영상(임베드)'}]},
+  {id:5,name:'5관',genre:'',hue:210,films:[{id:'ENPBNSDsCeU',title:'하멜른의 피리 부는 사나이',dir:'The Pied Piper of Hamelin · 1957',credit:'Bretaigne Windust',dur:5211,auto:true,color:'#9fd8c9',syn:'원작 동화를 해피엔딩으로 바꾼 아기자기한 컬러 뮤지컬.',source:'YouTube · YouLook Film Hits',license:'유튜브 공개 영상(임베드)'}]},
  ]
 };
 const $=i=>document.getElementById(i),TM={},mat=c=>TM[c]||new THREE.MeshLambertMaterial({color:c});

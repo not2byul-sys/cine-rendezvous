@@ -1,7 +1,7 @@
 {
  "groups": [
   {
-   "name": "티켓",
+   "name": "미니게임",
    "items": [
     {
      "id": "print",
@@ -16,6 +16,58 @@
      "where": "1관 앞 검표원",
      "do": "punch",
      "room": "hall1"
+    },
+    {
+     "id": "desk",
+     "name": "타자기로 편지 쓰고 우표 붙이기",
+     "where": "살롱 책상",
+     "do": "look",
+     "room": "salon",
+     "type": "desk",
+     "item": "desk_writing_001"
+    },
+    {
+     "id": "phone",
+     "name": "공중전화 걸기",
+     "where": "살롱",
+     "do": "phone",
+     "room": "salon"
+    },
+    {
+     "id": "record_salon",
+     "name": "레코드 듣기",
+     "where": "살롱",
+     "do": "look",
+     "room": "salon",
+     "type": "record",
+     "item": "record_player_311"
+    },
+    {
+     "id": "record_club",
+     "name": "레코드 듣기",
+     "where": "비밀 아지트",
+     "do": "look",
+     "room": "club",
+     "type": "record",
+     "item": "record_club_271"
+    },
+    {
+     "id": "window",
+     "name": "창문에 입김 불고 글씨 쓰기",
+     "where": "로비 정문 창가",
+     "do": "look",
+     "room": "lobby",
+     "type": "window",
+     "item": "window_front_426"
+    },
+    {
+     "id": "trash",
+     "name": "휴지통 뒤지기",
+     "where": "로비",
+     "do": "look",
+     "room": "lobby",
+     "type": "trash",
+     "item": "trash_bin_029"
     }
    ]
   },
@@ -41,24 +93,6 @@
      "item": "bookcase_293"
     },
     {
-     "id": "window",
-     "name": "창문에 입김 불고 글씨 쓰기",
-     "where": "로비 정문 창가",
-     "do": "look",
-     "room": "lobby",
-     "type": "window",
-     "item": "window_front_426"
-    },
-    {
-     "id": "trash",
-     "name": "휴지통 뒤지기",
-     "where": "로비",
-     "do": "look",
-     "room": "lobby",
-     "type": "trash",
-     "item": "trash_bin_029"
-    },
-    {
      "id": "dome",
      "name": "유리돔에서 디저트 고르기",
      "where": "로비 카페",
@@ -66,40 +100,6 @@
      "room": "lobby",
      "type": "dome",
      "item": "bar_cafe_025"
-    },
-    {
-     "id": "phone",
-     "name": "공중전화 걸기",
-     "where": "살롱",
-     "do": "phone",
-     "room": "salon"
-    },
-    {
-     "id": "desk",
-     "name": "타자기로 편지 쓰고 우표 붙이기",
-     "where": "살롱 책상",
-     "do": "look",
-     "room": "salon",
-     "type": "desk",
-     "item": "desk_writing_001"
-    },
-    {
-     "id": "record_salon",
-     "name": "레코드 듣기",
-     "where": "살롱",
-     "do": "look",
-     "room": "salon",
-     "type": "record",
-     "item": "record_player_311"
-    },
-    {
-     "id": "record_club",
-     "name": "레코드 듣기",
-     "where": "비밀 아지트",
-     "do": "look",
-     "room": "club",
-     "type": "record",
-     "item": "record_club_271"
     }
    ]
   },
@@ -207,6 +207,131 @@
      "name": "각설탕 하나 집어 먹기",
      "where": "카페 자리",
      "do": "sugar",
+     "room": "lobby"
+    }
+   ]
+  },
+  {
+   "name": "발견 카드",
+   "items": [
+    {
+     "id": "card_D01",
+     "name": "파리 거리의 겨울 찬 공기",
+     "where": "정문 열기",
+     "do": "card",
+     "card": "D01",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D02",
+     "name": "잉크가 엇나가 찍힌 티켓",
+     "where": "열 번째 티켓 사기",
+     "do": "card",
+     "card": "D02",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D03",
+     "name": "깊은 에스프레소의 향",
+     "where": "2층 자리에 앉기",
+     "do": "card",
+     "card": "D03",
+     "room": "balcony"
+    },
+    {
+     "id": "card_D04",
+     "name": "김서린 유리창",
+     "where": "저녁에 정문 창 보기",
+     "do": "card",
+     "card": "D04",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D05",
+     "name": "나른한 빈티지 극장의 오후 햇살",
+     "where": "낮에 정문 창 보기",
+     "do": "card",
+     "card": "D05",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D06",
+     "name": "사람들의 설렘",
+     "where": "로비 트리 점등식",
+     "do": "card",
+     "card": "D06",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D07",
+     "name": "오래된 서가의 먼지",
+     "where": "책장 보기",
+     "do": "card",
+     "card": "D07",
+     "room": "salon"
+    },
+    {
+     "id": "card_D08",
+     "name": "영화 중 맛보는 에스키모의 맛",
+     "where": "상영 중 에스키모 먹기",
+     "do": "card",
+     "card": "D08",
+     "room": "hall1"
+    },
+    {
+     "id": "card_D10",
+     "name": "누군가 남기고 간 커피 잔 자국",
+     "where": "2층 자리에 앉기",
+     "do": "card",
+     "card": "D10",
+     "room": "balcony"
+    },
+    {
+     "id": "card_D11",
+     "name": "낙서가 남은 영수증",
+     "where": "2층 자리에 앉기",
+     "do": "card",
+     "card": "D11",
+     "room": "balcony"
+    },
+    {
+     "id": "card_D12",
+     "name": "우연히 주운 타로카드",
+     "where": "바닥의 카드 줍기",
+     "do": "card",
+     "card": "D12",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D13",
+     "name": "휴지통 속 불어 낙서 영수증",
+     "where": "휴지통에 버리기",
+     "do": "card",
+     "card": "D13",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D14",
+     "name": "각설탕 먹기",
+     "where": "설탕통에서 하나 먹기",
+     "do": "card",
+     "card": "D14",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D18",
+     "name": "입김으로 쓴 글씨",
+     "where": "정문 창에 글씨 쓰기",
+     "do": "card",
+     "card": "D18",
+     "room": "lobby"
+    },
+    {
+     "id": "card_D19",
+     "name": "휴지통 속 신문과 영수증",
+     "where": "휴지통에서 하나 꺼내기",
+     "do": "card",
+     "card": "D19",
      "room": "lobby"
     }
    ]

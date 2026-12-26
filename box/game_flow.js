@@ -126,17 +126,18 @@
 </style>`);
   const CK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const CV = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  /* 12/25 05:00 서인님: 영상 출처 삭제 · 주연 · 제작국가 · 기록 · 개봉 당시 포스터 문구(우리말 옮김). 문구 원문: emovieposter.com 원본 포스터 기록. 평점은 사이트 사용 허가가 필요해 넣지 않음 */
+  /* 12/25 05:00 서인님: 영상 출처 삭제 · 주연 · 제작국가 · 기록 · 개봉 당시 포스터 문구(우리말 옮김). 문구 원문: emovieposter.com 원본 포스터 기록. 평점(12/26 09:50 서인님이 주신 값) = [IMDb, 로튼토마토, 상영작 5편 중 순위(IMDb 순)] */
   const FACT = {
-    '러브 어페어': { genre: '로맨스, 드라마', cast: '아이린 던, 샤를 부아예, 마리아 우스펜스카야', nation: '미국', note: '아카데미 작품상 등 6개 부문 후보', ad: '거부할 수 없는 사랑이 두 사람을 휩쓸었다!' },
-    '하멜른의 피리 부는 사나이': { genre: '뮤지컬, 가족, 판타지', cast: '밴 존슨, 클로드 레인스, 로리 넬슨', nation: '미국', note: '1957년 미국 NBC 추수감사절 특집' },
-    '로열 웨딩': { genre: '뮤지컬, 로맨스', cast: '프레드 아스테어, 제인 파월, 피터 로퍼드', nation: '미국', note: '아카데미 주제가상 후보', ad: 'MGM에서 가장 유쾌한 테크니컬러 뮤지컬!' },
-    '소공녀': { genre: '드라마, 가족', cast: '셜리 템플, 리처드 그린, 애니타 루이즈', nation: '미국', note: '셜리 템플의 첫 테크니컬러 영화', ad: '위대한 고전이 찬란한 테크니컬러로 살아난다!' },
-    '샤레이드': { genre: '미스터리, 로맨스, 코미디', cast: '캐리 그랜트, 오드리 헵번, 월터 매소', nation: '미국', note: '아카데미 주제가상 후보, 2022년 미국 국립영화등기부 등재', ad: '두 사람이 만나면, 뜻밖의 일을 기대해도 좋다.' }
+    '러브 어페어': { rate: ['7.3', '평론가 92%, 관객 72%', 2], genre: '로맨스, 드라마', cast: '아이린 던, 샤를 부아예, 마리아 우스펜스카야', nation: '미국', note: '아카데미 작품상 등 6개 부문 후보', ad: '거부할 수 없는 사랑이 두 사람을 휩쓸었다!' },
+    '하멜른의 피리 부는 사나이': { rate: ['5.7', '관객 52%', 5], genre: '뮤지컬, 가족, 판타지', cast: '밴 존슨, 클로드 레인스, 로리 넬슨', nation: '미국', note: '1957년 미국 NBC 추수감사절 특집' },
+    '로열 웨딩': { rate: ['6.7', '평론가 90%, 관객 69%', 4], genre: '뮤지컬, 로맨스', cast: '프레드 아스테어, 제인 파월, 피터 로퍼드', nation: '미국', note: '아카데미 주제가상 후보', ad: 'MGM에서 가장 유쾌한 테크니컬러 뮤지컬!' },
+    '소공녀': { rate: ['7.2', '평론가 89%, 관객 80%', 3], genre: '드라마, 가족', cast: '셜리 템플, 리처드 그린, 애니타 루이즈', nation: '미국', note: '셜리 템플의 첫 테크니컬러 영화', ad: '위대한 고전이 찬란한 테크니컬러로 살아난다!' },
+    '샤레이드': { rate: ['7.8', '평론가 95%, 관객 92%', 1], genre: '미스터리, 로맨스, 코미디', cast: '캐리 그랜트, 오드리 헵번, 월터 매소', nation: '미국', note: '아카데미 주제가상 후보, 2022년 미국 국립영화등기부 등재', ad: '두 사람이 만나면, 뜻밖의 일을 기대해도 좋다.' }
   };
   /* 영화 소개 내용(티켓 창 · 상영 중 정보 패널이 같이 씀) */
   const fill = (root, f) => { const year = String((f.raw && f.raw.dir) || '').split(' · ')[1]; const ft = FACT[f.title] || {}; if (ft.ad) { const s = E('section'); s.append(E('h3', '', '개봉 당시 포스터 문구'), E('p', '', '“' + ft.ad + '”')); root.append(s); } if (f.syn) { const s = E('section'); s.append(E('h3', '', '줄거리'), E('p', '', f.syn)); root.append(s); }
-      const s = E('section'), dl = E('dl'); [['감독', f.credit], ['주연', ft.cast], ['장르', ft.genre], ['제작국가', ft.nation], ['개봉', year && year + '년'], ['상영 시간', '상시'], ['상영관', f.hall], ['기록', ft.note]].forEach(([a, b]) => { if (!b) return; const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); dl.append(r); }); s.append(E('h3', '', '작품 정보'), dl); root.append(s); }; W.boxFilmFill = fill;
+      const s = E('section'), dl = E('dl'); [['감독', f.credit], ['주연', ft.cast], ['장르', ft.genre], ['제작국가', ft.nation], ['개봉', year && year + '년'], ['상영 시간', '상시'], ['상영관', f.hall], ['기록', ft.note]].forEach(([a, b]) => { if (!b) return; const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); dl.append(r); }); s.append(E('h3', '', '작품 정보'), dl); root.append(s);
+      if (ft.rate) { const q = E('section'), l = E('dl'); [['IMDb', ft.rate[0] + ' / 10'], ['로튼토마토', ft.rate[1]], ['순위', `상영작 5편 중 ${ft.rate[2]}위 (IMDb 기준)`]].forEach(([a, b]) => { const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); l.append(r); }); q.append(E('h3', '', '평점'), l); root.append(q); } }; W.boxFilmFill = fill;
   W.boxTickets = () => { try { dismissActor(); } catch (e) {} const films = UI545.inv.films().filter(f => !f.closed && f.hallId), own = h => { refTK(); return TK.some(k => k.hall === h && k.end > nowS()); }, pick = new Set(), wide = f => /^[\w-]{11}$/.test(f.id || '') ? `https://i.ytimg.com/vi/${f.id}/mqdefault.jpg` : (f.info && f.info.thumb) || f.src || '' /* 관마다 그 영화의 16:9 그림(1관은 다른 영화 사진이 들어 있었음) */; let d = null, back = null, top = 0;
     const buy = () => { const R = [...pick].sort().map(h => { const sc = hallSC(hallCfg(h)); SC[sc.id] = sc; return API.buyTicket(sc); }).filter(r => r.ok), n = R.length; if (!n) return false; refTK(); setTimeout(async () => { try { W.boxPrintPlay && await boxPrintPlay(R.map(r => r.ok)); /* 12/26 발권기에서 뽑기 */ } catch (e) { console.error(e); } hudUpd(); toast('티켓 ' + n + '장을 가방에 넣었어요'); try { cineBagTip('티켓을 넣었어요!'); } catch (e) {} }, 0); };
     const drop = () => { if (back) back.remove(); back = null; if (d) d.style.height = ''; }, bodyOf = () => d.querySelector('.vc-modal-body');

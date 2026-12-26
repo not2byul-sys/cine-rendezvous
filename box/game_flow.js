@@ -117,7 +117,10 @@
 /* 영화 소개(같은 창 안) */
 .vc-modal .vc-modal-close[hidden]{display:none!important}
 .bx-fd{display:flex;flex-direction:column;gap:var(--spacing-24)}.bx-fd>img{display:block;width:100%;height:auto;border-radius:var(--radius-12);background:#2a1519}
-.bx-fd h3{margin:0 0 var(--spacing-8);font-size:var(--type-size-15);line-height:22px;font-weight:600;color:var(--cine-modal-ink)}.bx-fd p{margin:0;font-size:var(--type-size-15);line-height:24px;color:var(--cine-modal-ink);word-break:keep-all;overflow-wrap:break-word}
+.bx-fd h3{margin:0 0 var(--spacing-8);font-size:var(--type-size-14);line-height:21px;opacity:.8;font-weight:600;color:var(--cine-modal-ink)}.bx-fd p{margin:0;font-size:var(--type-size-15);line-height:24px;color:var(--cine-modal-ink);word-break:keep-all;overflow-wrap:break-word}
+.bx-fd__now{display:flex;align-items:center;gap:var(--spacing-8);align-self:flex-start;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(245,235,223,.1);font-size:var(--type-size-14);line-height:20px;color:var(--cine-modal-ink)}.bx-fd__now b{padding:4px 12px;border-radius:999px;background:#f0e1c7;color:#361b22;font-weight:600}
+.bx-fd__now+.bx-fd__aw{margin-top:calc(var(--spacing-12)*-1)}.bx-fd__aw{display:flex;gap:var(--spacing-12);padding:14px 16px;border-radius:var(--radius-12);border:1px solid rgba(233,193,120,.45);background:rgba(233,193,120,.1);color:#e9c178}.bx-fd__aw svg{flex:none;margin-top:2px}.bx-fd .bx-fd__aw p{color:#f3d596;font-weight:600}
+.bx-fd__crs{display:grid;gap:var(--spacing-16)}.bx-fd__cr{margin:0}.bx-fd__cr blockquote{margin:0;font-size:var(--type-size-15);line-height:24px;color:var(--cine-modal-ink);word-break:keep-all}.bx-fd__cr figcaption{margin-top:4px;font-size:var(--type-size-14);line-height:20px;color:var(--ds-color-semantic-text-description-on-dark);word-break:keep-all}
 .bx-fd dl{margin:0;display:grid;gap:0}.bx-fd dl>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--spacing-12);padding:10px 0;border-top:1px solid rgba(245,235,223,.14)}.bx-fd dl>div:last-child{border-bottom:1px solid rgba(245,235,223,.14)}.bx-fd dt,.bx-fd dd{margin:0;font-size:var(--type-size-14);line-height:21px}.bx-fd dt{color:var(--ds-color-semantic-text-description-on-dark)}.bx-fd dd{color:var(--cine-modal-ink);word-break:keep-all;overflow-wrap:anywhere}
 /* 상영작 사진을 칸에 꽉 채움(12/24 19:40) */
 .cine-screening .cine-screening__art>img{width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:cover;object-position:50% 50%}
@@ -126,19 +129,36 @@
 </style>`);
   const CK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const CV = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  /* 12/25 05:00 서인님: 영상 출처 삭제 · 주연 · 제작국가 · 기록 · 개봉 당시 포스터 문구(우리말 옮김). 문구 원문: emovieposter.com 원본 포스터 기록. 평점(12/26 09:50 서인님이 주신 값) = [IMDb, 로튼토마토, 상영작 5편 중 순위(IMDb 순)] */
+  /* 12/25 05:00 서인님: 영상 출처 삭제 · 주연 · 제작국가 · 기록 · 개봉 당시 포스터 문구(우리말 옮김). 문구 원문: emovieposter.com 원본 포스터 기록. */
+  /* 평론(12/26 16:21 서인님 「평점은 제거하고 권위있는 언론이나 평론가의 평, 최소 1개 최대 3개」): 「글 | 누가」. 원문에서 짧게 옮김. 출처 =
+     러브 어페어: snbehrman.com 의 NYT 1939-03-17 원문 · 위키백과(World-Telegram) · moma.org 2011-03-22 / 로열 웨딩: 위키백과(LA Times 1951-03-21) · 로튼토마토(New Yorker 2016-11-14)
+     소공녀: 위키백과(Variety, NYT 1983-11-13) / 샤레이드: tcm.com/articles/470 / 키드: variety.com 1921 · 로튼토마토(The Times, LA Times) / 스칼렛 스트리트: 위키백과(Variety 1945) · empireonline.com · gamesradar.com(Total Film 2000) */
+  const C = {
+    love: ['빛나고, 오래 기억될 영화. | 프랭크 누전트, 《뉴욕 타임스》 1939', '이런 영화로는 오랜만에 만난, 가장 깊이 빠져드는 즐거움. | 《뉴욕 월드 텔레그램》 1939', '채플린, 르누아르, 오퓔스에 견줄 만한 성숙한 사랑의 마법. | 뉴욕 현대미술관(MoMA) 2011'],
+    royal: ['노래와 춤은 훌륭하고, 이야기는 그저 그렇다. | 에드윈 샬러트, 《로스앤젤레스 타임스》 1951', '거의 처음부터 끝까지 춤이다. 그것도 맹렬하게. | 리처드 브로디, 《뉴요커》 2016'],
+    princess: ['여러 세대가 사랑한 이야기를 아주 성공적으로 옮겼다. | 《버라이어티》', '오히려 매력적으로 보일 만큼 예스럽다. | 재닛 매슬린, 《뉴욕 타임스》 1983'],
+    charade: ['아마도 올해 최고의 미국 영화. | 폴린 케일, 영화 평론가', '더할 나위 없는 즐거움. | 《뉴스위크》', '그랜트도, 헵번도, 파리도 이보다 멋져 보인 적이 없다. | 《룩》'],
+    scarlet: ['프리츠 랑의 제작과 연출이 이 추한 이야기를 능숙하게 그려 낸다. | 《버라이어티》 1945', '에드워드 G. 로빈슨의 연기는 더없이 노련하다. | 《엠파이어》', '한 치의 흔들림도 없이 운명으로 향하는 필름 누아르. | 《토털 필름》 2000'],
+    kid: ['채플린이 등장하면 지루한 순간이 없다. | 《버라이어티》 1921', '이제 그가 관객을 자신의 새로운 경지로 끌어올려 주기를. | 《더 타임스》', '《키드》는 어떤 부류로도 묶을 수 없다. | 그레이스 킹즐리, 《로스앤젤레스 타임스》']
+  };
   const FACT = {
-    '러브 어페어': { rate: ['7.3', '평론가 92%, 관객 72%', 2], genre: '로맨스, 드라마', cast: '아이린 던, 샤를 부아예, 마리아 우스펜스카야', nation: '미국', note: '아카데미 작품상 등 6개 부문 후보', ad: '거부할 수 없는 사랑이 두 사람을 휩쓸었다!' },
-    '하멜른의 피리 부는 사나이': { rate: ['5.7', '관객 52%', 5], genre: '뮤지컬, 가족, 판타지', cast: '밴 존슨, 클로드 레인스, 로리 넬슨', nation: '미국', note: '1957년 미국 NBC 추수감사절 특집' },
-    '로열 웨딩': { rate: ['6.7', '평론가 90%, 관객 69%', 4], genre: '뮤지컬, 로맨스', cast: '프레드 아스테어, 제인 파월, 피터 로퍼드', nation: '미국', note: '아카데미 주제가상 후보', ad: 'MGM에서 가장 유쾌한 테크니컬러 뮤지컬!' },
-    '소공녀': { rate: ['7.2', '평론가 89%, 관객 80%', 3], genre: '드라마, 가족', cast: '셜리 템플, 리처드 그린, 애니타 루이즈', nation: '미국', note: '셜리 템플의 첫 테크니컬러 영화', ad: '위대한 고전이 찬란한 테크니컬러로 살아난다!' },
-    '샤레이드': { rate: ['7.8', '평론가 95%, 관객 92%', 1], genre: '미스터리, 로맨스, 코미디', cast: '캐리 그랜트, 오드리 헵번, 월터 매소', nation: '미국', note: '아카데미 주제가상 후보, 2022년 미국 국립영화등기부 등재', ad: '두 사람이 만나면, 뜻밖의 일을 기대해도 좋다.' },
-    '키드': { rate: ['8.2', '평론가 100%, 관객 95%', 1], genre: '코미디, 드라마', cast: '찰리 채플린, 재키 쿠건, 에드나 퍼비언스', nation: '미국', note: '찰리 채플린의 첫 장편 연출작', ad: '여섯 릴의 기쁨.' }
+    '러브 어페어': { crit: C.love, genre: '로맨스, 드라마', cast: '아이린 던, 샤를 부아예, 마리아 우스펜스카야', nation: '미국', note: '아카데미 작품상 등 6개 부문 후보', ad: '거부할 수 없는 사랑이 두 사람을 휩쓸었다!' },
+    '스칼렛 스트리트': { genre: '범죄, 드라마, 필름 누아르', cast: '에드워드 G. 로빈슨, 조앤 베넷, 댄 듀리에', nation: '미국', note: '장 르누아르의 〈암캐〉(1931)와 같은 소설이 원작', crit: C.scarlet },
+    '로열 웨딩': { crit: C.royal, genre: '뮤지컬, 로맨스', cast: '프레드 아스테어, 제인 파월, 피터 로퍼드', nation: '미국', note: '아카데미 주제가상 후보', ad: 'MGM에서 가장 유쾌한 테크니컬러 뮤지컬!' },
+    '소공녀': { crit: C.princess, genre: '드라마, 가족', cast: '셜리 템플, 리처드 그린, 애니타 루이즈', nation: '미국', note: '셜리 템플의 첫 테크니컬러 영화', ad: '위대한 고전이 찬란한 테크니컬러로 살아난다!' },
+    '샤레이드': { crit: C.charade, genre: '미스터리, 로맨스, 코미디', cast: '캐리 그랜트, 오드리 헵번, 월터 매소', nation: '미국', note: '아카데미 주제가상 후보, 2022년 미국 국립영화등기부 등재', ad: '두 사람이 만나면, 뜻밖의 일을 기대해도 좋다.' },
+    '키드': { crit: C.kid, genre: '코미디, 드라마', cast: '찰리 채플린, 재키 쿠건, 에드나 퍼비언스', nation: '미국', note: '찰리 채플린의 첫 장편 연출작', ad: '여섯 릴의 기쁨.' }
   }; W.boxFact = FACT; /* content.js 가 관리자 설정으로 바꿈 */
   /* 영화 소개 내용(티켓 창 · 상영 중 정보 패널이 같이 씀) */
-  const fill = (root, f) => { const year = String((f.raw && f.raw.dir) || '').split(' · ')[1]; const ft = FACT[f.title] || {}; if (ft.ad) { const s = E('section'); s.append(E('p', '', '“' + ft.ad + '”')) /* 12/26 16:18 서인님: 「개봉 당시 포스터 문구」 제목은 빼고 문구만 */; root.append(s); } if (f.syn) { const s = E('section'); s.append(E('h3', '', '줄거리'), E('p', '', f.syn)); root.append(s); }
-      const s = E('section'), dl = E('dl'); [['감독', f.credit], ['주연', ft.cast], ['장르', ft.genre], ['제작국가', ft.nation], ['개봉', year && year + '년'], ['상영 시간', '상시'], ['상영관', f.hall], ['기록', ft.note]].forEach(([a, b]) => { if (!b) return; const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); dl.append(r); }); s.append(E('h3', '', '작품 정보'), dl); root.append(s);
-      if (ft.rate) { const q = E('section'), l = E('dl'); [['IMDb', ft.rate[0] + ' / 10'], ['로튼토마토', ft.rate[1]], ['순위', `상영작 ${CONFIG.HALLS.length}편 중 ${ft.rate[2]}위 (IMDb 기준)`]].forEach(([a, b]) => { const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); l.append(r); }); q.append(E('h3', '', '평점'), l); root.append(q); } }; W.boxFilmFill = fill;
+  const MEDAL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6"/></svg>', AWARD = /후보|수상|등재/;
+  const fill = (root, f) => { const year = String((f.raw && f.raw.dir) || '').split(' · ')[1], ft = FACT[f.title] || {}, sec = (h, ...n) => { const s = E('section'); if (h) s.append(E('h3', '', h)); s.append(...n); root.append(s); };
+      /* 12/26 16:22 서인님: 관 · 상영 시간은 게임 안의 정보 → 맨 위에 따로. 16:21: 수상은 그 바로 아래 눈에 띄게 */
+      { const n = E('div', 'bx-fd__now'); n.append(E('b', '', f.hall), E('span', '', '상시 상영')); root.append(n); } if (ft.note && AWARD.test(ft.note)) { const a = E('div', 'bx-fd__aw'); a.innerHTML = MEDAL; const u = E('div'); ft.note.split(/,\s*/).forEach(t => u.append(E('p', '', t))); a.append(u); root.append(a); }
+      /* 12/26 16:30 서인님: 홍보 문구 자리에 평론과 출처. 최소 1개 최대 3개 */
+      { const cr = (ft.crit || []).filter(Boolean).slice(0, 3); if (cr.length) { const c = E('div', 'bx-fd__crs'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', '평론'); cr.forEach(t => { const [q, who] = String(t).split(/\s*\|\s*/), b = E('figure', 'bx-fd__cr'); b.append(E('blockquote', '', '“' + q + '”')); if (who) b.append(E('figcaption', '', who)); c.append(b); }); root.append(c); } }
+      if (f.syn) sec('줄거리', E('p', '', f.syn));
+      const dl = E('dl'); [['감독', f.credit], ['주연', ft.cast], ['장르', ft.genre], ['제작국가', ft.nation], ['개봉', year && year + '년'], ['기록', AWARD.test(ft.note || '') ? '' : ft.note]].forEach(([a, b]) => { if (!b) return; const r = E('div'); r.append(E('dt', '', a), E('dd', '', b)); dl.append(r); }); sec('작품 정보', dl);
+    }; W.boxFilmFill = fill;
   W.boxTickets = () => { try { dismissActor(); } catch (e) {} const films = UI545.inv.films().filter(f => !f.closed && f.hallId), own = h => { refTK(); return TK.some(k => k.hall === h && k.end > nowS()); }, pick = new Set(), wide = f => /^[\w-]{11}$/.test(f.id || '') ? `https://i.ytimg.com/vi/${f.id}/mqdefault.jpg` : (f.info && f.info.thumb) || f.src || '' /* 관마다 그 영화의 16:9 그림(1관은 다른 영화 사진이 들어 있었음) */; let d = null, back = null, top = 0;
     const buy = () => { const R = [...pick].sort().map(h => { const sc = hallSC(hallCfg(h)); SC[sc.id] = sc; return API.buyTicket(sc); }).filter(r => r.ok), n = R.length; if (!n) return false; refTK(); setTimeout(async () => { try { W.boxPrintPlay && await boxPrintPlay(R.map(r => r.ok)); /* 12/26 발권기에서 뽑기 */ } catch (e) { console.error(e); } hudUpd(); toast('티켓 ' + n + '장을 가방에 넣었어요'); try { cineBagTip('티켓을 넣었어요!'); } catch (e) {} }, 0); };
     const drop = () => { if (back) back.remove(); back = null; if (d) d.style.height = ''; }, bodyOf = () => d.querySelector('.vc-modal-body');

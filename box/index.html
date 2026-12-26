@@ -963,7 +963,8 @@ const hallEntryCam = face => { yaw = face + Math.PI; pitch = HALL_CAM.pitch; dis
 function camTargetY() { if (SIT) return SIT.a.y + .62 * KS * .5; return pos.y + (isHall(roomAt(pos.x, pos.y + .1, pos.z)) ? HALL_CAM.ty : 1.05) }
 /* 12/23 상영관 카메라 · 조작 = 게임과 동일(QA173 고정 정면 시점): 앉든 걷든 같은 화면, 카메라는 수평 + 렌즈 시프트, 회전 · 줌 없음. 치수는 게임×.875 */
 const HG = .875, PHONE = Math.min(innerWidth, innerHeight) <= 600 && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0);
-let HVIEW = null, FLATK = 0, FLATT = 0; try { window.boxFlat = localStorage.getItem('box.flat') === '1' } catch (e) {}
+let HVIEW = null, FLATK = 0, FLATT = 0; /* 12/26 16:17 서인님 「모바일에선 무조건 크게보기 모드로만」: 세로 화면 · 휴대폰은 고른 값과 상관없이 늘 크게 보기 */
+window.boxBigOnly = () => innerWidth < innerHeight || matchMedia('(pointer:coarse) and (max-height:500px)').matches; { let on = false; try { on = localStorage.getItem('box.flat') === '1' } catch (e) {} Object.defineProperty(window, 'boxFlat', { configurable: true, get: () => on || window.boxBigOnly(), set: v => { on = !!v } }) }
 const hallLight = on => { const hk = window.boxHLF == null ? 1 : window.boxHLF; /* 상영 중 소등(game_hall.js) */ AMB.intensity = on ? 0 : .35; SUN.intensity = on ? 0 : .55; HHEMI.intensity = on ? .15 * (.1 + .9 * hk) : 0; HSUN.intensity = on ? .014 * (.08 + .92 * hk) : 0; HPL.forEach(l => l.intensity = on ? .2 * (.12 + .88 * hk) : 0) /* 표준 색 처리에 맞춰 다시 맞춘 값 */ };
 const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHall(r) ? r : null };
 /* 12/25 12:39 서인님 「객석을 화면 폭에 맞춘 작업 이전으로 객석이랑 스크린 사이즈만 돌려줘」: 12/24 22:43(9e2db9a) 이전 시점 그대로. 상영 중에도 같은 시점(12/25 08:58) */

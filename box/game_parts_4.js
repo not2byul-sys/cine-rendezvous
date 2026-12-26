@@ -2,13 +2,12 @@
 (function(){
 const NM='마리',KEY='aic.marieCross';
 const solved=()=>store.get(KEY)===1;
-const relay=()=>{try{const Q=store.get('aic.rooftopQuest');if(Q&&Q.phase==='searching'){store.set('aic.rooftopQuest',{...Q,phase:'contact',member:'marie'});toast('마리에게 로맹에게 전할 말을 들었어요')}}catch(e){}
-  try{const M=JSON.parse(localStorage.getItem('aic.memos')||'[]');const t='마리: 오늘은 루프탑에서 기다린다고 로맹에게 전해 달래요.';if(!M.some(m=>m&&m.t===t)){M.push({t,kind:'미션',from:NM,at:Date.now()});localStorage.setItem('aic.memos',JSON.stringify(M.slice(-300)))}}catch(e){}};
-const waiting=()=>{try{const Q=store.get('aic.rooftopQuest');return !!(Q&&Q.phase==='searching')}catch(e){return false}};
-const done=()=>{store.set(KEY,1);const g=window.CineMarieNpc;try{if(g&&g.visible)sayB(g,'풀었다! 고마워요. 로맹에게 전해 줄래요? 오늘은 루프탑에서 기다린다고요.',9)}catch(e){}
+const relay=()=>{};/* 12/26 13:43 서인님: 루프탑 미션 대신 로맹의 동전(box/romain.js) */
+const came=()=>{try{return !!(window.boxRomain&&/told|met/.test(boxRomain.st())&&X_club())}catch(e){return false}},X_club=()=>{const n=window.__box&&__box.NPCS.find(q=>q.name==='로맹');return !!(n&&n.club)};
+const done=()=>{store.set(KEY,1);const g=window.CineMarieNpc;try{if(g&&g.visible)sayB(g,came()?'풀었다! 고마워요. 이제 로맹이랑 영화를 보러 가야겠어요.':'풀었다! 고마워요. 이제 로맹만 오면 되겠네요.',9)}catch(e){}
   relay();
   try{if(ACTOR_SESSION&&ACTOR_SESSION.target===g)showActorMenu(g,true)}catch(e){}};
-window.CineMarie={solved,line:()=>solved()&&waiting()?(relay(),'로맹에게 전해 줄래요? 오늘은 루프탑에서 기다린다고요.'):solved()?(['로맹이 루프탑에 왔을까요?','「남과 여」의 그 장면, 오늘 밤엔 우리 얘기 같아요.','십자말 덕분에 머리가 맑아졌어요.'])[Math.random()*3|0]:(()=>{try{window.CineMarieNpc.userData.marieAsked=ACTOR_SESSION}catch(e){}return '잠시만요, 일단 이 문제를 풀고 대답해 줄게요.'})()};
+window.CineMarie={solved,line:()=>solved()?(came()?['로맹이 길을 잘 찾아왔어요. 알려 주셔서 고마워요.','「남과 여」의 그 장면, 오늘 밤엔 우리 얘기 같아요.','십자말 덕분에 머리가 맑아졌어요.']:['로맹이 좀 늦네요. 여기로 오는 길을 모르는 걸까요?','십자말 덕분에 머리가 맑아졌어요.','로맹이랑 같이 볼 영화를 고르고 있어요.'])[Math.random()*3|0]:(()=>{try{window.CineMarieNpc.userData.marieAsked=ACTOR_SESSION}catch(e){}return '잠시만요, 일단 이 문제를 풀고 대답해 줄게요.'})()};
 Object.assign(A,{marieHelp:()=>{const g=window.CineMarieNpc;if(!g||solved())return;try{dismissActor()}catch(e){}A.qa71cross({onSolved:done})}});
 const sm=showActorMenu;
 showActorMenu=function(target){const r=sm.apply(this,arguments);try{const g=window.CineMarieNpc,m=document.getElementById('actorMenu');if(g&&target===g&&!solved()&&m&&g.userData.marieAsked&&g.userData.marieAsked===ACTOR_SESSION/* 「잠시만요…」를 들은 뒤에만 */&&!m.querySelector('[data-a="marieHelp"]')){const b=document.createElement('button');b.setAttribute('role','menuitem');b.className='cine-npc-choice';b.dataset.role='standard';b.dataset.a='marieHelp';b.innerHTML='<span class="cine-choice-label"><span class="cine-choice-text">도와주기</span></span>';m.prepend(b)}}catch(e){}return r};

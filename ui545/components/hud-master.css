@@ -176,3 +176,49 @@ html.ui545 :is(.cine-hud-dock>.cine-hud-item,.cine-hud-action,.cine-hud-dropdown
   column-gap:var(--stroke-width-1);
  }
 }
+
+/* Upper HUD component tokens. Keep hall positioning and variable-width controls. */
+#ui545 .vc-hud{
+ --ds-dim-hud-top-radius:var(--spacing-18);
+ --ds-dim-hud-top-inner-radius:var(--spacing-14);
+ --ds-dim-hud-top-height:var(--size-hud-control-height);
+ --ds-dim-hud-top-inset:var(--spacing-3);
+ --ds-dim-hud-top-gap:var(--spacing-2);
+ --ds-dim-hud-top-offset:var(--spacing-20);
+ --ds-dim-hud-top-edge:var(--spacing-24);
+ --ds-dim-hud-top-compact-x:var(--spacing-11);
+}
+
+html.ui545 #ui545 .vc-hud :is(.vc-lobby-tools .vc-channel,.vc-zone-left>button,.vc-system){
+ background-color:var(--ds-color-semantic-liquid-surface)!important;
+ color:var(--ds-color-semantic-liquid-ink)!important;
+ border:1px solid var(--ds-color-semantic-liquid-line)!important;
+ border-radius:var(--ds-dim-hud-top-radius)!important;box-shadow:var(--shadow-floating-strong)!important;
+ -webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation))!important;
+ backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation))!important;
+ box-sizing:border-box
+}
+html.ui545 #ui545 .vc-hud :is(.vc-lobby-tools .vc-channel,.vc-zone-left>button){height:var(--ds-dim-hud-top-height)!important;min-height:var(--ds-dim-hud-top-height)!important;font-size:var(--type-size-14)!important;padding-inline:var(--ds-dim-hud-channel-padding-x)!important}
+html.ui545 #ui545 .vc-hud .vc-system{align-items:center;padding:var(--ds-dim-hud-top-inset)!important;gap:var(--ds-dim-hud-top-gap)!important}
+html.ui545 #ui545 .vc-hud .vc-system>button{
+ background:transparent!important;color:var(--ds-color-semantic-liquid-ink)!important;box-shadow:none!important;border:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:var(--ds-dim-hud-top-inner-radius)!important}
+html.ui545 #ui545 .vc-zone-hud .vc-system>button.bx-viewt.cine-hud-glass-control{border-radius:var(--ds-dim-hud-top-inner-radius)!important}
+html.ui545 #ui545 .vc-hud .vc-system>button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--ds-color-semantic-liquid-hover)!important}
+html.ui545 #ui545 .vc-hud .vc-system>button:active{background:var(--ds-color-semantic-liquid-pressed)!important}
+@media(min-width:700px){html.ui545 #ui545 .vc-hud:not([data-zone="hall"]) :is(.vc-lobby-tools,.vc-zone-left,.vc-system){--ds-rsp-hud-top:var(--ds-dim-hud-top-offset);--ds-rsp-hud-edge:var(--ds-dim-hud-top-edge)}}
+@media(max-width:640px){html.ui545 #ui545 .vc-hud :is(.vc-lobby-tools .vc-channel,.vc-zone-left>button){font-size:var(--type-size-13)!important;padding-inline:var(--ds-dim-hud-top-compact-x)!important}}
+
+/* film_ui owns range expansion, touch sizing and view label width. */
+html.ui545 #ui545 .vc-zone-hud .vc-system>.bx-vol{
+ background:transparent;color:var(--ds-color-semantic-liquid-ink)
+}
+html.ui545 #ui545 .vc-zone-hud .vc-system>.bx-vol>.bx-vol__b{color:inherit!important}
+html.ui545 #ui545 .vc-zone-hud .vc-system>.bx-vol:is(:hover,:focus-within){
+ background:var(--ds-color-semantic-liquid-hover);border-radius:var(--ds-dim-hud-top-inner-radius)
+}
+@media(max-width:340px){
+ html.ui545 #ui545 .vc-zone-hud[data-zone="hall"] .vc-system>button.bx-viewt.cine-hud-glass-control{
+  padding-inline:var(--spacing-6)!important
+ }
+}

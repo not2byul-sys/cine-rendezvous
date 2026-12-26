@@ -970,12 +970,9 @@ const hallRoom = () => { const r = roomAt(pos.x, pos.y + .1, pos.z); return isHa
 /* 12/25 12:39 서인님 「객석을 화면 폭에 맞춘 작업 이전으로 객석이랑 스크린 사이즈만 돌려줘」: 12/24 22:43(9e2db9a) 이전 시점 그대로. 상영 중에도 같은 시점(12/25 08:58) */
 /* 평면모드(세로 화면)는 위에서 비스듬히 보므로 앞줄을 가리는 천장만 잠시 감춤 */
 const FTOP = {}; let FTOPON = ''; const flatTop = (id, on) => { const k = on ? id : ''; if (k === FTOPON) return; const room = HALLMESH[on ? id : FTOPON]; if (on && !room) return; const i = on ? id : FTOPON; if (!FTOP[i]) { const b = new THREE.Box3(), z = new THREE.Vector3(); FTOP[i] = []; S.updateMatrixWorld(true); const cx = (ROOM[i].rect[0] + ROOM[i].rect[1]) / 2; S.traverse(o => { if (!o.isMesh) return; b.setFromObject(o).getSize(z); if (Math.abs((b.min.x + b.max.x) / 2 - cx) < 8 && b.min.y > ROOM[i].floor + 5 && b.max.z > -13 && z.x > 1.5 && z.z > 1.5) FTOP[i].push(o) }) } if (FTOPON && FTOPON !== i) FTOP[FTOPON].forEach(o => o.layers.enable(0)); FTOP[i].forEach(o => on ? o.layers.disable(0) : o.layers.enable(0)); FTOPON = k };
-let SIDE = 0, SIDET = 0;
 function hallCam(r) {
   const f = r.floor, hx = (r.rect[0] + r.rect[1]) / 2, back = r.rect[3], SW = CAT.screen.w, SCZ = r.rect[2], top = f + 1.75 + CAT.screen.h;
-  /* 12/26 17:05 서인님 「기본보기하면 댓글자리가 없잖아」: PC 에서 댓글을 열면 상영관 화면을 왼쪽으로 줄이고 오른쪽에 댓글 자리를 비움 */
-  { const n = performance.now(), want = window.boxCmOn && innerWidth > 560 && innerWidth >= innerHeight ? 372 : 0; SIDE += (want - SIDE) * (matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1 - Math.exp(-Math.min(.1, (n - SIDET) / 1000) * 9)); if (Math.abs(want - SIDE) < .5) SIDE = want; SIDET = n }
-  const a = (innerWidth - SIDE) / innerHeight, port = innerWidth < innerHeight, fw = port ? .94 : Math.min(.9, .64 * (16 / 9) / a) /* 12/25 14:49 서인님 「PC 는 세로값 기준으로」: 창이 옆으로 넓어져도 16:9 창과 같은 세로 구도(좌우로 벽이 더 보임). 창이 좁으면 스크린이 옆으로 잘리지 않는 데까지만 */, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG + (window.boxHallUp ? boxHallUp(r.id) : 0) /* 계단식 객석이면 보는 높이도 함께(스크린 구도는 그대로) */;
+  const a = C.aspect, port = a < 1, fw = port ? .94 : Math.min(.9, .64 * (16 / 9) / a) /* 12/25 14:49 서인님 「PC 는 세로값 기준으로」: 창이 옆으로 넓어져도 16:9 창과 같은 세로 구도(좌우로 벽이 더 보임). 창이 좁으면 스크린이 옆으로 잘리지 않는 데까지만 */, topT = port ? .8 : .9, yc = f + (port ? (PHONE ? 12 : 4.2) : 3.2) * HG + (window.boxHallUp ? boxHallUp(r.id) : 0) /* 계단식 객석이면 보는 높이도 함께(스크린 구도는 그대로) */;
   const hvz = back - 4.1 * HG, hvy = f + 1.2 * HG, head = f + 1.15 * HG;
   let zc = back + (port ? Math.max(6, -4.1 + 2) : Math.max(4, -4.1 + 2)) * HG, t = 0, sh = 0;
   for (let k = 0; k < 40; k++) { t = SW / (2 * (zc - SCZ) * fw * a); if (t > 1.1) { zc += HG; continue } sh = topT - (top - yc) / ((zc - SCZ) * t);
@@ -992,9 +989,9 @@ function hallCam(r) {
       flatTop(r.id, port && e > .3); ycc += (y1 - ycc) * e; sh += (sh1 - sh) * e; zc = b.z + DD; t = 1 / (DD * mm) } }
   C.position.set(hx, ycc, zc); C.lookAt(hx, ycc, zc - 10);
   C.fov = 2 * Math.atan(t) * 180 / Math.PI; C.near = Math.max(.05, zc - back + .12) /* 뒷벽 바깥은 그리지 않음(게임: 뒷벽 숨김) */;
-  C.setViewOffset(innerWidth - SIDE, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
+  C.setViewOffset(innerWidth, innerHeight, 0, sh * innerHeight / 2, innerWidth, innerHeight);
   HVIEW = { clipZ: back - .12 } }
-function hallOff() { HVIEW = null; SIDE = 0; C.aspect = innerWidth / innerHeight; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
+function hallOff() { HVIEW = null; C.fov = 60; C.near = .05; C.clearViewOffset(); C.updateProjectionMatrix() }
 function updCam() { meSize(); const hr = hallRoom(); HALL_IDS.forEach(id => { if (HALLMESH[id]) HALLMESH[id].visible = !!hr && hr.id === id }); hallLight(!!hr); if (hr) { window.boxHallTick && boxHallTick(hr.id); yaw = 0 /* 걷기 방향 = 화면 기준(위 = 스크린) */; hallCam(hr) } else { if (HVIEW) hallOff(); if (CLIMB) { C.position.set(CLIMB.w.cx - 1.1, CLIMB.w.y + 2.9, CLIMB.w.cz + .1); C.lookAt(CLIMB.w.cx, CLIMB.w.y - .8, CLIMB.w.cz) } else orbitCam() }
   ITEMS.forEach(i => { if (!/^(pendant|chandelier)/.test(i.p.kind)) return; if (i.swap) { i.swap.visible = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) >= 2.2; return } if (i.m.material.opacity === 0) return; const near = Math.hypot(C.position.x - i.p.x, C.position.z - i.p.z) < 2.2; i.m.material.opacity = near ? .06 : .5; i.m.children[0].visible = !near }); /* 카메라 가까이 매달린 조명은 거의 숨김 */
   if (LCEIL) CEILFIX.visible = LCEIL.visible = C.position.y < 8.5 && pos.y < 8.5 && !hr && (groups.ceiling || []).some(q => q.visible);

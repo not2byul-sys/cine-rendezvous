@@ -197,10 +197,10 @@ window.qa267Share=share
 (function(){
  const CSS=document.createElement('style');CSS.textContent=`
 #qa284t{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:#f6e7cc;text-align:center;opacity:0;transition:opacity .9s ease;pointer-events:none;padding:0 24px}
-#qa284t b{font:500 clamp(22px,4.4vw,44px)/1.3 'Noto Serif KR',serif;letter-spacing:.06em}
+#qa284t b{font:500 clamp(22px,4.4vw,44px)/1.3 'Hahmlet',serif/* 12/26 서인님: 상영관 글씨 = 자막 글꼴 */;letter-spacing:.06em}
 #qa284t span{font:400 clamp(12px,1.9vw,16px)/1.5 'Noto Sans KR',sans-serif;color:rgba(246,231,204,.72);letter-spacing:.14em}
 #qa284s{position:absolute;left:0;right:0;bottom:7%;z-index:9;display:flex;justify-content:center;pointer-events:none;padding:0 6%}
-#qa284s i{font:400 clamp(13px,2.1vw,19px)/1.5 'Noto Sans KR',sans-serif;font-style:normal;color:#fff;background:rgba(0,0,0,.42);padding:6px 14px;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:pre-line}`;
+#qa284s i{font:500 clamp(13px,2.1vw,19px)/1.5 'Hahmlet',serif;font-style:normal;color:#fff;background:rgba(0,0,0,.42);padding:6px 14px;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:pre-line}`;
  document.head.appendChild(CSS);
  const wait_=ms=>new Promise(r=>setTimeout(r,ms));
  const film=()=>{try{const h=(typeof curSp!=='undefined'&&curSp)?curSp.hall:1,o=curS(h);return o&&o.film||null}catch(e){return null}};

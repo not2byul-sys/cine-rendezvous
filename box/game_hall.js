@@ -2,8 +2,8 @@
    화면과 순서는 전부 게임 코드(game_parts · build_game_parts.cjs 로 그대로 뽑음)가 정하고, 여기서는 게임이 3D 쪽에서 받던 값(구역 · 좌석 · 스크린 자리 · 불 · 커튼)만 회색 공간 것으로 이어 준다.
    불러오는 순서: game_bridge.js → 이 파일 → game_parts_1~4.js */
 (() => {
-  const soonMsg = h => h + '관은 상영작을 모집하고 있어요'; /* 12/24 12:18 서인님 「2층에 관을 3개」: 3 · 4관은 문과 간판만, 상영작이 정해지면 엶. 12/26 04:35 서인님 「아침식사 삭제」: 2관 예정작 표시도 뺌 */
-  window.soonT = () => '준비 중입니다'; window.soonD = () => '상영작을 모집하고 있어요'; window.soonI = () => ''; /* ui545 상영작 정보 창이 읽음 */
+  const soonMsg = h => h + '관은 상영작을 준비하고 있어요'; /* 12/24 12:18 서인님 「2층에 관을 3개」: 3 · 4관은 문과 간판만, 상영작이 정해지면 엶. 12/26 04:35 서인님 「아침식사 삭제」: 2관 예정작 표시도 뺌 */
+  window.soonT = () => '준비 중입니다'; window.soonD = () => '상영작을 준비하고 있어요'; window.soonI = () => ''; /* ui545 상영작 정보 창이 읽음 */
   const W = window, D = document, none = () => {}, B = () => W.boxB, hallNo = () => { const b = B(); if (!b) return 0; const r = b.roomAt(b.pos.x, b.pos.y + .1, b.pos.z), m = r && /^hall(\d)/.exec(r.id); return m ? +m[1] : 0; };
   /* 게임 화면에 있던 상영 요소(index.html 13 · 16 · 18줄과 같은 이름) */
   const X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';

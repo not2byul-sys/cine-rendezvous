@@ -48,7 +48,7 @@
 `; D.head.append(st);
 
   /* 12/24 21:20 · 21:35 서인님: 장면 사진을 보고 영화 제목 맞히기 10문제를 이어서 풀고 8개 이상 맞히면 초대장. 쉬운 문제부터 나옴.
-     사진(피클 · PR #64) = qa95_assets/quiz_thumbs/<파일>_01.jpg · _02.jpg 중 하나. [난이도, 파일, 정답, 오답 3개] */
+     사진(피클 · PR #64) = qa95_assets/quiz_thumbs/<파일>_01.webp · _02.webp 중 하나 (12/27 WebP 경량화). [난이도, 파일, 정답, 오답 3개] */
   const FILMS = [
     ['high', 'quiz_07_vertigo', '현기증', '이창', '북북서로 진로를 돌려라', '싸이코'],
     ['high', 'quiz_13_umbrellas_of_cherbourg', '쉘부르의 우산', '로슈포르의 숙녀들', '남과 여', '사랑은 비를 타고'],
@@ -100,7 +100,7 @@
     const c = E('p', '', `${r.hit}개 맞혔어요. ${r.list.length}개 중 ${need(r)}개는 맞혀야 해요. 영화를 좀 더 보고 다시 오세요.`); c.style.cssText = 'margin:0;text-align:center;width:100%;word-break:keep-all';
     UI545.modal.open({ title: '알프레도 할아버지', content: c, notice: true, align: 'center', buttons: [{ label: '확인', primary: true, cancel: true, onClick: () => {} }] }); };
   const quiz0 = PANELS.quiz; PANELS.quiz = function () { if (W.QSRC === 'vend') return quiz0.apply(this, arguments); /* 자판기 쪽지 퀴즈는 그대로 */ W.QSRC = null; closePanel();
-    const list = ['low', 'medium', 'high'].flatMap(l => mix(FILMS.filter(q => q[0] === l))).map(q => { const c = q.slice(); c.src = `${DIR}${q[1]}_0${Math.random() < .5 ? 1 : 2}.jpg`; return c; });
+    const list = ['low', 'medium', 'high'].flatMap(l => mix(FILMS.filter(q => q[0] === l))).map(q => { const c = q.slice(); c.src = `${DIR}${q[1]}_0${Math.random() < .5 ? 1 : 2}.webp`; return c; });
     const root = P.open({ key: 'quiz', title: '알프레도', src: list[0].src, alt: '영화의 한 장면', lines: ['-', '-'], choices: [0, 1, 2, 3].map(() => ({ text: '', act: 'quizans' })), onClose: () => { if (run === r) { run = null; stop(); } } });
     const ph = root.querySelector('.cine-pov-quiz__photo'), el = E('div', 'bx-watch'), step = E('div', 'bx-step'); root.style.setProperty('--bx-face', '50%'); el.setAttribute('role', 'timer'); el.setAttribute('aria-label', '한 문제에 10초'); root.querySelector('.cine-pov-quiz__question').setAttribute('aria-live', 'polite');
     el.innerHTML = `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fff"/><circle cx="28" cy="28" r="${R}" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/><circle class="arc" cx="28" cy="28" r="${R}" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${LEN}" transform="rotate(-90 28 28)"/></svg><b></b>`; ph.append(step, el);

@@ -57,7 +57,7 @@
     const dx = b.pos.x - g.position.x, dz = b.pos.z - g.position.z, dd = Math.hypot(dx, dz) || 1;
     if (seated) { session.finish(); return }
     /* 12/26 07:27 서인님 「너무 가까이 붙음」: 마주 서는 거리를 정해 두고, 멀면 다가가고 가까우면 물러섬. 막힌 쪽이면 옆으로 조금씩 돌려 빈자리를 찾음 */
-    const gap = W.boxTalkGap(g); if (dd > gap + .35 || dd < gap - .12) { const a0 = Math.atan2(dx, dz); for (const da of [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.7, -1.7]) { const x = g.position.x + Math.sin(a0 + da) * gap, z = g.position.z + Math.cos(a0 + da) * gap; if (b.freeAt(x, b.pos.y, z)) { W.walkTo(W.me, x, z, b.pos.y > 3 ? 'L1' : 'L0'); break; } } } };
+    const gap = W.boxTalkGap(g); if (dd > gap + .35 || dd < gap - .12) { const a0 = Math.atan2(dx, dz); for (const da of [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.7, -1.7]) { const x = g.position.x + Math.sin(a0 + da) * gap, z = g.position.z + Math.cos(a0 + da) * gap; if (b.freeAt(x, b.pos.y, z)) { W.walkTo(W.me, x, z, b.pos.y > 3 ? 'L1' : 'L0'); break; } } const p0 = b.pos.clone(); setTimeout(() => { if (ACTOR_SESSION === session && session.phase === 'approach' && b.pos.distanceTo(p0) < .2) session.finish(); }, 1800); /* 12/27 03:53 서인님: 다가갈 길이 막혀 못 움직이면 그 자리에서 마주 보고 팝오버 */ } };
   /* 대화 중 이동: 인사를 나눈 뒤면 상대가 짧게 인사하고 끝남. 앉은 채 대화는 일어날 때 끝남 */
   W.boxTalkLeave = () => { const s = W.ACTOR_SESSION; if (!s || !s.target) return; const g = s.target, u = g.userData, met = s.phase === 'menu' && !u.ticketHall && !u.counterStaff && u.dlg && u.dlg.ses === s && u.dlg.step > 1; A.actorBye(); if (met) setTimeout(() => { try { if (!W.ACTOR_SESSION && g.visible) sayB(g, '다음에 봐요.', 2); } catch (e) {} }, 120); };
   /* 마주 서는 거리: 보통 1.25m, 컵 · 신문 · 담배처럼 팔을 앞으로 뻗은 인물은 1.5m */

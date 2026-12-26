@@ -14,7 +14,7 @@
     ['localStorage', 'sessionStorage'].forEach(n => Object.defineProperty(W, n, { value: box(), configurable: true }));
     const o0 = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { return v === undefined ? o0.call(this, 'povcheck.' + n) : o0.call(this, 'povcheck.' + n, v); };
     /* 회원 · 자리 카드 때문에 막히지 않게 */
-    localStorage.setItem('aic.nick', '검수'); localStorage.setItem('aic.rank', '1'); localStorage.setItem('aic.coin', '3'); localStorage.setItem('aic.discover', JSON.stringify(['D03', 'D10', 'D11', 'D14'].map(id => ({ id, src: 'data:,', t: 1, pic: 1 })))); localStorage.setItem('aic.tarot.box', JSON.stringify({ zone: 'L0', x: 1.17, z: 15.43, place: '로비', arc: 'XVII 별', r: 3.7 }));
+    localStorage.setItem('aic.nick', '검수'); localStorage.setItem('aic.rank', '1'); localStorage.setItem('aic.coin', '3'); localStorage.setItem('aic.discover', JSON.stringify(['D03', 'D10', 'D11', 'D14'].filter(k=>!(k==='D14' && POV==='sugar' && Q.get('ux')==='play')).map(id => ({ id, src: 'data:,', t: 1, pic: 1 })))); localStorage.setItem('aic.tarot.box', JSON.stringify({ zone: 'L0', x: 1.17, z: 15.43, place: '로비', arc: 'XVII 별', r: 3.7 }));
   }
   const hour = Q.get('hour'); if (hour != null) W.NYOVR = { hour: +hour };
   const tell = m => { if (W.parent !== W) W.parent.postMessage({ cine: 1, ...m }, '*'); }, X = () => W.__box;
@@ -86,4 +86,94 @@
     return out; };
   addEventListener('message', async e => { if (!OK.test(e.origin) || !e.data || !e.data.cineAdmin) return; const d = e.data; if ((d.pov || d.wall || d.space || d.char || d.npc) && W.boxContent && boxContent.edit) { boxContent.edit(false); try { boxContent.shut(); } catch (e) {} } if (d.pov) { HOLD = null; document.body.classList.remove('wall-check'); start(d.pov); } if (d.wall) wall(d.wall); if (d.space) space(String(d.space)); if (d.media) media(d); if (d.charCfg !== undefined && W.boxCharSet) { boxCharSet(d.charCfg || W.boxCharBase || {}); if (CAT && document.getElementById('ui545-editor')) boxCharAdmin.open(CAT).catch(e => console.error(e)); } if (d.char) chars(String(d.char)); if (d.contCfg !== undefined && W.boxContent) { boxContent.set(d.contCfg || boxContent.base); } if (d.item) item(String(d.item)); if (d.itemEdit !== undefined && W.boxContent) boxContent.edit(d.itemEdit, tell); if (d.npcText) npcText(d); if (d.npc) npc(d); if (d.askAt && X()) { const q = X().pos; tell({ at: { room: roomId() || '', x: +q.x.toFixed(1), z: +q.z.toFixed(1), yaw: Math.round((X().cam3().yaw * 180 / Math.PI % 360 + 360) % 360) } }); } if (d.npcSay) npcSay(d.npcSay); if (d.npcMove) npcMove(d); if (d.npcFace !== undefined) npcFace(d.npcFace); if (d.play) play(String(d.play)); if (d.hour !== undefined) { W.NYOVR = d.hour == null ? {} : { hour: d.hour }; W.boxSkyNow = 1; } if (d.layout) tell({ layout: await layout() }); });
   if (POV) start(POV); else if (WALL) wall(WALL); else if (SPACE) space(SPACE); else if (ITEM) item(ITEM); else if (CHAR_) chars(CHAR_); else if (NPC) npc({ npc: NPC, stage: Q.get('stage') || 'first' }); else { const t = setInterval(() => { if (X() && W.me) { clearInterval(t); tell({ s: 'on' }); } }, 300); }
+})();
+
+
+// Isolated PlayUX review. Keep the scene, input and action state in the game.
+(function(){
+ const q=new URLSearchParams(location.search), id=q.get('pov');
+ const scenes={sugar:['로비 카페','각설탕 먹기'],desk:['살롱 책상','타자 치기'],window:['정문 유리창','유리창 김서리기']};
+ if(q.get('admin')!=='1'||q.get('ux')!=='play'||!Object.hasOwn(scenes,id))return;
+ function mount(){
+ const root=document.createElement('section');root.id='playReview';
+ root.innerHTML=`<style>
+ html.playReviewOn :is(#ctxbar,#bxSugarTip,#bxDeskTell,#bxEatTell,#ui545 .vc-hud){visibility:hidden!important;pointer-events:none!important}
+ #pxVignette{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse farthest-corner at center,rgba(29,15,18,0) 50%,rgba(29,15,18,.06) 70%,rgba(29,15,18,.20) 100%);
+ transition:opacity 600ms ease-in-out}
+ html.playReviewOn #pxVignette{opacity:1}
+ @media(prefers-reduced-motion:reduce){#pxVignette{transition:none}}
+ #playReview{position:fixed;inset:0;z-index:40;pointer-events:none;color:#f7ecda;font:14px/1.55 var(--type-family-ui,sans-serif);letter-spacing:-.02em}
+ #playReview[hidden]{display:none!important}
+ #playReview *{box-sizing:border-box}
+ #playReview :is(.pxPane,.pxHint,.pxDock){background:#201318dc;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #ffecd325;border-radius:18px;box-shadow:0 6px 26px #15060e26}
+ #playReview button:not(.pxPane){border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;padding:11px 16px;border-radius:12px;white-space:nowrap;touch-action:manipulation}
+ #playReview .pxPlace{color:inherit;font:inherit;padding:11px 16px;cursor:pointer}
+ #playReview button:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffffff12}
+ #playReview button:focus-visible{outline:2px solid #f0cc90}
+ #playReview [hidden]{display:none!important}
+ #playReview .pxTop,#playReview .pxBottom{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));display:flex;align-items:center}
+ #playReview .pxTop{top:max(20px,env(safe-area-inset-top));justify-content:space-between}
+ #playReview .pxTop>*,#playReview .pxDock,#playReview .pxMenu{pointer-events:auto}
+ #playReview .pxTop>div{display:flex;align-items:center;padding:0 3px}
+ #playReview .pxMenu{position:absolute;top:calc(100% + 9px);left:0;display:grid;padding:5px;min-width:172px}
+ #playReview .pxMenu button{text-align:left}
+ #playReview .pxBottom{bottom:max(20px,env(safe-area-inset-bottom));flex-direction:column;gap:12px}
+ #playReview .pxHint{padding:9px 18px;text-align:center;border-radius:30px;word-break:keep-all}
+ #playReview .pxDock{display:flex;justify-content:center;gap:8px;padding:5px;flex-wrap:wrap;max-width:100%}
+ @media(max-width:620px),(max-height:480px){
+ #playReview .pxTop,#playReview .pxBottom{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+ #playReview .pxTop{top:max(12px,env(safe-area-inset-top))}
+ #playReview .pxBottom{bottom:max(12px,env(safe-area-inset-bottom));gap:7px}
+ #playReview button{padding:11px 10px;font-size:13px}
+ #playReview .pxDock{gap:2px}
+ #playReview .pxHint{padding:8px 14px;font-size:13px}}
+ </style><div class="pxTop"><button class="pxPane pxPlace" aria-expanded="false"></button><div class="pxPane"><button class="pxCompare">기존 UI</button><button class="pxReset" aria-label="다시 시작"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3l3 3-3 3M15 6h-3a8 8 0 1 0 7.4 5"/></svg></button></div><nav class="pxMenu pxPane" hidden></nav></div><div class="pxBottom"><div class="pxHint" role="status"></div><div class="pxDock" hidden></div></div>`;
+ const vignette=document.createElement('div');
+ vignette.id='pxVignette';vignette.setAttribute('aria-hidden','true');
+ if(id==='sugar'){
+  const cardStyle=document.createElement('style');
+  cardStyle.textContent='.iv-full-back.cine-special-media .cine-special-media__back-story{font-size:var(--type-size-15,15px);line-height:var(--type-line-height-22,22px)}';
+  document.head.append(cardStyle);
+ }
+ document.body.append(vignette,root);if(id==='sugar')root.querySelector('.pxTop').hidden=true;
+ const el=k=>root.querySelector('.px'+k),menu=el('Menu'),place=el('Place'),dock=el('Dock'),hint=el('Hint'),bottom=el('Bottom');
+ let compare=false,last='',ate=false;
+ const toggle=v=>{menu.hidden=!v;place.setAttribute('aria-expanded',String(v))};
+ place.textContent=scenes[id][0]+'　⌄';place.onclick=()=>toggle(menu.hidden);
+ for(const [key,[,title]] of Object.entries(scenes)){
+  const b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',String(key===id));
+  b.onclick=()=>{q.set('pov',key);location.search=q.toString()};menu.append(b);
+ }
+ const reset=()=>location.reload();el('Reset').onclick=reset;
+ el('Compare').onclick=()=>{compare=!compare;el('Compare').textContent=compare?'PlayUX':'기존 UI';toggle(false);sync()};
+ for(const ev of ['pointerdown','pointerup','click','touchstart','touchend','mousedown','mouseup'])root.addEventListener(ev,e=>e.stopPropagation());
+ document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))toggle(false)},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+ function sync(){
+ const bowl=id==='sugar'&&window.boxTable?.bowl(),p=window.boxPov?.state(),active=!!bowl||p?.type===id;
+ root.hidden=!active||!!window.boxModal?.();
+ if(!active){toggle(false);ate=false;compare=false;el('Compare').textContent='기존 UI'}
+ if(bowl?.nib)ate=true;
+ document.documentElement.classList.toggle('playReviewOn',!!active&&!compare);
+ bottom.hidden=compare||root.hidden;
+ if(bottom.hidden)return;
+ const items=[];let msg='';
+ {
+ const tip=document.getElementById('bxSugarTip');
+ 
+ window.boxCtx((k,t)=>{if(/^(desk|pov|boxNib|boxSkip)/.test(k))items.push([k,t])});
+ if(bowl)msg=bowl.full&&!bowl.nib?'벌써 세 알째예요. 단 건 오늘 여기까지 해요.':bowl.nib||ate||!tip||tip.hidden?'':'설탕통을 누르거나 각설탕을 아래로 끌어 보세요';
+ if(id==='desk'){const h=document.getElementById('bxDeskTell');if(h&&h.style.display!=='none')msg=h.textContent;}
+ if(id==='window')msg=items.some(([k])=>k==='povWipe')?(p.wrote?'':'김이 서린 유리창에 손끝으로 그려 보세요'):'유리창에 입김을 불어 보세요';
+ }
+ if(hint.textContent!==msg)hint.textContent=msg;hint.hidden=!msg;
+ const sig=JSON.stringify(items);if(sig===last)return;last=sig;
+ dock.replaceChildren();dock.hidden=!items.length;
+ for(const [key,title] of items){const b=document.createElement('button');b.textContent=title;
+ b.onclick=()=>{if(key==='sugar')document.getElementById('bxSugarTip')?.click();else A[key]();window.hudUpd?.();sync()};dock.append(b)}
+ }
+ setInterval(sync,150);sync();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

@@ -252,7 +252,7 @@
   let TIP = false, tipEl = null; const tipP = new THREE.Vector3(); const tip = () => { sugarPoint(); if (!T && !B_) TIP = false; }; /* 12/27: 옛 #bxSugarTip 알약 대신 povHud 도트(spots())가 설탕통 위에 뜸 */
   W.boxTable = { frame() { frame(); if (T && T.play && !T.out) { T.food.visible = false; if (T.fin) { T.play.G.visible = false; tell(''); } else T.play.frame(now()); if (W.boxModal && boxModal()) tell(''); } tip(); }, play: () => T && T.play, tap, need, sugarTap, bowl: () => B_ && { nib: !!N, full:directSugar&&eatenSugar>=3, open: B_.open }, get on() { return !!T || !!B_; }, state: () => T && { drink: T.por.drink, tool: !!T.tool, bowl: !!T.bowl, k: T.k, phase: T.phase, n: T.n, ani: T.ani && T.ani.k, out: !!T.out } };
   /* 12/27 exp/unified-eat-ux: 테이블(T) · 각설탕 먹기(B_) POV → 공통 POV HUD(box/pov_hud.js). 도크 두 버튼은 #ctxbar 의 tableCtx / B_ 버튼을 그대로 옮겨 옴 */
-  if (W.povHud) {
+  const regPovHud = () => { if (!W.povHud) return false; /* table_time.js 가 pov_hud.js 보다 먼저 로드돼도 등록되게(재시도) */
     const jarAt = () => V && V.body ? V.body.position.clone().setY(V.body.position.y + .1) : null;
     W.povHud.register('eat', {
       active: () => (!!T && !T.out) || (!!B_ && !B_.out),
@@ -277,7 +277,9 @@
         return [];
       }
     });
-  }
+    return true;
+  };
+  if (!regPovHud()) { const tReg = setInterval(() => { if (regPovHud()) clearInterval(tReg); }, 150); setTimeout(() => clearInterval(tReg), 30000); }
   const prev = W.boxCtx; W.boxCtx = add => T ? tableCtx(add) : B_ ? (B_.out || (N ? (add('boxSkip', '건너뛰기'), add('boxNibUp', '일어나기')) : (add('boxNibOut', directSugar?'그만 먹기':'그만 보기'), add('boxNibUp', '일어나기'))), true) : BAR ? (add('boxBarDrink', '바에서 마시기'), true) : (askBag(add), prev(add));
   /* 가방 등 다른 곳에서 카페 메뉴를 먹으려 할 때도 자리로 */
   const se = startEat; W.startEat = function (i) { if (T && T.play && !T.out && !T.fining && !T.fin && (i == null || HELD[i] === T.it)) return; /* 미니게임 중에는 저절로 먹지 않음 */ const it = HELD[i == null ? 0 : i]; if (!T && it && need(it.k)) { const j = HELD.indexOf(it); if (j > 0) { HELD.splice(j, 1); HELD.unshift(it); } QA115_OFF = false; QA88_N = HELD.length; try { closePanel(); } catch (e) {} refreshMe(); A.boxTableGo(); return; } return se.apply(this, arguments); };

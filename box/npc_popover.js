@@ -120,8 +120,11 @@ html.ui545 #actorMenu.cine-npc-menu.bx-ask{min-width:200px;max-width:min(280px,c
   /* ── 선택지 ── */
   const old = W.cineDlgBtns; W.cineDlgBtns = (g, bt) => { if (!who(g)) return old(g, bt); const u = g.userData, n = u.displayName, now = cineMeetStage(n), f = u.cineFilm && u.cineFilm.ses === ACTOR_SESSION ? u.cineFilm : null;
     if (f && (f.step === 1 || f.step === 2)) { u.dlg = { ses: ACTOR_SESSION, step: 3, film: 1 }; return old(g, bt); } /* 영화를 물은 뒤: 이유 → 카드로 이어지는 흐름 그대로 */
-    return (now !== 'friend' && WHY[n] ? bt('dlgWhy', '', '극장엔 어떤 일로 오셨어요?') : '') + bt('dlgJob', '', '여기서 어떤 일을 하세요?') + bt('dlgFilmAsk', '', '어떤 영화를 좋아하세요?') + bt('dlgPlace', '', '이 공간 참 근사하네요') + bt('actorPraise', '', '패션이 멋져요')
-      + (now === 'known' ? cineFriendBtn(g, bt) : '') + (u.qaTalkedSes === ACTOR_SESSION ? bt('dlgMore', '', '대화 이어가기') : bt('dlgTalk', '', '대화하기')); };
+    /* 12/26 23:37 서인님: 질문이 한꺼번에 많지 않게 — 처음엔 대화하기 · 온 이유 · 영화(+다음에 봐요) 4개, 하나 묻고 나면 일 · 공간 · 패션 중 하나씩, 친구 신청은 두 번 뒤 */
+    const k = u.bxAsked || 0, why = now !== 'friend' && WHY[n], more = [why ? bt('dlgJob', '', '여기서 어떤 일을 하세요?') : '', bt('dlgPlace', '', '이 공간 참 근사하네요'), bt('actorPraise', '', '패션이 멋져요')].filter(Boolean);
+    return (u.qaTalkedSes === ACTOR_SESSION ? bt('dlgMore', '', '대화 이어가기') : bt('dlgTalk', '', '대화하기')) + (why ? bt('dlgWhy', '', '극장엔 어떤 일로 오셨어요?') : bt('dlgJob', '', '여기서 어떤 일을 하세요?')) + bt('dlgFilmAsk', '', '어떤 영화를 좋아하세요?')
+      + (k ? more[(k - 1) % more.length] : '') + (now === 'known' && k >= 2 ? cineFriendBtn(g, bt) : ''); };
+  D.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#actorMenu.bx-ask button[data-a]'), g = b && ACTOR_SESSION && ACTOR_SESSION.target; if (g && /^(dlg|actorPraise)/.test(b.dataset.a)) g.userData.bxAsked = (g.userData.bxAsked || 0) + 1; }, true);
   const menu0 = showActorMenu; showActorMenu = function (g) { const r = menu0.apply(this, arguments), m = D.getElementById('actorMenu'), s = ACTOR_SESSION; if (!m) return r; const on = who(g) && !!s && s.target === g; m.classList.toggle('bx-ask', on); if (!on) return r;
     const n = g.userData.displayName, now = cineMeetStage(n), h = D.createElement('div'); h.className = 'bx-who'; h.setAttribute('role', 'presentation'); h.append(n); if (now !== 'first') { const t = D.createElement('small'); t.textContent = now === 'friend' ? '친구' : '지인'; h.append(t); } const x = D.createElement('button'); x.type = 'button'; x.className = 'bx-x'; x.setAttribute('aria-label', '닫기'); x.dataset.a = 'actorBye'; x.textContent = '✕'; h.append(x); m.prepend(h);
     { /* 12/26 모바일 바텀시트 구조: 질문 = 가로 스와이프 칩(.bx-qs) · 대화하기/선물하기/함께 사진찍기 = 아래 한 줄(.bx-actions). PC 는 display:contents 라 순서·모양 그대로 */

@@ -99,13 +99,16 @@
   const finish = (r, pass) => { run = null; stop(); store.set('aic.quiz', dayKey()); P.close(); if (pass) { talk(`허허, ${r.hit}개나 맞히다니! 우리 클럽에 초대할게요`, 6); openPanel('invite'); return; }
     const c = E('p', '', `${r.hit}개 맞혔어요. ${r.list.length}개 중 ${need(r)}개는 맞혀야 해요. 영화를 좀 더 보고 다시 오세요.`); c.style.cssText = 'margin:0;text-align:center;width:100%;word-break:keep-all';
     UI545.modal.open({ title: '알프레도 할아버지', content: c, notice: true, align: 'center', buttons: [{ label: '확인', primary: true, cancel: true, onClick: () => {} }] }); };
-  const quiz0 = PANELS.quiz; PANELS.quiz = function () { if (W.QSRC === 'vend') return quiz0.apply(this, arguments); /* 자판기 쪽지 퀴즈는 그대로 */ W.QSRC = null; closePanel();
+  /* 12/27 02:28 서인님 「10초 초시계 없음」: 자판기 쪽지 퀴즈에도 같은 10초 초시계. 시간이 다 되면 틀림(정답 공개 · 다시 풀기) */
+  const clock = () => { const el = E('div', 'bx-watch'); el.setAttribute('role', 'timer'); el.setAttribute('aria-label', '한 문제에 10초'); el.innerHTML = `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fff"/><circle cx="28" cy="28" r="${R}" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/><circle class="arc" cx="28" cy="28" r="${R}" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${LEN}" transform="rotate(-90 28 28)"/></svg><b></b>`; return el; };
+  const vendWatch = () => { const root = D.querySelector('#cine-pov-quiz'); if (!root) return; const host = root.querySelector('.cine-pov-quiz__media'), el = clock(); host.style.position = 'relative'; host.append(el); watch(el, { complete: true, naturalWidth: 1 }, () => { if (root.isConnected) A.quizans({ i: -1 }); }); };
+  const quiz0 = PANELS.quiz; PANELS.quiz = function () { if (W.QSRC === 'vend') { const out = quiz0.apply(this, arguments); vendWatch(); return out; } /* 자판기 쪽지 퀴즈 */ W.QSRC = null; closePanel();
     const list = ['low', 'medium', 'high'].flatMap(l => mix(FILMS.filter(q => q[0] === l))).map(q => { const c = q.slice(); c.src = `${DIR}${q[1]}_0${Math.random() < .5 ? 1 : 2}.jpg`; return c; });
     const root = P.open({ key: 'quiz', title: '알프레도', src: list[0].src, alt: '영화의 한 장면', lines: ['-', '-'], choices: [0, 1, 2, 3].map(() => ({ text: '', act: 'quizans' })), onClose: () => { if (run === r) { run = null; stop(); } } });
     const ph = root.querySelector('.cine-pov-quiz__photo'), el = E('div', 'bx-watch'), step = E('div', 'bx-step'); root.style.setProperty('--bx-face', '50%'); el.setAttribute('role', 'timer'); el.setAttribute('aria-label', '한 문제에 10초'); root.querySelector('.cine-pov-quiz__question').setAttribute('aria-live', 'polite');
     el.innerHTML = `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fff"/><circle cx="28" cy="28" r="${R}" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/><circle class="arc" cx="28" cy="28" r="${R}" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${LEN}" transform="rotate(-90 28 28)"/></svg><b></b>`; ph.append(step, el);
     const r = run = { list, i: 0, hit: 0, miss: 0, root, el, step }; talk('한 문제에 10초씩이에요'); show(r); };
-  const ans0 = A.quizans; A.quizans = d => run ? answer(run, +d.i) : ans0(d);
+  const ans0 = A.quizans; A.quizans = d => { if (run) return answer(run, +d.i); stop(); return ans0(d); };
 
   /* ③ 인물 대화 창: { name, photo, face, lines, choices:[[글, 할 일]], onSkip(닫기 · Esc) } → 닫는 함수 */
   W.boxNpcTalk = o => { let live = true; const end = () => { live = false; D.body.classList.remove('bx-talk'); };

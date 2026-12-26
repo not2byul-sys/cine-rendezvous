@@ -98,6 +98,11 @@
  const root=document.createElement('section');root.id='playReview';
  root.innerHTML=`<style>
  html.playReviewOn :is(#ctxbar,#bxSugarTip,#bxDeskTell,#bxEatTell,#ui545 .vc-hud){visibility:hidden!important;pointer-events:none!important}
+ #pxVignette{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse farthest-corner at center,rgba(29,15,18,0) 50%,rgba(29,15,18,.06) 70%,rgba(29,15,18,.20) 100%);
+ transition:opacity 600ms ease-in-out}
+ html.playReviewOn #pxVignette{opacity:1}
+ @media(prefers-reduced-motion:reduce){#pxVignette{transition:none}}
  #playReview{position:fixed;inset:0;z-index:40;pointer-events:none;color:#f7ecda;font:14px/1.55 var(--type-family-ui,sans-serif);letter-spacing:-.02em}
  #playReview *{box-sizing:border-box}
  #playReview :is(.pxPane,.pxHint,.pxDock){background:#201318dc;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #ffecd325;border-radius:18px;box-shadow:0 6px 26px #15060e26}
@@ -123,7 +128,9 @@
  #playReview .pxDock{gap:2px}
  #playReview .pxHint{padding:8px 14px;font-size:13px}}
  </style><div class="pxTop"><button class="pxPane pxPlace" aria-expanded="false"></button><div class="pxPane"><button class="pxCompare">기존 UI</button><button class="pxReset" aria-label="다시 시작"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3l3 3-3 3M15 6h-3a8 8 0 1 0 7.4 5"/></svg></button></div><nav class="pxMenu pxPane" hidden></nav></div><div class="pxBottom"><div class="pxHint" role="status"></div><div class="pxDock" hidden></div></div>`;
- document.body.append(root);
+ const vignette=document.createElement('div');
+ vignette.id='pxVignette';vignette.setAttribute('aria-hidden','true');
+ document.body.append(vignette,root);
  const el=k=>root.querySelector('.px'+k),menu=el('Menu'),place=el('Place'),dock=el('Dock'),hint=el('Hint'),bottom=el('Bottom');
  let compare=false,last='',seen=false,finished=false;
  const toggle=v=>{menu.hidden=!v;place.setAttribute('aria-expanded',String(v))};

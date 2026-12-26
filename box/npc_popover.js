@@ -12,7 +12,49 @@ html.ui545 #actorMenu.cine-npc-menu.bx-ask{min-width:200px;max-width:min(280px,c
 #actorMenu.bx-ask .cine-npc-choice{height:auto}
 #actorMenu.bx-ask .cine-choice-label,#actorMenu.bx-ask .cine-choice-text{white-space:normal;word-break:keep-all;overflow:visible}
 #actorMenu .bx-who{order:-1;flex:none;display:flex;align-items:baseline;gap:var(--spacing-6);padding:var(--spacing-6) var(--ds-dim-size-npc-choice-row-padding-x) var(--spacing-8);margin-bottom:var(--spacing-4);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);color:var(--ds-color-semantic-liquid-ink);font:600 14px/20px var(--type-family-ui)}
-#actorMenu .bx-who small{font:400 12px/20px var(--type-family-ui);opacity:.7}`; D.head.append(st);
+#actorMenu .bx-who small{font:400 12px/20px var(--type-family-ui);opacity:.7}
+#actorMenu .bx-who .bx-x{display:none}
+#actorMenu.bx-ask .bx-qs,#actorMenu.bx-ask .bx-actions{display:contents} /* PC: 감싸는 칸이 레이아웃에 영향 없게(모바일에서만 바텀시트 줄이 된다) */
+#actorMenu.bx-ask .bx-ctx{display:none} /* 모바일 시트에서만 보이는 선물하기 · 함께 사진찍기(시트 안으로 합침) */
+/* ── 12/26 모바일(≤640px) 전용: NPC 팝오버 → 하단 반투명 바텀시트 (위 PC 규칙은 1px도 바꾸지 않음) ── */
+@media (max-width:640px){
+  html.ui545 body #actorMenu.cine-npc-menu.bx-ask[id][id][id][data-dialogue="npc"]{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--cine-hud-height,68px) + var(--ds-dim-hud-stack-gap,8px) + var(--vc-vv-bottom,0px))!important;transform:none!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:min(40dvh,360px)!important;margin:0!important;overflow:hidden!important;padding:10px!important;gap:8px!important;box-sizing:border-box!important;border-radius:22px!important;z-index:45!important;background:rgba(46,26,32,.62)!important;-webkit-backdrop-filter:blur(18px) saturate(var(--ds-dim-effect-liquid-saturation,1.25))!important;backdrop-filter:blur(18px) saturate(var(--ds-dim-effect-liquid-saturation,1.25))!important;box-shadow:0 -12px 34px rgba(0,0,0,.34)!important}
+  html.ui545 body #actorMenu.cine-npc-menu.bx-ask[id][id][id]:not([data-talking]){visibility:visible!important} /* 안쪽 버튼을 .bx-qs 로 감쌌으므로 「>button 없음 = 숨김」 대신 */
+  html.ui545 body #actorMenu.cine-npc-menu.bx-ask .bx-who{align-items:center;padding:0 0 8px 4px;margin:0;gap:6px;font-size:15px;line-height:20px}
+  html.ui545 body #actorMenu.cine-npc-menu.bx-ask .bx-who>small{font-size:12px;line-height:20px}
+  #actorMenu.bx-ask .bx-who .bx-x{display:grid!important;place-items:center;margin-left:auto;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,244,228,.10);color:inherit;font:400 14px/1 var(--type-family-ui);cursor:pointer}
+  #actorMenu.bx-ask .bx-who .bx-x:active{background:rgba(255,244,228,.22)}
+  #actorMenu.bx-ask .bx-qs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px;padding:0 10px 2px;scroll-snap-type:x proximity}
+  #actorMenu.bx-ask .bx-qs::-webkit-scrollbar{display:none}
+  #actorMenu.bx-ask .bx-qs .cine-npc-choice{flex:0 0 auto;width:auto;height:auto;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,244,228,.16);background:rgba(255,244,228,.06);scroll-snap-align:start;font-size:13.5px;line-height:19px}
+  #actorMenu.bx-ask .bx-qs .cine-npc-choice .cine-choice-label{display:block;flex:none}
+  #actorMenu.bx-ask .bx-qs .cine-npc-choice .cine-choice-text{white-space:nowrap!important;word-break:normal;overflow:visible;text-overflow:clip}
+  #actorMenu.bx-ask>[data-romain]{flex:none;min-height:38px;height:auto;border-radius:12px;border:1px solid rgba(241,226,200,.35);background:rgba(241,226,200,.14);padding:8px 12px;justify-content:center;font-size:13.5px}
+  #actorMenu.bx-ask .bx-actions{display:flex;gap:6px;flex:none}
+  #actorMenu.bx-ask .bx-actions .cine-npc-choice{flex:1 1 0;min-width:0;width:auto;height:44px;min-height:44px;padding:0 6px;border-radius:14px;border:1px solid rgba(255,244,228,.16);background:rgba(255,244,228,.08);justify-content:center;font-size:13.5px;font-weight:600;line-height:18px;letter-spacing:-.02em}
+  #actorMenu.bx-ask .bx-actions .cine-npc-choice .cine-choice-label{display:block;flex:none;width:100%;text-align:center}
+  #actorMenu.bx-ask .bx-actions .cine-npc-choice .cine-choice-text{display:block;white-space:nowrap!important;word-break:normal;overflow:visible;text-overflow:clip}
+  #actorMenu.bx-ask .bx-actions .cine-npc-choice[data-a="dlgTalk"],#actorMenu.bx-ask .bx-actions .cine-npc-choice[data-a="dlgMore"]{background:#f1e2c8;color:#4a1a26;border-color:transparent;font-weight:700}
+  #actorMenu.bx-ask .bx-actions .cine-npc-choice.bx-ctx{display:flex}
+  #actorMenu.bx-ask .bx-actions .cine-npc-choice:disabled{opacity:.5}
+  #actorMenu.bx-ask>button[data-a="actorBye"]{display:none!important} /* 「다음에 봐요」는 헤더 ✕ 로 대신 */
+  html.ui545 body:has(#actorMenu.cine-npc-menu.bx-ask) #ctxbar[id][id][id]{display:none!important} /* 시트 안 한 줄로 합친 선물하기 · 함께 사진찍기 칩 */
+  @media (max-width:350px){#actorMenu.bx-ask .bx-actions .cine-npc-choice{font-size:12px;padding:0 4px}} /* 작은 폰: 세 버튼 글자 잘리지 않게 */
+  /* 직원 · 검표원 · 꽃 파는 소녀처럼 bx-ask 가 아닌 같은 #actorMenu 팝오버도 같은 하단 바텀시트로 */
+  html.ui545 body #actorMenu.cine-npc-menu:not(.bx-ask)[id][id][id][data-dialogue="npc"]{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--cine-hud-height,68px) + var(--ds-dim-hud-stack-gap,8px) + var(--vc-vv-bottom,0px))!important;transform:none!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:min(40dvh,360px)!important;margin:0!important;overflow-y:auto!important;padding:10px!important;gap:6px!important;box-sizing:border-box!important;border-radius:22px!important;z-index:45!important}
+}
+/* ── 12/26 모바일(≤640px): 공통 모달 = 풀모달 — 짧은 안내 얼럿(data-kind=notice) · 한두 줄 확인창(.bx-short) · 영화 종료 창은 그대로 ── */
+@media (max-width:640px){
+  html.bx-msheet dialog.cine-dialog-frame[open]:not([data-kind="notice"]):not(.bx-short):not(:has(.vc-film-end)){position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-top:calc(var(--ds-rsp-modal-padding-top,20px) + env(safe-area-inset-top,0px))!important;padding-bottom:calc(var(--ds-rsp-modal-padding-y,24px) + env(safe-area-inset-bottom,0px))!important}
+  html.bx-msheet dialog[open]:has(>main>.preview>.avatar){width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important}
+  html.bx-msheet dialog[open]:has(>main>.preview>.avatar)>header{padding-top:calc(var(--spacing-16,16px) + env(safe-area-inset-top,0px))!important}
+  html.bx-msheet body #qa305{padding:0!important}
+  html.bx-msheet body #qa305 .dlg{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0!important;border:0!important;padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px))!important}
+  html.bx-msheet body #qa305 .close{position:fixed!important;right:12px!important;top:calc(12px + env(safe-area-inset-top,0px))!important;z-index:2}
+  html.bx-msheet body #qa68photo[id][id]{padding:0!important}
+  html.bx-msheet body #qa68photo[id][id] .ph-content{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))!important}
+  html.bx-msheet body #qa68photo[id][id] .ph-close{position:fixed!important;right:14px!important;top:calc(14px + env(safe-area-inset-top,0px))!important;z-index:2}
+}`; D.head.append(st);
 
   /* ── 선택지 ── */
   const old = W.cineDlgBtns; W.cineDlgBtns = (g, bt) => { if (!who(g)) return old(g, bt); const u = g.userData, n = u.displayName, now = cineMeetStage(n), f = u.cineFilm && u.cineFilm.ses === ACTOR_SESSION ? u.cineFilm : null;
@@ -20,7 +62,14 @@ html.ui545 #actorMenu.cine-npc-menu.bx-ask{min-width:200px;max-width:min(280px,c
     return (now !== 'friend' && WHY[n] ? bt('dlgWhy', '', '극장엔 어떤 일로 오셨어요?') : '') + bt('dlgJob', '', '여기서 어떤 일을 하세요?') + bt('dlgFilmAsk', '', '어떤 영화를 좋아하세요?') + bt('dlgPlace', '', '이 공간 참 근사하네요') + bt('actorPraise', '', '패션이 멋져요')
       + (now === 'known' ? cineFriendBtn(g, bt) : '') + (u.qaTalkedSes === ACTOR_SESSION ? bt('dlgMore', '', '대화 이어가기') : bt('dlgTalk', '', '대화하기')); };
   const menu0 = showActorMenu; showActorMenu = function (g) { const r = menu0.apply(this, arguments), m = D.getElementById('actorMenu'), s = ACTOR_SESSION; if (!m) return r; const on = who(g) && !!s && s.target === g; m.classList.toggle('bx-ask', on); if (!on) return r;
-    const n = g.userData.displayName, now = cineMeetStage(n), h = D.createElement('div'); h.className = 'bx-who'; h.setAttribute('role', 'presentation'); h.append(n); if (now !== 'first') { const t = D.createElement('small'); t.textContent = now === 'friend' ? '친구' : '지인'; h.append(t); } m.prepend(h);
+    const n = g.userData.displayName, now = cineMeetStage(n), h = D.createElement('div'); h.className = 'bx-who'; h.setAttribute('role', 'presentation'); h.append(n); if (now !== 'first') { const t = D.createElement('small'); t.textContent = now === 'friend' ? '친구' : '지인'; h.append(t); } const x = D.createElement('button'); x.type = 'button'; x.className = 'bx-x'; x.setAttribute('aria-label', '닫기'); x.dataset.a = 'actorBye'; x.textContent = '✕'; h.append(x); m.prepend(h);
+    { /* 12/26 모바일 바텀시트 구조: 질문 = 가로 스와이프 칩(.bx-qs) · 대화하기/선물하기/함께 사진찍기 = 아래 한 줄(.bx-actions). PC 는 display:contents 라 순서·모양 그대로 */
+      const qs = D.createElement('div'), acts = D.createElement('div'); qs.className = 'bx-qs'; acts.className = 'bx-actions'; qs.setAttribute('role', 'group'); acts.setAttribute('role', 'group'); acts.setAttribute('aria-label', '대화 · 선물 · 사진');
+      const bye = m.querySelector(':scope>button[data-a="actorBye"]');
+      [...m.querySelectorAll(':scope>button')].forEach(b => { const a = b.dataset.a || ''; if (a === 'actorBye') return; (a === 'dlgTalk' || a === 'dlgMore' ? acts : qs).append(b); });
+      (W.ACTOR_CTX || []).forEach(([k, t]) => { if (acts.querySelector('[data-a="' + k + '"]')) return; const b = D.createElement('button'); b.type = 'button'; b.className = 'cine-npc-choice bx-ctx'; b.dataset.role = 'standard'; b.dataset.a = k; b.setAttribute('role', 'menuitem'); const l = D.createElement('span'); l.className = 'cine-choice-label'; const tt = D.createElement('span'); tt.className = 'cine-choice-text'; tt.textContent = t; l.append(tt); b.append(l); acts.append(b); });
+      m.append(qs, acts); if (bye) m.append(bye); /* PC: 「다음에 봐요」는 제자리(맨 끝) */
+    }
     if (s.boxHi || s.phase !== 'menu') return r; s.boxHi = 1; m.setAttribute('data-talking', ''); A.dlgGreet(); return r; };
 
   /* ── 말풍선 두 줄 ── */
@@ -36,4 +85,13 @@ html.ui545 #actorMenu.cine-npc-menu.bx-ask{min-width:200px;max-width:min(280px,c
     const go = i => { if (i && (u.boxPg !== k || !c.visible || talk && ACTOR_SESSION !== s)) return; const last = i === P.length - 1; say0(c, P[i], last ? Math.max(3, left / 1000) : ms[i] / 1000 + .4); if (talk) u.boxSaid = end; if (!last) { left -= ms[i]; setTimeout(go, ms[i], i + 1); } }; go(0); };
   const one0 = say; say = function (c, t, raw) { return npc(c) && t && !fits(noEmo(raw ? String(t) : txT(t))) ? sayB(c, t, 6) : one0.apply(this, arguments); };
   W.boxSpeech = { split };
+
+  /* ── 12/26 모바일(≤640px) 공통 모달 = 풀모달: 짧은 한두 줄 확인창만 .bx-short 로 표시해 예외(안내 얼럿은 CSS 가 data-kind=notice 로 예외 처리) ── */
+  D.documentElement.classList.add('bx-msheet');
+  const tagShort = d => { if (!d || d.tagName !== 'DIALOG' || !d.open || !d.classList.contains('cine-dialog-frame')) return; const pat = d.dataset.cinePattern || '', kind = d.dataset.kind || ''; let short = false;
+    if (kind !== 'notice' && pat === 'general' && !d.querySelector('.vc-film-end')) { const body = d.querySelector('.cine-dialog-body'), bt = body ? body.textContent.replace(/\s+/g, ' ').trim() : '', desc = (d.querySelector('.cine-dialog-description') || {}).textContent || ''; if (!bt && desc.trim().length <= 80) short = true; }
+    if (d.classList.contains('bx-short') !== short) d.classList.toggle('bx-short', short); };
+  let pend = 0; const scan = () => { pend = 0; D.querySelectorAll('dialog.cine-dialog-frame[open]').forEach(tagShort); };
+  new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(scan); }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'class', 'data-cine-pattern', 'data-kind'] });
+  scan();
 })();

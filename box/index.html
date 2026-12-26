@@ -60,7 +60,7 @@ window.qa340Run=(box,done)=>{const bar=box.querySelector('.b i'),n=box.querySele
 <script src="salon_v8.js"></script>
 <script src="member_modal.js"></script>
 <script src="raw_rooms.js"></script>
-<script src="char_light.js"></script>
+<script src="char_light.js"></script><script src="light_set.js"></script>
 <script>
 /* 12/22 서인님 B안 — /box/ 새로 작성
    원본: world/rooms.json(방 · 문 구멍 · 계단 · 순간이동) · world/catalog.json(물건 종류 · 실제 치수) · world/placements.json(단일 배치 목록) · world/anchors.json(표시점)
@@ -1024,7 +1024,7 @@ const NIGHT_EXP = .5; let nightK = 0; { const seen = new WeakSet(), glow = () =>
   const DARK = /^(rail|window|door_|stair|ceiling)/ /* 12/25 15:00 서인님 「밤 밝기는 모두 밝기 유지」: 조명 기구 · 러그 · 정문도 유지. 벽 · 바닥 · 천장 · 계단 · 난간만 밤에 어두워짐 */, br = new WeakSet(), bright = root => root && root.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (!m || br.has(m) || m.userData.isRaw || m.userData.print || /foyer-walls|room-shade/.test(Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : '')) return; br.add(m); if (m.toneMapped) { m.toneMapped = false; m.needsUpdate = true } }) });
   window.boxBright = bright; const items = () => { ITEMS.forEach(i => { if (!DARK.test(i.p.kind)) [i.swap, i.ext, i.m].forEach(bright) }); NPCS.forEach(n => bright(n.obj)); bright(window.__treeDisp); const ex = ['Rendezvous', 'wreath', 'shop_display', 'box-tray-shop', 'box-tray-cafe'].map(n => S.getObjectByName(n)); ex.forEach(bright); [window.__treeDisp, ...ex].forEach(q => objectLight(q)); ITEMS.forEach(i => { if (/^(lobby|balcony)$/.test(i.p.room) && !DARK.test(i.p.kind)) [i.swap, i.ext, i.m].forEach(q => objectLight(q, /^(chandelier|wall_lamp|picture_light|floor_lamp|table_lamp)/.test(i.p.kind))) }) ; ITEMS.forEach(i => { if (!DARK.test(i.p.kind)) [i.swap, i.ext, i.m].forEach(q => objTone.run(q, i.p.kind)) }); objTone.run(window.__treeDisp, 'tree', true); ['shop_display','box-tray-shop','box-tray-cafe','wreath'].forEach(n => objTone.run(S.getObjectByName(n), n, false)); objTone.run(S.getObjectByName('Rendezvous'), 'Rendezvous', true) }; /* 조명 기구의 황동은 바로 옆 전구 때문에 하얗게 날아가지 않게 약하게(print 값) 받음 */
   [3, 6, 10, 18, 32, 62].forEach(t => setTimeout(() => { glow(); items() }, t * 1000)); setInterval(() => { if (nightK > 0) { glow(); items() } }, 20000); setInterval(() => bright(P), 400) }
-function nightFrame(dt) { const r = roomAt(pos.x, pos.y + .1, pos.z), on = !r || /^(lobby|balcony|salon)$/.test(r.id), t = on ? 1 - THREE.MathUtils.smoothstep(parisExterior.daylight, .28, .62) : 0; nightK += (t - nightK) * (Math.abs(t - nightK) < .002 || !on ? 1 : Math.min(1, dt * 1.5)); foyerNight.value = on ? .2 + .8 * nightK : 0; /* 낮에도 켜져 있어 은은하게 */ R.toneMappingExposure = 1 + (NIGHT_EXP - 1) * nightK; lampGlow.night(nightK) }
+function nightFrame(dt) { const r = roomAt(pos.x, pos.y + .1, pos.z), on = !r || /^(lobby|balcony|salon)$/.test(r.id), t = on ? 1 - THREE.MathUtils.smoothstep(parisExterior.daylight, .28, .62) : 0; nightK += (t - nightK) * (Math.abs(t - nightK) < .002 || !on ? 1 : Math.min(1, dt * 1.5)); const LV = window.boxLit || { day: 1, night: NIGHT_EXP, bulb: 1 } /* light_set.js */; foyerNight.value = on ? (.2 + .8 * nightK) * LV.bulb : 0; /* 낮에도 켜져 있어 은은하게 */ R.toneMappingExposure = on ? LV.day + (LV.night - LV.day) * nightK : 1; lampGlow.night(nightK) }
 function frame(dt) {
   sitFrame(dt);
   if (CLIMB) climbFrame(dt);

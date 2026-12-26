@@ -1,6 +1,6 @@
 /* 티켓 손맛(12/26 05:54 서인님 「티켓 인쇄 · 펀칭 진행」)
    ① 인쇄: 구매하면 발권기에서 티켓이 찍혀 나오고, 아래로 당겨 뽑으면 가방으로 들어감. 티켓은 이미 발급된 뒤라 중간에 닫아도 없어지지 않음
-   ② 펀칭: 검표원에게 입장할 때 펀치를 집어 티켓의 표시에 맞추면 구멍이 남(구멍 자리 = 승인된 자리 그대로). 버튼을 누르거나 가만히 있으면 저절로 이어져 입장이 막히지 않음 */
+   ② 펀칭: 검표원에게 입장할 때 저절로 탁! 찍히는 리드미컬한 애니메이션(12/27 서인님: 유저가 누르는 게 아니라 자동으로 · 점선 동그라미 없음 · 펀칭기 더 크게). 티켓이 올라오고 → 겨눈 뒤 → 탁(구멍 · 종이 조각 · 반동) → 바로 입장. 화면을 누르면 건너뛴다 */
 (() => {
   const W = window, D = document, E = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, wait = ms => new Promise(r => setTimeout(r, ms)), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   D.head.insertAdjacentHTML('beforeend', `<style>
@@ -14,10 +14,19 @@
 .bx-play-tell{margin:0;min-height:22px;font:500 15px/22px var(--type-family-ui);color:#fff4e4;text-align:center;word-break:keep-all}
 .bx-play-go{all:unset;box-sizing:border-box;cursor:pointer;margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:#f1e2c8;color:#4a1a26;font:600 15px/44px var(--type-family-ui);pointer-events:auto}.bx-play-go:focus-visible{outline:2px solid #fff4e4;outline-offset:2px}
 .bx-punch{position:absolute;inset:0;z-index:5;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.bx-punch .r{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px dashed #7b1f33;box-sizing:border-box;animation:bxring 1.4s ease-in-out infinite}@keyframes bxring{50%{transform:scale(.78);opacity:.55}}
-.bx-punch svg{position:absolute;left:0;top:0;width:150px;height:230px;overflow:visible;cursor:grab;filter:drop-shadow(0 6px 8px #0008);will-change:transform}.bx-punch svg .h{transition:transform .09s;transform-origin:30px 60px}.bx-punch.sq svg .a{transform:rotate(7deg)}.bx-punch.sq svg .b{transform:rotate(-7deg)}
-.bx-punch .f{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
-@media (prefers-reduced-motion:reduce){.bx-punch .r{animation:none}}</style>`);
+.bx-punch .bx-fl{position:absolute;box-sizing:border-box;border:2px solid #fff1d8;border-radius:50%;opacity:0;pointer-events:none}
+.bx-punch .bx-ch{position:absolute;border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.3)}
+.bx-punch .bx-tool{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55));will-change:transform,opacity}
+.bx-punch .bx-tool .bx-half{transform-box:view-box;transform-origin:106px 118px;transition:transform .085s cubic-bezier(.3,0,.2,1)}
+.bx-punch .bx-tool .bx-bar-bg{fill:none;stroke:#3a3c42;stroke-width:34;stroke-linecap:round}
+.bx-punch .bx-tool .bx-bar{fill:none;stroke:url(#bxpy-st);stroke-width:29;stroke-linecap:round}
+.bx-punch .bx-tool .bx-grip{fill:none;stroke:url(#bxpy-g);stroke-width:31;stroke-linecap:round}
+.bx-punch .bx-tool .bx-grip-band{fill:none;stroke:url(#bxpy-b);stroke-width:33;stroke-linecap:butt}
+.bx-punch .bx-tool .bx-jaw{fill:url(#bxpy-st);stroke:#3f4147;stroke-width:3;stroke-linejoin:round}
+.bx-punch.open .bx-tool .bx-half.a{transform:rotate(3.2deg)}.bx-punch.open .bx-tool .bx-half.b{transform:rotate(-2.4deg)}
+.bx-punch.open2 .bx-tool .bx-half.a{transform:rotate(4.4deg)}.bx-punch.open2 .bx-tool .bx-half.b{transform:rotate(-3.2deg)}
+.bx-punch.bite .bx-tool .bx-half.a{transform:rotate(-4.4deg)}.bx-punch.bite .bx-tool .bx-half.b{transform:rotate(3.4deg)}
+@media (prefers-reduced-motion:reduce){.bx-punch .bx-tool .bx-half{transition:none}}</style>`);
   const fx = k => { try { CinemaAudio.effect(k); } catch (e) {} }, noise = (d, f, v) => { try { if (!CinemaAudio.muted) { CinemaAudio.unlock(); CinemaAudio.noise(d, f, v); } } catch (e) {} };
 
   /* ── ① 인쇄 ── */
@@ -34,17 +43,110 @@
       await new Promise(r => { try { qa363Stow(t, r); } catch (e) { r(); } }); if (auto) await wait(60); }
     root.style.transition = 'opacity .2s'; root.style.opacity = 0; await wait(200); root.remove(); };
 
-  /* ── ② 펀칭: 티켓 창(ov) 위에 올라감. 끝나면 게임이 구멍 · 소리 · 입장을 그대로 이어감 ── */
-  const PLIER = '<svg viewBox="0 0 150 230" aria-hidden="true"><defs><linearGradient id="bxst" x1="0" x2="1"><stop offset="0" stop-color="#8e9095"/><stop offset=".4" stop-color="#eceef0"/><stop offset="1" stop-color="#74767c"/></linearGradient></defs><g class="h b"><path d="M22 64C40 96 44 150 40 216q-1 10 9 10t11-10c4-66-4-118-24-160Z" fill="url(#bxst)" stroke="#54565b"/><path d="M41 150c1 24 0 44-1 66q-1 10 9 10t11-10c1-24 1-46-1-66Z" fill="#5f1a2a"/></g><g class="h a"><path d="M36 58c30 28 52 84 62 146q2 11 12 9t8-12C106 134 84 74 48 42Z" fill="url(#bxst)" stroke="#54565b"/><path d="M85 144c6 20 10 40 13 60q2 11 12 9t8-12c-3-21-8-42-14-61Z" fill="#6e2032"/><path d="M4 16q0-10 10-11l26-1q12 0 14 12l2 30q0 14-13 16l-14 1q-8-1-9-9l-2-24-8-1Q4 28 4 16Z" fill="url(#bxst)" stroke="#54565b"/></g><circle cx="33" cy="54" r="7" fill="#b98e50" stroke="#6e532c"/><circle cx="13" cy="17" r="5" fill="#3a3b3f"/></svg>';
-  W.boxPunchPlay = (host, tk) => new Promise(done => { const c = host && host.querySelector('.cine-ticket'); if (!c || !c.getBoundingClientRect().width) { setTimeout(done, 450); return; } const L = E('div', 'bx-punch'); L.innerHTML = '<div class="r"></div>' + PLIER; const f = E('div', 'f'), tell = E('p', 'bx-play-tell', '펀치를 집어 티켓의 동그라미에 맞춰 보세요'), go = E('button', 'bx-play-go', '펀칭하기'); tell.setAttribute('role', 'status'); go.type = 'button'; f.append(tell, go); L.append(f); host.append(L);
-    const ring = L.querySelector('.r'), tool = L.querySelector('svg'), pt = CineTicket1965.newPunch(); if (!(tk.punch && tk.punch.version === 2)) tk.punch = pt; let over = false, from = null, x = 0, y = 0, hx = 0, hy = 0, k = 1, tx = 0, ty = 0, last = performance.now();
-    const at = () => { const s = (c.querySelector('svg') || c).getBoundingClientRect(), b = L.getBoundingClientRect(); tx = s.left - b.left + s.width * Math.min(397, tk.punch.x) / 520; ty = s.top - b.top + s.height * tk.punch.y / 260; k = Math.max(.7, Math.min(1.05, s.width / 460)); ring.style.left = tx + 'px'; ring.style.top = ty + 'px'; ring.style.width = ring.style.height = 40 * k + 'px'; ring.style.margin = `${-20 * k}px 0 0 ${-20 * k}px`; hx = Math.min(b.width - 130 * k, s.right - b.left - s.width * .16); hy = Math.min(b.height - 330 * k, s.bottom - b.top + 14); };
-    const put = () => { tool.style.transform = `translate(${x - 13 * k}px,${y - 17 * k}px) scale(${k})`; tool.style.transformOrigin = '0 0'; };
-    const end = () => { clearInterval(tm); setTimeout(() => { L.style.transition = 'opacity .15s'; L.style.opacity = 0; setTimeout(() => L.remove(), 160); }, 170); done(); };
-    const bite = async () => { if (over) return; over = true; from = null; go.disabled = true; f.style.visibility = 'hidden'; ring.style.display = 'none'; tool.style.transition = 'transform .32s cubic-bezier(.3,.8,.4,1)'; x = tx; y = ty; put(); await wait(calm() ? 30 : 340); L.classList.add('sq'); await wait(95); try { navigator.vibrate && navigator.vibrate(18); } catch (e) {} end(); };
-    requestAnimationFrame(() => setTimeout(() => { at(); x = hx; y = hy; put(); }, calm() ? 0 : 260));
-    L.addEventListener('pointerdown', e => { if (over || e.target.closest('button')) return; e.preventDefault(); last = performance.now(); const b = L.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top; at(); if (Math.hypot(px - tx, py - ty) < 30 * k) { bite(); return; } if (!e.target.closest('svg')) return; from = [px - x, py - y]; tool.style.transition = ''; try { L.setPointerCapture(e.pointerId); } catch (q) {} });
-    L.addEventListener('pointermove', e => { if (!from || over) return; const b = L.getBoundingClientRect(); x = e.clientX - b.left - from[0]; y = e.clientY - b.top - from[1]; put(); last = performance.now(); if (Math.hypot(x - tx, y - ty) < 11 * k) bite(); });
-    const up = () => { if (!from || over) return; from = null; if (Math.hypot(x - tx, y - ty) < 40 * k) bite(); else tell.textContent = '펀치 끝을 동그라미에 맞춰 보세요'; }; L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up); go.onclick = bite; ['click', 'pointerup'].forEach(t => L.addEventListener(t, e => e.stopPropagation()));
-    /* 가만히 있으면 저절로(입장이 막히지 않게) */ const tm = setInterval(() => { if (!host.isConnected) { clearInterval(tm); done(); return; } if (!from && !over && performance.now() - last > 9000) bite(); }, 300); });
+  /* ── ② 펀칭(12/27 서인님: "유저가 하는게 안맞잖아… 점선 동그라미도 없게, 좀 더 리드미컬하게 탁 펀칭하고 들어가게" · "펀칭기가 좀 더 크지 않아? 실제로는?"):
+     저절로 진행되는 리드미컬한 펀칭 — 티켓이 부드럽게 올라오고 → 펀칭기가 들어와 겨눈 뒤 → 탁! (구멍 · 종이 조각 · 반동 · ticket_punch 소리) → 여운 뒤 바로 입장.
+     화면을 누르면 건너뛰어 곧바로 결과로 간다. 끝나면 게임(qa24Enter)이 구멍 · 저장 · 입장을 그대로 이어감 ── */
+  const MX = 46, MY = 92 /* 펀칭기 입(구멍 중심)의 SVG 좌표 */, PLIER =
+    '<svg class="bx-tool" viewBox="0 0 240 360" aria-hidden="true"><defs>' +
+      '<linearGradient id="bxpy-st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f8fa"/><stop offset=".38" stop-color="#c6cad1"/><stop offset=".74" stop-color="#8d929b"/><stop offset="1" stop-color="#63676f"/></linearGradient>' +
+      '<linearGradient id="bxpy-st2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset=".5" stop-color="#a9aeb6"/><stop offset="1" stop-color="#5b5f67"/></linearGradient>' +
+      '<linearGradient id="bxpy-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f3249"/><stop offset=".55" stop-color="#621c30"/><stop offset="1" stop-color="#3e101d"/></linearGradient>' +
+      '<linearGradient id="bxpy-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".5" stop-color="#c99b4d"/><stop offset="1" stop-color="#7d5a22"/></linearGradient>' +
+    '</defs>' +
+    '<g class="bx-half b"><path class="bx-bar-bg" d="M110 128C150 180 196 250 226 312"/><path class="bx-bar" d="M110 128C150 180 196 250 226 312"/><path class="bx-grip" d="M196 268L228 316"/><path class="bx-grip-band" d="M190 258L198 268"/><path class="bx-jaw" d="M14 92L96 92C110 96 126 104 140 112C150 120 146 134 132 138C112 143 74 138 42 130C22 124 10 106 14 92Z"/><ellipse cx="46" cy="92" rx="12" ry="4" fill="#2c2e33" opacity=".6"/></g>' +
+    '<g class="bx-half a"><path class="bx-bar-bg" d="M104 126C96 192 106 254 130 302L146 342"/><path class="bx-bar" d="M104 126C96 192 106 254 130 302L146 342"/><path class="bx-grip" d="M120 286L147 342"/><path class="bx-grip-band" d="M112 284L127 288"/><path class="bx-jaw" d="M132 56L128 50C106 38 66 36 38 44C20 49 10 62 14 74C17 82 28 84 44 81L88 87C102 92 112 99 120 105L140 94C146 80 142 66 132 56Z"/><path d="M38 50C64 43 96 44 120 54" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><rect x="38" y="76" width="16" height="12" rx="3.5" fill="url(#bxpy-st2)" stroke="#4b4d53" stroke-width="2.5"/></g>' +
+    '<circle cx="106" cy="118" r="19" fill="#3b3d42"/><circle cx="106" cy="118" r="15" fill="url(#bxpy-b)" stroke="#64491f" stroke-width="2.5"/><path d="M99 118h14M106 111v14" stroke="#7a5a27" stroke-width="3" stroke-linecap="round"/></svg>';
+  W.boxPunchPlay = (host, tk) => new Promise(done => {
+    const c = host && host.querySelector('.cine-ticket');
+    if (!c || !c.getBoundingClientRect().width) { setTimeout(done, 450); return; }
+    if (!(tk.punch && tk.punch.version === 2)) tk.punch = CineTicket1965.newPunch();
+    const L = E('div', 'bx-punch'); L.dataset.stage = 'rise'; L.setAttribute('aria-hidden', 'true');
+    L.innerHTML = '<span class="bx-fl"></span><span class="bx-ch"></span>' + PLIER;
+    host.append(L);
+    const lb = L.getBoundingClientRect(), s = (c.querySelector('svg') || c).getBoundingClientRect();
+    /* 구멍 중심 — ticket1965 retro 가 그리는 펀칭 자리와 같은 식(승인된 자리 tk.punch) */
+    const hx = s.left - lb.left + s.width * Math.min(397, tk.punch.x) / 520, hy = s.top - lb.top + s.height * tk.punch.y / 260;
+    const d = s.width * 29 / 520, tool = L.querySelector('.bx-tool'), flash = L.querySelector('.bx-fl'), chad = L.querySelector('.bx-ch');
+    const dress = (el, size) => { el.style.left = hx - size / 2 + 'px'; el.style.top = hy - size / 2 + 'px'; el.style.width = el.style.height = size + 'px'; };
+    dress(flash, d); dress(chad, d * .92);
+    chad.style.background = ((W.CineTicketRetro1965 && (CineTicketRetro1965.THEMES[(+tk.hall) || 1] || CineTicketRetro1965.THEMES[1]) || {}).paper) || '#EAC2B3';
+    /* 12/27: 실제 비율에 가깝게 더 큼직하고 묵직하게 — 티켓 폭의 약 0.9배(전 150×230 → 240×360).
+       화면 밖으로 잘리지 않게: 오른쪽 자리가 좁으면(휴대폰) 손잡이를 살짝 세워(시계 방향) 들고, 그래도 넘치면 그때만 줄임 */
+    let k = Math.max(.6, Math.min(1.09, s.width / 400)), rot0 = 0;
+    const roomR = lb.width - hx - 20, roomB = lb.height - hy - 8;
+    const extR = r => (240 - MX) * Math.cos(r * Math.PI / 180) - (360 - MY) * Math.sin(r * Math.PI / 180);
+    while (rot0 < 20 && extR(rot0) * k > roomR) rot0 += 2;
+    if (extR(rot0) * k > roomR) k = Math.max(.42, roomR / extR(rot0));
+    const downExt = (360 - MY) * Math.cos(rot0 * Math.PI / 180) + (240 - MX) * Math.sin(rot0 * Math.PI / 180);
+    if (downExt * k > roomB) k = Math.max(.42, Math.min(k, roomB / downExt));
+    tool.style.width = 240 * k + 'px'; tool.style.height = 360 * k + 'px';
+    const at = (mx, my, rot) => `translate(${mx}px,${my}px) rotate(${rot0 + rot}deg) scale(${k}) translate(${-MX}px,${-MY}px)`;
+    const reduced = calm(), anim = (el, fr, o) => { try { return el.animate(fr, o); } catch (e) { return null; } };
+    let ended = false, skipped = false, curT = null, tk0 = c, punchedEl = null; const timers = [];
+    const later = (ms, f) => { timers.push(setTimeout(() => { if (!ended && !skipped) f(); }, ms)); };
+    const toolTo = (frames, ms, easing) => { if (curT) try { curT.cancel(); } catch (e) {} curT = anim(tool, frames, { duration: ms, easing, fill: 'both' }); };
+    tool.style.opacity = '0'; tool.style.transform = at(hx + 200 * k, hy + 150 * k, 16);
+    const impact = () => {
+      L.dataset.stage = 'hit'; try { fx('punch'); } catch (e) {} try { navigator.vibrate && navigator.vibrate(22); } catch (e) {}
+      /* 구멍은 진짜 펀칭된 티켓(마스크 구멍 뚫린 렌더)으로 갈아 끼워 — 구멍으로 배경이 그대로 비쳐 보이고, 게임이 이어서 하는 교체와도 같은 그림 */
+      try { const old = host.querySelector('.cine-ticket'), nu = window.cinemaTicketPreview && cinemaTicketPreview({ hall: tk.hn || '', hallId: tk.hall, title: tk.title || '' }, { ...tk, punched: true, punch: tk.punch }); if (old && nu) { old.replaceWith(nu); punchedEl = nu; tk0 = nu; } } catch (e) {}
+      if (reduced) return;
+      anim(flash, [{ opacity: .95, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(1.9)' }], { duration: 320, easing: 'cubic-bezier(.15,.7,.3,1)' });
+      const dx = (26 + Math.random() * 12) * k, dy = 98 * k;
+      anim(chad, [
+        { transform: 'translate(0,0) rotate(0deg) scale(.45)', opacity: 1, offset: 0 },
+        { transform: `translate(${dx * .55}px,${-16 * k}px) rotate(80deg) scale(1)`, opacity: 1, offset: .26 },
+        { transform: `translate(${dx * .92}px,${dy * .46}px) rotate(190deg) scale(.97)`, opacity: .95, offset: .62 },
+        { transform: `translate(${dx}px,${dy}px) rotate(260deg) scale(.9)`, opacity: 0, offset: 1 }
+      ], { duration: 780, easing: 'cubic-bezier(.25,.4,.45,1)', fill: 'both' });
+      anim(tk0, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(-2px,2.5px) scale(.988)', offset: .22 }, { transform: 'translate(1.5px,-1px) scale(1.003)', offset: .56 }, { transform: 'translate(0,0) scale(1)' }], { duration: 280, easing: 'cubic-bezier(.3,.1,.3,1)' });
+    };
+    const finish = () => {
+      if (ended) return; ended = true; timers.forEach(clearTimeout); timers.length = 0;
+      if (curT) try { curT.cancel(); } catch (e) {}
+      try { tk0.getAnimations().forEach(a => a.cancel()); const tkc = host.querySelector('.cine-ticket'); tkc && tkc.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+      tool.style.opacity = '0'; L.style.transition = 'opacity .16s linear'; L.style.opacity = '0';
+      setTimeout(() => { try { L.remove(); } catch (e) {} }, 190);
+      done();
+    };
+    const skipAll = () => {
+      if (ended || skipped) return; skipped = true; timers.forEach(clearTimeout); timers.length = 0;
+      if (curT) try { curT.cancel(); } catch (e) {}
+      try { tk0.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+      L.classList.remove('open', 'open2'); L.classList.add('bite');
+      if (!punchedEl) impact();
+      tool.style.opacity = '0';
+      finish();
+    };
+    L.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); skipAll(); }, { passive: false });
+    ['pointerup', 'click', 'pointermove', 'wheel'].forEach(t => L.addEventListener(t, e => e.stopPropagation()));
+    if (reduced) { /* 움직임 최소화 설정: 펀칭기 · 반동 없이 구멍과 소리만 짧게 */
+      tool.style.transform = at(hx, hy, 0); tool.style.opacity = '1'; L.classList.add('bite');
+      later(110, () => { impact(); tool.style.opacity = '0'; L.dataset.stage = 'after'; });
+      later(430, finish);
+    } else {
+      L.dataset.stage = 'rise'; L.classList.add('open');
+      anim(tk0, [{ transform: 'translateY(26px) scale(.965)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' });
+      toolTo([{ transform: at(hx + 205 * k, hy + 150 * k, 18), opacity: 0 }, { transform: at(hx + 36 * k, hy + 4 * k, 7), opacity: 1, offset: .4 }, { transform: at(hx + 14 * k, hy - 16 * k, -2), opacity: 1 }], 380, 'cubic-bezier(.2,.8,.22,1)');
+      later(380, () => { /* 짧은 호흡 — 겨누며 살짝 물러섬 */
+        L.dataset.stage = 'wind'; L.classList.add('open2');
+        toolTo([{ transform: at(hx + 14 * k, hy - 16 * k, -2), opacity: 1 }, { transform: at(hx + 24 * k, hy - 30 * k, -7), opacity: 1 }], 165, 'cubic-bezier(.2,.6,.3,1)');
+      });
+      later(545, () => { /* 탁! — 턱을 다물며 내리찍음 */
+        L.dataset.stage = 'strike'; L.classList.remove('open', 'open2'); L.classList.add('bite');
+        toolTo([{ transform: at(hx + 24 * k, hy - 30 * k, -7), opacity: 1 }, { transform: at(hx, hy, 1.5), opacity: 1 }], 68, 'cubic-bezier(.55,.02,.85,.45)');
+      });
+      later(613, () => {
+        impact();
+        later(130, () => { L.dataset.stage = 'back'; L.classList.remove('bite');
+          toolTo([{ transform: at(hx, hy, 1.5), opacity: 1 }, { transform: at(hx + 18 * k, hy - 15 * k, -5), opacity: 1 }], 125, 'cubic-bezier(.2,1.2,.4,1)');
+        });
+        later(255, () => { L.dataset.stage = 'out';
+          toolTo([{ transform: at(hx + 18 * k, hy - 15 * k, -5), opacity: 1 }, { transform: at(hx + 165 * k, hy + 128 * k, 20), opacity: 0 }], 270, 'cubic-bezier(.45,0,.75,.6)');
+        });
+        later(525, () => { L.dataset.stage = 'after'; });
+        later(790, finish);
+      });
+    }
+  });
 })();

@@ -92,7 +92,7 @@ window.cine195Ask=function(){try{const m=window.UI545&&UI545.modal;if(!m){A.qa21
   U.modal.open({contentPattern:true,title:'극장 운영 기금 보태기',content:box,buttons:[{label:'광고 보고 응원하기',onClick:async()=>{let ok=false;try{ok=await AdService.show({kind:'donate',label:'극장 운영 기금 · 광고 응원'})}catch(e){}try{toast(ok?'응원해 주셔서 감사해요!':'광고를 끝까지 보면 응원이 전해져요')}catch(e){}}},{label:'카카오페이로 보내기',primary:true,onClick:()=>{try{window.open(PAY,'_blank','noopener')}catch(e){}return false}}]})}
  window.cineDonateOpen=open;
  const mk=()=>{const b=document.createElement('button');b.type='button';b.className='vc-glass cine-hud-glass-control cine-donate-btn';b.title='극장 운영 기금 보태기';b.setAttribute('aria-label','극장 운영 기금 보태기');const i=document.createElement('span');i.className='cine-donate-btn__icon';i.setAttribute('aria-hidden','true');i.textContent='🎞️';b.append(i);b.onclick=open;return b};
- setInterval(()=>{try{document.querySelectorAll('#ui545 .vc-system').forEach(z=>{if(z.childElementCount&&!z.querySelector('.cine-donate-btn'))z.prepend(mk())})}catch(e){}},500);
+ setInterval(()=>{try{document.querySelectorAll('#ui545 .vc-system').forEach(z=>{if(z.childElementCount&&!z.querySelector('.cine-donate-btn'))z.prepend(mk())});const off=!!window.boxFlat&&document.body.classList.contains('inhall');document.querySelectorAll('#ui545 .cine-donate-btn').forEach(b=>{if(b.hidden!==off)b.hidden=off})/* 12/27 07:29 서인님: 스크린뷰에선 기부함 없음 */}catch(e){}},500);
 })();
 /* 292 ~ 296(12/16 05:54 서인님): 직원 응대 통일 — 누르면 직원 앞으로 걸어가 「봉주르(18시~ 봉수아)! 어서오세요.」 인사 + 우측 팝오버.
  매점 · 카페는 「무엇을 드릴까요?」 + 주문하기/닫기, 매표소는 1관 티켓 구매하기/상영표 보기/닫기. 도착하면 카메라 각도만 직원을 마주 보게 부드럽게(높이 · 거리 그대로, 바닥을 누르면 평소처럼 이동).

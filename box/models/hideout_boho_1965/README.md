@@ -1,7 +1,7 @@
 # 1965 보헤미안 아지트(`club-boho-1965`) 가구·소품 GLB 6종 + 심리스 텍스처 2종 에셋 팩
 
 CINÉ RENDEZ-VOUS 지하 아지트 **1965 보헤미안 아지트(`club-boho-1965`)** 공간용 3D 가구·소품 GLB 6종과 심리스 텍스처 2종입니다.
-브랜치 `assets/hideout-boho-1965-20261226` (base: `box-space-20261222` @ `2d22cdf`)에서 **새 폴더 `box/models/hideout_boho_1965/` 만 추가**했고, 기존 게임 코드는 한 줄도 수정하지 않았습니다.
+브랜치 `assets/hideout-boho-1965-20261226` (base: `box-space-20261222` @ `2e1322c`)에서 **새 폴더 `box/models/hideout_boho_1965/` 만 추가**했고, 기존 게임 코드는 한 줄도 수정하지 않았습니다.
 
 - 원본 컨셉: `club-boho-1965` 인테리어 컨셉 원화 (2026-12-26) · 살롱 v8 재사용 가구 반영본
 - 파일 **20개** 합계 **16,582,173 B (약 15.8 MiB)** — GLB 6 + `glb/normalized/` 3 + `references/` 6 + `textures/` 2 + 문서 3 (`README.md` · `manifest.json` · `glb/GLB_MANIFEST.md`)

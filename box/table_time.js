@@ -8,7 +8,7 @@
   /* 12/26 07:33 서인님 「저 테이블에도 각설탕 · 간식」: 로비 소파 앞 대리석 탁자. 길어서 가운데가 아니라 앉은 자리 바로 앞(spot)을 상차림 가운데로 씀 */
   const LONG = t => t.p.kind === 'table_coffee' && t.p.room === 'lobby', small = t => t.p.kind === 'table_pouf' || t.p.kind === 'table_tea' || LONG(t); /* 12/27 서인님: 살롱 2인 티테이블(지름 .59)도 작은 탁자로 — 접시 · 설탕통을 안쪽으로 */
   const spot = (t, a) => { if (!LONG(t)) return new THREE.Vector3(t.p.x, 0, t.p.z); t.m.updateWorldMatrix(true, false); const v = t.m.worldToLocal(new THREE.Vector3(a.x, t.m.position.y, a.z)), cl = (x, h) => Math.max(-h, Math.min(h, x)); v.set(cl(v.x, Math.max(0, t.c.w / 2 - .31)), 0, cl(v.z, Math.max(0, t.c.d / 2 - .31))); return t.m.localToWorld(v).setY(0); };
-  const tableOf = i => { if (!i) return null; const k = i.p.kind === 'chair_thonet' ? 'table_cafe' : i.p.kind === 'sofa_pouf' ? 'table_pouf' : i.p.kind === 'chair_lounge' && i.p.room === 'salon' ? 'table_tea' : /^sofa_(chester[13]|arm_red)$/.test(i.p.kind) && i.p.room === 'lobby' ? 'table_coffee' : ''; return k ? X().ITEMS.find(t => t.p.kind === k && t.p.room === i.p.room && Math.hypot(t.p.x - i.p.x, t.p.z - i.p.z) < (k === 'table_coffee' ? 2.6 : 1.15)) || null : null; }; /* 12/27 서인님: 살롱 chair_lounge(287~290) → table_tea(같은 테이블 .98m, 옆 테이블 2.59m · 1인 열람석 4.79m는 1.15 밖) */
+  const tableOf = i => { if (!i) return null; const k = i.p.kind === 'chair_thonet' ? 'table_cafe' : i.p.kind === 'sofa_pouf' ? 'table_pouf' : i.p.kind === 'chair_lounge' && i.p.room === 'salon' && i.p.id !== 'chair_lounge_299' ? 'table_tea' : /^sofa_(chester[13]|arm_red)$/.test(i.p.kind) && i.p.room === 'lobby' ? 'table_coffee' : ''; return k ? X().ITEMS.find(t => t.p.kind === k && t.p.room === i.p.room && Math.hypot(t.p.x - i.p.x, t.p.z - i.p.z) < (k === 'table_coffee' ? 2.6 : 1.15)) || null : null; }; /* 12/27 서인님: 살롱 chair_lounge(287~290) → table_tea(같은 테이블 .98m, 옆 테이블 2.59m · 1인 열람석 4.79m는 1.15 밖) */
   const zone = () => { const p = X().pos, r = X().roomAt(p.x, p.y + .1, p.z); return r && r.id; }, need = k => cafe(k) && !T && /^(lobby|balcony|salon)$/.test(zone()) && !!seat();
   const seat = () => { const b = X(), L = []; b.ITEMS.forEach(i => { const t = tableOf(i); if (!t) return; b.seatsOf(i).forEach(a => { if (b.TAKEN.has(a.name)) return; const mate = b.ITEMS.some(o => o !== i && tableOf(o) === t && b.seatsOf(o).some(q => b.TAKEN.has(q.name))); L.push({ a, d: Math.hypot(a.x - b.pos.x, a.z - b.pos.z) + (mate ? 6 : 0) + (i.p.kind === 'sofa_pouf' ? 3 : 0) /* 12/25 07:50 서인님: 카페 자리가 없으면 매점 앞 스툴에서 */ + (Math.abs(a.y - b.pos.y) > 1.5 ? 60 : 0) }); }); }); L.sort((p, q) => p.d - q.d); return L[0] && L[0].a; };
   let T = null, GO = 0, V = null, CAM0 = null; const LAST = { p: new THREE.Vector3(), q: new THREE.Quaternion(), f: 60 }; const port0 = () => innerWidth < innerHeight;
@@ -50,7 +50,7 @@
   let B_ = null, N = null, WANT = null; const DISC = ['D14', '커피보다 먼저', '카페 테이블', '각설탕 한 알을 깨물던 순간', '옆자리에서 신문 한 장이 넘어갔다. 나는 그 소리에 맞춰 각설탕을 아작, 깨물었다.'];
   (function add() { const c = W.cineDiscover; if (!c) return setTimeout(add, 500); if (!c.DEF.some(d => d[0] === 'D14')) { c.DEF.push(DISC); c.total = c.DEF.length; } })();
   const bowlOf = t => { let q = null; (t.swap || t.m).traverse(o => { if (o.name === 'sugar') q = o; }); return q; };
-  const bowlIn = (a, table) => { const bowl = bowlOf(table); if (!bowl || B_ || T) return false; const b = X(), p = parts(), t = spot(table, a), d = new THREE.Vector3(t.x - a.x, 0, t.z - a.z).normalize(), r = new THREE.Vector3(-d.z, 0, d.x), g = new THREE.Group(), b0 = bowl.getWorldPosition(new THREE.Vector3()); g.add(p.body, p.lid); g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); bowl.visible = false; b.S.add(g);
+  const bowlIn = (a, table) => { const bowl = bowlOf(table); if (!bowl || B_ || T) return false; eatenSugar = 0; tasted = false; grip = null; if (hitSugar) hitSugar.hidden = true; const b = X(), p = parts(), t = spot(table, a), d = new THREE.Vector3(t.x - a.x, 0, t.z - a.z).normalize(), r = new THREE.Vector3(-d.z, 0, d.x), g = new THREE.Group(), b0 = bowl.getWorldPosition(new THREE.Vector3()); g.add(p.body, p.lid); g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); bowl.visible = false; b.S.add(g);
     B_ = { a, table, bowl, g, d, r, y: b0.y, b0, b1: t.clone().addScaledVector(d, small(table) ? -.1 : -.2).addScaledVector(r, port0() ? -.03 : -.05).setY(b0.y), t0: now(), out: 0, open: 0 }; hudUpd(); return true; };
   const bowlOut = () => { if (B_ && !B_.out) { B_.out = now(); if (N) { restoreSugar(); N.g.parent && N.g.parent.remove(N.g); N = null; } hudUpd(); } };
   const nibble = (picked) => { if(directSugar&&B_&&eatenSugar>=3)return; if (N || (T ? T.out || T.ani || T.phase !== 'ready' || !(T.sugar || T.bowl) : !B_ || B_.out)) return; const p = parts(), H = B_ || T; if (T && !T.sugar && !T.lent) { T.lent = 1; T.b0 = T.bowl.getWorldPosition(new THREE.Vector3()); p.body.position.copy(T.b0); T.open = 0; T.bowl.visible = false; T.g.add(p.body, p.lid); [p.body, p.lid].forEach(q => q.traverse(o => { o.userData.deco = true; })); W.boxBright && boxBright(T.g); }
@@ -100,9 +100,9 @@
     g.traverse(o => { o.userData.deco = true; }); W.boxBright && boxBright(g); b.S.add(g); if (eat()) T.phase = 'eat';
     if (PL) try { const S = T; S.auto = 0; S.play = boxEatPlay.start({ t: S, parts, utensil, cam: b.C, canvas: b.R.domElement, live: () => T === S && !S.out && S.phase === 'ready' && !N && !(W.boxModal && boxModal()) && !W.boxFreeze, hint: tell, tip: () => { TIP = !TIP; }, changed: () => hudUpd(), lid: v => { S.lidTo = v; if (v && !S.lidSnd) { S.lidSnd = 1; lidOpen(); } else if (!v) S.lidSnd = 0; }, ateSugar: sugarCard,
       finish: () => { try { boxEatPlay.done && boxEatPlay.done(k); } catch (e) {} S.fining = 1; begin(); S.fining = 0; if (eat()) { EAT.it.left = .001; EAT.until = 0; } } }); food.visible = false; g.add(S.play.G); if (S.tool) S.tool.visible = false; } catch (e) { console.error('eat_play', e); T.play = null; T.por = portion(m, isDrink(k)); }
-    hudUpd(); };
+    eatenSugar = 0; tasted = false; grip = null; if (hitSugar) hitSugar.hidden = true; hudUpd(); };
   /* 다음에 할 일을 한 줄로(공통 알림 모양). 가까이 보기를 나가면 사라짐 */
-  let tellEl = null; const tell = s => { if (!tellEl) { tellEl = document.createElement('div'); tellEl.id = 'bxEatTell'; tellEl.className = 'cine-notice-toast'; tellEl.setAttribute('role', 'status'); tellEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 52px);bottom:auto;z-index:38;pointer-events:none'; const q = document.createElement('span'); q.className = 'cine-notice-toast__text'; tellEl.append(q); document.body.appendChild(tellEl); } tellEl.hidden = !s; tellEl.style.display = s ? '' : 'none'; if (s) tellEl.firstChild.textContent = s; };
+  let TELL = ''; const tell = s => { TELL = s || ''; }; /* 12/27 exp/unified-eat-ux: 옛 #bxEatTell 대신 공통 povHud 힌트 알약(어댑터 hint())으로 보여 줌 */
   const sugarCard = () => { const z = zone(); try { cineDiscover.award('D14', { place: { lobby: '1층 카페 테이블', balcony: '2층 카페 테이블', salon: '살롱 테이블' }[z] || '카페 테이블' }); } catch (e) { console.error(e); } };
   const leave = () => { if (!T || T.out) return; T.out = now(); if (eat()) { EAT = null; try { qa100Tag(); } catch (e) {} } try { refreshMe(); } catch (e) {} hudUpd(); };
   const gone = () => { const t = T; T = null; if (t.play) { t.play.end(); tell(''); } if (N) { restoreSugar(); N.g.parent && N.g.parent.remove(N.g); N = null; } t.g.parent && t.g.parent.remove(t.g); if (t.bowl) t.bowl.visible = true; const b = X(); b.P.visible = true; b.C.fov = 60; b.C.updateProjectionMatrix(); hudUpd(); };
@@ -113,7 +113,7 @@
       if (st && st.dir > 0) { if (/^seat_\d+@barstool_salon_/.test(st.seat || '')) { BARGO = { seat: st.seat, t: now() }; hudUpd(); return; } b.standUp(); hudUpd(); setTimeout(() => { const a2 = barSeat(); a2 ? sitAtBar(a2) : barNoSeat(); }, 380); return; }
       const a = barSeat(); a ? sitAtBar(a) : barNoSeat(); },
     boxBagOut() { const it = bagItem(); if (!it) return; const i = HELD.indexOf(it); HELD.splice(i, 1); HELD.unshift(it); QA115_OFF = false; QA88_N = HELD.length; WANT = null; refreshMe(); hudUpd(); },
-    boxNib() { nibble(); }, boxPlayGo() { if (T && T.play && !T.out && T.phase === 'ready' && !N) T.play.go(); }, boxNibOut() { bowlOut(); }, boxNibUp() { bowlOut(); X().standUp(); },
+    boxNib() { nibble(); }, boxSugarDot() { if (!T || T.out) return; if (T.play && T.play.jar()) T.play.sugarIn(); else nibble(); }, boxPlayGo() { if (T && T.play && !T.out && T.phase === 'ready' && !N) T.play.go(); }, boxNibOut() { bowlOut(); }, boxNibUp() { bowlOut(); X().standUp(); },
     boxTableGo() { const a = seat(); if (!a) { toast('지금은 빈 자리가 없어요'); return; } GO = now(); X().goSit(a); hudUpd(); },
     boxSugar() { if (N || !T || T.play || !T.sugar || T.phase !== 'ready' || T.ani || T.n >= MAX) return; T.ani = { k: T.open ? 'cube' : 'lid', t: now() }; hudUpd(); },
     boxStir() { if (N || !T || T.play || T.phase !== 'ready' || T.ani) return; if (T.n) { T.ani = { k: 'stir', t: now() }; hudUpd(); } else begin(); },
@@ -121,8 +121,12 @@
     boxEatDone() { const E = eat(); if (!E || !T || T.out) return; E.it.left = 0; E.until = 0; hudUpd(); }, boxSkip() { skip(); },
     boxTableUp() { leave(); X().standUp(); } });
 
-  const tableCtx = add => { if (T.out) return true; if (T.play) { if (T.phase === 'ready' && !N) { add('boxPlayGo', T.play.auto ? (isDrink(T.k) ? '그만 마시기' : '그만 먹기') : isDrink(T.k) ? '마시기' : '먹기'); add('boxTableUp', '일어나기'); } return true; } if (T.phase === 'eat') { add('boxEatDone', isDrink(T.k) ? '다 마시기' : '다 먹기'); add('qa341stop', '그만 먹기'); add('boxTableUp', '일어나기'); return true; } if (T.ani || N) { add('boxSkip', '건너뛰기'); return true; }
-    if (T.sugar) { if (T.n < MAX) add('boxSugar', T.n ? `설탕 더 넣기 ${T.n}/${MAX}` : '설탕 넣기'); add('boxStir', T.n ? '저어 마시기' : '그냥 마시기'); } else add('boxTableEat', isDrink(T.k) ? '마시기' : '먹기'); add('boxTableUp', '일어나기'); return true; };
+  /* 12/27 exp/unified-eat-ux: 먹고 마시기 POV 도크 = 늘 두 버튼(주 행동 하나 + 일어나기). 세 번째 「다 먹기」 버튼은 뺌 */
+  const tableCtx = add => { if (T.out) return true; const drink = isDrink(T.k), stop = drink ? '그만 마시기' : '그만 먹기';
+    if (T.ani || N) { add('boxSkip', '건너뛰기'); add('boxTableUp', '일어나기'); return true; }
+    if (T.phase === 'eat') { add('qa341stop', stop); add('boxTableUp', '일어나기'); return true; }
+    if (T.phase === 'ready') { if (T.play) { add('boxPlayGo', T.play.auto ? stop : drink ? '마시기' : '먹기'); add('boxTableUp', '일어나기'); return true; } if (T.sugar) add('boxStir', drink ? '마시기' : '먹기'); else add('boxTableEat', drink ? '마시기' : '먹기'); add('boxTableUp', '일어나기'); return true; }
+    add('boxTableUp', '일어나기'); return true; };
 
   /* 12/27 서인님 「여기 와인바를 터치하면 가방에 넣기가 아니라 바에서 마시기 버튼으로 · 손에 무언가 들고 있으면 '잠시 손에 든 간식을 가방에 넣었어요.' 알림 후 바에 앉아 와인을 마시게」: 살롱 와인 바를 누르면 고른 것으로 기억 → 액션바 「바에서 마시기」 → 손에 든 것 가방으로 · 빈 스툴에 앉아 레드 와인 마시기. 다른 곳을 누르거나 멀어지면 선택 해제 */
   let BAR = null, BARGO = 0; const WINE = 'wine', BAR_NEAR = 7;
@@ -177,7 +181,7 @@
   const tap = rc => { if (B_) { if (!B_.out && !skip() && !rc.intersectObjects([V.body, V.lid], true).length) bowlOut(); return true; } if (!T) return barTap(rc); if (T.out) return true; if (skip()) return true; if (T.play && T.sugar) { TIP = false; return true; } const jar = T.sugar || T.lent ? [V.body, V.lid] : T.bowl ? [T.bowl] : [], onJar = T.phase === 'ready' && !T.ani && jar.length && rc.intersectObjects(jar, true).length > 0; TIP = onJar && !TIP; if (onJar || T.play) return true; if (T.phase === 'ready' && rc.intersectObject(T.food, true).length) T.sugar ? A.boxStir() : A.boxTableEat(); return true; };
   /* 12/25 18:44 서인님 「각설탕을 터치하면 각설탕 위치에 액션 버튼(각설탕 먹기)」: 아래 액션 바에는 두지 않고 설탕통 바로 위에 띄움. 버튼 모양 = 공통 부품(HUD / Action) */
   const querySugar=new URLSearchParams(location.search);
-  const directSugar=querySugar.get('admin')==='1'&&querySugar.get('pov')==='sugar'&&querySugar.get('ux')==='play';
+  const directSugar=true; /* 12/27 exp/unified-eat-ux: PR #89 새 각설탕 POV(집어서 끌어 먹기 · 도트)를 기본으로 */
   let eatenSugar=0;
   function pickSugar(x,y){
     const cam=X().C;
@@ -209,23 +213,9 @@
     }
     const cam=X().C;
     if(!hitSugar){
-      const style=document.createElement('style');
-      style.textContent=`
-#sugarReach{position:fixed;z-index:39;border:0;padding:0;background:transparent;border-radius:46%;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:grab;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-#sugarReach[hidden]{display:none!important}
-#sugarReach:before,#sugarReach:after{content:'';position:absolute;box-sizing:border-box;border:1px solid #f1dfb78a;border-radius:50%;width:22px;height:22px;box-shadow:0 0 9px #76552b25;transition:transform .22s}
-#sugarReach:before{background:radial-gradient(circle,#f7e7c7a8 0 2px,#8d724a22 4px,transparent 10px)}
-#sugarReach:after{animation:sugarRipple 2.6s ease-out infinite}
-@keyframes sugarRipple{from{transform:scale(.82);opacity:.56}to{transform:scale(2.35);opacity:0}}
-#sugarReach:is(:hover,:focus-visible):before{transform:scale(1.10)}
-#sugarReach span{position:absolute;bottom:calc(50% + 32px);padding:9px 17px;border-radius:24px;background:#201318e8;color:#fff3df;font:500 14px/20px var(--type-family-ui,sans-serif);white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none}
-#sugarReach:is(:hover,:focus-visible) span{opacity:1}
-#sugarReach:active{cursor:grabbing}
-#sugarReach.dragging{opacity:0}
-@media(prefers-reduced-motion:reduce){#sugarReach:after{animation:none}}`;
-      document.head.append(style);
-      const h=hitSugar=document.createElement('button');h.type='button';h.id='sugarReach';
-      h.innerHTML='<span>각설탕 먹기</span>';document.body.append(h);
+      /* 12/27 exp/unified-eat-ux: #sugarReach 도트 · 툴팁 = 공통 .pov-spot / .pov-tip (box/pov_hud.css --pov-* 토큰) */
+      const h=hitSugar=document.createElement('button');h.type='button';h.id='sugarReach';h.className='pov-spot';h.style.cursor='grab';
+      h.innerHTML='<span class="pov-tip">각설탕 먹기</span>';document.body.append(h);
       for(const ev of ['mousedown','mouseup','touchstart','touchend','pointerdown','pointerup','pointermove','click'])h.addEventListener(ev,e=>e.stopPropagation());
       h.onpointerdown=e=>{if(!e.isPrimary||e.button!==0||N)return;grip={piece:pickSugar(e.clientX,e.clientY),id:e.pointerId,x:e.clientX,y:e.clientY};h.setPointerCapture(e.pointerId)};
       h.onpointermove=e=>{
@@ -259,12 +249,36 @@
     if(hitSugar.firstChild.textContent!==title)hitSugar.firstChild.textContent=title;
     Object.assign(hitSugar.style,{left:((1+pt.x)*innerWidth/2)+'px',top:((1-pt.y)*innerHeight/2)+'px',width:Math.max(60,.104*scale)+'px',height:Math.max(68,.136*scale)+'px'});
   }
-  let TIP = false, tipEl = null; const tipP = new THREE.Vector3(); const tip = () => { sugarPoint(); if (!T && !B_) TIP = false; const on = !N && !(W.boxModal && boxModal()) && (B_ ? !B_.out && now() - B_.t0 > .3 : TIP && T && !T.out && T.phase === 'ready' && !T.ani);
-    if (!on) { if (tipEl) tipEl.hidden = true; return; } if (!tipEl) { tipEl = document.createElement('button'); tipEl.type = 'button'; tipEl.id = 'bxSugarTip'; tipEl.className = 'cine-hud-action'; tipEl.dataset.style = 'liquid'; tipEl.dataset.size = 'medium'; tipEl.textContent = '각설탕 먹기'; tipEl.style.cssText = 'position:fixed;left:0;top:0;z-index:38;margin:0'; tipEl.addEventListener('click', e => { e.stopPropagation(); TIP = false; T && T.play && T.play.jar() ? T.play.sugarIn() : nibble(); }); document.body.appendChild(tipEl); }
-    { const tx = T && T.play && T.play.jar() ? T.play.coffee ? '커피에 넣기' : '음료에 넣기' : '각설탕 먹기'; /* 12/25 20:12 서인님: 설탕을 타는 음료면 넣기, 아니면 먹기 */ if (tipEl.textContent !== tx) tipEl.textContent = tx; }
-    tipEl.hidden = false; const b = X(); if (T && !T.sugar && !T.lent) T.bowl.getWorldPosition(tipP); else tipP.copy(V.body.position); tipP.y += .125; b.C.updateMatrixWorld(); tipP.project(b.C); const w = tipEl.offsetWidth, h = tipEl.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, (tipP.x + 1) / 2 * innerWidth - w / 2)), y = Math.max(8, (1 - tipP.y) / 2 * innerHeight - h); tipEl.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; };
+  let TIP = false, tipEl = null; const tipP = new THREE.Vector3(); const tip = () => { sugarPoint(); if (!T && !B_) TIP = false; }; /* 12/27: 옛 #bxSugarTip 알약 대신 povHud 도트(spots())가 설탕통 위에 뜸 */
   W.boxTable = { frame() { frame(); if (T && T.play && !T.out) { T.food.visible = false; if (T.fin) { T.play.G.visible = false; tell(''); } else T.play.frame(now()); if (W.boxModal && boxModal()) tell(''); } tip(); }, play: () => T && T.play, tap, need, sugarTap, bowl: () => B_ && { nib: !!N, full:directSugar&&eatenSugar>=3, open: B_.open }, get on() { return !!T || !!B_; }, state: () => T && { drink: T.por.drink, tool: !!T.tool, bowl: !!T.bowl, k: T.k, phase: T.phase, n: T.n, ani: T.ani && T.ani.k, out: !!T.out } };
-  const prev = W.boxCtx; W.boxCtx = add => T ? tableCtx(add) : B_ ? (B_.out || (N ? add('boxSkip', '건너뛰기') : (askBag(add) || add('boxNibOut', directSugar?'그만 먹기':'그만 보기'), add('boxNibUp', '일어나기'))), true) : BAR ? (add('boxBarDrink', '바에서 마시기'), true) : (askBag(add), prev(add));
+  /* 12/27 exp/unified-eat-ux: 테이블(T) · 각설탕 먹기(B_) POV → 공통 POV HUD(box/pov_hud.js). 도크 두 버튼은 #ctxbar 의 tableCtx / B_ 버튼을 그대로 옮겨 옴 */
+  if (W.povHud) {
+    const jarAt = () => V && V.body ? V.body.position.clone().setY(V.body.position.y + .1) : null;
+    W.povHud.register('eat', {
+      active: () => (!!T && !T.out) || (!!B_ && !B_.out),
+      hint: () => {
+        if (B_ && !B_.out) { if (directSugar && eatenSugar >= 3) return '벌써 세 알째예요. 단 건 오늘 여기까지 해요.'; if (N || tasted) return ''; return directSugar ? '각설탕을 아래로 끌어 먹어 보세요' : ''; }
+        if (!T || T.out) return '';
+        if (TELL) return TELL;
+        if (T.phase !== 'ready' || T.ani || N || T.play) return '';
+        return T.sugar ? (T.n >= MAX ? '' : T.n ? '잔을 누르면 저어서 마셔요' : '설탕통을 누르면 설탕을 넣어요') : '';
+      },
+      spots: () => {
+        if (!T || T.out || T.phase !== 'ready' || T.ani || N || !(T.sugar || T.lent)) return [];
+        const ps = T.play && T.play.state ? T.play.state() : null; if (ps && ps.auto) return [];
+        if (!jarAt()) return [];
+        if (T.play) {
+          if (T.sugar && T.play.jar && T.play.jar()) { if (ps && ps.n >= MAX) return []; return [{ id: 'sugarBowl', text: T.play.coffee ? '커피에 넣기' : '음료에 넣기', at: jarAt, act: 'boxSugarDot' }]; }
+          if (T.lent) return [{ id: 'sugarBowl', text: '각설탕 먹기', at: jarAt, act: 'boxSugarDot' }];
+          return [];
+        }
+        if (T.sugar) { if (T.n >= MAX) return []; return [{ id: 'sugarBowl', text: T.n ? `설탕 더 넣기 ${T.n}/${MAX}` : '설탕 넣기', at: jarAt, act: 'boxSugar' }]; }
+        if (T.lent) return [{ id: 'sugarBowl', text: '각설탕 먹기', at: jarAt, act: 'boxSugarDot' }];
+        return [];
+      }
+    });
+  }
+  const prev = W.boxCtx; W.boxCtx = add => T ? tableCtx(add) : B_ ? (B_.out || (N ? (add('boxSkip', '건너뛰기'), add('boxNibUp', '일어나기')) : (add('boxNibOut', directSugar?'그만 먹기':'그만 보기'), add('boxNibUp', '일어나기'))), true) : BAR ? (add('boxBarDrink', '바에서 마시기'), true) : (askBag(add), prev(add));
   /* 가방 등 다른 곳에서 카페 메뉴를 먹으려 할 때도 자리로 */
   const se = startEat; W.startEat = function (i) { if (T && T.play && !T.out && !T.fining && !T.fin && (i == null || HELD[i] === T.it)) return; /* 미니게임 중에는 저절로 먹지 않음 */ const it = HELD[i == null ? 0 : i]; if (!T && it && need(it.k)) { const j = HELD.indexOf(it); if (j > 0) { HELD.splice(j, 1); HELD.unshift(it); } QA115_OFF = false; QA88_N = HELD.length; try { closePanel(); } catch (e) {} refreshMe(); A.boxTableGo(); return; } return se.apply(this, arguments); };
 })();

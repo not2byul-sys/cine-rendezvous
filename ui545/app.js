@@ -236,8 +236,38 @@ html.ui545 body #hint#hint{padding:9px 18px!important;border-radius:30px!importa
 @media(min-width:700px){html.ui545 #ui545 .vc-hud{--ds-rsp-hud-top:20px;--ds-rsp-hud-edge:24px}}
 @media(max-width:640px){html.ui545 #ui545#ui545 .vc-hud .vc-channel,html.ui545 body #hint#hint{font-size:13px!important;padding-inline:11px!important}}
 `;
+ skin.textContent+=`
+/* Preview only: shared Play-UX surfaces, keep layout & CTA semantics */
+html.ui545 .cine-dialog-frame,html.ui545 .vc-modal{
+ --ds-rsp-modal-padding-x:22px;--ds-rsp-modal-padding-y:22px;
+ --ds-rsp-modal-radius:18px;--ds-rsp-modal-border:#ffecd325;
+ --ds-rsp-modal-background:#201318dc;--shadow-modal:0 6px 26px #15060e26;
+ --ds-rsp-modal-header-gap:16px;--ds-rsp-modal-title-size:20px;
+ --ds-color-semantic-overlay-modal-backdrop:#10080c66;--ds-rsp-modal-backdrop-blur:3px
+}
+html.ui545 body :is(.cine-dialog-frame,.vc-modal):not([data-kind="fullscreen"]){
+ background:var(--ds-rsp-modal-background)!important;border:1px solid var(--ds-rsp-modal-border)!important;
+ border-radius:var(--ds-rsp-modal-radius)!important;box-shadow:var(--shadow-modal)!important;
+ backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important
+}
+html.ui545 dialog.cine-dialog-frame::backdrop{background:#10080c66!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+html.ui545 .cine-dialog-frame .cine-dialog-title{color:#fff4e7!important;font-weight:600!important}
+html.ui545 .cine-dialog-frame .cine-dialog-description{color:#ffffffb8}
+html.ui545 .cine-dialog-frame :is(.cine-dialog-footer,.vc-settings-group,.cine-content-choices){gap:8px!important}
+html.ui545 .cine-dialog-frame :is(.vc-settings-group>button.vc-settings-row,.cine-btn[data-style="secondary"],.cine-btn[data-style="outline"],.cine-content-choices>button:not(.cine-btn)){
+ border:1px solid #ffffff30!important;border-radius:12px!important;background:transparent!important;
+ font-size:14px;min-height:44px;box-sizing:border-box
+}
+html.ui545 .cine-dialog-frame .vc-settings-group>button.vc-settings-row{padding:10px 14px!important;height:auto!important}
+html.ui545 .cine-dialog-frame :is(.vc-settings-group>button.vc-settings-row,.cine-btn[data-style="secondary"],.cine-btn[data-style="outline"],.cine-content-choices>button):enabled:hover{background:#ffffff12!important}
+html.ui545 .cine-dialog-frame :is(.vc-settings-row,.vc-quality-chips button,.cine-content-choices>button)[aria-pressed=true]{border-color:#f3d395!important;color:#ffdfa4!important;background:#e6bf7c22!important}
+@media(max-width:640px){html.ui545 :is(.cine-dialog-frame,.vc-modal){--ds-rsp-modal-padding-x:14px;--ds-rsp-modal-padding-y:14px;--ds-rsp-modal-title-size:17px}}
+`;
  document.head.append(skin);
  skin.disabled=new URLSearchParams(location.search).get('hud')==='original';
+ if(new URLSearchParams(location.search).get('preview')==='settings'){
+ window.addEventListener('load',()=>{if(!document.querySelector('dialog[open]'))window.UI545?.openSettings?.()},{once:true});
+ }
  window.addEventListener('keydown',e=>{
  if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
  e.stopImmediatePropagation();skin.disabled=!skin.disabled;

@@ -38,6 +38,20 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const kv = kvOf(env), H = cors(request), bad = await guard(request, env, kv); if (bad) return json({ ok: false, error: bad }, CODE[bad], H);
   const q = new URL(request.url).searchParams; if (q.get('check')) return json({ ok: true }, 200, H);
+  if (q.has('profile')) {
+    const name=q.get('profile');
+    if(!/^[가-힣A-Za-z0-9 ·]{1,40}$/.test(name)) return json({ok:false},400,H);
+    const key='pov:profile:'+name, current=JSON.parse(await kv.get(key)||'null');
+    if(!q.has('save')) return json({ok:true,current},200,H);
+    const raw=await request.text();
+    if(raw.length>12000) return json({ok:false},413,H);
+    let b; try{ b=JSON.parse(raw) } catch { return json({ok:false},400,H) }
+    if(!Array.isArray(b?.fields)||b.fields.length!==7||b.fields.some(v=>typeof v!=='string'||v.length>1400)) return json({ok:false},400,H);
+    if(b.rev!==(current?.rev||'')) return json({ok:false},409,H);
+    const next={fields:b.fields,rev:crypto.randomUUID()};
+    await kv.put(key,JSON.stringify(next));
+    return json({ok:true,current:next},200,H);
+  }
   const kind = q.get('kind'), mb = (await slots(env, request.url)).get(kind + '/' + q.get('id')); if (!mb) return json({ ok: false, error: 'bad_slot' }, 400, H);
   const b = new Uint8Array(await request.arrayBuffer()); if (!b.length || b.length > mb * 1048576) return json({ ok: false, error: 'too_large' }, 413, H);
   const e = sniff(b); if (!e || TYPE[e].split('/')[0] !== (kind === 'image' ? 'image' : 'audio')) return json({ ok: false, error: 'bad_type' }, 415, H);

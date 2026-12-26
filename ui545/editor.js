@@ -79,7 +79,7 @@ export async function openAvatarEditor({wear=null,jewels=null,nameOf=null,retroO
     dialog.vc-avatar-demo .options .cine-editor-options__group~.cine-editor-options__group{border-top:1px solid #ffffff1a!important;padding-top:var(--spacing-16)!important}
     dialog.vc-avatar-demo .cine-slot__badge{background:#e3cc94!important;color:#2b1d12!important} /* 12/27 05:26 서인님: 에투알 태그 = 샴페인 골드 */
     dialog.vc-avatar-demo .options .cine-editor-options__slots.chars:not(.favs) .cine-slot__media{height:118px!important;overflow:hidden}
-    dialog.vc-avatar-demo .options .cine-editor-options__slots.chars:not(.favs) .cine-slot__media img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain;transform:scale(1.32)}
+    dialog.vc-avatar-demo .options .cine-editor-options__slots.chars:not(.favs) .cine-slot__media img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain}
     dialog.vc-avatar-demo .options .hair-color{margin-bottom:var(--spacing-12)}
     dialog.vc-avatar-demo .options .cine-editor-options__slots>.cine-slot{height:auto!important;aspect-ratio:auto!important;min-height:108px!important;padding-bottom:6px!important}
     .cine-editor-options__slots .cine-slot__label{flex:none!important;min-height:18px!important;overflow:visible}

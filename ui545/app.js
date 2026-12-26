@@ -217,3 +217,34 @@ U.openSnackPick=openSnackPick;U.openViewGuide=openViewGuide;U.openSettings=openS
 U.setActive=k=>{activeKey=k;syncSoon()};
 syncSoon();
 })();
+
+/* Isolated upper HUD comparison */
+;(()=>{
+ const skin=document.createElement('style');
+ skin.textContent=`
+html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) :is(.vc-lobby-tools .vc-channel,.vc-system){
+ background-color:var(--ds-color-semantic-liquid-surface)!important;
+ color:var(--ds-color-semantic-liquid-ink)!important;
+ border:1px solid var(--ds-color-semantic-liquid-line)!important;
+ border-radius:18px!important;box-shadow:var(--shadow-floating-strong)!important;
+ -webkit-backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation))!important;
+ backdrop-filter:blur(var(--effect-blur-18)) saturate(var(--ds-dim-effect-liquid-saturation))!important;
+ box-sizing:border-box
+}
+html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel{height:44px!important;min-height:44px!important;font-size:14px!important;padding-inline:14px!important}
+html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) .vc-system{padding:3px!important;gap:2px!important}
+html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) .vc-system>button{
+ background:transparent!important;color:var(--ds-color-semantic-liquid-ink)!important;box-shadow:none!important;border:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:14px!important}
+html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) .vc-system>button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--ds-color-semantic-liquid-hover)!important}
+html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) .vc-system>button:active{background:var(--ds-color-semantic-liquid-pressed)!important}
+@media(min-width:700px){html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) :is(.vc-lobby-tools,.vc-system){--ds-rsp-hud-top:20px;--ds-rsp-hud-edge:24px}}
+@media(max-width:640px){html.ui545 #ui545 .vc-hud:not(.vc-zone-hud) .vc-lobby-tools .vc-channel{font-size:13px!important;padding-inline:11px!important}}
+`;
+ document.head.append(skin);
+ skin.disabled=new URLSearchParams(location.search).get('hud')==='original';
+ window.addEventListener('keydown',e=>{
+ if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
+ e.stopImmediatePropagation();skin.disabled=!skin.disabled;
+ }},true);
+})();

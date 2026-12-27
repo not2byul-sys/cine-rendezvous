@@ -14,15 +14,18 @@
 .bx-play-tell{margin:0;min-height:22px;font:500 15px/22px var(--type-family-ui);color:#fff4e4;text-align:center;word-break:keep-all}
 .bx-play-go{all:unset;box-sizing:border-box;cursor:pointer;margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:#f1e2c8;color:#4a1a26;font:600 15px/44px var(--type-family-ui);pointer-events:auto}.bx-play-go:focus-visible{outline:2px solid #fff4e4;outline-offset:2px}
 .bx-punch{position:absolute;inset:0;z-index:5;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.bx-punch .bx-fl{position:absolute;box-sizing:border-box;border:2px solid #fff1d8;border-radius:50%;opacity:0;pointer-events:none}
-.bx-punch .bx-ch{position:absolute;border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.3)}
-.bx-punch .bx-tool{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55));will-change:transform,opacity}
-.bx-punch .bx-tool .bx-half{transform-box:view-box;transform-origin:106px 118px;transition:transform .085s cubic-bezier(.3,0,.2,1)}
-.bx-punch .bx-tool .bx-bar-bg{fill:none;stroke:#3a3c42;stroke-width:34;stroke-linecap:round}
-.bx-punch .bx-tool .bx-bar{fill:none;stroke:url(#bxpy-st);stroke-width:29;stroke-linecap:round}
-.bx-punch .bx-tool .bx-grip{fill:none;stroke:url(#bxpy-g);stroke-width:31;stroke-linecap:round}
-.bx-punch .bx-tool .bx-grip-band{fill:none;stroke:url(#bxpy-b);stroke-width:33;stroke-linecap:butt}
-.bx-punch .bx-tool .bx-jaw{fill:url(#bxpy-st);stroke:#3f4147;stroke-width:3;stroke-linejoin:round}
+.bx-punch .bx-fl{position:absolute;z-index:1;box-sizing:border-box;border:2px solid #fff1d8;border-radius:50%;opacity:0;pointer-events:none}
+.bx-punch .bx-ch{position:absolute;z-index:4;border-radius:50%;opacity:0;pointer-events:none;background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 42%,rgba(80,35,25,.18));box-shadow:0 1.5px 3px rgba(0,0,0,.5),0 0 0 1px rgba(255,244,228,.4),inset 0 0 0 1px rgba(105,55,40,.3);will-change:transform,opacity}
+.bx-punch .bx-tool{position:absolute;z-index:2;left:0;top:0;overflow:visible;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));will-change:transform,opacity}
+.bx-punch .bx-tool .bx-half{transform-box:view-box;transform-origin:90px 108px;transition:transform .085s cubic-bezier(.3,0,.2,1)}
+.bx-punch .bx-tool .bx-hd-bg{fill:none;stroke:#4d3a1e;stroke-width:15.5;stroke-linecap:round}
+.bx-punch .bx-tool .bx-hd{fill:none;stroke:url(#bxpy-st);stroke-width:12;stroke-linecap:round}
+.bx-punch .bx-tool .bx-grip{fill:none;stroke:url(#bxpy-g);stroke-width:13.5;stroke-linecap:round}
+.bx-punch .bx-tool .bx-band{fill:none;stroke:url(#bxpy-b);stroke-width:15.5;stroke-linecap:butt}
+.bx-punch .bx-tool .bx-jaw{fill:url(#bxpy-st);stroke:#59421f;stroke-width:1.9;stroke-linejoin:round}
+.bx-punch .bx-tool .bx-hub{fill:url(#bxpy-st);stroke:#59421f;stroke-width:1.9}
+.bx-punch .bx-tool .bx-shine{fill:none;stroke:#fff6dd;stroke-opacity:.55;stroke-width:2;stroke-linecap:round}
+.bx-punch .bx-tool .bx-engrave{fill:none;stroke:#9a7740;stroke-opacity:.5;stroke-width:1.1;stroke-linecap:round}
 .bx-punch.open .bx-tool .bx-half.a{transform:rotate(3.2deg)}.bx-punch.open .bx-tool .bx-half.b{transform:rotate(-2.4deg)}
 .bx-punch.open2 .bx-tool .bx-half.a{transform:rotate(4.4deg)}.bx-punch.open2 .bx-tool .bx-half.b{transform:rotate(-3.2deg)}
 .bx-punch.bite .bx-tool .bx-half.a{transform:rotate(-4.4deg)}.bx-punch.bite .bx-tool .bx-half.b{transform:rotate(3.4deg)}
@@ -46,16 +49,9 @@
   /* ── ② 펀칭(12/27 서인님: "유저가 하는게 안맞잖아… 점선 동그라미도 없게, 좀 더 리드미컬하게 탁 펀칭하고 들어가게" · "펀칭기가 좀 더 크지 않아? 실제로는?"):
      저절로 진행되는 리드미컬한 펀칭 — 티켓이 부드럽게 올라오고 → 펀칭기가 들어와 겨눈 뒤 → 탁! (구멍 · 종이 조각 · 반동 · ticket_punch 소리) → 여운 뒤 바로 입장.
      화면을 누르면 건너뛰어 곧바로 결과로 간다. 끝나면 게임(qa24Enter)이 구멍 · 저장 · 입장을 그대로 이어감 ── */
-  const MX = 46, MY = 92 /* 펀칭기 입(구멍 중심)의 SVG 좌표 */, PLIER =
-    '<svg class="bx-tool" viewBox="0 0 240 360" aria-hidden="true"><defs>' +
-      '<linearGradient id="bxpy-st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f8fa"/><stop offset=".38" stop-color="#c6cad1"/><stop offset=".74" stop-color="#8d929b"/><stop offset="1" stop-color="#63676f"/></linearGradient>' +
-      '<linearGradient id="bxpy-st2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset=".5" stop-color="#a9aeb6"/><stop offset="1" stop-color="#5b5f67"/></linearGradient>' +
-      '<linearGradient id="bxpy-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f3249"/><stop offset=".55" stop-color="#621c30"/><stop offset="1" stop-color="#3e101d"/></linearGradient>' +
-      '<linearGradient id="bxpy-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".5" stop-color="#c99b4d"/><stop offset="1" stop-color="#7d5a22"/></linearGradient>' +
-    '</defs>' +
-    '<g class="bx-half b"><path class="bx-bar-bg" d="M110 128C150 180 196 250 226 312"/><path class="bx-bar" d="M110 128C150 180 196 250 226 312"/><path class="bx-grip" d="M196 268L228 316"/><path class="bx-grip-band" d="M190 258L198 268"/><path class="bx-jaw" d="M14 92L96 92C110 96 126 104 140 112C150 120 146 134 132 138C112 143 74 138 42 130C22 124 10 106 14 92Z"/><ellipse cx="46" cy="92" rx="12" ry="4" fill="#2c2e33" opacity=".6"/></g>' +
-    '<g class="bx-half a"><path class="bx-bar-bg" d="M104 126C96 192 106 254 130 302L146 342"/><path class="bx-bar" d="M104 126C96 192 106 254 130 302L146 342"/><path class="bx-grip" d="M120 286L147 342"/><path class="bx-grip-band" d="M112 284L127 288"/><path class="bx-jaw" d="M132 56L128 50C106 38 66 36 38 44C20 49 10 62 14 74C17 82 28 84 44 81L88 87C102 92 112 99 120 105L140 94C146 80 142 66 132 56Z"/><path d="M38 50C64 43 96 44 120 54" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><rect x="38" y="76" width="16" height="12" rx="3.5" fill="url(#bxpy-st2)" stroke="#4b4d53" stroke-width="2.5"/></g>' +
-    '<circle cx="106" cy="118" r="19" fill="#3b3d42"/><circle cx="106" cy="118" r="15" fill="url(#bxpy-b)" stroke="#64491f" stroke-width="2.5"/><path d="M99 118h14M106 111v14" stroke="#7a5a27" stroke-width="3" stroke-linecap="round"/></svg>';
+  /* 12/27 서인님 "펀칭기 너무 무서워" → 얇고 세련된 빈티지 황동 펀칭기: 날렵한 턱 · 가느다란 곡선 손잡이 · 작은 황동 리벳 · 버건디 슬림 그립 · 샴페인 골드 그라데이션 (200×320) */
+  const MX = 42, MY = 87.5 /* 펀칭기 입(구멍 중심)의 SVG 좌표 */, PLIER =
+    '<svg class="bx-tool" viewBox="0 0 200 320" aria-hidden="true"><defs><linearGradient id="bxpy-st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d4"/><stop offset=".35" stop-color="#ecd29a"/><stop offset=".68" stop-color="#c9a25f"/><stop offset="1" stop-color="#9b753c"/></linearGradient><linearGradient id="bxpy-ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#faf6ee"/><stop offset=".5" stop-color="#d9d3c7"/><stop offset="1" stop-color="#9c958a"/></linearGradient><linearGradient id="bxpy-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93364c"/><stop offset=".55" stop-color="#631d30"/><stop offset="1" stop-color="#3a0f1b"/></linearGradient><linearGradient id="bxpy-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".5" stop-color="#c99b4d"/><stop offset="1" stop-color="#7d5a22"/></linearGradient></defs><g class="bx-half b"><path class="bx-hd-bg" d="M90 108C124 162 152 218 164 282"/><path class="bx-hd" d="M90 108C124 162 152 218 164 282"/><path class="bx-grip" d="M90 108C124 162 152 218 164 282" pathLength="100" stroke-dasharray="34 66" stroke-dashoffset="-66"/><path class="bx-band" d="M90 108C124 162 152 218 164 282" pathLength="100" stroke-dasharray="4 96" stroke-dashoffset="-63.5"/><circle class="bx-hub" cx="90" cy="108" r="11"/><path class="bx-jaw" d="M98 114C84 103 66 93 48 90L26 89C17 89 12 92 13 97C15 102.5 25 106.5 38 108.5C58 112 76 120 90 129L100 124Z"/><ellipse cx="42" cy="87.5" rx="5" ry="2.4" fill="url(#bxpy-ag)" stroke="#6d675d" stroke-width="1"/></g><g class="bx-half a"><path class="bx-hd-bg" d="M90 108C79 166 84 232 112 288"/><path class="bx-hd" d="M90 108C79 166 84 232 112 288"/><path class="bx-grip" d="M90 108C79 166 84 232 112 288" pathLength="100" stroke-dasharray="34 66" stroke-dashoffset="-66"/><path class="bx-band" d="M90 108C79 166 84 232 112 288" pathLength="100" stroke-dasharray="4 96" stroke-dashoffset="-63.5"/><circle class="bx-hub" cx="90" cy="108" r="11"/><path class="bx-jaw" d="M96 98C84 78 64 67 40 68C27 69 15 73 13 79C11 83.5 16 86 24 86L48 86C64 88 78 96 90 108L100 104Z"/><path class="bx-shine" d="M44 73C58 71.5 72 76 84 87"/><path class="bx-engrave" d="M52 78C64 77.5 76 82 85 91"/></g><circle cx="90" cy="108" r="7.6" fill="url(#bxpy-b)" stroke="#6b4d21" stroke-width="1.6"/><path d="M86 108h8M90 104v8" fill="none" stroke="#7a5a27" stroke-width="1.8" stroke-linecap="round"/><circle cx="87.4" cy="105.4" r="1.3" fill="#fff8e0" opacity=".8"/></svg>';
   W.boxPunchPlay = (host, tk) => new Promise(done => {
     const c = host && host.querySelector('.cine-ticket');
     if (!c || !c.getBoundingClientRect().width) { setTimeout(done, 450); return; }
@@ -68,18 +64,18 @@
     const hx = s.left - lb.left + s.width * Math.min(397, tk.punch.x) / 520, hy = s.top - lb.top + s.height * tk.punch.y / 260;
     const d = s.width * 29 / 520, tool = L.querySelector('.bx-tool'), flash = L.querySelector('.bx-fl'), chad = L.querySelector('.bx-ch');
     const dress = (el, size) => { el.style.left = hx - size / 2 + 'px'; el.style.top = hy - size / 2 + 'px'; el.style.width = el.style.height = size + 'px'; };
-    dress(flash, d); dress(chad, d * .92);
-    chad.style.background = ((W.CineTicketRetro1965 && (CineTicketRetro1965.THEMES[(+tk.hall) || 1] || CineTicketRetro1965.THEMES[1]) || {}).paper) || '#EAC2B3';
-    /* 12/27: 실제 비율에 가깝게 더 큼직하고 묵직하게 — 티켓 폭의 약 0.9배(전 150×230 → 240×360).
+    dress(flash, d); dress(chad, d);
+    chad.style.backgroundColor = ((W.CineTicketRetro1965 && (CineTicketRetro1965.THEMES[(+tk.hall) || 1] || CineTicketRetro1965.THEMES[1]) || {}).paper) || '#EAC2B3';
+    /* 12/27: 슬림 빈티지 펀칭기 — 뭉툭한 공구 느낌을 덜어낸 얇은 실루엣 200×320(전 240×360), 티켓 폭 400 기준 k=1.
        화면 밖으로 잘리지 않게: 오른쪽 자리가 좁으면(휴대폰) 손잡이를 살짝 세워(시계 방향) 들고, 그래도 넘치면 그때만 줄임 */
     let k = Math.max(.6, Math.min(1.09, s.width / 400)), rot0 = 0;
     const roomR = lb.width - hx - 20, roomB = lb.height - hy - 8;
-    const extR = r => (240 - MX) * Math.cos(r * Math.PI / 180) - (360 - MY) * Math.sin(r * Math.PI / 180);
+    const extR = r => (200 - MX) * Math.cos(r * Math.PI / 180) - (320 - MY) * Math.sin(r * Math.PI / 180);
     while (rot0 < 20 && extR(rot0) * k > roomR) rot0 += 2;
     if (extR(rot0) * k > roomR) k = Math.max(.42, roomR / extR(rot0));
-    const downExt = (360 - MY) * Math.cos(rot0 * Math.PI / 180) + (240 - MX) * Math.sin(rot0 * Math.PI / 180);
+    const downExt = (320 - MY) * Math.cos(rot0 * Math.PI / 180) + (200 - MX) * Math.sin(rot0 * Math.PI / 180);
     if (downExt * k > roomB) k = Math.max(.42, Math.min(k, roomB / downExt));
-    tool.style.width = 240 * k + 'px'; tool.style.height = 360 * k + 'px';
+    tool.style.width = 200 * k + 'px'; tool.style.height = 320 * k + 'px';
     const at = (mx, my, rot) => `translate(${mx}px,${my}px) rotate(${rot0 + rot}deg) scale(${k}) translate(${-MX}px,${-MY}px)`;
     const reduced = calm(), anim = (el, fr, o) => { try { return el.animate(fr, o); } catch (e) { return null; } };
     let ended = false, skipped = false, curT = null, tk0 = c, punchedEl = null; const timers = [];
@@ -92,13 +88,11 @@
       try { const old = host.querySelector('.cine-ticket'), nu = window.cinemaTicketPreview && cinemaTicketPreview({ hall: tk.hn || '', hallId: tk.hall, title: tk.title || '' }, { ...tk, punched: true, punch: tk.punch }); if (old && nu) { old.replaceWith(nu); punchedEl = nu; tk0 = nu; } } catch (e) {}
       if (reduced) return;
       anim(flash, [{ opacity: .95, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(1.9)' }], { duration: 320, easing: 'cubic-bezier(.15,.7,.3,1)' });
-      const dx = (26 + Math.random() * 12) * k, dy = 98 * k;
-      anim(chad, [
-        { transform: 'translate(0,0) rotate(0deg) scale(.45)', opacity: 1, offset: 0 },
-        { transform: `translate(${dx * .55}px,${-16 * k}px) rotate(80deg) scale(1)`, opacity: 1, offset: .26 },
-        { transform: `translate(${dx * .92}px,${dy * .46}px) rotate(190deg) scale(.97)`, opacity: .95, offset: .62 },
-        { transform: `translate(${dx}px,${dy}px) rotate(260deg) scale(.9)`, opacity: 0, offset: 1 }
-      ], { duration: 780, easing: 'cubic-bezier(.25,.4,.45,1)', fill: 'both' });
+      /* 12/27 서인님: 펀칭한 구멍 조각이 떨어지는 게 보이게 — 구멍과 같은 크기·티켓 색의 둥근 종이 조각이 구멍 자리에서 살랑살랑 좌우로 흔들리며 돌아 아래로 떨어진다 (펀칭기 위 z-index 4, 760ms) */
+      const ck = [], cn = 14;
+      for (let i = 0; i <= cn; i++) { const p = i / cn, sway = Math.sin(p * Math.PI * 3.2) * 8 * (1 - p * .55), fall = 94 * Math.pow(p, 1.25), spin = 150 * p + 16 * Math.sin(p * Math.PI * 4);
+        ck.push({ transform: `translate(${(sway * k).toFixed(1)}px,${(fall * k).toFixed(1)}px) rotate(${spin.toFixed(0)}deg) scale(${(1 - p * .12).toFixed(3)})`, opacity: p < .5 ? 1 : Math.max(0, 1 - (p - .5) / .42) }); }
+      anim(chad, ck, { duration: 760, easing: 'linear', fill: 'both' });
       anim(tk0, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(-2px,2.5px) scale(.988)', offset: .22 }, { transform: 'translate(1.5px,-1px) scale(1.003)', offset: .56 }, { transform: 'translate(0,0) scale(1)' }], { duration: 280, easing: 'cubic-bezier(.3,.1,.3,1)' });
     };
     const finish = () => {
